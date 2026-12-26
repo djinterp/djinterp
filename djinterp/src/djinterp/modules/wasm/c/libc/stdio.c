@@ -303,7 +303,7 @@ struct dj_libc_spec
     int  width;      // 0 when none is given
     int  precision;  // -1 when none is given
     int  length;     // -2 char, -1 short, 0 int, 1 long, 2 long long,
-                     // 3 size_t
+                     // 3 size_t, 4 long double
     char conv;       // the conversion's character
 };
 
@@ -561,10 +561,14 @@ d_libc_read_spec(
         _spec->length  = 2;
         _f            += 2;
     }
-    else if ( (_f[0] == 'l') ||
-              (_f[0] == 'L') )
+    else if (_f[0] == 'l')
     {
         _spec->length  = 1;
+        _f            += 1;
+    }
+    else if (_f[0] == 'L')
+    {
+        _spec->length  = 4;
         _f            += 1;
     }
     else if ( (_f[0] == 'z') ||
@@ -801,6 +805,8 @@ d_libc_convert_integer(
  * the real, and its sign becomes the prefix, so that a '0' flag's zeros go
  * after it. A text longer than the small buffer is asked for again in one that
  * holds it; with no memory for one, what the small buffer holds is written.
+ * With L, the long double is taken whole and written at a double's precision,
+ * which is all the host's writer has.
  */
 static
 void
@@ -810,8 +816,10 @@ d_libc_convert_real(
     va_list*                   _args
 )
 {
-    const double v     = va_arg(*_args,
-                                double);
+    const double v     = (_spec->length == 4) ? (double)va_arg(*_args,
+                                                               long double)
+                                              : va_arg(*_args,
+                                                       double);
     const int    flags = (_spec->plus ? 1 : 0) | (_spec->space ? 2 : 0) |
                          (_spec->alt ? 4 : 0);
     char         small[128];  // filled before it is read
@@ -1102,27 +1110,117 @@ d_libc_real_length(
     return length;
 }
 
-// a hexadecimal real's parts: its lead digit, the 52 bits after it, how
-// many of their digits are written, and its exponent
+// D_LIBC_HEX_MOST
+//   constant: the most hexadecimal digits a fraction has: binary128's 112
+// bits.
+#define D_LIBC_HEX_MOST 28
+
+// a hexadecimal real's parts: its lead digit, the fraction's digits after
+// it (13 for a double, 28 for a long double), how many are written, and its
+// exponent
 struct dj_libc_hex
 {
-    unsigned lead;
-    uint64_t frac;
-    int      shown;
-    int      exp;
+    unsigned      lead;
+    unsigned char digit[D_LIBC_HEX_MOST];
+    int           width;
+    int           shown;
+    int           exp;
 };
 
 /**
- * @brief The parts of %a's text for a double's bits.
+ * @brief Shapes a hexadecimal real's digits to a precision.
  *
- * @param[in] _bits       the double's bits.
- * @param[in] _precision  the precision, or a negative value for none.
- * @return the lead digit, the fraction's bits, how many of their digits are
- *         written, and the exponent.
+ * @param[in,out] _hex        the parts, every digit of the fraction shown.
+ * @param[in]     _precision  the digits after the point; negative for every
+ *                            digit but the trailing zeros.
  *
- * The parts of %a's text for _bits: without a precision, the fraction's 13
- * digits less their trailing zeros; with one, rounded half to even, where a
- * carry may make the lead digit 2, as glibc writes it.
+ * Without a precision, the fraction's digits less their trailing zeros; with
+ * one, rounded half to even, where a carry may make the lead digit 2, as glibc
+ * writes it.
+ */
+static
+void
+d_libc_hex_shape(
+    struct dj_libc_hex* _hex,
+    int                 _precision
+)
+{
+    if (_precision < 0)
+    {
+        while ( (_hex->shown > 0) &&
+                (_hex->digit[_hex->shown - 1] == 0u) )
+        {
+            --_hex->shown;
+        }
+
+        return;
+    }
+
+    if (_precision >= _hex->width)
+    {
+        _hex->shown = _precision;
+
+        return;
+    }
+
+    // the first digit dropped, and whether any after it is set
+    const unsigned first = _hex->digit[_precision];
+    int            rest  = 0;
+
+    for (int i = _precision + 1; i < _hex->width; ++i)
+    {
+        rest = ( (rest) ||
+                 (_hex->digit[i] != 0u) );
+    }
+
+    const unsigned odd = (_precision == 0) ? (_hex->lead & 1u)
+                                           : (_hex->digit[_precision - 1] & 1u);
+    const int      up  = ( (first > 8u) ||
+                           ( (first == 8u) &&
+                             ( (rest) ||
+                               (odd != 0u) ) ) );
+
+    // the carry, through the digits kept and into the lead
+    int i = _precision - 1;
+
+    while ( (up)      &&
+            (i >= 0)  &&
+            (_hex->digit[i] == 0xfu) )
+    {
+        _hex->digit[i] = 0u;
+        --i;
+    }
+
+    if (up)
+    {
+        if (i >= 0)
+        {
+            ++_hex->digit[i];
+        }
+        else
+        {
+            ++_hex->lead;
+        }
+    }
+
+    for (int k = _precision; k < _hex->width; ++k)
+    {
+        _hex->digit[k] = 0u;
+    }
+
+    _hex->shown = _precision;
+
+    return;
+}
+
+/**
+ * @brief The parts of an %a conversion's text for a double.
+ *
+ * @param[in] _bits       the double's bits, without a sign.
+ * @param[in] _precision  the digits after the point; negative when none is
+ *                        given.
+ * @return the lead digit, the fraction's digits, how many are written, and
+ *         the exponent.
  */
 static
 struct dj_libc_hex
@@ -1132,91 +1230,107 @@ d_libc_hex_digits(
 )
 {
     const int          field = (int)((_bits >> 52) & 0x7ffu);
-    struct dj_libc_hex hex   = { (field == 0) ? 0u : 1u,
-                                 _bits & (((uint64_t)1 << 52) - 1u), 13, 0 };
+    const uint64_t     frac  = _bits & (((uint64_t)1 << 52) - 1u);
+    struct dj_libc_hex hex   = {0};
 
-    hex.exp = (field != 0)      ? field - 1023
-            : (hex.frac != 0u)  ? -1022
-                                : 0;
+    hex.lead  = (field == 0) ? 0u : 1u;
+    hex.width = 13;
+    hex.shown = 13;
+    hex.exp   = (field != 0)  ? field - 1023
+              : (frac != 0u)  ? -1022
+                              : 0;
 
-    if (_precision < 0)
+    for (int i = 0; i < 13; ++i)
     {
-        while ( (hex.shown > 0) &&
-                (((hex.frac >> (4 * (13 - hex.shown))) & 0xfu) == 0u) )
-        {
-            --hex.shown;
-        }
+        hex.digit[i] = (unsigned char)((frac >> (48 - 4 * i)) & 0xfu);
     }
-    else if (_precision < 13)
-    {
-        const int      cut  = 4 * (13 - _precision);
-        const uint64_t rest = hex.frac & (((uint64_t)1 << cut) - 1u);
-        const uint64_t half = (uint64_t)1 << (cut - 1);
-        uint64_t       kept = hex.frac >> cut;
-        const unsigned odd  = (_precision == 0) ? (hex.lead & 1u)
-                                                : (unsigned)(kept & 1u);
 
-        if ( (rest > half) ||
-             ( (rest == half) &&
-               (odd != 0u) ) )
-        {
-            ++kept;
-        }
-
-        if ((kept >> (4 * _precision)) != 0u)
-        {
-            ++hex.lead;
-            kept = 0u;
-        }
-
-        hex.frac  = kept << cut;
-        hex.shown = _precision;
-    }
-    else
-    {
-        hex.shown = _precision;
-    }
+    d_libc_hex_shape(&hex,
+                     _precision);
 
     return hex;
 }
 
 /**
- * @brief Writes an %a or %A conversion from a double's bits.
+ * @brief The parts of an %La conversion's text for a long double.
+ *
+ * @param[in] _hi         the high half of its bits, without a sign.
+ * @param[in] _lo         the low half.
+ * @param[in] _precision  the digits after the point; negative when none is
+ *                        given.
+ * @return the lead digit, the fraction's digits, how many are written, and
+ *         the exponent.
+ */
+static
+struct dj_libc_hex
+d_libc_hex_digits_long(
+    uint64_t _hi,
+    uint64_t _lo,
+    int      _precision
+)
+{
+    const int          field = (int)((_hi >> 48) & 0x7fffu);
+    const uint64_t     top   = _hi & (((uint64_t)1 << 48) - 1u);
+    struct dj_libc_hex hex   = {0};
+
+    hex.lead  = (field == 0) ? 0u : 1u;
+    hex.width = 28;
+    hex.shown = 28;
+    hex.exp   = (field != 0)                       ? field - 16383
+              : ( (top != 0u) || (_lo != 0u) )     ? -16382
+                                                   : 0;
+
+    // the 48 bits of the high half, then the 64 of the low
+    for (int i = 0; i < 12; ++i)
+    {
+        hex.digit[i] = (unsigned char)((top >> (44 - 4 * i)) & 0xfu);
+    }
+
+    for (int i = 0; i < 16; ++i)
+    {
+        hex.digit[12 + i] = (unsigned char)((_lo >> (60 - 4 * i)) & 0xfu);
+    }
+
+    d_libc_hex_shape(&hex,
+                     _precision);
+
+    return hex;
+}
+
+/**
+ * @brief Writes an %a or %A conversion from a real's hexadecimal parts.
  *
  * @param[in,out] _out    the output: a stream's buffer, or a caller's.
  * @param[in]     _spec   the conversion's specification.
- * @param[in]     _bits   the double's bits.
+ * @param[in]     _hex    the real's parts, shaped to the precision.
  * @param[in]     _sign   its sign, as text.
  * @param[in]     _upper  nonzero for %A.
  *
- * %a and %A, from the bits: "0x1.8p+1", a subnormal "0x0.0000000000001p-1022",
- * 0 "0x0p+0". The prefix is the sign and 0x, so that a '0' flag's zeros go
- * after it.
+ * %a and %A, from the parts: "0x1.8p+1", a subnormal double
+ * "0x0.0000000000001p-1022", 0 "0x0p+0". The prefix is the sign and 0x, so
+ * that a '0' flag's zeros go after it.
  */
 static
 void
 d_libc_put_hex(
     struct dj_libc_out*        _out,
     const struct dj_libc_spec* _spec,
-    uint64_t                   _bits,
+    const struct dj_libc_hex*  _hex,
     const char*                _sign,
     int                        _upper
 )
 {
-    const char*              set   = _upper ? "0123456789ABCDEF"
-                                            : "0123456789abcdef";
-    const struct dj_libc_hex hex   = d_libc_hex_digits(_bits,
-                                                       _spec->precision);
-    const uint64_t           frac  = hex.frac;
-    const unsigned           lead  = hex.lead;
-    const int                shown = hex.shown;
-    const int                exp   = hex.exp;
-    const int                point = ( (shown > 0) ||
-                                       (_spec->alt) );
-    const int                e     = (exp < 0) ? -exp : exp;
-    char                     exponent[12];  // filled before it is read
-    char                     prefix[4];     // filled before it is read
-    int                      n     = 0;
+    const char*    set   = _upper ? "0123456789ABCDEF"
+                                  : "0123456789abcdef";
+    const unsigned lead  = _hex->lead;
+    const int      shown = _hex->shown;
+    const int      exp   = _hex->exp;
+    const int      point = ( (shown > 0) ||
+                             (_spec->alt) );
+    const int      e     = (exp < 0) ? -exp : exp;
+    char           exponent[12];  // filled before it is read
+    char           prefix[4];     // filled before it is read
+    int            n     = 0;
 
     int rest = e;
 
@@ -1278,7 +1392,7 @@ d_libc_put_hex(
     for (int i = 0; i < shown; ++i)
     {
         d_libc_put(_out,
-                   (i < 13) ? set[(frac >> (48 - 4 * i)) & 0xfu] : '0');
+                   (i < _hex->width) ? set[_hex->digit[i]] : '0');
     }
 
     d_libc_put(_out,
@@ -1303,6 +1417,160 @@ d_libc_put_hex(
 }
 
 /**
+ * @brief Writes a real's decimal digits as a conversion lays them out.
+ *
+ * @param[in,out] _out    the output: a stream's buffer, or a caller's.
+ * @param[in]     _spec   the conversion's specification.
+ * @param[in,out] _a      the magnitude's digits, exact; rounded to the
+ *                        conversion's precision.
+ * @param[in]     _sign   its sign, as text.
+ * @param[in]     _upper  nonzero for %E, %F or %G.
+ *
+ * %f %e %g, rounded half to even, the sign as the prefix, so that a '0'
+ * flag's zeros go after it.
+ */
+static
+void
+d_libc_put_decimal(
+    struct dj_libc_out*        _out,
+    const struct dj_libc_spec* _spec,
+    struct dj_libc_decimal*    _a,
+    const char*                _sign,
+    int                        _upper
+)
+{
+    const char                 conv  = _spec->conv;
+    const struct dj_libc_shape shape =
+        d_libc_shape_real(_a, (char)(_upper ? conv + ('a' - 'A') : conv),
+                          (_spec->precision < 0) ? 6 : _spec->precision,
+                          _spec->alt);
+    const int length = (int)strlen(_sign) + d_libc_real_length(_a,
+                                                               &shape);
+    const int pad    = (_spec->width > length) ? _spec->width - length : 0;
+
+    if ( (!_spec->left) &&
+         (!_spec->zero) )
+    {
+        d_libc_put_n(_out,
+                     ' ',
+                     pad);
+    }
+
+    for (const char* p = _sign; *p != '\0'; ++p)
+    {
+        d_libc_put(_out,
+                   *p);
+    }
+
+    if ( (!_spec->left) &&
+         _spec->zero )
+    {
+        d_libc_put_n(_out,
+                     '0',
+                     pad);
+    }
+
+    d_libc_put_real(_out,
+                    _a,
+                    &shape,
+                    _upper);
+
+    if (_spec->left)
+    {
+        d_libc_put_n(_out,
+                     ' ',
+                     pad);
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes a real conversion of a long double, exactly.
+ *
+ * @param[in,out] _out    the output: a stream's buffer, or a caller's.
+ * @param[in]     _spec   the conversion's specification.
+ * @param[in]     _value  the long double, binary128.
+ *
+ * %Lf %Le %Lg %La and their capitals, as the double's, from binary128's bits:
+ * every digit the value's own, through a decimal wide enough for the longest.
+ */
+static
+void
+d_libc_convert_long(
+    struct dj_libc_out*        _out,
+    const struct dj_libc_spec* _spec,
+    long double                _value
+)
+{
+    const char conv      = _spec->conv;
+    const int  upper     = ( (conv >= 'A') &&
+                             (conv <= 'Z') );
+    uint64_t   halves[2] = {0u, 0u};  // the low half first, as wasm32 lays it
+
+    __builtin_memcpy(halves,
+                     &_value,
+                     sizeof(halves));
+
+    const uint64_t lo   = halves[0];
+    const uint64_t hi   = halves[1] & ~((uint64_t)1 << 63);
+    const char*    sign = ((halves[1] >> 63) != 0u) ? "-"
+                        : _spec->plus               ? "+"
+                        : _spec->space              ? " "
+                                                    : "";
+
+    if (((hi >> 48) & 0x7fffu) == 0x7fffu)
+    {
+        const int   nan  = ( ((hi << 16) != 0u) ||
+                             (lo != 0u) );
+        const char* body = nan ? (upper ? "NAN" : "nan")
+                               : (upper ? "INF" : "inf");
+
+        d_libc_emit(_out,
+                    _spec,
+                    sign,
+                    0,
+                    body,
+                    3,
+                    0);
+
+        return;
+    }
+
+    if ( (conv == 'a') ||
+         (conv == 'A') )
+    {
+        const struct dj_libc_hex hex = d_libc_hex_digits_long(hi,
+                                                              lo,
+                                                              _spec->precision);
+
+        d_libc_put_hex(_out,
+                       _spec,
+                       &hex,
+                       sign,
+                       upper);
+
+        return;
+    }
+
+    // the magnitude's digits, up to binary128's 11,530, on the stack (the kit
+    // gives it 1 MiB)
+    unsigned char          digits[D_LIBC_DECIMAL_WIDE + D_LIBC_DECIMAL_SPARE];
+    struct dj_libc_decimal a = {digits, D_LIBC_DECIMAL_WIDE, 0, 0, 0};
+
+    d_libc_decimal_from_long(&a,
+                             hi,
+                             lo);
+    d_libc_put_decimal(_out,
+                       _spec,
+                       &a,
+                       sign,
+                       upper);
+
+    return;
+}
+
+/**
  * @brief Writes a real conversion, exactly.
  *
  * @param[in,out] _out   the output: a stream's buffer, or a caller's.
@@ -1310,9 +1578,10 @@ d_libc_put_hex(
  * @param[in,out] _args  the arguments; the conversion's value is taken.
  *
  * %f %F %e %E %g %G %a %A, exactly: every digit the double's own, at any
- * precision, rounded half to even, as glibc writes them. Its sign is the
- * prefix, so that a '0' flag's zeros go after it; infinity and NaN are padded
- * with spaces, and a NaN with its sign bit set is written -nan.
+ * precision, rounded half to even, as glibc writes them; with L, a long
+ * double's, as d_libc_convert_long writes it. Its sign is the prefix, so that
+ * a '0' flag's zeros go after it; infinity and NaN are padded with spaces, and
+ * a NaN with its sign bit set is written -nan.
  */
 static
 void
@@ -1322,6 +1591,18 @@ d_libc_convert_real(
     va_list*                   _args
 )
 {
+    // a long double is taken whole, so that the arguments after it stay in
+    // their places
+    if (_spec->length == 4)
+    {
+        d_libc_convert_long(_out,
+                            _spec,
+                            va_arg(*_args,
+                                   long double));
+
+        return;
+    }
+
     const double v     = va_arg(*_args,
                                 double);
     const char   conv  = _spec->conv;
@@ -1359,9 +1640,12 @@ d_libc_convert_real(
     if ( (conv == 'a') ||
          (conv == 'A') )
     {
+        const struct dj_libc_hex hex = d_libc_hex_digits(bits,
+                                                         _spec->precision);
+
         d_libc_put_hex(_out,
                        _spec,
-                       bits,
+                       &hex,
                        sign,
                        upper);
 
@@ -1378,48 +1662,11 @@ d_libc_convert_real(
                      sizeof(magnitude));
     d_libc_decimal_from_double(&a,
                                magnitude);
-
-    const struct dj_libc_shape shape =
-        d_libc_shape_real(&a, (char)(upper ? conv + ('a' - 'A') : conv),
-                          (_spec->precision < 0) ? 6 : _spec->precision,
-                          _spec->alt);
-    const int length = (int)strlen(sign) + d_libc_real_length(&a,
-                                                              &shape);
-    const int pad    = (_spec->width > length) ? _spec->width - length : 0;
-
-    if ( (!_spec->left) &&
-         (!_spec->zero) )
-    {
-        d_libc_put_n(_out,
-                     ' ',
-                     pad);
-    }
-
-    for (const char* p = sign; *p != '\0'; ++p)
-    {
-        d_libc_put(_out,
-                   *p);
-    }
-
-    if ( (!_spec->left) &&
-         _spec->zero )
-    {
-        d_libc_put_n(_out,
-                     '0',
-                     pad);
-    }
-
-    d_libc_put_real(_out,
-                    &a,
-                    &shape,
-                    upper);
-
-    if (_spec->left)
-    {
-        d_libc_put_n(_out,
-                     ' ',
-                     pad);
-    }
+    d_libc_put_decimal(_out,
+                       _spec,
+                       &a,
+                       sign,
+                       upper);
 
     return;
 }

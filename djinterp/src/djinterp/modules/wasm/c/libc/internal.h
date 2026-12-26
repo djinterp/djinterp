@@ -227,6 +227,21 @@ d_libc_decimal_from_double(
 );
 
 /**
+ * @brief The decimal digits of a long double, exactly.
+ *
+ * @param[out] _a   receives the digits; of D_LIBC_DECIMAL_WIDE's room.
+ * @param[in]  _hi  the high half of its bits, binary128's; finite, and the
+ *                  sign apart.
+ * @param[in]  _lo  the low half.
+ */
+void
+d_libc_decimal_from_long(
+    struct dj_libc_decimal* _a,
+    uint64_t                _hi,
+    uint64_t                _lo
+);
+
+/**
  * @brief Rounds a decimal to a number of digits, half to even.
  *
  * @param[in,out] _a   the decimal.

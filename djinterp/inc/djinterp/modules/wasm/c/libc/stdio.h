@@ -4,7 +4,9 @@
 * Formatting into a buffer, and two streams, for a wasm32 build. Everything
 * is formatted here, reals exactly: every digit of %f, %e, %g and %a is the
 * double's own, at any precision, rounded half to even, as glibc writes it
-* (a library built with D_CFG_WASM_REALS_HOST asks the host instead).
+* (a library built with D_CFG_WASM_REALS_HOST asks the host instead), and
+* with L, a long double's, binary128's on wasm32, in every build (the host's
+* writer has a double's precision alone).
 *   Standard output and standard error are written through the host's
 * d_host_write. Nothing is held back: each call writes what it has, so
 * fflush has nothing to do. A write the host cannot take whole sets the
@@ -37,7 +39,7 @@
 * path:      /inc/djinterp/modules/wasm/c/libc/stdio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_STDIO_H

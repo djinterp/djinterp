@@ -12,7 +12,8 @@
 #                   TZ=UTC: every day from 1601 to 9999.
 #     real          real_transcript.c, the same way: printf's reals and
 #                   strtod, 100,000 cases of each kind (D_WASM_CHECK_REALS
-#                   sets another count), and fmod.
+#                   sets another count); strtof, strtold, printf's long
+#                   double and binary128's helpers; and fmod.
 #     libc_host     libc_transcript.c again, against an archive built with
 #                   D_CFG_WASM_REALS=D_CFG_WASM_REALS_HOST: reals through
 #                   the host's old imports.
@@ -44,7 +45,7 @@
 # path:      /tests/djinterp/modules/wasm/c/check/libc.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.11.18
+#                                                            revised: 2026.12.25
 #*******************************************************************************
 set -u
 

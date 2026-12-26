@@ -14,7 +14,9 @@
 * same nudged up by a digit past the 800th, which must round up; and the
 * edges of overflow and underflow, with errno.
 *   strtof and strtold the same way, a float's and binary128's halfway points
-* among them, nudged past their readers' rooms (800 and 11,600 digits).
+* among them, nudged past their readers' rooms (800 and 11,600 digits); and
+* printf's long double, through %Le, %Lf, %Lg and %La, which the native build
+* writes with glibc's strfromf128 where its long double is not binary128.
 *   A long double's comparisons and conversions to and from a double and a
 * float, which wasm32 gets from the library's helpers: random values, NaNs,
 * infinities, zeros, and values near a double's and a float's edges.
@@ -1042,6 +1044,181 @@ d_check_real_reading_narrow_and_wide(
 }
 
 /**
+ * @brief Writes a binary128 value through one conversion: the wasm build's
+ *        snprintf with L, or, where the native long double is not binary128,
+ *        glibc's strfromf128.
+ *
+ * @param[out] _out        receives the text.
+ * @param[in]  _size       its size in bytes.
+ * @param[in]  _conv       the conversion: e, f, g or a.
+ * @param[in]  _precision  the precision; negative for none.
+ * @param[in]  _x          the value.
+ * @return what snprintf returns.
+ */
+static
+int
+d_check_real_format_quad(
+    char*         _out,
+    size_t        _size,
+    char          _conv,
+    int           _precision,
+    dj_check_quad _x
+)
+{
+    char format[16];  // filled before it is read
+
+#if (LDBL_MANT_DIG == 113)
+    if (_precision < 0)
+    {
+        snprintf(format, sizeof(format), "%%L%c", _conv);
+
+        return snprintf(_out, _size, format, _x);
+    }
+
+    snprintf(format, sizeof(format), "%%.%dL%c", _precision, _conv);
+
+    return snprintf(_out, _size, format, _x);
+#else
+    if (_precision < 0)
+    {
+        snprintf(format, sizeof(format), "%%%c", _conv);
+    }
+    else
+    {
+        snprintf(format, sizeof(format), "%%.%d%c", _precision, _conv);
+    }
+
+    return strfromf128(_out, _size, format, _x);
+#endif
+}
+
+/**
+ * @brief Records one binary128 value through each conversion, at precisions
+ *        drawn for it.
+ *
+ * @param[in,out] _kind  the kind of case: its name, count and hash.
+ * @param[in]     _hi    the high half of its bits.
+ * @param[in]     _lo    the low half.
+ */
+static
+void
+d_check_real_print_quad(
+    struct dj_check_real_kind* _kind,
+    uint64_t                   _hi,
+    uint64_t                   _lo
+)
+{
+    static const char conversions[] = "efga";
+    static char       text[12000];
+    static char       line[12100];
+    const uint64_t    halves[2]     = {_lo, _hi};  // low first in both builds
+    dj_check_quad     x;  // filled before it is read
+
+    memcpy(&x,
+           halves,
+           sizeof(x));
+
+    for (int c = 0; c < 4; ++c)
+    {
+        // no precision a time in five; else 0 to 40
+        const int precision = (d_check_real_below(5) == 0)
+                                  ? -1
+                                  : (int)d_check_real_below(41);
+        const int written   = d_check_real_format_quad(text,
+                                                       sizeof(text),
+                                                       conversions[c],
+                                                       precision,
+                                                       x);
+
+        snprintf(line, sizeof(line), "%c %d %d|%s|%016llx%016llx",
+                 conversions[c], precision, written, text,
+                 (unsigned long long)_hi, (unsigned long long)_lo);
+        d_check_real_record(_kind,
+                            line);
+    }
+
+    return;
+}
+
+/**
+ * @brief The printing cases of a long double: random binary128 bits, values
+ *        with few bits, and the edges, each through %Le, %Lf, %Lg and %La.
+ *
+ * @param[in] _cases  how many random cases, of which a 400th are run: a
+ *                    long double's digits run to 11,530.
+ */
+static
+void
+d_check_real_printing_wide(
+    long _cases
+)
+{
+    struct dj_check_real_kind random = { "print long random", 0,
+                                         0xcbf29ce484222325ull };
+    struct dj_check_real_kind few    = { "print long few bits", 0,
+                                         0xcbf29ce484222325ull };
+    struct dj_check_real_kind edges  = { "print long edges", 0,
+                                         0xcbf29ce484222325ull };
+
+    printf("== printing a long double\n");
+
+    for (long i = 0; i < _cases / 400; ++i)
+    {
+        uint64_t hi = d_check_real_next();
+        uint64_t lo = d_check_real_next();
+
+        // finite: an exponent field of every bit set is infinity or NaN
+        if (((hi >> 48) & 0x7fffu) == 0x7fffu)
+        {
+            hi ^= (uint64_t)1 << 62;
+        }
+
+        d_check_real_print_quad(&random,
+                                hi,
+                                lo);
+    }
+
+    for (long i = 0; i < _cases / 400; ++i)
+    {
+        // a few bits, near 1, so that a precision often cuts at an exact half
+        const uint64_t field = 16383u - 40u + d_check_real_below(80);
+        const uint64_t top   = d_check_real_next() &
+                               ((uint64_t)0xffff << 32);
+
+        d_check_real_print_quad(&few,
+                                (d_check_real_below(2) << 63) |
+                                    (field << 48) | (top >> 16),
+                                0u);
+    }
+
+    // 0, the least subnormal, the greatest subnormal, the least normal, 1, the
+    // greatest value, -0, infinity, NaN
+    const uint64_t edge_bits[][2] = {
+        { 0u, 0u }, { 0u, 1u },
+        { 0x0000ffffffffffffull, 0xffffffffffffffffull },
+        { 0x0001000000000000ull, 0u }, { 0x3fff000000000000ull, 0u },
+        { 0x7ffeffffffffffffull, 0xffffffffffffffffull },
+        { 0x8000000000000000ull, 0u }, { 0x7fff000000000000ull, 0u },
+        { 0x7fff800000000000ull, 0u }, { 0xffff000000000000ull, 0u },
+        { 0x3ffb999999999999ull, 0x999999999999999aull }
+    };
+
+    for (size_t i = 0; i < sizeof(edge_bits) / sizeof(edge_bits[0]); ++i)
+    {
+        d_check_real_print_quad(&edges,
+                                edge_bits[i][0],
+                                edge_bits[i][1]);
+    }
+
+    printf("%s %ld: %016llx\n%s %ld: %016llx\n%s %ld: %016llx\n",
+           random.name, random.count, (unsigned long long)random.hash,
+           few.name, few.count, (unsigned long long)few.hash, edges.name,
+           edges.count, (unsigned long long)edges.hash);
+
+    return;
+}
+
+/**
  * @brief Draws a binary128 value's bits: random, often a NaN, an infinity, a
  *        zero, or near a double's or a float's edges.
  *
@@ -1284,6 +1461,7 @@ main(void)
                                                  10) : 100000L;
 
     d_check_real_printing(cases);
+    d_check_real_printing_wide(cases);
     d_check_real_reading(cases);
     d_check_real_reading_narrow_and_wide(cases);
     d_check_real_quad_helpers(cases);

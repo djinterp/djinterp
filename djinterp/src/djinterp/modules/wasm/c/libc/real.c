@@ -2,7 +2,8 @@
 * djinterp [wasm]                                                         real.c
 *
 * Reals to text and text to reals, exactly, in C: what printf's %f, %e, %g
-* and %a, and strtof, strtod and strtold, stand on; and the helpers clang calls for a long double's comparisons and
+* and %a, of a double and of a long double, and strtof, strtod and strtold,
+* stand on; and the helpers clang calls for a long double's comparisons and
 * its conversions to and from a float and a double.
 *   A double is a whole number times a power of two, so its decimal digits
 * are finite: at most 767 significant ones. They are held whole in a decimal
@@ -378,6 +379,70 @@ d_libc_decimal_from_double(
     {
         tmp[n++]  = (unsigned char)(mant % 10u);
         mant     /= 10u;
+    }
+
+    for (int i = 0; i < n; ++i)
+    {
+        _a->d[i] = tmp[n - 1 - i];
+    }
+
+    _a->nd = n;
+    _a->dp = n;
+    d_libc_decimal_trim(_a);
+    d_libc_decimal_shift(_a,
+                         exp);
+
+    return;
+}
+
+/*
+d_libc_decimal_from_long
+  The long double's significand, its implicit bit included, as decimal digits,
+divided out of four limbs of 32 bits, then shifted by its power of two: every
+digit exact, given the room binary128 needs.
+*/
+void
+d_libc_decimal_from_long(
+    struct dj_libc_decimal* _a,
+    uint64_t                _hi,
+    uint64_t                _lo
+)
+{
+    const int     field = (int)((_hi >> 48) & 0x7fffu);
+    const int     exp   = (field == 0) ? -16494 : field - 16495;
+    uint32_t      limb[4];   // the significand, most significant first
+    unsigned char tmp[40];   // filled before it is read
+    int           n     = 0;
+
+    _hi &= ((uint64_t)1 << 48) - 1u;
+    _hi |= (field == 0) ? 0u : ((uint64_t)1 << 48);
+
+    limb[0] = (uint32_t)(_hi >> 32);
+    limb[1] = (uint32_t)_hi;
+    limb[2] = (uint32_t)(_lo >> 32);
+    limb[3] = (uint32_t)_lo;
+
+    _a->nd    = 0;
+    _a->dp    = 0;
+    _a->trunc = 0;
+
+    // a digit at a time, the least first, while any limb is left
+    while ( (limb[0] != 0u)  ||
+            (limb[1] != 0u)  ||
+            (limb[2] != 0u)  ||
+            (limb[3] != 0u) )
+    {
+        uint64_t rest = 0u;
+
+        for (int i = 0; i < 4; ++i)
+        {
+            const uint64_t part = (rest << 32) | limb[i];
+
+            limb[i] = (uint32_t)(part / 10u);
+            rest    = part % 10u;
+        }
+
+        tmp[n++] = (unsigned char)rest;
     }
 
     for (int i = 0; i < n; ++i)
