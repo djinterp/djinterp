@@ -1,8 +1,9 @@
 /*******************************************************************************
 * djinterp [net]                                                     ssh_tests.h
 *
-* Tests of SSH channels, and of a channel as a net.h connection.
-*   Each test runs a real session - options, connect, authenticate - over
+* Tests of SSH channels, of a channel as a net.h connection, and of the
+* known_hosts files a host's key is judged by.
+*   Each channel test runs a real session - options, connect, authenticate - over
 * the toy SSH engine of net_tests_ssh_toy.h, which needs no SSH library and
 * no server: a channel reads what the test scripted and keeps what it is
 * sent, and each engine failure is placed exactly where a test asks for it.
@@ -16,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -32,7 +33,8 @@ TABLE OF CONTENTS
     -----
     1.  Channels
     2.  Channels as connections
-    3.  The section
+    3.  Known hosts
+    4.  The sections
 */
 
 #ifndef DJINTERP_NET_SSH_SSH_TESTS_H
@@ -193,10 +195,39 @@ d_tests_ssh_view_unopened(
     struct dj_test_suite* _suite
 );
 
-// 2.3    The section
+// 2.3    Known hosts
 //------------------------------------------------------------------------------
 bool
+d_tests_ssh_known_hosts_names(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_ssh_known_hosts_verdicts(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_ssh_known_hosts_refusals(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_ssh_known_hosts_added(
+    struct dj_test_suite* _suite
+);
+
+// 2.4    The sections
+//------------------------------------------------------------------------------
+// the suite's own, which needs no server, and c_net_ssh_live_tests', against
+// the one the environment names (ssh_tests_live.c)
+bool
 d_tests_ssh(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_ssh_live_section(
     struct dj_test_suite* _suite
 );
 

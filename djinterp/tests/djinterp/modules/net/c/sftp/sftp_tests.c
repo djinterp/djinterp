@@ -10,6 +10,7 @@
 *   Integration variables: SFTP_TEST_PORT (on 127.0.0.1), SFTP_TEST_USER,
 * SFTP_TEST_KEY (a private key file), SFTP_TEST_DIR (a scratch directory the
 * user may write), and SFTP_TEST_KNOWN_HOSTS (a file to record the host in).
+* scripts/ci/sshd_up.sh starts OpenSSH's sshd and prints them.
 *   The suite's section, d_tests_sftp, opens module sftp and runs each
 * scenario as a test of its own; without the variables, the integration is
 * a skipped test.
@@ -19,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./sftp_tests.h"  // corresponding header
 // std

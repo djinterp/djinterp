@@ -11,7 +11,8 @@
 # server, with GCC, Clang and MSVC; and, with GCC and Clang, the suites
 # labelled needs-server against real servers: PostgreSQL and MariaDB as
 # service containers, MongoDB's replica set and standalone server started by
-# scripts/ci/mongodb_up.sh, and Dovecot's LMTP by scripts/ci/lmtp_up.sh.
+# scripts/ci/mongodb_up.sh, Dovecot's LMTP by scripts/ci/lmtp_up.sh, and
+# OpenSSH's sshd by scripts/ci/sshd_up.sh.
 # And the wasm module's checks: its small C library and the module, built
 # for wasm32 with clang 18 and run in node 22, against the same programs
 # built natively. And filesys's two: its width harnesses run natively and in
@@ -295,7 +296,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libpq-dev libmariadb-dev libmongoc-dev \
-                                  libbson-dev libssl-dev zlib1g-dev
+                                  libbson-dev libssl-dev libssh2-1-dev \
+                                  zlib1g-dev
 
       - name: MongoDB, a replica set and a standalone server
         run: bash scripts/ci/mongodb_up.sh 8.0 >> "$GITHUB_ENV"
@@ -304,6 +306,11 @@ jobs:
       # the runner's user; its six settings are all the script prints
       - name: Dovecot's LMTP
         run: bash scripts/ci/lmtp_up.sh >> "$GITHUB_ENV"
+
+      #   OpenSSH's sshd for the SSH client's live tests and SFTP's, as the
+      # runner's user; its settings are all the script prints
+      - name: OpenSSH's sshd
+        run: bash scripts/ci/sshd_up.sh >> "$GITHUB_ENV"
 
       - name: configure
         id: configure
@@ -329,6 +336,17 @@ jobs:
           ctest --test-dir "$RUNNER_TEMP/build" -C Debug
           --label-regex needs-server --output-on-failure --parallel 2
           --timeout 600
+
+      #   SFTP's suite needs no server but for its last test, which it skips
+      # where none is named, as in every other job; sshd_up.sh names one here
+      - name: SFTP's suite, against a real server too
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        run: |
+          cmake --build "$RUNNER_TEMP/build" --config Debug --parallel 4 \
+                --target c_net_sftp_tests
+          ctest --test-dir "$RUNNER_TEMP/build" -C Debug \
+                --tests-regex '^c_net_sftp_tests$' --output-on-failure \
+                --timeout 600
 
   wasm:
     runs-on: ubuntu-24.04
