@@ -173,11 +173,13 @@
 #include "../../../../inc/re_std/cpp/optional/optional"
 #include "../../../../inc/re_std/cpp/print/print"
 #include "../../../../inc/re_std/cpp/print/print_ostream.hpp"
+#include "../../../../inc/re_std/cpp/queue/queue"
 #include "../../../../inc/re_std/cpp/random/random"
 #include "../../../../inc/re_std/cpp/ranges/ranges"
 #include "../../../../inc/re_std/cpp/ratio/ratio"
 #include "../../../../inc/re_std/cpp/source_location/source_location"
 #include "../../../../inc/re_std/cpp/span/span"
+#include "../../../../inc/re_std/cpp/stack/stack"
 #include "../../../../inc/re_std/cpp/string/string"
 #include "../../../../inc/re_std/cpp/string_view/string_view"
 #include "../../../../inc/re_std/cpp/system_error/system_error"
@@ -292,6 +294,33 @@ namespace
                  (numbers.back() == 8) );
     }
 
+    /**
+     * @brief Tests the three adaptors, each with what it gives back first.
+     *
+     * @return true if each gives the one it should.
+     */
+    bool adaptors_right()
+    {
+        re_std::stack<int>          last;
+        re_std::queue<int>          first;
+        re_std::priority_queue<int> greatest;
+
+        for (int i = 0; i < 9; ++i)
+        {
+            last.push((i * 4) % 9);
+            first.push((i * 4) % 9);
+            greatest.push((i * 4) % 9);
+        }
+
+        first.pop();
+        greatest.pop();
+
+        return ( (last.top() == 5)      &&
+                 (first.front() == 4)   &&
+                 (greatest.top() == 7)  &&
+                 (greatest.size() == 8) );
+    }
+
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     /**
@@ -319,6 +348,7 @@ int main()
     failed += report("vectors", vectors_right());
     failed += report("list", list_right());
     failed += report("deque", deque_right());
+    failed += report("adaptors", adaptors_right());
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     failed += report("duration", duration_right());
 #endif

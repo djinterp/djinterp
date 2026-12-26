@@ -1760,13 +1760,17 @@ private:
      * @param[in,out] _other  the other room.
      * @param[in]     _index  the place of the new ones.
      * @param[in]     _count  how many they are.
+     * @param[in]     _rest   how many elements go behind them; counted before
+     *                        the room was asked for, for GCC does not see that
+     *                        the size is still what it was, and warns.
      */
     RE_STD_CONSTEXPR_CPP20
     void
     m_move_around(
         room&     _other,
         size_type _index,
-        size_type _count
+        size_type _count,
+        size_type _rest
     )
     {
         Allocator&  allocator = m_head.memory();
@@ -1786,7 +1790,7 @@ private:
                                      to);
         work::transfer(allocator,
                        from + _index,
-                       from + m_size,
+                       from + _index + _rest,
                        to + _index + _count);
         before.keep();
         fresh.keep();
@@ -1823,6 +1827,8 @@ private:
 
         if (_count > m_room - m_size)
         {
+            const size_type rest = m_size - _index;
+
             room        other(m_head.memory(),
                               m_growth(_count));
             Type* const to = other.start() + _index;
@@ -1832,7 +1838,8 @@ private:
                           to + _count);
             m_move_around(other,
                           _index,
-                          _count);
+                          _count,
+                          rest);
 
             return;
         }
@@ -2175,6 +2182,8 @@ private:
         Args&&... _args
     )
     {
+        const size_type rest = m_size - _index;
+
         room other(m_head.memory(),
                    m_growth(1));
 
@@ -2183,7 +2192,8 @@ private:
                    re_std::forward<Args>(_args)...);
         m_move_around(other,
                       _index,
-                      1);
+                      1,
+                      rest);
 
         return;
     }
@@ -2418,6 +2428,8 @@ private:
         const Value& _value
     )
     {
+        const size_type rest = m_size - _index;
+
         room other(m_head.memory(),
                    m_growth(1));
 
@@ -2426,7 +2438,8 @@ private:
                    _value);
         m_move_around(other,
                       _index,
-                      1);
+                      1,
+                      rest);
 
         return;
     }

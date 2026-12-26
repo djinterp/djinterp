@@ -3,7 +3,8 @@
 *
 *   What the suites of re_std's containers put into them: objects that are
 * counted and that may throw, allocators that know what they gave and that may
-* refuse, and numbers that are the same at every run.
+* refuse, a container that asks for no room, and numbers that are the same at
+* every run.
 *
 *
 * requires:  C++98 <--> C++26
@@ -20,7 +21,9 @@ TABLE OF CONTENTS
     --------
 2.  ALLOCATORS
     ----------
-3.  NUMBERS
+3.  A CONTAINER
+    -----------
+4.  NUMBERS
     -------
 */
 
@@ -654,7 +657,129 @@ endures(
 
 
 //==============================================================================
-// 3.  NUMBERS
+// 3.  A CONTAINER
+//==============================================================================
+
+// fixed
+//   class: a container that has the room for its elements in itself. It works
+// in a constant expression from C++14 on, and has what the adaptors need of one
+// and no more.
+template<typename    Type,
+         std::size_t Count>
+class fixed
+{
+public:
+    typedef Type        value_type;
+    typedef Type&       reference;
+    typedef const Type& const_reference;
+    typedef std::size_t size_type;
+    typedef Type*       iterator;
+
+    RE_STD_CONSTEXPR_CPP14
+    fixed()
+        : m_items(),
+          m_size(0)
+    {}
+
+    RE_STD_CONSTEXPR_CPP14
+    bool
+    empty() const
+    {
+        return (m_size == 0);
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    size_type
+    size() const
+    {
+        return m_size;
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    begin()
+    {
+        return m_items;
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    end()
+    {
+        return m_items + m_size;
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    reference
+    front()
+    {
+        return m_items[0];
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    const_reference
+    front() const
+    {
+        return m_items[0];
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    reference
+    back()
+    {
+        return m_items[m_size - 1];
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    const_reference
+    back() const
+    {
+        return m_items[m_size - 1];
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    void
+    push_back(
+        const Type& _value
+    )
+    {
+        m_items[m_size] = _value;
+        ++m_size;
+
+        return;
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    void
+    pop_back()
+    {
+        --m_size;
+
+        return;
+    }
+
+    RE_STD_CONSTEXPR_CPP14
+    void
+    pop_front()
+    {
+        for (size_type i = 1; i < m_size; ++i)
+        {
+            m_items[i - 1] = m_items[i];
+        }
+
+        --m_size;
+
+        return;
+    }
+
+private:
+    Type      m_items[Count];
+    size_type m_size;
+};
+
+
+//==============================================================================
+// 4.  NUMBERS
 //==============================================================================
 
 // dice

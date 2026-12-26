@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   134 class templates of re_std, each made whole for one set of arguments, so
+*   137 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -75,6 +75,8 @@
 #include "../../../../inc/re_std/cpp/memory/unique_ptr.hpp"
 #include "../../../../inc/re_std/cpp/memory/weak_ptr.hpp"
 #include "../../../../inc/re_std/cpp/optional/optional.hpp"
+#include "../../../../inc/re_std/cpp/queue/priority_queue.hpp"
+#include "../../../../inc/re_std/cpp/queue/queue.hpp"
 #include "../../../../inc/re_std/cpp/random/binomial_distribution.hpp"
 #include "../../../../inc/re_std/cpp/random/cauchy_distribution.hpp"
 #include "../../../../inc/re_std/cpp/random/chi_squared_distribution.hpp"
@@ -128,6 +130,7 @@
 #include "../../../../inc/re_std/cpp/ranges/zip_transform_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/zip_view.hpp"
 #include "../../../../inc/re_std/cpp/span/span.hpp"
+#include "../../../../inc/re_std/cpp/stack/stack.hpp"
 #include "../../../../inc/re_std/cpp/streambuf/basic_streambuf.hpp"
 #include "../../../../inc/re_std/cpp/string/basic_string.hpp"
 #include "../../../../inc/re_std/cpp/string_view/basic_string_view.hpp"
@@ -334,6 +337,12 @@ template class re_std::weak_ptr<int>;
 // re_std/cpp/optional/optional.hpp
 template class re_std::optional<int>;
 
+// re_std/cpp/queue/priority_queue.hpp
+template class re_std::priority_queue<int>;
+
+// re_std/cpp/queue/queue.hpp
+template class re_std::queue<int>;
+
 // re_std/cpp/random/binomial_distribution.hpp
 template class re_std::binomial_distribution<int>;
 
@@ -513,6 +522,9 @@ template class re_std::ranges::zip_view<std::string>;
 
 // re_std/cpp/span/span.hpp
 template class re_std::span<int>;
+
+// re_std/cpp/stack/stack.hpp
+template class re_std::stack<int>;
 
 // re_std/cpp/streambuf/basic_streambuf.hpp
 template class re_std::basic_streambuf<char>;

@@ -19,7 +19,7 @@
 # path:      /scripts/ci/check_umbrellas.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.25
 #*******************************************************************************
 import argparse
 import os
@@ -47,9 +47,10 @@ LEFT_OUT = {
     # the overloads that take a std::locale: it brings <locale> in, so it is
     # asked for
     'format':  {'format_locale.hpp'},
-    # what the containers ask of an allocator and do with their elements,
-    # which is theirs to include
-    'memory':  {'container_elements.hpp', 'container_memory.hpp'},
+    # what the containers ask of an allocator and do with their elements, and
+    # what the container adaptors share, which is theirs to include
+    'memory':  {'container_adaptor.hpp', 'container_elements.hpp',
+                'container_memory.hpp'},
     # those that take a std::ostream, which bring <locale> in too
     'print':   {'print_ostream.hpp'},
     # two traits of std's <iterator>, and one that needs what is not here yet

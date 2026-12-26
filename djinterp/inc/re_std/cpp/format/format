@@ -13,7 +13,8 @@
 * dynamic_format and the pointers' type P.
 *
 *   THE FORMATTERS OF TIMES come too where re_std's <chrono> is included, before
-* this or after it.
+* this or after it, and so do those of stacks and queues with <stack> and
+* <queue>.
 *
 *   ONE PART IS LEFT OUT: the overloads that take a std::locale, which are in
 * ./format_locale.hpp, for they bring <locale> in.
@@ -37,7 +38,7 @@
 * path:      /inc/re_std/cpp/format/format
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -66,6 +67,9 @@ VII.  STRINGS
 
 VIII. TIMES
       -----
+
+IX.   CONTAINER ADAPTORS
+      ------------------
 */
 
 #ifndef RE_STD_FORMAT_FORMAT
@@ -148,6 +152,21 @@ VIII. TIMES
 #if defined(RE_STD_CHRONO_TIME_ZONES_HPP)
     #include "../chrono/zone_format.hpp"
 #endif  // RE_STD_CHRONO_TIME_ZONES_HPP
+
+
+// =============================================================================
+// IX.  CONTAINER ADAPTORS
+// =============================================================================
+
+// those of <stack> and <queue>, where they are there; where they come later
+// they bring them themselves
+#if defined(RE_STD_STACK_STACK)
+    #include "../stack/stack_format.hpp"
+#endif  // RE_STD_STACK_STACK
+
+#if defined(RE_STD_QUEUE_QUEUE)
+    #include "../queue/queue_format.hpp"
+#endif  // RE_STD_QUEUE_QUEUE
 
 
 #endif  // RE_STD_FORMAT_FORMAT

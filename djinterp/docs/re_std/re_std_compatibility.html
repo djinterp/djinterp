@@ -170,7 +170,7 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-25, from the
-catalogue and a measurement of fa5de1993 with nine modules added, and
+catalogue and a measurement of fa5de1993 with eleven modules added, and
 chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
@@ -5813,6 +5813,258 @@ insert(const_iterator, T&amp;&amp;)</td>
 </tr>
 </tbody>
 </table>
+<h2 id="queue"><code>&lt;queue&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>queue&lt;T, Container&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>queue constructors</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>queue(InputIt, InputIt)</td>
+<td>C++23</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>queue(Container&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>queue(from_range_t, R&amp;&amp;)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>queue constructors with an allocator</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>queue deduction guides</td>
+<td>C++17</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>uses_allocator&lt;queue&gt;</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>empty / size / front / back</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>push(const T&amp;) / pop</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>push(T&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>emplace</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>push_range</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>swap (member)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>operator== / != / &lt; / &lt;= / &gt; / &gt;= (queue)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator&lt;=&gt; (queue)</td>
+<td>C++20</td>
+<td>C++20</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>swap (queue)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>formatter (queue)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++26</td>
+</tr>
+<tr class="odd">
+<td>priority_queue&lt;T, Container, Compare&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>priority_queue constructors</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>priority_queue(InputIt, InputIt, ...)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>priority_queue(..., Container&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>priority_queue(from_range_t, R&amp;&amp;, ...)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>priority_queue constructors with an allocator</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>priority_queue deduction guides</td>
+<td>C++17</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>uses_allocator&lt;priority_queue&gt;</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>empty / size / top (priority_queue)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>push(const T&amp;) / pop (priority_queue)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>push(T&amp;&amp;) (priority_queue)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>emplace (priority_queue)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>push_range (priority_queue)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>swap (member of priority_queue)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>swap (priority_queue)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>formatter (priority_queue)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++26</td>
+</tr>
+</tbody>
+</table>
 <h2 id="random"><code>&lt;random&gt;</code></h2>
 <table>
 <thead>
@@ -6875,6 +7127,146 @@ crend</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="stack"><code>&lt;stack&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>stack&lt;T, Container&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>stack constructors</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>stack(InputIt, InputIt)</td>
+<td>C++23</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>stack(Container&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>stack(from_range_t, R&amp;&amp;)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>stack constructors with an allocator</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>stack deduction guides</td>
+<td>C++17</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>uses_allocator&lt;stack&gt;</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>empty / size / top</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>push(const T&amp;) / pop</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>push(T&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>emplace</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>push_range</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>swap (member)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>operator== / != / &lt; / &lt;= / &gt; / &gt;= (stack)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator&lt;=&gt; (stack)</td>
+<td>C++20</td>
+<td>C++20</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>swap (stack)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>formatter (stack)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++26</td>
 </tr>
 </tbody>
 </table>

@@ -1,0 +1,48 @@
+/*******************************************************************************
+* djinterp [re_std]                                                        stack
+*
+* The umbrella of re_std's <stack>:
+*   stack<Type, Container>, which gives back first what was put in last; its
+* comparisons and its swap. All of it is there from C++98, but for what needs a
+* later language: moves, ranges and allocators beside a container.
+*
+*   ITS FORMATTER COMES WITH <format>: where re_std's <format> is included too,
+* before this or after it, "{}" of a stack works.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module; each facility has a header of its
+* own.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/stack/stack
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
+*                                                            revised: 2026.12.25
+*******************************************************************************/
+
+#ifndef RE_STD_STACK_STACK
+#define RE_STD_STACK_STACK 1
+
+// re_std
+#include "./stack.hpp"          // stack
+#include "./stack_compare.hpp"  // the six, and <=>
+#include "./stack_swap.hpp"     // swap
+
+// the formatter, where <format> is there; where <format> comes later it
+// brings it itself
+#if defined(RE_STD_FORMAT_FORMATTER_HPP)
+    #include "./stack_format.hpp"  // formatter
+#endif  // RE_STD_FORMAT_FORMATTER_HPP
+
+
+#endif  // RE_STD_STACK_STACK

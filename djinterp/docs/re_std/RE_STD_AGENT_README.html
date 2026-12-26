@@ -368,6 +368,13 @@ whose elements lie side by side has
 moves and destroys them, as bytes where it may, and has the sources that
 new ones are made of. <code>vector/vector_range.hpp</code> says whether a
 range can be counted first.</li>
+<li>What is a container with another face has
+<code>memory/container_adaptor.hpp</code>, as <code>&lt;stack&gt;</code>
+and <code>&lt;queue&gt;</code> do: the key by which re_std's own
+comparisons and formatters reach the protected container, what a
+constructor or a guide may take, and how a range is added to a container
+without <code>append_range</code>. Its formatter is
+<code>format/adaptor_formatter.hpp</code>'s.</li>
 <li>Fixed-width integers come from <code>cpp/cstdint/cstdint.hpp</code>.
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
@@ -844,7 +851,8 @@ other.</strong> <code>&lt;chrono&gt;</code>'s formatters need most of
 is. Each of the two umbrellas asks whether the other is there, by its
 guard, and the later one includes
 <code>chrono/chrono_format.hpp</code>. <code>chrono/time_zones.hpp</code>
-and <code>chrono/zone_format.hpp</code> do the same.</li>
+and <code>chrono/zone_format.hpp</code> do the same, and so do
+<code>&lt;stack&gt;</code> and <code>&lt;queue&gt;</code>.</li>
 <li><strong>A macro that does not exist is 0 in an
 <code>#if</code>,</strong> without a word:
 <code>#if !RE_STD_LANG_IS_CPP26_OR_HIGHER</code> was true at C++26 until

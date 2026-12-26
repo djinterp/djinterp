@@ -1,6 +1,6 @@
 {
   "header": "<format>",
-  "subtitle": "Measured 2026-12-24: 34 of 34 rows work (30 from C++11, 2 from C++14, 2 from C++20). SHIPPED 2026-12-24. The whole of <format> through C++26, in 26 headers and the umbrella: format and its kin, the format string checked as the program compiles, the arguments and contexts, and the formatters of the language's types, strings, ranges, pairs and tuples. The formatters of <chrono>, of std's container adaptors and of thread::id belong to their own headers.",
+  "subtitle": "Measured 2026-12-24: 34 of 34 rows work (30 from C++11, 2 from C++14, 2 from C++20). SHIPPED 2026-12-24. The whole of <format> through C++26, in 26 headers and the umbrella: format and its kin, the format string checked as the program compiles, the arguments and contexts, and the formatters of the language's types, strings, ranges, pairs and tuples. The formatters of <chrono>, <stack> and <queue> belong to those headers and come in where both are included; that of thread::id waits for <thread>.",
   "legend_blurb": "<format> makes text of values by a format string. std has it from C++20 and re_std from C++11.",
   "symbols": [
     {

@@ -169,13 +169,13 @@
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-25, from the
-catalogue and a measurement of fa5de1993 with nine modules added, and
+catalogue and a measurement of fa5de1993 with eleven modules added, and
 chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
-<p>938 headers in 52 modules, and 39 umbrellas without an extension.
-1195 of 1224 catalogued rows work, 540 of them at C++98.</p>
+<p>950 headers in 54 modules, and 41 umbrellas without an extension.
+1247 of 1276 catalogued rows work, 563 of them at C++98.</p>
 <p>A row is a facility, or a family of them. It <strong>works</strong>
-when it can be used from its floor up, if not in every way: 115 of the
+when it can be used from its floor up, if not in every way: 118 of the
 rows that work have a note, for a fault or a difference from std, and <a
 href="#where-a-facility-differs-from-std">the last section</a> gives it.
 The columns by level count the rows that start there. <em>Umbrella</em>
@@ -448,7 +448,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">2</td>
 <td><code>format/format</code></td>
-<td>16 / 25 / 25 of 26</td>
+<td>16 / 25 / 25 of 27</td>
 </tr>
 <tr class="even">
 <td><code>&lt;functional&gt;</code></td>
@@ -520,7 +520,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>memory/memory.hpp</code></td>
-<td>0 / 47 / 47 of 49</td>
+<td>0 / 47 / 47 of 50</td>
 </tr>
 <tr class="even">
 <td><code>&lt;new&gt;</code></td>
@@ -583,6 +583,18 @@ C++20.</p>
 <td>3 / 4 / 4 of 5</td>
 </tr>
 <tr class="odd">
+<td><code>&lt;queue&gt;</code></td>
+<td>34 of 34</td>
+<td>2</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td><code>queue/queue</code></td>
+<td>5 / 5 / 5 of 6</td>
+</tr>
+<tr class="even">
 <td><code>&lt;random&gt;</code></td>
 <td>42 of 42</td>
 <td>7</td>
@@ -594,7 +606,7 @@ C++20.</p>
 <td><code>random/random</code></td>
 <td>36 / 36 / 36 of 36</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>&lt;ranges&gt;</code></td>
 <td>74 of 79</td>
 <td>3</td>
@@ -606,7 +618,7 @@ C++20.</p>
 <td><code>ranges/ranges</code></td>
 <td>0 / 67 / 67 of 70</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>&lt;ratio&gt;</code></td>
 <td>12 of 12</td>
 <td></td>
@@ -618,7 +630,7 @@ C++20.</p>
 <td><code>ratio/ratio</code></td>
 <td>12 / 12 / 12 of 12</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>&lt;source_location&gt;</code></td>
 <td>2 of 2</td>
 <td></td>
@@ -630,7 +642,7 @@ C++20.</p>
 <td><code>source_location/source_location</code></td>
 <td>1 / 1 / 1 of 1</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>&lt;span&gt;</code></td>
 <td>7 of 7</td>
 <td></td>
@@ -641,6 +653,18 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td><code>span/span</code></td>
 <td>4 / 4 / 4 of 6</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;stack&gt;</code></td>
+<td>18 of 18</td>
+<td>1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td><code>stack/stack</code></td>
+<td>3 / 3 / 3 of 4</td>
 </tr>
 <tr class="even">
 <td><code>&lt;stdexcept&gt;</code></td>
@@ -853,7 +877,8 @@ in</h2>
 </tr>
 <tr class="odd">
 <td><code>format/</code></td>
-<td><code>format_locale.hpp</code></td>
+<td><code>adaptor_formatter.hpp</code>,
+<code>format_locale.hpp</code></td>
 </tr>
 <tr class="even">
 <td><code>ios/</code></td>
@@ -865,7 +890,8 @@ in</h2>
 </tr>
 <tr class="even">
 <td><code>memory/</code></td>
-<td><code>container_elements.hpp</code>,
+<td><code>container_adaptor.hpp</code>,
+<code>container_elements.hpp</code>,
 <code>container_memory.hpp</code></td>
 </tr>
 <tr class="odd">
@@ -873,14 +899,22 @@ in</h2>
 <td><code>print_ostream.hpp</code></td>
 </tr>
 <tr class="even">
+<td><code>queue/</code></td>
+<td><code>queue_format.hpp</code></td>
+</tr>
+<tr class="odd">
 <td><code>ranges/</code></td>
 <td><code>basic_const_iterator.hpp</code>, <code>iter_move.hpp</code>,
 <code>range_common_reference.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>span/</code></td>
 <td><code>span_range_opt_in.hpp</code>,
 <code>span_range_traits.hpp</code></td>
+</tr>
+<tr class="odd">
+<td><code>stack/</code></td>
+<td><code>stack_format.hpp</code></td>
 </tr>
 <tr class="even">
 <td><code>stdexception/</code></td>
@@ -1148,6 +1182,21 @@ locked, as vprint_unicode_buffered has it; std writes into the file as
 it goes, from C++26. What a formatter throws leaves the file as it
 was.</li>
 </ul>
+<h3 id="queue"><code>&lt;queue&gt;</code></h3>
+<ul>
+<li><code>queue&lt;T, Container&gt;</code>: all of LLVM's 118 tests of
+the three adaptors pass at C++23 with GCC 13, and at C++26 with Clang
+22, their constant expressions among them. An int goes in, is read and
+goes out in 2 ns, against 1.3 with libstdc++ 13; a string takes 0.9 to
+1.3 times as long as there.</li>
+<li><code>priority_queue&lt;T, Container, Compare&gt;</code>: 600,000
+random operations over vectors and deques of ints and strings gave what
+a sorted array gave, with 90,000 orders and allocations that threw, and
+with no element or room left over; and LLVM's tests, as for queue.
+Filling and emptying one takes the time it takes with libstdc++ 13, a
+fifth more or less; by an order in a function&lt;&gt; that holds a
+string, a quarter of it for ten ints and half of it for a thousand.</li>
+</ul>
 <h3 id="random"><code>&lt;random&gt;</code></h3>
 <ul>
 <li><code>linear_congruential_engine&lt;UInt,a,c,m&gt;</code>: libstdc++
@@ -1183,6 +1232,15 @@ work</strong>): declared from C++11, and gives a type that is not std's:
 for an int array it is neither int&amp; nor int.</li>
 <li><code>join_view / views::join</code>: over an array of arrays it
 does not compile; over a vector of vectors it works.</li>
+</ul>
+<h3 id="stack"><code>&lt;stack&gt;</code></h3>
+<ul>
+<li><code>stack&lt;T, Container&gt;</code>: all of LLVM's 118 tests of
+the three adaptors pass at C++23 with GCC 13, and at C++26 with Clang
+22, their constant expressions among them. An int is put on, read and
+taken away in 2 ns, against 1.3 with libstdc++ 13, and with a vector
+beneath in 1 ns, as there; a string takes 0.9 to 1.3 times as long as
+there.</li>
 </ul>
 <h3 id="string"><code>&lt;string&gt;</code></h3>
 <ul>
