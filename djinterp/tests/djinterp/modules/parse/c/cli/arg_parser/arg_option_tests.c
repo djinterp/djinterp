@@ -24,13 +24,13 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_option_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./arg_option_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
-#include <string.h>   // memcmp, strlen
+#include <string.h>   // memcmp, strcmp, strlen
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // options, flags, subcommands
@@ -7108,6 +7108,49 @@ d_tests_arg_option_results(void)
     return same;
 }
 
+/*
+d_tests_arg_option_positional
+  An option's positional name: the one of its names with no dash, which
+CLI11 keeps as pname_; checked directly, with no transcript.
+  Tests the following:
+  - an option with a name of no dash among others has it
+  - an option of a name of no dash alone has that name
+  - an option with none has "", as no option does
+*/
+bool
+d_tests_arg_option_positional(void)
+{
+    struct dj_tests_arg_run      run   = { 0 };
+    struct dj_arg_command* const app   = d_tests_arg_begin(&run);
+    struct dj_arg_option* const  mixed = d_tests_arg_make_option(&run,
+                                                                 "mixed",
+                                                                 app,
+                                                                 "-n,--number,"
+                                                                 "count");
+    struct dj_arg_option* const  bare  = d_tests_arg_make_option(&run,
+                                                                 "bare",
+                                                                 app,
+                                                                 "file");
+    struct dj_arg_option* const  plain = d_tests_arg_make_option(&run,
+                                                                 "plain",
+                                                                 app,
+                                                                 "--plain");
+    const bool                   held  = d_tests_arg_held(
+        ( (strcmp(d_arg_option_positional_name(mixed),
+                  "count") == 0)  &&
+          (strcmp(d_arg_option_positional_name(bare),
+                  "file") == 0)   &&
+          (strcmp(d_arg_option_positional_name(plain),
+                  "") == 0)       &&
+          (strcmp(d_arg_option_positional_name(NULL),
+                  "") == 0) ),
+        "each option's positional name");
+
+    d_tests_arg_end(&run);
+
+    return held;
+}
+
 
 //==============================================================================
 // 7.  DEPARTURES FROM CLI11
@@ -7179,6 +7222,8 @@ const struct dj_tests_section d_tests_arg_option[] =
       d_tests_arg_option_binding },
     { "arg_option_results",
       d_tests_arg_option_results },
+    { "arg_option_positional",
+      d_tests_arg_option_positional },
     { "arg_option_departures",
       d_tests_arg_option_departures }
 };

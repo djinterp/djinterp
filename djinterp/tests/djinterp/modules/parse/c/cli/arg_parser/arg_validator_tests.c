@@ -8,6 +8,8 @@
 * zeros, written as a description line and a line for each value - whether
 * it passed, as what, or why it was refused. A control character in a value
 * is written as its escape, so that every line of a transcript is one line.
+* The last section, a description worked out by a function, is checked
+* directly.
 *
 *
 * requires:  C99 <--> C23
@@ -1742,6 +1744,103 @@ d_tests_arg_validator_non_modifying(void)
                              dj_internal_non_modifying);
 }
 
+/**
+ * @brief A description worked out when asked for, the same whatever the
+ *        validator.
+ *
+ * @param[in]     _validator  unused.
+ * @param[in,out] _out        receives "worked out", appended.
+ * @return D_ARG_OK, or the buffer's status.
+ */
+static int
+d_internal_validator_worked_out(
+    const struct dj_arg_validator* _validator,
+    struct dj_arg_buffer*          _out
+)
+{
+    (void)_validator;
+
+    return d_arg_buffer_append_cstr(_out,
+                                    "worked out");
+}
+
+/**
+ * @brief Whether a validator describes itself in the words expected.
+ *
+ * @param[in] _label      the label a mismatch is printed under.
+ * @param[in] _validator  the validator.
+ * @param[in] _expected   the description it should give.
+ * @return true when it gives it, false otherwise, the mismatch printed.
+ */
+static bool
+d_internal_validator_describes(
+    const char*                    _label,
+    const struct dj_arg_validator* _validator,
+    const char*                    _expected
+)
+{
+    struct dj_arg_buffer out    = D_ARG_BUFFER_INIT;
+    const int            status = d_arg_validator_describe(_validator,
+                                                           &out);
+    const bool           same   = ( (status == D_ARG_OK)  &&
+                                    (d_tests_arg_same(_label,
+                                                      d_arg_buffer_text(&out),
+                                                      _expected)) );
+
+    d_arg_buffer_release(&out);
+
+    return same;
+}
+
+/*
+d_tests_arg_validator_describe_fn
+  A description worked out by a function, as CLI11 gives a validator one
+with description(std::function); checked directly, with no transcript.
+  Tests the following:
+  - a validator with no fixed description gives the function's
+  - a fixed description, set after, is given in its place
+  - with no function, a validator with no fixed description gives nothing
+  - no validator is ignored
+*/
+bool
+d_tests_arg_validator_describe_fn(void)
+{
+    struct dj_arg_validator worked = d_arg_validator_custom(NULL,
+                                                            NULL,
+                                                            NULL);
+    struct dj_arg_validator none   = d_arg_validator_custom(NULL,
+                                                            NULL,
+                                                            NULL);
+
+    d_arg_validator_set_describe(&worked,
+                                 d_internal_validator_worked_out);
+    d_arg_validator_set_describe(&none,
+                                 NULL);
+    d_arg_validator_set_describe(NULL,
+                                 d_internal_validator_worked_out);
+
+    const bool by_function = d_internal_validator_describes("DESCRIBE_FN",
+                                                            &worked,
+                                                            "worked out");
+    const bool by_nothing  = d_internal_validator_describes("DESCRIBE_NONE",
+                                                            &none,
+                                                            "");
+
+    (void)d_arg_validator_set_description(&worked,
+                                          "fixed");
+
+    const bool fixed_first = d_internal_validator_describes("DESCRIBE_FIXED",
+                                                            &worked,
+                                                            "fixed");
+
+    d_arg_validator_release(&worked);
+    d_arg_validator_release(&none);
+
+    return ( (by_function)  &&
+             (by_nothing)   &&
+             (fixed_first) );
+}
+
 
 //==============================================================================
 // 6.  THE SUITE
@@ -1802,7 +1901,9 @@ const struct dj_tests_section d_tests_arg_validator[] =
     { "arg_validator_escaped",
       d_tests_arg_validator_escaped },
     { "arg_validator_non_modifying",
-      d_tests_arg_validator_non_modifying }
+      d_tests_arg_validator_non_modifying },
+    { "arg_validator_describe_fn",
+      d_tests_arg_validator_describe_fn }
 };
 
 // d_tests_arg_validator_count

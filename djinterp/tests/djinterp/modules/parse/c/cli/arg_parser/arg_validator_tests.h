@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_VALIDATOR_TESTS_H
@@ -112,6 +112,9 @@ d_tests_arg_validator_escaped(void);
 
 bool
 d_tests_arg_validator_non_modifying(void);
+
+bool
+d_tests_arg_validator_describe_fn(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_validator[];

@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_command_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./arg_command_tests.h"  // corresponding header
 // std
@@ -9189,6 +9189,55 @@ d_tests_arg_command_out_of_range(void)
     return same;
 }
 
+/*
+d_tests_arg_command_parsed_at
+  The subcommands a parse used, read by place, as CLI11's get_subcommands()
+lists them; checked directly, with no transcript.
+  Tests the following:
+  - before any parse, a command has used none
+  - a parse that uses two subcommands gives them in the order it used them,
+    and NULL past them
+  - a subcommand that used none of its own gives NULL at 0
+  - no command gives NULL
+*/
+bool
+d_tests_arg_command_parsed_at(void)
+{
+    struct dj_tests_arg_run      run     = { 0 };
+    struct dj_arg_command* const app     = d_tests_arg_begin(&run);
+    struct dj_arg_command* const one     = d_tests_arg_make_subcommand(&run,
+                                                                       app,
+                                                                       "one");
+    struct dj_arg_command* const two     = d_tests_arg_make_subcommand(&run,
+                                                                       app,
+                                                                       "two");
+    const char* const            args[2] = { "two", "one" };
+    const bool                   unused  =
+        (d_arg_command_parsed_subcommand_at(app,
+                                            0u) == NULL);
+    const int                    status  = d_tests_arg_parse_quiet(&run,
+                                                                   args,
+                                                                   2u);
+    const bool                   held    = d_tests_arg_held(
+        ( (unused)                                          &&
+          (status == D_ARG_OK)                              &&
+          (d_arg_command_parsed_subcommand_at(app,
+                                              0u) == two)   &&
+          (d_arg_command_parsed_subcommand_at(app,
+                                              1u) == one)   &&
+          (d_arg_command_parsed_subcommand_at(app,
+                                              2u) == NULL)  &&
+          (d_arg_command_parsed_subcommand_at(two,
+                                              0u) == NULL)  &&
+          (d_arg_command_parsed_subcommand_at(NULL,
+                                              0u) == NULL) ),
+        "the subcommands a parse used, by place");
+
+    d_tests_arg_end(&run);
+
+    return held;
+}
+
 
 //==============================================================================
 // 7.  THE SUITE
@@ -9257,7 +9306,9 @@ const struct dj_tests_section d_tests_arg_command[] =
     { "arg_command_contexts",
       d_tests_arg_command_contexts },
     { "arg_command_out_of_range",
-      d_tests_arg_command_out_of_range }
+      d_tests_arg_command_out_of_range },
+    { "arg_command_parsed_at",
+      d_tests_arg_command_parsed_at }
 };
 
 // d_tests_arg_command_count

@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_option_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_OPTION_TESTS_H
@@ -87,6 +87,9 @@ d_tests_arg_option_binding(void);
 // 6.  RESULTS
 bool
 d_tests_arg_option_results(void);
+
+bool
+d_tests_arg_option_positional(void);
 
 // 7.  DEPARTURES FROM CLI11
 bool

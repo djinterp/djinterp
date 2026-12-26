@@ -19,17 +19,17 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/expected_sections.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.12.28
+#                                                            revised: 2026.12.29
 
-# the C suites: common 21, types 21, validators 26, extra checks 11, sets
-# and mappings 13, numbers with units 10, the file system 8, options 18,
-# commands 30, help 20, the parse 11, its processing 13, configuration
+# the C suites: common 21, types 21, validators 27, extra checks 11, sets
+# and mappings 13, numbers with units 10, the file system 8, options 19,
+# commands 31, help 20, the parse 11, its processing 13, configuration
 # files 67, arguments from text 27, the parser 13, suggestions 5, the
 # setting hook 6, completion 19, smoke 19
-c99 359
-c11 359
-c17 359
-c23 359
+c99 362
+c11 362
+c17 362
+c23 362
 
 # the allocation sweep, where the linker wraps malloc: options, flags,
 # commands, validators, text, settings
