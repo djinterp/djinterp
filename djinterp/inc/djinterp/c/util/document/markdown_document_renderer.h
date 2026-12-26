@@ -7,7 +7,8 @@
 * suite holds the two to one text for the same calls. A heading is an ATX
 * run of '#' (levels below 1 written as 1, above 6 as 6); a paragraph and a
 * key-value line ("**key:** value") end with a blank line; a list is "- " or
-* "N. " at two spaces a level, with a blank line after the outermost; a rule
+* "N. ", indented by the width of the markers above it, with a blank line after
+* the outermost and an empty comment before a second list of its kind; a rule
 * is "---"; space is a blank line; a page break is the inline HTML every
 * Markdown-to-PDF converter honours; and a table is a pipe table whose
 * delimiter row carries each column's alignment, justify as left. A bare line
@@ -15,11 +16,16 @@
 *   THE HINTS IT CAN SPELL it honours: `align` in a table's delimiter row, and
 * `bold` and `italic` as emphasis runs around a heading, a paragraph, an
 * item, a value or a cell (never around nothing). The rest it drops.
-*   ESCAPING IS FOR WHAT CHANGES MEANING MID-LINE: a backslash, backtick,
-* asterisk, underscore, either bracket and '<' are escaped with a backslash,
-* and in a table cell '|' too, and a newline becomes "<br>". What is only
-* structural at the start of a line is left alone, as every string is placed
-* after a block marker.
+*   A TEXT READS AS ITSELF: a backslash goes before what would be read as
+* something else where the text is written. Anywhere, that is a backslash,
+* backtick, asterisk, underscore, either bracket, '<' and '~', an ampersand
+* that begins a character reference, and in a table cell '|'; at the start of a
+* paragraph's, an item's or a value's line, what would make it a heading, an
+* item, a quote or a rule, or the line above it a heading or a table's header;
+* at the end of a heading, the run of '#' that would close it. A newline is
+* "<br>" in a cell and a heading, which have one line. A web address with a
+* byte to escape goes in angle brackets, as GitHub takes a bare one whole, its
+* backslashes too.
 *   A TABLE STREAMS: its header and delimiter row are written when its first
 * row opens, or when it closes if it has none, so it holds its columns until
 * then and its rows not at all.
@@ -47,7 +53,7 @@
 * path:      /inc/djinterp/c/util/document/markdown_document_renderer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -83,10 +89,10 @@ struct dj_ostream;
 
 // dj_doc_markdown_renderer
 //   struct: the Markdown renderer's state: the document so far; the open
-// lists, whether each is ordered and how many items it has numbered; the
-// table's escaped headers and alignments, its row being filled, and whether
-// its header has been written; and whether any call has failed. Its members
-// are its own.
+// lists, whether each is ordered and how many items it has numbered; where
+// the last list closed ended, and whether it was ordered; the table's escaped
+// headers and alignments, its row being filled, and whether its header has
+// been written; and whether any call has failed. Its members are its own.
 struct dj_doc_markdown_renderer
 {
     struct dj_string    out;
@@ -94,6 +100,7 @@ struct dj_doc_markdown_renderer
     size_t*             counters;
     size_t              depth;
     size_t              depth_capacity;
+    size_t              list_end;
     struct dj_doc_text* headers;
     int32_t*            aligns;
     size_t              columns;
@@ -102,6 +109,7 @@ struct dj_doc_markdown_renderer
     size_t              row_count;
     size_t              row_capacity;
     int32_t             head_open;
+    int32_t             list_ordered;
     int32_t             failed;
 };
 

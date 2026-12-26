@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests_model.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #include "document_parity_tests.hpp"  // the suite's entry points, DTest's face
@@ -703,6 +703,224 @@ d_tests_doc_p_markdown_group(void)
     return;
 }
 
+// d_tests_doc_p_reading
+//   struct: a text, where it is written, and the Markdown it should be, by
+// which it reads as itself.
+struct d_tests_doc_p_reading
+{
+    char        place;     // 'p' paragraph, 'b' one in bold, 'h' heading,
+                           // 'i' item, 'v' value, 'c' cell
+    const char* text;
+    const char* markdown;
+};
+
+/*
+d_tests_doc_p_write_one
+  The Markdown of one text, by either renderer's calls.
+*/
+static std::string
+d_tests_doc_p_write_one(
+    const d_tests_doc_p_reading& _reading,
+    bool                         _c
+)
+{
+    const std::string text = _reading.text;
+    DTestsDocBags     none;
+    DTestsDocBags     bold;
+
+    (void)bold.set("bold", "true");
+
+    if (!_c)
+    {
+        djinterp::DMarkdownDocumentRenderer cpp;
+
+        switch (_reading.place)
+        {
+            case 'p': cpp.paragraph(text, none.cpp);         break;
+            case 'b': cpp.paragraph(text, bold.cpp);         break;
+            case 'h': cpp.heading(1u, text, none.cpp);       break;
+            case 'i': cpp.list_item(text, none.cpp);         break;
+            case 'v': cpp.key_value("k", text, none.cpp);    break;
+            default:
+                cpp.table_column(text, none.cpp);
+                cpp.end_table();
+                break;
+        }
+
+        return cpp.str();
+    }
+
+    struct dj_doc_markdown_renderer md;
+    struct dj_doc_renderer          c;
+    std::size_t                     length = 0u;
+
+    (void)d_doc_markdown_renderer_init(&md, &c);
+
+    switch (_reading.place)
+    {
+        case 'p':
+            (void)d_doc_render_paragraph(&c, text.data(), text.size(), NULL);
+            break;
+        case 'b':
+            (void)d_doc_render_paragraph(&c, text.data(), text.size(),
+                                         &bold.c);
+            break;
+        case 'h':
+            (void)d_doc_render_heading(&c, 1u, text.data(), text.size(), NULL);
+            break;
+        case 'i':
+            (void)d_doc_render_list_item(&c, text.data(), text.size(), NULL);
+            break;
+        case 'v':
+            (void)d_doc_render_key_value(&c, "k", 1u, text.data(), text.size(),
+                                         NULL);
+            break;
+        default:
+            (void)d_doc_render_table_column(&c, text.data(), text.size(),
+                                            NULL);
+            (void)d_doc_render_end_table(&c);
+            break;
+    }
+
+    const char* const written = d_doc_markdown_renderer_text(&md, &length);
+    const std::string result(written, length);
+
+    d_doc_markdown_renderer_free(&md);
+
+    return result;
+}
+
+/*
+d_tests_doc_p_reads_group
+  Tests the following:
+  - a text that would open a block at the start of a paragraph's, an item's or
+    a value's line, or close a heading at its end, is escaped there, and only
+    there
+  - what is read anywhere is escaped anywhere: marks, '~', an ampersand that
+    begins a character reference, and no other
+  - a web address with a character to escape is written in angle brackets, and
+    another as it stands
+  - emphasis is put about each paragraph of a text, without the blanks at its
+    ends
+*/
+static void
+d_tests_doc_p_reads_group(void)
+{
+    static const d_tests_doc_p_reading readings[] =
+    {
+        { 'p', "# no title",       "\\# no title\n\n" },
+        { 'p', "#tag, C#",         "#tag, C#\n\n" },
+        { 'p', "- a\n+ b\n-c",     "\\- a\n\\+ b\n-c\n\n" },
+        { 'p', "1. a\n12) b\n1.5", "1\\. a\n12\\) b\n1.5\n\n" },
+        { 'p', "> a > b",          "\\> a > b\n\n" },
+        { 'p', "---\n--\n===",     "\\---\n\\--\n\\===\n\n" },
+        { 'p', "a | b\n-|:-",      "a | b\n\\-|:-\n\n" },
+        { 'p', "--\n=\n- -",       "--\n\\=\n\\- -\n\n" },
+        { 'p', "    x\r\n    y",   "x\ny\n\n" },
+        { 'p', "~~a~~ b_c <d>",    "\\~\\~a\\~\\~ b\\_c \\<d>\n\n" },
+        { 'p', "&lt; AT&T &#65;",  "\\&lt; AT&T \\&#65;\n\n" },
+        { 'p', "at http://a.b/c.", "at http://a.b/c.\n\n" },
+        { 'p', "(http://a.b/c_d(e)).",
+               "(<http://a.b/c_d(e)>).\n\n" },
+        { 'p', "www.a.b/c_d",      "www\\.a.b/c\\_d\n\n" },
+        { 'b', " a \n \n b\nc ",   "**a**\n\n**b\nc**\n\n" },
+        { 'b', "- a",              "**- a**\n\n" },
+        { 'b', "  ",               "\n\n" },
+        { 'h', "- C #",            "# - C \\#\n\n" },
+        { 'h', "C#\n##",           "# C#<br>##\n\n" },
+        { 'i', "- a\n\nb",         "- \\- a\n\n  b\n" },
+        { 'v', "- a\n- b",         "**k:** - a\n\\- b\n\n" },
+        { 'c', "a|b\n# c",         "| a\\|b<br># c |\n| :--- |\n\n" },
+        { 'c', "http://a.b/c|d",   "| <http://a.b/c\\|d> |\n| :--- |\n\n" }
+    };
+
+    for (const d_tests_doc_p_reading& reading : readings)
+    {
+        const std::string cpp = d_tests_doc_p_write_one(reading, false);
+        const std::string c   = d_tests_doc_p_write_one(reading, true);
+
+        D_TESTS_DOC_P_CHECK(cpp == reading.markdown);
+        D_TESTS_DOC_P_CHECK(c == cpp);
+
+        if ( (cpp != reading.markdown) ||
+             (c != cpp) )
+        {
+            (void)d_test_suite_note(g_document_suite,
+                                    "[%s] as '%c': C++ [%s] C [%s]",
+                                    reading.text, reading.place,
+                                    cpp.c_str(), c.c_str());
+        }
+    }
+
+    return;
+}
+
+/*
+d_tests_doc_p_lists_group
+  Tests the following:
+  - a list under a number stands inside its item, two past the digits, and
+    one under a bullet two past the margin
+  - a second list of a kind, straight after the first, is a list of its own;
+    one of the other kind, or after a paragraph, needs nothing for it
+*/
+static void
+d_tests_doc_p_lists_group(void)
+{
+    struct dj_doc_markdown_renderer     md;
+    struct dj_doc_renderer              c;
+    djinterp::DMarkdownDocumentRenderer cpp;
+    const djinterp::DDocAttributes      none;
+    std::size_t                         length = 0u;
+
+    // o: ordered list, u: unordered, i: item, e: end, p: paragraph
+    static const char calls[] = "oiiiiiiiiii" "ui" "ui" "eee"
+                                "oie" "uie" "uie" "p" "uie";
+
+    static const char expected[] =
+        "1. x\n2. x\n3. x\n4. x\n5. x\n6. x\n7. x\n8. x\n9. x\n10. x\n"
+        "    - x\n      - x\n\n"
+        "<!-- -->\n\n1. x\n\n"
+        "- x\n\n"
+        "<!-- -->\n\n- x\n\n"
+        "x\n\n"
+        "- x\n\n";
+
+    (void)d_doc_markdown_renderer_init(&md, &c);
+
+    for (const char* call = calls; *call != '\0'; ++call)
+    {
+        switch (*call)
+        {
+            case 'o':
+            case 'u':
+                cpp.begin_list((*call == 'o'), none);
+                (void)d_doc_render_begin_list(&c, (*call == 'o') ? 1 : 0,
+                                              NULL);
+                break;
+            case 'i':
+                cpp.list_item("x", none);
+                (void)d_doc_render_list_item(&c, "x", 1u, NULL);
+                break;
+            case 'e':
+                cpp.end_list();
+                (void)d_doc_render_end_list(&c);
+                break;
+            default:
+                cpp.paragraph("x", none);
+                (void)d_doc_render_paragraph(&c, "x", 1u, NULL);
+                break;
+        }
+    }
+
+    const char* const text = d_doc_markdown_renderer_text(&md, &length);
+
+    D_TESTS_DOC_P_CHECK(cpp.str() == expected);
+    D_TESTS_DOC_P_CHECK(std::string(text, length) == expected);
+    d_doc_markdown_renderer_free(&md);
+
+    return;
+}
+
 #endif  // C++11
 
 /*
@@ -763,6 +981,12 @@ d_tests_document_parity_model_block(
     d_tests_doc_p_run(_suite, "markdown",
         "random streams of calls give one text from both Markdown renderers",
         D_TESTS_DOC_P_GROUP(d_tests_doc_p_markdown_group));
+    d_tests_doc_p_run(_suite, "markdown_reads",
+        "a text is written as the Markdown that reads as it, by both",
+        D_TESTS_DOC_P_GROUP(d_tests_doc_p_reads_group));
+    d_tests_doc_p_run(_suite, "markdown_lists",
+        "lists nest in numbered items, and two in a row stay two",
+        D_TESTS_DOC_P_GROUP(d_tests_doc_p_lists_group));
     d_tests_doc_p_run(_suite, "defaults",
         "a renderer that fills only write_line gives one text in both tiers",
         D_TESTS_DOC_P_GROUP(d_tests_doc_p_defaults_group));
