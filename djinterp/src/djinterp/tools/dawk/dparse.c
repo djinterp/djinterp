@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/dawk/dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -916,6 +916,7 @@ d_internal_starts_expr(
         case D_AWK_TOK_LPAREN:
         case D_AWK_TOK_INCR:
         case D_AWK_TOK_DECR:
+        case D_AWK_TOK_GETLINE:
             return true;
 
         default:
@@ -1748,9 +1749,12 @@ d_internal_power(
 }
 
 /**
- * @brief Parses a left-associative rung of the precedence ladder.
+ * @brief Parses a left-associative rung of the precedence ladder, from its
+ *        second operand on.
  *
  * @param[in,out] _p      the parser.
+ * @param[in]     _left   the rung's first operand, which it takes; NULL when
+ *                        that failed.
  * @param[in]     _next   the parser of the next rung up.
  * @param[in]     _kinds  the operator kinds this rung accepts.
  * @param[in]     _count  how many kinds there are.
@@ -1760,12 +1764,13 @@ static
 struct dj_awk_node*
 d_internal_binary_left(
     struct dj_internal_parser*    _p,
+    struct dj_awk_node*           _left,
     struct dj_awk_node*         (*_next)(struct dj_internal_parser*),
     const enum dj_awk_token_kind* _kinds,
     size_t                       _count
 )
 {
-    struct dj_awk_node* left = _next(_p);
+    struct dj_awk_node* left = _left;
 
     // abandon the parse when the first operand failed
     if (!left)
@@ -1883,6 +1888,34 @@ d_internal_unary(
 }
 
 /**
+ * @brief Parses multiplication, division and remainder after their first
+ *        operand.
+ *
+ * @param[in,out] _p     the parser.
+ * @param[in]     _left  the first operand, which it takes; NULL when that
+ *                       failed.
+ * @return The node, or NULL on failure.
+ */
+static
+struct dj_awk_node*
+d_internal_multiplicative_after(
+    struct dj_internal_parser* _p,
+    struct dj_awk_node*        _left
+)
+{
+    static const enum dj_awk_token_kind kinds[] =
+    {
+        D_AWK_TOK_STAR, D_AWK_TOK_SLASH, D_AWK_TOK_PERCENT
+    };
+
+    return d_internal_binary_left(_p,
+                                  _left,
+                                  d_internal_unary,
+                                  kinds,
+                                  3u);
+}
+
+/**
  * @brief Parses multiplication, division and remainder.
  *
  * @param[in] _p  the parser.
@@ -1894,15 +1927,35 @@ d_internal_multiplicative(
     struct dj_internal_parser* _p
 )
 {
+    return d_internal_multiplicative_after(_p,
+                                           d_internal_unary(_p));
+}
+
+/**
+ * @brief Parses addition and subtraction after their first operand.
+ *
+ * @param[in,out] _p     the parser.
+ * @param[in]     _left  the first operand, which it takes; NULL when that
+ *                       failed.
+ * @return The node, or NULL on failure.
+ */
+static
+struct dj_awk_node*
+d_internal_additive_after(
+    struct dj_internal_parser* _p,
+    struct dj_awk_node*        _left
+)
+{
     static const enum dj_awk_token_kind kinds[] =
     {
-        D_AWK_TOK_STAR, D_AWK_TOK_SLASH, D_AWK_TOK_PERCENT
+        D_AWK_TOK_PLUS, D_AWK_TOK_MINUS
     };
 
     return d_internal_binary_left(_p,
-                                  d_internal_unary,
+                                  _left,
+                                  d_internal_multiplicative,
                                   kinds,
-                                  3u);
+                                  2u);
 }
 
 /**
@@ -1917,30 +1970,26 @@ d_internal_additive(
     struct dj_internal_parser* _p
 )
 {
-    static const enum dj_awk_token_kind kinds[] =
-    {
-        D_AWK_TOK_PLUS, D_AWK_TOK_MINUS
-    };
-
-    return d_internal_binary_left(_p,
-                                  d_internal_multiplicative,
-                                  kinds,
-                                  2u);
+    return d_internal_additive_after(_p,
+                                     d_internal_multiplicative(_p));
 }
 
 /**
- * @brief Parses concatenation, which is juxtaposition and has no operator.
+ * @brief Parses concatenation after its first operand.
  *
- * @param[in] _p  the parser.
+ * @param[in,out] _p     the parser.
+ * @param[in]     _left  the first operand, which it takes; NULL when that
+ *                       failed.
  * @return The node, or NULL on failure.
  */
 static
 struct dj_awk_node*
-d_internal_concat(
-    struct dj_internal_parser* _p
+d_internal_concat_after(
+    struct dj_internal_parser* _p,
+    struct dj_awk_node*        _left
 )
 {
-    struct dj_awk_node* left = d_internal_additive(_p);
+    struct dj_awk_node* left = _left;
 
     // abandon the parse when the first operand failed
     if (!left)
@@ -1987,6 +2036,22 @@ d_internal_concat(
 }
 
 /**
+ * @brief Parses concatenation, which is juxtaposition and has no operator.
+ *
+ * @param[in] _p  the parser.
+ * @return The node, or NULL on failure.
+ */
+static
+struct dj_awk_node*
+d_internal_concat(
+    struct dj_internal_parser* _p
+)
+{
+    return d_internal_concat_after(_p,
+                                   d_internal_additive(_p));
+}
+
+/**
  * @brief Parses `command | getline [lvalue]`.
  *
  * @note Placement is empirical rather than read off the POSIX precedence table,
@@ -1996,6 +2061,8 @@ d_internal_concat(
  *       directly above concatenation. CAUTION: Two tokens of lookahead are
  *       required.  A bare `|` after an expression is print redirection, and
  *       only a following `getline` makes it this operator.
+ * @note What it gives is an operand in its turn: `"cmd" | getline + 1` adds,
+ *       and `"cmd" | getline x y` joins, as gawk's grammar has it.
  *
  * @param[in,out] _p  the parser.
  * @return The node, or NULL on failure.
@@ -2055,7 +2122,19 @@ d_internal_getline_pipe(
             }
         }
 
-        left = node;
+        // the operators that bind tighter than the pipe go on from it
+        left = d_internal_multiplicative_after(_p,
+                                               node);
+        left = d_internal_additive_after(_p,
+                                         left);
+        left = d_internal_concat_after(_p,
+                                       left);
+
+        // abandon the parse when an operand of theirs failed
+        if (!left)
+        {
+            return NULL;
+        }
     }
 
     return left;
@@ -2265,6 +2344,7 @@ d_internal_and(
     static const enum dj_awk_token_kind kinds[] = { D_AWK_TOK_AND };
 
     return d_internal_binary_left(_p,
+                                  d_internal_in(_p),
                                   d_internal_in,
                                   kinds,
                                   1u);
@@ -2285,6 +2365,7 @@ d_internal_or(
     static const enum dj_awk_token_kind kinds[] = { D_AWK_TOK_OR };
 
     return d_internal_binary_left(_p,
+                                  d_internal_and(_p),
                                   d_internal_and,
                                   kinds,
                                   1u);
@@ -3610,6 +3691,33 @@ d_awk_parse(
             d_internal_error(&parser,
                              "BEGIN and END require an action");
             d_internal_node_free(rule.pattern);
+            break;
+        }
+        else if ( (!parser.at_end)                        &&
+                  (!d_internal_check(&parser,
+                                     D_AWK_TOK_NEWLINE))  &&
+                  (!d_internal_check(&parser,
+                                     D_AWK_TOK_SEMI))     &&
+                  (!d_internal_check(&parser,
+                                     D_AWK_TOK_BEGIN))    &&
+                  (!d_internal_check(&parser,
+                                     D_AWK_TOK_END))      &&
+                  (!d_internal_check(&parser,
+                                     D_AWK_TOK_FUNCTION)) )
+        {
+            // two patterns with nothing between them are one that did not
+            // parse; an item that begins with its keyword may follow, as the
+            // one true awk lets it
+            char message[128] = {0};
+
+            (void)snprintf(message,
+                           sizeof(message),
+                           "expected {, a newline or ; before %s",
+                           d_awk_token_name(parser.token.kind));
+            d_internal_error(&parser,
+                             message);
+            d_internal_node_free(rule.pattern);
+            d_internal_node_free(rule.pattern_end);
             break;
         }
 

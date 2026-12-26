@@ -125,3 +125,8 @@ function last(n) { return $n } { print last(NF), NF }
 # A line's end before a number is a space like another.
 BEGIN { RS = "[x1]" } { s += $0; t = t " " ($0 == 2) } END { print s, t }
 BEGIN { print "\n7" + 1, "\r8" + 1, "\f9x" + 1 }
+# getline is an operand, and so is what a command gives it.
+NR == 1 { x = "a" getline; print x, $0 }
+function more() { return getline } NR == 1 { print more(), $0 }
+BEGIN { x = "echo a b" | getline y z; print x, y; x = "echo c" | getline "d"; print x }
+BEGIN { x = ("echo 4" | getline) + 1; y = "echo 5" | getline * 2; print x, y, $0 }

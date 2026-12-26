@@ -637,6 +637,10 @@ d_tests_getline
   - the pipe binds tighter than a comparison, as a reference awk runs it
   - a target that parses but cannot be assigned to is rejected
   - a token that cannot be a target concatenates rather than failing
+  - it is an operand: a concatenation's, and what return gives
+  - what a command's pipe gives is an operand of the operators that bind
+    tighter, and of a concatenation
+  - a pattern may not follow another on its line; an END may
 */
 static
 void
@@ -683,6 +687,26 @@ d_tests_getline(void)
     // a target that parses but cannot be assigned to is an error
     d_tests_expect("{ getline a++ }",
                    NULL);
+
+    // an operand like another
+    d_tests_expect("{ x = \"a\" getline }",
+                   "*{(= x (cat \"a\" getline))}");
+    d_tests_expect("function f() { return getline }",
+                   "fn f/0{return(getline)}");
+    d_tests_expect("{ r = \"c\" | getline + 1 }",
+                   "*{(= r (+ getline |\"c\" 1))}");
+    d_tests_expect("{ r = \"c\" | getline x y }",
+                   "*{(= r (cat getline x |\"c\" y))}");
+    d_tests_expect("\"c\" | getline (x) { n++ }",
+                   "(cat getline |\"c\" x){(post++ n)}");
+
+    // two patterns on a line, with nothing between them, are no two rules
+    d_tests_expect("k in a k in b",
+                   NULL);
+    d_tests_expect("k in a; k in b",
+                   "(in [k] a) (in [k] b)");
+    d_tests_expect("/x/ END { n++ }",
+                   "/x/ END{(post++ n)}");
 
     return;
 }
