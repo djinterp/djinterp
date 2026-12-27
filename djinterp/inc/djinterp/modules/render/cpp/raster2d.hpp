@@ -93,8 +93,8 @@ public:
                           &_surface);
     }
 
-    DRaster2D(const DRaster2D&) = delete;
-    DRaster2D& operator = (const DRaster2D&) = delete;
+    DRaster2D(const DRaster2D&)            = delete;
+    DRaster2D& operator=(const DRaster2D&) = delete;
 
     /**
      * @brief Frees the raster. The surface keeps what was drawn.

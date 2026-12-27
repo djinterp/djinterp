@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/render/c/affine2d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -51,6 +51,10 @@ TABLE OF CONTENTS
          4.  d_rect2d_add
          5.  d_rect2d_join
          6.  d_rect2d_meet
+         7.  d_rect2d_grow
+         8.  d_rect2d_overlap
+         9.  d_rect2d_contains
+         10. d_rect2d_line_within
 2.  TRANSFORMS
     ----------
     1.  Type
@@ -244,6 +248,130 @@ d_rect2d_meet(
     _a.y1 = (_b.y1 < _a.y1) ? _b.y1 : _a.y1;
 
     return _a;
+}
+
+// 1.2.7
+/**
+ * @brief A box that is larger by as much on every side.
+ *
+ * @param[in] _box  the box; one that holds nothing still does.
+ * @param[in] _by   how much; less than 0 for a smaller one.
+ * @return the box; one that holds nothing where nothing is left of it.
+ */
+D_STATIC_INLINE
+struct dj_rect2d
+d_rect2d_grow(
+    struct dj_rect2d _box,
+    double           _by
+)
+{
+    _box.x0 -= _by;
+    _box.y0 -= _by;
+    _box.x1 += _by;
+    _box.y1 += _by;
+
+    return _box;
+}
+
+// 1.2.8
+/**
+ * @brief Whether two boxes lie over each other: they share more than an edge.
+ *
+ * @param[in] _a  one box.
+ * @param[in] _b  the other.
+ * @return true if so; false where either has no area.
+ */
+D_STATIC_INLINE
+bool
+d_rect2d_overlap(
+    struct dj_rect2d _a,
+    struct dj_rect2d _b
+)
+{
+    const struct dj_rect2d both = d_rect2d_meet(_a,
+                                                _b);
+
+    return ( (both.x0 < both.x1) &&
+             (both.y0 < both.y1) );
+}
+
+// 1.2.9
+/**
+ * @brief Whether a place is in a box, its edges counted.
+ *
+ * @param[in] _box  the box.
+ * @param[in] _x    the place, across.
+ * @param[in] _y    the place, down.
+ * @return true if so.
+ */
+D_STATIC_INLINE
+bool
+d_rect2d_contains(
+    struct dj_rect2d _box,
+    double           _x,
+    double           _y
+)
+{
+    return ( (_x >= _box.x0)  &&
+             (_x <= _box.x1)  &&
+             (_y >= _box.y0)  &&
+             (_y <= _box.y1) );
+}
+
+// 1.2.10
+/**
+ * @brief How much of a straight line is in a box.
+ *
+ * @param[in] _box  the box.
+ * @param[in] _a    where the line begins.
+ * @param[in] _b    where it ends.
+ * @return the length of what is in it; 0 for a line along an edge.
+ */
+D_STATIC_INLINE
+double
+d_rect2d_line_within(
+    struct dj_rect2d  _box,
+    struct dj_point2d _a,
+    struct dj_point2d _b
+)
+{
+    // how far in from each side it begins, and ends
+    const double starts[4] = { _a.x - _box.x0, _box.x1 - _a.x,
+                               _a.y - _box.y0, _box.y1 - _a.y };
+    const double ends[4]   = { _b.x - _box.x0, _box.x1 - _b.x,
+                               _b.y - _box.y0, _box.y1 - _b.y };
+    double       enters    = 0.0;
+    double       leaves    = 1.0;
+
+    for (int at = 0; at < 4; ++at)
+    {
+        // past one side as a whole, it is nowhere in it
+        if ( (starts[at] <= 0.0) &&
+             (ends[at] <= 0.0) )
+        {
+            return 0.0;
+        }
+
+        if (starts[at] < 0.0)
+        {
+            const double part = starts[at] / (starts[at] - ends[at]);
+
+            enters = (part > enters) ? part : enters;
+        }
+        else if (ends[at] < 0.0)
+        {
+            const double part = starts[at] / (starts[at] - ends[at]);
+
+            leaves = (part < leaves) ? part : leaves;
+        }
+    }
+
+    const double x = _b.x - _a.x;
+    const double y = _b.y - _a.y;
+
+    return (leaves > enters)
+           ? ((leaves - enters) * sqrt((x * x) + (y * y)))
+           : 0.0;
 }
 
 

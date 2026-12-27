@@ -4,15 +4,15 @@
 * Affine transforms of the plane, as a value with operators: c/affine2d.h's,
 * which does the reckoning.
 *   A DAffine2D is a dj_affine2d with nothing added, so either is given where
-* the other is asked for. Points and boxes are the C face's own dj_point2d and
-* dj_rect2d.
+* the other is asked for. A point is a DPoint2D (point2d.hpp), and a box the C
+* face's own dj_rect2d.
 *
 * HOW TO USE
 * ----------
 *   Make one of parts, the last done written first:
 *     DAffine2D place = DAffine2D::translate(40.0, 20.0) *
 *                       DAffine2D::scale(2.0, 2.0);
-*     dj_point2d corner = place.apply(1.0, 1.0);  // (42, 22)
+*     DPoint2D corner = place.apply(1.0, 1.0);  // (42, 22)
 *
 * OPTIONS
 * -------
@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/render/cpp/affine2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -49,6 +49,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 #include "../c/affine2d.h"            // dj_affine2d
+#include "./point2d.hpp"              // DPoint2D
 
 
 NS_DJINTERP
@@ -197,14 +198,29 @@ struct DAffine2D : public ::dj_affine2d
      * @return the place.
      */
     D_NODISCARD
-    ::dj_point2d apply(
+    DPoint2D apply(
         double _x,
         double _y
     ) const D_NOEXCEPT
     {
-        return ::d_affine2d_apply(this,
-                                  _x,
-                                  _y);
+        return DPoint2D(::d_affine2d_apply(this,
+                                           _x,
+                                           _y));
+    }
+
+    /**
+     * @brief Where a point goes.
+     *
+     * @param[in] _point  the point.
+     * @return the place.
+     */
+    D_NODISCARD
+    DPoint2D apply(
+        const ::dj_point2d& _point
+    ) const D_NOEXCEPT
+    {
+        return apply(_point.x,
+                     _point.y);
     }
 
     /**

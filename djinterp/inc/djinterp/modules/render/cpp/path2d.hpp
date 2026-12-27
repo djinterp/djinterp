@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/render/cpp/path2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -57,6 +57,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 #include "../c/path2d.h"              // dj_path2d
+#include "../c/path2d_shapes.h"       // d_path2d_add_course
 #include "./affine2d.hpp"             // DAffine2D
 #include "./path2d_options.hpp"       // DStroke2D
 // re_std
@@ -655,6 +656,164 @@ public:
                                    _tolerance,
                                    &_at,
                                    _angle);
+    }
+
+    // ---- shapes of data (path2d_shapes.h)
+    // ------------------------------------
+
+    /**
+     * @brief Goes on through some points, each past the one before to one side.
+     *
+     * @param[in] _points  the points, the first where the path is.
+     * @param[in] _count   how many.
+     * @param[in] _course  how it goes from one to the next.
+     * @return this path.
+     */
+    DPath2D& add_course(
+        const ::dj_point2d* _points,
+        std::size_t         _count,
+        ::dj_path2d_course  _course = D_PATH2D_COURSE_STRAIGHT
+    )
+    {
+        ::d_path2d_add_course(this,
+                              _points,
+                              _count,
+                              _course);
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes on in a curve that leaves along a way and arrives along it.
+     *
+     * @param[in] _a      where it begins, and the path is.
+     * @param[in] _b      where it ends.
+     * @param[in] _way    the way, one long.
+     * @param[in] _share  how long its handles are, as a part of how far ahead
+     *                    its end is.
+     * @param[in] _least  how long they are at least.
+     * @return this path.
+     */
+    DPath2D& add_flow(
+        const ::dj_point2d& _a,
+        const ::dj_point2d& _b,
+        const ::dj_point2d& _way,
+        double              _share = 0.5,
+        double              _least = 0.0
+    )
+    {
+        ::d_path2d_add_flow(this,
+                            _a,
+                            _b,
+                            _way,
+                            _share,
+                            _least);
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes on in a line that turns twice, its corners a little round.
+     *
+     * @param[in] _a       where it begins, and the path is.
+     * @param[in] _b       where it ends.
+     * @param[in] _across  whether it goes across first, not down.
+     * @param[in] _round   how round its corners are.
+     * @return this path.
+     */
+    DPath2D& add_elbow(
+        const ::dj_point2d& _a,
+        const ::dj_point2d& _b,
+        bool                _across,
+        double              _round  = 0.0
+    )
+    {
+        ::d_path2d_add_elbow(this,
+                             _a,
+                             _b,
+                             _across,
+                             _round);
+
+        return *this;
+    }
+
+    /**
+     * @brief Adds the barbs of an arrow, to be drawn as a line.
+     *
+     * @param[in] _tip     where it points to.
+     * @param[in] _way     the way it points.
+     * @param[in] _length  how long they are.
+     * @param[in] _angle   how far each is from the arrow's line, in radians.
+     * @return this path.
+     */
+    DPath2D& add_barbs(
+        const ::dj_point2d& _tip,
+        const ::dj_point2d& _way,
+        double              _length,
+        double              _angle  = 0.5
+    )
+    {
+        ::d_path2d_add_barbs(this,
+                             _tip,
+                             _way,
+                             _length,
+                             _angle);
+
+        return *this;
+    }
+
+    /**
+     * @brief Adds a part of a ring, or of a disc.
+     *
+     * @param[in] _x       the ring's middle.
+     * @param[in] _y       the ring's middle.
+     * @param[in] _radius  how far out it goes.
+     * @param[in] _inner   how far out it begins; 0 for a part of a disc.
+     * @param[in] _from    where it begins: 0 is to the right, and angles grow
+     *                     clockwise as they are seen.
+     * @param[in] _by      how far round it goes, above 0, in radians.
+     * @param[in] _apart   how much is between it and the parts beside it.
+     * @return this path.
+     */
+    DPath2D& add_sector(
+        double _x,
+        double _y,
+        double _radius,
+        double _inner,
+        double _from,
+        double _by,
+        double _apart  = 0.0
+    )
+    {
+        ::d_path2d_add_sector(this,
+                              _x,
+                              _y,
+                              _radius,
+                              _inner,
+                              _from,
+                              _by,
+                              _apart);
+
+        return *this;
+    }
+
+    /**
+     * @brief Adds the outline of some points as a band would lie about them.
+     *
+     * @param[in] _points  the points, in any order.
+     * @param[in] _count   how many.
+     * @return this path.
+     */
+    DPath2D& add_hull(
+        const ::dj_point2d* _points,
+        std::size_t         _count
+    )
+    {
+        (void)::d_path2d_add_hull(this,
+                                  _points,
+                                  _count);
+
+        return *this;
     }
 
     // ---- others made of it --------------------------------------------------

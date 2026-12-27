@@ -297,16 +297,17 @@ d_internal_path2d_numbers(
 
     while (count < takes)
     {
-        const bool flag = ( (_command == 'A') &&
-                            ( (count == 3u) ||
-                              (count == 4u) ) );
-        const bool read =
-            (flag) ? d_internal_path2d_flag(_reader,
-                                            &_n[count]) : d_internal_path2d_number(
-                                                              _reader,
-                                                              ( (count > 0u) ||
-                                                                (_again) ),
-                                                              &_n[count]);
+        const bool flag  = ( (_command == 'A') &&
+                             ( (count == 3u) ||
+                               (count == 4u) ) );
+        const bool after = ( (count > 0u) ||
+                             (_again) );
+        const bool read  = (flag)
+                           ? d_internal_path2d_flag(_reader,
+                                                    &_n[count])
+                           : d_internal_path2d_number(_reader,
+                                                      after,
+                                                      &_n[count]);
 
         if (!read)
         {
