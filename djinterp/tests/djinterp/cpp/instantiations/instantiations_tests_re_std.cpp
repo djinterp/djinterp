@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   141 class templates of re_std, each made whole for one set of arguments, so
+*   144 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -67,6 +67,8 @@
 #include "../../../../inc/re_std/cpp/iterator/move_iterator.hpp"
 #include "../../../../inc/re_std/cpp/iterator/reverse_iterator.hpp"
 #include "../../../../inc/re_std/cpp/list/list.hpp"
+#include "../../../../inc/re_std/cpp/map/map.hpp"
+#include "../../../../inc/re_std/cpp/map/multimap.hpp"
 #include "../../../../inc/re_std/cpp/memory/allocator.hpp"
 #include "../../../../inc/re_std/cpp/memory/allocator_traits.hpp"
 #include "../../../../inc/re_std/cpp/memory/default_delete.hpp"
@@ -315,6 +317,17 @@ template class re_std::reverse_iterator<int*>;
 
 // re_std/cpp/list/list.hpp
 template class re_std::list<int>;
+
+// re_std/cpp/map/map.hpp, and what it has with multimap
+template class re_std::map<int, char>;
+template class re_std::internal::ordered_pairs
+               <
+                   int, char, re_std::less<int>,
+                   re_std::allocator<re_std::pair<const int, char> >, true
+               >;
+
+// re_std/cpp/map/multimap.hpp
+template class re_std::multimap<int, char>;
 
 // re_std/cpp/memory/allocator.hpp
 template class re_std::allocator<int>;

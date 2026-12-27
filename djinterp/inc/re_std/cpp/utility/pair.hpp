@@ -28,7 +28,12 @@
 *     - Move assignment uses is_nothrow_move_assignable (C++11+).
 *     - Member swap stays unqualified pending is_nothrow_swappable.
 *
-*   piecewise_construct: not provided (depends on tuple).
+*   piecewise_construct: from C++11 there is a constructor that takes the tag
+* and two tuples, and makes each member of the elements of one, in its place:
+* what can be neither copied nor moved goes into a pair so. Another makes a pair
+* of a tuple of two, as std has it from C++23. They need
+* ../tuple/pair_piecewise.hpp too, which <tuple> brings, and whoever has a tuple
+* has <tuple>.
 *
 * HOW TO USE
 * ----------
@@ -66,6 +71,11 @@
     #include "../type_traits/is_assignable.hpp"       // is_assignable
     #include "../type_traits/is_copy_assignable.hpp"  // is_copy_assignable
     #include "../type_traits/is_move_assignable.hpp"  // is_move_assignable
+    #include "../type_traits/is_swappable.hpp"        // is_swappable
+    #include "make_integer_sequence.hpp"              // make_index_sequence
+    #include "piecewise_construct.hpp"                // piecewise_construct_t
+    // std
+    #include <cstddef>  // size_t
 #endif
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
@@ -83,6 +93,24 @@
 
 namespace re_std
 {
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+template<typename... Types>
+class tuple;  // tuple.hpp's; complete wherever a pair is made of two
+
+namespace internal
+{
+
+    // pair_piece
+    //   struct: gives an element of a tuple for a pair to be made of. What it
+    // is stands in ../tuple/pair_piecewise.hpp: include that, or <tuple>.
+    template<std::size_t At>
+    struct pair_piece;
+
+}  // internal
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // =============================================================================
 // PAIR
@@ -299,6 +327,126 @@ is_nothrow_constructible<T2, U2&&>::value)
 
 #endif  // rvalue references
 
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    /**
+     * @brief Makes a pair of a tuple of two, copying each element (C++23).
+     *
+     * @note    It needs ../tuple/pair_piecewise.hpp.
+     *
+     * @param[in] _other  the tuple.
+     */
+    template<typename U1,
+             typename U2,
+             typename = typename enable_if<
+                 ( is_constructible<T1, const U1&>::value &&
+                   is_constructible<T2, const U2&>::value )>::type>
+    RE_STD_CONSTEXPR
+    pair(
+        const tuple<U1, U2>& _other
+    )
+        : pair(_other,
+               index_sequence<0>(),
+               index_sequence<1>())
+    {}
+
+    /**
+     * @brief Makes a pair of a tuple of two, moving each element, or passing it
+     *        on if it is a reference (C++23).
+     *
+     * @note    It needs ../tuple/pair_piecewise.hpp.
+     *
+     * @param[in,out] _other  the tuple.
+     */
+    template<typename U1,
+             typename U2,
+             typename = typename enable_if<
+                 ( is_constructible<T1, U1&&>::value &&
+                   is_constructible<T2, U2&&>::value )>::type>
+    RE_STD_CONSTEXPR
+    pair(
+        tuple<U1, U2>&& _other
+    )
+        : pair(re_std::move(_other),
+               index_sequence<0>(),
+               index_sequence<1>())
+    {}
+
+    /**
+     * @brief Makes a pair whose members are each made of the elements of a
+     *        tuple, in their place.
+     *
+     * @note    It needs ../tuple/pair_piecewise.hpp.
+     *
+     * @param[in] _first   what first is made of.
+     * @param[in] _second  what second is made of.
+     */
+    template<typename... FirstArgs,
+             typename... SecondArgs>
+    RE_STD_CONSTEXPR_CPP20
+    pair(
+        piecewise_construct_t,
+        tuple<FirstArgs...>  _first,
+        tuple<SecondArgs...> _second
+    )
+        : pair(_first,
+               _second,
+               make_index_sequence<sizeof...(FirstArgs)>(),
+               make_index_sequence<sizeof...(SecondArgs)>())
+    {}
+
+private:
+    /**
+     * @brief Makes a pair of two elements of a tuple, which have numbers.
+     *
+     * @param[in] _other  the tuple, forwarded.
+     */
+    template<typename    Tuple,
+             std::size_t FirstAt,
+             std::size_t SecondAt>
+    RE_STD_CONSTEXPR
+    pair(
+        Tuple&& _other,
+        index_sequence<FirstAt>,
+        index_sequence<SecondAt>
+    )
+        : first(internal::pair_piece<FirstAt>::of(
+              re_std::forward<Tuple>(_other))),
+          second(internal::pair_piece<SecondAt>::of(
+              re_std::forward<Tuple>(_other)))
+    {}
+
+    /**
+     * @brief Makes a pair of two tuples, whose elements have numbers.
+     *
+     * @param[in,out] _first   what first is made of.
+     * @param[in,out] _second  what second is made of.
+     */
+    template<typename...    FirstArgs,
+             typename...    SecondArgs,
+             std::size_t... FirstAt,
+             std::size_t... SecondAt>
+    RE_STD_CONSTEXPR_CPP20
+    pair(
+        tuple<FirstArgs...>&  _first,
+        tuple<SecondArgs...>& _second,
+        index_sequence<FirstAt...>,
+        index_sequence<SecondAt...>
+    )
+        : first(static_cast<FirstArgs&&>(
+              internal::pair_piece<FirstAt>::of(_first))...),
+          second(static_cast<SecondArgs&&>(
+              internal::pair_piece<SecondAt>::of(_second))...)
+    {
+        // of an empty tuple nothing is taken
+        (void)_first;
+        (void)_second;
+    }
+
+public:
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
     // -----------------------------------------------------------------
     //  assignment
     // -----------------------------------------------------------------
@@ -371,12 +519,19 @@ is_nothrow_constructible<T2, U2&&>::value)
     RE_STD_CONSTEXPR_CPP20
     pair&
     operator=(
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        typename internal::move_param<
+            pair,
+            ( is_move_assignable<T1>::value &&
+              is_move_assignable<T2>::value )>::type _other
+#else
         pair&& _other
+#endif
     ) noexcept(
 is_nothrow_move_assignable<T1>::value &&
 is_nothrow_move_assignable<T2>::value)
     {
-        first = static_cast<T1&&>(_other.first);
+        first  = static_cast<T1&&>(_other.first);
         second = static_cast<T2&&>(_other.second);
 
         return *this;
@@ -445,6 +600,20 @@ is_nothrow_assignable<T2&, U2&&>::value)
     }
 };
 
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+// pair(T1, T2)
+//   guide: of what is given, by value: an array is a pointer, as in a call.
+template<typename T1,
+         typename T2>
+pair(
+    T1,
+    T2
+)
+    -> pair<T1, T2>;
+
+#endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
+
 // =============================================================================
 // COMPARISON OPERATORS
 // =============================================================================
@@ -492,7 +661,8 @@ operator!=(
 /**
  * @brief Tests whether _lhs is less than _rhs, comparing first, then second.
  *
- * @note    Only operator< is used, so a type with only operator< works.
+ * @note    Only operator< is used, so a type with only operator< works. Where
+ *          a member has none, from C++20 a pair has none either, as std's.
  *
  * @param[in] _lhs  the left pair.
  * @param[in] _rhs  the right pair.
@@ -507,6 +677,13 @@ operator<(
     const pair<T1, T2>& _lhs,
     const pair<T1, T2>& _rhs
 )
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires requires
+    {
+        static_cast<bool>(_lhs.first < _rhs.first);
+        static_cast<bool>(_lhs.second < _rhs.second);
+    }
+#endif
 {
     return _lhs.first < _rhs.first
         || (!(_rhs.first < _lhs.first) && _lhs.second < _rhs.second);
@@ -577,14 +754,22 @@ operator>=(
 
 /**
  * @brief Exchanges two pairs, by the member swap; found by argument-dependent
- *        lookup.
+ *        lookup. Where a member cannot be swapped, one that is const for one,
+ *        a pair cannot either, from C++11.
  *
  * @param[in,out] _lhs  the first pair.
  * @param[in,out] _rhs  the second pair.
  */
 template<typename T1,
          typename T2>
+RE_STD_CONSTEXPR_CPP20
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+typename enable_if<
+    ( is_swappable<T1>::value &&
+      is_swappable<T2>::value )>::type
+#else
 void
+#endif
 swap(
     pair<T1, T2>& _lhs,
     pair<T1, T2>& _rhs

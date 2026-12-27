@@ -169,6 +169,7 @@
 #include "../../../../inc/re_std/cpp/initializer_list/initializer_list"
 #include "../../../../inc/re_std/cpp/limits/limits"
 #include "../../../../inc/re_std/cpp/list/list"
+#include "../../../../inc/re_std/cpp/map/map"
 #include "../../../../inc/re_std/cpp/new/new_umbrella"
 #include "../../../../inc/re_std/cpp/numbers/numbers"
 #include "../../../../inc/re_std/cpp/optional/optional"
@@ -324,6 +325,31 @@ namespace
     }
 
     /**
+     * @brief Tests a map and a multimap, as elements come and go.
+     *
+     * @return true if each key finds what it was put in with.
+     */
+    bool map_right()
+    {
+        re_std::map<int, int>      squares;
+        re_std::multimap<int, int> many;
+
+        for (int i = 0; i < 9; ++i)
+        {
+            squares[(i * 4) % 6] = i * i;
+            many.insert(re_std::pair<const int, int>((i * 4) % 6, i));
+        }
+
+        squares.erase(squares.begin());
+
+        return ( (squares.size() == 2)            &&
+                 (squares.at(4) == 49)            &&
+                 (squares.begin()->second == 64)  &&
+                 (many.size() == 9)               &&
+                 (many.lower_bound(4)->second == 1) );
+    }
+
+    /**
      * @brief Tests a deque, as it grows at both ends and between.
      *
      * @return true if it holds what was put in.
@@ -398,6 +424,7 @@ int main()
     failed += report("list", list_right());
     failed += report("forward_list", forward_list_right());
     failed += report("set", set_right());
+    failed += report("map", map_right());
     failed += report("deque", deque_right());
     failed += report("adaptors", adaptors_right());
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER

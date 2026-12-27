@@ -179,6 +179,19 @@ namespace internal
         : is_same<typename remove_cvref<Arg>::type, Key>
     {};
 
+    // ordered_handle
+    //   trait: the handle of an element: where that is a key, one that gives it
+    // as a whole.
+    template<typename KeyOf,
+             typename Type,
+             typename Allocator>
+    struct ordered_handle
+    {
+        // type
+        //   type: it.
+        typedef set_handle<Type, Allocator, tree_links> type;
+    };
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // ordered_no_iterator
@@ -503,7 +516,8 @@ namespace internal
 
     // ordered_mover
     //   struct: makes an element of another by a move, in a node.
-    template<typename Nodes>
+    template<typename Nodes,
+             typename KeyOf>
     struct ordered_mover
     {
         /**
@@ -561,8 +575,8 @@ namespace internal
 
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
             static_assert(is_same<typename remove_cv<Type>::type, Type>::value,
-                          "re_std: the elements of a set are not const or "
-                          "volatile");
+                          "re_std: the elements of an ordered container are "
+                          "not const or volatile");
             static_assert(is_same<typename memory::traits::value_type,
                                   Type>::value,
                           "re_std: the allocator of an ordered container is "
@@ -651,7 +665,8 @@ namespace internal
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
             // node_type
             //   type: a handle of an element that no container has.
-            typedef set_handle<Key, Allocator, tree_links> node_type;
+            typedef typename ordered_handle<KeyOf, Type, Allocator>::type
+                node_type;
         #endif
 
     protected:
@@ -2142,7 +2157,7 @@ namespace internal
 
             leaving.take_over(_other);
             m_tree.copy_from(leaving,
-                             ordered_mover<nodes>());
+                             ordered_mover<nodes, KeyOf>());
 
             return;
         }

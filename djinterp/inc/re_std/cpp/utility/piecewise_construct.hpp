@@ -43,7 +43,7 @@
 * path:      /inc/re_std/cpp/utility/piecewise_construct.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_PIECEWISE_CONSTRUCT_HPP
@@ -53,11 +53,6 @@
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
-// re_std
-#include "../type_traits/type_traits.hpp"  // type_traits
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
@@ -89,7 +84,6 @@ RE_STD_INLINE_VAR RE_STD_CONSTEXPR piecewise_construct_t piecewise_construct
     = piecewise_construct_t();
 
 }  // re_std
-#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // floor, for now
 

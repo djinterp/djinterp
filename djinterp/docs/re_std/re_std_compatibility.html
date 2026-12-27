@@ -170,7 +170,7 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-25, from the
-catalogue and a measurement of fa5de1993 with thirteen modules added,
+catalogue and a measurement of fa5de1993 with fourteen modules added,
 and chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
@@ -5108,6 +5108,261 @@ insert(const_iterator, T&amp;&amp;)</td>
 </tr>
 </tbody>
 </table>
+<h2 id="map"><code>&lt;map&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>map&lt;Key, Mapped, Compare, Allocator&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>multimap&lt;Key, Mapped, Compare, Allocator&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>map / multimap constructors</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>map(map&amp;&amp;) / map(map&amp;&amp;, const Allocator&amp;)
+(multimap likewise)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>map(initializer_list) (multimap likewise)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>map(from_range_t, R&amp;&amp;) (multimap likewise)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>map / multimap deduction guides</td>
+<td>C++17</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>operator= (map, multimap)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>get_allocator / key_comp / value_comp / value_compare</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>begin / end / rbegin / rend / cbegin / cend / crbegin / crend</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>empty / size / max_size / clear</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator[]</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>at</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator[] / at / try_emplace / insert_or_assign: what the order
+takes for a key</td>
+<td>C++26</td>
+<td>C++26</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>insert: an element, near a place, a range</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>insert(value_type&amp;&amp;) / insert(P&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>insert / operator= (initializer_list)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>emplace / emplace_hint</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>try_emplace / insert_or_assign</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>insert_range</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>erase: an element, a range, a key</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>swap (member)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>find / count / lower_bound / upper_bound / equal_range</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>find ... equal_range: what the order takes for a key</td>
+<td>C++14</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>contains</td>
+<td>C++20</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>erase / extract: what the order takes for a key</td>
+<td>C++23</td>
+<td>C++23</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>lookup</td>
+<td>C++29</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>node_type / extract / insert(node_type&amp;&amp;) /
+insert_return_type</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>merge</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator== / != / &lt; / &lt;= / &gt; / &gt;= (map, multimap)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>operator&lt;=&gt; (map, multimap)</td>
+<td>C++20</td>
+<td>C++20</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>swap (map, multimap)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>erase_if (map, multimap)</td>
+<td>C++20</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>pmr::map / pmr::multimap</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
 <h2 id="memory"><code>&lt;memory&gt;</code></h2>
 <table>
 <thead>
@@ -9554,8 +9809,8 @@ u32string_view</td>
 <td>swap (pair)</td>
 <td>C++98</td>
 <td>C++98</td>
-<td>-</td>
-<td>C++14</td>
+<td>C++20</td>
+<td>C++20</td>
 </tr>
 <tr class="even">
 <td>make_pair</td>

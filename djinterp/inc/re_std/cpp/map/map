@@ -1,0 +1,48 @@
+/*******************************************************************************
+* djinterp [re_std]                                                          map
+*
+* The umbrella of re_std's <map>:
+*   map<Key, Mapped, Compare, Allocator>, what is found by a key, each key once,
+* and multimap, each as often as one likes; their comparisons, swap and
+* erase_if. All of it is there from C++98, but for what needs a later language:
+* moves, lists in braces, ranges, try_emplace, insert_or_assign and node
+* handles. As std's does, it brings begin, end, size and the rest of their
+* family, from C++11.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module; each facility has a header of its
+* own.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/map/map
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
+*                                                            revised: 2026.12.25
+*******************************************************************************/
+
+#ifndef RE_STD_MAP_MAP
+#define RE_STD_MAP_MAP 1
+
+// re_std
+#include "./map.hpp"                     // map
+#include "./map_compare.hpp"             // == and <=>, or the six
+#include "./map_erase.hpp"               // erase_if
+#include "./map_swap.hpp"                // swap
+#include "./multimap.hpp"                // multimap
+#include "./multimap_compare.hpp"        // == and <=>, or the six
+#include "./multimap_erase.hpp"          // erase_if
+#include "./multimap_swap.hpp"           // swap
+#include "../iterator/range_access.hpp"  // begin, end, size ...
+
+
+#endif  // RE_STD_MAP_MAP

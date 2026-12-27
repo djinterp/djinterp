@@ -17,7 +17,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -81,6 +81,7 @@ IX.   IGNORE OBJECT
 #include "./pair_get.hpp"
 #include "./pair_tuple_size.hpp"
 #include "./pair_tuple_element.hpp"
+#include "./pair_piecewise.hpp"
 
 
 // =============================================================================

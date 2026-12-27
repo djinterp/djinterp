@@ -345,7 +345,14 @@
   {
     "priority": 0,
     "header": "<set>",
-    "summary": "SHIPPED 2026-12-25. set<Key, Compare, Allocator> and multiset, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. A red-black tree in memory/container_tree.hpp, whose elements never move; what both containers have is in memory/container_ordered.hpp, which <map> can build on. pmr::set waits for <memory_resource>.",
+    "summary": "SHIPPED 2026-12-25. set<Key, Compare, Allocator> and multiset, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. A red-black tree in memory/container_tree.hpp, whose elements never move; what both containers have is in memory/container_ordered.hpp, which <map> has too. pmr::set waits for <memory_resource>.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
+    "priority": 0,
+    "header": "<map>",
+    "summary": "SHIPPED 2026-12-25. map<Key, T, Compare, Allocator> and multimap, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, try_emplace, insert_or_assign, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. <set>'s tree and members, with a pair for an element (memory/container_pairs.hpp). pmr::map waits for <memory_resource>, and lookup, C++29's, for an optional of a reference.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
@@ -453,13 +460,6 @@
     "summary": "Extended floating-point types: float16_t, float32_t, float64_t, float128_t, bfloat16_t. C++23. Some require compiler / ABI support and may be conditionally absent (_Float16, __bf16, etc.).",
     "blockers": "Compiler support for _Float16 / __bf16 / __float128.",
     "est_min_cpp": "C++23"
-  },
-  {
-    "priority": 56,
-    "header": "<map>",
-    "summary": "map<Key, T, Compare, Alloc> + multimap. Red-black-tree based. Insertion / lookup / range erase / structured-binding-friendly iterators (key, value pair).",
-    "blockers": "Nothing: the tree, the handles and the members are <set>'s (memory/container_ordered.hpp); pair needs its piecewise constructor.",
-    "est_min_cpp": "C++98 / C++17 (node_handle) / C++20"
   },
   {
     "priority": 58,
