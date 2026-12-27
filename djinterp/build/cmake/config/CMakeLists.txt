@@ -147,6 +147,7 @@ include("${DJINTERP_LIBRARY_ROOT}/core.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/parse.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/interp.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/jit.cmake")
+include("${DJINTERP_LIBRARY_ROOT}/render.cmake")
 # desc's describers link desc's units, which the core holds, so after it
 include("${DJINTERP_LIBRARY_ROOT}/desc_of.cmake")
 

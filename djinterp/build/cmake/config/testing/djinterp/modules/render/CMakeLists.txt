@@ -2,8 +2,8 @@
 # djinterp [test] -
 # build/cmake/config/testing/djinterp/modules/render/CMakeLists.txt
 #
-#   Aggregate for the render module's suites: recurses into its C++ leaves
-# (cpp/).
+#   Aggregate for the render module's suites: recurses into its leaves (c/,
+# cpp/).
 #
 #     - all_djinterp_modules_render : the subtree group target.
 #
