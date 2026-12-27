@@ -13,7 +13,8 @@
 * ----------
 *   Include render.hpp, or this header alone. make_image gives an empty picture;
 * texel reads one as a texture, linear and repeating; encode_byte writes a
-* linear channel.
+* linear channel. tinted multiplies a whole picture by a colour, as a surface's
+* colour does its texture.
 *
 * OPTIONS
 * -------
@@ -50,6 +51,9 @@ TABLE OF CONTENTS
     2.  Channels and texels
          1.  encode_byte
          2.  texel
+    3.  By the curve itself
+         1.  encode_channel
+         2.  tinted
 */
 
 #ifndef DJINTERP_RENDER_IMAGE_HPP
@@ -339,6 +343,73 @@ texel(
     for (std::size_t i = 0; i < 3; ++i)
     {
         result[i] = static_cast<Type>(light[_image.m_pixels[at + i]]);
+    }
+
+    return result;
+}
+
+// 2.3    By the curve itself
+//------------------------------------------------------------------------------
+// 2.3.1
+// encode_channel
+/**
+ * @brief The sRGB value of a linear channel, not cut into steps.
+ *
+ * @param[in] _light  the channel; what lies outside 0 to 1 takes the nearer
+ *                    end, and what is no number black.
+ * @return the value, from 0 to 1.
+ */
+template<typename Type>
+D_NODISCARD
+float
+encode_channel(
+    Type _light
+)
+{
+    const Type none  = static_cast<Type>(0);
+    const Type full  = static_cast<Type>(1);
+    const Type light = (_light > none) ? ((_light < full) ? _light : full)
+                                       : none;
+
+    return d_color_linear_to_srgb_component(static_cast<float>(light));
+}
+
+// 2.3.2
+// tinted
+/**
+ * @brief A picture multiplied by a colour.
+ *
+ * @param[in] _image  the picture.
+ * @param[in] _color  the linear colour; a product past 1 counts as 1.
+ * @return the picture in its new colours, its alpha as it was.
+ */
+template<typename Type>
+D_NODISCARD
+DImage
+tinted(
+    const DImage&                        _image,
+    const math::linalg::vector<Type, 3>& _color
+)
+{
+    DImage result = _image;
+
+    for (std::size_t i = 0; i < 3; ++i)
+    {
+        std::array<re_std::uint8_t, 256> curve{};
+
+        // what each byte becomes
+        for (std::size_t j = 0; j < curve.size(); ++j)
+        {
+            const Type light = static_cast<Type>(decode_table()[j]) * _color[i];
+
+            curve[j] = static_cast<re_std::uint8_t>(
+                encode_channel(light) * 255.0f + 0.5f);
+        }
+
+        for (std::size_t j = i; j < result.m_pixels.size(); j += 4u)
+        {
+            result.m_pixels[j] = curve[result.m_pixels[j]];
+        }
     }
 
     return result;

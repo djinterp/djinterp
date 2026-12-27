@@ -11,7 +11,7 @@
 * (ortho_camera.hpp). A drawable is a mesh and its surface; pose.hpp turns its
 * joints, ink.hpp outlines it. light.hpp is a studio's lamps and room, bake.hpp
 * and shadow.hpp what a place sees of them, and draw.hpp the picture. Rays go
-* through triangle_tree.hpp.
+* through triangle_tree.hpp, and obj.hpp writes a scene for other programs.
 *   render3d depends on math, and for the sRGB curve on color, and nothing else.
 * It is deliberately free of any UI, windowing, or drawing-backend dependency:
 * a picture is a vector of bytes, and the scene-to-draw-list layer that consumes
@@ -25,7 +25,8 @@
 * OPTIONS
 * -------
 *   None: nothing in this header is chosen at run time. The headers it includes
-* have theirs in shadow_options.hpp, bake_options.hpp and draw_options.hpp.
+* have theirs in shadow_options.hpp, bake_options.hpp, draw_options.hpp and
+* obj_options.hpp.
 *
 * CONFIGURATION
 * -------------
@@ -62,7 +63,7 @@
 #include "./ortho_camera.hpp"    // DOrthoCamera
 #include "./mesh.hpp"            // mesh, make_mesh
 #include "./box.hpp"             // project_box, box_edges, box_faces
-#include "./image.hpp"           // DImage, texel, shrunk
+#include "./image.hpp"           // DImage, texel, shrunk, tinted
 #include "./drawable.hpp"        // DDrawable, DSurface, make_drawable
 #include "./pose.hpp"            // DJoint, skin_matrices, posed
 #include "./light.hpp"           // DLamp, DRoom, DLightRig, surface_shade
@@ -76,6 +77,8 @@
 #include "./ink.hpp"             // make_outline, facing_opacity
 #include "./draw_options.hpp"    // DDrawOptions
 #include "./draw.hpp"            // draw
+#include "./obj_options.hpp"     // DObjOptions
+#include "./obj.hpp"             // DObjPart, to_obj
 
 #endif  // floor, for now
 

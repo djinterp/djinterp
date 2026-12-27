@@ -8,7 +8,7 @@
 #   render3d is header-only, so the suite is its tests, the module that lists
 # them (tests/djinterp/modules/render/cpp/) and the runner, built at each C++
 # level from C++17, below which its headers are empty for now, each run held
-# to the suite's 30 tests, every one passed. It stands alone, or below another
+# to the suite's 34 tests, every one passed. It stands alone, or below another
 # project that enables C and C++.
 #   The suite runs on DTest's C face, compiled once, as C at the C floor,
 # into a core with the stream it writes its report through and the timer,
@@ -143,6 +143,7 @@ foreach(_level IN LISTS DJINTERP_RENDER3D_TESTS_CXX_LEVELS)
         "${_tests}/render3d_tests_image.cpp"
         "${_tests}/render3d_tests_ink.cpp"
         "${_tests}/render3d_tests_light.cpp"
+        "${_tests}/render3d_tests_obj.cpp"
         "${_tests}/render3d_tests_ortho_camera.cpp"
         "${_tests}/render3d_tests_pose.cpp"
         "${_tests}/render3d_tests_quaternion.cpp"
@@ -166,7 +167,7 @@ foreach(_level IN LISTS DJINTERP_RENDER3D_TESTS_CXX_LEVELS)
     # being compiled fails the run, not shrinks it
     add_test(NAME ${_target} COMMAND ${_target})
     set_tests_properties(${_target} PROPERTIES
-        PASS_REGULAR_EXPRESSION "tests: +30 \\(30 passed, 0 failed, 0 skipped\\)")
+        PASS_REGULAR_EXPRESSION "tests: +34 \\(34 passed, 0 failed, 0 skipped\\)")
 
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGETS ${_target})
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGET_DIRS

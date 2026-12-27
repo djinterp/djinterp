@@ -3,8 +3,8 @@
 *
 * Shared declarations and fixtures for the render3d unit tests.
 *   Covers render3d's cameras, its box projection, the quaternion its umbrella
-* re-exports, and its renderer: light, shadow, poses, rays, the bake, ink and
-* the pictures drawn.
+* re-exports, and its renderer: light, shadow, poses, rays, the bake, ink, the
+* pictures drawn and the files written.
 *   The suite is a module of DTest's C face: each test below is a
 * dj_test_case_spec's function, and checks with D_TEST_EXPECT.
 *
@@ -392,6 +392,14 @@ bool
 tests_image_texel();
 
 /**
+ * @brief Tests multiplying a picture by a colour.
+ *
+ * @return whether every check held.
+ */
+bool
+tests_image_tinted();
+
+/**
  * @brief Tests which pixels a triangle has, and their weights.
  *
  * @return whether every check held.
@@ -526,6 +534,30 @@ tests_draw_light();
  */
 bool
 tests_draw_ink();
+
+/**
+ * @brief Tests writing numbers with a set count of digits.
+ *
+ * @return whether every check held.
+ */
+bool
+tests_obj_numbers();
+
+/**
+ * @brief Tests writing a scene as an OBJ file.
+ *
+ * @return whether every check held.
+ */
+bool
+tests_obj_scene();
+
+/**
+ * @brief Tests the materials and textures a tint makes.
+ *
+ * @return whether every check held.
+ */
+bool
+tests_obj_tints();
 
 }  // namespace testing
 }  // namespace djinterp

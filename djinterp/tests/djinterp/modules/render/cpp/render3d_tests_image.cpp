@@ -188,5 +188,52 @@ tests_image_texel()
     return true;
 }
 
+/*
+tests_image_tinted
+  a picture multiplied by a colour
+  Tests the following:
+  - white leaves every byte as it was
+  - each channel is multiplied as light, and the alpha is not
+  - a product past full light is full light
+*/
+bool
+tests_image_tinted()
+{
+    r3::DImage picture = r3::make_image(16,
+                                        16);
+
+    // each byte once in each channel
+    for (std::size_t i = 0; i < picture.m_pixels.size(); ++i)
+    {
+        picture.m_pixels[i] = static_cast<re_std::uint8_t>(i / 4u);
+    }
+
+    const r3::DImage same = r3::tinted(picture,
+                                       vec3(1.0,
+                                            1.0,
+                                            1.0));
+    const r3::DImage dyed = r3::tinted(picture,
+                                       vec3(0.5,
+                                            0.0,
+                                            3.0));
+
+    // white changes nothing
+    D_TEST_EXPECT(same.m_pixels == picture.m_pixels);
+
+    // half the light of white is 188, not 128
+    D_TEST_EXPECT(dyed.m_pixels[255u * 4u] == 188u);
+
+    // no light at all
+    D_TEST_EXPECT(dyed.m_pixels[255u * 4u + 1u] == 0u);
+
+    // three times the light of 188 is more than there is
+    D_TEST_EXPECT(dyed.m_pixels[188u * 4u + 2u] == 255u);
+
+    // the alpha stays
+    D_TEST_EXPECT(dyed.m_pixels[77u * 4u + 3u] == 77u);
+
+    return true;
+}
+
 }  // namespace testing
 }  // namespace djinterp
