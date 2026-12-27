@@ -26,7 +26,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/render/cpp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-#                                                            revised: 2026.12.23
+#                                                            revised: 2026.12.25
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -175,27 +175,32 @@ foreach(_level IN LISTS DJINTERP_RENDER3D_TESTS_CXX_LEVELS)
 endforeach()
 
 # -----------------------------------------------------------------------------
-# render2d: the faces of the module's C side, in the tree's own build alone,
-# whose library they link; at the module's floor and at C++20
+# render2d, scene2d and stage3d: the faces of the module's C side, in the
+# tree's own build alone, whose libraries they link; at the module's floor and
+# at C++20. The stage's is over the 3D renderer as its painter too, which is
+# C++17 in a library of its own.
 # -----------------------------------------------------------------------------
 if(COMMAND djinterp_add_test_executable)
-    foreach(_level 11 20)
-        set(_target cpp_render2d_tests_cxx${_level})
+    foreach(_suite render2d scene2d stage3d)
+        foreach(_level 11 20)
+            set(_target cpp_${_suite}_tests_cxx${_level})
 
-        djinterp_add_test_executable(${_target}
-            SOURCES
-                "${CMAKE_CURRENT_LIST_DIR}/render2d_tests_runner.cpp"
-                "${_tests}/render2d_tests.cpp"
-            LIBRARIES
-                djinterp_c_render
-                djinterp_c_test
-            INCLUDES
-                "${_tests}")
+            djinterp_add_test_executable(${_target}
+                SOURCES
+                    "${CMAKE_CURRENT_LIST_DIR}/${_suite}_tests_runner.cpp"
+                    "${_tests}/${_suite}_tests.cpp"
+                LIBRARIES
+                    $<$<STREQUAL:${_suite},stage3d>:djinterp_cpp_render>
+                    djinterp_c_render
+                    djinterp_c_test
+                INCLUDES
+                    "${_tests}")
 
-        # the level asked, not the C++20 every target is given
-        set_target_properties(${_target} PROPERTIES
-            CXX_STANDARD          ${_level}
-            CXX_STANDARD_REQUIRED ON
-            CXX_EXTENSIONS        OFF)
+            # the level asked, not the C++20 every target is given
+            set_target_properties(${_target} PROPERTIES
+                CXX_STANDARD          ${_level}
+                CXX_STANDARD_REQUIRED ON
+                CXX_EXTENSIONS        OFF)
+        endforeach()
     endforeach()
 endif()
