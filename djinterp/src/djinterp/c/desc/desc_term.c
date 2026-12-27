@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_term.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -640,10 +640,11 @@ d_internal_desc_sexp_slot(
         return NULL;
     }
 
-    // the slot's number, after its ?
+    // the slot's number, after its $, no further than past the slots
     for (at = _start + 1u;
-         ( (at < _end)            &&
-           (_s->text[at] >= '0')  &&
+         ( (at < _end)              &&
+           (n <= D_CFG_DESC_SLOTS)  &&
+           (_s->text[at] >= '0')    &&
            (_s->text[at] <= '9') );
          ++at)
     {
@@ -659,7 +660,7 @@ d_internal_desc_sexp_slot(
 
     term->symbol = n - 1u;
 
-    // a slot written ?N... is spliced into the list that holds it
+    // a slot written $N... is spliced into the list that holds it
     if ( (_end - at == 3u) &&
          (memcmp(_s->text + at,
                  "...",
@@ -805,7 +806,8 @@ d_internal_desc_sexp_term(
 /*
 d_desc_internal_term_parse
   One term, by d_internal_desc_sexp_term, then white space; anything after it
-refuses the text.
+refuses the text, and so does a control character that is no white space,
+which desc_term.abnf gives no term: a zero byte would end a symbol's name.
 */
 const struct dj_desc_term*
 d_desc_internal_term_parse(
@@ -817,6 +819,19 @@ d_desc_internal_term_parse(
 )
 {
     struct dj_internal_desc_sexp   s = { 0 };
+
+    // no control character but white space
+    for (size_t i = 0; i < _size; ++i)
+    {
+        const unsigned char b = (unsigned char)_text[i];
+
+        if ( ( (b < 0x20u) &&
+               (!d_internal_desc_sexp_stop(_text[i])) ) ||
+             (b == 0x7Fu) )
+        {
+            return NULL;
+        }
+    }
 
     s.session = _session;
     s.arena   = _arena;

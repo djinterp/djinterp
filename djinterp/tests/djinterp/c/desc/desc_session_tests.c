@@ -82,6 +82,81 @@ static const char* const dj_internal_tests_desc_stack_words =
 // 2.  TEXT AND NUMBERS
 //==============================================================================
 
+// dj_tests_desc_no_term
+//   struct: a text that is no term, with its size, since one holds a zero byte.
+struct dj_tests_desc_no_term
+{
+    const char*   text;  // the text
+    size_t        size;  // its size in bytes
+};
+
+// texts desc_term.abnf does not have: a control character in a symbol and in
+// a text, and slots past the last, one of which is 1 past 32 bits
+static const struct dj_tests_desc_no_term dj_internal_tests_desc_no_terms[] =
+{
+    { "(push\0ed 5)",  11u },
+    { "(push\x01 5)",   9u },
+    { "\x7F",           1u },
+    { "(say \"a\0b\")", 11u },
+    { "$0",              2u },
+    { "$4294967297",    11u },
+    { "$4294967297...", 14u }
+};
+
+/*
+d_tests_desc_terms
+  Terms read from texts.
+  Tests the following:
+  - a term's white space and escapes, read and written back
+  - a text with a control character, or a slot past the last, is no term
+*/
+static void
+d_tests_desc_terms(
+    struct dj_test_suite* _suite
+)
+{
+    static const char spaced[] = "(say\t\"a \\\"b\\\"\tc\"\r\n $1...)\n";
+    struct dj_desc*   session  = d_desc_new(&dj_desc_en);
+    char              text[64] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "a term's white space and escapes, read and "
+                            "written back");
+    D_TEST_CHECK(_suite,
+                 session != NULL);
+    (void)d_desc_term_write(session,
+                            d_desc_term_read(session,
+                                             spaced,
+                                             sizeof(spaced) - 1u),
+                            text,
+                            sizeof(text));
+    D_TEST_CHECK_TEXT(_suite,
+                      "the term",
+                      d_test_text_cstr(text),
+                      d_test_text_cstr("(say \"a \\\"b\\\"\tc\" $1...)"));
+
+    (void)d_test_suite_test(_suite,
+                            "a text with a control character, or a slot "
+                            "past the last, is no term");
+
+    // each text that is none
+    for (size_t i = 0;
+         i < sizeof(dj_internal_tests_desc_no_terms) /
+             sizeof(dj_internal_tests_desc_no_terms[0]);
+         ++i)
+    {
+        D_TEST_CHECK(_suite,
+                     d_desc_term_read(session,
+                                      dj_internal_tests_desc_no_terms[i].text,
+                                      dj_internal_tests_desc_no_terms[i].size)
+                     == NULL);
+    }
+
+    d_desc_free(session);
+
+    return;
+}
+
 /*
 d_tests_desc_numbers
   Numbers: exact, in words and in digits.
@@ -4357,6 +4432,7 @@ d_tests_desc
 ties.
   Tests the following:
   - d_tests_desc_characters
+  - d_tests_desc_terms
   - d_tests_desc_numbers
   - d_tests_desc_articles
   - d_tests_desc_lexicons
@@ -4383,6 +4459,7 @@ d_tests_desc(
 
     (void)d_test_suite_block(_suite,
                              "desc_en");
+    d_tests_desc_terms(_suite);
     d_tests_desc_numbers(_suite);
     d_tests_desc_articles(_suite);
 
