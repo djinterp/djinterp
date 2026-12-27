@@ -47,7 +47,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -340,6 +340,12 @@ target_compile_definitions(djinterp_arg_parser_testing
 
 djinterp_arg_parser_flags(djinterp_arg_parser_testing C)
 djinterp_arg_parser_sanitize(djinterp_arg_parser_testing)
+
+# float_text.c rounds through floor, which a UNIX keeps in its math library
+# apart from C's own; PUBLIC, so that each suite linked with this one has it
+if(UNIX)
+    target_link_libraries(djinterp_arg_parser_testing PUBLIC m)
+endif()
 
 
 #------------------------------------------------------------------------------
