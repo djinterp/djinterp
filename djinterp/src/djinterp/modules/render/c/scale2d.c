@@ -59,9 +59,8 @@ d_scale2d_linear(
 {
     struct dj_scale2d scale =
         { D_SCALE2D_LINEAR, 0.0, 1.0, 0.0, 1.0, 1.0, 0, 0u };
-    const bool        some  = ( (_least <= _most)          &&
-                                (fabs(_least) < HUGE_VAL)  &&
-                                (fabs(_most) < HUGE_VAL) );
+    const bool        some  = ( (_least <= _most) &&
+                                ((_most - _least) < HUGE_VAL) );
     double            least = (some) ? _least : 0.0;
     double            most  = (some) ? _most : 1.0;
 
@@ -254,6 +253,11 @@ d_scale2d_tick_count(
     const double steps =
         floor((_scale->to / _scale->step) + 1e-6) -
         ceil((_scale->from / _scale->step) - 1e-6);
+
+    if (steps >= (double)(D_SCALE2D_TICKS_MOST - 1u))
+    {
+        return D_SCALE2D_TICKS_MOST;
+    }
 
     return (steps >= 0.0) ? ((uint32_t)steps + 1u) : 0u;
 }

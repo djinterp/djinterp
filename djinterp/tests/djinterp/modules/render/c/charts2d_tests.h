@@ -276,6 +276,14 @@ bool
 d_tests_charts2d_data_bin_names(void);
 
 /**
+ * @brief Tests ends that are chosen, and no numbers there.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_charts2d_data_ends(void);
+
+/**
  * @brief Tests a chart of nothing.
  *
  * @return true if every check passed, else false.
@@ -416,6 +424,10 @@ static const struct dj_test_case_spec dj_internal_tests_charts2d_data_rows[] =
                 "for"),
     D_TEST_CASE(d_tests_charts2d_data_bin_names,
                 "bins of ten and of a quarter, with a unit"),
+    D_TEST_CASE(d_tests_charts2d_data_ends,
+                "a chart whose scale is chosen before it has a number, and "
+                "one whose numbers are all past the end that is chosen, "
+                "from thousandths to billions"),
     D_TEST_CASE(d_tests_charts2d_data_nothing,
                 "no runs and no places; a title and no more; and a chart "
                 "that is freed twice")

@@ -501,6 +501,14 @@ bool
 d_tests_scene2d_axes_names(void);
 
 /**
+ * @brief Tests numbers at the ends of an axis.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_scene2d_axes_ends(void);
+
+/**
  * @brief Tests what is written along an axis.
  *
  * @return true if every check passed, else false.
@@ -810,6 +818,9 @@ static const struct dj_test_case_spec dj_internal_tests_scene2d_axes_rows[] =
                 "three to forty names, short and long, none of them to be "
                 "left out and some, in pictures of every width, and places "
                 "that have no names"),
+    D_TEST_CASE(d_tests_scene2d_axes_ends,
+                "numbers under a plot, of one digit and of thirteen, in "
+                "pictures of every width, with paper about them and without"),
     D_TEST_CASE(d_tests_scene2d_axes_numbers,
                 "numbers in thousands, in full, and as parts of a hundred")
 };

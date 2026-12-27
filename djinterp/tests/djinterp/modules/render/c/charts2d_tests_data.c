@@ -502,6 +502,90 @@ d_tests_charts2d_data_bin_names(void)
 }
 
 /*
+d_tests_charts2d_data_ends
+  - an end that is chosen is where it is, and there is room by it
+  - there are as many ticks as there is room for, and not as many as there are
+    steps of something else
+  - an end that is no number is not chosen, and neither is where the first is
+    not the less
+*/
+bool
+d_tests_charts2d_data_ends(void)
+{
+    static const double            ENDS[5] =
+        { 0.004, 1.0, 20000.0, 1e9, 1e300 };
+    static const double            WRONG[4] =
+        { HUGE_VAL, -HUGE_VAL, NAN, 12.0 };
+    struct dj_chart2d_options      options;  // filled before they are read
+    struct dj_tests_charts2d_sales sales;
+    struct dj_axis2d*              axis     = &sales.chart.axes.y;
+
+    d_chart2d_options_init(&options);
+    d_tests_charts2d_open(&sales,
+                          &options);
+
+    for (uint32_t each = 0u; each < 80u; ++each)
+    {
+        const double end   =
+            ((each % 2u) == 0u)
+            ? ENDS[(each / 2u) % 5u]
+            : -ENDS[(each / 2u) % 5u];
+        const bool   first = ((each / 10u) % 2u) == 0u;
+        const bool   zero  = ((each / 20u) % 2u) == 0u;
+        const bool   some  = (each >= 40u);
+        const double past  =
+            (first) ? (end - (fabs(end) * 3.0)) : (end + (fabs(end) * 3.0));
+
+        sales.chart.how      = options;
+        sales.chart.how.from = (first) ? end : NAN;
+        sales.chart.how.to   = (first) ? NAN : end;
+        d_chart2d_measure(&sales.chart,
+                          axis,
+                          (some) ? (past - fabs(end)) : HUGE_VAL,
+                          (some) ? past : -HUGE_VAL,
+                          zero,
+                          5.0);
+
+        // where some are, and past the end, none of them is shown
+        D_TEST_EXPECT( ((first) ? axis->scale.from : axis->scale.to) == end );
+        D_TEST_EXPECT(axis->scale.from < axis->scale.to);
+        D_TEST_EXPECT( (d_scale2d_tick_count(&axis->scale) >= 2u) &&
+                       (d_scale2d_tick_count(&axis->scale) <= 12u) );
+    }
+
+    sales.chart.how = options;
+    d_chart2d_measure(&sales.chart,
+                      axis,
+                      3.0,
+                      88.0,
+                      true,
+                      5.0);
+
+    const struct dj_scale2d own = axis->scale;
+
+    for (uint32_t each = 0u; each < 4u; ++each)
+    {
+        sales.chart.how.from = WRONG[each];
+        sales.chart.how.to   = (WRONG[each] == 12.0) ? 11.0 : WRONG[3u - each];
+        sales.chart.how.to   =
+            (sales.chart.how.to == 12.0) ? NAN : sales.chart.how.to;
+        d_chart2d_measure(&sales.chart,
+                          axis,
+                          3.0,
+                          88.0,
+                          true,
+                          5.0);
+        D_TEST_EXPECT( (axis->scale.from == own.from)  &&
+                       (axis->scale.to == own.to)      &&
+                       (axis->scale.step == own.step) );
+    }
+
+    d_tests_charts2d_close(&sales);
+
+    return true;
+}
+
+/*
 d_tests_charts2d_data_nothing
   - nothing is drawn but what is said
   - what is found of nothing is nothing

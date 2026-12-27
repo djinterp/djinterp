@@ -12,7 +12,7 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/chart2d.h"  // its header
 // std
-#include <math.h>    // HUGE_VAL, fabs, fmax, fmin, isnan, log
+#include <math.h>    // HUGE_VAL, NAN, fabs, fmax, fmin, isnan, log
 #include <stdlib.h>  // calloc, free, malloc, qsort
 #include <string.h>  // memcpy, strcmp, strlen
 
@@ -375,6 +375,29 @@ d_chart2d_write_rule(
 // 3.  ABOUT ITS MARKS
 //==============================================================================
 
+/*
+d_chart2d_chosen
+  Nothing is less than what is not a number, nor more.
+*/
+void
+d_chart2d_chosen(
+    const struct dj_chart2d* _chart,
+    double*                  _from,
+    double*                  _to
+)
+{
+    *_from = (fabs(_chart->how.from) < HUGE_VAL) ? _chart->how.from : NAN;
+    *_to   = (fabs(_chart->how.to) < HUGE_VAL) ? _chart->how.to : NAN;
+
+    if (*_from >= *_to)
+    {
+        *_from = NAN;
+        *_to   = NAN;
+    }
+
+    return;
+}
+
 /**
  * @brief The numbers a scale shows, by what is chosen and what there is.
  *
@@ -395,15 +418,44 @@ d_internal_chart2d_scale(
     uint32_t                 _ticks
 )
 {
-    const bool        begins = !isnan(_chart->how.from);
-    const bool        ends   = !isnan(_chart->how.to);
-    const double      least  = (begins) ? _chart->how.from : _least;
-    const double      most   = (ends) ? _chart->how.to : _most;
-    struct dj_scale2d scale  = d_scale2d_linear(least,
-                                                most,
-                                                _ticks,
-                                                ( (_zero) &&
-                                                  (!begins) ));
+    double from;  // filled before they are read
+    double to;
+
+    d_chart2d_chosen(_chart,
+                     &from,
+                     &to);
+
+    const bool begins = !isnan(from);
+    const bool ends   = !isnan(to);
+    double     least  = (begins) ? from : _least;
+    double     most   = (ends) ? to : _most;
+
+    // where no number is on this side of the end that is chosen, or there is
+    // none at all, there is a little room by it: the steps are of what is shown
+    if ( (begins) &&
+         (!(least < most)) )
+    {
+        most =
+            ( (_zero) &&
+              (least < 0.0) )
+            ? 0.0
+            : (least + ((least == 0.0) ? 1.0 : (fabs(least) * 0.1)));
+    }
+    else if ( (ends) &&
+              (!(least < most)) )
+    {
+        least =
+            ( (_zero) &&
+              (most > 0.0) )
+            ? 0.0
+            : (most - ((most == 0.0) ? 1.0 : (fabs(most) * 0.1)));
+    }
+
+    struct dj_scale2d scale = d_scale2d_linear(least,
+                                               most,
+                                               _ticks,
+                                               ( (_zero) &&
+                                                 (!begins) ));
 
     if ( (_chart->how.log) &&
          (least > 0.0) )

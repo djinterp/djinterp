@@ -36,7 +36,9 @@
 * OPTIONS
 * -------
 *   A dj_axis2d's fields, set once its scale is: how its numbers are written,
-* its label, whether lines go across at its numbers.
+* its label, whether lines go across at its numbers. And a dj_axes2d's past, set
+* before the axes are laid: how far a number under the plot may stand out of the
+* room there is, where there is paper about it.
 *
 * CONFIGURATION
 * -------------
@@ -138,6 +140,8 @@ struct dj_axes2d
     struct dj_look2d       look;
     struct dj_number_large large;  // the words for a large number
     struct dj_rect2d       whole;  // all there is for the picture
+    double                 past;   // how far out of it a number under the plot
+                                   // may stand at an end; 0, not at all
     struct dj_rect2d       plot;   // where its marks go
     struct dj_axis2d       x;      // across
     struct dj_axis2d       y;      // up; or down, for names

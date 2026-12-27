@@ -43,6 +43,7 @@ TABLE OF CONTENTS
     ------
     1.  The type
          1.  dj_scale2d
+         2.  D_SCALE2D_TICKS_MOST
     2.  Making one
          1.  d_scale2d_linear
          2.  d_scale2d_hold
@@ -101,6 +102,12 @@ struct dj_scale2d
     int                  precision;  // the decimals its ticks need
     uint32_t             count;      // how many things a band has
 };
+
+// 1.1.2
+// D_SCALE2D_TICKS_MOST
+//   constant: how many ticks a scale has at the most. One that is held to a
+// range its step is nothing beside would have them without end.
+#define D_SCALE2D_TICKS_MOST 4096u
 
 // 1.2    Making one
 //------------------------------------------------------------------------------
@@ -238,7 +245,7 @@ d_scale2d_room(
 
 // 1.3.4
 /**
- * @brief How many ticks a scale has.
+ * @brief How many ticks a scale has; D_SCALE2D_TICKS_MOST at the most.
  *
  * @param[in] _scale  the scale.
  * @return how many.

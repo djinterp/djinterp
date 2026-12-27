@@ -68,6 +68,7 @@ d_axes2d_init(
     _axes->look  = *_look;
     _axes->large = d_number_large_plain();
     _axes->whole = _whole;
+    _axes->past  = 0.0;
     _axes->plot  = _whole;
     _axes->x     = d_internal_axis2d_none();
     _axes->y     = d_internal_axis2d_none();
@@ -477,6 +478,96 @@ d_internal_axis2d_aslant(
                     ((_right - _axes->whole.x0) * SIDE_MOST)));
 }
 
+/**
+ * @brief Whether the number at a tick under a plot is written: every one on a
+ *        logarithmic scale, and else the round ones among them.
+ *
+ * @param[in] _axis  the axis.
+ * @param[in] _tick  which.
+ * @return true if it is.
+ */
+static
+bool
+d_internal_axis2d_writes(
+    const struct dj_axis2d* _axis,
+    uint32_t                _tick
+)
+{
+    if (_axis->scale.kind == D_SCALE2D_LOG)
+    {
+        return true;
+    }
+
+    const double step =
+        floor((d_scale2d_tick(&_axis->scale,
+                              _tick) / _axis->scale.step) + 0.5);
+
+    return (fmod(step,
+                 (double)_axis->every) == 0.0);
+}
+
+/**
+ * @brief Takes the ends of a plot in, for the numbers at the ends of what is
+ *        under it to be in the room there is.
+ *
+ * @param[in]     _axes   the axes.
+ * @param[in,out] _left   where it begins.
+ * @param[in,out] _right  where it ends.
+ */
+static
+void
+d_internal_axis2d_ends(
+    const struct dj_axes2d* _axes,
+    double*                 _left,
+    double*                 _right
+)
+{
+    const struct dj_axis2d* axis  = &_axes->x;
+    const double            least = _axes->whole.x0 - _axes->past;
+    const double            most  = _axes->whole.x1 + _axes->past;
+    struct dj_scale2d       along = axis->scale;
+
+    // where each is as a part of the way, which stays as the ends move
+    along.start = 0.0;
+    along.end   = 1.0;
+
+    for (uint32_t at = 0u; at < d_scale2d_tick_count(&along); ++at)
+    {
+        char shown[D_NUMBER_TEXT_MAX];  // filled before it is read
+
+        if (!d_internal_axis2d_writes(axis,
+                                      at))
+        {
+            continue;
+        }
+
+        const size_t size = d_axis2d_write(axis,
+                                           at,
+                                           _axes,
+                                           shown);
+        const double half = d_text2d_width(shown,
+                                           size,
+                                           _axes->look.text,
+                                           400) / 2.0;
+        const double part = d_scale2d_place(&along,
+                                            d_scale2d_tick(&along,
+                                                           at));
+
+        if (part < 0.5)
+        {
+            *_left = fmax(*_left,
+                          (least + half - (part * *_right)) / (1.0 - part));
+        }
+        else
+        {
+            *_right = fmin(*_right,
+                           (most - half - ((1.0 - part) * *_left)) / part);
+        }
+    }
+
+    return;
+}
+
 /*
 d_axes2d_left
   The widest of them.
@@ -516,7 +607,7 @@ d_axes2d_lay(
           (_axes->y.label[0] != 0) ) ? (text + 14.0) : (text * 0.5);
     const double top   = _axes->whole.y0 + _head + above;
     double       left  = _axes->whole.x0 + d_axes2d_left(_axes);
-    const double right = fmax(left + 24.0,
+    double       right = fmax(left + 24.0,
                               _axes->whole.x1 - _right);
     double       under = d_internal_axis2d_under(&_axes->x,
                                                  _axes,
@@ -531,6 +622,29 @@ d_axes2d_lay(
         under = d_internal_axis2d_under(&_axes->x,
                                         _axes,
                                         right - left);
+    }
+
+    // what one end gives up moves the numbers at the other, by a little
+    for (uint32_t each = 0u; ( (_axes->x.shown)                         &&
+                               (_axes->x.scale.kind != D_SCALE2D_BAND)  &&
+                               (each < 3u) ); ++each)
+    {
+        d_internal_axis2d_ends(_axes,
+                               &left,
+                               &right);
+        right = fmax(left + 24.0,
+                     right);
+        under = d_internal_axis2d_under(&_axes->x,
+                                        _axes,
+                                        right - left);
+    }
+
+    // the lowest number beside a plot stands half under its end
+    if ( (_axes->y.shown) &&
+         (_axes->y.scale.kind != D_SCALE2D_BAND) )
+    {
+        under = fmax(under,
+                     text * 0.5);
     }
 
     _axes->plot.x0       = left;
@@ -897,22 +1011,18 @@ d_internal_axis2d_across(
     for (uint32_t at = 0u; at < d_scale2d_tick_count(&axis->scale); ++at)
     {
         char         shown[D_NUMBER_TEXT_MAX];  // filled before it is read
-        const double value = d_scale2d_tick(&axis->scale,
-                                            at);
-        const double step  = floor((value / axis->scale.step) + 0.5);
-        const size_t size  = d_axis2d_write(axis,
-                                            at,
-                                            _axes,
-                                            shown);
+        const size_t size = d_axis2d_write(axis,
+                                           at,
+                                           _axes,
+                                           shown);
 
-        // those that are written are round ones among the rest
-        if ( (axis->scale.kind == D_SCALE2D_LOG) ||
-             (fmod(step,
-                   (double)axis->every) == 0.0) )
+        if (d_internal_axis2d_writes(axis,
+                                     at))
         {
             d_internal_axis2d_word(_axes,
                                    d_scale2d_place(&axis->scale,
-                                                   value),
+                                                   d_scale2d_tick(&axis->scale,
+                                                                  at)),
                                    y,
                                    shown,
                                    size,

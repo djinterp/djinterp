@@ -601,6 +601,104 @@ d_tests_scene2d_axes_names(void)
                    (axes.plot.y1 == 300.0)  &&
                    (axes.x.scale.count == 5u) );
 
+    // but for the half of the lowest number beside it, where there are numbers
+    d_axis2d_numbers(&axes.y,
+                     d_scale2d_linear(0.0,
+                                      5.0,
+                                      5u,
+                                      true),
+                     &axes);
+    d_axes2d_lay(&axes,
+                 0.0,
+                 0.0);
+    D_TEST_EXPECT( (axes.plot.y1 < 300.0) &&
+                   (axes.plot.y1 > 290.0) );
+
+    return true;
+}
+
+/*
+d_tests_scene2d_axes_ends
+  - a number at either end is in the room there is, or no farther out of it than
+    it may be
+  - each stands at its place: it is the plot that gives way, and by no more than
+    half of one
+*/
+bool
+d_tests_scene2d_axes_ends(void)
+{
+    static const double    MOSTS[6] =
+        { 9.0, 2026.0, 1600000.0, 1.5e9, 1e12, 0.004 };
+    const struct dj_look2d look     = d_internal_tests_scene2d_look();
+
+    for (uint32_t each = 0u; each < 180u; ++each)
+    {
+        const double      width = 240.0 + (61.0 * (double)(each % 10u));
+        const double      most  = MOSTS[each % 6u];
+        const double      past  = ((each % 9u) < 3u) ? 16.0 : 0.0;
+        struct dj_scene2d scene;  // filled before they are read
+        struct dj_axes2d  axes;
+
+        d_scene2d_init(&scene);
+        d_scene2d_set_view(&scene,
+                           0.0,
+                           0.0,
+                           width,
+                           300.0);
+        d_axes2d_init(&axes,
+                      &look,
+                      d_rect2d_make(0.0,
+                                    0.0,
+                                    width,
+                                    300.0));
+        D_TEST_EXPECT(axes.past == 0.0);
+        axes.past = past;
+        d_axis2d_numbers(&axes.x,
+                         d_scale2d_linear(((each % 4u) == 1u) ? -most : 0.0,
+                                          most,
+                                          8u,
+                                          ((each % 2u) == 0u)),
+                         &axes);
+        d_axis2d_in_full(&axes.x,
+                         &axes);
+        d_axes2d_lay(&axes,
+                     10.0,
+                     0.0);
+        d_axes2d_draw_before(&axes,
+                             &scene);
+        D_TEST_REQUIRE(d_scene2d_finish(&scene));
+
+        const struct dj_rect2d all  = d_scene2d_bounds(&scene);
+        const double           half = axes.x.widest / 2.0;
+
+        D_TEST_EXPECT( (all.x0 >= -(past + 0.01)) &&
+                       (all.x1 <= (width + past + 0.01)) );
+        D_TEST_EXPECT( (axes.plot.x0 <= (half + 1.0)) &&
+                       (axes.plot.x1 >= (width - half - 1.0)) );
+
+        for (uint32_t at = 0u; at < scene.item_count; ++at)
+        {
+            const struct dj_scene2d_item* item = &scene.items[at];
+            double                        off  = 1e9;
+
+            for (uint32_t tick = 0u;
+                 tick < d_scale2d_tick_count(&axes.x.scale);
+                 ++tick)
+            {
+                off =
+                    fmin(off,
+                         fabs(d_scale2d_place(&axes.x.scale,
+                                              d_scale2d_tick(&axes.x.scale,
+                                                             tick)) - item->x));
+            }
+
+            D_TEST_EXPECT( (item->role != ROLE_TICK) ||
+                           (off < 1e-6) );
+        }
+
+        d_scene2d_release(&scene);
+    }
+
     return true;
 }
 

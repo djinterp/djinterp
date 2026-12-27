@@ -12,7 +12,7 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/heat2d.h"  // its header
 // std
-#include <math.h>    // fabs, fmax, fmin, isnan, round
+#include <math.h>    // HUGE_VAL, fabs, fmax, fmin, isnan, round
 #include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // calloc, free
 // djinterp
@@ -158,13 +158,20 @@ d_heat2d_lay(
         _out->names[at] = _chart->runs[at].label;
     }
 
+    double     from;  // filled before they are read
+    double     to;
+    const bool middle = (fabs(_out->how.middle) < HUGE_VAL);
+
     d_chart2d_reach(_chart,
                     &_out->least,
                     &_out->most);
-    _out->least  = (isnan(_chart->how.from)) ? _out->least : _chart->how.from;
-    _out->most   = (isnan(_chart->how.to)) ? _out->most : _chart->how.to;
-    _out->middle = (isnan(_out->how.middle)) ? 0.0 : _out->how.middle;
-    _out->two    = ( (!isnan(_out->how.middle)) ||
+    d_chart2d_chosen(_chart,
+                     &from,
+                     &to);
+    _out->least  = (isnan(from)) ? _out->least : from;
+    _out->most   = (isnan(to)) ? _out->most : to;
+    _out->middle = (middle) ? _out->how.middle : 0.0;
+    _out->two    = ( (middle) ||
                      ( (_out->least < 0.0) &&
                        (_out->most > 0.0) ) );
     _out->keyed  = ( (_chart->how.keys != D_CHART2D_KEYS_NEVER) &&

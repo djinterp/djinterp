@@ -187,6 +187,8 @@ d_tests_scene2d_scale_ends
     the scale has 0 in it
   - none, or what is no number, is 0 to 1
   - a scale held to a range has its ticks where they were
+  - one held to a range its step is nothing beside has no more ticks than there
+    may be
   - whole numbers: a step of one where it was less, and nothing changed where it
     was more
 */
@@ -233,6 +235,16 @@ d_tests_scene2d_scale_ends(void)
                    9.0,
                    3.0);
     D_TEST_EXPECT(scale.from == 3.0);
+    d_scale2d_hold(&scale,
+                   0.0,
+                   1e12);
+    D_TEST_EXPECT(d_scale2d_tick_count(&scale) == D_SCALE2D_TICKS_MOST);
+    scale = d_scale2d_linear(-1.7e308,
+                             1.7e308,
+                             4u,
+                             false);
+    D_TEST_EXPECT( (scale.from == 0.0) &&
+                   (scale.to == 1.0) );
     scale = d_scale2d_linear(0.0,
                              3.0,
                              10u,

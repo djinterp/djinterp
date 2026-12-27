@@ -83,7 +83,8 @@ TABLE OF CONTENTS
 3.  ABOUT ITS MARKS
     ---------------
     1.  The scale
-         1.  d_chart2d_measure
+         1.  d_chart2d_chosen
+         2.  d_chart2d_measure
     2.  Words and lines
          1.  d_chart2d_head
          2.  d_chart2d_draw_rules
@@ -226,7 +227,9 @@ d_chart2d_run_of(
  *
  * @param[out] _out      the chart, which holds no memory.
  * @param[in]  _look     what it looks like, which is copied.
- * @param[in]  _whole    all the room there is for it.
+ * @param[in]  _whole    all the room there is for it, with paper about it: half
+ *                       of a mark at an end of the plot, and a word over the
+ *                       highest, may stand some 12 out of it.
  * @param[in]  _options  what is chosen; NULL for the defaults.
  */
 void
@@ -389,6 +392,23 @@ d_chart2d_write_rule(
 // 3.1    The scale
 //------------------------------------------------------------------------------
 // 3.1.1
+/**
+ * @brief Says which ends of its scale are chosen. One that is no number is not,
+ *        and neither is where the first is not less than the second.
+ *
+ * @param[in]  _chart  the chart.
+ * @param[out] _from   receives where it begins; not a number for where a person
+ *                     would begin it.
+ * @param[out] _to     receives where it ends; the same.
+ */
+void
+d_chart2d_chosen(
+    const struct dj_chart2d* _chart,
+    double*                  _from,
+    double*                  _to
+);
+
+// 3.1.2
 /**
  * @brief Gives an axis the numbers of the runs, on a scale a person would count
  *        by.

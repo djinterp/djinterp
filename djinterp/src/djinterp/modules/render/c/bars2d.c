@@ -270,10 +270,10 @@ d_internal_bars2d_free(
     {
         const double from =
             (isnan(chart->how.from)) ? fmin(0.0,
-                                            _bars->least) : chart->how.from;
+                                            _bars->least) : scale->from;
         const double to   =
             (isnan(chart->how.to)) ? fmax(0.0,
-                                          _bars->most) : chart->how.to;
+                                          _bars->most) : scale->to;
 
         d_scale2d_hold(scale,
                        from,
