@@ -1,13 +1,14 @@
 #*******************************************************************************
 # djinterp [test]                                                 CMakeLists.txt
 #
-# Test leaf for render3d, the render module (inc/djinterp/modules/render/cpp/):
-# camera framing, box projection and the quaternion its umbrella re-exports.
-# Its own leaf, and nothing of it is installed.
+# Test leaf for render3d, the 3D renderer of the render module
+# (inc/djinterp/modules/render/cpp/): its cameras, box projection, light,
+# shadow maps, poses, rays, bake, ink and the pictures it draws. Its own leaf,
+# and nothing of it is installed.
 #   render3d is header-only, so the suite is its tests, the module that lists
 # them (tests/djinterp/modules/render/cpp/) and the runner, built at each C++
 # level from C++17, below which its headers are empty for now, each run held
-# to the suite's 6 tests, every one passed. It stands alone, or below another
+# to the suite's 30 tests, every one passed. It stands alone, or below another
 # project that enables C and C++.
 #   The suite runs on DTest's C face, compiled once, as C at the C floor,
 # into a core with the stream it writes its report through and the timer,
@@ -134,9 +135,20 @@ foreach(_level IN LISTS DJINTERP_RENDER3D_TESTS_CXX_LEVELS)
     add_executable(${_target}
         "${CMAKE_CURRENT_LIST_DIR}/render3d_tests_runner.cpp"
         "${_tests}/render3d_tests.cpp"
+        "${_tests}/render3d_tests_bake.cpp"
         "${_tests}/render3d_tests_box.cpp"
         "${_tests}/render3d_tests_camera.cpp"
-        "${_tests}/render3d_tests_quaternion.cpp")
+        "${_tests}/render3d_tests_draw.cpp"
+        "${_tests}/render3d_tests_drawable.cpp"
+        "${_tests}/render3d_tests_image.cpp"
+        "${_tests}/render3d_tests_ink.cpp"
+        "${_tests}/render3d_tests_light.cpp"
+        "${_tests}/render3d_tests_ortho_camera.cpp"
+        "${_tests}/render3d_tests_pose.cpp"
+        "${_tests}/render3d_tests_quaternion.cpp"
+        "${_tests}/render3d_tests_raster.cpp"
+        "${_tests}/render3d_tests_shadow.cpp"
+        "${_tests}/render3d_tests_triangle_tree.cpp")
     set_target_properties(${_target} PROPERTIES
         CXX_STANDARD          ${_level}
         CXX_STANDARD_REQUIRED ON
@@ -154,7 +166,7 @@ foreach(_level IN LISTS DJINTERP_RENDER3D_TESTS_CXX_LEVELS)
     # being compiled fails the run, not shrinks it
     add_test(NAME ${_target} COMMAND ${_target})
     set_tests_properties(${_target} PROPERTIES
-        PASS_REGULAR_EXPRESSION "tests: +6 \\(6 passed, 0 failed, 0 skipped\\)")
+        PASS_REGULAR_EXPRESSION "tests: +30 \\(30 passed, 0 failed, 0 skipped\\)")
 
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGETS ${_target})
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGET_DIRS

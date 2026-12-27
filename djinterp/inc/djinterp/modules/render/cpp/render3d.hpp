@@ -2,23 +2,30 @@
 * djinterp [render]                                                 render3d.hpp
 *
 * Umbrella for the render3d subframework.
-*   An orbit camera, projective view transforms, a runtime render mesh, and box
-* projection, all built on the math subframework. Including this header pulls
-* in the render3d types plus the math pieces a 3D renderer works with -
-* vectors, matrices, transforms, quaternions, rays, and axis-aligned boxes - so
-* a frontend needs only this one include. render.hpp includes the same.
-*   render3d depends on math and nothing else. It is deliberately free of any
-* UI, windowing, or drawing-backend dependency; the scene-to-draw-list layer
-* that consumes a camera lives above this, in the UI framework.
+*   Cameras, meshes and light, and a renderer that draws them with the processor
+* alone, all built on the math subframework. Including this header pulls in the
+* render3d types plus the math pieces a 3D renderer works with - vectors,
+* matrices, transforms, quaternions, rays, and axis-aligned boxes - so a
+* frontend needs only this one include. render.hpp includes the same.
+*   The cameras orbit a target, with perspective (camera.hpp) or without
+* (ortho_camera.hpp). A drawable is a mesh and its surface; pose.hpp turns its
+* joints, ink.hpp outlines it. light.hpp is a studio's lamps and room, bake.hpp
+* and shadow.hpp what a place sees of them, and draw.hpp the picture. Rays go
+* through triangle_tree.hpp.
+*   render3d depends on math, and for the sRGB curve on color, and nothing else.
+* It is deliberately free of any UI, windowing, or drawing-backend dependency:
+* a picture is a vector of bytes, and the scene-to-draw-list layer that consumes
+* a camera lives above this, in the UI framework.
 *
 * HOW TO USE
 * ----------
-*   Include it, and use djinterp::render3d's camera, viewport, mesh and
-* project_box with math's vectors and boxes; each header's banner says how.
+*   Include it, and use djinterp::render3d's cameras, mesh, light and draw with
+* math's vectors and boxes; each header's banner says how.
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time.
+*   None: nothing in this header is chosen at run time. The headers it includes
+* have theirs in shadow_options.hpp, bake_options.hpp and draw_options.hpp.
 *
 * CONFIGURATION
 * -------------
@@ -29,7 +36,7 @@
 * path:      /inc/djinterp/modules/render/cpp/render3d.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_RENDER_RENDER3D_HPP
@@ -50,10 +57,25 @@
 #include "../../math/cpp/geometry/geometry_common.hpp"   // math::aabb
 #include "../../math/cpp/geometry/ray.hpp"               // math::ray
 // render3d
-#include "./projections.hpp"  // look_at, perspective, orthographic
-#include "./camera.hpp"       // viewport, camera
-#include "./mesh.hpp"         // mesh, make_mesh
-#include "./box.hpp"          // project_box, box_edges, box_faces
+#include "./projections.hpp"     // look_at, perspective, orthographic
+#include "./camera.hpp"          // viewport, camera
+#include "./ortho_camera.hpp"    // DOrthoCamera
+#include "./mesh.hpp"            // mesh, make_mesh
+#include "./box.hpp"             // project_box, box_edges, box_faces
+#include "./image.hpp"           // DImage, texel, shrunk
+#include "./drawable.hpp"        // DDrawable, DSurface, make_drawable
+#include "./pose.hpp"            // DJoint, skin_matrices, posed
+#include "./light.hpp"           // DLamp, DRoom, DLightRig, surface_shade
+#include "./light_glsl.hpp"      // light_glsl
+#include "./raster.hpp"          // raster_triangle, DCoverage
+#include "./triangle_tree.hpp"   // DTriangleTree
+#include "./shadow_options.hpp"  // DShadowOptions
+#include "./shadow.hpp"          // make_shadow_maps, lamp_open
+#include "./bake_options.hpp"    // DBakeOptions
+#include "./bake.hpp"            // bake_seen, seen_bytes
+#include "./ink.hpp"             // make_outline, facing_opacity
+#include "./draw_options.hpp"    // DDrawOptions
+#include "./draw.hpp"            // draw
 
 #endif  // floor, for now
 
