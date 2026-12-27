@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/complex/complex_get.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -44,8 +44,9 @@ TABLE OF CONTENTS
 #define RE_STD_COMPLEX_GET_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./complex.hpp"     // complex
+#include "../../config.hpp"           // RE_STD_* configuration
+#include "../utility/pair_param.hpp"  // internal::given_with
+#include "./complex.hpp"              // complex
 
 // std
 #include <cstddef>  // size_t
@@ -106,6 +107,39 @@ namespace internal
             return _z.m_part[Index];
         }
     };
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    // complex_piece
+    //   struct: gives a part for a pair to be made of or assigned, as
+    // ../utility/pair_param.hpp asks for it.
+    template<std::size_t At>
+    struct complex_piece
+    {
+        /**
+         * @brief Gives it.
+         *
+         * @param[in,out] _z  the number, forwarded.
+         * @return the part, as get gives it of such a number.
+         */
+        template<typename Number>
+        static RE_STD_CONSTEXPR
+        typename given_with<
+            Number&&,
+            typename remove_cvref<Number>::type::value_type>::type
+        of(
+            Number&& _z
+        ) RE_STD_NOEXCEPT
+        {
+            return static_cast<
+                typename given_with<
+                    Number&&,
+                    typename remove_cvref<Number>::type::value_type>::type>(
+                        complex_access::part<At>(_z));
+        }
+    };
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 }  // internal
 

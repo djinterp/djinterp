@@ -72,7 +72,7 @@
 * path:      /inc/re_std/cpp/array/array.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -214,6 +214,59 @@ namespace internal
         {
             return static_cast<Type*>(RE_STD_NULLPTR);
         }
+
+        /**
+         * @brief Returns null: a zero-size array holds no element to point to.
+         *
+         * @return a null const pointer, as [array.zero] allows.
+         */
+        static RE_STD_CONSTEXPR
+        Type const* ptr(
+            type const&
+        ) RE_STD_NOEXCEPT
+        {
+            return static_cast<Type const*>(RE_STD_NULLPTR);
+        }
+    };
+
+    // array_storage<Type const, Size>
+    //   struct: of an array whose elements are const, to which there is one
+    // pointer and not two.
+    template<typename Type,
+             std::size_t Size>
+    struct array_storage<Type const, Size>
+    {
+        // type
+        //   type: the C array.
+        typedef Type const type[Size];
+
+        /**
+         * @brief Returns a pointer to the first element of the C array.
+         *
+         * @param[in] _data  the C array.
+         * @return a const pointer to _data[0].
+         */
+        static RE_STD_CONSTEXPR
+        Type const* ptr(
+            type& _data
+        ) RE_STD_NOEXCEPT
+        {
+            return _data;
+        }
+    };
+
+    // array_storage<Type const, 0>
+    //   struct: the same of size zero, whose placeholder is not const, so that
+    // it can be left out where an array is made.
+    template<typename Type>
+    struct array_storage<Type const, 0>
+    {
+        // type
+        //   struct: the placeholder.
+        struct type
+        {
+            Type m_placeholder;
+        };
 
         /**
          * @brief Returns null: a zero-size array holds no element to point to.

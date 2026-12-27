@@ -168,12 +168,12 @@
 <h1 id="re_std-modules">re_std modules</h1>
 <blockquote>
 <p><strong>Generated</strong> by
-<code>scripts/re_std/write_pages.py</code> on 2026-12-25, from the
+<code>scripts/re_std/write_pages.py</code> on 2026-12-26, from the
 catalogue and a measurement of fa5de1993 with fourteen modules added,
 and chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
-<p>980 headers in 57 modules, and 44 umbrellas without an extension.
-1337 of 1370 catalogued rows work, 616 of them at C++98.</p>
+<p>982 headers in 57 modules, and 44 umbrellas without an extension.
+1339 of 1372 catalogued rows work, 616 of them at C++98.</p>
 <p>A row is a facility, or a family of them. It <strong>works</strong>
 when it can be used from its floor up, if not in every way: 121 of the
 rows that work have a note, for a fault or a difference from std, and <a
@@ -902,17 +902,17 @@ C++20.</p>
 </tr>
 <tr class="odd">
 <td><code>&lt;utility&gt;</code></td>
-<td>43 of 43</td>
+<td>45 of 45</td>
 <td></td>
 <td style="text-align: right;">11</td>
 <td style="text-align: right;">28</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;"></td>
 <td><code>utility/utility.hpp</code></td>
-<td>19 / 20 / 20 of 21</td>
+<td>20 / 22 / 22 of 23</td>
 </tr>
 <tr class="even">
 <td><code>&lt;valarray&gt;</code></td>
@@ -1335,14 +1335,13 @@ random operations over nine kinds of keys, orders and allocators, merge
 and node handles between a map and a multimap among them, left it as
 std's, with 177,000 copies, comparisons and allocations that threw, and
 with no element moved, lost or left over; and of LLVM's 162 tests of the
-two all but four pass at C++23 with GCC 13: two would take std's array
-for a pair, and two hand pairs of two types to std's
-ranges::is_permutation. At C++26 with Clang 22, in constant expressions
-too, two more fail, which ask what only libc++ promises. LLVM's test of
-node handles passes, its unordered containers left out. An element is
-re_std's pair: std's scoped and polymorphic allocators, which look for
-std's, do not give themselves to what a key finds. Mapped may be
-incomplete where the map is named.</li>
+two all but two pass at C++23 with GCC 13, which hand pairs of two types
+to std's ranges::is_permutation. At C++26 with Clang 22, in constant
+expressions too, two more fail, which ask what only libc++ promises.
+LLVM's test of node handles passes, its unordered containers left out.
+An element is re_std's pair: std's scoped and polymorphic allocators,
+which look for std's, do not give themselves to what a key finds. Mapped
+may be incomplete where the map is named.</li>
 </ul>
 <h3 id="memory"><code>&lt;memory&gt;</code></h3>
 <ul>

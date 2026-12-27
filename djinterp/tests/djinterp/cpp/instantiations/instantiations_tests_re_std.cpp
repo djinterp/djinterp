@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/instantiations/instantiations_tests_re_std.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./instantiations_tests.hpp"
 // re_std
@@ -583,6 +583,7 @@ template struct re_std::integer_sequence<int, 4>;
 
 // re_std/cpp/utility/pair.hpp
 template struct re_std::pair<int, int>;
+template struct re_std::pair<int&, char&>;
 
 // re_std/cpp/valarray/gslice_array.hpp
 template class re_std::gslice_array<int>;

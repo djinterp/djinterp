@@ -1,7 +1,7 @@
 {
   "header": "<utility>",
-  "subtitle": "Measured 2026-12-24: 43 of 43 rows work (11 from C++98, 28 from C++11, 3 from C++14, 1 from C++20). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). move_if_noexcept, piecewise_construct and what makes a tuple of a pair followed; the umbrella brings all of it from 2026-12-25.",
-  "legend_blurb": "Per-symbol coverage of the C++ <utility> header. Foundational symbols shipped 2026-04-30; tail shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept (blocked on is_copy_constructible).",
+  "subtitle": "Measured 2026-12-26: 45 of 45 rows work (11 from C++98, 28 from C++11, 3 from C++14, 1 from C++20, 2 from C++23). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). move_if_noexcept, piecewise_construct and what makes a tuple of a pair followed; the umbrella brings all of it from 2026-12-25.",
+  "legend_blurb": "Per-symbol coverage of the C++ <utility> header. Foundational symbols shipped 2026-04-30; tail shipped 2026-05-09 (Phase 9). pair as std has it since 2026-12-26.",
   "symbols": [
     {
       "name": "swap",
@@ -106,7 +106,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Member-init-list ctors are constexpr on C++11+, assignment and swap from C++20. Move ctor noexcept-conditional on is_nothrow_move_constructible (variadic-gated). From 2026-12-25 it is made of two tuples too (piecewise_construct), deduced of two values, and neither assigned to nor swapped where a member cannot be, a key that is const for one. Behind std still: every constructor converts, where std's are explicit if a member's is; it is not trivially copied; and it takes a tuple of two (std has it from C++23), but no array.",
+      "notes": "Made of nothing, of two values, of a pair of other types, of two tuples (piecewise_construct) and of what stands for a pair: a tuple of two, an array of two or a complex number, which std takes from C++23 and re_std from C++11. A constructor is there where both members can be made, and explicit where one of them would have to be asked for by name. Copied and moved trivially if its members are, and from C++20 assigned trivially too, which std's is not. A pair of references is assigned to through them, a const one too (C++23, here from C++11). Passing on the members of a pair that is not const as they are, {} for a value that is moved, and refusing a reference to what is made for it alone change what a call means, and come with C++23, as std's. LLVM's tests of pair pass, but for three that would take std's subrange for a pair. A tuple needs tuple/pair_piecewise.hpp, which <tuple> brings.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -124,7 +124,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Lexicographic equality. constexpr in re_std from C++11.",
+      "notes": "Lexicographic equality. constexpr in re_std from C++11. The two need not be of one type (LWG 3865), at every level. From C++26 it is there only where both members have one.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -142,7 +142,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": "C++20",
-      "notes": "Defined as !(==). Synthesised from op== since C++20.",
+      "notes": "Defined as !(==). Synthesised from op== since C++20. The two need not be of one type (LWG 3865), at every level.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -160,7 +160,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Lexicographic less-than. Implemented in terms of < only. From C++20 it is there only where both members have one, as std's order is.",
+      "notes": "Lexicographic less-than. Implemented in terms of < only. From C++20 it is there only where both members have one, as std's order is. The two need not be of one type (LWG 3865), at every level.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -178,7 +178,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": "C++20",
-      "notes": "Defined as !(rhs < lhs). Synthesised from <=> since C++20.",
+      "notes": "Defined as !(rhs < lhs). Synthesised from <=> since C++20. The two need not be of one type (LWG 3865), at every level.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -196,7 +196,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": "C++20",
-      "notes": "Defined as rhs < lhs. Synthesised from <=> since C++20.",
+      "notes": "Defined as rhs < lhs. Synthesised from <=> since C++20. The two need not be of one type (LWG 3865), at every level.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -214,7 +214,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": "C++20",
-      "notes": "Defined as !(lhs < rhs). Synthesised from <=> since C++20.",
+      "notes": "Defined as !(lhs < rhs). Synthesised from <=> since C++20. The two need not be of one type (LWG 3865), at every level.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -232,9 +232,45 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Member and non-member overloads. Member-wise via re_std::swap. noexcept where the members' swaps are. From C++11 the non-member is there only where both members can be swapped.",
+      "notes": "Member and non-member overloads. Member-wise via re_std::swap. noexcept where the members' swaps are. From C++11 the non-member is there only where both members can be swapped. Two const pairs of references are swapped through them (C++23, here from C++11).",
       "depends_on": [],
       "failure_reason": null,
+      "reexport": false
+    },
+    {
+      "name": "common_type<pair, pair>",
+      "group": "Pair",
+      "primary_in": "C++23",
+      "secondary_min": "C++23",
+      "constexpr_in_primary": null,
+      "constexpr_in_secondary": null,
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "The pair of the types that the members have in common.",
+      "depends_on": [],
+      "failure_reason": "Before C++23 it would change what common_type gives for a pair that has a const member.",
+      "reexport": false
+    },
+    {
+      "name": "basic_common_reference<pair, pair>",
+      "group": "Pair",
+      "primary_in": "C++23",
+      "secondary_min": "C++23",
+      "constexpr_in_primary": null,
+      "constexpr_in_secondary": null,
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "The pair of the references that the members have in common, as an iterator's reference and its value must have one.",
+      "depends_on": [],
+      "failure_reason": "Before C++23 it would change what common_type gives for a pair that has a const member.",
       "reexport": false
     },
     {

@@ -5,8 +5,9 @@
 *   re_std::pair<A, B>(re_std::piecewise_construct, one, other) makes its first
 * of the elements of one tuple and its second of those of the other, each in its
 * place, so that neither is copied or moved; and re_std::pair<A, B>(one) makes
-* them of the two elements of a tuple. The constructors are pair's; what is here
-* is how they reach the elements of a tuple, which pair does not know.
+* them of the two elements of a tuple, and pair = one assigns them. The members
+* are pair's; what is here is how they reach the elements of a tuple, which pair
+* does not know.
 *
 * HOW TO USE
 * ----------
@@ -28,7 +29,7 @@
 * path:      /inc/re_std/cpp/tuple/pair_piecewise.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TUPLE_PAIR_PIECEWISE_HPP

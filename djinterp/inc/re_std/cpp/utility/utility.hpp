@@ -49,7 +49,7 @@
 * path:      /inc/re_std/cpp/utility/utility.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_HPP
@@ -78,6 +78,7 @@
 // ---- what other modules shipped first ----
 #include "./move_if_noexcept.hpp"           // move_if_noexcept
 #include "./piecewise_construct.hpp"        // piecewise_construct
+#include "./pair_common_reference.hpp"      // common_type of two pairs
 #include "./pair_compare_three_way.hpp"     // operator<=> of a pair
 #include "../optional/in_place.hpp"         // in_place
 #include "../tuple/ignore.hpp"              // ignore

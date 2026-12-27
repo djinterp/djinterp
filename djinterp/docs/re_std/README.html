@@ -273,18 +273,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>980 in 57 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>982 in 57 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>419 declare something at C++98, 484 from C++11, 62 from C++20</td>
+<td>419 declare something at C++98, 485 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1370 rows in 55 headers; 1337 work, 616 of them at C++98; 121 of the
-1337 have a noted fault or difference</td>
+<td>1372 rows in 55 headers; 1339 work, 616 of them at C++98; 121 of the
+1339 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -322,7 +322,7 @@ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>808; 785 work at C++23 with GCC and with Clang</td>
+<td>823; 800 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -422,6 +422,9 @@ their order takes for a key, from C++98, and node handles and
 alone, and <code>insert</code> from C++26, as std's: below, a program
 that gives them one has a key made of it, and that may mean something
 else.</li>
+<li>A <code>re_std::pair</code> of two things that are assigned
+trivially, as numbers are, is trivially copyable from C++20, where std's
+is not.</li>
 <li>An element of a <code>re_std::map</code> is a
 <code>re_std::pair</code>. It is taken apart by a structured binding, but
 it is not made of a <code>std::pair</code>, and a

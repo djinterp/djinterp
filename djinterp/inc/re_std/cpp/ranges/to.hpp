@@ -24,7 +24,8 @@
 * is deduced. From C++17 on that is done as Container(range, args...) would be,
 * or the same with from_range or with two iterators. Below C++17, where no class
 * is deduced, it is the container of the range's values, or that of the two
-* halves of a pair, and there it takes no args.
+* halves of a pair or of what stands for one, as a tuple of two does, and there
+* it takes no args.
 *
 *   std's from_range IS NOT SEEN, since naming it takes std's <ranges>: a
 * container of std's takes the two ends, or one element after another. A type of
@@ -51,7 +52,7 @@
 * path:      /inc/re_std/cpp/ranges/to.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -82,17 +83,18 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/input_iterator_tag.hpp"    // input_iterator_tag
-#include "../iterator/iter_concept.hpp"          // has_iterator_category
-#include "../iterator/iterator_traits.hpp"       // iterator_traits
-#include "../iterator/std_iterator_tags.hpp"     // std_input_tag
-#include "../tuple/tuple.hpp"                    // tuple
-#include "../tuple/tuple_get.hpp"                // get
-#include "../type_traits/type_traits.hpp"        // conditional, enable_if,
+#include "../iterator/input_iterator_tag.hpp"  // input_iterator_tag
+#include "../iterator/iter_concept.hpp"        // has_iterator_category
+#include "../iterator/iterator_traits.hpp"     // iterator_traits
+#include "../iterator/std_iterator_tags.hpp"   // std_input_tag
+#include "../tuple/tuple.hpp"                  // tuple
+#include "../tuple/tuple_get.hpp"              // get
+#include "../type_traits/type_traits.hpp"      // conditional, enable_if,
                                                  // is_constructible, void_t
 #include "../utility/declval.hpp"                // declval
 #include "../utility/forward.hpp"                // forward
 #include "../utility/make_integer_sequence.hpp"  // index_sequence_for
+#include "../utility/pair_param.hpp"             // internal::pair_like
 #include "./common_range.hpp"                    // common_range
 #include "./forward_range.hpp"                   // forward_range
 #include "./from_range.hpp"                      // from_range
@@ -1178,6 +1180,26 @@ namespace internal
         //   type: the halves.
         typedef typename remove_cv<typename Value::first_type>::type  first;
         typedef typename remove_cv<typename Value::second_type>::type second;
+    };
+
+    // to_unpack<Value, enable_if<pair_like<Value> > >
+    //   trait: those of what stands for a pair, as a tuple of two does.
+    template<typename Value>
+    struct to_unpack
+    <
+        Value,
+        typename enable_if<
+            re_std::internal::pair_like<Value>::value>::type
+    >
+    {
+        // first, second
+        //   type: the halves.
+        typedef typename remove_cv<
+            typename re_std::internal::pair_like<Value>::first_type>::type
+                first;
+        typedef typename remove_cv<
+            typename re_std::internal::pair_like<Value>::second_type>::type
+                second;
     };
 
     /**

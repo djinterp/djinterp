@@ -780,8 +780,21 @@ an error, not a removed overload.</li>
 never re_std's.</strong> Fold them with
 <code>std::common_comparison_category_t</code>. re_std's own fold ranks
 re_std's categories, and gives <code>void</code> for std's, so the
-operator disappears or stops compiling. <code>tuple</code>,
-<code>pair</code> and <code>variant</code> do that today.</li>
+operator disappears or stops compiling.</li>
+<li><strong>A constructor that is explicit for some arguments is written
+twice,</strong> once <code>explicit</code> and once not, each there only
+where the other is not: <code>explicit(bool)</code> is C++20's.
+<code>utility/pair_param.hpp</code> says for a pair which it is.</li>
+<li><strong>A member that is no template cannot be left out where its
+condition does not hold,</strong> below C++20, and stops the compiler
+where the class is instantiated whole. What a const <code>pair</code> can
+do only if its members are references is therefore a template whose
+parameters have the class's own as defaults.</li>
+<li><strong>A <code>noexcept</code> that asks about the wrong operation
+ends the program.</strong> <code>pair</code> asked whether its members
+could be moved without throwing where it converted them: a string made of
+a <code>const char*</code> throws when there is no memory left, though
+moving one does not.</li>
 <li><strong>Both arms of a conditional expression are
 instantiated.</strong> Drive compile-time recursion with a
 specialization.</li>
