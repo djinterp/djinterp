@@ -47,7 +47,7 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
@@ -3245,8 +3245,8 @@ d_internal_tar_on_header(
     const unsigned char* h = _r->block;
 
     // two zero records end the archive; one is enough to recognise it. A
-    // record of a zero byte alone is not it: a directory whose whole path is
-    // in the prefix has no name, and members after it
+    // record that only begins with a zero byte is not one: a directory whose
+    // whole path is in ustar's prefix has an empty name, and begins so
     if ( (h[0] == 0u) &&
          (d_internal_all_zero(h,
                               D_INTERNAL_TAR_BLOCK)) )
@@ -4762,7 +4762,7 @@ d_internal_zip_directory(
     *_out_pos   = (size_t)d_load_le32(_p + eocd + 16);
 
     // a full field stands for one of ZIP64's, whose locator is just before:
-    // 65535 members of more, read as all of them, would be the wrong archive
+    // 65535 members or more, read as all of them, would be the wrong archive
     if ( ( (*_out_total == 0xFFFFu) ||
            (*_out_pos == (size_t)0xFFFFFFFFu) )  &&
          (eocd >= D_INTERNAL_ZIP_LOCATOR_SIZE)   &&

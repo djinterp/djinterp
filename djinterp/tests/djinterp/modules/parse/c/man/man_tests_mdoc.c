@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_mdoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 // std
@@ -28,7 +28,8 @@ static
 const char*
 d_internal_hand(void)
 {
-    const struct dj_tests_man_datum* hand = d_tests_man_datum("pages/hand.1.txt");
+    const struct dj_tests_man_datum* hand =
+        d_tests_man_datum("pages/hand.1.txt");
 
     return (hand != NULL) ? (const char*)hand->bytes : "";
 }
@@ -309,8 +310,8 @@ d_tests_man_mdoc_unread(void)
 {
     static struct dj_tests_man_run run;
     static char                    deep[1200];
-    struct dj_source               source;
-    struct dj_parse_man_page       page;
+    struct dj_source               source;  // filled before it is read
+    struct dj_parse_man_page       page;    // filled before it is read
     size_t                         used = 0u;
     size_t                         i    = 0u;
 

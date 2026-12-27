@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/util/color/color.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -353,7 +353,8 @@ d_color_delta_e(
 }
 
 /**
- * @brief CIEDE2000 difference between two RGB colors (converts to L*a*b* first).
+ * @brief CIEDE2000 difference between two RGB colors (converts to L*a*b*
+ *        first).
  *
  * @param[in] _rgb1  first color.
  * @param[in] _rgb2  second color.
