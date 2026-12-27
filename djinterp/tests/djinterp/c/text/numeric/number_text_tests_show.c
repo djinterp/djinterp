@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/numeric/number_text_tests_show.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./number_text_tests.h"  // corresponding header
 
@@ -291,6 +291,7 @@ d_tests_number_text_short
     zeros at the end
   - the words are the program's, and no unit is written
   - nothing at all has no word after it, whatever it is counted in
+  - what no word is for, or is a row of zeros, is in powers of ten
 */
 bool
 d_tests_number_text_short(void)
@@ -317,6 +318,15 @@ d_tests_number_text_short(void)
     D_TEST_EXPECT(d_internal_number_text_short_is(&how,
                                                   5.6e10,
                                                   "56B"));
+    D_TEST_EXPECT(d_internal_number_text_short_is(&how,
+                                                  9.99e14,
+                                                  "999000B"));
+    D_TEST_EXPECT(d_internal_number_text_short_is(&how,
+                                                  1.5e30,
+                                                  "1.5e30"));
+    D_TEST_EXPECT(d_internal_number_text_short_is(&how,
+                                                  -2e-9,
+                                                  "-2e-9"));
 
     struct dj_number_large words  = d_number_large_plain();
     const char*            suffix = NULL;
@@ -346,6 +356,107 @@ d_tests_number_text_short(void)
                            text);
     D_TEST_EXPECT(strcmp(text,
                          "0") == 0);
+
+    return true;
+}
+
+/**
+ * @brief Whether numbers in a row are written as they are to be.
+ *
+ * @param[in] _step   how far one is from the next, the first of them 0.
+ * @param[in] _count  how many there are, 8 at the most.
+ * @param[in] _texts  what each is written as.
+ * @return true if every one is.
+ */
+static
+bool
+d_internal_number_text_row_is(
+    double             _step,
+    uint32_t           _count,
+    const char* const* _texts
+)
+{
+    const struct dj_number_large words  = d_number_large_plain();
+    struct dj_number_text        how    = d_number_text_plain();
+    const char*                  suffix = NULL;
+    const double                 divide =
+        d_number_text_row(&how,
+                          &words,
+                          -_step * (double)(_count - 1u),
+                          _step,
+                          &suffix);
+    bool                         same   = true;
+
+    for (uint32_t at = 0u; at < _count; ++at)
+    {
+        char text[D_NUMBER_TEXT_MAX];  // filled before it is read
+
+        d_number_text_write_in(&how,
+                               _step * (double)at,
+                               divide,
+                               suffix,
+                               text);
+        same = ( (same) &&
+                 (strcmp(text,
+                         _texts[at]) == 0) );
+    }
+
+    return same;
+}
+
+/*
+d_tests_number_text_row
+  - all have the decimals that tell each from the next
+  - all are counted in what the largest is, and where that has no word each is
+    in powers of ten
+  - a scientific way of writing is taken back where it is not needed
+*/
+bool
+d_tests_number_text_row(void)
+{
+    static const char* const PARTS[4] = { "0.00", "0.25", "0.50", "0.75" };
+    static const char* const WHOLE[3] = { "0", "20", "40" };
+    static const char* const LARGE[5] = { "0.0", "2.5K", "5.0K", "7.5K",
+                                          "10.0K" };
+    static const char* const PAST[4]  = { "0", "5e29", "1e30", "1.5e30" };
+    static const char* const UNDER[3] = { "0", "2e-7", "4e-7" };
+
+    D_TEST_EXPECT(d_internal_number_text_row_is(0.25,
+                                                4u,
+                                                PARTS));
+    D_TEST_EXPECT(d_internal_number_text_row_is(20.0,
+                                                3u,
+                                                WHOLE));
+    D_TEST_EXPECT(d_internal_number_text_row_is(2500.0,
+                                                5u,
+                                                LARGE));
+    D_TEST_EXPECT(d_internal_number_text_row_is(5e29,
+                                                4u,
+                                                PAST));
+    D_TEST_EXPECT(d_internal_number_text_row_is(2e-7,
+                                                3u,
+                                                UNDER));
+
+    struct dj_number_large words  = d_number_large_plain();
+    struct dj_number_text  how    = d_number_text_plain();
+    const char*            suffix = NULL;
+
+    (void)d_number_text_row(&how,
+                            &words,
+                            1e30,
+                            1e29,
+                            &suffix);
+    D_TEST_EXPECT( (how.scientific) &&
+                   (suffix[0] == '\0') );
+    D_TEST_EXPECT(d_number_text_row(&how,
+                                    &words,
+                                    3e6,
+                                    1e6,
+                                    &suffix) == 1e6);
+    D_TEST_EXPECT( (!how.scientific)     &&
+                   (how.precision == 0)  &&
+                   (strcmp(suffix,
+                           "M") == 0) );
 
     return true;
 }

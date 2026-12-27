@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/text/numeric/number_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/text/numeric/number_text.h"  // its header
 // std
@@ -333,6 +333,26 @@ d_number_text_write_in(
     return size;
 }
 
+/**
+ * @brief Whether a number is past what there are words for, or so near to 0
+ *        that it would be a row of zeros.
+ *
+ * @param[in] _value  the number.
+ * @return true for one that is better in powers of ten.
+ */
+static
+bool
+d_internal_number_text_far(
+    double _value
+)
+{
+    const double size = fabs(_value);
+
+    return ( (size >= 1e15) ||
+             ( (size > 0.0) &&
+               (size < 1e-5) ) );
+}
+
 /*
 d_number_text_write_short
   12900 is 12.9K.
@@ -351,6 +371,19 @@ d_number_text_write_short(
                                                      _value,
                                                      &suffix);
 
+    if (d_internal_number_text_far(_value))
+    {
+        how.precision  = 2;
+        how.trim       = true;
+        how.scientific = true;
+
+        return d_number_text_write_in(&how,
+                                      _value,
+                                      1.0,
+                                      "",
+                                      _out);
+    }
+
     if (divide > 1.0)
     {
         how.precision = (int)fmax(0.0,
@@ -363,4 +396,69 @@ d_number_text_write_short(
                                   divide,
                                   suffix,
                                   _out);
+}
+
+/**
+ * @brief How many decimals a step has, two past its first figure at the most:
+ *        1 for 0.5, and 2 for 0.25.
+ *
+ * @param[in] _step  the step, above 0.
+ * @return them; below 0 for one whose last figures are zeros.
+ */
+static
+int
+d_internal_number_text_decimals(
+    double _step
+)
+{
+    int    places = -(int)floor(log10(_step) + 1e-9);
+    double part   = _step * pow(10.0,
+                                places);
+
+    for (int more = 0; ( (more < 2) &&
+                         (fabs(part - floor(part + 0.5)) > 1e-6) ); ++more)
+    {
+        ++places;
+        part *= 10.0;
+    }
+
+    return places;
+}
+
+/*
+d_number_text_row
+  The step says how many figures of the largest there are to be seen.
+*/
+double
+d_number_text_row(
+    struct dj_number_text*        _how,
+    const struct dj_number_large* _words,
+    double                        _most,
+    double                        _step,
+    const char**                  _suffix
+)
+{
+    double divide = 1.0;
+    int    places = d_internal_number_text_decimals(_step);
+
+    _how->scientific = d_internal_number_text_far(_most);
+    *_suffix         = "";
+
+    if (_how->scientific)
+    {
+        // each has a power of its own, and so as many decimals as it needs
+        places    += (int)floor(log10(fabs(_most)) + 1e-9);
+        _how->trim = true;
+    }
+    else
+    {
+        divide  = d_number_large_of(_words,
+                                    _most,
+                                    _suffix);
+        places += (int)(log10(divide) + 0.5);
+    }
+
+    _how->precision = (places > 0) ? places : 0;
+
+    return divide;
 }

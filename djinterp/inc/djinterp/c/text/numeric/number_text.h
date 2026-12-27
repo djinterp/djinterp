@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/text/numeric/number_text.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -60,6 +60,7 @@ TABLE OF CONTENTS
          3.  d_number_large_of
          4.  d_number_text_write_in
          5.  d_number_text_write_short
+         6.  d_number_text_row
 */
 
 #ifndef DJINTERP_C_TEXT_NUMERIC_NUMBER_TEXT_H
@@ -240,7 +241,8 @@ d_number_text_write_in(
 // 2.2.5
 /**
  * @brief Writes a number in a few letters, with no unit: three figures of a
- *        large one, and any other as it is.
+ *        large one, and any other as it is. From a thousand billions on, or
+ *        nearer 0 than a hundred thousandth, it is in powers of ten: 1.5e30.
  *
  * @param[in]  _how    how it is shown.
  * @param[in]  _words  the words for a large one.
@@ -254,6 +256,30 @@ d_number_text_write_short(
     const struct dj_number_large* _words,
     double                        _value,
     char                          _out[D_NUMBER_TEXT_MAX]
+);
+
+// 2.2.6
+/**
+ * @brief Settles how numbers are written that stand in a row, all in one way:
+ *        in what the largest is counted in, with the decimals that tell each
+ *        from the next. Those that no word is for are in powers of ten.
+ *
+ * @param[in,out] _how     how they are shown; its decimals are set, and whether
+ *                         it is scientific.
+ * @param[in]     _words   the words for a large one.
+ * @param[in]     _most    the largest of them, whatever its sign.
+ * @param[in]     _step    how far one is from the next, above 0.
+ * @param[out]    _suffix  receives the word after each, for
+ *                         d_number_text_write_in.
+ * @return what they are divided by, for the same.
+ */
+double
+d_number_text_row(
+    struct dj_number_text*        _how,
+    const struct dj_number_large* _words,
+    double                        _most,
+    double                        _step,
+    const char**                  _suffix
 );
 
 D_EXTERN_C_END

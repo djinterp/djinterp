@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/render/c/scene2d_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -458,6 +458,14 @@ d_tests_scene2d_shapes_lines(void);
 bool
 d_tests_scene2d_shapes_outlines(void);
 
+/**
+ * @brief Tests the symbols that tell points apart.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_scene2d_shapes_symbols(void);
+
 // 2.6    Axes, and the words about a picture (scene2d_tests_axes.c)
 //------------------------------------------------------------------------------
 /**
@@ -515,6 +523,14 @@ d_tests_scene2d_axes_ends(void);
  */
 bool
 d_tests_scene2d_axes_numbers(void);
+
+/**
+ * @brief Tests ticks of a program's own.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_scene2d_axes_ticks(void);
 
 // 2.7    Things and the lines between them (scene2d_tests_diagram.c)
 //------------------------------------------------------------------------------
@@ -796,7 +812,9 @@ static const struct dj_test_case_spec dj_internal_tests_scene2d_parts_rows[] =
                 "lines that go through every point, and never past them"),
     D_TEST_CASE(d_tests_scene2d_shapes_outlines,
                 "parts of a ring, the barbs of an arrow, and a band about "
-                "points")
+                "points"),
+    D_TEST_CASE(d_tests_scene2d_shapes_symbols,
+                "eight symbols, each as large as another")
 };
 
 // dj_internal_tests_scene2d_axes_rows
@@ -822,7 +840,9 @@ static const struct dj_test_case_spec dj_internal_tests_scene2d_axes_rows[] =
                 "numbers under a plot, of one digit and of thirteen, in "
                 "pictures of every width, with paper about them and without"),
     D_TEST_CASE(d_tests_scene2d_axes_numbers,
-                "numbers in thousands, in full, and as parts of a hundred")
+                "numbers in thousands, in full, and as parts of a hundred"),
+    D_TEST_CASE(d_tests_scene2d_axes_ticks,
+                "ticks where a program has them, and its words at each")
 };
 
 // dj_internal_tests_scene2d_diagram_rows

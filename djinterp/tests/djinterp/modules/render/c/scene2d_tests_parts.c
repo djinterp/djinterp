@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/render/c/scene2d_tests_parts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./scene2d_tests.h"  // corresponding header
 
@@ -1058,6 +1058,91 @@ d_tests_scene2d_shapes_outlines(void)
 
     D_TEST_EXPECT( (one) &&
                    (path.point_count >= 3u) );
+    d_path2d_release(&path);
+
+    return true;
+}
+
+/**
+ * @brief The area of a path of straight lines.
+ *
+ * @param[in] _path  the path, of one part.
+ * @return it.
+ */
+static
+double
+d_internal_tests_scene2d_area(
+    const struct dj_path2d* _path
+)
+{
+    double area = 0.0;
+
+    for (size_t at = 0u; at < _path->point_count; ++at)
+    {
+        const struct dj_point2d a = _path->points[at];
+        const struct dj_point2d b =
+            _path->points[(at + 1u) % _path->point_count];
+
+        area += ((a.x * b.y) - (b.x * a.y)) / 2.0;
+    }
+
+    return fabs(area);
+}
+
+/*
+d_tests_scene2d_shapes_symbols
+  - each is about its point, and as large by its area as a circle of its radius
+  - no two are the same
+  - one past the last is the first again
+*/
+bool
+d_tests_scene2d_shapes_symbols(void)
+{
+    struct dj_path2d path;  // begun before it is read
+    struct dj_rect2d boxes[D_PATH2D_SYMBOLS + 1u];
+
+    d_path2d_init(&path);
+
+    for (uint32_t symbol = 0u; symbol <= D_PATH2D_SYMBOLS; ++symbol)
+    {
+        struct dj_path2d flat;  // begun before it is read
+
+        d_path2d_init(&flat);
+        d_path2d_clear(&path);
+        d_path2d_add_symbol(&path,
+                            symbol,
+                            50.0,
+                            30.0,
+                            10.0);
+        D_TEST_REQUIRE(d_path2d_flatten(&path,
+                                        0.001,
+                                        &flat));
+        D_TEST_EXPECT(d_internal_tests_scene2d_close(
+                          d_internal_tests_scene2d_area(&flat),
+                          PI * 100.0,
+                          0.5));
+        D_TEST_EXPECT(d_path2d_contains(&path,
+                                        50.0,
+                                        30.0,
+                                        D_PATH2D_NONZERO,
+                                        0.01));
+        boxes[symbol] = d_path2d_bounds(&path);
+        D_TEST_EXPECT( (boxes[symbol].x0 > 30.0)  &&
+                       (boxes[symbol].x1 < 70.0)  &&
+                       (boxes[symbol].y0 > 10.0)  &&
+                       (boxes[symbol].y1 < 50.0) );
+
+        for (uint32_t other = 0u; ( (symbol < D_PATH2D_SYMBOLS) &&
+                                    (other < symbol) ); ++other)
+        {
+            D_TEST_EXPECT( (fabs(boxes[symbol].y0 - boxes[other].y0) > 0.01) ||
+                           (fabs(boxes[symbol].y1 - boxes[other].y1) > 0.01) );
+        }
+
+        d_path2d_release(&flat);
+    }
+
+    D_TEST_EXPECT(boxes[D_PATH2D_SYMBOLS].x0 == boxes[0].x0);
     d_path2d_release(&path);
 
     return true;

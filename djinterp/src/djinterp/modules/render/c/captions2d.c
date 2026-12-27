@@ -8,14 +8,15 @@
 * path:      /src/djinterp/modules/render/c/captions2d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/captions2d.h"  // its header
 // std
 #include <stddef.h>  // size_t
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../../inc/djinterp/modules/render/c/text2d.h"  // d_text2d_width
+#include "../../../../../inc/djinterp/modules/render/c/path2d_shapes.h"  // d_path2d_add_symbol
+#include "../../../../../inc/djinterp/modules/render/c/text2d.h"         // d_text2d_width
 
 
 //==============================================================================
@@ -132,6 +133,20 @@ d_internal_captions2d_key(
                        _x + 11.0,
                        middle)->stroke = d_scene2d_stroke_round(_key->paint,
                                                                 2.5);
+    }
+    else if (_key->mark >= D_KEY2D_SYMBOL)
+    {
+        struct dj_path2d path;
+
+        d_path2d_init(&path);
+        d_path2d_add_symbol(&path,
+                            (uint32_t)_key->mark - (uint32_t)D_KEY2D_SYMBOL,
+                            _x + 5.5,
+                            middle,
+                            4.5);
+        d_scene2d_path(_scene,
+                       &path)->fill = _key->paint;
+        d_path2d_release(&path);
     }
     else if (_key->mark == D_KEY2D_DOT)
     {

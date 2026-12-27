@@ -2,9 +2,10 @@
 * djinterp [render]                                              path2d_shapes.h
 *
 * The shapes a picture of data is made of, added to a path: a line through
-* points that is straight, smooth or in steps; a part of a ring; a link that
-* leaves and arrives along a way, or turns twice; the barbs of an arrow; and the
-* outline of some points as a band would lie about them.
+* points that is straight, smooth or in steps; a part of a ring; the symbols
+* that tell one kind of point from another; a link that leaves and arrives along
+* a way, or turns twice; the barbs of an arrow; and the outline of some points
+* as a band would lie about them.
 *   Those that go on from where a path is say so, for one after another to be
 * one line; the others begin a part of their own.
 *
@@ -29,7 +30,7 @@
 * path:      /inc/djinterp/modules/render/c/path2d_shapes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -48,6 +49,8 @@ TABLE OF CONTENTS
     1.  Marks
          1.  d_path2d_add_barbs
          2.  d_path2d_add_sector
+         3.  dj_path2d_symbol
+         4.  d_path2d_add_symbol
     2.  About points
          1.  d_path2d_add_hull
 */
@@ -62,6 +65,8 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"  // framework root
 #include "./affine2d.h"           // dj_point2d
 #include "./path2d.h"             // dj_path2d
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN
@@ -198,6 +203,46 @@ d_path2d_add_sector(
     double            _from,
     double            _by,
     double            _apart
+);
+
+// 2.1.3
+// dj_path2d_symbol
+//   enum: what stands at a point, for its kind to be told by its shape. The
+// first few are the ones told apart best.
+enum dj_path2d_symbol
+{
+    D_PATH2D_SYMBOL_CIRCLE   = 0,
+    D_PATH2D_SYMBOL_SQUARE   = 1,
+    D_PATH2D_SYMBOL_TRIANGLE = 2,  // on its side, a corner up
+    D_PATH2D_SYMBOL_DIAMOND  = 3,
+    D_PATH2D_SYMBOL_PLUS     = 4,
+    D_PATH2D_SYMBOL_DOWN     = 5,  // a triangle, a corner down
+    D_PATH2D_SYMBOL_CROSS    = 6,
+    D_PATH2D_SYMBOL_STAR     = 7
+};
+
+// D_PATH2D_SYMBOLS
+//   constant: how many there are.
+#define D_PATH2D_SYMBOLS 8u
+
+// 2.1.4
+/**
+ * @brief Adds a symbol about a point.
+ *
+ * @param[in,out] _path    the path.
+ * @param[in]     _symbol  which; one past the last is the first again.
+ * @param[in]     _x       the point.
+ * @param[in]     _y       the point.
+ * @param[in]     _radius  how large: as large as a circle of this radius, for
+ *                         no kind to look like more than another.
+ */
+void
+d_path2d_add_symbol(
+    struct dj_path2d* _path,
+    uint32_t          _symbol,
+    double            _x,
+    double            _y,
+    double            _radius
 );
 
 // 2.2    About points

@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/render/c/path2d_shapes.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/path2d_shapes.h"  // its header
 // std
@@ -322,6 +322,121 @@ d_path2d_add_sector(
         d_path2d_line_to(_path,
                          _x,
                          _y);
+    }
+
+    d_path2d_close(_path);
+
+    return;
+}
+
+// SQUARE, TRIANGLE, DIAMOND, PLUS, STAR
+//   constants: the corners of each symbol that is not round, for one as large
+// as a circle one wide.
+static const struct dj_point2d SQUARE[4] =
+    { { -0.8862, -0.8862 }, { 0.8862, -0.8862 }, { 0.8862, 0.8862 },
+      { -0.8862, 0.8862 } };
+static const struct dj_point2d TRIANGLE[3] =
+    { { 0.0, -1.5551 }, { 1.3468, 0.7776 }, { -1.3468, 0.7776 } };
+static const struct dj_point2d DIAMOND[4] =
+    { { 0.0, -1.2533 }, { 1.2533, 0.0 }, { 0.0, 1.2533 }, { -1.2533, 0.0 } };
+static const struct dj_point2d PLUS[12] =
+    { { -0.3963, -1.189 }, { 0.3963, -1.189 }, { 0.3963, -0.3963 },
+      { 1.189, -0.3963 }, { 1.189, 0.3963 }, { 0.3963, 0.3963 },
+      { 0.3963, 1.189 }, { -0.3963, 1.189 }, { -0.3963, 0.3963 },
+      { -1.189, 0.3963 }, { -1.189, -0.3963 }, { -0.3963, -0.3963 } };
+static const struct dj_point2d STAR[10] =
+    { { 0.0, -1.673 }, { 0.3756, -0.517 }, { 1.5911, -0.517 },
+      { 0.6078, 0.1975 }, { 0.9834, 1.3535 }, { 0.0, 0.6391 },
+      { -0.9834, 1.3535 }, { -0.6078, 0.1975 }, { -1.5911, -0.517 },
+      { -0.3756, -0.517 } };
+
+/*
+d_path2d_add_symbol
+  Its corners, put about the point; one that is down or aslant is another
+turned.
+*/
+void
+d_path2d_add_symbol(
+    struct dj_path2d* _path,
+    uint32_t          _symbol,
+    double            _x,
+    double            _y,
+    double            _radius
+)
+{
+    const enum dj_path2d_symbol symbol =
+        (enum dj_path2d_symbol)(_symbol % D_PATH2D_SYMBOLS);
+    const struct dj_point2d*    corners;
+    size_t                      count;
+    double                      turn = 0.0;
+
+    switch (symbol)
+    {
+        case D_PATH2D_SYMBOL_SQUARE:
+            corners = SQUARE;
+            count   = 4u;
+
+            break;
+
+        case D_PATH2D_SYMBOL_DOWN:
+        case D_PATH2D_SYMBOL_TRIANGLE:
+            corners = TRIANGLE;
+            count   = 3u;
+            turn    = (symbol == D_PATH2D_SYMBOL_DOWN) ? 2.0 : 0.0;
+
+            break;
+
+        case D_PATH2D_SYMBOL_DIAMOND:
+            corners = DIAMOND;
+            count   = 4u;
+
+            break;
+
+        case D_PATH2D_SYMBOL_CROSS:
+        case D_PATH2D_SYMBOL_PLUS:
+            corners = PLUS;
+            count   = 12u;
+            turn    = (symbol == D_PATH2D_SYMBOL_CROSS) ? 0.5 : 0.0;
+
+            break;
+
+        case D_PATH2D_SYMBOL_STAR:
+            corners = STAR;
+            count   = 10u;
+
+            break;
+
+        case D_PATH2D_SYMBOL_CIRCLE:
+        default:
+            d_path2d_add_ellipse(_path,
+                                 _x,
+                                 _y,
+                                 _radius,
+                                 _radius);
+
+            return;
+    }
+
+    const double across = cos(turn * 1.5707963267948966) * _radius;
+    const double down   = sin(turn * 1.5707963267948966) * _radius;
+
+    for (size_t at = 0u; at < count; ++at)
+    {
+        const double x = _x + (corners[at].x * across) - (corners[at].y * down);
+        const double y = _y + (corners[at].x * down) + (corners[at].y * across);
+
+        if (at == 0u)
+        {
+            d_path2d_move_to(_path,
+                             x,
+                             y);
+        }
+        else
+        {
+            d_path2d_line_to(_path,
+                             x,
+                             y);
+        }
     }
 
     d_path2d_close(_path);

@@ -9,12 +9,12 @@
 * path:      /tests/djinterp/modules/render/c/scene2d_tests_axes.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./scene2d_tests.h"  // corresponding header
 
 // std
-#include <math.h>     // fabs, fmax
+#include <math.h>     // HUGE_VAL, fabs, fmax
 #include <stdbool.h>  // bool
 #include <stddef.h>   // NULL
 #include <string.h>   // strcmp
@@ -22,6 +22,7 @@
 #include "../../../../../inc/djinterp/modules/render/c/axes2d.h"  // dj_axes2d
 #include "../../../../../inc/djinterp/modules/render/c/captions2d.h"  // d_captions2d_*
 #include "../../../../../inc/djinterp/modules/render/c/look2d.h"  // dj_look2d
+#include "../../../../../inc/djinterp/modules/render/c/path2d_shapes.h"  // dj_path2d_symbol
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -204,6 +205,9 @@ d_tests_scene2d_axes_captions(void)
                                                0u);
         keys[at].mark  = (enum dj_key2d_mark)(at % 3u);
     }
+
+    // a symbol, whose place is as wide as a dot's
+    keys[4].mark = (enum dj_key2d_mark)((uint32_t)D_KEY2D_SYMBOL + 3u);
 
     for (uint32_t at = 0u; at < D_CAPTIONS2D_RANGE; ++at)
     {
@@ -783,6 +787,121 @@ d_tests_scene2d_axes_numbers(void)
                          text);
     D_TEST_EXPECT(strcmp(text,
                          "20%") == 0);
+
+    return true;
+}
+
+/*
+d_tests_scene2d_axes_ticks
+  - a line and a word are at each part of the way that a program says, on both
+    axes, and nowhere else
+  - the marks stand where it says, or on no line
+  - words that do not fit side by side are left out, and none lie on others
+  - an axis given numbers after is one of numbers again
+*/
+bool
+d_tests_scene2d_axes_ticks(void)
+{
+    static const double      PARTS[4] = { 0.0, 0.1, 0.5, 1.0 };
+    static const char* const WORDS[4] =
+        { "1 January", "a word that is long", "July", "the end" };
+    const struct dj_look2d   look     = d_internal_tests_scene2d_look();
+
+    for (uint32_t each = 0u; each < 2u; ++each)
+    {
+        struct dj_axes2d  axes;  // filled before they are read
+        struct dj_scene2d scene;
+        const double      ground = (each == 0u) ? 0.5 : (HUGE_VAL - HUGE_VAL);
+
+        d_axes2d_init(&axes,
+                      &look,
+                      d_rect2d_make(0.0,
+                                    0.0,
+                                    400.0,
+                                    300.0));
+        d_axis2d_ticks(&axes.x,
+                       PARTS,
+                       WORDS,
+                       4u,
+                       0.0,
+                       &axes);
+        d_axis2d_ticks(&axes.y,
+                       PARTS,
+                       WORDS,
+                       4u,
+                       ground,
+                       &axes);
+        axes.x.ruled = true;
+        axes.y.ruled = true;
+        d_axes2d_lay(&axes,
+                     0.0,
+                     0.0);
+        d_scene2d_init(&scene);
+        d_scene2d_set_view(&scene,
+                           0.0,
+                           0.0,
+                           400.0,
+                           300.0);
+        d_axes2d_draw_behind(&axes,
+                             &scene);
+        d_axes2d_draw_before(&axes,
+                             &scene);
+        D_TEST_REQUIRE(d_scene2d_finish(&scene));
+        D_TEST_EXPECT(d_scene2d_count(&scene,
+                                      ROLE_GRID) == 8u);
+        // the groups of both axes, and the line things stand on
+        D_TEST_EXPECT(d_scene2d_count(&scene,
+                                      ROLE_AXIS) == ((each == 0u) ? 3u : 2u));
+        D_TEST_EXPECT(d_scene2d_count(&scene,
+                                      ROLE_TICK) == 6u);
+        D_TEST_EXPECT(d_internal_tests_scene2d_has(&scene,
+                                                   ROLE_TICK,
+                                                   "a word that is long"));
+
+        for (uint32_t at = 0u; at < 4u; ++at)
+        {
+            char         text[D_NUMBER_TEXT_MAX];  // filled before it is read
+            const double y     = d_scale2d_place(&axes.y.scale,
+                                                 PARTS[at]);
+            const double high  = axes.plot.y1 - axes.plot.y0;
+            bool         found = false;
+
+            D_TEST_EXPECT(fabs(axes.plot.y1 - (PARTS[at] * high) - y) < 1e-9);
+            (void)d_axis2d_write(&axes.y,
+                                 at,
+                                 &axes,
+                                 text);
+            D_TEST_EXPECT(strcmp(text,
+                                 WORDS[at]) == 0);
+
+            for (uint32_t item = 0u; item < scene.item_count; ++item)
+            {
+                found = ( (found) ||
+                          ( (scene.items[item].role == ROLE_GRID)   &&
+                            (fabs(scene.boxes[item].y0 - y) < 1.0)  &&
+                            (scene.boxes[item].x1 > (axes.plot.x1 - 1.0)) ) );
+            }
+
+            D_TEST_EXPECT(found);
+        }
+
+        d_axis2d_numbers(&axes.x,
+                         d_scale2d_linear(0.0,
+                                          10.0,
+                                          5u,
+                                          true),
+                         &axes);
+
+        char text[D_NUMBER_TEXT_MAX];  // filled before it is read
+
+        (void)d_axis2d_write(&axes.x,
+                             1u,
+                             &axes,
+                             text);
+        D_TEST_EXPECT(strcmp(text,
+                             "2") == 0);
+        d_scene2d_release(&scene);
+    }
 
     return true;
 }

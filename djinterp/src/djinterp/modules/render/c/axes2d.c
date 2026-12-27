@@ -8,12 +8,12 @@
 * path:      /src/djinterp/modules/render/c/axes2d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/axes2d.h"  // its header
 // std
-#include <math.h>    // HUGE_VAL, ceil, fabs, floor, fmax, fmin, fmod, log10
-#include <string.h>  // strlen
+#include <math.h>    // HUGE_VAL, ceil, fabs, floor, fmax, fmin, fmod, isnan
+#include <string.h>  // memcpy, strlen
 // djinterp
 #include "../../../../../inc/djinterp/modules/render/c/text2d.h"  // d_text2d_width
 
@@ -40,6 +40,9 @@ d_internal_axis2d_none(void)
     axis.format  = d_number_text_plain();
     axis.label   = "";
     axis.names   = NULL;
+    axis.ticks   = NULL;
+    axis.count   = 0u;
+    axis.ground  = 0.0;
     axis.divide  = 1.0;
     axis.suffix  = "";
     axis.shown   = false;
@@ -100,21 +103,53 @@ d_internal_axis2d_settle(
 
     if (_axis->scale.kind == D_SCALE2D_LINEAR)
     {
-        _axis->divide           = d_number_large_of(&_axes->large,
-                                                    most,
-                                                    &_axis->suffix);
-        _axis->format.precision = (int)fmax(
-            0.0,
-            -floor(log10(_axis->scale.step / _axis->divide) + 1e-9));
+        _axis->divide = d_number_text_row(&_axis->format,
+                                          &_axes->large,
+                                          most,
+                                          _axis->scale.step,
+                                          &_axis->suffix);
     }
 
     return;
 }
 
+/**
+ * @brief How many ticks an axis has: its scale's, or a program's own.
+ *
+ * @param[in] _axis  the axis.
+ * @return it.
+ */
+static
+uint32_t
+d_internal_axis2d_count(
+    const struct dj_axis2d* _axis
+)
+{
+    return (_axis->ticks) ? _axis->count : d_scale2d_tick_count(&_axis->scale);
+}
+
+/**
+ * @brief The value of one of an axis's ticks, where its scale has it.
+ *
+ * @param[in] _axis  the axis.
+ * @param[in] _tick  which.
+ * @return it.
+ */
+static
+double
+d_internal_axis2d_value(
+    const struct dj_axis2d* _axis,
+    uint32_t                _tick
+)
+{
+    return (_axis->ticks) ? _axis->ticks[_tick] : d_scale2d_tick(&_axis->scale,
+                                                                 _tick);
+}
+
 /*
 d_axis2d_write
   All of them are counted in one thing, but for those of a logarithmic scale,
-which are far apart.
+which are far apart. A program's own are written already.
 */
 size_t
 d_axis2d_write(
@@ -124,8 +159,30 @@ d_axis2d_write(
     char                    _out[D_NUMBER_TEXT_MAX]
 )
 {
-    const double value = d_scale2d_tick(&_axis->scale,
-                                        _tick);
+    const double value = d_internal_axis2d_value(_axis,
+                                                 _tick);
+
+    if (_axis->ticks)
+    {
+        const char* word = _axis->names[_tick];
+        size_t      size = strlen(word);
+
+        size = (size < D_NUMBER_TEXT_MAX) ? size : (D_NUMBER_TEXT_MAX - 1u);
+
+        // not in the middle of a letter
+        while ( (size > 0u) &&
+                ((word[size] & 0xc0) == 0x80) )
+        {
+            --size;
+        }
+
+        memcpy(_out,
+               word,
+               size);
+        _out[size] = '\0';
+
+        return size;
+    }
 
     if (_axis->scale.kind == D_SCALE2D_LOG)
     {
@@ -156,7 +213,7 @@ d_internal_axis2d_widest(
     const struct dj_axes2d* _axes
 )
 {
-    const uint32_t count  = d_scale2d_tick_count(&_axis->scale);
+    const uint32_t count  = d_internal_axis2d_count(_axis);
     double         widest = 0.0;
 
     for (uint32_t at = 0u; at < count; ++at)
@@ -191,6 +248,7 @@ d_axis2d_numbers(
 {
     _axis->scale = _scale;
     _axis->names = NULL;
+    _axis->ticks = NULL;
     _axis->shown = true;
     d_internal_axis2d_settle(_axis,
                              _axes);
@@ -210,11 +268,12 @@ d_axis2d_percent(
     const struct dj_axes2d* _axes
 )
 {
-    _axis->divide           = 0.01;
-    _axis->suffix           = "%";
-    _axis->format.precision = 0;
-    _axis->widest           = d_internal_axis2d_widest(_axis,
-                                                       _axes);
+    _axis->divide            = 0.01;
+    _axis->suffix            = "%";
+    _axis->format.precision  = 0;
+    _axis->format.scientific = false;
+    _axis->widest            = d_internal_axis2d_widest(_axis,
+                                                        _axes);
 
     return;
 }
@@ -229,12 +288,45 @@ d_axis2d_in_full(
     const struct dj_axes2d* _axes
 )
 {
-    _axis->divide           = 1.0;
-    _axis->suffix           = "";
-    _axis->format.trim      = false;
-    _axis->format.precision = _axis->scale.precision;
-    _axis->widest           = d_internal_axis2d_widest(_axis,
-                                                       _axes);
+    _axis->divide            = 1.0;
+    _axis->suffix            = "";
+    _axis->format.trim       = false;
+    _axis->format.precision  = _axis->scale.precision;
+    _axis->format.scientific = false;
+    _axis->widest            = d_internal_axis2d_widest(_axis,
+                                                        _axes);
+
+    return;
+}
+
+/*
+d_axis2d_ticks
+  The scale is of parts of the way: what the numbers are is the program's to
+know.
+*/
+void
+d_axis2d_ticks(
+    struct dj_axis2d*       _axis,
+    const double*           _parts,
+    const char* const*      _words,
+    uint32_t                _count,
+    double                  _ground,
+    const struct dj_axes2d* _axes
+)
+{
+    _axis->scale  = d_scale2d_linear(0.0,
+                                     1.0,
+                                     1u,
+                                     false);
+    _axis->names  = _words;
+    _axis->ticks  = _parts;
+    _axis->count  = _count;
+    _axis->ground = _ground;
+    _axis->divide = 1.0;
+    _axis->suffix = "";
+    _axis->shown  = (_words != NULL);
+    _axis->widest = (_words) ? d_internal_axis2d_widest(_axis,
+                                                        _axes) : 0.0;
 
     return;
 }
@@ -255,6 +347,7 @@ d_axis2d_names(
 {
     _axis->scale   = d_scale2d_band(_count);
     _axis->names   = _names;
+    _axis->ticks   = NULL;
     _axis->label   = "";
     _axis->shown   = (_names != NULL);
     _axis->ruled   = false;
@@ -315,7 +408,7 @@ d_internal_axis2d_every(
     const double          wide     =
         (d_internal_axis2d_widest(_axis,
                                   _axes) + 12.0) *
-        (double)d_scale2d_tick_count(&_axis->scale);
+        (double)d_internal_axis2d_count(_axis);
 
     for (uint32_t at = 0u; at < 6u; ++at)
     {
@@ -480,7 +573,8 @@ d_internal_axis2d_aslant(
 
 /**
  * @brief Whether the number at a tick under a plot is written: every one on a
- *        logarithmic scale, and else the round ones among them.
+ *        logarithmic scale, so many of a program's own, and else the round ones
+ *        among them.
  *
  * @param[in] _axis  the axis.
  * @param[in] _tick  which.
@@ -496,6 +590,11 @@ d_internal_axis2d_writes(
     if (_axis->scale.kind == D_SCALE2D_LOG)
     {
         return true;
+    }
+
+    if (_axis->ticks)
+    {
+        return ((_tick % _axis->every) == 0u);
     }
 
     const double step =
@@ -531,7 +630,7 @@ d_internal_axis2d_ends(
     along.start = 0.0;
     along.end   = 1.0;
 
-    for (uint32_t at = 0u; at < d_scale2d_tick_count(&along); ++at)
+    for (uint32_t at = 0u; at < d_internal_axis2d_count(axis); ++at)
     {
         char shown[D_NUMBER_TEXT_MAX];  // filled before it is read
 
@@ -550,8 +649,8 @@ d_internal_axis2d_ends(
                                            _axes->look.text,
                                            400) / 2.0;
         const double part = d_scale2d_place(&along,
-                                            d_scale2d_tick(&along,
-                                                           at));
+                                            d_internal_axis2d_value(axis,
+                                                                    at));
 
         if (part < 0.5)
         {
@@ -718,10 +817,10 @@ d_internal_axis2d_ruled(
 )
 {
     for (uint32_t at = 0u; ( (_axis->ruled) &&
-                             (at < d_scale2d_tick_count(&_axis->scale)) ); ++at)
+                             (at < d_internal_axis2d_count(_axis)) ); ++at)
     {
-        const double            value = d_scale2d_tick(&_axis->scale,
-                                                       at);
+        const double            value = d_internal_axis2d_value(_axis,
+                                                                at);
         const double            place = floor(d_scale2d_place(&_axis->scale,
                                                               value)) + 0.5;
         struct dj_scene2d_item* line  = d_internal_axis2d_line(_axes,
@@ -760,7 +859,8 @@ d_axes2d_draw_behind(
 }
 
 /**
- * @brief Draws the line marks stand on: where nothing is, or at the edge.
+ * @brief Draws the line marks stand on: where nothing is, or at the edge; or
+ *        where a program that has its own ticks has said.
  *
  * @param[in]     _axis   the axis the numbers stand along.
  * @param[in]     _axes   the axes it is one of.
@@ -780,13 +880,23 @@ d_internal_axis2d_ground(
         ( (_axis->scale.kind == D_SCALE2D_LINEAR)  &&
           (_axis->scale.from <= 0.0)               &&
           (_axis->scale.to >= 0.0) );
-    const double            place  = floor(d_scale2d_place(
-        &_axis->scale,
-        (inside) ? 0.0 : _axis->scale.from)) + 0.5;
-    struct dj_scene2d_item* line   = d_internal_axis2d_line(_axes,
-                                                            _up,
-                                                            place,
-                                                            _scene);
+    const double            value  = (_axis->ticks)
+                                     ? _axis->ground
+                                     : (inside)
+                                     ? 0.0
+                                     : _axis->scale.from;
+    const double            place  = floor(d_scale2d_place(&_axis->scale,
+                                                           value)) + 0.5;
+
+    if (isnan(value))
+    {
+        return;
+    }
+
+    struct dj_scene2d_item* line = d_internal_axis2d_line(_axes,
+                                                          _up,
+                                                          place,
+                                                          _scene);
 
     line->stroke = d_scene2d_stroke_of(_axes->look.axis,
                                        1.0);
@@ -1008,7 +1118,7 @@ d_internal_axis2d_across(
         return;
     }
 
-    for (uint32_t at = 0u; at < d_scale2d_tick_count(&axis->scale); ++at)
+    for (uint32_t at = 0u; at < d_internal_axis2d_count(axis); ++at)
     {
         char         shown[D_NUMBER_TEXT_MAX];  // filled before it is read
         const size_t size = d_axis2d_write(axis,
@@ -1021,8 +1131,8 @@ d_internal_axis2d_across(
         {
             d_internal_axis2d_word(_axes,
                                    d_scale2d_place(&axis->scale,
-                                                   d_scale2d_tick(&axis->scale,
-                                                                  at)),
+                                                   d_internal_axis2d_value(axis,
+                                                                           at)),
                                    y,
                                    shown,
                                    size,
@@ -1068,7 +1178,7 @@ d_internal_axis2d_upward(
         1.0,
         ceil((text * 1.2) / d_scale2d_room(&axis->scale))) : 1u;
 
-    for (uint32_t at = 0u; at < d_scale2d_tick_count(&axis->scale); at += every)
+    for (uint32_t at = 0u; at < d_internal_axis2d_count(axis); at += every)
     {
         char         shown[D_NUMBER_TEXT_MAX];  // filled before it is read
         const size_t size = (band) ? 0u : d_axis2d_write(axis,
@@ -1076,9 +1186,10 @@ d_internal_axis2d_upward(
                                                          _axes,
                                                          shown);
         const char*  word = (band) ? axis->names[at] : shown;
-        const double y    = d_scale2d_place(&axis->scale,
-                                            d_scale2d_tick(&axis->scale,
-                                                           at)) + (text * 0.35);
+        const double y    =
+            d_scale2d_place(&axis->scale,
+                            d_internal_axis2d_value(axis,
+                                                    at)) + (text * 0.35);
 
         d_internal_axis2d_word(_axes,
                                x,

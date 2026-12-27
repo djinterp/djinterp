@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/render/cpp/axes2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -174,6 +174,35 @@ struct DAxes2D : public ::dj_axes2d
                          _names.data(),
                          static_cast<re_std::uint32_t>(_names.size()),
                          _skips,
+                         this);
+
+        return *this;
+    }
+
+    /**
+     * @brief Gives an axis ticks where a program says, and what is written at
+     *        each. A value of the axis is then a part of its way, from 0 to 1.
+     *
+     * @param[in,out] _axis    x or y.
+     * @param[in]     _parts   where they are, the least first, which outlive
+     *                         the axes.
+     * @param[in]     _words   what is written at each, as many, which outlive
+     *                         the axes.
+     * @param[in]     _ground  which part of the way the marks stand at.
+     * @return these axes.
+     */
+    DAxes2D& ticks(
+        ::dj_axis2d&                    _axis,
+        const std::vector<double>&      _parts,
+        const std::vector<const char*>& _words,
+        double                          _ground = 0.0
+    ) D_NOEXCEPT
+    {
+        ::d_axis2d_ticks(&_axis,
+                         _parts.data(),
+                         _words.data(),
+                         static_cast<re_std::uint32_t>(_parts.size()),
+                         _ground,
                          this);
 
         return *this;

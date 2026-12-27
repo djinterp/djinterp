@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/render/c/captions2d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -111,12 +111,14 @@ d_captions2d_title(
 //------------------------------------------------------------------------------
 // 2.1.1
 // dj_key2d_mark
-//   enum: what is drawn beside a key's words: what the picture draws of it.
+//   enum: what is drawn beside a key's words: what the picture draws of it. A
+// symbol is D_KEY2D_SYMBOL and which of dj_path2d_symbol it is.
 enum dj_key2d_mark
 {
-    D_KEY2D_BOX  = 0,
-    D_KEY2D_LINE = 1,
-    D_KEY2D_DOT  = 2
+    D_KEY2D_BOX    = 0,
+    D_KEY2D_LINE   = 1,
+    D_KEY2D_DOT    = 2,
+    D_KEY2D_SYMBOL = 16
 };
 
 // 2.1.2

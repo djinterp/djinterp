@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/render/cpp/path2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -61,6 +61,7 @@ TABLE OF CONTENTS
 #include "./affine2d.hpp"             // DAffine2D
 #include "./path2d_options.hpp"       // DStroke2D
 // re_std
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"                   // re_std::uint32_t
 #include "../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 // std
 #include <cstddef>  // std::size_t
@@ -793,6 +794,31 @@ public:
                               _from,
                               _by,
                               _apart);
+
+        return *this;
+    }
+
+    /**
+     * @brief Adds a symbol about a point.
+     *
+     * @param[in] _symbol  which; one past the last is the first again.
+     * @param[in] _x       the point.
+     * @param[in] _y       the point.
+     * @param[in] _radius  how large: as large as a circle of this radius.
+     * @return this path.
+     */
+    DPath2D& add_symbol(
+        re_std::uint32_t _symbol,
+        double           _x,
+        double           _y,
+        double           _radius
+    )
+    {
+        ::d_path2d_add_symbol(this,
+                              _symbol,
+                              _x,
+                              _y,
+                              _radius);
 
         return *this;
     }

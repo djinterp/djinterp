@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/numeric/number_text_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -87,6 +87,14 @@ d_tests_number_text_whole(void);
 bool
 d_tests_number_text_short(void);
 
+/**
+ * @brief Tests numbers that stand in a row.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_text_row(void);
+
 
 //==============================================================================
 // 2.  SPEC
@@ -110,7 +118,9 @@ dj_internal_tests_number_text_show_rows[] =
     D_TEST_CASE(d_tests_number_text_whole,
                 "whole numbers, to the ends of their type"),
     D_TEST_CASE(d_tests_number_text_short,
-                "large numbers in a few letters")
+                "large numbers in a few letters"),
+    D_TEST_CASE(d_tests_number_text_row,
+                "numbers in a row, all of them in one way")
 };
 
 // dj_internal_tests_number_text_blocks

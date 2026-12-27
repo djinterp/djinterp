@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/render/c/axes2d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -69,6 +69,7 @@ TABLE OF CONTENTS
          3.  d_axis2d_percent
          4.  d_axis2d_in_full
          5.  d_axis2d_names
+         6.  d_axis2d_ticks
 2.  THEIR ROOM
     ----------
     1.  Where the plot is
@@ -119,7 +120,12 @@ struct dj_axis2d
     struct dj_number_text format;   // how its numbers are written; their
                                     // decimals are the scale's
     const char*           label;    // what it is of; "" for nothing
-    const char* const*    names;    // a band's
+    const char* const*    names;    // a band's, or what is written at ticks of
+                                    // a program's own
+    const double*         ticks;    // those, as parts of the way; NULL where
+                                    // the scale has its own
+    uint32_t              count;    // how many of them
+    double                ground;   // where the marks stand, for the same
     double                divide;   // what its numbers are counted in, and
     const char*           suffix;   // what says so
     bool                  shown;    // there are words along it
@@ -246,6 +252,32 @@ d_axis2d_names(
     const char* const*      _names,
     uint32_t                _count,
     bool                    _skips,
+    const struct dj_axes2d* _axes
+);
+
+// 1.3.6
+/**
+ * @brief Gives an axis ticks where a program says, and what is written at each:
+ *        dates, or the numbers of a scale of its own. A value of the axis is
+ *        then a part of its way, from 0 to 1.
+ *
+ * @param[in,out] _axis    the axis.
+ * @param[in]     _parts   where they are, as parts of the way, the least first,
+ *                         which outlive the axis.
+ * @param[in]     _words   what is written at each, terminated, which outlive
+ *                         the axis; NULL for nothing, and lines alone.
+ * @param[in]     _count   how many.
+ * @param[in]     _ground  which part of the way the marks stand at; not a
+ *                         number for no line there.
+ * @param[in]     _axes    the axes it is one of.
+ */
+void
+d_axis2d_ticks(
+    struct dj_axis2d*       _axis,
+    const double*           _parts,
+    const char* const*      _words,
+    uint32_t                _count,
+    double                  _ground,
     const struct dj_axes2d* _axes
 );
 
