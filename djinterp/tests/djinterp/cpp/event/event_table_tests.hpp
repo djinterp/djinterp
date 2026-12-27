@@ -9,7 +9,8 @@
 *   - event_table_tests_storage.cpp     -> I.   type_key + DHandlerEntry
 *   - event_table_tests_core.cpp        -> III. insert / remove / mask / lookup
 *   - event_table_tests_buckets.cpp     -> III. bucket access + iteration
-*   - event_table_tests_merge_clear.cpp -> III. merge + clear + clear_for
+*   - event_table_tests_merge_clear.cpp -> III. merge + clear + clear_for,
+*                                          copies and moves
 *   - event_table_tests_stats.cpp       -> II + III. DEventTableStats / stats
 *   - event_table_tests_traits.cpp      -> IV + V. detection traits + facade
 *   - event_table_tests_concepts.cpp    -> VI.  concept constraints (C++20+)
@@ -38,7 +39,7 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_TABLE_TESTS_
@@ -317,6 +318,9 @@ bool tests_clear();
 bool tests_clear_for();
 bool tests_clear_for_missing_noop();
 bool tests_clear_for_mixed_enabled();
+bool tests_move_leaves_empty();
+bool tests_assign_states_edit();
+bool tests_assign_records_for_dispatch();
 
 // II + III. DEventTableStats + get_stats
 bool tests_stats_struct_aggregate();
@@ -465,6 +469,15 @@ dt::DModuleSpec event_table_spec()
                     { "clear_for_mixed_enabled",
                       "clear_for updates counts across mixed enabled states",
                       &tests_clear_for_mixed_enabled },
+                    { "move_leaves_empty",
+                      "a table moved from is empty, its counts 0",
+                      &tests_move_leaves_empty },
+                    { "assign_states_edit",
+                      "an assignment ends whole whatever its states do",
+                      &tests_assign_states_edit },
+                    { "assign_records_for_dispatch",
+                      "an assignment puts what it removes on record",
+                      &tests_assign_records_for_dispatch },
                 }
             },
             dt::DBlockSpec{

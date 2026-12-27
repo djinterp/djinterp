@@ -21,6 +21,10 @@
 * because bind and dispatch key by the same kappa: an erased entry touches
 * the payload only as its own type.
 *
+*   A handler's state may edit the table as it is destroyed, so the table lets
+* a state go only once it is whole: in a removal, a clearing, an assignment
+* and its own destruction. A table moved from is left empty.
+*
 *   A dispatch walks a copy of its word, so a letter it reaches may have been
 * removed since the copy was made. While a dispatch runs over the table, a
 * letter removed has the mask it had then put on record, and the dispatch
@@ -52,7 +56,7 @@
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -146,7 +150,7 @@ TABLE OF CONTENTS
 #include <functional>     // std::function
 #include <type_traits>    // std::enable_if, std::is_same
 #include <unordered_map>  // std::unordered_map
-#include <utility>        // std::move
+#include <utility>        // std::move, std::swap
 #include <vector>         // std::vector
 // djinterp
 #include "./event_handler.hpp"       // DHandlerId, verdict
@@ -291,11 +295,86 @@ public:
           m_departed()
     {}
 
-    // copies and moves, as they would be without the destructor
-    DEventTable(const DEventTable&)            = default;
-    DEventTable(DEventTable&&)                 = default;
-    DEventTable& operator=(const DEventTable&) = default;
-    DEventTable& operator=(DEventTable&&)      = default;
+    /**
+     * @brief Copies _other's letters, with its ids and counts. No dispatch runs
+     *        over a copy, so its record starts empty.
+     *
+     * @param[in] _other  the table copied, unchanged.
+     */
+    DEventTable(
+        const DEventTable& _other
+    ) = default;
+
+    /**
+     * @brief Takes _other's letters, with its ids and counts, and leaves it
+     *        empty with its counts at 0, so that what it reports is what it
+     *        holds. No dispatch runs over the new table, so its record starts
+     *        empty.
+     *
+     * @param[in,out] _other  the table moved from.
+     */
+    DEventTable(
+        DEventTable&& _other
+    )
+        : m_table(std::move(_other.m_table)),
+          m_next_id(_other.m_next_id),
+          m_total_count(_other.m_total_count),
+          m_enabled_count(_other.m_enabled_count),
+          m_departed()
+    {
+        //   a map moved from is valid but unspecified: whatever it still holds
+        // goes as clear() lets it go, and its counts are 0
+        _other.clear();
+    }
+
+    /**
+     * @brief Takes a copy of _other's letters, with its ids and counts.
+     *
+     * This table's own letters go first, as clear() lets them go: on record
+     * for a dispatch that runs, and their states destroyed while the table is
+     * whole and empty. What those states bind as they go is let go once the
+     * copy is in, the table whole again. A running dispatch's record stays
+     * this table's.
+     *
+     * @param[in] _other  the table copied, unchanged.
+     * @return this table.
+     */
+    DEventTable& operator=(
+        const DEventTable& _other
+    )
+    {
+        // the copy first: should it throw, the table is as it was
+        if (this != &_other)
+        {
+            DEventTable copy(_other);
+
+            m_take(copy);
+        }
+
+        return *this;
+    }
+
+    /**
+     * @brief Takes _other's letters, as the copy's assignment does, and leaves
+     *        _other empty with its counts at 0.
+     *
+     * @param[in,out] _other  the table moved from.
+     * @return this table.
+     */
+    DEventTable& operator=(
+        DEventTable&& _other
+    )
+    {
+        // _other is emptied first, whatever this table's states then do
+        if (this != &_other)
+        {
+            DEventTable taken(std::move(_other));
+
+            m_take(taken);
+        }
+
+        return *this;
+    }
 
     /**
      * @brief Clears first: a handler's state may edit the table as it is
@@ -886,6 +965,33 @@ public:
     }
 
 private:
+    /**
+     * @brief Makes this table hold _from's letters, ids and counts. This
+     *        table's own go first, as clear() lets them go; what their states
+     *        bind as they go passes to _from, and goes with it.
+     *
+     * @param[in,out] _from  the table taken from; it is left with what this
+     *                       table's states bound as they went.
+     */
+    void m_take(
+        DEventTable& _from
+    )
+    {
+        // this table's letters go while it is whole
+        clear();
+
+        // then the exchange, which cannot throw; the record stays
+        m_table.swap(_from.m_table);
+        std::swap(m_next_id,
+                  _from.m_next_id);
+        std::swap(m_total_count,
+                  _from.m_total_count);
+        std::swap(m_enabled_count,
+                  _from.m_enabled_count);
+
+        return;
+    }
+
     /**
      * @brief Puts a letter being removed on record with its mask, where a
      *        dispatch runs over the table.

@@ -11,21 +11,134 @@
 * erases a single key's bucket and adjusts the counts by exactly that bucket's
 * total/enabled contribution (a no-op on a missing key), including a bucket
 * mixing enabled and disabled entries.
+*   A table moved from is empty, its counts 0, whether by construction or by
+* assignment. An assignment over a table whose handlers' states edit it as
+* they go (unbinding a letter, clearing all or a key, binding more) leaves it
+* holding the source's letters, its counts agreeing with them; and a running
+* dispatch has the letters the assignment removes on record, as clear's are.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_table_tests_merge_clear.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
+// std
+#include <memory>  // std::make_shared, std::shared_ptr
 // djinterp
 #include "event_table_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
 NS_TESTING
+
+namespace
+{
+    // DTableEditor
+    //   fixture: a handler's state that edits its table as it is destroyed:
+    // 'r' unbinds another letter, 'k' clears the table, 'f' clears KEY_A, and
+    // 'i' binds eight letters under KEY_B.
+    struct DTableEditor
+    {
+        DTableEditor(
+            DEventTable* _table,
+            DHandlerId   _other,
+            char         _act
+        )
+            : table(_table),
+              other(_other),
+              act(_act)
+        {}
+
+        ~DTableEditor()
+        {
+            switch (act)
+            {
+                case 'r':
+                    table->remove(other);
+                    break;
+
+                case 'k':
+                    table->clear();
+                    break;
+
+                case 'f':
+                    table->clear_for(KEY_A);
+                    break;
+
+                default:
+                    for (int i = 0; i < 8; ++i)
+                    {
+                        table->insert(KEY_B,
+                                      &ret_pass);
+                    }
+                    break;
+            }
+        }
+
+        DEventTable* table;
+        DHandlerId   other;
+        char         act;
+    };
+
+    // table_agrees
+    //   helper: whether a table's counts are those of the letters it holds.
+    bool
+    table_agrees(
+        const DEventTable& _table
+    )
+    {
+        std::size_t total   = 0;
+        std::size_t enabled = 0;
+
+        _table.for_each_entry(
+            [&total, &enabled](std::size_t,
+                               const internal::DHandlerEntry& _entry)
+            {
+                ++total;
+
+                // the mask's count
+                if (_entry.m_enabled)
+                {
+                    ++enabled;
+                }
+            });
+
+        return ( (total == _table.total_count())     &&
+                 (enabled == _table.enabled_count()) );
+    }
+
+    // fill_with_editor
+    //   helper: three letters under KEY_A and KEY_B, the last held by a state
+    // that edits the table as it goes, its only owner the table.
+    void
+    fill_with_editor(
+        DEventTable& _table,
+        char         _act
+    )
+    {
+        const DHandlerId first = _table.insert(KEY_A,
+                                               &ret_pass);
+
+        _table.insert(KEY_B,
+                      &ret_consume);
+
+        const std::shared_ptr<DTableEditor> editor =
+            std::make_shared<DTableEditor>(&_table,
+                                           first,
+                                           _act);
+
+        _table.insert(KEY_A,
+                      [editor](void*) -> DVerdict
+                      {
+                          return DVerdict::pass;
+                      });
+
+        return;
+    }
+}
 
 // tests_merge_into_empty
 bool tests_merge_into_empty()
@@ -254,6 +367,119 @@ bool tests_clear_for_mixed_enabled()
     ok = D_ET_CHECK(t.total_count() == 1u) && ok;
     ok = D_ET_CHECK(t.enabled_count() == 1u) && ok;
     ok = D_ET_CHECK(t.type_key_count() == 1u) && ok;
+
+    return ok;
+}
+
+// tests_move_leaves_empty
+bool tests_move_leaves_empty()
+{
+    bool ok = true;
+
+    // a table moved from by construction is empty, its counts 0, and the new
+    // table holds every letter with its mask.
+    DEventTable t;
+    t.insert(KEY_A, &ret_pass);
+    DHandlerId off = t.insert(KEY_A, &ret_pass);
+    t.insert(KEY_B, &ret_pass);
+    t.disable(off);
+
+    DEventTable moved(std::move(t));
+    ok = D_ET_CHECK(moved.total_count() == 3u) && ok;
+    ok = D_ET_CHECK(moved.enabled_count() == 2u) && ok;
+    ok = D_ET_CHECK(moved.type_key_count() == 2u) && ok;
+    ok = D_ET_CHECK(!moved.is_enabled(off)) && ok;
+    ok = D_ET_CHECK(t.total_count() == 0u) && ok;
+    ok = D_ET_CHECK(t.enabled_count() == 0u) && ok;
+    ok = D_ET_CHECK(t.type_key_count() == 0u) && ok;
+
+    // it is reusable, and counts from 0.
+    t.insert(KEY_C, &ret_pass);
+    ok = D_ET_CHECK(t.total_count() == 1u && table_agrees(t)) && ok;
+
+    // a table moved from by assignment is as empty.
+    DEventTable other;
+    other.insert(KEY_C, &ret_consume);
+    other = std::move(moved);
+    ok = D_ET_CHECK(other.total_count() == 3u) && ok;
+    ok = D_ET_CHECK(other.enabled_count() == 2u) && ok;
+    ok = D_ET_CHECK(other.count_for(KEY_C) == 0u) && ok;
+    ok = D_ET_CHECK(moved.total_count() == 0u) && ok;
+    ok = D_ET_CHECK(moved.enabled_count() == 0u) && ok;
+    ok = D_ET_CHECK(moved.type_key_count() == 0u) && ok;
+
+    return ok;
+}
+
+// tests_assign_states_edit
+bool tests_assign_states_edit()
+{
+    static const char ACTS[] = { 'r', 'k', 'f', 'i' };
+    bool              ok     = true;
+
+    // whatever a state does to its table as the assignment lets it go, the
+    // table ends with the source's letters, its counts agreeing with them.
+    for (std::size_t i = 0; i < sizeof(ACTS); ++i)
+    {
+        DEventTable source;
+        source.insert(KEY_C, &ret_pass);
+        source.insert(KEY_C, &ret_consume);
+
+        // by copy: the source is unchanged
+        {
+            DEventTable t;
+            fill_with_editor(t, ACTS[i]);
+
+            t = source;
+            ok = D_ET_CHECK(t.total_count() == 2u) && ok;
+            ok = D_ET_CHECK(t.enabled_count() == 2u) && ok;
+            ok = D_ET_CHECK(t.type_key_count() == 1u) && ok;
+            ok = D_ET_CHECK(t.count_for(KEY_C) == 2u) && ok;
+            ok = D_ET_CHECK(table_agrees(t)) && ok;
+            ok = D_ET_CHECK(source.total_count() == 2u) && ok;
+        }
+
+        // by move: the source is left empty
+        {
+            DEventTable t;
+            fill_with_editor(t, ACTS[i]);
+
+            t = std::move(source);
+            ok = D_ET_CHECK(t.total_count() == 2u) && ok;
+            ok = D_ET_CHECK(t.type_key_count() == 1u) && ok;
+            ok = D_ET_CHECK(t.count_for(KEY_C) == 2u) && ok;
+            ok = D_ET_CHECK(table_agrees(t)) && ok;
+            ok = D_ET_CHECK(source.total_count() == 0u) && ok;
+            ok = D_ET_CHECK(source.type_key_count() == 0u) && ok;
+        }
+    }
+
+    return ok;
+}
+
+// tests_assign_records_for_dispatch
+bool tests_assign_records_for_dispatch()
+{
+    bool ok = true;
+
+    // a dispatch running over a table assigned to has the letters the
+    // assignment removes on record with their masks, as clear's are, and the
+    // record goes when the dispatch ends.
+    DEventTable t;
+    DHandlerId on  = t.insert(KEY_A, &ret_pass);
+    DHandlerId off = t.insert(KEY_B, &ret_pass);
+    t.disable(off);
+
+    DEventTable source;
+    source.insert(KEY_C, &ret_pass);
+
+    t.watch();
+    t = source;
+    ok = D_ET_CHECK(t.departed_enabled(on, false)) && ok;
+    ok = D_ET_CHECK(!t.departed_enabled(off, true)) && ok;
+    ok = D_ET_CHECK(t.total_count() == 1u && table_agrees(t)) && ok;
+    t.unwatch();
+    ok = D_ET_CHECK(!t.departed_enabled(on, false)) && ok;
 
     return ok;
 }
