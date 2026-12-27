@@ -76,10 +76,10 @@ $CC $W -o "$OUT/dawk" $S/main.c $CORE $STORY $CMAKE $NINJA $MSVS $WIKI \
     $GIT -lm
 # dregex's suite is DTest's, its runner in its CMake leaf; DTest reports
 # through a dj_ostream, whose units, and the memory source theirs stand on,
-# it takes with it; it times its tests, reads its settings from the
-# environment and asks whether its stream is a terminal through the core's
-# timer, dstdlib and c/filesys, whose units, and those they stand on, it
-# takes too
+# it takes with it; it times its tests and reads its settings from the
+# environment through the core's timer and dstdlib, whose units it takes too;
+# and c/filesys whole, through which it makes and clears its tests' folders,
+# keeps its state and asks whether its stream is a terminal
 RXT=build/cmake/config/testing/djinterp/c/util/dregex
 DTEST="src/djinterp/modules/test/c/test_suite.c
        src/djinterp/c/util/ostream/ostream.c
@@ -87,9 +87,9 @@ DTEST="src/djinterp/modules/test/c/test_suite.c
        src/djinterp/c/memory/mem_source.c src/djinterp/c/memory/mem_common.c
        src/djinterp/c/util/timer/timer.c src/djinterp/c/dtime.c
        src/djinterp/c/string_fn.c src/djinterp/c/memory/dmemory.c
-       src/djinterp/c/dstdlib.c src/djinterp/c/filesys/file_common.c
-       src/djinterp/c/filesys/file_desc.c src/djinterp/c/dio.c
-       src/djinterp/c/text/float_text.c $CODEC"
+       src/djinterp/c/dstdlib.c src/djinterp/c/dio.c
+       src/djinterp/c/text/float_text.c src/djinterp/c/filesys/file_*.c
+       $CODEC"
 $CC $W -Itests/djinterp/c/util/dregex -o "$OUT/dregex_tests" \
     $RXT/dregex_tests_runner.c tests/djinterp/c/util/dregex/dregex_tests.c \
     $RX $DTEST
