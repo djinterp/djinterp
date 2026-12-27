@@ -83,7 +83,8 @@
 * CONFIGURATION
 * -------------
 *   The D_CFG_OPTION_ENV_* knobs of config/c/option/cfg_option_env.h: the
-* longest value read, the build's reader, the stock report of an import's
+* longest value read, the build's reader and whether the stock one is built
+* (with 0, a build links no d_getenv_copy), the stock report of an import's
 * failures, scoped imports and a djin's text arena; and D_CFG_OPTION_THREADSAFE,
 * reading while a thread changes a frame (with 1 or 2, a build links c/sync's
 * datomic.c and dmutex.c).
@@ -94,7 +95,7 @@
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -2114,6 +2115,7 @@ d_option_env_import_each(
     void*                 _context
 );
 
+#if D_CFG_OPTION_ENV_GETENV_C
 /**
  * @brief The stock reader: the runtime's d_getenv_copy (dstdlib.h), getenv_s
  *        under the Microsoft runtime and getenv elsewhere, the value copied
@@ -2121,6 +2123,8 @@ d_option_env_import_each(
  *
  * @note A name no variable can have (null, empty, or holding an '=') is
  *       unset. A room too small, or a variable unset, is left as it was.
+ * @note Built with D_CFG_OPTION_ENV_GETENV_C 1, the default; a build with 0
+ *       has no stock reader and names its own in D_CFG_OPTION_ENV_GETENV.
  *
  * @param[in]  _context  unused.
  * @param[in]  _name     the variable's name.
@@ -2138,6 +2142,7 @@ d_option_env_getenv_c(
     size_t      _size,
     size_t*     _length
 );
+#endif  // D_CFG_OPTION_ENV_GETENV_C
 
 /**
  * @brief Gives a frame the reader its imports ask, and every frame beneath

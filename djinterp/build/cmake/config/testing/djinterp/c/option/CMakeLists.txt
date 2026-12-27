@@ -1,7 +1,7 @@
 # =============================================================================
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/option/CMakeLists.txt
 #
-#   Test leaf for c/option's suites, eight CTest tests:
+#   Test leaf for c/option's suites, nine CTest tests:
 #     - c_option_conformance_tests: each claim of body-options.tex's table,
 #       its stated non-properties among them, a named check, in DTest's C
 #       face (modules/test/c/test_suite.h) with its runner in this
@@ -25,13 +25,17 @@
 #     - c_option_env_threads_tests: t_option_env_threads.c, readers and a
 #       writer on one frame, with D_CFG_OPTION_THREADSAFE at 1 and c/sync's
 #       library.
-#   The last five are standalone programs that exit 0 only when every check
+#     - c_option_env_host_reader_tests: t_option_env_host_reader.c, imports
+#       through the build's reader alone, with D_CFG_OPTION_ENV_GETENV_C at
+#       0 and D_CFG_OPTION_ENV_GETENV naming the test's, as a wasm module
+#       names its host's.
+#   The last six are standalone programs that exit 0 only when every check
 # passes.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/c/option/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.25
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/option")
@@ -113,3 +117,12 @@ djinterp_add_test_executable(c_option_env_threads_tests
     LIBRARIES djinterp_c_sync)
 
 target_link_libraries(c_option_env_threads_tests PRIVATE Threads::Threads)
+
+djinterp_add_test_executable(c_option_env_host_reader_tests
+    SOURCES
+        "${_unintegrated}/t_option_env_host_reader.c"
+        "${_c}/option/option_env.c"
+        "${_c}/option/option_set_common.c"
+        "${_c}/option/option_common.c"
+    DEFINES   D_CFG_OPTION_ENV_GETENV_C=0
+              D_CFG_OPTION_ENV_GETENV=d_tests_option_env_host_getenv)

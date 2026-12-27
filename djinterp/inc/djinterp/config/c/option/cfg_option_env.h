@@ -34,9 +34,9 @@
 * CONFIGURATION
 * -------------
 *   The D_CFG_OPTION_ENV_* knobs, each described where it is defined: the
-* longest value read, the build's reader, the stock import report, scoped
-* imports, a djin's text arena and the registry's room; and
-* D_CFG_OPTION_THREADSAFE.
+* longest value read, the build's reader and whether the stock one is
+* built, the stock import report, scoped imports, a djin's text arena and
+* the registry's room; and D_CFG_OPTION_THREADSAFE.
 *
 *
 * requires:  C99   <--> C23, or
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/config/c/option/cfg_option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -61,7 +61,8 @@ TABLE OF CONTENTS
          1.  D_CFG_OPTION_ENV_IMPORT_REPORT
          2.  D_CFG_OPTION_ENV_SCOPED_IMPORT
          3.  D_CFG_OPTION_ENV_GETENV
-         4.  D_CFG_OPTION_ENV_VALUE_MAX
+         4.  D_CFG_OPTION_ENV_GETENV_C
+         5.  D_CFG_OPTION_ENV_VALUE_MAX
     3.  A djin made from a table
          1.  D_CFG_OPTION_ENV_DJIN_TEXT
     4.  Threads
@@ -149,12 +150,32 @@ TABLE OF CONTENTS
 // d_option_env_getenv_c by default, which reads through the runtime's
 // d_getenv_copy (dstdlib.h): getenv_s under the Microsoft runtime, getenv
 // elsewhere. A build for a host with no environment of its own names the
-// host's (option_env's decision 83).
+// host's (option_env's decision 83), and may leave the stock reader out
+// (D_CFG_OPTION_ENV_GETENV_C).
 #ifndef D_CFG_OPTION_ENV_GETENV
     #define D_CFG_OPTION_ENV_GETENV d_option_env_getenv_c
+
+    // D_INTERNAL_OPTION_ENV_GETENV_STOCK
+    //   internal: defined where the build names no reader, so the stock
+    // one is the build's; 2.1 refuses D_CFG_OPTION_ENV_GETENV_C 0 with it.
+    #define D_INTERNAL_OPTION_ENV_GETENV_STOCK 1
 #endif  // D_CFG_OPTION_ENV_GETENV
 
 // 1.2.4
+// D_CFG_OPTION_ENV_GETENV_C
+//   configuration: whether this build makes the stock reader,
+// d_option_env_getenv_c, which reads through the runtime's d_getenv_copy:
+// 1 by default; 0 neither declares nor defines it, so a build for a host
+// with no C environment, a wasm module among them, links no d_getenv_copy
+// and needs no dstdlib.c. A build with 0 names its reader in
+// D_CFG_OPTION_ENV_GETENV; 0 with that knob left to its default is
+// refused, and so, at link time, is 0 with it naming the stock reader. A
+// frame may still be given any reader at run time (d_option_env_set_getenv).
+#ifndef D_CFG_OPTION_ENV_GETENV_C
+    #define D_CFG_OPTION_ENV_GETENV_C 1
+#endif  // D_CFG_OPTION_ENV_GETENV_C
+
+// 1.2.5
 // D_CFG_OPTION_ENV_VALUE_MAX
 //   configuration: the bytes an import reads a value into, its NUL among
 // them: a longer value is refused and reported, never cut short. 4096 by
@@ -219,6 +240,16 @@ TABLE OF CONTENTS
 #if ( (D_CFG_OPTION_ENV_SCOPED_IMPORT < 0) ||                                 \
       (D_CFG_OPTION_ENV_SCOPED_IMPORT > 1) )
     #error "D_CFG_OPTION_ENV_SCOPED_IMPORT must be 0 or 1"
+#endif
+
+#if ( (D_CFG_OPTION_ENV_GETENV_C < 0) ||                                      \
+      (D_CFG_OPTION_ENV_GETENV_C > 1) )
+    #error "D_CFG_OPTION_ENV_GETENV_C must be 0 or 1"
+#endif
+
+#if ( (D_CFG_OPTION_ENV_GETENV_C == 0) &&                                     \
+      defined(D_INTERNAL_OPTION_ENV_GETENV_STOCK) )
+    #error "D_CFG_OPTION_ENV_GETENV_C 0 needs D_CFG_OPTION_ENV_GETENV set"
 #endif
 
 #if (D_CFG_NORM(D_CFG_OPTION_ENV_VALUE_MAX) < 2)

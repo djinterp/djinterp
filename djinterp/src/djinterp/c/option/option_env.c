@@ -34,7 +34,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -43,7 +43,6 @@
 #include <string.h>  // memchr, memcpy, memmove, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../inc/djinterp/c/dstdlib.h"               // d_getenv_copy
 #include "../../../../inc/djinterp/c/meta/type_info.h"        // D_TYPE_*
 #include "../../../../inc/djinterp/c/option/option_common.h"  // d_option_*
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // the set
@@ -52,6 +51,10 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // uintptr_t, INT64_MAX
+// the runtime's environment, where the build makes the stock reader
+#if D_CFG_OPTION_ENV_GETENV_C
+    #include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#endif  // D_CFG_OPTION_ENV_GETENV_C
 // the threads' lock, where a build asks for it
 #if D_CFG_OPTION_THREADSAFE
     #include "../../../../inc/djinterp/c/sync/datomic.h"  // the sequence
@@ -6469,7 +6472,10 @@ copies it only when it fits, so a room too small, or a variable unset, is
 left as the caller had it. ERANGE is a room too small, with the length the
 value needs; ENOENT is unset, and so is EINVAL, a name no variable can have
 (null, empty, or holding an '='), as getenv answers it.
+  Built with D_CFG_OPTION_ENV_GETENV_C 1, so a build with 0 asks nothing of
+the runtime's environment.
 */
+#if D_CFG_OPTION_ENV_GETENV_C
 int32_t
 d_option_env_getenv_c(
     void*       _context,
@@ -6511,6 +6517,7 @@ d_option_env_getenv_c(
 
     return (status == ERANGE) ? -1 : 0;
 }
+#endif  // D_CFG_OPTION_ENV_GETENV_C
 
 /*
 d_internal_option_env_set_getenv_unlocked

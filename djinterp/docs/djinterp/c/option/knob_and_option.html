@@ -380,7 +380,10 @@ per frame or per registry (<code>d_option_env_set_getenv</code>,
 <code>d_getenv_copy</code> (<code>getenv_s</code> under the Microsoft
 runtime, <code>getenv</code> elsewhere), and a build for a host with no
 environment of its own names the host's in
-<code>D_CFG_OPTION_ENV_GETENV</code>. A value is copied into
+<code>D_CFG_OPTION_ENV_GETENV</code>. Such a build, a wasm module among
+them, sets <code>D_CFG_OPTION_ENV_GETENV_C</code> to 0 as well, which
+leaves the stock reader out, so it links no <code>d_getenv_copy</code>;
+0 with the reader's knob left to its default is refused. A value is copied into
 the import's own room, <code>D_CFG_OPTION_ENV_VALUE_MAX</code> bytes; a
 longer one is refused and reported, never cut short (option_env's
 decision 83);</li>
