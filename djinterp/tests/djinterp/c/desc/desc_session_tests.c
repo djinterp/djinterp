@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -3368,6 +3368,101 @@ d_tests_desc_refusals(
     return;
 }
 
+// lexicon texts whose values stand in one form only: a '#' that would begin a
+// comment, a tab, quotes a value holds, which pair with those around it
+static const char* const dj_internal_tests_desc_back_words[] =
+{
+    "noun \"#\" gloss=hash\n",
+    "noun x gloss=\"one\ttwo\"\n",
+    "noun x gloss=\"\"\n",
+    "noun x gloss=a\"b c\"d\n",
+    "noun x gloss=\"b c\"d\n",
+    "noun x gloss=\"a \"b\" c\"\n",
+    "noun x gloss=\"\"a\" \"b\"\"\n",
+    "noun x gloss=#a\"b c\"\n",
+    NULL
+};
+
+/*
+d_tests_desc_written_back
+  A lexicon's text, which must load as the lexicon it was written from.
+  Tests the following:
+  - each value is written in the form that reads back: with a '#', a tab or
+    quotes of its own, and empty
+  - a line with a control character is refused, by its line, and with a tab
+    or a '\r' at its end it is not
+*/
+static void
+d_tests_desc_written_back(
+    struct dj_test_suite* _suite
+)
+{
+    char out[128] = { 0 };
+    char why[256] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "a lexicon's value is written in the form that "
+                            "reads back");
+
+    // each text, loaded and written
+    for (size_t i = 0; dj_internal_tests_desc_back_words[i] != NULL; ++i)
+    {
+        const char* const       text  = dj_internal_tests_desc_back_words[i];
+        struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
+                                                           "back");
+
+        D_TEST_CHECK(_suite,
+                     d_desc_lexicon_load(words,
+                                         text,
+                                         strlen(text),
+                                         why,
+                                         sizeof(why)) == 0);
+        (void)d_desc_lexicon_write(words,
+                                   out,
+                                   sizeof(out));
+        D_TEST_CHECK_TEXT(_suite,
+                          "the text written back",
+                          d_test_text_cstr(out),
+                          d_test_text_cstr(text));
+        d_desc_lexicon_free(words);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a lexicon line with a control character is "
+                            "refused");
+
+    static const char       zero[]  = "noun x\nnoun y gloss=a\0b\n";
+    static const char       other[] = "noun x gloss=\"a\rb\"\n";
+    static const char       ends[]  = "noun\tx\tgloss=a\r\n";
+    struct dj_desc_lexicon* words   = d_desc_lexicon_new(&dj_desc_en,
+                                                         "controls");
+
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_load(words,
+                                     zero,
+                                     sizeof(zero) - 1u,
+                                     why,
+                                     sizeof(why)) == 2);
+    D_TEST_CHECK(_suite,
+                 strstr(why,
+                        "a control character") != NULL);
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_load(words,
+                                     other,
+                                     sizeof(other) - 1u,
+                                     why,
+                                     sizeof(why)) == 1);
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_load(words,
+                                     ends,
+                                     sizeof(ends) - 1u,
+                                     why,
+                                     sizeof(why)) == 0);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
 
 //==============================================================================
 // 5.  TIES
@@ -4268,6 +4363,7 @@ ties.
   - d_tests_desc_evidence
   - d_tests_desc_grammar
   - d_tests_desc_refusals
+  - d_tests_desc_written_back
   - d_tests_desc_ties
 */
 void
@@ -4323,6 +4419,7 @@ d_tests_desc(
                              "desc");
     d_tests_desc_grammar(_suite);
     d_tests_desc_refusals(_suite);
+    d_tests_desc_written_back(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_ties");

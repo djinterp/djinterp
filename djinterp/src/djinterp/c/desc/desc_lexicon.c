@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -2587,6 +2587,24 @@ d_internal_desc_line(
     int                             unended = 0;
     int                             r = 0;
 
+    // a control character but a tab, which desc_lex.abnf gives no line: a
+    // zero byte would end a value kept as a text
+    for (size_t i = 0; i < _size; ++i)
+    {
+        const unsigned char b = (unsigned char)_line[i];
+
+        if ( ( (b < 0x20u) &&
+               (b != (unsigned char)'\t') ) ||
+             (b == 0x7Fu) )
+        {
+            return d_internal_desc_why(_why,
+                                       _why_capacity,
+                                       "a control character after",
+                                       _line,
+                                       i);
+        }
+    }
+
     const size_t n = d_internal_desc_fields(_line,
                                             _size,
                                             fields,
@@ -3398,7 +3416,75 @@ d_internal_desc_append_text(
 }
 
 /**
- * @brief A field's value, quoted when it holds a space or is empty.
+ * @brief How a .lex line holds a value: as it is, or in quotes. A line's
+ *        fields end at a space or a tab outside quotes, each quote opening or
+ *        closing one (d_internal_desc_fields), and a value in quotes loses
+ *        them (d_internal_desc_unquote).
+ *
+ * @note A value's own quotes stay in it, so they change which form holds it:
+ *       a"b c" is one field as it is, and a "b" c in quotes.
+ *
+ * @param[in] _text  the value.
+ * @return 0 as it is; 1 in quotes, which one that is empty, holds a space, or
+ *         begins with '#' or has quotes around it needs; -1 for one no
+ *         line holds: a quote of it not closed, a space both inside its
+ *         quotes and outside them, or a line's end in it.
+ */
+static int
+d_internal_desc_value_form(
+    const char* _text
+)
+{
+    const size_t size = strlen(_text);
+    int          open = 0;  // inside a quote of its own
+
+    // it may stand as it is: not empty, and no quotes around it, which would
+    // be taken off
+    int plain  = ( (size != 0u) &&
+                   ( (_text[0] != '"') ||
+                     (_text[size - 1u] != '"') ) );
+    int quoted = 1;         // it may stand in quotes
+
+    // each byte of the value
+    for (const char* at = _text; *at != '\0'; ++at)
+    {
+        // a line's end, which no field holds
+        if (*at == '\n')
+        {
+            return -1;
+        }
+
+        // a quote; or a space, which must be inside quotes, the value's own
+        // or those around it
+        if (*at == '"')
+        {
+            open = !open;
+        }
+        else if ( (*at == ' ') ||
+                  (*at == '\t') )
+        {
+            plain  = plain && open;
+            quoted = quoted && (!open);
+        }
+    }
+
+    // a quote not closed, or no form that holds it
+    if ( (open) ||
+         ( (!plain) &&
+           (!quoted) ) )
+    {
+        return -1;
+    }
+
+    // as it is, but for a '#', which would begin a comment where a field does
+    return ( (!plain) ||
+             ( (quoted) &&
+               (_text[0] == '#') ) );
+}
+
+/**
+ * @brief A field's value, in quotes where it needs them
+ *        (d_internal_desc_value_form).
  *
  * @param[out]    _out       the buffer.
  * @param[in]     _capacity  its size in bytes.
@@ -3413,11 +3499,9 @@ d_internal_desc_put_value(
     const char* _text
 )
 {
-    int quote = ( (strchr(_text,
-                          ' ') != NULL) ||
-                  (_text[0] == '\0') );
+    const int quote = (d_internal_desc_value_form(_text) != 0);
 
-    // a value with a space, or empty, is quoted
+    // its opening quote
     if (quote)
     {
         d_internal_desc_append_text(_out,
@@ -3431,6 +3515,7 @@ d_internal_desc_put_value(
                                 _at,
                                 _text);
 
+    // its closing quote
     if (quote)
     {
         d_internal_desc_append_text(_out,
