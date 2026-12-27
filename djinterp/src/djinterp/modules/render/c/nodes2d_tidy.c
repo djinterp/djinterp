@@ -19,6 +19,7 @@
 #include <stdlib.h>  // calloc, free, qsort
 #include <string.h>  // memset
 // djinterp
+#include "../../../../../inc/djinterp/c/container/container_codes.h"  // d_container_code
 #include "../../../../../inc/djinterp/c/container/graph/graph_layout.h"  // d_graph_layout_new
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -889,12 +890,13 @@ d_nodes2d_arrange(
         d_internal_nodes2d_fill(_nodes,
                                 boxes,
                                 links);
-        whole = (d_graph_layout_new(boxes,
-                                    _nodes->node_count,
-                                    links,
-                                    _nodes->link_count,
-                                    _options,
-                                    &layout) == D_CONTAINER_STATUS_OK);
+        whole = (d_container_code(
+                     d_graph_layout_new(boxes,
+                                        _nodes->node_count,
+                                        links,
+                                        _nodes->link_count,
+                                        _options,
+                                        &layout)) == D_CONTAINER_STATUS_OK);
     }
 
     for (uint32_t at = 0u; ( (whole) &&

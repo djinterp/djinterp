@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/render/c/diagram2d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/diagram2d.h"  // its header
 // std
@@ -18,6 +18,7 @@
 #include <stdlib.h>  // calloc, free
 #include <string.h>  // strlen
 // djinterp
+#include "../../../../../inc/djinterp/c/container/container_codes.h"  // d_container_code
 #include "../../../../../inc/djinterp/modules/render/c/path2d_shapes.h"  // d_path2d_add_flow
 #include "../../../../../inc/djinterp/modules/render/c/text2d.h"  // d_text2d_width
 #include "./diagram2d_words.h"  // d_diagram2d_internal_name
@@ -184,12 +185,14 @@ d_internal_diagram2d_place(
     d_diagram2d_release(_diagram);
     whole =
         ( (whole) &&
-          (d_graph_layout_new(nodes,
-                              node_count,
-                              links,
-                              link_count,
-                              &_diagram->how.layout,
-                              &_diagram->layout) == D_CONTAINER_STATUS_OK) );
+          (d_container_code(
+               d_graph_layout_new(nodes,
+                                  node_count,
+                                  links,
+                                  link_count,
+                                  &_diagram->how.layout,
+                                  &_diagram->layout)) ==
+           D_CONTAINER_STATUS_OK) );
 
     for (size_t at = 0u; ( (whole) &&
                            (at < node_count) ); ++at)
