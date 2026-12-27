@@ -1772,16 +1772,17 @@ d_vector_normalize_ldbl(
 // d_internal_vector_along_ldbl
 //   _out = _a's projection onto _onto, or where _reject what is left of _a;
 // _out may be either input. In range - _onto's squared norm d from MIN/EPS
-// to MAX, the compensated dot p 0 or its ratio to d from MIN/EPS to MAX -
-// each component p/d times _onto's, as before (S301: a result in range
-// keeps its bits); so too for the zero vector, or an operand with a NaN or
-// an infinity, which give zeros or the arithmetic's own values. Elsewhere,
-// both operands nonzero and finite: each scaled, its largest entry to [1,
-// 2), the scaled dot p' (Dot2) over the scaled squared norm d', and each
-// component p'/d' times _onto's scaled entry, scaled back by _a's power -
-// exact but for the arithmetic's own roundings and the last step's into the
-// subnormals, so that a projection in range is computed in range wherever
-// its operands lie.
+// to MAX, the compensated dot p and its ratio to d from MIN/EPS to MAX, or p
+// 0 and d EPS^2 or more, so that no component as great as MIN is lost with a
+// dot below the subnormals - each component p/d times _onto's, as before
+// (S301: a result in range keeps its bits); so too for the zero vector, or
+// an operand with a NaN or an infinity, which give zeros or the arithmetic's
+// own values. Elsewhere, both operands nonzero and finite: each scaled, its
+// largest entry to [1, 2), the scaled dot p' (Dot2) over the scaled squared
+// norm d', and each component p'/d' times _onto's scaled entry, scaled back
+// by _a's power - exact but for the arithmetic's own roundings and the last
+// step's into the subnormals, so that a projection in range is computed in
+// range wherever its operands lie.
 D_CONSTEXPR_CPP14_INLINE void
 d_internal_vector_along_ldbl(
     long double*       _out,
@@ -1801,7 +1802,8 @@ d_internal_vector_along_ldbl(
         d_internal_vector_largest_ldbl(_onto, NULL, _count);
     const bool in_range =
         ( (d >= lo) && (d <= LDBL_MAX) &&
-          ( (ap == (long double)0) ||
+          ( ( (ap == (long double)0) &&
+              (d >= (LDBL_EPSILON * LDBL_EPSILON)) ) ||
             ( (ap >= lo) && (ap <= LDBL_MAX) && ((ap / LDBL_MAX) <= d) &&
               ((ap / d) >= lo) ) ) );
     size_t    i        = 0u;

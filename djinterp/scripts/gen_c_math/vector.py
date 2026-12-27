@@ -2002,16 +2002,17 @@ d_vec_@S@_normalize(
 // d_internal_vec_@S@_along
 //   _out = _a's projection onto _onto, or where _reject what is left of _a;
 // _out may be either input. In range - _onto's squared norm d from MIN/EPS
-// to MAX, the compensated dot p 0 or its ratio to d from MIN/EPS to MAX -
-// each component p/d times _onto's, as before (S301: a result in range
-// keeps its bits); so too for the zero vector, or an operand with a NaN or
-// an infinity, which give zeros or the arithmetic's own values. Elsewhere,
-// both operands nonzero and finite: each scaled, its largest entry to [1,
-// 2), the scaled dot p' (Dot2) over the scaled squared norm d', and each
-// component p'/d' times _onto's scaled entry, scaled back by _a's power -
-// exact but for the arithmetic's own roundings and the last step's into the
-// subnormals, so that a projection in range is computed in range wherever
-// its operands lie.
+// to MAX, the compensated dot p and its ratio to d from MIN/EPS to MAX, or p
+// 0 and d EPS^2 or more, so that no component as great as MIN is lost with a
+// dot below the subnormals - each component p/d times _onto's, as before
+// (S301: a result in range keeps its bits); so too for the zero vector, or
+// an operand with a NaN or an infinity, which give zeros or the arithmetic's
+// own values. Elsewhere, both operands nonzero and finite: each scaled, its
+// largest entry to [1, 2), the scaled dot p' (Dot2) over the scaled squared
+// norm d', and each component p'/d' times _onto's scaled entry, scaled back
+// by _a's power - exact but for the arithmetic's own roundings and the last
+// step's into the subnormals, so that a projection in range is computed in
+// range wherever its operands lie.
 D_CONSTEXPR_CPP14_INLINE void
 d_internal_vec_@S@_along(
     @T@*       _out,
@@ -2029,7 +2030,7 @@ d_internal_vec_@S@_along(
     const @T@ lb       = d_internal_vec_@S@_largest(_onto, NULL, _count);
     const bool in_range =
         ( (d >= lo) && (d <= @MAX@) &&
-          ( (ap == (@T@)0) ||
+          ( ( (ap == (@T@)0) && (d >= (@EPS@ * @EPS@)) ) ||
             ( (ap >= lo) && (ap <= @MAX@) && ((ap / @MAX@) <= d) &&
               ((ap / d) >= lo) ) ) );
     size_t    i        = 0u;

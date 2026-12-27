@@ -11,10 +11,11 @@
 * output that is also an input; and the ends of the range, where the norms,
 * the distance, the unit vector and the cosine scale past the squares'
 * overflow and underflow (S256), exactly where the result is exact; and
-* project and reject past the range's ends (S301), each pair moved by powers
-* of two whose results, where normal, are the pair's in range moved. Values
-* are compared as stored, read back through volatile: on an x87 a result
-* kept in a register holds 64 bits, which it loses when it is stored.
+* project and reject past the range's ends (S301), and where the dot alone
+* lies below the least subnormal, each pair moved by powers of two whose
+* results, where normal, are the pair's in range moved. Values are compared
+* as stored, read back through volatile: on an x87 a result kept in a
+* register holds 64 bits, which it loses when it is stored.
 *
 *   One test body serves the three families, stamped out by
 * D_TESTS_VECTOR_FAMILY: the families are one text, and so is their test.
@@ -34,7 +35,7 @@
 * path:      /tests/djinterp/modules/math/c/linear_algebra/vector/t_vector.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_EPSILON ...
@@ -433,7 +434,8 @@ D_TESTS_VECTOR_FAMILY(long double, ldbl, d_math_sqrt_ldbl, d_math_acos_ldbl,
 // D_TESTS_PROJECTION_FAMILY
 //   stamps, for one family, project's and reject's checks at the range's
 // ends (S301), on D_TESTS_VECTOR_FAMILY's helpers; MAXV the largest value.
-#define D_TESTS_PROJECTION_FAMILY(T, S, EPSILON, MAXEXP, MINV, MAXV)           \
+#define D_TESTS_PROJECTION_FAMILY(T, S, P, EPSILON, MINEXP, MAXEXP, MINV,      \
+                                  MAXV)                                        \
 /* whether _x is 0 or a finite normal value */                                 \
 static bool                                                                    \
 d_tests_normal_##S(T _x)                                                       \
@@ -444,22 +446,25 @@ d_tests_normal_##S(T _x)                                                       \
                                                                                \
 /* project and reject at the range's ends (S301): 2,000 random pairs of */     \
 /* 1 to 8 components, each moved by powers of two, 2^s and 2^t, that    */     \
-/* take the squared norm, the dot or both past the range - each result */      \
-/* 2^s times the pair's in range, bit for bit, where it is 0 or normal; */     \
-/* and a vector of two components onto itself at either end, itself and */     \
-/* the zero vector, which the formula's overflow made NaN               */     \
+/* take the squared norm, the dot or both past the range, or the dot    */     \
+/* alone below the least subnormal - each result 2^s times the pair's   */     \
+/* in range, bit for bit, where it is 0 or normal; and a vector of two  */     \
+/* components onto itself at either end, itself and the zero vector,    */     \
+/* which the formula's overflow made NaN                                */     \
 static void                                                                    \
 d_tests_projection_##S(long* _moved)                                           \
 {                                                                              \
     const int h        = (MAXEXP / 2) + 4;                                     \
-    const int moves[8][2] = { { h, 0 }, { -h, 0 }, { 0, h }, { 0, -h },        \
-                              { h, h }, { -h, -h }, { h, -h }, { -h, h } };    \
+    const int low      = ((MINEXP + P) / 2) + 2;                               \
+    const int moves[9][2] = { { h, 0 }, { -h, 0 }, { 0, h }, { 0, -h },        \
+                              { h, h }, { -h, -h }, { h, -h }, { -h, h },      \
+                              { (MINEXP - P - 9) - low, low } };               \
     long      trial    = 0;                                                    \
     for (trial = 0; trial < 2000; ++trial)                                     \
     {                                                                          \
         const size_t n  = (size_t)(trial % 8) + 1u;                            \
-        const int    s  = moves[(trial / 8) % 8][0];                           \
-        const int    t  = moves[(trial / 8) % 8][1];                           \
+        const int    s  = moves[(trial / 8) % 9][0];                           \
+        const int    t  = moves[(trial / 8) % 9][1];                           \
         const T      ps = d_internal_math_pow2_##S(s);                         \
         const T      pt = d_internal_math_pow2_##S(t);                         \
         T            a[8], b[8], ma[8], mb[8], p[8], r[8], mp[8], mr[8];       \
@@ -512,12 +517,12 @@ d_tests_projection_##S(long* _moved)                                           \
     return;                                                                    \
 }
 
-D_TESTS_PROJECTION_FAMILY(float,       f,    FLT_EPSILON,  FLT_MAX_EXP,
-                          FLT_MIN,  FLT_MAX)
-D_TESTS_PROJECTION_FAMILY(double,      dbl,  DBL_EPSILON,  DBL_MAX_EXP,
-                          DBL_MIN,  DBL_MAX)
-D_TESTS_PROJECTION_FAMILY(long double, ldbl, LDBL_EPSILON, LDBL_MAX_EXP,
-                          LDBL_MIN, LDBL_MAX)
+D_TESTS_PROJECTION_FAMILY(float,       f,    FLT_MANT_DIG,  FLT_EPSILON,
+                          FLT_MIN_EXP,  FLT_MAX_EXP,  FLT_MIN,  FLT_MAX)
+D_TESTS_PROJECTION_FAMILY(double,      dbl,  DBL_MANT_DIG,  DBL_EPSILON,
+                          DBL_MIN_EXP,  DBL_MAX_EXP,  DBL_MIN,  DBL_MAX)
+D_TESTS_PROJECTION_FAMILY(long double, ldbl, LDBL_MANT_DIG, LDBL_EPSILON,
+                          LDBL_MIN_EXP, LDBL_MAX_EXP, LDBL_MIN, LDBL_MAX)
 
 int
 main(void)
