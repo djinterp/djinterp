@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_document_tests_content.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #include "./test_report_document_tests.h"  // corresponding header
@@ -32,10 +32,9 @@ d_tests_report_doc_sample(
     struct dj_test_report* _report
 )
 {
-    struct dj_test_report_module* alpha = NULL;
-    struct dj_test_report_module* beta  = NULL;
-    struct dj_test_report_unit*   unit  = NULL;
-    bool                          ok    = true;
+    struct dj_test_report_module* module = NULL;  // the last one added
+    struct dj_test_report_unit*   unit   = NULL;
+    bool                          ok     = true;
 
     d_test_report_init(_report);
 
@@ -46,16 +45,14 @@ d_tests_report_doc_sample(
     ok = ok && d_string_assign_cstr(&_report->notes,
                                     "run on a quiet machine");
 
-    alpha = d_test_report_add_module(_report,
-                                     "alpha",
-                                     "the first module");
-    beta  = d_test_report_add_module(_report,
-                                     "beta",
-                                     NULL);
-    ok    = ok && (alpha != NULL) && (beta != NULL);
+    // alpha: a unit of three checks, and an empty one; filled before beta is
+    // added, which may move it
+    module = d_test_report_add_module(_report,
+                                      "alpha",
+                                      "the first module");
+    ok     = ok && (module != NULL);
 
-    // alpha: a unit of three checks, and an empty one
-    unit = (ok) ? d_test_report_module_add_unit(alpha,
+    unit = (ok) ? d_test_report_module_add_unit(module,
                                                 "arith",
                                                 "sums and differences")
                 : NULL;
@@ -78,12 +75,17 @@ d_tests_report_doc_sample(
                                                       "x / 0",
                                                       NULL,
                                                       NULL) != NULL);
-    ok   = ok && (d_test_report_module_add_unit(alpha,
+    ok   = ok && (d_test_report_module_add_unit(module,
                                                 "empty",
                                                 NULL) != NULL);
 
     // beta: one unit of a pending check
-    unit = (ok) ? d_test_report_module_add_unit(beta,
+    module = d_test_report_add_module(_report,
+                                      "beta",
+                                      NULL);
+    ok     = ok && (module != NULL);
+
+    unit = (ok) ? d_test_report_module_add_unit(module,
                                                 "later",
                                                 NULL)
                 : NULL;
