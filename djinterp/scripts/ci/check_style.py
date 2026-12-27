@@ -11,18 +11,19 @@
 #     X  a character two columns wide (East Asian Wide or Fullwidth)
 #     B  the banner: its rules, its title line (the file's own name on
 #        character 80), its fields at character 14, its path (the file's own),
-#        its dates (YYYY.MM.DD, ending on character 80), its requires: line
-#        above path: (ruled 2026.12.20), the two blank lines before the
-#        fields; its tag, the one its path derives (ruled 2026.11.17,
-#        its language dropped by decision 102 of 2026.12.11): [<module>],
-#        the first folder under the c or cpp folder without modules/ or
-#        core/, util/ as utility, or, in a nested module's folder, the
-#        nested module (rulings 51 and 52: a folder below modules/ declared
-#        by its manifest under build/cmake/djinterp/modules/,
-#        [net.http.http3]); env, tools/ (every tool, and inc/ui) and
-#        config/'s own files their own module; a file directly in a language
-#        folder, the framework's root among them, [core], and re_std
-#        [re_std]; tests and runners as their subject's path
+#        its dates (YYYY.MM.DD, ending on character 80, and neither later than
+#        the day the check runs: revised: records a revision made, not one to
+#        come), its requires: line above path: (ruled 2026.12.20), the two
+#        blank lines before the fields; its tag, the one its path derives
+#        (ruled 2026.11.17, its language dropped by decision 102 of
+#        2026.12.11): [<module>], the first folder under the c or cpp folder
+#        without modules/ or core/, util/ as utility, or, in a nested module's
+#        folder, the nested module (rulings 51 and 52: a folder below modules/
+#        declared by its manifest under build/cmake/djinterp/modules/,
+#        [net.http.http3]); env, tools/ (every tool, and inc/ui) and config/'s
+#        own files their own module; a file directly in a language folder, the
+#        framework's root among them, [core], and re_std [re_std]; tests and
+#        runners as their subject's path
 #     G  a header's include guard: missing, or not the one its path derives
 #        (djinterp's headers: DJINTERP_, then C_ for the C tree and nothing for
 #        the C++ tree, CONFIG_ and C_ or CPP_ for config/, the folders without
@@ -118,6 +119,10 @@
 #                                 the totals
 #            --tree DIR           the tree to check (default: the one this
 #                                 script is in)
+#            --today YYYY.MM.DD   the day no banner's date may pass (default:
+#                                 the day it is now at UTC+14, the latest
+#                                 day anywhere, so that no zone's today is
+#                                 refused)
 #   paths:   files or folders under the tree's root; default every folder
 #            that holds C or C++: build/, inc/, res/, scripts/, src/ and
 #            tests/, so that a whole run reads every file --changed can
@@ -129,10 +134,11 @@
 # path:      /scripts/ci/check_style.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.15
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 import argparse
 import collections
+import datetime
 import os
 import re
 import subprocess
@@ -163,6 +169,9 @@ TITLE = re.compile(r'^\* djinterp (\[[^\]]*\](?:\[[^\]]*\])?) +(\S+)$')
 # a one-bracket tag that isn't the derived one is accepted until the tree's
 # banners are converted by banner_tags.py (2026.11.20), then refused
 DATE = re.compile(r'^\d{4}\.\d{2}\.\d{2}$')
+# the latest day it is anywhere now: a banner's date past it is a day to come
+TODAY = (datetime.datetime.now(datetime.timezone.utc) +
+         datetime.timedelta(hours=14)).strftime('%Y.%m.%d')
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"](.*)$')
 GUARD = re.compile(r'^\s*#\s*ifndef\s+(\w+)\s*$')
 MACRO = re.compile(r'^\s*#\s*define\s+(\w+)\(([^)]*)\)')
@@ -465,6 +474,9 @@ def check_banner(path, lines, report):
         elif not DATE.match(created.group(1)):
             report('B', number, 'created: %s is not YYYY.MM.DD' %
                    created.group(1))
+        elif created.group(1) > TODAY:
+            report('B', number, 'created: %s is later than today, %s' %
+                   (created.group(1), TODAY))
         revised = banner[number] if number < len(banner) else ''
         match = re.match(r'^\* +revised: (\S+)$', revised)
         if not match or len(revised) != 80:
@@ -473,6 +485,9 @@ def check_banner(path, lines, report):
         elif not DATE.match(match.group(1)):
             report('B', number + 1, 'revised: %s is not YYYY.MM.DD' %
                    match.group(1))
+        elif match.group(1) > TODAY:
+            report('B', number + 1, 'revised: %s is later than today, %s' %
+                   (match.group(1), TODAY))
 
 
 LEVEL = r'(?:C(?:99|11|17|23)|C\+\+(?:98|11|14|17|20|23|26))'
@@ -1034,11 +1049,17 @@ def main():
     parser.add_argument('--show', type=int, default=3)
     parser.add_argument('--warnings', action='store_true')
     parser.add_argument('--tree')
+    parser.add_argument('--today')
     options = parser.parse_args()
 
-    global TREE
+    global TREE, TODAY
     if options.tree:
         TREE = os.path.abspath(options.tree)
+    if options.today:
+        if not DATE.match(options.today):
+            print('check_style: --today %s is not YYYY.MM.DD' % options.today)
+            return 2
+        TODAY = options.today
 
     files = collect(options.paths, options.changed)
     counts = {}
