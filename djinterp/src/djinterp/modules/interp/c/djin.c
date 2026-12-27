@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/interp/c/djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/c/djin.h"  // corresponding header
 // std
@@ -697,8 +697,9 @@ d_internal_djin_put_char(
     char    _c
 )
 {
-    // room for it and the NUL
-    if (*_length + 1u < _capacity)
+    // room for it and the NUL; the capacity being at least 1, the bound
+    // cannot wrap, where *_length + 1u would at the largest size_t
+    if (*_length < _capacity - 1u)
     {
         _buffer[*_length]      = _c;
         _buffer[*_length + 1u] = '\0';
