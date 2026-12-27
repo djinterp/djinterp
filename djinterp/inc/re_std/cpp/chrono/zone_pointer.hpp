@@ -6,8 +6,9 @@
 * when its first time is. Two threads may ask at once. Each then reads, one of
 * them sets the pointer, and the other one takes that and drops its own.
 *
-*   ON A COMPILER WITH NEITHER GCC'S BUILTINS NOR MICROSOFT'S the pointer is a
-* plain one, and a program has to ask for its zones in one thread first.
+*   What does so is ../memory/atomic_pointer.hpp's. On a compiler that has
+* neither GCC's builtins nor Microsoft's the pointer is a plain one there, and a
+* program has to ask for its zones in one thread first.
 *
 * HOW TO USE
 * ----------
@@ -27,7 +28,7 @@
 * path:      /inc/re_std/cpp/chrono/zone_pointer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_ZONE_POINTER_HPP
@@ -38,21 +39,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#if ( defined(_MSC_VER) && !defined(__clang__) )
-    // _InterlockedCompareExchangePointer
-    //   function: the compiler's own; intrin.h, which declares it, brings
-    // thousands more.
-    extern "C"
-    void*
-    __cdecl
-    _InterlockedCompareExchangePointer(
-        void* volatile*,
-        void*,
-        void*
-    );
+#include "../memory/atomic_pointer.hpp"  // pointer_load, pointer_replace
 
-    #pragma intrinsic(_InterlockedCompareExchangePointer)
-#endif
 
 namespace re_std
 {
@@ -75,19 +63,7 @@ namespace internal
         Type* const& _pointer
     ) RE_STD_NOEXCEPT
     {
-        #if ( defined(__GNUC__) || defined(__clang__) )
-            return __atomic_load_n(&_pointer,
-                                   __ATOMIC_ACQUIRE);
-        #elif defined(_MSC_VER)
-            Type** const pointer = const_cast<Type**>(&_pointer);
-
-            return static_cast<Type*>(::_InterlockedCompareExchangePointer(
-                reinterpret_cast<void* volatile*>(pointer),
-                nullptr,
-                nullptr));
-        #else
-            return _pointer;
-        #endif
+        return re_std::internal::pointer_load(_pointer);
     }
 
     /**
@@ -106,28 +82,9 @@ namespace internal
         Type*  _new
     ) RE_STD_NOEXCEPT
     {
-        #if ( defined(__GNUC__) || defined(__clang__) )
-            return __atomic_compare_exchange_n(&_pointer,
-                                               &_old,
-                                               _new,
-                                               false,
-                                               __ATOMIC_ACQ_REL,
-                                               __ATOMIC_ACQUIRE);
-        #elif defined(_MSC_VER)
-            return ::_InterlockedCompareExchangePointer(
-                       reinterpret_cast<void* volatile*>(&_pointer),
-                       _new,
-                       _old) == _old;
-        #else
-            if (_pointer != _old)
-            {
-                return false;
-            }
-
-            _pointer = _new;
-
-            return true;
-        #endif
+        return re_std::internal::pointer_replace(_pointer,
+                                                 _old,
+                                                 _new);
     }
 
 }  // internal

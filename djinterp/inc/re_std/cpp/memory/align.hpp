@@ -34,7 +34,7 @@
 * path:      /inc/re_std/cpp/memory/align.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALIGN_HPP
@@ -85,9 +85,11 @@ align(
         (addr + _alignment - 1) & ~(static_cast<uintptr_t>(_alignment) - 1);
     const std::size_t padding = static_cast<std::size_t>(aligned_addr - addr);
 
-    if (padding + _size > _space)
+    // not enough space; a sum of the two might be more than a size can be
+    if ( (_size > _space) ||
+         (padding > _space - _size) )
     {
-        return 0;  // not enough space
+        return 0;
     }
 
     _ptr   = reinterpret_cast<void*>(aligned_addr);

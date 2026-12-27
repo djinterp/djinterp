@@ -1,6 +1,6 @@
 {
   "header": "<map>",
-  "subtitle": "Measured 2026-12-25: 32 of 34 rows work (18 from C++98, 10 from C++11, 1 from C++17, 1 from C++20, 1 from C++23, 1 at C++26 alone). SHIPPED 2026-12-25. The whole of <map> through C++26 but pmr::map and pmr::multimap, in 8 headers and the umbrella, on <set>'s tree and one header more of <memory>'s for what pairs need. From C++98, and constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost; and nothing is made for a key that is there already.",
+  "subtitle": "Measured 2026-12-26: 33 of 34 rows work (18 from C++98, 11 from C++11, 1 from C++17, 1 from C++20, 1 from C++23, 1 at C++26 alone). SHIPPED 2026-12-25. The whole of <map> through C++26, in 9 headers and the umbrella, on <set>'s tree and one header more of <memory>'s for what pairs need. From C++98, and constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost; and nothing is made for a key that is there already.",
   "legend_blurb": "<map> is what is found by a key: in a map each key finds one thing, in a multimap as many as one likes.",
   "symbols": [
     {
@@ -601,7 +601,7 @@
       "name": "pmr::map / pmr::multimap",
       "group": "Operators and helpers",
       "primary_in": "C++17",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -610,10 +610,13 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Not written: re_std has no polymorphic_allocator.",
-      "depends_on": [],
-      "failure_reason": "<memory_resource> has not shipped.",
-      "reexport": false
+      "notes": "map and multimap with a polymorphic_allocator, in map/map_pmr.hpp. A program includes <memory_resource> too. The members of an element get the resource, if they take one.",
+      "depends_on": [
+        "polymorphic_allocator"
+      ],
+      "failure_reason": "Alias templates are C++11's.",
+      "reexport": false,
+      "dep_status": "shipped"
     }
   ]
 }

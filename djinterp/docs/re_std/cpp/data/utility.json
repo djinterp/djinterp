@@ -1,6 +1,6 @@
 {
   "header": "<utility>",
-  "subtitle": "Measured 2026-12-26: 45 of 45 rows work (11 from C++98, 28 from C++11, 3 from C++14, 1 from C++20, 2 from C++23). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). move_if_noexcept, piecewise_construct and what makes a tuple of a pair followed; the umbrella brings all of it from 2026-12-25.",
+  "subtitle": "Measured 2026-12-26: 45 of 45 rows work (11 from C++98, 29 from C++11, 2 from C++14, 1 from C++20, 2 from C++23). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). move_if_noexcept, piecewise_construct and what makes a tuple of a pair followed; the umbrella brings all of it from 2026-12-25.",
   "legend_blurb": "Per-symbol coverage of the C++ <utility> header. Foundational symbols shipped 2026-04-30; tail shipped 2026-05-09 (Phase 9). pair as std has it since 2026-12-26.",
   "symbols": [
     {
@@ -372,7 +372,7 @@
       "primary_in": "C++11",
       "secondary_min": "C++11",
       "constexpr_in_primary": "C++14",
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++11",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
@@ -388,18 +388,18 @@
       "name": "get<T>(pair)",
       "group": "Tuple protocol",
       "primary_in": "C++14",
-      "secondary_min": "C++14",
+      "secondary_min": "C++11",
       "constexpr_in_primary": "C++14",
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++11",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Type-based access shipped 2026-05-17 in tuple/pair_get.hpp. Eight overloads (4 categories × 2 element positions) SFINAE-restricted via enable_if on is_same<_T,_T1>/is_same<_T,_T2> AND NOT is_same<_T1,_T2> (uniqueness requirement). Returns the matching element by reference of the appropriate category.",
+      "notes": "By the type of the member, which is there where the two are not of one type. std has it from C++14.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": null,
       "reexport": false
     },
     {

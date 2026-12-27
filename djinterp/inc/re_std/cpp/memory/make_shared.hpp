@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/memory/make_shared.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_MAKE_SHARED_HPP
@@ -127,8 +127,7 @@ make_shared(
     typedef typename remove_extent<T>::type             element_type;
     typedef internal::sp_cb_inplace_array<element_type> cb_t;
 
-    const std::size_t bytes = cb_t::total_bytes(_n);
-    void* const       mem   = ::operator new(bytes);
+    void* const mem = cb_t::take(_n);
 
     cb_t*         cb  = 0;
     element_type* arr = 0;
@@ -156,7 +155,7 @@ make_shared(
                 cb->~cb_t();
             }
 
-            ::operator delete(mem);
+            cb_t::give(mem);
             throw;
         }
     #else
@@ -195,8 +194,7 @@ make_shared(
     typedef typename remove_extent<T>::type             element_type;
     typedef internal::sp_cb_inplace_array<element_type> cb_t;
 
-    const std::size_t bytes = cb_t::total_bytes(_n);
-    void* const       mem   = ::operator new(bytes);
+    void* const mem = cb_t::take(_n);
 
     cb_t*         cb  = 0;
     element_type* arr = 0;
@@ -225,7 +223,7 @@ make_shared(
                 cb->~cb_t();
             }
 
-            ::operator delete(mem);
+            cb_t::give(mem);
             throw;
         }
     #else
@@ -260,8 +258,7 @@ make_shared()
     typedef internal::sp_cb_inplace_array<element_type> cb_t;
 
     const std::size_t n     = internal::array_extent<T>::value;
-    const std::size_t bytes = cb_t::total_bytes(n);
-    void* const       mem   = ::operator new(bytes);
+    void* const mem = cb_t::take(n);
 
     cb_t*         cb  = 0;
     element_type* arr = 0;
@@ -289,7 +286,7 @@ make_shared()
                 cb->~cb_t();
             }
 
-            ::operator delete(mem);
+            cb_t::give(mem);
             throw;
         }
     #else
@@ -327,8 +324,7 @@ make_shared(
     typedef internal::sp_cb_inplace_array<element_type> cb_t;
 
     const std::size_t n     = internal::array_extent<T>::value;
-    const std::size_t bytes = cb_t::total_bytes(n);
-    void* const       mem   = ::operator new(bytes);
+    void* const mem = cb_t::take(n);
 
     cb_t*         cb  = 0;
     element_type* arr = 0;
@@ -356,7 +352,7 @@ make_shared(
                 cb->~cb_t();
             }
 
-            ::operator delete(mem);
+            cb_t::give(mem);
             throw;
         }
     #else

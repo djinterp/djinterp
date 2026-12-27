@@ -1,6 +1,6 @@
 {
   "header": "<tuple>",
-  "subtitle": "Measured 2026-12-24: 21 of 22 rows work (19 from C++11, 1 from C++14, 1 from C++20). Per-symbol coverage of the C++ <tuple> header (C++11).",
+  "subtitle": "Measured 2026-12-26: 25 of 25 rows work (21 from C++11, 1 from C++17, 1 from C++20, 2 from C++23). The whole of <tuple> through C++26, made anew on 2026-12-26.",
   "legend_blurb": "Per-symbol coverage of the C++ <tuple> header. The class made anew, as std has it, on 2026-12-26.",
   "symbols": [
     {

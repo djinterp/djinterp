@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/forward_list/forward_list
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_FORWARD_LIST_FORWARD_LIST
@@ -36,6 +36,7 @@
 #include "./forward_list.hpp"            // forward_list
 #include "./forward_list_compare.hpp"    // == and <=>, or the six
 #include "./forward_list_erase.hpp"      // erase, erase_if
+#include "./forward_list_pmr.hpp"        // pmr::forward_list
 #include "./forward_list_swap.hpp"       // swap
 #include "../iterator/range_access.hpp"  // begin, end, size ...
 

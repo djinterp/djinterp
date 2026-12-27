@@ -1,6 +1,6 @@
 {
   "header": "<vector>",
-  "subtitle": "Measured 2026-12-24: 27 of 28 rows work (18 from C++98, 7 from C++11, 1 from C++17, 1 from C++20). SHIPPED 2026-12-24. The whole of <vector> through C++26 but pmr::vector, in 9 headers, three of internals among them, and the umbrella: vector and vector<bool>, constexpr from C++20 throughout. Elements move where a move cannot throw, as std's do, and as bytes where they are no more than that; a vector may be given its own elements; and one whose element throws is as it was wherever std leaves that open and a move cannot throw.",
+  "subtitle": "Measured 2026-12-26: 29 of 29 rows work (18 from C++98, 9 from C++11, 1 from C++17, 1 from C++20). SHIPPED 2026-12-24. The whole of <vector> through C++26, in 10 headers, three of internals among them, and the umbrella: vector and vector<bool>, constexpr from C++20 throughout. Elements move where a move cannot throw, as std's do, and as bytes where they are no more than that; a vector may be given its own elements; and one whose element throws is as it was wherever std leaves that open and a move cannot throw.",
   "legend_blurb": "<vector> is an array that grows: elements side by side, in room that it moves out of when they no longer fit.",
   "symbols": [
     {
@@ -511,7 +511,7 @@
       "name": "pmr::vector",
       "group": "Operators and helpers",
       "primary_in": "C++17",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -520,10 +520,13 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Not written: re_std has no polymorphic_allocator.",
-      "depends_on": [],
-      "failure_reason": "<memory_resource> has not shipped.",
-      "reexport": false
+      "notes": "vector<T, polymorphic_allocator<T>>, in vector/vector_pmr.hpp. A program includes <memory_resource> too.",
+      "depends_on": [
+        "polymorphic_allocator"
+      ],
+      "failure_reason": "Alias templates are C++11's.",
+      "reexport": false,
+      "dep_status": "shipped"
     }
   ]
 }

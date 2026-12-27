@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/memory/assume_aligned.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ASSUME_ALIGNED_HPP
@@ -54,6 +54,9 @@
 
     // re_std
     #include "../cstdint/cstdint.hpp"  // uintptr_t
+    #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        #include "../type_traits/is_constant_evaluated.hpp"  // the function
+    #endif
 
 
 namespace re_std
@@ -77,6 +80,14 @@ assume_aligned(
 ) RE_STD_NOEXCEPT
 {
     #if defined(__clang__) || defined(__GNUC__) || defined(__INTEL_COMPILER)
+        #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+            // the builtin is no constant expression
+            if (re_std::is_constant_evaluated())
+            {
+                return _p;
+            }
+        #endif
+
         // __builtin_assume_aligned returns void*; cast back to T*.
         return static_cast<T*>(__builtin_assume_aligned(_p,
                                                         N));

@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/vector/vector
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_VECTOR_VECTOR
@@ -38,6 +38,7 @@
 #include "./vector_bool_hash.hpp"        // hash<vector<bool>>
 #include "./vector_compare.hpp"          // == and <=>, or the six
 #include "./vector_erase.hpp"            // erase, erase_if
+#include "./vector_pmr.hpp"              // pmr::vector
 #include "./vector_swap.hpp"             // swap
 #include "../iterator/range_access.hpp"  // begin, end, size, data ...
 

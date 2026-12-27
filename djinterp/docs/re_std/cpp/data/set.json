@@ -1,6 +1,6 @@
 {
   "header": "<set>",
-  "subtitle": "Measured 2026-12-25: 29 of 30 rows work (16 from C++98, 9 from C++11, 1 from C++17, 1 from C++20, 1 from C++23, 1 at C++26 alone). SHIPPED 2026-12-25. The whole of <set> through C++26 but pmr::set and pmr::multiset, in 8 headers and the umbrella, on three of <memory>'s that <map> will share: the tree, its handles, and the members that both have. From C++98, and constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost, and one that is put in is in or is not.",
+  "subtitle": "Measured 2026-12-26: 30 of 30 rows work (16 from C++98, 10 from C++11, 1 from C++17, 1 from C++20, 1 from C++23, 1 at C++26 alone). SHIPPED 2026-12-25. The whole of <set> through C++26, in 9 headers and the umbrella, on three of <memory>'s that <map> will share: the tree, its handles, and the members that both have. From C++98, and constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost, and one that is put in is in or is not.",
   "legend_blurb": "<set> is keys in an order: set has each once, and multiset as often as it is put in.",
   "symbols": [
     {
@@ -529,7 +529,7 @@
       "name": "pmr::set / pmr::multiset",
       "group": "Operators and helpers",
       "primary_in": "C++17",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -538,10 +538,13 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Not written: re_std has no polymorphic_allocator.",
-      "depends_on": [],
-      "failure_reason": "<memory_resource> has not shipped.",
-      "reexport": false
+      "notes": "set and multiset with a polymorphic_allocator, in set/set_pmr.hpp. A program includes <memory_resource> too.",
+      "depends_on": [
+        "polymorphic_allocator"
+      ],
+      "failure_reason": "Alias templates are C++11's.",
+      "reexport": false,
+      "dep_status": "shipped"
     }
   ]
 }

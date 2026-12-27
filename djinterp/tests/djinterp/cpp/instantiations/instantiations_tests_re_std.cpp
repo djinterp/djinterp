@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   145 class templates of re_std, each made whole for one set of arguments, so
+*   146 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -77,6 +77,7 @@
 #include "../../../../inc/re_std/cpp/memory/shared_ptr.hpp"
 #include "../../../../inc/re_std/cpp/memory/unique_ptr.hpp"
 #include "../../../../inc/re_std/cpp/memory/weak_ptr.hpp"
+#include "../../../../inc/re_std/cpp/memory_resource/polymorphic_allocator.hpp"
 #include "../../../../inc/re_std/cpp/optional/optional.hpp"
 #include "../../../../inc/re_std/cpp/queue/priority_queue.hpp"
 #include "../../../../inc/re_std/cpp/queue/queue.hpp"
@@ -353,6 +354,9 @@ template class re_std::unique_ptr<int>;
 
 // re_std/cpp/memory/weak_ptr.hpp
 template class re_std::weak_ptr<int>;
+
+// re_std/cpp/memory_resource/polymorphic_allocator.hpp
+template class re_std::pmr::polymorphic_allocator<int>;
 
 // re_std/cpp/optional/optional.hpp
 template class re_std::optional<int>;

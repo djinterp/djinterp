@@ -1,6 +1,6 @@
 {
   "header": "<string>",
-  "subtitle": "Measured 2026-12-23: 49 of 50 rows work (37 from C++98, 9 from C++11, 1 from C++17, 2 from C++20). SHIPPED 2026-12-23. The whole of <string> through C++26 but the pmr strings, in 14 headers, two of internals among them, and the umbrella. Constexpr from C++20 throughout, the reading and writing of numbers with it.",
+  "subtitle": "Measured 2026-12-26: 50 of 50 rows work (38 from C++98, 9 from C++11, 1 from C++17, 2 from C++20). SHIPPED 2026-12-23. The whole of <string> through C++26, in 16 headers, two of internals among them, and the umbrella. Constexpr from C++20 throughout, the reading and writing of numbers with it.",
   "legend_blurb": "<string> is a sequence of characters that owns its memory, with the numbers that are read from it and written to it.",
   "symbols": [
     {
@@ -745,7 +745,7 @@
       "name": "pmr::string and its kin",
       "group": "Operators and helpers",
       "primary_in": "C++17",
-      "secondary_min": null,
+      "secondary_min": "C++98",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -754,12 +754,13 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Not written: re_std has no polymorphic_allocator.",
+      "notes": "pmr::basic_string<CharT, Traits> from C++11, and pmr::string, wstring, u16string, u32string and u8string, in string/string_pmr.hpp. The first two from C++98.",
       "depends_on": [
-        "<memory_resource>"
+        "polymorphic_allocator"
       ],
-      "failure_reason": "<memory_resource> has not shipped.",
-      "reexport": false
+      "failure_reason": null,
+      "reexport": false,
+      "dep_status": "shipped"
     },
     {
       "name": "stoi / stol / stoul",

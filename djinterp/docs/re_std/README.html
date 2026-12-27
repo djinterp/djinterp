@@ -244,7 +244,8 @@ fa5de1993 with <code>&lt;random&gt;</code>,
 <code>&lt;list&gt;</code>, <code>&lt;forward_list&gt;</code>,
 <code>&lt;deque&gt;</code>, <code>&lt;stack&gt;</code>,
 <code>&lt;queue&gt;</code>, <code>&lt;set&gt;</code>,
-<code>&lt;map&gt;</code> and <code>ranges::to</code> added and
+<code>&lt;map&gt;</code>, <code>&lt;memory_resource&gt;</code> and
+<code>ranges::to</code> added and
 <code>&lt;chrono&gt;</code> extended, with GCC 13.3 and Clang 18.1. The
 numbers here and on the two generated pages come from
 <code>scripts/re_std/measure_re_std.py</code>.</p>
@@ -273,18 +274,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>985 in 57 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>1010 in 58 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>419 declare something at C++98, 487 from C++11, 62 from C++20</td>
+<td>435 declare something at C++98, 496 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1375 rows in 55 headers; 1343 work, 616 of them at C++98; 121 of the
-1343 have a noted fault or difference</td>
+<td>1394 rows in 56 headers; 1371 work, 633 of them at C++98; 121 of the
+1371 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -296,6 +297,7 @@ too</td>
 <code>&lt;forward_list&gt;</code>, <code>&lt;deque&gt;</code>,
 <code>&lt;stack&gt;</code>, <code>&lt;queue&gt;</code>,
 <code>&lt;set&gt;</code>, <code>&lt;map&gt;</code>,
+<code>&lt;memory_resource&gt;</code>,
 <code>function</code>, the smart pointers,
 the views of <code>&lt;ranges&gt;</code> and its <code>to</code>,
 <code>&lt;utility&gt;</code>, <code>&lt;tuple&gt;</code>,
@@ -317,13 +319,14 @@ and the suites of <code>&lt;utility&gt;</code>,
 <code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code>,
 <code>&lt;forward_list&gt;</code>, <code>&lt;deque&gt;</code>,
 <code>&lt;stack&gt;</code>, <code>&lt;queue&gt;</code>,
-<code>&lt;set&gt;</code> and <code>&lt;map&gt;</code>, pass on Windows
+<code>&lt;set&gt;</code>, <code>&lt;map&gt;</code> and
+<code>&lt;memory_resource&gt;</code>, pass on Windows
 too, built by Clang with libc++
 and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>845; 823 work at C++23 with GCC and with Clang</td>
+<td>862; 841 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -434,7 +437,14 @@ none yet.</li>
 it is not made of a <code>std::pair</code>, and a
 <code>std::pmr::polymorphic_allocator</code> or a
 <code>std::scoped_allocator_adaptor</code> does not reach what a key
-finds.</li>
+finds. A <code>re_std::pmr::polymorphic_allocator</code> does.</li>
+<li><code>re_std::pmr::memory_resource</code> is a class of its own: a
+resource of std's is given to re_std by a class of three lines that is
+derived from re_std's and asks it, and the other way round.
+<code>set_default_resource</code> of the one does not set the other's.
+Before glibc 2.34 a program with a
+<code>synchronized_pool_resource</code> and more than one thread is
+linked with <code>-pthread</code>, as any that has threads.</li>
 <li><code>ranges::to</code> fills a container of std's by two iterators
 or one element after another, and not by std's <code>from_range</code>:
 that is a type of std's <code>&lt;ranges&gt;</code>, which re_std does

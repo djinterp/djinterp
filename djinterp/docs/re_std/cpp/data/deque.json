@@ -1,6 +1,6 @@
 {
   "header": "<deque>",
-  "subtitle": "Measured 2026-12-25: 23 of 24 rows work (14 from C++98, 7 from C++11, 1 from C++17, 1 from C++20). SHIPPED 2026-12-25. The whole of <deque> through C++26 but pmr::deque, in 5 headers, one of internals among them, and the umbrella, constexpr from C++20 throughout, where std's is from C++26. An empty deque asks for no room; elements stay where they are while others come and go at the ends; and one whose element throws is as it was wherever std leaves that open and a move cannot throw.",
+  "subtitle": "Measured 2026-12-26: 24 of 24 rows work (14 from C++98, 8 from C++11, 1 from C++17, 1 from C++20). SHIPPED 2026-12-25. The whole of <deque> through C++26, in 6 headers, one of internals among them, and the umbrella, constexpr from C++20 throughout, where std's is from C++26. An empty deque asks for no room; elements stay where they are while others come and go at the ends; and one whose element throws is as it was wherever std leaves that open and a move cannot throw.",
   "legend_blurb": "<deque> is an array that grows at both ends: elements in blocks, and a map of where the blocks are.",
   "symbols": [
     {
@@ -421,7 +421,7 @@
       "name": "pmr::deque",
       "group": "Operators and helpers",
       "primary_in": "C++17",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -430,10 +430,13 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Not written: re_std has no polymorphic_allocator.",
-      "depends_on": [],
-      "failure_reason": "<memory_resource> has not shipped.",
-      "reexport": false
+      "notes": "deque<T, polymorphic_allocator<T>>, in deque/deque_pmr.hpp. A program includes <memory_resource> too.",
+      "depends_on": [
+        "polymorphic_allocator"
+      ],
+      "failure_reason": "Alias templates are C++11's.",
+      "reexport": false,
+      "dep_status": "shipped"
     }
   ]
 }

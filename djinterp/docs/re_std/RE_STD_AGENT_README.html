@@ -906,6 +906,17 @@ both did not compile. Look for a name in the whole of
 is not whole yet, as an element of a tuple need not be;
 <code>is_convertible&lt;const Type*, const Base*&gt;</code> says
 no.</li>
+<li><strong><code>operator new</code> aligns for objects of the size it
+is asked for.</strong> A place for 50 bytes need not be aligned to 16,
+and none is aligned to more than
+<code>__STDCPP_DEFAULT_NEW_ALIGNMENT__</code>: a vector of a type that
+asked for 64 had its elements anywhere. What allocates by itself asks
+<code>memory/aligned_memory.hpp</code>.</li>
+<li><strong>Ask an allocator for what you make.</strong>
+<code>allocate_shared</code> asked for characters and made a block in
+them. <code>new</code> aligned that all the same; a
+<code>monotonic_buffer_resource</code> does not. Rebind to a type that
+is aligned as the block is.</li>
 </ol>
 <hr />
 <h2 id="adding-a-facility">Adding a facility</h2>

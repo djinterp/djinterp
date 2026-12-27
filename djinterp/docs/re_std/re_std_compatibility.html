@@ -170,8 +170,8 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-26, from the
-catalogue and a measurement of fa5de1993 with fourteen modules added,
-and chrono and ranges extended. Do not edit it by hand.</p>
+catalogue and a measurement of fa5de1993 with fifteen modules added, and
+chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
 re_std has it from, and the same for use in a constant expression. A
@@ -3471,7 +3471,7 @@ insert(const_iterator, T&amp;&amp;)</td>
 <tr class="even">
 <td>pmr::deque</td>
 <td>C++17</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -4162,7 +4162,7 @@ T&amp;&amp;)</td>
 <tr class="odd">
 <td>pmr::forward_list</td>
 <td>C++17</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -5102,7 +5102,7 @@ insert(const_iterator, T&amp;&amp;)</td>
 <tr class="odd">
 <td>pmr::list</td>
 <td>C++17</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -5357,7 +5357,7 @@ insert_return_type</td>
 <tr class="even">
 <td>pmr::map / pmr::multimap</td>
 <td>C++17</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -5432,303 +5432,452 @@ insert_return_type</td>
 <td>-</td>
 </tr>
 <tr class="odd">
+<td>uses_allocator_construction_args</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>make_obj_using_allocator</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>uninitialized_construct_using_allocator</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>-</td>
+</tr>
+<tr class="even">
 <td>bad_weak_ptr</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>allocator</td>
 <td>C++98</td>
 <td>C++98</td>
 <td>C++20</td>
 <td>C++20</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>allocator_traits</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>C++20</td>
 <td>C++20</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>unique_ptr</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>C++23</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>unique_ptr (no EBO)</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>make_unique&lt;T&gt;(args)</td>
 <td>C++14</td>
 <td><strong>C++11</strong></td>
 <td>C++23</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>make_unique&lt;T[]&gt;(n)</td>
 <td>C++14</td>
 <td><strong>C++11</strong></td>
 <td>C++23</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>make_unique_for_overwrite</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>shared_ptr</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>shared_ptr&lt;T[]&gt;</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>shared_ptr&lt;T[N]&gt;</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>weak_ptr</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>weak_ptr&lt;T[]&gt; / weak_ptr&lt;T[N]&gt;</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>enable_shared_from_this</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>make_shared (single)</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>make_shared&lt;T[]&gt;(n) / (n,u)</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>make_shared&lt;T[N]&gt;() / (u)</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>make_shared_for_overwrite</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>allocate_shared (single)</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>allocate_shared array forms</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>allocate_shared_for_overwrite</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>static_pointer_cast</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>dynamic_pointer_cast</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>const_pointer_cast</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>reinterpret_pointer_cast</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>owner_less</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>get_deleter</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>swap (smart pointers)</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>uninitialized_copy</td>
 <td>C++98</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>uninitialized_copy_n</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>uninitialized_fill</td>
 <td>C++98</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>uninitialized_fill_n</td>
 <td>C++98</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>uninitialized_default_construct(_n)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>uninitialized_value_construct(_n)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>uninitialized_move(_n)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>align</td>
 <td>C++11</td>
 <td><strong>C++98</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>to_address</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++11</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>assume_aligned</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++11</td>
 </tr>
-<tr class="odd">
-<td>aligned_new for over-aligned types</td>
+<tr class="even">
+<td>memory for over-aligned types</td>
 <td>C++17</td>
-<td>-</td>
+<td><strong>C++98</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>atomic shared_ptr ops</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>std::atomic&lt;shared_ptr&lt;T&gt;&gt;</td>
 <td>C++20</td>
 <td>-</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>hash&lt;shared_ptr&gt; / hash&lt;unique_ptr&gt;</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
+<tr class="even">
+<td>atomic reference counts</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="memory_resource"><code>&lt;memory_resource&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
 <tr class="odd">
-<td>MSVC atomic refcount</td>
+<td>memory_resource</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
 <td>-</td>
 <td>-</td>
+</tr>
+<tr class="even">
+<td>operator== / != (memory_resource)</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>new_delete_resource</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>null_memory_resource</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>get_default_resource / set_default_resource</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>polymorphic_allocator&lt;T&gt;</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>polymorphic_allocator: allocate / deallocate</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>polymorphic_allocator: construct / destroy</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>polymorphic_allocator: allocate_bytes / allocate_object / new_object
+...</td>
+<td>C++20</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>polymorphic_allocator: select_on_container_copy_construction /
+resource</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>operator== / != (polymorphic_allocator)</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>pool_options</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>unsynchronized_pool_resource</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>synchronized_pool_resource</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>monotonic_buffer_resource</td>
+<td>C++17</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>pmr::string, pmr::vector and the containers' other names</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -7740,7 +7889,7 @@ insert_return_type</td>
 <tr class="even">
 <td>pmr::set / pmr::multiset</td>
 <td>C++17</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -8358,7 +8507,7 @@ find_last_not_of</td>
 <tr class="even">
 <td>pmr::string and its kin</td>
 <td>C++17</td>
-<td>-</td>
+<td><strong>C++98</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -9887,14 +10036,14 @@ u32string_view</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>C++14</td>
-<td>-</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
 <td>get&lt;T&gt;(pair)</td>
 <td>C++14</td>
+<td><strong>C++11</strong></td>
 <td>C++14</td>
-<td>C++14</td>
-<td>-</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
 <td>operator&lt;=&gt; (pair)</td>
@@ -10583,7 +10732,7 @@ reference)</td>
 <tr class="odd">
 <td>pmr::vector</td>
 <td>C++17</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>

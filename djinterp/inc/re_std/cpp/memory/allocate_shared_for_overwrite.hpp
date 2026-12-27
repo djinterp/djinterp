@@ -11,8 +11,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::cb_t, re_std::cb_traits and
-* re_std::byte_traits, part of re_std's <memory>; it needs C++11 or later.
+*   Include this header for re_std::allocate_shared_for_overwrite, part of
+* re_std's <memory>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/memory/allocate_shared_for_overwrite.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATE_SHARED_FOR_OVERWRITE_HPP
@@ -131,13 +131,13 @@ allocate_shared_for_overwrite(
     typedef typename remove_extent<T>::type element_type;
     typedef internal::sp_cb_alloc_inplace_array<element_type, Alloc> cb_t;
     typedef typename allocator_traits<Alloc>
-        ::template rebind_alloc<unsigned char>                     byte_alloc_t;
-    typedef allocator_traits<byte_alloc_t> byte_traits;
+        ::template rebind_alloc<typename cb_t::room>            room_alloc_t;
+    typedef allocator_traits<room_alloc_t> room_traits;
 
-    byte_alloc_t      ba(_alloc);
-    const std::size_t bytes = cb_t::total_bytes(_n);
-    unsigned char*    mem   = byte_traits::allocate(ba,
-                                                    bytes);
+    room_alloc_t               allocator(_alloc);
+    const std::size_t          rooms = cb_t::rooms(_n);
+    typename cb_t::room* const mem   = room_traits::allocate(allocator,
+                                                             rooms);
 
     cb_t*         cb  = 0;
     element_type* arr = 0;
@@ -146,8 +146,8 @@ allocate_shared_for_overwrite(
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            cb = ::new (mem) cb_t(_alloc,
-                                  _n);
+            cb = ::new (static_cast<void*>(mem)) cb_t(_alloc,
+                                                      _n);
             arr = cb->data();
             for (; i < _n; ++i)
             {
@@ -167,14 +167,14 @@ allocate_shared_for_overwrite(
                 cb->~cb_t();
             }
 
-            byte_traits::deallocate(ba,
+            room_traits::deallocate(allocator,
                                     mem,
-                                    bytes);
+                                    rooms);
             throw;
         }
     #else
-        cb = ::new (mem) cb_t(_alloc,
-                              _n);
+        cb = ::new (static_cast<void*>(mem)) cb_t(_alloc,
+                                                  _n);
         arr = cb->data();
         for (; i < _n; ++i)
         {
@@ -207,14 +207,14 @@ allocate_shared_for_overwrite(
     typedef typename remove_extent<T>::type element_type;
     typedef internal::sp_cb_alloc_inplace_array<element_type, Alloc> cb_t;
     typedef typename allocator_traits<Alloc>
-        ::template rebind_alloc<unsigned char>                     byte_alloc_t;
-    typedef allocator_traits<byte_alloc_t> byte_traits;
+        ::template rebind_alloc<typename cb_t::room>            room_alloc_t;
+    typedef allocator_traits<room_alloc_t> room_traits;
 
     const std::size_t n = internal::array_extent<T>::value;
-    byte_alloc_t      ba(_alloc);
-    const std::size_t bytes = cb_t::total_bytes(n);
-    unsigned char*    mem   = byte_traits::allocate(ba,
-                                                    bytes);
+    room_alloc_t               allocator(_alloc);
+    const std::size_t          rooms = cb_t::rooms(n);
+    typename cb_t::room* const mem   = room_traits::allocate(allocator,
+                                                             rooms);
 
     cb_t*         cb  = 0;
     element_type* arr = 0;
@@ -223,8 +223,8 @@ allocate_shared_for_overwrite(
     #if RE_STD_HAS_EXCEPTIONS
         try
         {
-            cb = ::new (mem) cb_t(_alloc,
-                                  n);
+            cb = ::new (static_cast<void*>(mem)) cb_t(_alloc,
+                                                      n);
             arr = cb->data();
             for (; i < n; ++i)
             {
@@ -243,14 +243,14 @@ allocate_shared_for_overwrite(
                 cb->~cb_t();
             }
 
-            byte_traits::deallocate(ba,
+            room_traits::deallocate(allocator,
                                     mem,
-                                    bytes);
+                                    rooms);
             throw;
         }
     #else
-        cb = ::new (mem) cb_t(_alloc,
-                              n);
+        cb = ::new (static_cast<void*>(mem)) cb_t(_alloc,
+                                                  n);
         arr = cb->data();
         for (; i < n; ++i)
         {

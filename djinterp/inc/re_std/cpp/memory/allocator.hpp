@@ -5,7 +5,9 @@
 *   re_std::allocator<T> allocates raw memory via ::operator new and
 * releases it via ::operator delete. It is stateless: any two instances
 * compare equal, and rebinding to a different element type produces an
-* allocator that is also equal to all others.
+* allocator that is also equal to all others. The memory is aligned for a T
+* that asks for more than ::operator new gives by itself, too: std's is from
+* C++17, and here it is at every level (./aligned_memory.hpp).
 *
 * surface (per C++ standard, with re_std's "retain even when deprecated"
 * policy):
@@ -22,7 +24,9 @@
 *     allocator(const allocator&) noexcept
 *     allocator(const allocator<U>&) noexcept   (converting)
 *   members:
-*     allocate(_n)                          throws bad_alloc on failure
+*     allocate(_n)                          throws bad_alloc on failure, and
+*                                            bad_array_new_length where _n is
+*                                            more than there can be
 *     deallocate(_p, _n) noexcept
 *     address(_r) / address(_cr)            (retained from C++98)
 *     max_size() const noexcept              (retained from C++98)
@@ -53,6 +57,7 @@
 *                               <new> is unavailable, since it cannot
 *                               throw bad_alloc.
 *   re_std::addressof            for address().
+*   internal::aligned_memory    for the memory.
 *
 * HOW TO USE
 * ----------
@@ -74,7 +79,7 @@
 * path:      /inc/re_std/cpp/memory/allocator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_HPP
@@ -83,12 +88,16 @@
 // std
 #include <cstddef>  // size_t, ptrdiff_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./addressof.hpp"   // addressof
+#include "../../config.hpp"                 // RE_STD_* configuration
+#include "../type_traits/alignment_of.hpp"  // alignment_of
+#include "./addressof.hpp"                  // addressof
 
 #if RE_STD_HAS_HEADER_NEW
+    // re_std
+    #include "../new/bad_array_new_length.hpp"  // bad_array_new_length
+    #include "./aligned_memory.hpp"             // aligned_memory
     // std
-    #include <new>  // ::operator new, ::operator delete, bad_alloc
+    #include <new>  // placement new
 #endif
 
 #if ( (RE_STD_HAS_HEADER_NEW) &&                                               \
@@ -274,8 +283,9 @@ public:
      *          would throw.
      *
      * @param[in] _n  how many objects.
-     * @return the storage; throws bad_alloc when _n * sizeof(T) would overflow
-     *         or the allocation fails.
+     * @return the storage, aligned as T asks; throws bad_array_new_length when
+     *         _n * sizeof(T) would overflow, and bad_alloc when the allocation
+     *         fails.
      */
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr pointer allocate(size_type _n)
@@ -289,7 +299,7 @@ public:
         {
             #if ( (RE_STD_HAS_HEADER_NEW) &&                                   \
                   (RE_STD_HAS_EXCEPTIONS) )
-                throw std::bad_alloc();
+                throw bad_array_new_length();
             #elif RE_STD_HAS_HEADER_NEW
                 // exceptions off: std's allocators abort here, and so must
                 // this one - callers do not check for a null result
@@ -328,7 +338,9 @@ public:
         #endif
 
         #if RE_STD_HAS_HEADER_NEW
-            return static_cast<pointer>(::operator new(_n * sizeof(T)));
+            return static_cast<pointer>(internal::aligned_memory::take(
+                _n * sizeof(T),
+                alignment_of<T>::value));
         #else
             // without <new>, ::operator new is still callable on most
             // hosted impls (it's a builtin), but we can't be sure. Fall
@@ -378,7 +390,9 @@ public:
         #endif
 
         #if RE_STD_HAS_HEADER_NEW
-            ::operator delete(_p);
+            internal::aligned_memory::give(
+                const_cast<void*>(static_cast<const volatile void*>(_p)),
+                alignment_of<T>::value);
         #else
             (void)_p;
         #endif

@@ -1,6 +1,6 @@
 {
   "header": "<list>",
-  "subtitle": "Measured 2026-12-25: 28 of 29 rows work (19 from C++98, 7 from C++11, 1 from C++17, 1 from C++20). SHIPPED 2026-12-25. The whole of <list> through C++26 but pmr::list, in 5 headers, one of internals among them, and the umbrella, constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost and the sizes are right; and what adds elements leaves the list as it was if one of them throws.",
+  "subtitle": "Measured 2026-12-26: 29 of 29 rows work (19 from C++98, 8 from C++11, 1 from C++17, 1 from C++20). SHIPPED 2026-12-25. The whole of <list> through C++26, in 6 headers, one of internals among them, and the umbrella, constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost and the sizes are right; and what adds elements leaves the list as it was if one of them throws.",
   "legend_blurb": "<list> is elements in a row that stay where they are, each joined to the one before and the one after.",
   "symbols": [
     {
@@ -511,7 +511,7 @@
       "name": "pmr::list",
       "group": "Operators and helpers",
       "primary_in": "C++17",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -520,10 +520,13 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Not written: re_std has no polymorphic_allocator.",
-      "depends_on": [],
-      "failure_reason": "<memory_resource> has not shipped.",
-      "reexport": false
+      "notes": "list<T, polymorphic_allocator<T>>, in list/list_pmr.hpp. A program includes <memory_resource> too.",
+      "depends_on": [
+        "polymorphic_allocator"
+      ],
+      "failure_reason": "Alias templates are C++11's.",
+      "reexport": false,
+      "dep_status": "shipped"
     }
   ]
 }

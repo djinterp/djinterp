@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/list/list
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_LIST_LIST
@@ -36,6 +36,7 @@
 #include "./list.hpp"                    // list
 #include "./list_compare.hpp"            // == and <=>, or the six
 #include "./list_erase.hpp"              // erase, erase_if
+#include "./list_pmr.hpp"                // pmr::list
 #include "./list_swap.hpp"               // swap
 #include "../iterator/range_access.hpp"  // begin, end, size ...
 

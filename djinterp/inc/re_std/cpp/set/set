@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/set/set
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_SET_SET
@@ -40,6 +40,7 @@
 #include "./set.hpp"                     // set
 #include "./set_compare.hpp"             // == and <=>, or the six
 #include "./set_erase.hpp"               // erase_if
+#include "./set_pmr.hpp"                 // pmr::set, pmr::multiset
 #include "./set_swap.hpp"                // swap
 #include "../iterator/range_access.hpp"  // begin, end, size ...
 

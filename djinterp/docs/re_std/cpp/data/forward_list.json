@@ -1,6 +1,6 @@
 {
   "header": "<forward_list>",
-  "subtitle": "Measured 2026-12-25: 28 of 29 rows work (19 from C++98, 7 from C++11, 1 from C++17, 1 from C++20). SHIPPED 2026-12-25. The whole of <forward_list> through C++26 but pmr::forward_list, in 5 headers, one of internals among them, and the umbrella, from C++98, where std's begins at C++11, and constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost; and what adds elements leaves the list as it was if one of them throws.",
+  "subtitle": "Measured 2026-12-26: 29 of 29 rows work (19 from C++98, 8 from C++11, 1 from C++17, 1 from C++20). SHIPPED 2026-12-25. The whole of <forward_list> through C++26, in 6 headers, one of internals among them, and the umbrella, from C++98, where std's begins at C++11, and constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost; and what adds elements leaves the list as it was if one of them throws.",
   "legend_blurb": "<forward_list> is elements in a row that stay where they are, each joined to the one after it alone.",
   "symbols": [
     {
@@ -511,7 +511,7 @@
       "name": "pmr::forward_list",
       "group": "Operators and helpers",
       "primary_in": "C++17",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -520,10 +520,13 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Not written: re_std has no polymorphic_allocator.",
-      "depends_on": [],
-      "failure_reason": "<memory_resource> has not shipped.",
-      "reexport": false
+      "notes": "forward_list<T, polymorphic_allocator<T>>, in forward_list/forward_list_pmr.hpp. A program includes <memory_resource> too.",
+      "depends_on": [
+        "polymorphic_allocator"
+      ],
+      "failure_reason": "Alias templates are C++11's.",
+      "reexport": false,
+      "dep_status": "shipped"
     }
   ]
 }

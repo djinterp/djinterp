@@ -31,9 +31,9 @@
 *   sp_cb_pointer_alloc            for shared_ptr(p, d, alloc) ctors.
 *
 * atomic refcounts:
-*   RE_STD_HAS_SP_ATOMICS         1 when compiler supports __atomic_*
-*                                  builtins. GCC, Clang, Intel are
-*                                  detected. MSVC support TODO.
+*   RE_STD_HAS_SP_ATOMICS         1 when the compiler has atomic operations of
+*                                  its own: __atomic_* of GCC, Clang and
+*                                  Intel, _Interlocked* of MSVC.
 *
 * When atomics are unavailable, the cb falls back to plain int ops.
 * This is single-thread-correct; multi-thread usage of shared_ptr on
@@ -58,7 +58,7 @@
 * path:      /inc/re_std/cpp/memory/sp_control_block.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_SP_CONTROL_BLOCK_HPP
@@ -82,6 +82,13 @@
         #include <new>  // placement new
     #endif
 
+    #if !RE_STD_HAS_EXCEPTIONS
+        // std
+        #include <cstdlib>  // abort
+    #endif
+
+    #include "../new/bad_array_new_length.hpp"  // bad_array_new_length
+    #include "./aligned_memory.hpp"    // aligned_memory
     #include "./allocator_traits.hpp"  // allocator_traits, rebind_alloc
     #include "../utility/forward.hpp"  // forward
     #include "../utility/move.hpp"     // move
@@ -100,10 +107,45 @@
         #endif
     #elif defined(RE_STD_COMPILER_GCC) || defined(RE_STD_COMPILER_INTEL)
         #define RE_STD_HAS_SP_ATOMICS 1
+    #elif defined(_MSC_VER)
+        #define RE_STD_HAS_SP_ATOMICS 1
     #else
-        // MSVC requires _Interlocked* — different surface, deferred.
         #define RE_STD_HAS_SP_ATOMICS 0
     #endif
+#endif
+
+#if ( (RE_STD_HAS_SP_ATOMICS)  &&                                              \
+      defined(_MSC_VER)        &&                                              \
+      !defined(__clang__) )
+    // _InterlockedCompareExchange, _InterlockedIncrement, _InterlockedDecrement
+    //   function: the compiler's own; intrin.h, which declares them, brings
+    // thousands more.
+    extern "C"
+    long
+    __cdecl
+    _InterlockedCompareExchange(
+        long volatile*,
+        long,
+        long
+    );
+
+    extern "C"
+    long
+    __cdecl
+    _InterlockedIncrement(
+        long volatile*
+    );
+
+    extern "C"
+    long
+    __cdecl
+    _InterlockedDecrement(
+        long volatile*
+    );
+
+    #pragma intrinsic(_InterlockedCompareExchange)
+    #pragma intrinsic(_InterlockedIncrement)
+    #pragma intrinsic(_InterlockedDecrement)
 #endif
 
 namespace re_std
@@ -133,8 +175,14 @@ typedef long sp_count_t;
         const sp_count_t* _p
     ) RE_STD_NOEXCEPT
     {
-        return __atomic_load_n(_p,
-                               __ATOMIC_ACQUIRE);
+        #if ( defined(_MSC_VER) && !defined(__clang__) )
+            return ::_InterlockedCompareExchange(const_cast<sp_count_t*>(_p),
+                                                 0,
+                                                 0);
+        #else
+            return __atomic_load_n(_p,
+                                   __ATOMIC_ACQUIRE);
+        #endif
     }
 
     /**
@@ -149,9 +197,14 @@ typedef long sp_count_t;
         sp_count_t* _p
     ) RE_STD_NOEXCEPT
     {
-        return __atomic_fetch_add(_p,
-                                  1,
-                                  __ATOMIC_ACQ_REL);
+        #if ( defined(_MSC_VER) && !defined(__clang__) )
+            // it gives the count after
+            return ::_InterlockedIncrement(_p) - 1;
+        #else
+            return __atomic_fetch_add(_p,
+                                      1,
+                                      __ATOMIC_ACQ_REL);
+        #endif
     }
 
     /**
@@ -167,9 +220,14 @@ typedef long sp_count_t;
         sp_count_t* _p
     ) RE_STD_NOEXCEPT
     {
-        return __atomic_fetch_sub(_p,
-                                  1,
-                                  __ATOMIC_ACQ_REL);
+        #if ( defined(_MSC_VER) && !defined(__clang__) )
+            // it gives the count after
+            return ::_InterlockedDecrement(_p) + 1;
+        #else
+            return __atomic_fetch_sub(_p,
+                                      1,
+                                      __ATOMIC_ACQ_REL);
+        #endif
     }
 
     /**
@@ -185,22 +243,46 @@ typedef long sp_count_t;
         sp_count_t* _p
     ) RE_STD_NOEXCEPT
     {
-        sp_count_t expected = __atomic_load_n(_p,
-                                              __ATOMIC_RELAXED);
-        for (;;)
-        {
-            if (expected == 0)
+        #if ( defined(_MSC_VER) && !defined(__clang__) )
+            sp_count_t expected = sp_atomic_load(_p);
+
+            while (expected != 0)
             {
-                return false;
+                const sp_count_t found = ::_InterlockedCompareExchange(
+                    _p,
+                    expected + 1,
+                    expected);
+
+                if (found == expected)
+                {
+                    return true;
+                }
+
+                expected = found;
             }
 
-            if (__atomic_compare_exchange_n(_p, &expected, expected + 1,
-                                            true /* weak */,
-                                            __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
+            return false;
+        #else
+            sp_count_t expected = __atomic_load_n(_p,
+                                                  __ATOMIC_RELAXED);
+            for (;;)
             {
-                return true;
+                if (expected == 0)
+                {
+                    return false;
+                }
+
+                if (__atomic_compare_exchange_n(_p,
+                                                &expected,
+                                                expected + 1,
+                                                true /* weak */,
+                                                __ATOMIC_ACQ_REL,
+                                                __ATOMIC_RELAXED))
+                {
+                    return true;
+                }
             }
-        }
+        #endif
     }
 
 #else  // !RE_STD_HAS_SP_ATOMICS
@@ -519,6 +601,40 @@ class sp_cb_inplace : public sp_control_block_base
 {
     alignas(U) char m_storage[sizeof(U)];
 
+public:
+    /**
+     * @brief Takes the room for a block, aligned as U asks at every level.
+     *
+     * @param[in] _size  the size of the block.
+     * @return the room; throws bad_alloc where there is none.
+     */
+    static
+    void* operator new(
+        std::size_t _size
+    )
+    {
+        return aligned_memory::take(_size,
+                                    alignof(sp_cb_inplace));
+    }
+
+    /**
+     * @brief Gives the room of a block back.
+     *
+     * @param[in] _room  the room.
+     */
+    static
+    void operator delete(
+        void* _room
+    ) RE_STD_NOEXCEPT
+    {
+        aligned_memory::give(_room,
+                             alignof(sp_cb_inplace));
+
+        return;
+    }
+
+private:
+
     /**
      * @brief Returns the object in the block's storage.
      *
@@ -778,6 +894,32 @@ public:
     #endif
 };
 
+/**
+ * @brief Refuses a count of elements that take more room than there can be.
+ *
+ * @param[in] _count   how many elements.
+ * @param[in] _before  the room before them, in bytes.
+ * @throws bad_array_new_length where it is too many.
+ */
+template<typename U>
+void
+sp_check_count(
+    std::size_t _count,
+    std::size_t _before
+)
+{
+    if (_count > (static_cast<std::size_t>(-1) - _before) / sizeof(U))
+    {
+        #if RE_STD_HAS_EXCEPTIONS
+            throw bad_array_new_length();
+        #else
+            std::abort();
+        #endif
+    }
+
+    return;
+}
+
 // =============================================================================
 // sp_cb_inplace_array  -  for make_shared<T[]>(n)
 // =============================================================================
@@ -793,8 +935,8 @@ public:
 //   |                  |                 +-- aligned for T
 //   |                  +-- size is round_up(sizeof(self), alignof(T))
 //
-// Allocation: ::operator new(total_bytes(n)).
-// Deallocation: ::operator delete(this) in destroy().
+// Allocation: take(n), aligned for both, which counts total_bytes(n).
+// Deallocation: give(this), in destroy().
 template<typename U>
 class sp_cb_inplace_array : public sp_control_block_base
 {
@@ -817,7 +959,56 @@ public:
     }
 
     /**
-     * @brief Returns the bytes for the block and _count elements.
+     * @brief Returns how the room is aligned: for the block and for U.
+     *
+     * @return the alignment.
+     */
+    static
+    std::size_t alignment() RE_STD_NOEXCEPT
+    {
+        return (alignof(U) > alignof(sp_cb_inplace_array))
+                   ? alignof(U)
+                   : alignof(sp_cb_inplace_array);
+    }
+
+    /**
+     * @brief Takes the room for a block and _count elements.
+     *
+     * @param[in] _count  how many elements.
+     * @return the room; throws bad_array_new_length where it is more than there
+     *         can be, and bad_alloc where there is none.
+     */
+    static
+    void* take(
+        std::size_t _count
+    )
+    {
+        sp_check_count<U>(_count,
+                          offset_to_array() + alignment());
+
+        return aligned_memory::take(total_bytes(_count),
+                                    alignment());
+    }
+
+    /**
+     * @brief Gives that room back.
+     *
+     * @param[in] _room  the room.
+     */
+    static
+    void give(
+        void* _room
+    ) RE_STD_NOEXCEPT
+    {
+        aligned_memory::give(_room,
+                             alignment());
+
+        return;
+    }
+
+    /**
+     * @brief Returns the bytes for the block and _count elements, a multiple of
+     *        their alignment.
      *
      * @param[in] _count  how many elements.
      * @return the size.
@@ -827,7 +1018,10 @@ public:
         std::size_t _count
     ) RE_STD_NOEXCEPT
     {
-        return offset_to_array() + sizeof(U) * _count;
+        const std::size_t s = offset_to_array() + sizeof(U) * _count;
+        const std::size_t a = alignment();
+
+        return (s + a - 1) / a * a;
     }
 
     /**
@@ -876,7 +1070,7 @@ public:
     {
         // destroy self, then free the entire allocation.
         this->~sp_cb_inplace_array();
-        ::operator delete(static_cast<void*>(this));
+        give(static_cast<void*>(this));
 
         return;
     }
@@ -886,9 +1080,37 @@ public:
 // sp_cb_alloc_inplace_array  -  for allocate_shared<T[]>(alloc, n)
 // =============================================================================
 
+/**
+ * @brief Finds the wider of two alignments.
+ *
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return the wider one.
+ */
+constexpr
+std::size_t
+sp_wider(
+    std::size_t _a,
+    std::size_t _b
+)
+{
+    return (_a > _b) ? _a : _b;
+}
+
+// sp_room
+//   struct: a piece of the room for a block and its elements, of the alignment
+// that both need: an allocator is asked for a count of such, and so knows it.
+template<std::size_t Alignment>
+struct sp_room
+{
+    // bytes
+    //   member: that piece.
+    alignas(Alignment) unsigned char bytes[Alignment];
+};
+
 // sp_cb_alloc_inplace_array
-//   class: sp_cb_inplace_array allocated through Alloc rebound to unsigned
-// char, its allocator held inline for destroy.
+//   class: sp_cb_inplace_array allocated through Alloc rebound to pieces of
+// room, its allocator held inline for destroy.
 template<typename U,
          typename Alloc>
 class sp_cb_alloc_inplace_array : public sp_control_block_base
@@ -912,18 +1134,32 @@ public:
         return (s + a - 1) / a * a;
     }
 
+    // room
+    //   type: a piece of room that is aligned for the elements and for the
+    // block: for its base, the count and the allocator.
+    typedef sp_room<sp_wider(alignof(U),
+                             sp_wider(alignof(sp_control_block_base),
+                                      sp_wider(alignof(std::size_t),
+                                               alignof(Alloc))))> room;
+
     /**
-     * @brief Returns the bytes for the block and _count elements.
+     * @brief Returns how many pieces of room the block and _count elements
+     *        take.
      *
      * @param[in] _count  how many elements.
-     * @return the size.
+     * @return the count; throws bad_array_new_length where it is more than
+     *         there can be.
      */
     static
-    std::size_t total_bytes(
+    std::size_t rooms(
         std::size_t _count
-    ) RE_STD_NOEXCEPT
+    )
     {
-        return offset_to_array() + sizeof(U) * _count;
+        sp_check_count<U>(_count,
+                          offset_to_array() + sizeof(room));
+
+        return ( (offset_to_array() + sizeof(U) * _count + sizeof(room) - 1) /
+                 sizeof(room) );
     }
 
     /**
@@ -974,17 +1210,18 @@ public:
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         // take a copy of the allocator BEFORE destructing self, then
-        // rebind to unsigned char and deallocate the whole block.
+        // rebind to pieces of room and deallocate the whole block.
         typedef typename allocator_traits<Alloc>
-            ::template rebind_alloc<unsigned char> byte_alloc_t;
+            ::template rebind_alloc<room> room_alloc_t;
 
-        const std::size_t bytes = total_bytes(m_count);
-        byte_alloc_t ba(m_alloc);
-        unsigned char* self_bytes = reinterpret_cast<unsigned char*>(this);
+        const std::size_t count = rooms(m_count);
+        room_alloc_t      allocator(m_alloc);
+        room* const       self  = reinterpret_cast<room*>(this);
+
         this->~sp_cb_alloc_inplace_array();
-        allocator_traits<byte_alloc_t>::deallocate(ba,
-                                                   self_bytes,
-                                                   bytes);
+        allocator_traits<room_alloc_t>::deallocate(allocator,
+                                                   self,
+                                                   count);
 
         return;
     }

@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/map/map
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MAP_MAP
@@ -37,6 +37,7 @@
 #include "./map.hpp"                     // map
 #include "./map_compare.hpp"             // == and <=>, or the six
 #include "./map_erase.hpp"               // erase_if
+#include "./map_pmr.hpp"                 // pmr::map, pmr::multimap
 #include "./map_swap.hpp"                // swap
 #include "./multimap.hpp"                // multimap
 #include "./multimap_compare.hpp"        // == and <=>, or the six

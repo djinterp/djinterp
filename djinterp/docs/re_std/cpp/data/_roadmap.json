@@ -282,7 +282,7 @@
   {
     "priority": 0,
     "header": "<string>",
-    "summary": "SHIPPED 2026-12-23. The whole of <string> through C++26 but the pmr strings, C++98 up and constexpr from C++20: basic_string with 15 characters of char in the string itself, the strings of the five character types, the operators, erase, hash, literals, the numbers read by stoi to stold and written by to_string, and operator<<, operator>> and getline for std's streams. With it came the strings of <bitset>, and the last three rows of <string_view>.",
+    "summary": "SHIPPED 2026-12-23. The whole of <string> through C++26, C++98 up and constexpr from C++20: basic_string with 15 characters of char in the string itself, the strings of the five character types, the operators, erase, hash, literals, the numbers read by stoi to stold and written by to_string, and operator<<, operator>> and getline for std's streams. With it came the strings of <bitset>, and the last three rows of <string_view>.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
@@ -303,28 +303,28 @@
   {
     "priority": 0,
     "header": "<vector>",
-    "summary": "SHIPPED 2026-12-24. vector<T, Allocator> and vector<bool>, their comparisons with <=>, swap, erase and erase_if, and hash<vector<bool>>, from C++98; moves, lists and the members that take a range from C++11; constexpr throughout from C++20. What it asks of an allocator is in memory/container_memory.hpp, which <string> shares, and the next containers can. <random>'s distributions and <chrono>'s time zones have it in place of std's since then, so nothing of re_std includes std's <vector>. pmr::vector waits for <memory_resource>.",
+    "summary": "SHIPPED 2026-12-24. vector<T, Allocator> and vector<bool>, their comparisons with <=>, swap, erase and erase_if, and hash<vector<bool>>, from C++98; moves, lists and the members that take a range from C++11; constexpr throughout from C++20. What it asks of an allocator is in memory/container_memory.hpp, which <string> shares, and the next containers can. <random>'s distributions and <chrono>'s time zones have it in place of std's since then, so nothing of re_std includes std's <vector>. pmr::vector came with <memory_resource>.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
   {
     "priority": 0,
     "header": "<list>",
-    "summary": "SHIPPED 2026-12-25. list<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. An element never moves, and none is lost when an order or a copy throws. The links are the allocator's own pointers. pmr::list waits for <memory_resource>.",
+    "summary": "SHIPPED 2026-12-25. list<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. An element never moves, and none is lost when an order or a copy throws. The links are the allocator's own pointers. pmr::list came with <memory_resource>.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
   {
     "priority": 0,
     "header": "<forward_list>",
-    "summary": "SHIPPED 2026-12-25. forward_list<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98, where std's begins at C++11; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. As <list>, for one link an element less, and as large as one pointer. How a node is made and destroyed is in memory/container_nodes.hpp, which <list> shares and <map> can. pmr::forward_list waits for <memory_resource>.",
+    "summary": "SHIPPED 2026-12-25. forward_list<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98, where std's begins at C++11; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. As <list>, for one link an element less, and as large as one pointer. How a node is made and destroyed is in memory/container_nodes.hpp, which <list> shares and <map> can. pmr::forward_list came with <memory_resource>.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
   {
     "priority": 0,
     "header": "<deque>",
-    "summary": "SHIPPED 2026-12-25. deque<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. Blocks of elements and a map of them; an empty deque has neither. What it does to its elements is in memory/container_elements.hpp, which <vector> shares. pmr::deque waits for <memory_resource>.",
+    "summary": "SHIPPED 2026-12-25. deque<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. Blocks of elements and a map of them; an empty deque has neither. What it does to its elements is in memory/container_elements.hpp, which <vector> shares. pmr::deque came with <memory_resource>.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
@@ -345,14 +345,14 @@
   {
     "priority": 0,
     "header": "<set>",
-    "summary": "SHIPPED 2026-12-25. set<Key, Compare, Allocator> and multiset, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. A red-black tree in memory/container_tree.hpp, whose elements never move; what both containers have is in memory/container_ordered.hpp, which <map> has too. pmr::set waits for <memory_resource>.",
+    "summary": "SHIPPED 2026-12-25. set<Key, Compare, Allocator> and multiset, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. A red-black tree in memory/container_tree.hpp, whose elements never move; what both containers have is in memory/container_ordered.hpp, which <map> has too. pmr::set came with <memory_resource>.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
   {
     "priority": 0,
     "header": "<map>",
-    "summary": "SHIPPED 2026-12-25. map<Key, T, Compare, Allocator> and multimap, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, try_emplace, insert_or_assign, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. <set>'s tree and members, with a pair for an element (memory/container_pairs.hpp). pmr::map waits for <memory_resource>, and lookup, C++29's, for an optional of a reference.",
+    "summary": "SHIPPED 2026-12-25. map<Key, T, Compare, Allocator> and multimap, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, try_emplace, insert_or_assign, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. <set>'s tree and members, with a pair for an element (memory/container_pairs.hpp). pmr::map came with <memory_resource>. lookup, C++29's, waits for an optional of a reference.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
@@ -394,8 +394,8 @@
   {
     "priority": 18,
     "header": "<memory>",
-    "summary": "Phase 6d follow-ups: aligned-new for over-aligned types in make_shared<T[]>; atomic shared_ptr ops + std::atomic<shared_ptr<T>>; hash<shared_ptr>/hash<unique_ptr>; MSVC atomic refcount path; shared_ptr<T[N]> <-> shared_ptr<U[N]> qualification-only conversions.",
-    "blockers": "<atomic> for atomic shared_ptr; <functional> hash for the hash specs.",
+    "summary": "Phase 6d follow-ups: atomic shared_ptr ops + std::atomic<shared_ptr<T>>; shared_ptr<T[N]> <-> shared_ptr<U[N]> qualification-only conversions. MEASURED 2026-12-26: of LLVM's 210 tests of <memory>, 183 ask nothing of std's ranges or of a later level at C++20, and 90 of these pass with re_std's; most of the others stop at the smart pointers.",
+    "blockers": "<atomic> for atomic shared_ptr.",
     "est_min_cpp": "C++11 / C++17 / C++20"
   },
   {
@@ -441,17 +441,17 @@
     "summary": "MEASURED 2026-12-21. 50 headers are in a module that has an umbrella and are not reached by it: functional 12, ranges 9, optional 8, utility 6, tuple 4, memory 3, variant 3, numeric 2, span 2, typeindex 1. 179 more are in the eight modules that have no umbrella: algorithm, any, concepts, exception, ios, iterator, stdexception, streambuf. At C++98 the umbrellas of functional, memory, ranges and type_traits bring in nothing, though 97 of their headers work there. re_std_modules.html lists them."
   },
   {
-    "priority": 45,
+    "priority": 0,
     "header": "<memory_resource>",
-    "summary": "polymorphic_allocator<T>, memory_resource ABC, new_delete_resource / null_memory_resource / get_default_resource / set_default_resource, pool_options, unsynchronized_pool_resource / synchronized_pool_resource / monotonic_buffer_resource. Pmr namespace.",
-    "blockers": "<memory> for allocator_traits interop; <mutex> for synchronized_pool_resource.",
-    "est_min_cpp": "C++17"
+    "summary": "SHIPPED 2026-12-26. memory_resource, new_delete_resource, null_memory_resource, the default resource, polymorphic_allocator, pool_options, the two pool resources and monotonic_buffer_resource, from C++98; the pmr names of re_std's strings and containers from C++11. With it <memory> has uses-allocator construction, and allocator, make_shared and allocate_shared align what asks for more than ::operator new gives by itself. The lock of synchronized_pool_resource and the atomic pointer of the default resource are the few lines that it needs of <mutex> and <atomic>.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
   },
   {
     "priority": 46,
     "header": "<scoped_allocator>",
     "summary": "scoped_allocator_adaptor<OuterAlloc, InnerAllocs...>. Niche but standardised — propagates inner allocator to nested containers.",
-    "blockers": "<memory>, <tuple>.",
+    "blockers": "—",
     "est_min_cpp": "C++11"
   },
   {

@@ -7,7 +7,7 @@
 * `#include <memory>` ergonomic of the standard library, or include
 * the granular files directly for finer dependency control.
 *
-* current contents (Phase 1 + Phase 2 + Phase 3 + Phase 4a + Phase 4b + Phase 5):
+* current contents:
 *   Phase 1 (foundations):
 *     addressof, pointer_traits, construct_at, destroy_at, destroy,
 *     default_delete, allocator_arg, uses_allocator, bad_weak_ptr.
@@ -40,13 +40,14 @@
 *     make_shared_for_overwrite<T[N]>() and
 *     allocate_shared_for_overwrite<T[N]>(alloc),
 *     align, to_address, assume_aligned.
+*   Phase 7 (with <memory_resource>):
+*     uses_allocator_construction_args, make_obj_using_allocator,
+*     uninitialized_construct_using_allocator. Whatever allocates by itself
+*     aligns a type that asks for more than operator new gives.
 *
 * not yet implemented (later phases):
 *   atomic shared_ptr ops (atomic_load/store/exchange/CAS for shared_ptr,
 *   std::atomic<shared_ptr<T>>),
-*   over-aligned types in make_shared<T[]> (needs operator new with
-*   align_val_t),
-*   hash<shared_ptr>, hash<unique_ptr>,
 *   shared_ptr<T[N]> <-> shared_ptr<U[N]> qualification-only conversions.
 *
 * HOW TO USE
@@ -68,7 +69,7 @@
 * path:      /inc/re_std/cpp/memory/memory.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_HPP
@@ -89,6 +90,9 @@
 #include "./default_delete.hpp"                 // default_delete
 #include "./allocator_arg.hpp"                  // allocator_arg
 #include "./uses_allocator.hpp"                 // uses_allocator
+#include "./uses_allocator_construction_args.hpp"  // the function
+#include "./make_obj_using_allocator.hpp"       // make_obj_using_allocator
+#include "./uninitialized_construct_using_allocator.hpp"  // the function
 #include "./bad_weak_ptr.hpp"                   // bad_weak_ptr
 #include "./allocator.hpp"                      // allocator
 #include "./allocator_traits.hpp"               // allocator_traits
@@ -112,10 +116,10 @@
 #include "./uninitialized_copy_n.hpp"           // uninitialized_copy_n
 #include "./uninitialized_fill.hpp"             // uninitialized_fill
 #include "./uninitialized_fill_n.hpp"           // uninitialized_fill_n
-#include "./uninitialized_default_construct.hpp"  // uninitialized_default_construct
-#include "./uninitialized_default_construct_n.hpp"  // uninitialized_default_construct_n
+#include "./uninitialized_default_construct.hpp"  // the function
+#include "./uninitialized_default_construct_n.hpp"  // the function
 #include "./uninitialized_value_construct.hpp"  // uninitialized_value_construct
-#include "./uninitialized_value_construct_n.hpp"  // uninitialized_value_construct_n
+#include "./uninitialized_value_construct_n.hpp"  // the function
 #include "./uninitialized_move.hpp"             // uninitialized_move
 #include "./uninitialized_move_n.hpp"           // uninitialized_move_n
 #include "./make_shared_for_overwrite.hpp"      // make_shared_for_overwrite

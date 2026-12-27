@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/memory/container_memory.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -153,6 +153,92 @@ namespace internal
 //==============================================================================
 // 2.  THE ALLOCATOR
 //==============================================================================
+
+#if !RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    // container_selects
+    //   trait: whether an Allocator says by itself which allocator a copy of a
+    // container has, as C++11's allocators may and pmr's does.
+    template<typename Allocator>
+    struct container_selects
+    {
+        // no, yes
+        //   type: the answers, which have two sizes.
+        typedef char no;
+
+        struct yes
+        {
+            char answer[2];
+        };
+
+        // member
+        //   struct: declared only: a name for such a member.
+        template<typename Class,
+                 Class (Class::*)() const>
+        struct member;
+
+        // has
+        //   function: declared only: whether there is one.
+        template<typename Class>
+        static
+        yes
+        has(
+            member<Class, &Class::select_on_container_copy_construction>*
+        );
+
+        template<typename Class>
+        static no has(...);
+
+        // value
+        //   constant: whether.
+        static const bool value = (sizeof(has<Allocator>(0)) == sizeof(yes));
+    };
+
+    // container_selected
+    //   struct: finds the allocator of a copy: the one that there is.
+    template<bool Selects>
+    struct container_selected
+    {
+        /**
+         * @brief Finds it.
+         *
+         * @param[in] _allocator  the allocator of the container.
+         * @return the allocator.
+         */
+        template<typename Allocator>
+        static
+        Allocator
+        of(
+            const Allocator& _allocator
+        )
+        {
+            return _allocator;
+        }
+    };
+
+    // container_selected<true>
+    //   struct: finds the one that the allocator says.
+    template<>
+    struct container_selected<true>
+    {
+        /**
+         * @brief Finds it.
+         *
+         * @param[in] _allocator  the allocator of the container.
+         * @return the allocator.
+         */
+        template<typename Allocator>
+        static
+        Allocator
+        of(
+            const Allocator& _allocator
+        )
+        {
+            return _allocator.select_on_container_copy_construction();
+        }
+    };
+
+#endif  // !RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // container_memory
     //   trait: what a container asks of its allocator: allocator_traits from
@@ -427,7 +513,7 @@ namespace internal
          * @brief Finds the allocator of a copy of a container.
          *
          * @param[in] _allocator  the allocator of the container.
-         * @return the allocator.
+         * @return the allocator: the same, unless it says another.
          */
         static
         Allocator
@@ -435,7 +521,8 @@ namespace internal
             const Allocator& _allocator
         )
         {
-            return _allocator;
+            return container_selected<
+                container_selects<Allocator>::value>::of(_allocator);
         }
 
         /**

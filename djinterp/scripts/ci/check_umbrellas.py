@@ -20,7 +20,7 @@
 # path:      /scripts/ci/check_umbrellas.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.25
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 import argparse
 import os
@@ -51,8 +51,9 @@ LEFT_OUT = {
     # asked for
     'format':  {'format_locale.hpp'},
     # what the containers ask of an allocator and do with their elements, and
-    # what the container adaptors share, which is theirs to include
-    'memory':  {'container_adaptor.hpp', 'container_elements.hpp',
+    # what the container adaptors share, which is theirs to include; and a
+    # pointer for several threads, <chrono>'s and <memory_resource>'s
+    'memory':  {'atomic_pointer.hpp', 'container_adaptor.hpp', 'container_elements.hpp',
                 'container_handle.hpp', 'container_memory.hpp',
                 'container_nodes.hpp', 'container_ordered.hpp',
                 'container_pairs.hpp', 'container_tree.hpp'},
