@@ -12,7 +12,9 @@
 #   A header may say in its banner that it is a preview, with a paragraph that
 # starts "A preview:", which takes its functions out: they are declared ahead of
 # their definitions, and it says so.
-#   C++ is not read. A class's members need a compiler to tell which are
+#   A C++ source is read for one thing: the functions it defines behind an
+# extern "C" of their own, as one that puts C++ behind a C header has. The rest
+# of C++ is not read. A class's members need a compiler to tell which are
 # defined; the headers whose are not say "A preview:" too.
 #   A function a header declares out of the stable set, as the ruling of
 # 2026.12.22 marks them where they stand, is declared ahead of its definition
@@ -31,7 +33,7 @@
 # path:      /scripts/ci/check_definitions.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.23
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 import argparse
 import importlib.util
@@ -122,8 +124,18 @@ def names(text, end):
                 yield statement[0][1], name
 
 
+def linked(text):
+    """The functions a C++ source defines, each behind an extern "C"."""
+    for statement, how in statements(text):
+        if how == '{' and statement and statement[0][0] == 'D_EXTERN_C':
+            name = LINKAGE.function_of(without_macros(statement))
+            if name:
+                yield name
+
+
 def defined(tree):
-    """Every function a C source or a C header of the tree defines."""
+    """Every function a C source or a C header of the tree defines, and those
+    a C++ source defines with C's linkage."""
     found = set()
     for top in ('src', 'inc'):
         for folder, folders, files in os.walk(os.path.join(tree, top)):
@@ -133,6 +145,8 @@ def defined(tree):
                                            name.endswith('.h')):
                     text = read(os.path.join(folder, name))
                     found.update(name for _, name in names(text, '{'))
+                elif top == 'src' and name.endswith('.cpp'):
+                    found.update(linked(read(os.path.join(folder, name))))
     return found
 
 
