@@ -392,8 +392,10 @@ struct DGraphError
                              // source
         full,                // the graph is full: its bound on vertices,
                              // or its indices, are spent
-        too_deep             // the edge would make a path longer than the
+        too_deep,            // the edge would make a path longer than the
                              // graph's bound on depth
+        no_memory            // an algorithm of the C core could not allocate
+                             // its work; what C++ allocates throws instead
     };
 };
 

@@ -7,14 +7,15 @@
 * and the searches, algorithms and paths of graph_traverse.hpp,
 * graph_algo.hpp and graph_path.hpp over the same small graph the C suite
 * builds (tests/djinterp/c/container/graph/graph_tests.h), whose results they
-* must match; and what a graph's Options make it.
+* must match; what a graph's Options make it; and graph_layout.hpp's face over
+* the C layouts.
 *
 *
 * requires:  C++98 <--> C++20
 * path:      /tests/djinterp/cpp/container/graph/graph_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -25,6 +26,7 @@ TABLE OF CONTENTS
     1.  The graph (graph_tests_graph.cpp)
     2.  Searches, algorithms and paths (graph_tests_search.cpp)
     3.  The options (graph_tests_options.cpp)
+    4.  Layouts (graph_tests_layout.cpp)
 2.  SPEC
     ----
     1.  The provider
@@ -84,6 +86,12 @@ bool tests_graph_option_tree();
 bool tests_graph_option_index();
 bool tests_graph_option_lock();
 
+// 1.4    Layouts (graph_tests_layout.cpp)
+//------------------------------------------------------------------------------
+bool tests_graph_layout_same();
+bool tests_graph_layout_owned();
+bool tests_graph_layout_options();
+
 
 //==============================================================================
 // 2.  SPEC
@@ -93,7 +101,7 @@ bool tests_graph_option_lock();
 //------------------------------------------------------------------------------
 // 2.1.1
 /**
- * @brief The suite as DTest runs it: three blocks, a row for each test.
+ * @brief The suite as DTest runs it: four blocks, a row for each test.
  *
  * @return the module spec.
  */

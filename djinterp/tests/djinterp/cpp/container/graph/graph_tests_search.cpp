@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_search.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
@@ -882,7 +882,7 @@ tests_graph_path_errors()
 /*
 tests_graph_spec
   The suite as DTest runs it: a block for the graph, one for what is
-searched over it, and one for its options.
+searched over it, one for its options, and one for its layouts.
 */
 const struct dj_test_module_spec* tests_graph_spec()
 {
@@ -951,6 +951,15 @@ const struct dj_test_module_spec* tests_graph_spec()
         D_TEST_CASE(tests_graph_option_lock,
                     "one lock a call, never twice; threads from C++11")
     };
+    static const struct dj_test_case_spec LAYOUT_ROWS[] =
+    {
+        D_TEST_CASE(tests_graph_layout_same,
+                    "every kind, the C face's to the bit, past a gap"),
+        D_TEST_CASE(tests_graph_layout_owned,
+                    "copied, exchanged, moved, and empty"),
+        D_TEST_CASE(tests_graph_layout_options,
+                    "defaults, a refusal, points, and no direction")
+    };
     static const struct dj_test_block_spec BLOCKS[] =
     {
         { "graph",
@@ -973,6 +982,14 @@ const struct dj_test_module_spec* tests_graph_spec()
           "graph.hpp's Options: kinds, values, indices, bounds, trees, locks",
           OPTION_ROWS,
           sizeof(OPTION_ROWS) / sizeof(OPTION_ROWS[0]),
+          D_NULLPTR,
+          D_NULLPTR,
+          D_NULLPTR,
+          D_NULLPTR },
+        { "layout",
+          "graph_layout.hpp: the face over the C layouts",
+          LAYOUT_ROWS,
+          sizeof(LAYOUT_ROWS) / sizeof(LAYOUT_ROWS[0]),
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,

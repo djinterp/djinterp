@@ -2,11 +2,12 @@
 # djinterp [test]  -  build/cmake/config/testing/djinterp/cpp/container/graph/CMakeLists.txt
 #
 #   Test leaf for cpp/container/graph - graph.hpp, graph_traverse.hpp,
-# graph_algo.hpp and graph_path.hpp, all header-only - in DTest's C face, so
-# that it runs below C++17: the runner in this directory and the section
-# translation units globbed from the tests tree, built twice, at C++98, the
-# graph's floor, and at C++20, as cpp_graph_tests_cxx98 and _cxx20. MSVC has
-# no C++98 mode, so there the C++98 program is not made.
+# graph_algo.hpp and graph_path.hpp, all header-only, and graph_layout.hpp, a
+# face over the C layouts, whose sources are listed with it - in DTest's C
+# face, so that it runs below C++17: the runner in this directory and the
+# section translation units globbed from the tests tree, built twice, at
+# C++98, the graph's floor, and at C++20, as cpp_graph_tests_cxx98 and _cxx20.
+# MSVC has no C++98 mode, so there the C++98 program is not made.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.12.09
 # =============================================================================
@@ -14,6 +15,16 @@
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/container/graph")
 
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests_dir}/graph_tests_*.cpp")
+
+# the C layouts, their graph and their arena
+set(_c_dir "${DJINTERP_SRC_ROOT}/djinterp/c")
+file(GLOB _layouts CONFIGURE_DEPENDS
+    "${_c_dir}/container/graph/graph_layout*.c")
+list(APPEND _layouts
+    "${_c_dir}/container/graph/graph.c"
+    "${_c_dir}/memory/arena.c"
+    "${_c_dir}/memory/mem_common.c"
+    "${_c_dir}/memory/mem_source.c")
 
 set(_levels 20)
 if (NOT MSVC)
@@ -27,6 +38,7 @@ foreach(_level IN LISTS _levels)
         SOURCES
             "${CMAKE_CURRENT_SOURCE_DIR}/graph_tests_runner.cpp"
             ${_sections}
+            ${_layouts}
         LIBRARIES
             djinterp_c_test
         INCLUDES
