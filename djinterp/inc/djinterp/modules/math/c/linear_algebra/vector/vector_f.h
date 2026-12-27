@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -170,9 +170,10 @@ d_internal_vector_d2_short(
 }
 
 // d_internal_vector_d2_scale
-//   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
-// overflows or underflows before the last, which rounds where the result is
-// subnormal.
+//   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), and on the way
+// down the short one first, so that the last alone rounds, where the result
+// is subnormal. What an earlier step takes below the least normal number ends
+// as 0, however it was rounded there.
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_d2_scale(
     double _x,
@@ -181,6 +182,7 @@ d_internal_vector_d2_scale(
 {
     double value = _x;
     int    left  = _k;
+    int    whole = 0;
 
     // whole steps up while more than one is left
     while (left > (DBL_MAX_EXP - 1))
@@ -189,14 +191,22 @@ d_internal_vector_d2_scale(
         left  = left - (DBL_MAX_EXP - 1);
     }
 
-    // whole steps down while more than one is left
+    // whole steps down while more than one is left: counted here, taken last
     while (left < (DBL_MIN_EXP - 1))
     {
-        value = value * d_internal_math_pow2_dbl(DBL_MIN_EXP - 1);
-        left  = left - (DBL_MIN_EXP - 1);
+        left = left - (DBL_MIN_EXP - 1);
+        ++whole;
     }
 
-    return value * d_internal_math_pow2_dbl(left);
+    value = value * d_internal_math_pow2_dbl(left);
+
+    while (whole > 0)
+    {
+        value = value * d_internal_math_pow2_dbl(DBL_MIN_EXP - 1);
+        --whole;
+    }
+
+    return value;
 }
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
@@ -233,6 +243,7 @@ d_internal_vector_scale_ldbl(
 {
     long double value = _x;
     int         left  = _k;
+    int         whole = 0;
 
     // whole steps up while more than one is left
     while (left > (LDBL_MAX_EXP - 1))
@@ -241,14 +252,22 @@ d_internal_vector_scale_ldbl(
         left  = left - (LDBL_MAX_EXP - 1);
     }
 
-    // whole steps down while more than one is left
+    // whole steps down while more than one is left: counted here, taken last
     while (left < (LDBL_MIN_EXP - 1))
     {
-        value = value * d_internal_math_pow2_ldbl(LDBL_MIN_EXP - 1);
-        left  = left - (LDBL_MIN_EXP - 1);
+        left = left - (LDBL_MIN_EXP - 1);
+        ++whole;
     }
 
-    return value * d_internal_math_pow2_ldbl(left);
+    value = value * d_internal_math_pow2_ldbl(left);
+
+    while (whole > 0)
+    {
+        value = value * d_internal_math_pow2_ldbl(LDBL_MIN_EXP - 1);
+        --whole;
+    }
+
+    return value;
 }
 
 

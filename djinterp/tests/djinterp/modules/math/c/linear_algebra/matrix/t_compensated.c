@@ -35,6 +35,12 @@
 * exact where the system is well conditioned, and solve_fast through the kept
 * factors; the edges: products past the range, a subnormal part, a zero
 * operand's +0, NaNs and infinities the formula's, a column with an infinity.
+* Then the sums below the least normal number: 20,000 dots per family of 2 to
+* 8 terms, half of them cancelling to between one bit and half the precision,
+* each moved by a power of two until its exact sum lies between twice that
+* number and a quarter of the least subnormal, and each result - dot's, both
+* matrix products', cross's - the exact sum rounded once; and by hand the sums
+* that rounding twice gets wrong.
 *
 *   Where the build fuses a multiply and an add written apart - gcc in its GNU
 * modes on a target with the instruction, clang under -ffp-contract=fast
@@ -51,7 +57,7 @@
 * path:      /tests/djinterp/modules/math/c/linear_algebra/matrix/t_compensated.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // the exact reference's integers: 768 bits, for sums of products of the
@@ -1033,6 +1039,153 @@ D_TESTS_COMPENSATED_COMPLEX(long double, ldbl, LDBL_MANT_DIG, LDBL_MIN,
                             LDBL_MAX, LDBL_MAX_EXP, D_MATH_LDBL_EVAL_WIDE)
 #endif  // (LDBL_MANT_DIG == 64)
 
+// D_TESTS_COMPENSATED_SMALL
+//   stamps, for one family, the checks of the sums below the least normal
+// number, each result against the exact sum rounded once - on the family's
+// helpers above.
+#define D_TESTS_COMPENSATED_SMALL(T, S, P, MINEXP, MINV)                       \
+/* whether _r is _x 2^_e, below twice the least normal number, rounded    */   \
+/* once: the nearest multiple of the least subnormal, the even one of two */   \
+static bool                                                                    \
+d_tests_rounded_##S(T _r, struct dj_tests_big _x, int _e)                      \
+{                                                                              \
+    const int least = MINEXP - P;                                              \
+    const int unit  = (_e < (least - P)) ? _e : (least - P);                   \
+    const int step  = least - unit;                                            \
+    const struct dj_tests_big r =                                              \
+        (_r == (T)0) ? d_tests_big_of(0) : d_tests_fixed_##S(_r, unit);        \
+    const struct dj_tests_big off =                                            \
+        d_tests_big_add(d_tests_shl(_x, _e - unit), d_tests_big_neg(r));       \
+    const int order =                                                          \
+        d_tests_big_cmp_mag(off,                                               \
+                            d_tests_big_shl(d_tests_big_of(1), step - 1));     \
+    return (order < 0) ||                                                      \
+           ( (order == 0) &&                                                   \
+             (((r.limb[step / 16] >> (step % 16)) & 1UL) == 0UL) );            \
+}                                                                              \
+                                                                               \
+/* the sum of _n products, _x 2^_e exactly, by each kernel that adds as    */  \
+/* dot does: dot, a matrix's product and a complex one's, and of two terms */  \
+/* a cross product's part                                                  */  \
+static void                                                                    \
+d_tests_small_sum_##S(const T* _a, const T* _b, size_t _n,                     \
+                      struct dj_tests_big _x, int _e)                          \
+{                                                                              \
+    struct dj_complex_##S ca[8], cb[8], c;                                     \
+    T      out[3];                                                             \
+    size_t i = 0u;                                                             \
+    D_TESTS_EXPECT(d_tests_rounded_##S(d_vector_dot_##S(_a, _b, _n), _x, _e),  \
+                   #S " a small dot: the exact sum rounded once");             \
+    d_matrix_multiply_##S(out, _a, _b, 1u, _n, 1u);                            \
+    D_TESTS_EXPECT(d_tests_rounded_##S(out[0], _x, _e),                        \
+                   #S " a small entry of a product: rounded once");            \
+    for (i = 0u; i < _n; ++i)                                                  \
+    {                                                                          \
+        ca[i] = d_complex_make_##S(_a[i], (T)0);                               \
+        cb[i] = d_complex_make_##S(_b[i], (T)0);                               \
+    }                                                                          \
+    d_complex_matrix_multiply_##S(&c, ca, cb, 1u, _n, 1u);                     \
+    D_TESTS_EXPECT( (d_tests_rounded_##S(c.part[0], _x, _e)) &&                \
+                    (c.part[1] == (T)0),                                       \
+                    #S " a small part of a complex product: rounded once");    \
+    if (_n == 2u)                                                              \
+    {                                                                          \
+        const T u[3] = { (T)0, _a[0], _a[1] };                                 \
+        const T v[3] = { (T)0, -_b[1], _b[0] };                                \
+        d_vector_cross_##S(out, u, v);                                         \
+        D_TESTS_EXPECT(d_tests_rounded_##S(out[0], _x, _e),                    \
+                       #S " a small part of a cross product: rounded once");   \
+    }                                                                          \
+    return;                                                                    \
+}                                                                              \
+                                                                               \
+/* 20,000 dots, half of them cancelling by up to half the precision, where */  \
+/* Dot2's own error is still far below a step, each moved until its exact  */  \
+/* sum's first bit is at the least normal number's place, or as far below  */  \
+/* as two past the least subnormal's                                       */  \
+static void                                                                    \
+d_tests_small_##S(void)                                                        \
+{                                                                              \
+    long trial = 0;                                                            \
+    for (trial = 0; trial < 20000; ++trial)                                    \
+    {                                                                          \
+        const size_t n     = (size_t)(trial % 7) + 2u;                         \
+        const int    lost  = (int)(d_tests_next() % (P / 2)) + 1;              \
+        const int    below = (int)(d_tests_next() % (P + 2));                  \
+        T            a[8], b[8];                                               \
+        size_t       i = 0u;                                                   \
+        int          e = 0, k = 0;                                             \
+        struct dj_tests_big x, s;                                              \
+        for (i = 0u; i < n; ++i)                                               \
+        {                                                                      \
+            a[i] = d_tests_entry_##S();                                        \
+            b[i] = d_tests_entry_##S();                                        \
+        }                                                                      \
+        if (((trial / 7) % 2) != 0)                                            \
+        {                                                                      \
+            const long double sum =                                            \
+                (long double)d_vector_dot_fast_##S(a, b, n - 1u);              \
+            a[n - 1u] = (T)(-(sum + (sum * ldexpl(d_tests_mantissa(),          \
+                                                  -lost))));                   \
+            b[n - 1u] = (T)1;                                                  \
+        }                                                                      \
+        e = d_tests_exact_##S(a, b, n, &x, &s);                                \
+        k = (MINEXP - below) - (d_tests_big_bits(x) + e);                      \
+        for (i = 0u; i < n; ++i)                                               \
+        {                                                                      \
+            a[i] = a[i] * d_internal_math_pow2_##S(k / 2);                     \
+            b[i] = b[i] * d_internal_math_pow2_##S(k - (k / 2));               \
+        }                                                                      \
+        e = d_tests_exact_##S(a, b, n, &x, &s);                                \
+        d_tests_small_sum_##S(a, b, n, x, e);                                  \
+    }                                                                          \
+    return;                                                                    \
+}                                                                              \
+                                                                               \
+/* by hand, of either sign, tiny the least subnormal: 1.5 tiny less a     */   \
+/* little, from products next below the least normal number, which cancel */   \
+/* - rounded first to a multiple of tiny / 2 it would be 1.5 tiny, and    */   \
+/* then 2 tiny; and the sums less than, at and above the middle between   */   \
+/* the greatest subnormal and the least normal number                     */   \
+static void                                                                    \
+d_tests_small_edges_##S(void)                                                  \
+{                                                                              \
+    const T one    = (T)1;                                                     \
+    const T half   = one / (T)2;                                               \
+    const T tiny   = MINV * (T)((T)1 / d_internal_math_pow2_##S(P - 1));       \
+    const T little = one / d_internal_math_pow2_##S(10);                       \
+    const T under  = one - (one / d_internal_math_pow2_##S(P));                \
+    const T a[4][3] = { { half, -one, half - little },                         \
+                        { under, -little, (T)0 },                              \
+                        { under, (T)0, (T)0 },                                 \
+                        { under, little, (T)0 } };                             \
+    const T b[4][3] = { { MINV, (MINV / (T)2) - tiny, tiny },                  \
+                        { MINV, tiny, (T)0 },                                  \
+                        { MINV, tiny, (T)0 },                                  \
+                        { MINV, tiny, (T)0 } };                                \
+    const T want[4] = { tiny, MINV - tiny, MINV, MINV };                       \
+    int     k       = 0;                                                       \
+    for (k = 0; k < 4; ++k)                                                    \
+    {                                                                          \
+        const T      c[3] = { -a[k][0], -a[k][1], -a[k][2] };                  \
+        const size_t n    = (k == 0) ? 3u : 2u;                                \
+        struct dj_tests_big x, s;                                              \
+        const int    e    = d_tests_exact_##S(a[k], b[k], n, &x, &s);          \
+        D_TESTS_EXPECT( (d_vector_dot_##S(a[k], b[k], n) == want[k]) &&        \
+                        (d_vector_dot_##S(c, b[k], n) == -want[k]),            \
+                        #S " a small sum that rounding twice gets wrong");     \
+        d_tests_small_sum_##S(a[k], b[k], n, x, e);                            \
+    }                                                                          \
+    return;                                                                    \
+}
+
+D_TESTS_COMPENSATED_SMALL(float,  f,   FLT_MANT_DIG, FLT_MIN_EXP, FLT_MIN)
+D_TESTS_COMPENSATED_SMALL(double, dbl, DBL_MANT_DIG, DBL_MIN_EXP, DBL_MIN)
+#if (LDBL_MANT_DIG == 64)
+D_TESTS_COMPENSATED_SMALL(long double, ldbl, LDBL_MANT_DIG, LDBL_MIN_EXP,
+                          LDBL_MIN)
+#endif  // (LDBL_MANT_DIG == 64)
+
 int
 main(void)
 {
@@ -1054,6 +1207,14 @@ main(void)
     d_tests_complex_dbl();
 #if (LDBL_MANT_DIG == 64)
     d_tests_complex_ldbl();
+#endif  // (LDBL_MANT_DIG == 64)
+    d_tests_small_edges_f();
+    d_tests_small_edges_dbl();
+    d_tests_small_f();
+    d_tests_small_dbl();
+#if (LDBL_MANT_DIG == 64)
+    d_tests_small_edges_ldbl();
+    d_tests_small_ldbl();
 #endif  // (LDBL_MANT_DIG == 64)
 
     D_TESTS_EXPECT(!g_reference_overrun,

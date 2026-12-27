@@ -112,9 +112,10 @@ d_internal_vec_d2_short(
 }
 
 // d_internal_vec_d2_scale
-//   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
-// overflows or underflows before the last, which rounds where the result is
-// subnormal.
+//   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), and on the way
+// down the short one first, so that the last alone rounds, where the result
+// is subnormal. What an earlier step takes below the least normal number ends
+// as 0, however it was rounded there.
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_vec_d2_scale(
     double _x,
@@ -123,6 +124,7 @@ d_internal_vec_d2_scale(
 {
     double value = _x;
     int    left  = _k;
+    int    whole = 0;
 
     // whole steps up while more than one is left
     while (left > (DBL_MAX_EXP - 1))
@@ -131,14 +133,22 @@ d_internal_vec_d2_scale(
         left  = left - (DBL_MAX_EXP - 1);
     }
 
-    // whole steps down while more than one is left
+    // whole steps down while more than one is left: counted here, taken last
     while (left < (DBL_MIN_EXP - 1))
     {
-        value = value * d_internal_math_pow2_dbl(DBL_MIN_EXP - 1);
-        left  = left - (DBL_MIN_EXP - 1);
+        left = left - (DBL_MIN_EXP - 1);
+        ++whole;
     }
 
-    return value * d_internal_math_pow2_dbl(left);
+    value = value * d_internal_math_pow2_dbl(left);
+
+    while (whole > 0)
+    {
+        value = value * d_internal_math_pow2_dbl(DBL_MIN_EXP - 1);
+        --whole;
+    }
+
+    return value;
 }
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
@@ -176,6 +186,7 @@ d_internal_vector_scale_ldbl(
 {
     long double value = _x;
     int         left  = _k;
+    int         whole = 0;
 
     // whole steps up while more than one is left
     while (left > (LDBL_MAX_EXP - 1))
@@ -184,14 +195,22 @@ d_internal_vector_scale_ldbl(
         left  = left - (LDBL_MAX_EXP - 1);
     }
 
-    // whole steps down while more than one is left
+    // whole steps down while more than one is left: counted here, taken last
     while (left < (LDBL_MIN_EXP - 1))
     {
-        value = value * d_internal_math_pow2_ldbl(LDBL_MIN_EXP - 1);
-        left  = left - (LDBL_MIN_EXP - 1);
+        left = left - (LDBL_MIN_EXP - 1);
+        ++whole;
     }
 
-    return value * d_internal_math_pow2_ldbl(left);
+    value = value * d_internal_math_pow2_ldbl(left);
+
+    while (whole > 0)
+    {
+        value = value * d_internal_math_pow2_ldbl(LDBL_MIN_EXP - 1);
+        --whole;
+    }
+
+    return value;
 }
 
 """
@@ -638,9 +657,9 @@ VEC_ROUND_SAME = r"""// d_internal_vec_@S@_in_@WS@_round
 //   (_p.high + _p.low) 2^_k rounded once to @T@, _p a renormalized pair -
 // its high part the sum rounded: the high part scaled, exact where the
 // result is normal and an infinity past the range, as the sum's rounding
-// makes it; in the subnormals the scaling rounds again, and where the
-// scaled high part lay exactly between two subnormals, the low part's sign
-// decides.
+// makes it; below the least normal number the scaling rounds again, and
+// where the scaled high part lay exactly between two subnormals, or between
+// the greatest of them and that number, the low part's sign decides.
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_vec_@S@_in_@WS@_round(
     struct @WPAIR@ _p,
@@ -652,11 +671,12 @@ d_internal_vec_@S@_in_@WS@_round(
     const @T@ a     = (value < (@T@)0) ? -value : value;
     const @T@ tiny  = @MIN@ * @EPS@;
 
-    // scaled up or not at all, exact, normal or past the range: the scaled
-    // high part, the sum's rounding
+    // scaled up or not at all, exact, or above the least normal number, which
+    // a subnormal may have been rounded up to: the scaled high part, the
+    // sum's rounding
     if ( (_k >= 0) ||
          (_p.low == (@T@)0) ||
-         (!(a < @MIN@)) )
+         (a > @MIN@) )
     {
         return value;
     }

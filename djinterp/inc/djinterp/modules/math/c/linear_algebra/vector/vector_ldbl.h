@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -497,9 +497,10 @@ d_internal_vector_in_ld_sum_of_ldbl(
 // d_internal_vector_in_ld_round_ldbl
 //   (_p.high + _p.low) 2^_k rounded once to long double, _p a renormalized pair
 // - its high part the sum rounded: the high part scaled, exact where the result
-// is normal and an infinity past the range, as the sum's rounding makes it; in
-// the subnormals the scaling rounds again, and where the scaled high part lay
-// exactly between two subnormals, the low part's sign decides.
+// is normal and an infinity past the range, as the sum's rounding makes it;
+// below the least normal number the scaling rounds again, and where the scaled
+// high part lay exactly between two subnormals, or between the greatest of them
+// and that number, the low part's sign decides.
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_in_ld_round_ldbl(
     struct dj_internal_math_pair_ldbl _p,
@@ -511,11 +512,12 @@ d_internal_vector_in_ld_round_ldbl(
     const long double a     = (value < (long double)0) ? -value : value;
     const long double tiny  = LDBL_MIN * LDBL_EPSILON;
 
-    // scaled up or not at all, exact, normal or past the range: the scaled high
-    // part, the sum's rounding
+    // scaled up or not at all, exact, or above the least normal number, which a
+    // subnormal may have been rounded up to: the scaled high part, the sum's
+    // rounding
     if ( (_k >= 0)                   ||
          (_p.low == (long double)0)  ||
-         (!(a < LDBL_MIN)) )
+         (a > LDBL_MIN) )
     {
         return value;
     }
