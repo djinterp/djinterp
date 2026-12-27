@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -48,6 +48,16 @@
 //   constant: how far from the end the end record can start: its 22 bytes and
 // a comment of at most 65535.
 #define D_INTERNAL_ZIP_END_MAX (22u + 65535u)
+
+// D_INTERNAL_ZIP_ZIP64
+//   constant: the size a ZIP64 archive writes where the size is in a record of
+// its own, which is not read.
+#define D_INTERNAL_ZIP_ZIP64 0xFFFFFFFFul
+
+// D_INTERNAL_ZIP_DEFLATE_MAX
+//   constant: the most bytes one byte of DEFLATE can become: a copy of 258
+// from every two bits.
+#define D_INTERNAL_ZIP_DEFLATE_MAX 1032u
 
 // D_INTERNAL_ZIP_UTF8
 //   constant: the flag saying a name is UTF-8, the one flag a rewritten entry
@@ -1117,8 +1127,8 @@ d_internal_read_directory(
     if ( (d_internal_le16(&end[4]) != 0u)  ||
          (d_internal_le16(&end[6]) != 0u)  ||
          (entries == 0xFFFFu)              ||
-         (size == 0xFFFFFFFFul)            ||
-         (start == 0xFFFFFFFFul) )
+         (size == D_INTERNAL_ZIP_ZIP64)    ||
+         (start == D_INTERNAL_ZIP_ZIP64) )
     {
         return d_internal_problem(_problem,
                                   _capacity,
@@ -1126,7 +1136,10 @@ d_internal_read_directory(
                                   _zip->path);
     }
 
-    unsigned char* const directory = malloc((size_t)size + 1u);
+    // its size is the archive's own word: one its file cannot hold gets no room
+    unsigned char* const directory = (size <= (unsigned long)_zip->file_size)
+                                   ? malloc((size_t)size + 1u)
+                                   : NULL;
 
     // a directory that cannot be held or read leaves nothing to list
     if ( (!directory) ||
@@ -1501,6 +1514,19 @@ d_zip_read(
                                   _capacity,
                                   "entry is encrypted or uses a compression "
                                   "method other than store and DEFLATE",
+                                  entry->name);
+    }
+
+    // its sizes are the archive's own word: data its file cannot hold, or
+    // more than DEFLATE could make of that data, gets no room
+    if ( (entry->size == D_INTERNAL_ZIP_ZIP64)                 ||
+         (entry->compressed > (unsigned long)_zip->file_size)  ||
+         ((entry->size / D_INTERNAL_ZIP_DEFLATE_MAX) >
+          entry->compressed) )
+    {
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "entry is damaged or cannot be read",
                                   entry->name);
     }
 

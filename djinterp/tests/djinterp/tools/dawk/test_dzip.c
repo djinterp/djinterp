@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -229,6 +229,164 @@ d_tests_entry_is(
     free(got);
 
     return same;
+}
+
+/**
+ * @brief Writes four bytes as an archive has them, the least first.
+ *
+ * @param[out] _out    receives the bytes.
+ * @param[in]  _value  the value.
+ */
+static
+void
+d_tests_put32(
+    unsigned char* _out,
+    unsigned long  _value
+)
+{
+    // each byte
+    for (size_t at = 0; at < 4u; ++at)
+    {
+        _out[at] = (unsigned char)((_value >> (8u * at)) & 0xFFu);
+    }
+
+    return;
+}
+
+/**
+ * @brief Whether dynamic.xml is refused once the directory claims other sizes
+ *        for it.
+ *
+ * @param[in] _work        a directory to write in.
+ * @param[in] _compressed  the compressed size to claim; 0 for its own.
+ * @param[in] _size        the size to claim.
+ * @return true when the entry is refused as damaged; false otherwise.
+ */
+static
+bool
+d_tests_claim_refused(
+    const char*   _work,
+    unsigned long _compressed,
+    unsigned long _size
+)
+{
+    char           path[512]                           = {0};
+    char           why[256]                            = {0};
+    unsigned char  claims[sizeof(dj_internal_archive)] = {0};
+    unsigned char* got                                 = NULL;
+    size_t         length                              = 0;
+
+    memcpy(claims,
+           dj_internal_archive,
+           sizeof(claims));
+
+    // the last of its names is the directory's, its sizes ahead of it
+    for (size_t at = sizeof(claims) - 11u; at >= 46u; --at)
+    {
+        if (memcmp(&claims[at],
+                   "dynamic.xml",
+                   11u) == 0)
+        {
+            d_tests_put32(&claims[at - 22u],
+                          _size);
+
+            // its own compressed size, or another
+            if (_compressed != 0ul)
+            {
+                d_tests_put32(&claims[at - 26u],
+                              _compressed);
+            }
+
+            break;
+        }
+    }
+
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/claims.zip",
+                   _work);
+
+    struct dj_zip* const zip = (d_tests_write(path,
+                                              claims,
+                                              sizeof(claims)))
+                             ? d_zip_open(path,
+                                          why,
+                                          sizeof(why))
+                             : NULL;
+    const bool refused = ( (zip)                       &&
+                           (!d_zip_read(zip,
+                                        d_zip_find(zip,
+                                                   "dynamic.xml"),
+                                        &got,
+                                        &length,
+                                        why,
+                                        sizeof(why)))  &&
+                           (strstr(why,
+                                   "damaged") != NULL) );
+
+    d_zip_free(zip);
+
+    return refused;
+}
+
+/*
+d_tests_claims
+  Tests the following:
+  - an entry of ZIP64's size, of more data than its file has, or of more
+    than DEFLATE could make of its data, is refused with no room asked for it
+  - so is a directory longer than its file
+*/
+static
+void
+d_tests_claims(
+    const char* _work
+)
+{
+    char          path[512]                           = {0};
+    char          why[256]                            = {0};
+    unsigned char claims[sizeof(dj_internal_archive)] = {0};
+
+    printf("claims\n");
+
+    d_tests_check(d_tests_claim_refused(_work,
+                                        0xFFFFFFFFul,
+                                        0xFFFFFFFFul),
+                  "an entry of ZIP64's sizes is refused");
+    d_tests_check(d_tests_claim_refused(_work,
+                                        0ul,
+                                        0xFFFFFFFFul),
+                  "...and one of its own data and ZIP64's size");
+    d_tests_check(d_tests_claim_refused(_work,
+                                        0x7FFFFFFFul,
+                                        1024ul),
+                  "an entry of more data than its file has is refused");
+    d_tests_check(d_tests_claim_refused(_work,
+                                        0ul,
+                                        0x7FFFFFFFul),
+                  "an entry of more than DEFLATE could make is refused");
+
+    memcpy(claims,
+           dj_internal_archive,
+           sizeof(claims));
+
+    // the end record is the last 22 bytes, the directory's size 12 into it
+    d_tests_put32(&claims[sizeof(claims) - 10u],
+                  0x7FFFFFFFul);
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/claims.zip",
+                   _work);
+    d_tests_check( (d_tests_write(path,
+                                  claims,
+                                  sizeof(claims)))  &&
+                   (!d_zip_open(path,
+                                why,
+                                sizeof(why)))       &&
+                   (strstr(why,
+                           "directory cannot be read") != NULL),
+                  "a directory longer than its file is refused");
+
+    return;
 }
 
 /*
@@ -573,6 +731,7 @@ main(
     const char* const work = (_argc > 1) ? _argv[1] : ".";
 
     d_tests_reading(work);
+    d_tests_claims(work);
     d_tests_saving(work);
 
     printf("\n%d checks, %d failed\n",
