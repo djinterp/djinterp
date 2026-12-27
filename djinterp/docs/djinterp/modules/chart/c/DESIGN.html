@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>chart - the design</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 48em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">chart - the design</h1>
+</header>
+<p>The owner asked for it on 2026.12.25: "a generic charts module that
+can handle most any data chart", as "a robust, vigorous, versatile
+foundation", and not yet as an implementation of the charts there are.
+This page says what that foundation is, what it settles by itself, and
+where a program puts a part of its own. The headers in
+<code>inc/djinterp/modules/chart/</code> say each thing in full.</p>
+<p><a href="charts.png"><img src="charts.png"
+alt="Thirty-two charts on one sheet; a click opens it whole." /></a></p>
+<p><em>Drawn by the module, and written by the render module as a PNG
+file. What they show is made up. None of the thirty-two is a kind that
+the module knows of: each is what comes of a table, a few steps, a mark
+and what it is drawn by. The last four have a part that is not the
+module's.</em></p>
+<h1 id="what-it-is">What it is</h1>
+<p>A chart is one or more <strong>layers</strong>. A layer is the rows
+of a <strong>table</strong>, after some <strong>steps</strong>, drawn as
+a <strong>mark</strong>, with columns bound to the mark's
+<strong>channels</strong>: x, y, colour, size. Its
+<strong>scales</strong> take what is in a column to a part of the way,
+from 0 to 1, and its <strong>space</strong> takes two such parts to a
+point of the picture. That is all there is. Bars, a histogram, a pie and
+a calendar are different sentences in the same few words, and so is a
+chart that has no name yet.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// djinterp/modules/chart/c/chart.h</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_chart_frame sales<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_chart       chart<span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_scene2d     scene<span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>d_scene2d_init<span class="op">(&amp;</span>scene<span class="op">);</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>d_chart_frame_init<span class="op">(&amp;</span>sales<span class="op">);</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>d_chart_frame_add<span class="op">(&amp;</span>sales<span class="op">,</span> <span class="st">&quot;region&quot;</span><span class="op">,</span> D_CHART_FROM_TEXT<span class="op">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                  <span class="op">&amp;</span>rows<span class="op">[</span><span class="dv">0</span><span class="op">].</span>region<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>rows<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> count<span class="op">);</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>d_chart_frame_add<span class="op">(&amp;</span>sales<span class="op">,</span> <span class="st">&quot;year&quot;</span><span class="op">,</span> D_CHART_FROM_INT32<span class="op">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                  <span class="op">&amp;</span>rows<span class="op">[</span><span class="dv">0</span><span class="op">].</span>year<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>rows<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> count<span class="op">);</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>d_chart_frame_add<span class="op">(&amp;</span>sales<span class="op">,</span> <span class="st">&quot;units&quot;</span><span class="op">,</span> D_CHART_FROM_DOUBLE<span class="op">,</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                  <span class="op">&amp;</span>rows<span class="op">[</span><span class="dv">0</span><span class="op">].</span>units<span class="op">,</span> <span class="kw">sizeof</span><span class="op">(</span>rows<span class="op">[</span><span class="dv">0</span><span class="op">]),</span> count<span class="op">);</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>d_chart_init<span class="op">(&amp;</span>chart<span class="op">);</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>d_chart_title<span class="op">(&amp;</span>chart<span class="op">,</span> <span class="st">&quot;Sales&quot;</span><span class="op">,</span> <span class="st">&quot;by region, 2026&quot;</span><span class="op">);</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_chart_layer<span class="op">*</span> bars <span class="op">=</span> d_chart_add<span class="op">(&amp;</span>chart<span class="op">,</span> <span class="op">&amp;</span>sales<span class="op">,</span> d_chart_boxes<span class="op">());</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>d_chart_bind<span class="op">(</span>bars<span class="op">,</span> D_CHART_X<span class="op">,</span> <span class="st">&quot;region&quot;</span><span class="op">);</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>d_chart_bind<span class="op">(</span>bars<span class="op">,</span> D_CHART_Y<span class="op">,</span> <span class="st">&quot;units&quot;</span><span class="op">);</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>d_chart_bind<span class="op">(</span>bars<span class="op">,</span> D_CHART_COLOR<span class="op">,</span> <span class="st">&quot;year&quot;</span><span class="op">);</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>d_chart_bind<span class="op">(</span>bars<span class="op">,</span> D_CHART_BESIDE<span class="op">,</span> <span class="st">&quot;year&quot;</span><span class="op">);</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>d_chart_picture<span class="op">(&amp;</span>chart<span class="op">,</span> <span class="op">&amp;</span>scene<span class="op">))</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> chart<span class="op">.</span>fault<span class="op">.</span>text<span class="op">);</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The same in C++, where a table and a chart free themselves:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// djinterp/modules/chart/cpp/chart.hpp, and render/cpp/scene2d.hpp</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>chart<span class="op">::</span>DChartFrame sales<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>chart<span class="op">::</span>DChart      sales_chart<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>render2d<span class="op">::</span>DScene2D scene<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>sales<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;region&quot;</span><span class="op">,</span> rows<span class="op">,</span> <span class="op">&amp;</span>sale<span class="op">::</span>region<span class="op">)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>     <span class="op">.</span>add<span class="op">(</span><span class="st">&quot;year&quot;</span><span class="op">,</span> rows<span class="op">,</span> <span class="op">&amp;</span>sale<span class="op">::</span>year<span class="op">)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>     <span class="op">.</span>add<span class="op">(</span><span class="st">&quot;units&quot;</span><span class="op">,</span> rows<span class="op">,</span> <span class="op">&amp;</span>sale<span class="op">::</span>units<span class="op">);</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>sales_chart<span class="op">.</span>titled<span class="op">(</span><span class="st">&quot;Sales&quot;</span><span class="op">,</span> <span class="st">&quot;by region, 2026&quot;</span><span class="op">)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>           <span class="op">.</span>add<span class="op">(</span>sales<span class="op">,</span> <span class="op">::</span>d_chart_boxes<span class="op">())</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>           <span class="op">.</span>x<span class="op">(</span><span class="st">&quot;region&quot;</span><span class="op">).</span>y<span class="op">(</span><span class="st">&quot;units&quot;</span><span class="op">).</span>color<span class="op">(</span><span class="st">&quot;year&quot;</span><span class="op">).</span>beside<span class="op">(</span><span class="st">&quot;year&quot;</span><span class="op">);</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>sales_chart<span class="op">.</span>picture<span class="op">(</span>scene<span class="op">))</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> sales_chart<span class="op">.</span>fault<span class="op">.</span>text <span class="op">&lt;&lt;</span> <span class="ch">&#39;</span><span class="sc">\n</span><span class="ch">&#39;</span><span class="op">;</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>It draws a scene of the render module's and nothing else, so what a
+scene can do a chart can: a PNG or an SVG file, a window, a terminal's
+cells, a pointer that asks what it is on.</p>
+<h1 id="the-parts">The parts</h1>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">Header</th>
+<th style="text-align: left;">What there is</th>
+<th style="text-align: left;">A program's own</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Table</td>
+<td style="text-align: left;"><code>chart_frame.h</code></td>
+<td style="text-align: left;">columns of numbers, times and names,
+copied from arrays or from a member of each struct in a row of them; a
+missing number or name is one</td>
+<td style="text-align: left;">any memory with a stride</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Step</td>
+<td style="text-align: left;"><code>chart_step.h</code></td>
+<td style="text-align: left;">some of the rows; sorted, ranked; thirteen
+summaries by up to eight columns; bins by number and by the calendar;
+four kinds of stack; rows that were not there; columns folded into
+one</td>
+<td style="text-align: left;"><code>run</code>: a table of a table; or a
+function of a row, by <code>d_chart_made</code> and
+<code>d_chart_where</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Scale</td>
+<td style="text-align: left;"><code>chart_scale.h</code>,
+<code>chart_time.h</code></td>
+<td style="text-align: left;">linear, logarithmic, by a power, by the
+calendar, and a room for each name</td>
+<td style="text-align: left;">a <code>dj_chart_measure</code>: two
+functions are enough</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Space</td>
+<td style="text-align: left;"><code>chart_space.h</code></td>
+<td style="text-align: left;">flat, and round either way, with a hole, a
+beginning and a sweep</td>
+<td style="text-align: left;">a <code>dj_chart_space</code>: one
+function is enough</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mark</td>
+<td style="text-align: left;"><code>chart_mark.h</code>,
+<code>chart_pen.h</code></td>
+<td style="text-align: left;">dots, lines, areas, boxes, cells, rules,
+levels, words</td>
+<td style="text-align: left;">a <code>dj_chart_mark</code>: one
+function, that asks a pen; and four channels of its own</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Chart</td>
+<td style="text-align: left;"><code>chart.h</code>,
+<code>chart_options.h</code></td>
+<td style="text-align: left;">titles, keys, axes, panels by one column
+or two, and what is where</td>
+<td style="text-align: left;">the look, which is the render
+module's</td>
+</tr>
+</tbody>
+</table>
+<p>The module's own steps, measures, spaces and marks are made by the
+same structs and have no way in that a program has not. That is the rule
+to keep as it grows: <strong>a new kind of chart is a value that is
+filled in, and not a branch in the module.</strong></p>
+<h1 id="what-happens-when-it-is-drawn">What happens when it is
+drawn</h1>
+<p>Everything is found anew each time, for the tables may have
+changed.</p>
+<ol type="1">
+<li>Each layer's steps make its table of the one it was given. Where the
+chart has panels, each step is done for each panel by itself.</li>
+<li>The columns of its channels are found. What is on a scale is of
+names, of times or of numbers, from all the layers together; a scale of
+names has every layer's names, each once.</li>
+<li>The panels are made, one for each name that is in a row.</li>
+<li>For each layer: which of its two ways is an amount, which rows are
+drawn together, and in what order.</li>
+<li>The scales are shown every number there is to be on them, and
+settled.</li>
+<li>Where everything is: the keys and titles first, then the plots, with
+room for the words about them and for words said of rows that stand past
+a plot's edge. How many ticks there are follows from how long a way
+is.</li>
+<li>The marks draw, each asking its pen where a row is and what it looks
+like. Everything that is drawn of a row carries that row's number, which
+is what <code>d_chart_pick</code> reads.</li>
+</ol>
+<p>Up to the seventh nothing has been drawn, so a chart that can not be
+leaves the scene as it was.</p>
+<h1 id="what-is-found-where-nothing-is-said">What is found where nothing
+is said</h1>
+<p>A program may say any of this. What it does not say is decided
+so:</p>
+<ul>
+<li><strong>Where a thing goes.</strong> Between two numbers, where a
+way has two (<code>x</code> and <code>x2</code>). In the room of a name.
+Out from 0 to a number, for a mark that stands. All along the way, where
+nothing is said of it.</li>
+<li><strong>Which way is an amount.</strong> Up, where y is a number
+with no other end; and else to the right. So bars lie when x and y
+change about, and there is no word for lying.</li>
+<li><strong>Where a scale ends.</strong> An amount ends at a tick, a
+little past the farthest of it, and so do both ways of a cloud of dots.
+A way that lines, areas, bins or cells go along ends where they do, and
+so does everything in a round space. 0 is on it where a mark
+stands.</li>
+<li><strong>Which names have a room.</strong> Those that are in a row,
+unless the scale's <code>all</code> is set. A name's colour is its place
+among all of them, whatever is left out, so that a filter does not paint
+what is left anew.</li>
+<li><strong>How many ticks.</strong> As many as leave room for their
+words. The numbers of an axis are written in one way: one count of
+decimals, one suffix.</li>
+<li><strong>Which keys.</strong> For colour, symbol, size, width and
+opacity, where a column or a name says them. Not for one name alone, nor
+for colours whose names are along an axis already, or are what the
+panels are by.</li>
+<li><strong>Too many names.</strong> The first eight have a colour each,
+and the first seven a symbol. The rest share a quiet grey, the last
+symbol, and one key that says how many they are: "12 others", or
+whatever <code>options.others</code> calls them. Keys that would take
+more than half of a chart's height are left out.</li>
+<li><strong>Too many points.</strong> Of a line that has more points
+than there are places for, each quarter of a pixel shows where it comes
+in, how far it goes each way, and where it leaves. A dot is a row, and
+every one is drawn.</li>
+<li><strong>Words that would lie on others</strong> are left out, unless
+the mark's <code>sparse</code> is false. Words that are written on cells
+or bars leave the scales where those had them.</li>
+<li><strong>Paper about it.</strong> <code>d_chart_picture</code> leaves
+16 on each side, or a twelfth of the lesser side where that is less.
+<code>d_chart_draw</code> leaves none, for a scene has other things in
+it.</li>
+<li><strong>Panels</strong> share their scales, unless
+<code>own_x</code> or <code>own_y</code> is set.</li>
+<li><strong>Times</strong> are seconds since 1970 by UTC. Another zone
+is a column that is shifted first.</li>
+</ul>
+<p>There is one scale along each way, for all the layers. A second one
+for y is left out on purpose: where its 0 goes is a choice that makes
+two lines cross or not, and a reader can not see that it was made. Two
+charts over one another say the same without that.</p>
+<h1 id="what-known-charts-are">What known charts are</h1>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chart</th>
+<th style="text-align: left;">Steps</th>
+<th style="text-align: left;">Marks</th>
+<th style="text-align: left;">Drawn by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">bars</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">x a name, y</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">bars side by side</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">and beside, colour</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">bars, the longest first</td>
+<td style="text-align: left;">ranked</td>
+<td style="text-align: left;">boxes, words</td>
+<td style="text-align: left;">x, y, text</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a stack</td>
+<td style="text-align: left;">stacked</td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">x, y from, y2 to, colour</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">parts of a hundred</td>
+<td style="text-align: left;">stacked by share</td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">the same</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a pie, a ring</td>
+<td style="text-align: left;">summed, stacked by share</td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">y from, y2 to, colour; round by y</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">a rose</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">x a name, y; round by x</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a radar</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">lines, areas</td>
+<td style="text-align: left;">x a name, y, colour; round by x</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">a pyramid</td>
+<td style="text-align: left;">made: one side below 0</td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">y a name, x, colour</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">what was left (a waterfall)</td>
+<td style="text-align: left;">stacked, running</td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">x, y from, y2 to, colour</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">spans of time (a Gantt chart)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">y a name, x from, x2 to, colour</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a histogram</td>
+<td style="text-align: left;">binned, counted</td>
+<td style="text-align: left;">boxes</td>
+<td style="text-align: left;">x from, x2 to, y count</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">boxes and whiskers</td>
+<td style="text-align: left;">the five numbers</td>
+<td style="text-align: left;">rules, boxes, levels</td>
+<td style="text-align: left;">x, y low, y2 high</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">candles</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">rules, boxes</td>
+<td style="text-align: left;">x a day; low to high; open to close</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">means and how sure they are</td>
+<td style="text-align: left;">mean and spread, made twice</td>
+<td style="text-align: left;">boxes, rules</td>
+<td style="text-align: left;">x, y low, y2 high</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lines</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">lines</td>
+<td style="text-align: left;">x, y, colour</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">slopes</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">lines, dots</td>
+<td style="text-align: left;">x a name, y, colour</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">what part is below (an ECDF)</td>
+<td style="text-align: left;">sorted, made</td>
+<td style="text-align: left;">lines, stepped</td>
+<td style="text-align: left;">x, y</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">areas</td>
+<td style="text-align: left;">binned by the calendar, averaged,
+stacked</td>
+<td style="text-align: left;">areas</td>
+<td style="text-align: left;">x, y from, y2 to, colour</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a stream</td>
+<td style="text-align: left;">stacked, centred</td>
+<td style="text-align: left;">areas, smooth</td>
+<td style="text-align: left;">the same</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">a line and its band</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">areas, lines</td>
+<td style="text-align: left;">x, y low, y2 high</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">dots, bubbles</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">dots</td>
+<td style="text-align: left;">x, y, colour, size, shape</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dots on sticks</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">rules, dots</td>
+<td style="text-align: left;">x a name, y</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">from one to another (a dumbbell)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">rules, dots</td>
+<td style="text-align: left;">y a name, x, x2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">cells (a heat map)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">cells</td>
+<td style="text-align: left;">x, y, colour</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a calendar</td>
+<td style="text-align: left;">made: which week</td>
+<td style="text-align: left;">cells</td>
+<td style="text-align: left;">x the week, y the day, colour</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">any of these, many times</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">panels by a column, or by two</td>
+</tr>
+</tbody>
+</table>
+<p>Each of them is on the sheet. Which are worth a function of their
+own, with its name and its options, is for when the charts are
+implemented; each would be a few lines that make a layer.</p>
+<h1 id="a-programs-own">A program's own</h1>
+<p>These four are the last row of the sheet, and are compiled as they
+stand here. <code>TURN</code> is once round in radians, and
+<code>ARROW_LENGTH</code> the second of a program's channels,
+<code>(enum dj_chart_channel)(D_CHART_OWN + 1)</code>.</p>
+<p><strong>A step</strong> makes a table of another. It copies what it
+leaves alone, and says what is wrong in the table that it makes.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// the mean of each number and of the few before it</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">bool</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>run_means<span class="op">(</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_step<span class="op">*</span>  _step<span class="op">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_frame<span class="op">*</span> _from<span class="op">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_chart_frame<span class="op">*</span>       _out</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_column<span class="op">*</span> of    <span class="op">=</span> d_chart_frame_need<span class="op">(</span>_from<span class="op">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>                                                             _step<span class="op">-&gt;</span>of<span class="op">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>                                                             <span class="op">&amp;</span>_out<span class="op">-&gt;</span>fault<span class="op">);</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span><span class="op">*</span>                       means <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">// the table as it is, and a column more</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span> <span class="op">(</span>of<span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>         <span class="op">(</span>d_chart_frame_take<span class="op">(</span>_out<span class="op">,</span> _from<span class="op">,</span> NULL<span class="op">,</span> _from<span class="op">-&gt;</span>rows<span class="op">))</span> <span class="op">)</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        means <span class="op">=</span> d_chart_frame_numbers<span class="op">(</span>_out<span class="op">,</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>                                      _step<span class="op">-&gt;</span>as<span class="op">,</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>                                      D_CHART_NUMBER<span class="op">,</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>                                      _from<span class="op">-&gt;</span>rows<span class="op">);</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>means<span class="op">)</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> d_chart_frame_undo<span class="op">(</span>_out<span class="op">);</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">uint32_t</span> row <span class="op">=</span> <span class="dv">0</span><span class="bu">u</span><span class="op">;</span> row <span class="op">&lt;</span> _from<span class="op">-&gt;</span>rows<span class="op">;</span> <span class="op">++</span>row<span class="op">)</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        <span class="dt">double</span> sum   <span class="op">=</span> <span class="dv">0</span><span class="er">.0</span><span class="op">;</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>        <span class="dt">double</span> count <span class="op">=</span> <span class="dv">0</span><span class="er">.0</span><span class="op">;</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">uint32_t</span> back <span class="op">=</span> <span class="dv">0</span><span class="bu">u</span><span class="op">;</span> <span class="op">(</span> <span class="op">(</span>back <span class="op">&lt;=</span> row<span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>                                   <span class="op">(</span>back <span class="op">&lt;</span> _step<span class="op">-&gt;</span>kind<span class="op">)</span> <span class="op">);</span> <span class="op">++</span>back<span class="op">)</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>            <span class="dt">const</span> <span class="dt">double</span> value <span class="op">=</span> d_chart_column_value<span class="op">(</span>of<span class="op">,</span> row <span class="op">-</span> back<span class="op">);</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>            sum   <span class="op">+=</span> <span class="op">(</span>d_chart_is_number<span class="op">(</span>value<span class="op">))</span> <span class="op">?</span> value <span class="op">:</span> <span class="dv">0</span><span class="er">.0</span><span class="op">;</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>            count <span class="op">+=</span> <span class="op">(</span>d_chart_is_number<span class="op">(</span>value<span class="op">))</span> <span class="op">?</span> <span class="fl">1.0</span> <span class="op">:</span> <span class="dv">0</span><span class="er">.0</span><span class="op">;</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>        <span class="co">// 0 of 0 is no number, and that is what is missing</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>        means<span class="op">[</span>row<span class="op">]</span> <span class="op">=</span> sum <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="co">// &quot;mean&quot;, of &quot;sold&quot;, over seven rows</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="kw">struct</span> dj_chart_step</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>means_of_week<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_chart_step step <span class="op">=</span> d_chart_step_as<span class="op">(</span>d_chart_step_of<span class="op">(&amp;</span>run_means<span class="op">),</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>                                                <span class="st">&quot;mean&quot;</span><span class="op">);</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>    step<span class="op">.</span>of   <span class="op">=</span> <span class="st">&quot;sold&quot;</span><span class="op">;</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>    step<span class="op">.</span>kind <span class="op">=</span> <span class="dv">7</span><span class="bu">u</span><span class="op">;</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> step<span class="op">;</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>It is used as any other:
+<code>d_chart_step(line, means_of_week());</code></p>
+<p><strong>A measure</strong> is where on a straight line a number is,
+and which number is there. The rest of its functions are those of a
+plain scale until it has others.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// how likely a thing is, by its odds</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">double</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>odds_bend<span class="op">(</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_scale<span class="op">*</span> _scale<span class="op">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span>                       _value</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="dt">void</span><span class="op">)</span>_scale<span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log<span class="op">(</span>_value <span class="op">/</span> <span class="op">(</span><span class="fl">1.0</span> <span class="op">-</span> _value<span class="op">));</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">double</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>odds_unbend<span class="op">(</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_scale<span class="op">*</span> _scale<span class="op">,</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span>                       _place</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="dt">void</span><span class="op">)</span>_scale<span class="op">;</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1.0</span> <span class="op">+</span> exp<span class="op">(-</span>_place<span class="op">));</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">bool</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>odds_holds<span class="op">(</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_scale<span class="op">*</span> _scale<span class="op">,</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span>                       _value</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="dt">void</span><span class="op">)</span>_scale<span class="op">;</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span> <span class="op">(</span>_value <span class="op">&gt;</span> <span class="dv">0</span><span class="er">.0</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>             <span class="op">(</span>_value <span class="op">&lt;</span> <span class="fl">1.0</span><span class="op">)</span> <span class="op">);</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="co">// the ticks a person would want of it, where whole steps would do</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">uint32_t</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>odds_ticks<span class="op">(</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_scale<span class="op">*</span> _scale<span class="op">,</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span><span class="op">*</span>                      _out<span class="op">,</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint32_t</span>                     _room</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>    <span class="dt">static</span> <span class="dt">const</span> <span class="dt">double</span> TICKS<span class="op">[</span><span class="dv">7</span><span class="op">]</span> <span class="op">=</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span> <span class="dv">0</span><span class="er">.01</span><span class="op">,</span> <span class="dv">0</span><span class="er">.05</span><span class="op">,</span> <span class="dv">0</span><span class="er">.2</span><span class="op">,</span> <span class="dv">0</span><span class="er">.5</span><span class="op">,</span> <span class="dv">0</span><span class="er">.8</span><span class="op">,</span> <span class="dv">0</span><span class="er">.95</span><span class="op">,</span> <span class="dv">0</span><span class="er">.99</span> <span class="op">};</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint32_t</span>            count    <span class="op">=</span> <span class="dv">0</span><span class="bu">u</span><span class="op">;</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">uint32_t</span> at <span class="op">=</span> <span class="dv">0</span><span class="bu">u</span><span class="op">;</span> at <span class="op">&lt;</span> <span class="dv">7</span><span class="bu">u</span><span class="op">;</span> <span class="op">++</span>at<span class="op">)</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span> <span class="op">(</span>TICKS<span class="op">[</span>at<span class="op">]</span> <span class="op">&gt;=</span> _scale<span class="op">-&gt;</span>begin<span class="op">)</span>  <span class="op">&amp;&amp;</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>             <span class="op">(</span>TICKS<span class="op">[</span>at<span class="op">]</span> <span class="op">&lt;=</span> _scale<span class="op">-&gt;</span>end<span class="op">)</span>    <span class="op">&amp;&amp;</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>             <span class="op">(</span>count <span class="op">&lt;</span> _room<span class="op">)</span> <span class="op">)</span></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>            _out<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> TICKS<span class="op">[</span>at<span class="op">];</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>            count      <span class="op">+=</span> <span class="dv">1</span><span class="bu">u</span><span class="op">;</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> <span class="kw">struct</span> dj_chart_measure ODDS <span class="op">=</span></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span> <span class="st">&quot;odds&quot;</span><span class="op">,</span> <span class="op">&amp;</span>odds_bend<span class="op">,</span> <span class="op">&amp;</span>odds_unbend<span class="op">,</span> <span class="op">&amp;</span>odds_holds<span class="op">,</span> NULL<span class="op">,</span> <span class="op">&amp;</span>odds_ticks<span class="op">,</span> NULL <span class="op">};</span></span></code></pre></div>
+<p><code>d_chart_scale(&amp;chart, D_CHART_Y)-&gt;measure = &amp;ODDS;</code></p>
+<p><strong>A space</strong> is where a point is, by its two parts of the
+way. Its lines, the outlines of its boxes and where its words go are
+found from that alone, bent as it bends.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// a spiral: x goes along it, and y out from it</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="kw">struct</span> dj_point2d</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>spiral_place<span class="op">(</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_space<span class="op">*</span> _space<span class="op">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_rect2d             _plot<span class="op">,</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span>                       _x<span class="op">,</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span>                       _y</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">double</span>      along <span class="op">=</span> _x <span class="op">*</span> _space<span class="op">-&gt;</span>sweep<span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">double</span>      most  <span class="op">=</span> fmin<span class="op">(</span>_plot<span class="op">.</span>x1 <span class="op">-</span> _plot<span class="op">.</span>x0<span class="op">,</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>                                   _plot<span class="op">.</span>y1 <span class="op">-</span> _plot<span class="op">.</span>y0<span class="op">)</span> <span class="op">/</span> <span class="fl">2.0</span><span class="op">;</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">double</span>      out   <span class="op">=</span> most <span class="op">*</span> <span class="op">(</span><span class="dv">0</span><span class="er">.8</span> <span class="op">+</span> along <span class="op">+</span> <span class="op">(</span><span class="dv">0</span><span class="er">.9</span> <span class="op">*</span> _y<span class="op">))</span> <span class="op">/</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>                              <span class="op">(</span>_space<span class="op">-&gt;</span>sweep <span class="op">+</span> <span class="fl">1.7</span><span class="op">);</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_point2d at<span class="op">;</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    at<span class="op">.</span>x <span class="op">=</span> <span class="op">((</span>_plot<span class="op">.</span>x0 <span class="op">+</span> _plot<span class="op">.</span>x1<span class="op">)</span> <span class="op">/</span> <span class="fl">2.0</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span>out <span class="op">*</span> sin<span class="op">(</span>along <span class="op">*</span> TURN<span class="op">));</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    at<span class="op">.</span>y <span class="op">=</span> <span class="op">((</span>_plot<span class="op">.</span>y0 <span class="op">+</span> _plot<span class="op">.</span>y1<span class="op">)</span> <span class="op">/</span> <span class="fl">2.0</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span>out <span class="op">*</span> cos<span class="op">(</span>along <span class="op">*</span> TURN<span class="op">));</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> at<span class="op">;</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="co">// three times round</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="kw">struct</span> dj_chart_space</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>spiral<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_chart_space space <span class="op">=</span> d_chart_space_of<span class="op">(</span><span class="st">&quot;spiral&quot;</span><span class="op">,</span> <span class="op">&amp;</span>spiral_place<span class="op">);</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    space<span class="op">.</span>sweep <span class="op">=</span> <span class="fl">3.0</span><span class="op">;</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> space<span class="op">;</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>chart.options.space = spiral();</code></p>
+<p><strong>A mark</strong> asks the pen it is given: where a row is,
+what is in a channel, what paint it has. It never sees a scale.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// arrows: the way each points and how long it is are channels of its own</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>draw_arrows<span class="op">(</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_mark<span class="op">*</span> _mark<span class="op">,</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_chart_pen<span class="op">*</span>  _pen<span class="op">,</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">uint32_t</span><span class="op">*</span>             _rows<span class="op">,</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint32_t</span>                    _count</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">uint32_t</span> at <span class="op">=</span> <span class="dv">0</span><span class="bu">u</span><span class="op">;</span> at <span class="op">&lt;</span> _count<span class="op">;</span> <span class="op">++</span>at<span class="op">)</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">uint32_t</span>    row  <span class="op">=</span> _rows<span class="op">[</span>at<span class="op">];</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">double</span>      turn <span class="op">=</span> d_chart_pen_value<span class="op">(</span>_pen<span class="op">,</span> D_CHART_OWN<span class="op">,</span> row<span class="op">);</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="dt">const</span> <span class="dt">double</span>      size <span class="op">=</span> d_chart_pen_value<span class="op">(</span>_pen<span class="op">,</span> ARROW_LENGTH<span class="op">,</span> row<span class="op">);</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> dj_point2d foot<span class="op">;</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> dj_point2d way<span class="op">;</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> dj_point2d tip<span class="op">;</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> dj_path2d  path<span class="op">;</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span> <span class="op">(!</span>d_chart_pen_point<span class="op">(</span>_pen<span class="op">,</span> row<span class="op">,</span> <span class="op">&amp;</span>foot<span class="op">))</span> <span class="op">||</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>             <span class="op">(!</span>d_chart_is_number<span class="op">(</span>turn <span class="op">+</span> size<span class="op">))</span> <span class="op">)</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>        way<span class="op">.</span>x <span class="op">=</span> size <span class="op">*</span> sin<span class="op">(</span>turn<span class="op">);</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>        way<span class="op">.</span>y <span class="op">=</span> <span class="op">-</span>size <span class="op">*</span> cos<span class="op">(</span>turn<span class="op">);</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        tip<span class="op">.</span>x <span class="op">=</span> foot<span class="op">.</span>x <span class="op">+</span> way<span class="op">.</span>x<span class="op">;</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>        tip<span class="op">.</span>y <span class="op">=</span> foot<span class="op">.</span>y <span class="op">+</span> way<span class="op">.</span>y<span class="op">;</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>        d_path2d_init<span class="op">(&amp;</span>path<span class="op">);</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>        d_path2d_move_to<span class="op">(&amp;</span>path<span class="op">,</span> foot<span class="op">.</span>x<span class="op">,</span> foot<span class="op">.</span>y<span class="op">);</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>        d_path2d_line_to<span class="op">(&amp;</span>path<span class="op">,</span> tip<span class="op">.</span>x<span class="op">,</span> tip<span class="op">.</span>y<span class="op">);</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>        d_path2d_add_barbs<span class="op">(&amp;</span>path<span class="op">,</span> tip<span class="op">,</span> way<span class="op">,</span> <span class="fl">4.0</span><span class="op">,</span> <span class="dv">0</span><span class="er">.5</span><span class="op">);</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>        <span class="kw">struct</span> dj_scene2d_item<span class="op">*</span> arrow <span class="op">=</span> d_chart_pen_path<span class="op">(</span>_pen<span class="op">,</span> <span class="op">&amp;</span>path<span class="op">);</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>        arrow<span class="op">-&gt;</span>stroke <span class="op">=</span> d_chart_pen_stroke<span class="op">(</span>_mark<span class="op">,</span> _pen<span class="op">,</span> row<span class="op">);</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>        d_chart_pen_done<span class="op">(</span>_mark<span class="op">,</span> _pen<span class="op">,</span> row<span class="op">,</span> arrow<span class="op">);</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="kw">struct</span> dj_chart_mark</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>arrows<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_chart_mark mark <span class="op">=</span> d_chart_mark_of<span class="op">(</span><span class="st">&quot;arrows&quot;</span><span class="op">,</span> <span class="op">&amp;</span>draw_arrows<span class="op">);</span></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>    mark<span class="op">.</span>key   <span class="op">=</span> D_KEY2D_LINE<span class="op">;</span></span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>    mark<span class="op">.</span>width <span class="op">=</span> <span class="fl">1.5</span><span class="op">;</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mark<span class="op">;</span></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>d_chart_bind(wind, D_CHART_OWN, "way");</code> and
+<code>d_chart_bind(wind, ARROW_LENGTH, "speed");</code></p>
+<h1 id="when-something-is-wrong">When something is wrong</h1>
+<p>Nothing here aborts. A chart and a table each keep the first thing
+that was wrong with them, as a code and as a sentence that says what was
+asked and what there is:</p>
+<ul>
+<li><code>there is no column 'yaer'; there is 'year'</code></li>
+<li><code>what is on x is names, and 'log' is a measure of numbers</code></li>
+<li><code>lines are drawn by their x, and nothing says what that is</code></li>
+<li><code>column 'units' has 3 rows, and the others 4</code></li>
+</ul>
+<p>A chart that is drawn of a table with something wrong says what the
+table does, so one test at the end is enough. Memory that runs out is
+said the same way.</p>
+<p>A number that is missing, infinite, or has no place on its scale is
+not drawn, and breaks the line that goes through it. It is no fault:
+data has holes.</p>
+<h1 id="what-is-not-in-it-yet">What is not in it yet</h1>
+<p>In the order they seem worth having (recommended, not ruled):</p>
+<ol type="1">
+<li><strong>The charts by name</strong>, in C and in C++, as said
+above.</li>
+<li><strong>More steps</strong>: a density, a regression with its band,
+a moving mean, a hexagon's bins, a treemap's boxes. Each is a
+<code>run</code>.</li>
+<li><strong>Taking rows on</strong> at a table's end, for data that
+comes in while it is looked at. A table is copied whole today.</li>
+<li><strong>Geography</strong>: a space for a map takes a point that
+knows both its numbers before it is bent, and a space here is given
+parts. A step that projects two columns does it now, and is enough for
+points and outlines.</li>
+<li><strong>A second reading of the keys</strong>: a click on one that
+hides what it stands for is a program's to do with
+<code>d_chart_find</code> and a step, and could be the module's.</li>
+</ol>
+<h1 id="how-it-was-tried">How it was tried</h1>
+<p>Measured on 2026.12.26, on Linux with GCC 13 and Clang 18.</p>
+<ul>
+<li>Two suites, <code>c_chart_tests</code> and
+<code>cpp_chart_tests</code>: what is drawn is held to the numbers it is
+drawn of. Every day of eight centuries goes through the calendar and
+back.</li>
+<li>More than a million random charts under the address and undefined
+behaviour sanitizers, the last 300,000 of them on the code as it is:
+random tables with holes, infinities and numbers from 1e-30 to 1e300;
+random steps, marks, bindings, measures, scales and spaces, some of them
+a program's own. About one in four can be drawn, and the rest say why
+not. No place in a picture was not a number, and the sanitizers had
+nothing to say.</li>
+<li>A chart of three layers in panels asks for memory 680 times. Each of
+these was made to fail, by itself and with all that came after it. Every
+one was said, and nothing leaked.</li>
+<li>A million rows, in a Release build on one core: the table 0.02 s; a
+line 0.4 s; a million dots 0.3 s; bins, counted, 0.2 s; the five numbers
+of three boxes 0.1 s; cells of two sets of bins 0.3 s. Written to files
+the line is 130 KB of SVG, and looks as it did with every one of its
+points. A million dots are 109 MB and take 10 s: bins or cells say more
+of them.</li>
+</ul>
+<p>Not tried: MSVC, and any Windows but as MinGW compiles it.</p>
+</body>
+</html>
