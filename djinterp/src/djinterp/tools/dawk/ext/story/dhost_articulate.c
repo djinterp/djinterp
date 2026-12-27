@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_articulate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // corresponding header
 // std
@@ -1313,10 +1313,14 @@ d_internal_named_slides(
         }
     }
 
-    qsort(*_parts,
-          *_count,
-          sizeof(**_parts),
-          d_internal_compare_parts);
+    // a package with no slide has no list to order
+    if (*_count > 0u)
+    {
+        qsort(*_parts,
+              *_count,
+              sizeof(**_parts),
+              d_internal_compare_parts);
+    }
 
     return true;
 }

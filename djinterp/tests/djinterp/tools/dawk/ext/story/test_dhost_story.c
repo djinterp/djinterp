@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/story/test_dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -752,6 +752,7 @@ d_tests_fallback
   Tests the following:
   - without a scene list the slides follow their part names, numerically
   - and the story notes it
+  - a package with no slide at all opens as a story of none
 */
 static
 void
@@ -792,6 +793,33 @@ d_tests_fallback(
                          "order of their part names")
                   != NULL,
                   "the story notes the order it fell back to");
+    d_story_free(story);
+
+    // one part, and it is no slide
+    struct dj_zip* const bare = d_zip_new();
+
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/bare.story",
+                   _work);
+    d_tests_check( (bare)                          &&
+                   (d_tests_add_text(bare,
+                                     "story/story.xml",
+                                     "<story/>"))  &&
+                   (d_zip_save(bare,
+                               path,
+                               why,
+                               sizeof(why))),
+                  "a package with no slide is written");
+    d_zip_free(bare);
+    story = d_story_open(path,
+                         drivers,
+                         1u,
+                         why,
+                         sizeof(why));
+    d_tests_check( (story) &&
+                   (d_story_slide_count(story) == 0u),
+                  "it opens as a story of none");
     d_story_free(story);
 
     return;
