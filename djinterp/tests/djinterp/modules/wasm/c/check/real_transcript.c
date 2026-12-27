@@ -8,6 +8,9 @@
 * (whose decimal digits end soon, so that a precision often cuts at an exact
 * half), and the edges (the least subnormal, the greatest double, powers of
 * ten), each through %e, %f, %g, %#g and %a at a precision drawn for it.
+* glibc leaves out %#g's zeros where rounding carries a number into the e
+* style (%#g of 999999.5 is "1.e+06", not C's "1.00000e+06"), so a build
+* over glibc writes what %#e does there, which C says is the same.
 *   Reading: random decimal texts of 1 to 40 digits and exponents from -350
 * to 310; every case's exact halfway point between two neighbouring doubles,
 * written whole (up to 768 digits), which must round to the even one; the
@@ -32,7 +35,7 @@
 * path:      /tests/djinterp/modules/wasm/c/check/real_transcript.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // glibc's strtof128 and _Float128, where the native long double is not
@@ -46,7 +49,7 @@
 #include <stdint.h>  // uint64_t, uint32_t
 #include <stdio.h>   // printf, snprintf
 #include <stdlib.h>  // strtof, strtod, strtold, strtof128, getenv, strtol
-#include <string.h>  // memcpy, strlen
+#include <string.h>  // memcpy, strchr, strlen
 
 
 // dj_check_quad, D_CHECK_STRTOQ
@@ -182,6 +185,68 @@ d_check_real_record(
     return;
 }
 
+#if defined(__GLIBC__)
+
+/**
+ * @brief Writes %#g's text again as C has it, where it is in the e style: the
+ *        digits, and every zero, that %#e writes of one fewer place.
+ *
+ * @note glibc 2.39 leaves the zeros out where rounding carries a number of
+ *       all nines into that style: "1.e+06" for 999999.5.
+ *
+ * @param[in,out] _text      what %#g wrote.
+ * @param[in]     _capacity  _text's size in bytes.
+ * @param[in]     _conv      'g' or 'G'.
+ * @param[in]     _p         the precision.
+ * @param[in]     _x         the double.
+ */
+static
+void
+d_check_real_alternate(
+    char*  _text,
+    size_t _capacity,
+    char   _conv,
+    int    _p,
+    double _x
+)
+{
+    char      text[64];
+    const int digits = (_p == 0) ? 1 : _p;
+
+    snprintf(text,
+             sizeof(text),
+             (_conv == 'G') ? "%#.*E" : "%#.*e",
+             digits - 1,
+             _x);
+
+    const char* mark = strchr(text,
+                              (_conv == 'G') ? 'E' : 'e');
+
+    // no exponent: an infinity or a NaN
+    if (mark == NULL)
+    {
+        return;
+    }
+
+    const long exponent = strtol(mark + 1,
+                                 NULL,
+                                 10);
+
+    // the e style, by the exponent after rounding
+    if ( (exponent < -4) ||
+         (exponent >= digits) )
+    {
+        snprintf(_text,
+                 _capacity,
+                 "%s",
+                 text);
+    }
+
+    return;
+}
+
+#endif  // __GLIBC__
+
 /**
  * @brief Records one double through each conversion, at precisions drawn for
  *        it.
@@ -217,6 +282,21 @@ d_check_real_print(
              sizeof(text),
              format,
              _x);
+
+#if defined(__GLIBC__)
+    // %#g as C has it
+    if ( (alt) &&
+         ( (conv == 'g') ||
+           (conv == 'G') ) )
+    {
+        d_check_real_alternate(text,
+                               sizeof(text),
+                               conv,
+                               p,
+                               _x);
+    }
+#endif  // __GLIBC__
+
     snprintf(line,
              sizeof(line),
              "%s %s|%a",
