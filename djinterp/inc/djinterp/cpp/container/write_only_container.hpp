@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/container/write_only_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_WRITE_ONLY_CONTAINER_HPP

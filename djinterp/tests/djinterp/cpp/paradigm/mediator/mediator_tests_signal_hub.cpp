@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_signal_hub.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test] : mediator_tests_signal_hub.cpp
 //   The named-channel multicast signal hub (section 6): connect (and the

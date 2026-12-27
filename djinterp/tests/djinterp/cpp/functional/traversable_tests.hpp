@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

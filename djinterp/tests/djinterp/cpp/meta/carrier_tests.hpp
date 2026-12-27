@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_META_CARRIER_TESTS_

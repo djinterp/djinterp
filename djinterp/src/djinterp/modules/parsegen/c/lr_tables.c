@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_tables.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std

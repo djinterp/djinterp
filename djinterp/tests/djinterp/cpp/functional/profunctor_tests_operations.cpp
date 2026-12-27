@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_operations.cpp
 //   Section III - dimap / lmap / rmap and the profunctor laws.

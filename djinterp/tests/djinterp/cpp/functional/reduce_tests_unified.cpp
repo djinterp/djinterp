@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_unified.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  reduce_tests_unified.cpp
 //   IV. The step/driver split - the header's thesis, put on trial: "the same

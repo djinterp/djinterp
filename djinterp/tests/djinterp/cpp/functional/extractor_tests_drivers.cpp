@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_drivers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <map>  // std::map

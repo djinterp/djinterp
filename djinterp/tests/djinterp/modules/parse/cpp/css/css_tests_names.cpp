@@ -8,8 +8,8 @@
 * requires:  C++11 <--> C++26
 * path:      /tests/djinterp/modules/parse/cpp/css/css_tests_names.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.29
-*                                                            revised: 2026.12.29
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // djinterp

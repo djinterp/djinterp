@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/flat_tests_tag.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "flat_tests.hpp"  // the suite's declarations

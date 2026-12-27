@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
 

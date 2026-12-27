@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SYNTAX_TESTS_H

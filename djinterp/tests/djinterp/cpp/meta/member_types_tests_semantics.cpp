@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests_semantics.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "member_types_tests.hpp"  // the suite's declarations

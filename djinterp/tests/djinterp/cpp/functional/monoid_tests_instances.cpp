@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_instances.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  monoid_tests_instances.cpp
 //   Section III - INSTANCES (each type's combine + identity + monoid laws).

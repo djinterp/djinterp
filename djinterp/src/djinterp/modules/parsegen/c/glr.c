@@ -39,7 +39,7 @@
 * path:      /src/djinterp/modules/parsegen/c/glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std

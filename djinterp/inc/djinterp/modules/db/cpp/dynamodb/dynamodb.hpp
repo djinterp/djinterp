@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_DYNAMODB_HPP

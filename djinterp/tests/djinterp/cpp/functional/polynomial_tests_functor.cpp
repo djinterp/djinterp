@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_functor.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_functor.cpp
 //   Section III - functor_traits specialisations, functor_map, the functor

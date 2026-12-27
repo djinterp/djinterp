@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std

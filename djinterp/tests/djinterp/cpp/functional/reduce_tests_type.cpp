@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_type.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  reduce_tests_type.cpp
 //   III. reduce_ct over a std::tuple - the TYPE domain. The recursion walks the

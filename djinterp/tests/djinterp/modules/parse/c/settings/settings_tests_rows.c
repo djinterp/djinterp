@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/settings/settings_tests_rows.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./settings_tests.h"  // corresponding header
 

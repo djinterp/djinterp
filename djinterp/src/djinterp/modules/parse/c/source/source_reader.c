@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/source/source_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // corresponding header
 // std

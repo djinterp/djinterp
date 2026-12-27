@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

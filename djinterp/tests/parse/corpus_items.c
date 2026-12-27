@@ -8,7 +8,7 @@
 * path:      /tests/parse/corpus_items.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // items over a corpus: counts, recognizer failures, and the indentation
 // convention measured against the structure's level and pp-depth

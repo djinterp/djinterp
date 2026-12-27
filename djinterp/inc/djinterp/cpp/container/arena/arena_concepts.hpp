@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/arena/arena_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.07
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

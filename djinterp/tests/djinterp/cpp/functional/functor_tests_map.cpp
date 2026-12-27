@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_map.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  functor_tests_map.cpp
 //   Section II - functor_map (fmap), the one operation, and the functor laws.

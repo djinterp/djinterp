@@ -8,7 +8,7 @@
 * path:      /tests/parse/corpus_lex.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // corpus driver: lex every file given and report totals and defects
 #include "../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"

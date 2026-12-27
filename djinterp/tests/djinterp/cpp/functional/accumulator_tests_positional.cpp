@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_positional.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <vector>  // std::vector

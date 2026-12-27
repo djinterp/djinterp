@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

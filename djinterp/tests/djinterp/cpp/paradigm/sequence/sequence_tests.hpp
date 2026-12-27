@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_SEQUENCE_TESTS_

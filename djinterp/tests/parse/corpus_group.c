@@ -8,7 +8,7 @@
 * path:      /tests/parse/corpus_group.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // grouping over a corpus: balance, depth, and the files that are not balanced
 #include "../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"

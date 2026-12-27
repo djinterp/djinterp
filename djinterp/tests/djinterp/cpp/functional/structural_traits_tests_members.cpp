@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_members.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_members.cpp
 //   Section I - has_match_result_type and has_find_method: the pattern

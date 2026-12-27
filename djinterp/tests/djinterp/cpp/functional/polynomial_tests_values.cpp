@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_values.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_values.cpp
 //   Section I - value-level poly_* vocabulary (var/unit/const/sum/product).

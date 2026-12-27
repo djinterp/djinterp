@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_vector.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  traversable_tests_vector.cpp
 //   The std::vector instance - the one concrete traversable the header ships:

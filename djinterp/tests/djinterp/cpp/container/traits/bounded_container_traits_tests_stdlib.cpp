@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <array>  // std::array

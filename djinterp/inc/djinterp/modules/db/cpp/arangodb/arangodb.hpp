@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_ARANGODB_HPP

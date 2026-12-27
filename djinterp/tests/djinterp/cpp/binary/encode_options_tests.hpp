@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_OPTIONS_TESTS_

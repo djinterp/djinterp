@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_aliases.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_aliases.cpp
 //   Section III - the _v variable-template shorthands (C++14+).

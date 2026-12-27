@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations

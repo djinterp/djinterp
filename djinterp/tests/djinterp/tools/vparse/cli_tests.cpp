@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/tools/vparse/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../src/djinterp/tools/vparse/cli/cli.hpp"     // the unit under test
 #include "../../../../src/djinterp/tools/vparse/cli/report.hpp"  // json_quote

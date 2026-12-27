@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "contravariant_tests.hpp"  // the suite's declarations

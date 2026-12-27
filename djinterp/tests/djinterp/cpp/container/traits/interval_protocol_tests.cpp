@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/interval_protocol_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/container/traits/interval_protocol.hpp"  // the header under test
 #include "../../../../../inc/djinterp/cpp/container/traits/container_traits.hpp"  // has_valid_size_interval_v

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/pack_element_tests_bounds.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "pack_element_tests.hpp"  // the suite's declarations

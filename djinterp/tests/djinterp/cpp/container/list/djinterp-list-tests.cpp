@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/list/djinterp-list-tests.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.04
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "../../../../../inc/djinterp/cpp/container/list/list.hpp"

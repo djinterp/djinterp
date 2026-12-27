@@ -40,7 +40,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/run_foundation_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-#                                                            revised: 2026.12.29
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C

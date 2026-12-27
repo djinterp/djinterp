@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/c/functional/monoid.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

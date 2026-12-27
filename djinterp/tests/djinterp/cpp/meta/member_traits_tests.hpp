@@ -58,7 +58,7 @@
 * path:      /tests/djinterp/cpp/meta/member_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TRAITS_TESTS_

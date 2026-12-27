@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/c/container/graph/graph_algo.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

@@ -19,7 +19,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/expected_sections.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.12.29
+#                                                            revised: 2026.12.26
 
 # the C suites: common 21, types 21, validators 27, extra checks 11, sets
 # and mappings 13, numbers with units 10, the file system 8, options 19,

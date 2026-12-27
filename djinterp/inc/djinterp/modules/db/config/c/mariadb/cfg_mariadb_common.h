@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

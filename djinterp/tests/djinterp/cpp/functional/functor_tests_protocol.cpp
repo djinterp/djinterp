@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]  functor_tests_protocol.cpp
 //   Section I - functor_traits, is_functor (+ _v), and the deliberate absence

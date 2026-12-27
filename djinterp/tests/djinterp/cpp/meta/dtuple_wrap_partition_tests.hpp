@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_DTUPLE_WRAP_PARTITION_TESTS_

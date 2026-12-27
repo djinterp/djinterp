@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/ordered_container_tests_algorithms.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // djinterp

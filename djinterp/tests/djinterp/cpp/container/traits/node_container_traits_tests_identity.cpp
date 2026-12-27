@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_identity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations

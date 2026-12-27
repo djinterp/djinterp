@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_vocabulary.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // djinterp

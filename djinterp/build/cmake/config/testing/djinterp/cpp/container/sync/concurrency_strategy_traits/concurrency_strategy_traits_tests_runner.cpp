@@ -11,7 +11,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/sync/concurrency_strategy_traits/concurrency_strategy_traits_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 

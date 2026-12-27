@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_extend.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // djinterp

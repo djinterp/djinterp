@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/test_functional_parity_quantifiers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 /*
 test_functional_parity_quantifiers.cpp

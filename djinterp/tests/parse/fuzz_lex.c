@@ -8,7 +8,7 @@
 * path:      /tests/parse/fuzz_lex.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // fuzz the scanner and the literal decoder: random token soup, no crash, no
 // runaway, and every literal token decoded under a sink.  Pass 1 is ASCII and

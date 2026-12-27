@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_seal.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "write_only_container_tests.hpp"  // the suite's declarations

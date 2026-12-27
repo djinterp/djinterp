@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <tuple>  // std::tuple, std::get
