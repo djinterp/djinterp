@@ -173,3 +173,29 @@ foreach(_level IN LISTS DJINTERP_RENDER3D_TESTS_CXX_LEVELS)
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGET_DIRS
                  "${CMAKE_CURRENT_SOURCE_DIR}")
 endforeach()
+
+# -----------------------------------------------------------------------------
+# render2d: the faces of the module's C side, in the tree's own build alone,
+# whose library they link; at the module's floor and at C++20
+# -----------------------------------------------------------------------------
+if(COMMAND djinterp_add_test_executable)
+    foreach(_level 11 20)
+        set(_target cpp_render2d_tests_cxx${_level})
+
+        djinterp_add_test_executable(${_target}
+            SOURCES
+                "${CMAKE_CURRENT_LIST_DIR}/render2d_tests_runner.cpp"
+                "${_tests}/render2d_tests.cpp"
+            LIBRARIES
+                djinterp_c_render
+                djinterp_c_test
+            INCLUDES
+                "${_tests}")
+
+        # the level asked, not the C++20 every target is given
+        set_target_properties(${_target} PROPERTIES
+            CXX_STANDARD          ${_level}
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS        OFF)
+    endforeach()
+endif()
