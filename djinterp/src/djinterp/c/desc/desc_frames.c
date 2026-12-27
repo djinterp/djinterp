@@ -32,7 +32,7 @@
 * path:      /src/djinterp/c/desc/desc_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std
@@ -1842,6 +1842,8 @@ d_internal_desc_frames_marker(
     const struct dj_desc_grammar* g = &_session->grammar;
     struct dj_desc_frame          frame;  // filled before it is read
     uint32_t                      first = 0u;
+    const char*                   marker = NULL;  // the first mark's
+    size_t                        marker_size = 0u;
     const struct dj_desc_lexicon* layer = NULL;
     int                           own = -1;  // found when first asked
 
@@ -1897,13 +1899,24 @@ d_internal_desc_frames_marker(
                 continue;
             }
 
-            first = (first != 0u) ? first
-                : d_desc_symbol(_session,
-                                frame.marks[m].marker,
-                                frame.marks[m].marker_size);
+            // the first mark's, kept
+            if (marker == NULL)
+            {
+                marker      = frame.marks[m].marker;
+                marker_size = frame.marks[m].marker_size;
+            }
         }
 
         at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    // its symbol once the role is read no more: a name added may move the
+    // role's
+    if (marker != NULL)
+    {
+        first = d_desc_symbol(_session,
+                              marker,
+                              marker_size);
     }
 
     // the passive's adjuncts first, then the active's

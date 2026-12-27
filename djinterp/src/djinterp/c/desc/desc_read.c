@@ -26,7 +26,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -3615,11 +3615,12 @@ d_internal_desc_lemma(
         return;
     }
 
-    const char* lemma = d_desc_symbol_text(_r->session,
-                                           _e->symbol);
+    // the spot first: it adds its senses' names, which may move the lemma's
     const struct dj_desc_spot* spot = d_desc_internal_spot(_r->session,
                                                            _r->chart,
                                                            _s->pos);
+    const char* lemma = d_desc_symbol_text(_r->session,
+                                           _e->symbol);
 
     // each lexeme at the token, once each
     for (size_t i = 0; i < spot->count; ++i)
@@ -5138,11 +5139,12 @@ d_desc_internal_read_lemma(
         return 0;
     }
 
-    const char* lemma = d_desc_symbol_text(_session,
-                                           _e->symbol);
+    // the spot first: it adds its senses' names, which may move the lemma's
     const struct dj_desc_spot* spot = d_desc_internal_spot(_session,
                                                            _chart,
                                                            _at);
+    const char* lemma = d_desc_symbol_text(_session,
+                                           _e->symbol);
 
     // as d_internal_desc_lemma: an entry with that lemma or sense, in a
     // form that agrees with what the element wants; each set of features

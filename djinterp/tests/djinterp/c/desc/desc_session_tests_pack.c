@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -1212,6 +1212,104 @@ d_tests_desc_pack_senses(
     return;
 }
 
+// D_INTERNAL_TESTS_DESC_GROWN
+//   constant: the nouns two packs both have. The second's senses of them are
+// longer together than the names a session starts with.
+#define D_INTERNAL_TESTS_DESC_GROWN 120
+
+/*
+d_tests_desc_pack_names
+  A session's names, which reading adds to: a word's senses in the packs'
+domains, the first time it is read. Their table's texts move as it grows, so
+nothing may keep one's text over a read of another; the address sanitizer's
+job sees one that does.
+  Tests the following:
+  - many words, each read first in two packs' senses, are each read
+*/
+static void
+d_tests_desc_pack_names(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const heads[2] =
+    {
+        "pack test.far\nversion 1\nlanguage en\nir 0\n== lexicon\n",
+        "pack test.near\nversion 1\nlanguage en\nir 0\n== lexicon\n"
+    };
+    static const char sense[] =
+        " sense=what-the-second-pack-says-of-the-gadget-whose-number-in-the-"
+        "list-of-its-gadgets-is-";
+    static char           text[16384];
+    struct dj_desc*       session = d_desc_new(&dj_desc_en);
+    struct dj_desc_report report = { 0 };
+    char                  why[512] = { 0 };
+    int                   all = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "words read first in two packs' senses, as the "
+                            "session's names grow");
+
+    // each pack, its nouns the same: the first by name says no sense, so that
+    // the names reading adds are nearly all the second's senses
+    for (size_t p = 0; p < 2u; ++p)
+    {
+        struct dj_desc_pack* pack = NULL;
+        size_t               at   = strlen(heads[p]);
+
+        memcpy(text,
+               heads[p],
+               at + 1u);
+
+        // each noun, a line
+        for (int i = 0; i < D_INTERNAL_TESTS_DESC_GROWN; ++i)
+        {
+            at += (size_t)((p == 0u) ? snprintf(text + at,
+                                                sizeof(text) - at,
+                                                "noun gadget%d\n",
+                                                i)
+                                     : snprintf(text + at,
+                                                sizeof(text) - at,
+                                                "noun gadget%d%s%d\n",
+                                                i,
+                                                sense,
+                                                i));
+        }
+
+        D_TEST_CHECK(_suite,
+                     d_internal_tests_desc_pack_put(session,
+                                                    text,
+                                                    &pack,
+                                                    why,
+                                                    sizeof(why)) ==
+                     D_DESC_OK);
+    }
+
+    // each noun, read once
+    for (int i = 0; i < D_INTERNAL_TESTS_DESC_GROWN; ++i)
+    {
+        (void)snprintf(text,
+                       sizeof(text),
+                       "push the gadget%d",
+                       i);
+
+        // one that does not read
+        if (d_desc_read(session,
+                        text,
+                        strlen(text),
+                        &report) != D_DESC_OK)
+        {
+            all = 0;
+        }
+    }
+
+    D_TEST_CHECK(_suite,
+                 all);
+
+    d_desc_free(session);
+
+    return;
+}
+
 
 //==============================================================================
 // 6.  THE SECTION
@@ -1228,6 +1326,7 @@ d_tests_desc_packs
   - d_tests_desc_pack_stamp
   - d_tests_desc_pack_check
   - d_tests_desc_pack_senses
+  - d_tests_desc_pack_names
 */
 void
 d_tests_desc_packs(
@@ -1244,6 +1343,7 @@ d_tests_desc_packs(
     d_tests_desc_pack_stamp(_suite);
     d_tests_desc_pack_check(_suite);
     d_tests_desc_pack_senses(_suite);
+    d_tests_desc_pack_names(_suite);
 
     return;
 }
