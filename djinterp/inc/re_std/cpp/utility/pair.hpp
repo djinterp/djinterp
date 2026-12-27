@@ -16,6 +16,7 @@
 *              compliant). Move ctor / move assignment carry the
 *              standard's conditional-noexcept clauses where the
 *              required is_nothrow_* traits are available.
+*              From C++20 assignment and swap are constexpr too.
 *     C++98/03 default ctor + (const T1&, const T2&) ctor + templated
 *              converting copy ctor. No move support.
 *
@@ -308,7 +309,9 @@ is_nothrow_constructible<T2, U2&&>::value)
      * @param[in] _other  the pair to copy.
      * @return *this.
      */
-    pair& operator=(
+    RE_STD_CONSTEXPR_CPP20
+    pair&
+    operator=(
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         typename internal::copy_param<
             pair,
@@ -341,7 +344,9 @@ is_nothrow_constructible<T2, U2&&>::value)
     template<typename U1,
              typename U2>
 #endif
-    pair& operator=(
+    RE_STD_CONSTEXPR_CPP20
+    pair&
+    operator=(
         const pair<U1, U2>& _other
     )
     {
@@ -363,7 +368,9 @@ is_nothrow_constructible<T2, U2&&>::value)
      * @param[in] _other  the pair to move from.
      * @return *this.
      */
-    pair& operator=(
+    RE_STD_CONSTEXPR_CPP20
+    pair&
+    operator=(
         pair&& _other
     ) noexcept(
 is_nothrow_move_assignable<T1>::value &&
@@ -392,7 +399,9 @@ is_nothrow_move_assignable<T2>::value)
     template<typename U1,
              typename U2>
 #endif
-    pair& operator=(
+    RE_STD_CONSTEXPR_CPP20
+    pair&
+    operator=(
         pair<U1, U2>&& _other
     ) noexcept(
 is_nothrow_assignable<T1&, U1&&>::value &&
@@ -417,7 +426,9 @@ is_nothrow_assignable<T2&, U2&&>::value)
      *
      * @param[in,out] _other  the pair to exchange with.
      */
-    void swap(
+    RE_STD_CONSTEXPR_CPP20
+    void
+    swap(
         pair& _other
     ) RE_STD_NOEXCEPT_IF(
           internal::swap_exists<

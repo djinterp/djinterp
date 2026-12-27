@@ -178,6 +178,7 @@
 #include "../../../../inc/re_std/cpp/random/random"
 #include "../../../../inc/re_std/cpp/ranges/ranges"
 #include "../../../../inc/re_std/cpp/ratio/ratio"
+#include "../../../../inc/re_std/cpp/set/set"
 #include "../../../../inc/re_std/cpp/source_location/source_location"
 #include "../../../../inc/re_std/cpp/span/span"
 #include "../../../../inc/re_std/cpp/stack/stack"
@@ -298,6 +299,31 @@ namespace
     }
 
     /**
+     * @brief Tests a set and a multiset, as elements come and go.
+     *
+     * @return true if they hold what was put in, in order.
+     */
+    bool set_right()
+    {
+        re_std::set<int>      numbers;
+        re_std::multiset<int> many;
+
+        for (int i = 0; i < 9; ++i)
+        {
+            numbers.insert((i * 4) % 6);
+            many.insert((i * 4) % 6);
+        }
+
+        numbers.erase(numbers.begin());
+
+        return ( (numbers.size() == 2)     &&
+                 (*numbers.begin() == 2)   &&
+                 (*numbers.rbegin() == 4)  &&
+                 (many.size() == 9)        &&
+                 (many.count(2) == 3) );
+    }
+
+    /**
      * @brief Tests a deque, as it grows at both ends and between.
      *
      * @return true if it holds what was put in.
@@ -371,6 +397,7 @@ int main()
     failed += report("vectors", vectors_right());
     failed += report("list", list_right());
     failed += report("forward_list", forward_list_right());
+    failed += report("set", set_right());
     failed += report("deque", deque_right());
     failed += report("adaptors", adaptors_right());
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER

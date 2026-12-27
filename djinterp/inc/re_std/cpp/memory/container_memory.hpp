@@ -64,12 +64,15 @@ TABLE OF CONTENTS
     #include "./to_address.hpp"                   // to_address
     #include "../ranges/input_range.hpp"          // input_range
     #include "../ranges/ranges_access.hpp"        // begin
+    #include "../type_traits/false_type.hpp"      // false_type
     #include "../type_traits/is_convertible.hpp"  // is_convertible
     #include "../type_traits/is_empty.hpp"        // is_empty
     #include "../type_traits/is_final.hpp"        // is_final
+    #include "../type_traits/true_type.hpp"       // true_type
     #include "../type_traits/void_t.hpp"          // void_t
     #include "../utility/declval.hpp"             // declval
     #include "../utility/forward.hpp"             // forward
+    #include "../utility/move.hpp"                // move
 #endif
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -597,6 +600,28 @@ namespace internal
             decltype(re_std::declval<Type&>().allocate(std::size_t()))
         >;
 
+    // container_is_allocator
+    //   trait: whether Type is an allocator: not here.
+    template<typename Type,
+             typename = void>
+    struct container_is_allocator
+        : false_type
+    {};
+
+    // container_is_allocator<Type, container_if_allocator<Type> >
+    //   trait: it is.
+    template<typename Type>
+    struct container_is_allocator<Type, container_if_allocator<Type> >
+        : true_type
+    {};
+
+    // container_if_order
+    //   type: int where Type is no allocator, and nothing elsewhere: what a
+    // container is deduced from may be given either in one place.
+    template<typename Type>
+    using container_if_order =
+        typename enable_if<!container_is_allocator<Type>::value, int>::type;
+
     // container_size
     //   trait: what a container counts its elements in: nothing, where
     // Allocator is no allocator, so that no container is deduced of it.
@@ -687,6 +712,40 @@ namespace internal
         {}
 
         /**
+         * @brief Makes a head with an allocator, and what is to be beside it.
+         *
+         * @param[in] _allocator  the allocator.
+         * @param[in] _away       the room, or what a container has instead.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        container_head(
+            const Allocator& _allocator,
+            const Pointer&   _away
+        )
+            : Allocator(_allocator),
+              away(_away)
+        {}
+
+        #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+            /**
+             * @brief Makes a head with an allocator that is moved, and what is
+             *        to be beside it.
+             *
+             * @param[in,out] _allocator  the allocator.
+             * @param[in]     _away       the room, or what a container has
+             *                            instead.
+             */
+            RE_STD_CONSTEXPR_CPP20
+            container_head(
+                Allocator&&    _allocator,
+                const Pointer& _away
+            )
+                : Allocator(re_std::move(_allocator)),
+                  away(_away)
+            {}
+        #endif
+
+        /**
          * @brief Gives the allocator.
          *
          * @return it.
@@ -746,6 +805,40 @@ namespace internal
             : own(_allocator),
               away()
         {}
+
+        /**
+         * @brief Makes a head with an allocator, and what is to be beside it.
+         *
+         * @param[in] _allocator  the allocator.
+         * @param[in] _away       the room, or what a container has instead.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        container_head(
+            const Allocator& _allocator,
+            const Pointer&   _away
+        )
+            : own(_allocator),
+              away(_away)
+        {}
+
+        #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+            /**
+             * @brief Makes a head with an allocator that is moved, and what is
+             *        to be beside it.
+             *
+             * @param[in,out] _allocator  the allocator.
+             * @param[in]     _away       the room, or what a container has
+             *                            instead.
+             */
+            RE_STD_CONSTEXPR_CPP20
+            container_head(
+                Allocator&&    _allocator,
+                const Pointer& _away
+            )
+                : own(re_std::move(_allocator)),
+                  away(_away)
+            {}
+        #endif
 
         /**
          * @brief Gives the allocator.

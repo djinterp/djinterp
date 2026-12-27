@@ -17,8 +17,8 @@
 *
 * HOW TO USE
 * ----------
-*   For re_std's containers. What a program needs is in <list> and
-* <forward_list>.
+*   For re_std's containers. What a program needs is in <list>, <forward_list>
+* and <set>.
 *
 * OPTIONS
 * -------
@@ -581,6 +581,80 @@ namespace internal
 
             return;
         }
+    };
+
+    // node_keeper
+    //   class: an element in a node that no container has yet. It is destroyed,
+    // unless it is given to one.
+    template<typename Nodes>
+    class node_keeper
+    {
+        typedef typename Nodes::link           link;
+        typedef typename Nodes::node_allocator node_allocator;
+
+    public:
+        /**
+         * @brief Takes an element that has just been made.
+         *
+         * @param[in,out] _allocator  the allocator that its node is from.
+         * @param[in]     _at         the link to it.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        node_keeper(
+            node_allocator& _allocator,
+            link            _at
+        ) RE_STD_NOEXCEPT
+            : m_allocator(_allocator),
+              m_at(_at)
+        {}
+
+        /**
+         * @brief Destroys the element, if it is there still.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        ~node_keeper()
+        {
+            if (m_at != link())
+            {
+                Nodes::unmake(m_allocator,
+                              m_at);
+            }
+        }
+
+        /**
+         * @brief Gives the link.
+         *
+         * @return it.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        link
+        at() const RE_STD_NOEXCEPT
+        {
+            return m_at;
+        }
+
+        /**
+         * @brief Leaves the element to the caller.
+         *
+         * @return the link to it.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        link
+        give() RE_STD_NOEXCEPT
+        {
+            const link given = m_at;
+
+            m_at = link();
+
+            return given;
+        }
+
+    private:
+        node_keeper(const node_keeper&);
+        node_keeper& operator=(const node_keeper&);
+
+        node_allocator& m_allocator;
+        link            m_at;
     };
 
 

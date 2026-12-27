@@ -53,7 +53,9 @@ LEFT_OUT = {
     # what the containers ask of an allocator and do with their elements, and
     # what the container adaptors share, which is theirs to include
     'memory':  {'container_adaptor.hpp', 'container_elements.hpp',
-                'container_memory.hpp', 'container_nodes.hpp'},
+                'container_handle.hpp', 'container_memory.hpp',
+                'container_nodes.hpp', 'container_ordered.hpp',
+                'container_tree.hpp'},
     # those that take a std::ostream, which bring <locale> in too
     'print':   {'print_ostream.hpp'},
     # two traits of std's <iterator>, and one that needs what is not here yet

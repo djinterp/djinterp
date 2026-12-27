@@ -80,6 +80,8 @@ PRELUDE = r'''
 #define OK(...) do { if (!(__VA_ARGS__)) { std::printf("%s\n", #__VA_ARGS__); \
     std::exit(3); } } while (0)
 struct pos { bool operator()(int i) const { return i > 0; } };
+struct ord { typedef void is_transparent; template<class T, class U>
+             bool operator()(const T& t, const U& u) const { return t < u; } };
 struct inc { void operator()(int& i) const { ++i; } };
 struct dbl { typedef int result_type;
              int operator()(int i) const { return 2 * i; } };

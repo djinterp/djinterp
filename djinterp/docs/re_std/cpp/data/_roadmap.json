@@ -343,6 +343,13 @@
     "est_min_cpp": "C++98"
   },
   {
+    "priority": 0,
+    "header": "<set>",
+    "summary": "SHIPPED 2026-12-25. set<Key, Compare, Allocator> and multiset, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. A red-black tree in memory/container_tree.hpp, whose elements never move; what both containers have is in memory/container_ordered.hpp, which <map> can build on. pmr::set waits for <memory_resource>.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
     "priority": 2,
     "header": "<algorithm> min, max, equal",
     "summary": "Catalogued as shipped until 2026-12-21, and not in the tree.",
@@ -451,15 +458,8 @@
     "priority": 56,
     "header": "<map>",
     "summary": "map<Key, T, Compare, Alloc> + multimap. Red-black-tree based. Insertion / lookup / range erase / structured-binding-friendly iterators (key, value pair).",
-    "blockers": "<memory>, <iterator>, <utility> for pair, <compare>, <initializer_list>.",
+    "blockers": "Nothing: the tree, the handles and the members are <set>'s (memory/container_ordered.hpp); pair needs its piecewise constructor.",
     "est_min_cpp": "C++98 / C++17 (node_handle) / C++20"
-  },
-  {
-    "priority": 57,
-    "header": "<set>",
-    "summary": "set<Key, Compare, Alloc> + multiset. Same tree backbone as <map> but key-only.",
-    "blockers": "<memory>, <iterator>, <compare>, <initializer_list>.",
-    "est_min_cpp": "C++98 / C++17 / C++20"
   },
   {
     "priority": 58,

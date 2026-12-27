@@ -170,8 +170,8 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-25, from the
-catalogue and a measurement of fa5de1993 with twelve modules added, and
-chrono and ranges extended. Do not edit it by hand.</p>
+catalogue and a measurement of fa5de1993 with thirteen modules added,
+and chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
 re_std has it from, and the same for use in a constant expression. A
@@ -7260,6 +7260,232 @@ crend</td>
 <td>SI prefix typedefs</td>
 <td>C++11</td>
 <td>C++11</td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="set"><code>&lt;set&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>set&lt;Key, Compare, Allocator&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>multiset&lt;Key, Compare, Allocator&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>set / multiset constructors</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>set(set&amp;&amp;) / set(set&amp;&amp;, const Allocator&amp;)
+(multiset likewise)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>set(initializer_list) (multiset likewise)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>set(from_range_t, R&amp;&amp;) (multiset likewise)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>set / multiset deduction guides</td>
+<td>C++17</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>operator= (set, multiset)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>get_allocator / key_comp / value_comp</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>begin / end / rbegin / rend / cbegin / cend / crbegin / crend</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>empty / size / max_size / clear</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>insert: an element, near a place, a range</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>insert(Key&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>insert / operator= (initializer_list)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>emplace / emplace_hint</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>insert_range</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>insert: what the order takes for a key</td>
+<td>C++26</td>
+<td>C++26</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>erase: an element, a range, a key</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>swap (member)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>find / count / lower_bound / upper_bound / equal_range</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>find ... equal_range: what the order takes for a key</td>
+<td>C++14</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>contains</td>
+<td>C++20</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>erase / extract: what the order takes for a key</td>
+<td>C++23</td>
+<td>C++23</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>node_type / extract / insert(node_type&amp;&amp;) /
+insert_return_type</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>merge</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator== / != / &lt; / &lt;= / &gt; / &gt;= (set, multiset)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>operator&lt;=&gt; (set, multiset)</td>
+<td>C++20</td>
+<td>C++20</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>swap (set, multiset)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>erase_if (set, multiset)</td>
+<td>C++20</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>pmr::set / pmr::multiset</td>
+<td>C++17</td>
+<td>-</td>
 <td>-</td>
 <td>-</td>
 </tr>

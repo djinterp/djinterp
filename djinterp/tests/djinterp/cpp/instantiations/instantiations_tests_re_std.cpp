@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   138 class templates of re_std, each made whole for one set of arguments, so
+*   141 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -130,6 +130,8 @@
 #include "../../../../inc/re_std/cpp/ranges/transform_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/zip_transform_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/zip_view.hpp"
+#include "../../../../inc/re_std/cpp/set/multiset.hpp"
+#include "../../../../inc/re_std/cpp/set/set.hpp"
 #include "../../../../inc/re_std/cpp/span/span.hpp"
 #include "../../../../inc/re_std/cpp/stack/stack.hpp"
 #include "../../../../inc/re_std/cpp/streambuf/basic_streambuf.hpp"
@@ -523,6 +525,17 @@ template class re_std::ranges::zip_transform_view<
 
 // re_std/cpp/ranges/zip_view.hpp
 template class re_std::ranges::zip_view<std::string>;
+
+// re_std/cpp/set/multiset.hpp, and what it has with set
+template class re_std::multiset<int>;
+template class re_std::internal::ordered_container
+               <
+                   int, int, re_std::internal::key_whole, re_std::less<int>,
+                   re_std::allocator<int>, false
+               >;
+
+// re_std/cpp/set/set.hpp
+template class re_std::set<int>;
 
 // re_std/cpp/span/span.hpp
 template class re_std::span<int>;
