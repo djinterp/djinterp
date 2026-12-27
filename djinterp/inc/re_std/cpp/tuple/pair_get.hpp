@@ -15,17 +15,15 @@
 *   Returns the appropriate reference category (T1&, const T1&, T1&&,
 *   const T1&&) for the pair's value category.
 *
-*   TYPE-BASED (C++14+):
+*   TYPE-BASED (C++11+, std's from C++14):
 *     get<T>(p)        -> reference to the (unique) element of type T.
 *   Ill-formed when T1 == T2 (the element is not unique) — caught by
 *   enable_if on is_same<T1, T2>::value == false.
 *
 *   PORTABILITY:
-*   Requires C++11+ for index-based form (pair itself is C++98+ but
-* the rvalue-reference categories are C++11+); the type-based form
-* additionally requires C++14+ alias-template machinery. On C++98/03
-* this header expands to nothing — pair is still usable directly via
-* its .first / .second members.
+*   Requires C++11+ (pair itself is C++98+ but the rvalue-reference
+* categories are C++11+). On C++98/03 this header expands to nothing —
+* pair is still usable directly via its .first / .second members.
 *
 * HOW TO USE
 * ----------
@@ -45,7 +43,7 @@
 * path:      /inc/re_std/cpp/tuple/pair_get.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -53,8 +51,8 @@ TABLE OF CONTENTS
 =================
 1.  GET BY INDEX
     ------------
-2.  GET BY TYPE  (C++14+)
-    ---------------------
+2.  GET BY TYPE
+    -----------
 */
 
 #ifndef RE_STD_TUPLE_PAIR_GET_HPP
@@ -289,13 +287,12 @@ get(
 
 
 //==============================================================================
-// 2.  GET BY TYPE  (C++14+)
+// 2.  GET BY TYPE
 //==============================================================================
+// std has it from C++14.
 // SFINAE-rejected when T1 == T2 (the requested type is not unique).
 // For each value category, two overloads dispatch on which member
 // matches T.
-
-#if RE_STD_LANG_IS_CPP14_OR_HIGHER
 
 /**
  * @brief Returns the member of pair whose type is T, where T is T1.
@@ -466,8 +463,6 @@ get(
 {
     return static_cast<const T&&>(_p.second);
 }
-
-#endif  // RE_STD_LANG_IS_CPP14_OR_HIGHER
 
 }  // re_std
 

@@ -13,18 +13,11 @@
 *       -> partial_ordering::equivalent
 *       (common category clamps to partial because of the double)
 *
-*   ARITY MISMATCH: the constraint sizeof...(A) == sizeof...(B)
-* on the template restricts the overload to matching arities;
-* a different-arity comparison won't find this overload and will
-* fail to compile (clearer error than a template-instantiation
-* failure mid-pack-expansion).
+*   ARITY MISMATCH: two tuples of different length have no order, and the
+* overload is not there for them. Nor is it where two elements have none.
 *
-*   IMPLEMENTATION:
-*   Recursive helper internal::tuple_3way_impl walks indices 0..N-1
-* via `if constexpr`. At each index, computes the elements' synth-three-way
-* cast to the precomputed common result type; returns the first
-* non-equal-to-0 result, or the identity (strong_ordering::equal
-* cast to the result type) after the last index.
+*   A PAIR, an array or a complex number is ordered with a tuple too, as std has
+* it from C++23.
 *
 *   An element is ordered by the standard's synth-three-way
 * (compare/synth_three_way.hpp): by its <=>, or by a weak ordering made of its
@@ -55,7 +48,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -78,9 +71,11 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"                     // tuple
-#include "./tuple_get.hpp"                 // get
 #include "../compare/synth_three_way.hpp"  // internal::synth_three_way
+#include "./tuple.hpp"                     // tuple
+#include "./tuple_compare.hpp"             // ==, which goes with it
+#include "./tuple_param.hpp"               // tuple_like, tuple_types
+#include "./tuple_storage.hpp"             // internal::tuple_pieces
 
 
 namespace re_std
@@ -88,100 +83,132 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  INTERNAL: RECURSIVE THREE-WAY HELPER
+// 1.  OPERATOR<=>
 //==============================================================================
 
 namespace internal
 {
 
-    // tuple_3way_impl
-    //   function: recursive lexicographic three-way comparison.
-    // Walks indices 0..N-1. At each index, computes the per-element
-    // <=> (cast to the precomputed common result ResultT). Returns
-    // the first non-equal result, else returns the identity after
-    // the last index.
+    // tuple_3way_result
+    //   trait: the category that comparing each of one list with that of the
+    // other gives; none where there are not as many, or two have no order.
+    template<typename As,
+             typename Bs>
+    struct tuple_3way_result
+    {};
+
+    template<typename... As,
+             typename... Bs>
+    requires (sizeof...(As) == sizeof...(Bs)) &&
+             (requires { typename synth_three_way_result<As, Bs>; } && ...)
+    struct tuple_3way_result<tuple_types<As...>, tuple_types<Bs...> >
+    {
+        // type
+        //   type: that, one of std's.
+        typedef ::std::common_comparison_category_t<
+            synth_three_way_result<As, Bs>...> type;
+    };
+
     /**
-     * @brief Orders elements I to N - 1 of two tuples by <=>, in order.
+     * @brief Orders elements I to N - 1 of two tuples, or of a tuple and what
+     *        stands for one.
      *
-     * @note    _identity is always equal as ResultT; for empty tuples it is
-     *          returned at once.
-     *
-     * @param[in] _t         the left tuple.
-     * @param[in] _u         the right tuple.
-     * @param[in] _identity  equal, as ResultT.
-     * @return the first element pair's result that is not equal, else
-     *         _identity.
+     * @param[in] _t  the left one.
+     * @param[in] _u  the right one.
+     * @return the ordering of the first two that are not equivalent, or equal.
      */
     template<std::size_t I,
              std::size_t N,
-             typename ResultT,
-             typename TT,
-             typename UU>
+             typename    Result,
+             typename    Left,
+             typename    Right>
     constexpr
-    ResultT
+    Result
     tuple_3way_impl(
-        const TT& _t,
-        const UU& _u,
-        ResultT   _identity
+        const Left&  _t,
+        const Right& _u
     )
     {
-        if constexpr (I == N)
+        if constexpr (I < N)
         {
-            return _identity;
+            const Result order = internal::synth_three_way(
+                tuple_pieces<Left>::template part<I>(_t),
+                tuple_pieces<Right>::template part<I>(_u));
+
+            if (order != 0)
+            {
+                return order;
+            }
+
+            return internal::tuple_3way_impl<I + 1, N, Result>(_t,
+                                                               _u);
         }
         else
         {
-            ResultT c = static_cast<ResultT>(
-                            internal::synth_three_way(get<I>(_t),
-                                                      get<I>(_u)));
-            if (c != 0)
-            {
-                return c;
-            }
+            (void)_t;
+            (void)_u;
 
-            return tuple_3way_impl<I + 1, N, ResultT>(_t,
-                                                      _u,
-                                                      _identity);
+            return ::std::strong_ordering::equal;
         }
     }
 
 }  // internal
 
-
-//==============================================================================
-// 2.  OPERATOR<=>
-//==============================================================================
-
 /**
- * @brief Orders two tuples of one arity lexicographically (C++20).
+ * @brief Orders two tuples lexicographically (C++20).
  *
- * @note    Constrained to matching arities, so a mismatch reads as no matching
- *          operator.
+ * @note    It is there only for as many elements, all of which have an order.
  *
  * @param[in] _lhs  the left tuple.
  * @param[in] _rhs  the right tuple.
- * @return the ordering, in std's common comparison category of what the
- *         elements' synth-three-way gives.
+ * @return the first ordering that is not equal, else equal, in std's common
+ *         comparison category of the elements; each by its <=>, or its < where
+ *         it has none.
  */
 template<typename... A,
          typename... B>
-requires (sizeof...(A) == sizeof...(B))
 constexpr
-::std::common_comparison_category_t<
-    internal::synth_three_way_result<A, B>...>
+typename internal::tuple_3way_result<internal::tuple_types<A...>,
+                                     internal::tuple_types<B...> >::type
 operator<=>(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
 )
 {
-    typedef ::std::common_comparison_category_t<
-                internal::synth_three_way_result<A, B>...
-            > result_type;
+    typedef typename internal::tuple_3way_result<
+        internal::tuple_types<A...>,
+        internal::tuple_types<B...> >::type result_type;
 
-    return internal::tuple_3way_impl<0, sizeof...(A), result_type>(
-        _lhs,
-        _rhs,
-        static_cast<result_type>(::std::strong_ordering::equal));
+    return internal::tuple_3way_impl<0, sizeof...(A), result_type>(_lhs,
+                                                                   _rhs);
+}
+
+/**
+ * @brief Orders a tuple and what stands for one, a pair, an array or a complex
+ *        number (C++23). The two may stand the other way round.
+ *
+ * @param[in] _lhs   the tuple.
+ * @param[in] _like  what stands for one.
+ * @return the ordering, as that of two tuples.
+ */
+template<typename... Types,
+         typename    Like>
+requires (internal::tuple_like<Like>::value)
+constexpr
+typename internal::tuple_3way_result<
+    internal::tuple_types<Types...>,
+    typename internal::tuple_like<Like>::types>::type
+operator<=>(
+    const tuple<Types...>& _lhs,
+    const Like&            _like
+)
+{
+    typedef typename internal::tuple_3way_result<
+        internal::tuple_types<Types...>,
+        typename internal::tuple_like<Like>::types>::type result_type;
+
+    return internal::tuple_3way_impl<0, sizeof...(Types), result_type>(_lhs,
+                                                                       _like);
 }
 
 }  // re_std

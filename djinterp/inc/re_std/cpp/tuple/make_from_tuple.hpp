@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/tuple/make_from_tuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -53,10 +53,20 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"                          // tuple
-#include "./tuple_size.hpp"                     // tuple_size
-#include "./tuple_get.hpp"                      // get
-#include "../type_traits/remove_reference.hpp"  // remove_reference
+#include "../type_traits/enable_if.hpp"          // enable_if
+#include "../type_traits/is_constructible.hpp"   // is_constructible
+#include "../type_traits/is_nothrow_constructible.hpp"  // the trait
+#include "../type_traits/negation.hpp"           // negation
+#include "../type_traits/remove_cvref.hpp"       // remove_cvref
+#include "../utility/declval.hpp"                // declval
+#include "../utility/forward.hpp"                // forward
+#include "../utility/integer_sequence.hpp"       // index_sequence
+#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
+#include "../utility/pair_param.hpp"             // internal::member_dangles
+#include "./tuple.hpp"                           // tuple
+#include "./tuple_get.hpp"                       // tuple_pieces, by get
+#include "./tuple_param.hpp"                     // internal::tuple_all
+#include "./tuple_storage.hpp"                   // internal::tuple_pieces
 
 
 namespace re_std
@@ -70,72 +80,116 @@ namespace re_std
 namespace internal
 {
 
-    // mft_index_seq + mft_make_index_seq
-    //   trait: local index_seq machinery (parallels apply.hpp's).
+    // makes_from_tuple
+    //   trait: whether a Type can be made of the elements of a Tuple&&.
+    template<typename Type,
+             typename Tuple,
+             typename Indices = make_index_sequence<
+                 tuple_pieces<typename remove_cvref<Tuple>::type>::size> >
+    struct makes_from_tuple;
 
-    // mft_index_seq
-    //   struct: a pack of indices, carried as template arguments.
-    template<std::size_t... Is>
-    struct mft_index_seq {};
-
-    // mft_make_index_seq
-    //   trait: builds mft_index_seq<0, ..., N - 1>, one index at a time.
-    template<std::size_t N,
-             std::size_t... Is>
-    struct mft_make_index_seq
-        : mft_make_index_seq<N - 1, N - 1, Is...>
-    {};
-
-    // mft_make_index_seq<0, Is...>
-    //   trait: the end of the recursion: the indices gathered.
-    template<std::size_t... Is>
-    struct mft_make_index_seq<0, Is...>
+    template<typename       Type,
+             typename       Tuple,
+             std::size_t... At>
+    struct makes_from_tuple<Type, Tuple, index_sequence<At...> >
+        : is_constructible<
+              Type,
+              decltype(tuple_pieces<typename remove_cvref<Tuple>::type>::
+                           template part<At>(re_std::declval<Tuple>()))...>
     {
-        // type
-        //   type: mft_index_seq<Is...>.
-        typedef mft_index_seq<Is...> type;
+        // nothrow
+        //   constant: whether that throws nothing.
+        static const bool nothrow =
+            is_nothrow_constructible<
+                Type,
+                decltype(tuple_pieces<typename remove_cvref<Tuple>::type>::
+                             template part<At>(
+                                 re_std::declval<Tuple>()))...>::value;
+
+        // dangles
+        //   constant: whether the only element would be made into something
+        // else for a Type that is a reference, and be gone at once.
+        static const bool dangles =
+            ( (sizeof...(At) == 1) &&
+              (!tuple_all<
+                    negation<
+                        member_dangles<
+                            Type,
+                            decltype(tuple_pieces<
+                                typename remove_cvref<Tuple>::type>::
+                                    template part<At>(
+                                        re_std::declval<Tuple>()))> >...
+                >::value) );
     };
 
     /**
-     * @brief Makes a T from _t's elements, one per index of the pack.
+     * @brief Makes a Type of nothing: the tuple has no elements.
      *
-     * @param[in] _t  the tuple, forwarded.
-     * @return T(get<Is>(_t)...).
+     * @return the object.
      */
-    template<typename T,
-             typename Tup,
-             std::size_t... Is>
+    template<typename Type,
+             typename Tuple>
     RE_STD_CONSTEXPR
-    T
+    Type
     make_from_tuple_impl(
-        Tup&& _t,
-        mft_index_seq<Is...>
+        Tuple&&,
+        index_sequence<>
     )
     {
-        return T(get<Is>(static_cast<Tup&&>(_t))...);
+        return Type();
+    }
+
+    /**
+     * @brief Makes a Type of the elements of a tuple.
+     *
+     * @param[in,out] _t  the tuple, forwarded.
+     * @return the object.
+     */
+    template<typename       Type,
+             typename       Tuple,
+             std::size_t... At>
+    RE_STD_CONSTEXPR
+    Type
+    make_from_tuple_impl(
+        Tuple&& _t,
+        index_sequence<At...>
+    )
+    {
+        return Type(tuple_pieces<typename remove_cvref<Tuple>::type>::
+            template part<At>(re_std::forward<Tuple>(_t))...);
     }
 
 }  // internal
 
 /**
- * @brief Makes a T from the elements of _t as its constructor's arguments.
+ * @brief Makes a Type of the elements of a tuple, or of what stands for one, as
+ *        constructor arguments (C++17). It is there only where they make one.
  *
- * @param[in] _t  the tuple-like value, forwarded.
- * @return the new T.
+ * @note    noexcept where making it throws nothing, which std leaves open.
+ *
+ * @param[in,out] _t  the tuple, forwarded; its elements go as it does.
+ * @return the object.
  */
-template<typename T,
-         typename Tup>
-RE_STD_CONSTEXPR
-T
+template<typename Type,
+         typename Tuple,
+         typename enable_if<
+             internal::makes_from_tuple<Type, Tuple>::value,
+             int>::type = 0>
+RE_STD_NODISCARD RE_STD_CONSTEXPR
+Type
 make_from_tuple(
-    Tup&& _t
-)
+    Tuple&& _t
+) noexcept(internal::makes_from_tuple<Type, Tuple>::nothrow)
 {
-    return internal::make_from_tuple_impl<T>(
-        static_cast<Tup&&>(_t),
-        typename internal::mft_make_index_seq<
-            tuple_size<typename remove_reference<Tup>::type>::value
-        >::type());
+    RE_STD_STATIC_ASSERT(
+        (!internal::makes_from_tuple<Type, Tuple>::dangles),
+        "re_std::make_from_tuple: the reference would be to what is gone");
+
+    return internal::make_from_tuple_impl<Type>(
+        re_std::forward<Tuple>(_t),
+        make_index_sequence<
+            internal::tuple_pieces<
+                typename remove_cvref<Tuple>::type>::size>());
 }
 
 }  // re_std

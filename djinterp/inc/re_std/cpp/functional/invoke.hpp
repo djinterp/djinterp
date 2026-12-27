@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/functional/invoke.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_INVOKE_HPP
@@ -271,6 +271,8 @@ namespace internal
  * @brief Calls _f with _args by the INVOKE rules: a function, a function
  *        object, or a pointer to member with its object first.
  *
+ * @note    noexcept when the call is, with the conversions of its arguments.
+ *
  * @param[in] _f     the callable, forwarded.
  * @param[in] _args  the arguments, forwarded.
  * @return what the call returns.
@@ -282,8 +284,9 @@ auto
 invoke(
     F&&       _f,
     Args&&... _args
-) -> decltype(internal::INVOKE(re_std::forward<F>(_f),
-                               re_std::forward<Args>(_args)...))
+) noexcept(is_nothrow_invocable<F, Args...>::value)
+    -> decltype(internal::INVOKE(re_std::forward<F>(_f),
+                                 re_std::forward<Args>(_args)...))
 {
     return internal::INVOKE(re_std::forward<F>(_f),
                             re_std::forward<Args>(_args)...);

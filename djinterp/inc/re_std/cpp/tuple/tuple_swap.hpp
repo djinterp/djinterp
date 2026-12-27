@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_swap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -49,7 +49,9 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // re_std
-#include "./tuple.hpp"  // tuple, swap
+#include "../type_traits/enable_if.hpp"  // enable_if
+#include "./tuple.hpp"                   // tuple, swap
+#include "./tuple_param.hpp"             // internal::tuple_swaps
 
 
 namespace re_std
@@ -61,18 +63,43 @@ namespace re_std
 //==============================================================================
 
 /**
- * @brief Exchanges two tuples, by the member swap; found by argument-dependent
- *        lookup.
+ * @brief Swaps two tuples element by element; found by argument-dependent
+ *        lookup. Where an element cannot be swapped, one that is const for one,
+ *        a tuple cannot either.
  *
  * @param[in,out] _a  the first tuple.
  * @param[in,out] _b  the second tuple.
  */
 template<typename... Types>
-void
+RE_STD_CONSTEXPR_CPP20
+typename enable_if<
+    internal::tuple_swaps<internal::tuple_types<Types&...> >::value>::type
 swap(
     tuple<Types...>& _a,
     tuple<Types...>& _b
-) RE_STD_NOEXCEPT_IF(RE_STD_NOEXCEPT(_a.swap(_b)))
+) noexcept(noexcept(_a.swap(_b)))
+{
+    _a.swap(_b);
+
+    return;
+}
+
+/**
+ * @brief Swaps what two const tuples hold, where their elements can be swapped
+ *        though they are const, as references can (C++23).
+ *
+ * @param[in] _a  the first tuple.
+ * @param[in] _b  the second tuple.
+ */
+template<typename... Types>
+RE_STD_CONSTEXPR_CPP20
+typename enable_if<
+    internal::tuple_swaps<
+        internal::tuple_types<const Types&...> >::value>::type
+swap(
+    const tuple<Types...>& _a,
+    const tuple<Types...>& _b
+) noexcept(noexcept(_a.swap(_b)))
 {
     _a.swap(_b);
 

@@ -11,12 +11,9 @@
 *       -> tuple<int, char, double, const char*>
 *
 *   IMPLEMENTATION:
-*   Uses re_std::index_sequence / make_index_sequence from <utility>,
-* shared with apply, to_array and make_from_tuple rather than kept
-* private to this header.
-* The recursive cat reduces the variadic input to two tuples at a
-* time and dispatches to a make_from_indices that gathers all
-* elements into a single new tuple.
+*   For each element of the result it is found out first from which tuple it
+* comes and which number it has there. Then all are made at once, each of the
+* element it comes from and of nothing in between.
 *
 *   PORTABILITY:
 *   Requires variadic templates and rvalue references (C++11+).
@@ -39,7 +36,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_cat.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -63,14 +60,14 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"                           // tuple
+#include "../type_traits/enable_if.hpp"          // enable_if
+#include "../type_traits/remove_cvref.hpp"       // remove_cvref
 #include "../utility/integer_sequence.hpp"       // index_sequence
 #include "../utility/make_integer_sequence.hpp"  // make_index_sequence
-#include "./tuple_size.hpp"                      // tuple_size
-#include "./tuple_element.hpp"                   // tuple_element
-#include "./tuple_get.hpp"                       // get
-#include "../type_traits/decay.hpp"              // decay
-#include "../type_traits/remove_reference.hpp"   // remove_reference
+#include "./tuple.hpp"                           // tuple
+#include "./tuple_get.hpp"                       // tuple_pieces, by get
+#include "./tuple_param.hpp"                     // tuple_types, tuple_all
+#include "./tuple_storage.hpp"                   // tuple_access, tuple_pieces
 
 
 namespace re_std
@@ -80,70 +77,152 @@ namespace re_std
 //==============================================================================
 // 1.  INTERNAL HELPERS
 //==============================================================================
-// the private index_seq / make_index_seq pair that used to live here has
-// been retired in favour of re_std::index_sequence and
-// re_std::make_index_sequence from <utility> (completed 2026-08-25).
-// The public versions are linear-depth rather than the O(N) recursion
-// this header carried, and sharing them means apply, to_array, make_from_tuple
-// and tuple_cat all instantiate the SAME specialisations instead of four
-// mutually incompatible copies.
 
 namespace internal
 {
 
+    // tuple_cat_plan
+    //   trait: the result's type, and for each of its elements the number of
+    // the tuple that it comes from and its own number there. Types, From and At
+    // are those that the tuples before have given; Next is the number of the
+    // first of the Tuples that are left.
+    template<typename    Types,
+             typename    From,
+             typename    At,
+             std::size_t Next,
+             typename... Tuples>
+    struct tuple_cat_plan;
+
+    // tuple_cat_plan<..., Next>
+    //   trait: none is left.
+    template<typename...    Types,
+             std::size_t... From,
+             std::size_t... At,
+             std::size_t    Next>
+    struct tuple_cat_plan
+    <
+        tuple_types<Types...>,
+        index_sequence<From...>,
+        index_sequence<At...>,
+        Next
+    >
+    {
+        // type, from, at
+        //   type: the result, the tuples' numbers and the elements'.
+        typedef tuple<Types...>         type;
+        typedef index_sequence<From...> from;
+        typedef index_sequence<At...>   at;
+    };
+
+    // tuple_cat_step
+    //   trait: tuple_cat_plan, where the types and numbers of the elements of
+    // the next tuple are known.
+    template<typename    Types,
+             typename    From,
+             typename    At,
+             std::size_t Next,
+             typename    Added,
+             typename    AddedAt,
+             typename... Tuples>
+    struct tuple_cat_step;
+
+    template<typename...    Types,
+             std::size_t... From,
+             std::size_t... At,
+             std::size_t    Next,
+             typename...    Added,
+             std::size_t... AddedAt,
+             typename...    Tuples>
+    struct tuple_cat_step
+    <
+        tuple_types<Types...>,
+        index_sequence<From...>,
+        index_sequence<At...>,
+        Next,
+        tuple_types<Added...>,
+        index_sequence<AddedAt...>,
+        Tuples...
+    >
+        : tuple_cat_plan<tuple_types<Types..., Added...>,
+                         index_sequence<From..., (AddedAt * 0 + Next)...>,
+                         index_sequence<At..., AddedAt...>,
+                         Next + 1,
+                         Tuples...>
+    {};
+
+    // tuple_cat_plan<..., Next, Tuple, Tuples...>
+    //   trait: a Tuple is next, whose elements have the types that they have
+    // where it is not const.
+    template<typename...    Types,
+             std::size_t... From,
+             std::size_t... At,
+             std::size_t    Next,
+             typename       Tuple,
+             typename...    Tuples>
+    struct tuple_cat_plan
+    <
+        tuple_types<Types...>,
+        index_sequence<From...>,
+        index_sequence<At...>,
+        Next,
+        Tuple,
+        Tuples...
+    >
+        : tuple_cat_step<
+              tuple_types<Types...>,
+              index_sequence<From...>,
+              index_sequence<At...>,
+              Next,
+              typename tuple_pieces<typename remove_cvref<Tuple>::type>::types,
+              make_index_sequence<
+                  tuple_pieces<typename remove_cvref<Tuple>::type>::size>,
+              Tuples...>
+    {};
+
     /**
-     * @brief Makes a fresh tuple of _t's elements, one per index of the pack.
+     * @brief Makes the result where there is no element.
      *
-     * @param[in] _t  the tuple-like value, forwarded.
-     * @return tuple<tuple_element_t<Is, Tup>...>(get<Is>(_t)...).
+     * @return the empty tuple.
      */
-    template<typename Tup,
-             std::size_t... Is>
+    template<typename    Result,
+             typename... Tuples>
     RE_STD_CONSTEXPR
-    tuple<typename tuple_element<Is,
-              typename remove_reference<Tup>::type>::type...>
-    build_indexed_tuple(
-        Tup&& _t,
-        re_std::index_sequence<Is...>
+    Result
+    tuple_cat_of(
+        const tuple<Tuples...>&,
+        index_sequence<>,
+        index_sequence<>
     )
     {
-        return tuple<typename tuple_element<Is,
-                  typename remove_reference<Tup>::type>::type...>(
-            get<Is>(static_cast<Tup&&>(_t))...);
+        return Result();
     }
 
     /**
-     * @brief Concatenates two tuples, given an index pack for each: the result
-     *        takes _a's elements, then _b's.
+     * @brief Makes the result.
      *
-     * @param[in] _a  the first tuple, forwarded.
-     * @param[in] _b  the second tuple, forwarded.
-     * @return the tuple of _a's elements then _b's.
+     * @param[in] _given  the tuples, as references.
+     * @return the result.
      */
-    template<typename A,
-             typename B,
-             std::size_t... IA,
-             std::size_t... IB>
+    template<typename       Result,
+             typename...    Tuples,
+             std::size_t... From,
+             std::size_t... At>
     RE_STD_CONSTEXPR
-    tuple<
-        typename tuple_element<IA,
-            typename remove_reference<A>::type>::type...,
-        typename tuple_element<IB,
-            typename remove_reference<B>::type>::type...>
-    tuple_cat_impl_2(
-        A&& _a,
-        B&& _b,
-        re_std::index_sequence<IA...>,
-        re_std::index_sequence<IB...>
+    Result
+    tuple_cat_of(
+        const tuple<Tuples...>& _given,
+        index_sequence<From...>,
+        index_sequence<At...>
     )
     {
-        return tuple<
-            typename tuple_element<IA,
-                typename remove_reference<A>::type>::type...,
-            typename tuple_element<IB,
-                typename remove_reference<B>::type>::type...>(
-            get<IA>(static_cast<A&&>(_a))...,
-            get<IB>(static_cast<B&&>(_b))...);
+        return Result(
+            tuple_pieces<
+                typename remove_cvref<
+                    typename tuple_element<From, tuple<Tuples...> >::type
+                >::type>::template part<At>(
+                    static_cast<
+                        typename tuple_element<From, tuple<Tuples...> >::type>(
+                            tuple_access::element<From>(_given)))...);
     }
 
 }  // internal
@@ -154,112 +233,40 @@ namespace internal
 //==============================================================================
 
 /**
- * @brief Concatenates no tuples.
+ * @brief Joins tuples, or what stands for them, into one that has all their
+ *        elements, each copied, or moved where its tuple is given away.
  *
- * @return tuple<>().
+ * @param[in,out] _tuples  the tuples, forwarded.
+ * @return the tuple of all the elements, in order.
  */
-RE_STD_INLINE RE_STD_CONSTEXPR
-tuple<>
-tuple_cat() RE_STD_NOEXCEPT
-{
-    return tuple<>();
-}
-
-/**
- * @brief Concatenates one tuple: a fresh tuple of its elements, their types
- *        decayed as the standard says.
- *
- * @param[in] _a  the tuple, forwarded.
- * @return the new tuple.
- */
-template<typename A>
-RE_STD_CONSTEXPR
-auto
+template<typename... Tuples,
+         typename enable_if<
+             internal::tuple_all<
+                 internal::tuple_pieces<
+                     typename remove_cvref<Tuples>::type>...>::value,
+             int>::type = 0>
+RE_STD_NODISCARD RE_STD_CONSTEXPR
+typename internal::tuple_cat_plan<
+    internal::tuple_types<>,
+    index_sequence<>,
+    index_sequence<>,
+    0,
+    Tuples...>::type
 tuple_cat(
-    A&& _a
-) -> decltype(internal::build_indexed_tuple(
-                  static_cast<A&&>(_a),
-                  re_std::make_index_sequence<
-                      tuple_size<typename remove_reference<A>::type>::value
-                  >()))
+    Tuples&&... _tuples
+)
 {
-    return internal::build_indexed_tuple(
-        static_cast<A&&>(_a),
-        re_std::make_index_sequence<
-            tuple_size<typename remove_reference<A>::type>::value
-        >());
-}
+    typedef internal::tuple_cat_plan<
+        internal::tuple_types<>,
+        index_sequence<>,
+        index_sequence<>,
+        0,
+        Tuples...> plan;
 
-/**
- * @brief Concatenates two tuples.
- *
- * @param[in] _a  the first tuple, forwarded.
- * @param[in] _b  the second tuple, forwarded.
- * @return the tuple of _a's elements then _b's.
- */
-template<typename A,
-         typename B>
-RE_STD_CONSTEXPR
-auto
-tuple_cat(
-    A&& _a,
-    B&& _b
-) -> decltype(internal::tuple_cat_impl_2(
-                  static_cast<A&&>(_a),
-                  static_cast<B&&>(_b),
-                  re_std::make_index_sequence<
-                      tuple_size<typename remove_reference<A>::type>::value
-                  >(),
-                  re_std::make_index_sequence<
-                      tuple_size<typename remove_reference<B>::type>::value
-                  >()))
-{
-    return internal::tuple_cat_impl_2(
-        static_cast<A&&>(_a),
-        static_cast<B&&>(_b),
-        re_std::make_index_sequence<
-            tuple_size<typename remove_reference<A>::type>::value
-        >(),
-        re_std::make_index_sequence<
-            tuple_size<typename remove_reference<B>::type>::value
-        >());
-}
-
-/**
- * @brief Concatenates three or more tuples, two at a time.
- *
- * @note    A named third parameter, not (a, b, rest...): that shape also
- *          matched two arguments, so the tuple_cat in its own trailing return
- *          type picked it again and recursed to the instantiation limit.
- *          Needing a third argument removes it from two-argument calls, so the
- *          reduction ends on the overload above.
- *
- * @param[in] _a     the first tuple, forwarded.
- * @param[in] _b     the second tuple, forwarded.
- * @param[in] _c     the third tuple, forwarded.
- * @param[in] _rest  the others, forwarded.
- * @return the tuple of every element, in order.
- */
-template<typename A,
-         typename B,
-         typename C,
-         typename... Rest>
-RE_STD_CONSTEXPR
-auto
-tuple_cat(
-    A&&       _a,
-    B&&       _b,
-    C&&       _c,
-    Rest&&... _rest
-) -> decltype(tuple_cat(tuple_cat(static_cast<A&&>(_a),
-                                  static_cast<B&&>(_b)),
-                        static_cast<C&&>(_c),
-                        static_cast<Rest&&>(_rest)...))
-{
-    return tuple_cat(tuple_cat(static_cast<A&&>(_a),
-                               static_cast<B&&>(_b)),
-                     static_cast<C&&>(_c),
-                     static_cast<Rest&&>(_rest)...);
+    return internal::tuple_cat_of<typename plan::type>(
+        tuple<Tuples&&...>(static_cast<Tuples&&>(_tuples)...),
+        typename plan::from(),
+        typename plan::at());
 }
 
 }  // re_std

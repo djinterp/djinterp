@@ -273,18 +273,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>982 in 57 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>985 in 57 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>419 declare something at C++98, 485 from C++11, 62 from C++20</td>
+<td>419 declare something at C++98, 487 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1372 rows in 55 headers; 1339 work, 616 of them at C++98; 121 of the
-1339 have a noted fault or difference</td>
+<td>1375 rows in 55 headers; 1343 work, 616 of them at C++98; 121 of the
+1343 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -298,7 +298,8 @@ too</td>
 <code>&lt;set&gt;</code>, <code>&lt;map&gt;</code>,
 <code>function</code>, the smart pointers,
 the views of <code>&lt;ranges&gt;</code> and its <code>to</code>,
-<code>&lt;utility&gt;</code>, <code>basic_streambuf</code>,
+<code>&lt;utility&gt;</code>, <code>&lt;tuple&gt;</code>,
+<code>basic_streambuf</code>,
 <code>&lt;string_view&gt;</code>, <code>optional</code>,
 <code>variant</code> and <code>expected</code>, the numeric headers, the
 move family, the integers, and <code>swap</code> and <code>begin</code>
@@ -311,7 +312,7 @@ standalone ones in <code>tests/unintegrated/re_std/cpp/</code>, passing
 at every level, and <code>macro_names_tests.cpp</code> there reads every
 umbrella after Microsoft's <code>min</code> and <code>max</code>. These,
 and the suites of <code>&lt;utility&gt;</code>,
-<code>&lt;chrono&gt;</code>,
+<code>&lt;tuple&gt;</code>, <code>&lt;chrono&gt;</code>,
 <code>&lt;format&gt;</code>, <code>&lt;print&gt;</code>,
 <code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code>,
 <code>&lt;forward_list&gt;</code>, <code>&lt;deque&gt;</code>,
@@ -322,7 +323,7 @@ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>823; 800 work at C++23 with GCC and with Clang</td>
+<td>845; 823 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -422,9 +423,12 @@ their order takes for a key, from C++98, and node handles and
 alone, and <code>insert</code> from C++26, as std's: below, a program
 that gives them one has a key made of it, and that may mean something
 else.</li>
-<li>A <code>re_std::pair</code> of two things that are assigned
-trivially, as numbers are, is trivially copyable from C++20, where std's
-is not.</li>
+<li>A <code>re_std::pair</code>, or a <code>re_std::tuple</code>, of
+things that are assigned trivially, as numbers are, is trivially
+copyable from C++20, where std's is not.</li>
+<li>std's <code>ranges::subrange</code> does not stand for a pair or for
+a <code>re_std::tuple</code>, and re_std's own <code>subrange</code> is
+none yet.</li>
 <li>An element of a <code>re_std::map</code> is a
 <code>re_std::pair</code>. It is taken apart by a structured binding, but
 it is not made of a <code>std::pair</code>, and a

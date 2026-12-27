@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -65,6 +65,7 @@ TABLE OF CONTENTS
 #include <utility>  // tuple_size
 // re_std
 #include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../type_traits/void_t.hpp"             // void_t
 
 
 namespace re_std
@@ -92,26 +93,52 @@ struct tuple_size<tuple<Types...> >
     : integral_constant<std::size_t, sizeof...(Types)>
 {};
 
+namespace internal
+{
+
+    // tuple_size_of
+    //   trait: the size of a Tuple, for what is const or volatile: here it has
+    // none.
+    template<typename Tuple,
+             typename = void>
+    struct tuple_size_of
+    {};
+
+    // tuple_size_of<Tuple, void_t<size> >
+    //   trait: it has one.
+    template<typename Tuple>
+    struct tuple_size_of
+    <
+        Tuple,
+        void_t<decltype(tuple_size<Tuple>::value)>
+    >
+        : integral_constant<std::size_t, tuple_size<Tuple>::value>
+    {};
+
+}  // internal
+
+// cv-qualified passthrough specializations (LWG 2762); what has no size has
+// none const either, and no error where a template only asks (LWG 2770).
+
 // tuple_size<const Tuple>
-//   trait: a const tuple has the size of the unqualified one (LWG 2762).
+//   trait: a const tuple's size is the tuple's.
 template<typename Tuple>
 struct tuple_size<const Tuple>
-    : integral_constant<std::size_t, tuple_size<Tuple>::value>
+    : internal::tuple_size_of<Tuple>
 {};
 
 // tuple_size<volatile Tuple>
-//   trait: a volatile tuple has the size of the unqualified one (LWG 2762).
+//   trait: a volatile tuple's size is the tuple's.
 template<typename Tuple>
 struct tuple_size<volatile Tuple>
-    : integral_constant<std::size_t, tuple_size<Tuple>::value>
+    : internal::tuple_size_of<Tuple>
 {};
 
 // tuple_size<const volatile Tuple>
-//   trait: a const volatile tuple has the size of the unqualified one (LWG
-// 2762).
+//   trait: a const volatile tuple's size is the tuple's.
 template<typename Tuple>
 struct tuple_size<const volatile Tuple>
-    : integral_constant<std::size_t, tuple_size<Tuple>::value>
+    : internal::tuple_size_of<Tuple>
 {};
 
 

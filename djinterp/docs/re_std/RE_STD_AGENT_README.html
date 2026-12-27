@@ -896,6 +896,16 @@ and <code>chrono/zone_format.hpp</code> do the same, and so do
 <code>#if</code>,</strong> without a word:
 <code>#if !RE_STD_LANG_IS_CPP26_OR_HIGHER</code> was true at C++26 until
 <code>config.h</code> had it. It has one for each level but C++98.</li>
+<li><strong>A name in <code>re_std::internal</code> is one for all
+modules.</strong> <code>&lt;tuple&gt;</code> and <code>&lt;map&gt;</code>
+had an <code>internal::tuple_parts</code> each, and only a program with
+both did not compile. Look for a name in the whole of
+<code>inc/re_std</code> before you give it.</li>
+<li><strong>Ask a class for its base by a pointer.</strong>
+<code>is_base_of&lt;Base, Type&gt;</code> stops the compiler where Type
+is not whole yet, as an element of a tuple need not be;
+<code>is_convertible&lt;const Type*, const Base*&gt;</code> says
+no.</li>
 </ol>
 <hr />
 <h2 id="adding-a-facility">Adding a facility</h2>

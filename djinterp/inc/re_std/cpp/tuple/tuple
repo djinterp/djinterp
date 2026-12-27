@@ -131,4 +131,11 @@ IX.   IGNORE OBJECT
 #include "./tuple_uses_allocator.hpp"
 
 
+// =============================================================================
+// X.   COMMON TYPE AND COMMON REFERENCE  (C++23)
+// =============================================================================
+
+#include "./tuple_common_reference.hpp"  // self-gated
+
+
 #endif  // RE_STD_TUPLE_TUPLE

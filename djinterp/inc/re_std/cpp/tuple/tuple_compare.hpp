@@ -16,8 +16,9 @@
 * operator could be added; this header sticks to the classic six
 * operators which work uniformly on C++11 through C++26.
 *
-*   The implementation is recursive and avoids std::tuple_size /
-* std::get of std::tuple, instead using re_std's own.
+*   Two tuples need not be of one type, only have as many elements, which can
+* be compared. From C++20 on a tuple is also equal, or not, to what stands for
+* one: a pair, an array or a complex number, as std has it from C++23.
 *
 * HOW TO USE
 * ----------
@@ -38,7 +39,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_compare.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -62,8 +63,10 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"          // tuple
-#include "./tuple_get.hpp"      // re_std::get<I>(tuple)
+#include "../type_traits/enable_if.hpp"  // enable_if
+#include "./tuple.hpp"                   // tuple
+#include "./tuple_param.hpp"             // tuple_like, tuple_types
+#include "./tuple_storage.hpp"           // tuple_access, tuple_pieces
 
 
 namespace re_std
@@ -78,19 +81,18 @@ namespace internal
 {
 
     // tuple_eq_impl
-    //   trait: recursive lexicographic equality. Index parameter
-    // walks from 0 to N. Generic case compares head and recurses.
+    //   struct: compares the elements from the number I on, of two tuples or of
+    // what stands for one, whose parts are A and B.
     template<std::size_t I,
              std::size_t N>
     struct tuple_eq_impl
     {
         /**
-         * @brief Tests elements I to N - 1 of two tuples for equality, in
-         *        order.
+         * @brief Tests elements I to N - 1 for equality, in order.
          *
          * @param[in] _a  the left tuple.
          * @param[in] _b  the right tuple.
-         * @return true when get<I>(_a) == get<I>(_b) and the rest are equal.
+         * @return true when element I of both is equal and the rest are.
          */
         template<typename A,
                  typename B>
@@ -100,8 +102,10 @@ namespace internal
             const B& _b
         )
         {
-            return ( get<I>(_a) == get<I>(_b) ) &&
-                   tuple_eq_impl<I + 1, N>::eq(_a, _b);
+            return ( (static_cast<bool>(
+                          tuple_pieces<A>::template part<I>(_a) ==
+                          tuple_pieces<B>::template part<I>(_b))) &&
+                     (tuple_eq_impl<I + 1, N>::eq(_a, _b)) );
         }
     };
 
@@ -128,50 +132,106 @@ namespace internal
         }
     };
 
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    // tuple_equals
+    //   constant: whether each of one list can be compared with that of the
+    // other by ==.
+    template<typename As,
+             typename Bs>
+    inline constexpr bool tuple_equals = false;
+
+    template<typename... As,
+             typename... Bs>
+    requires (sizeof...(As) == sizeof...(Bs))
+    inline constexpr bool
+    tuple_equals<tuple_types<As...>, tuple_types<Bs...> > =
+        (requires(As _a, Bs _b) { static_cast<bool>(_a == _b); } && ...);
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
 }  // internal
 
 /**
- * @brief Tests two tuples of one arity for equality, element by element.
+ * @brief Tests whether _lhs is equal to _rhs, element by element, in order.
+ *
+ * @note    It is there only for as many elements, and from C++26 only where all
+ *          of them have ==, as std's.
  *
  * @param[in] _lhs  the left tuple.
  * @param[in] _rhs  the right tuple.
- * @pre    The arities match, checked at compile time.
- * @return true when every pair of elements compares equal.
+ * @return true when every element is equal.
  */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<(sizeof...(A) == sizeof...(B)), bool>::type
 operator==(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
 )
+#if RE_STD_LANG_IS_CPP26_OR_HIGHER
+    requires (internal::tuple_equals<internal::tuple_types<const A&...>,
+                                     internal::tuple_types<const B&...> >)
+#endif
 {
-    static_assert(sizeof...(A) == sizeof...(B),
-                  "tuple operator==: arity mismatch");
-
     return internal::tuple_eq_impl<0, sizeof...(A)>::eq(_lhs,
                                                         _rhs);
 }
 
 /**
- * @brief Tests two tuples of one arity for inequality: !(_lhs == _rhs).
+ * @brief Tests whether _lhs is not equal to _rhs, element by element, in order.
  *
  * @param[in] _lhs  the left tuple.
  * @param[in] _rhs  the right tuple.
- * @return true when some pair of elements differs.
+ * @return true when an element differs: !(_lhs == _rhs).
  */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<(sizeof...(A) == sizeof...(B)), bool>::type
 operator!=(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
 )
+#if RE_STD_LANG_IS_CPP26_OR_HIGHER
+    requires requires { _lhs == _rhs; }
+#endif
 {
     return !(_lhs == _rhs);
 }
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+/**
+ * @brief Tests whether a tuple is equal to what stands for one, a pair, an
+ *        array or a complex number, element by element (C++23). The two may
+ *        stand the other way round.
+ *
+ * @param[in] _lhs   the tuple.
+ * @param[in] _like  what stands for one.
+ * @return true when every element is equal.
+ */
+template<typename... Types,
+         typename    Like>
+requires (internal::tuple_equals<
+              internal::tuple_types<const Types&...>,
+              typename internal::tuple_given_with<
+                  const Like&,
+                  typename internal::tuple_like<Like>::types>::type> &&
+          internal::tuple_like<Like>::value)
+constexpr
+bool
+operator==(
+    const tuple<Types...>& _lhs,
+    const Like&            _like
+)
+{
+    return internal::tuple_eq_impl<0, sizeof...(Types)>::eq(_lhs,
+                                                            _like);
+}
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 
 //==============================================================================
@@ -206,11 +266,11 @@ namespace internal
             const B& _b
         )
         {
-            return ( get<I>(_a) < get<I>(_b) )
-                ? true
-                : ( get<I>(_b) < get<I>(_a) )
-                    ? false
-                    : tuple_lt_impl<I + 1, N>::lt(_a, _b);
+            return ( (static_cast<bool>(tuple_access::element<I>(_a) <
+                                        tuple_access::element<I>(_b))) ||
+                     ( (!static_cast<bool>(tuple_access::element<I>(_b) <
+                                           tuple_access::element<I>(_a))) &&
+                       (tuple_lt_impl<I + 1, N>::lt(_a, _b)) ) );
         }
     };
 
@@ -237,34 +297,60 @@ namespace internal
         }
     };
 
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    // tuple_less
+    //   constant: whether each of one list can be compared with that of the
+    // other by <, either way.
+    template<typename As,
+             typename Bs>
+    inline constexpr bool tuple_less = false;
+
+    template<typename... As,
+             typename... Bs>
+    requires (sizeof...(As) == sizeof...(Bs))
+    inline constexpr bool
+    tuple_less<tuple_types<As...>, tuple_types<Bs...> > =
+        (requires(As _a, Bs _b)
+         {
+             static_cast<bool>(_a < _b);
+             static_cast<bool>(_b < _a);
+         } && ...);
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
 }  // internal
 
 /**
- * @brief Compares two tuples of one arity lexicographically by <.
+ * @brief Tests whether _lhs is less than _rhs, element by element, in order.
+ *
+ * @note    It is there only for as many elements, and from C++20 only where all
+ *          of them have <, as std's order is.
  *
  * @param[in] _lhs  the left tuple.
  * @param[in] _rhs  the right tuple.
- * @pre    The arities match, checked at compile time.
- * @return true when _lhs orders before _rhs.
+ * @return true when the first element that differs is less in _lhs.
  */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<(sizeof...(A) == sizeof...(B)), bool>::type
 operator<(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
 )
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires (internal::tuple_less<internal::tuple_types<const A&...>,
+                                   internal::tuple_types<const B&...> >)
+#endif
 {
-    static_assert(sizeof...(A) == sizeof...(B),
-                  "tuple operator<: arity mismatch");
-
     return internal::tuple_lt_impl<0, sizeof...(A)>::lt(_lhs,
                                                         _rhs);
 }
 
 /**
- * @brief Compares two tuples of one arity lexicographically with <=.
+ * @brief Tests whether _lhs is less than or equal to _rhs, element by element,
+ *        in order.
  *
  * @param[in] _lhs  the left tuple.
  * @param[in] _rhs  the right tuple.
@@ -273,17 +359,20 @@ operator<(
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<(sizeof...(A) == sizeof...(B)), bool>::type
 operator<=(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
 )
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires requires { _rhs < _lhs; }
+#endif
 {
     return !(_rhs < _lhs);
 }
 
 /**
- * @brief Compares two tuples of one arity lexicographically with >.
+ * @brief Tests whether _lhs is greater than _rhs, element by element, in order.
  *
  * @param[in] _lhs  the left tuple.
  * @param[in] _rhs  the right tuple.
@@ -292,17 +381,21 @@ operator<=(
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<(sizeof...(A) == sizeof...(B)), bool>::type
 operator>(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
 )
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires requires { _rhs < _lhs; }
+#endif
 {
     return _rhs < _lhs;
 }
 
 /**
- * @brief Compares two tuples of one arity lexicographically with >=.
+ * @brief Tests whether _lhs is greater than or equal to _rhs, element by
+ *        element, in order.
  *
  * @param[in] _lhs  the left tuple.
  * @param[in] _rhs  the right tuple.
@@ -311,11 +404,14 @@ operator>(
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<(sizeof...(A) == sizeof...(B)), bool>::type
 operator>=(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
 )
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires requires { _lhs < _rhs; }
+#endif
 {
     return !(_lhs < _rhs);
 }

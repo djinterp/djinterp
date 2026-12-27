@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   144 class templates of re_std, each made whole for one set of arguments, so
+*   145 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -140,6 +140,7 @@
 #include "../../../../inc/re_std/cpp/string/basic_string.hpp"
 #include "../../../../inc/re_std/cpp/string_view/basic_string_view.hpp"
 #include "../../../../inc/re_std/cpp/string_view/char_traits.hpp"
+#include "../../../../inc/re_std/cpp/tuple/tuple.hpp"
 #include "../../../../inc/re_std/cpp/type_traits/integral_constant.hpp"
 #include "../../../../inc/re_std/cpp/utility/in_place_index.hpp"
 #include "../../../../inc/re_std/cpp/utility/in_place_type.hpp"
@@ -568,6 +569,10 @@ template class re_std::basic_string_view<int>;
 
 // re_std/cpp/string_view/char_traits.hpp
 template struct re_std::char_traits<int>;
+
+// re_std/cpp/tuple/tuple.hpp
+template class re_std::tuple<int, char, long>;
+template class re_std::tuple<int&, const char&>;
 
 // re_std/cpp/type_traits/integral_constant.hpp
 template struct re_std::integral_constant<int, 4>;

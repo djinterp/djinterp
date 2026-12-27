@@ -10,7 +10,8 @@
 *
 *   IMPLEMENTATION:
 *   Expands the tuple with re_std::make_index_sequence and dispatches
-* through re_std::invoke.
+* through re_std::invoke. A pair and an array do as a tuple does, and whatever
+* else has re_std::tuple_size and a get that is found where its type is from.
 *
 *   INVOKE DELEGATION (completed 2026-08-25):
 *   The call now goes through re_std::invoke rather than a direct
@@ -46,7 +47,7 @@
 * path:      /inc/re_std/cpp/tuple/apply.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -68,14 +69,14 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"                           // tuple
-#include "./tuple_size.hpp"                      // tuple_size
-#include "./tuple_get.hpp"                       // get
-#include "../type_traits/remove_reference.hpp"   // remove_reference
+#include "../functional/invoke.hpp"              // invoke
+#include "../type_traits/remove_cvref.hpp"       // remove_cvref
 #include "../utility/forward.hpp"                // forward
 #include "../utility/integer_sequence.hpp"       // index_sequence
 #include "../utility/make_integer_sequence.hpp"  // make_index_sequence
-#include "../functional/invoke.hpp"              // invoke
+#include "./tuple.hpp"                           // tuple
+#include "./tuple_get.hpp"                       // tuple_pieces, by get
+#include "./tuple_storage.hpp"                   // internal::tuple_pieces
 
 
 namespace re_std
@@ -90,58 +91,98 @@ namespace internal
 {
 
     /**
-     * @brief Calls _f with _t's elements, one per index of the pack, through
-     *        re_std::invoke: a call, a member function or a member.
+     * @brief Calls something with nothing: the tuple has no elements.
      *
-     * @param[in] _f  the callable, forwarded.
-     * @param[in] _t  the tuple, forwarded.
-     * @return what the call returns.
+     * @param[in,out] _f  the callable, forwarded.
+     * @return what the callable gives.
      */
-    template<typename F,
-             typename Tup,
-             std::size_t... Is>
+    template<typename Callable,
+             typename Tuple>
     RE_STD_CONSTEXPR
     auto
     apply_impl(
-        F&&   _f,
-        Tup&& _t,
-        re_std::index_sequence<Is...>
-    ) -> decltype(re_std::invoke(re_std::forward<F>(_f),
-                                 get<Is>(static_cast<Tup&&>(_t))...))
+        Callable&& _f,
+        Tuple&&,
+        index_sequence<>
+    ) noexcept(noexcept(re_std::invoke(re_std::forward<Callable>(_f))))
+        -> decltype(re_std::invoke(re_std::forward<Callable>(_f)))
     {
-        return re_std::invoke(re_std::forward<F>(_f),
-                              get<Is>(static_cast<Tup&&>(_t))...);
+        return re_std::invoke(re_std::forward<Callable>(_f));
+    }
+
+    /**
+     * @brief Calls something with the elements of a tuple.
+     *
+     * @param[in,out] _f  the callable, forwarded.
+     * @param[in,out] _t  the tuple, forwarded.
+     * @return what the callable gives.
+     */
+    template<typename       Callable,
+             typename       Tuple,
+             std::size_t... At>
+    RE_STD_CONSTEXPR
+    auto
+    apply_impl(
+        Callable&& _f,
+        Tuple&&    _t,
+        index_sequence<At...>
+    ) noexcept(noexcept(
+          re_std::invoke(
+              re_std::forward<Callable>(_f),
+              tuple_pieces<typename remove_cvref<Tuple>::type>::
+                  template part<At>(re_std::forward<Tuple>(_t))...)))
+        -> decltype(
+          re_std::invoke(
+              re_std::forward<Callable>(_f),
+              tuple_pieces<typename remove_cvref<Tuple>::type>::
+                  template part<At>(re_std::forward<Tuple>(_t))...))
+    {
+        return re_std::invoke(
+            re_std::forward<Callable>(_f),
+            tuple_pieces<typename remove_cvref<Tuple>::type>::
+                template part<At>(re_std::forward<Tuple>(_t))...);
     }
 
 }  // internal
 
 /**
- * @brief Calls _f with the elements of _t as its arguments.
+ * @brief Calls something with the elements of a tuple, or of what stands for
+ *        one, as arguments (C++17).
  *
- * @param[in] _f  the callable, forwarded.
- * @param[in] _t  the tuple-like value, forwarded.
- * @return what the call returns.
+ * @note    noexcept when the call is, as std's is from C++23.
+ *
+ * @param[in,out] _f  the callable, forwarded.
+ * @param[in,out] _t  the tuple, forwarded; its elements go as it does.
+ * @return what the callable gives.
  */
-template<typename F,
-         typename Tup>
+template<typename Callable,
+         typename Tuple>
 RE_STD_CONSTEXPR
 auto
 apply(
-    F&&   _f,
-    Tup&& _t
-) -> decltype(internal::apply_impl(
-      static_cast<F&&>(_f),
-      static_cast<Tup&&>(_t),
-      re_std::make_index_sequence<
-          tuple_size<typename remove_reference<Tup>::type>::value
-      >()))
+    Callable&& _f,
+    Tuple&&    _t
+) noexcept(noexcept(
+      internal::apply_impl(
+          re_std::forward<Callable>(_f),
+          re_std::forward<Tuple>(_t),
+          make_index_sequence<
+              internal::tuple_pieces<
+                  typename remove_cvref<Tuple>::type>::size>())))
+    -> decltype(
+      internal::apply_impl(
+          re_std::forward<Callable>(_f),
+          re_std::forward<Tuple>(_t),
+          make_index_sequence<
+              internal::tuple_pieces<
+                  typename remove_cvref<Tuple>::type>::size>()))
 {
     return internal::apply_impl(
-        static_cast<F&&>(_f),
-        static_cast<Tup&&>(_t),
-        re_std::make_index_sequence<
-            tuple_size<typename remove_reference<Tup>::type>::value
-        >());
+        re_std::forward<Callable>(_f),
+        re_std::forward<Tuple>(_t),
+        make_index_sequence<
+            internal::tuple_pieces<
+                typename remove_cvref<Tuple>::type>::size>());
 }
 
 }  // re_std

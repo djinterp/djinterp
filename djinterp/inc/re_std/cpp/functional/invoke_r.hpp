@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/functional/invoke_r.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_INVOKE_R_HPP
@@ -64,7 +64,7 @@ typename enable_if<(!is_same<R, void>::value), R>::type
 invoke_r(
     F&&       _f,
     Args&&... _args
-)
+) noexcept(is_nothrow_invocable_r<R, F, Args...>::value)
 {
     return re_std::invoke(re_std::forward<F>(_f),
                          re_std::forward<Args>(_args)...);
@@ -87,10 +87,12 @@ typename enable_if<is_same<R, void>::value, void>::type
 invoke_r(
     F&&       _f,
     Args&&... _args
-)
+) noexcept(is_nothrow_invocable<F, Args...>::value)
 {
     static_cast<void>(re_std::invoke(re_std::forward<F>(_f),
                                     re_std::forward<Args>(_args)...));
+
+    return;
 }
 
 }  // re_std

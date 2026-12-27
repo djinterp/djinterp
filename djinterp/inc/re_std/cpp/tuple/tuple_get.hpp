@@ -10,16 +10,14 @@
 *   Returns the appropriate reference category for the tuple's value
 *   category (tup&, const tup&, tup&&, const tup&&).
 *
-*   TYPE-BASED (C++14+):
+*   TYPE-BASED (C++11+, std's from C++14):
 *     get<T>(tup)      -> reference to the (unique) element of type T.
 *   Ill-formed if T appears zero times or more than once in the
-*   tuple's element types. Detection is via SFINAE on a count-of-T
-*   metafunction.
+*   tuple's element types: the element's number is deduced, and then
+*   cannot be.
 *
 *   PORTABILITY:
-*   Requires C++11+ (tuple itself requires C++11+). The type-based
-* form additionally requires C++14+ alias-template machinery for
-* sane SFINAE expression on the count.
+*   Requires C++11+ (tuple itself requires C++11+).
 *
 * HOW TO USE
 * ----------
@@ -39,7 +37,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_get.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -47,8 +45,10 @@ TABLE OF CONTENTS
 =================
 1.  GET BY INDEX
     ------------
-2.  GET BY TYPE  (C++14+)
-    ---------------------
+2.  GET BY TYPE
+    -----------
+3.  WHAT HAS A SIZE AND A GET OF ITS OWN
+    ------------------------------------
 */
 
 #ifndef RE_STD_TUPLE_GET_HPP
@@ -67,9 +67,11 @@ TABLE OF CONTENTS
 #include "./tuple.hpp"                           // tuple
 #include "./tuple_element.hpp"                   // tuple_element
 #include "./tuple_size.hpp"                      // tuple_size
-#include "../type_traits/integral_constant.hpp"  // integral_constant
-#include "../type_traits/is_same.hpp"            // is_same
+#include "./tuple_storage.hpp"                   // internal::tuple_access
 #include "../type_traits/enable_if.hpp"          // enable_if
+#include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../utility/forward.hpp"                // forward
+#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
 
 
 namespace re_std
@@ -79,92 +81,6 @@ namespace re_std
 //==============================================================================
 // 1.  GET BY INDEX
 //==============================================================================
-
-namespace internal
-{
-
-    // tuple_get_impl
-    //   trait: recursively descends through the tail of a tuple to
-    // locate the I-th element. The base case (I == 0) returns the
-    // current head.
-
-    // tuple_get_impl
-    //   struct: reaches element I, one tail at a time.
-    template<std::size_t I>
-    struct tuple_get_impl
-    {
-        /**
-         * @brief Returns element I of a tuple, one tail at a time.
-         *
-         * @param[in,out] _t  the tuple.
-         * @return a reference to element I.
-         */
-        template<typename Head,
-                 typename... Tail>
-        static RE_STD_CONSTEXPR
-        typename tuple_element<I, tuple<Head, Tail...> >::type& get_lref(
-            tuple<Head, Tail...>& _t
-        ) RE_STD_NOEXCEPT
-        {
-            return tuple_get_impl<I - 1>::get_lref(_t.tail_ref());
-        }
-
-        /**
-         * @brief Returns element I of a const tuple, one tail at a time.
-         *
-         * @param[in] _t  the tuple.
-         * @return a const reference to element I.
-         */
-        template<typename Head,
-                 typename... Tail>
-        static RE_STD_CONSTEXPR
-        const typename tuple_element<I, tuple<Head, Tail...> >::type& get_clref(
-            const tuple<Head, Tail...>& _t
-        ) RE_STD_NOEXCEPT
-        {
-            return tuple_get_impl<I - 1>::get_clref(_t.tail_ref());
-        }
-    };
-
-    // tuple_get_impl<0>
-    //   struct: reaches element 0: the head.
-    template<>
-    struct tuple_get_impl<0>
-    {
-        /**
-         * @brief Returns element 0 of a tuple: its head.
-         *
-         * @param[in,out] _t  the tuple.
-         * @return a reference to the head.
-         */
-        template<typename Head,
-                 typename... Tail>
-        static RE_STD_CONSTEXPR
-        Head& get_lref(
-            tuple<Head, Tail...>& _t
-        ) RE_STD_NOEXCEPT
-        {
-            return _t.head_ref();
-        }
-
-        /**
-         * @brief Returns element 0 of a const tuple: its head.
-         *
-         * @param[in] _t  the tuple.
-         * @return a const reference to the head.
-         */
-        template<typename Head,
-                 typename... Tail>
-        static RE_STD_CONSTEXPR
-        const Head& get_clref(
-            const tuple<Head, Tail...>& _t
-        ) RE_STD_NOEXCEPT
-        {
-            return _t.head_ref();
-        }
-    };
-
-}  // internal
 
 /**
  * @brief Returns element I of tuple.
@@ -181,7 +97,7 @@ get(
     tuple<Types...>& _t
 ) RE_STD_NOEXCEPT
 {
-    return internal::tuple_get_impl<I>::get_lref(_t);
+    return internal::tuple_access::element<I>(_t);
 }
 
 /**
@@ -199,7 +115,7 @@ get(
     const tuple<Types...>& _t
 ) RE_STD_NOEXCEPT
 {
-    return internal::tuple_get_impl<I>::get_clref(_t);
+    return internal::tuple_access::element<I>(_t);
 }
 
 /**
@@ -220,7 +136,7 @@ get(
     typedef typename tuple_element<I, tuple<Types...> >::type element_type;
 
     return static_cast<element_type&&>(
-               internal::tuple_get_impl<I>::get_lref(_t));
+               internal::tuple_access::element<I>(_t));
 }
 
 /**
@@ -241,72 +157,41 @@ get(
     typedef typename tuple_element<I, tuple<Types...> >::type element_type;
 
     return static_cast<const element_type&&>(
-               internal::tuple_get_impl<I>::get_clref(_t));
+               internal::tuple_access::element<I>(_t));
 }
 
 
 //==============================================================================
-// 2.  GET BY TYPE  (C++14+)
+// 2.  GET BY TYPE
 //==============================================================================
-// locate the unique element whose type is T, then dispatch to the
-// index-based get. Ambiguous (>1 match) or missing (0 matches) cases
-// are SFINAE-rejected by enable_if on count == 1.
-
-#if RE_STD_LANG_IS_CPP14_OR_HIGHER
+// std has it from C++14. The element's number is deduced from the numbered
+// types that tuple_element.hpp has. Where no element is a T, or more than one
+// is, there is none, and so no get.
 
 namespace internal
 {
 
-    // count_of
-    //   trait: number of times T appears in Pack.
-    template<typename T,
-             typename... Pack>
-    struct count_of;
+    /**
+     * @brief Declared only, for decltype: the number under which a list has a
+     *        type once.
+     *
+     * @return the number, as a type.
+     */
+    template<typename    Type,
+             std::size_t At>
+    integral_constant<std::size_t, At>
+    tuple_number_of(
+        const tuple_numbered<At, Type>*
+    );
 
-    // count_of<T>
-    //   trait: an empty pack holds T no times.
-    template<typename T>
-    struct count_of<T>
-        : integral_constant<std::size_t, 0>
-    {};
-
-    // count_of<T, Head, Tail...>
-    //   trait: the times T appears in Head and Tail....
-    template<typename T,
-             typename Head,
-             typename... Tail>
-    struct count_of<T, Head, Tail...>
-        : integral_constant<std::size_t,
-              ( is_same<T, Head>::value ? 1 : 0 ) +
-              count_of<T, Tail...>::value>
-    {};
-
-    // first_index_of
-    //   trait: zero-based index of the first occurrence of T in
-    // Pack. Caller must ensure T appears.
-    template<typename T,
-             typename... Pack>
-    struct first_index_of;
-
-    // first_index_of<T, T, Tail...>
-    //   trait: 0, where T is first.
-    template<typename T,
-             typename... Tail>
-    struct first_index_of<T, T, Tail...>
-        : integral_constant<std::size_t, 0>
-    {};
-
-    // first_index_of<T, Head, Tail...>
-    //   trait: one more than the index of T in Tail..., where T is not first.
-    // The two are apart because an expression would ask for that index in both
-    // cases, and in an empty Tail... there is none.
-    template<typename T,
-             typename Head,
-             typename... Tail>
-    struct first_index_of<T, Head, Tail...>
-        : integral_constant<std::size_t,
-              1 + first_index_of<T, Tail...>::value>
-    {};
+    // tuple_number
+    //   type: that number, for the elements of a tuple.
+    template<typename    Type,
+             typename... Types>
+    using tuple_number = decltype(internal::tuple_number_of<Type>(
+        static_cast<
+            const tuple_numbers<make_index_sequence<sizeof...(Types)>,
+                                Types...>*>(nullptr)));
 
 }  // internal
 
@@ -318,18 +203,16 @@ namespace internal
  *         time.
  * @return a reference to that element.
  */
-template<typename T,
-         typename... Types>
+template<typename    T,
+         typename... Types,
+         std::size_t At = internal::tuple_number<T, Types...>::value>
 RE_STD_CONSTEXPR
-typename enable_if<
-    internal::count_of<T, Types...>::value == 1,
-    T&
->::type
+T&
 get(
     tuple<Types...>& _t
 ) RE_STD_NOEXCEPT
 {
-    return get<internal::first_index_of<T, Types...>::value>(_t);
+    return internal::tuple_access::element<At>(_t);
 }
 
 /**
@@ -340,18 +223,16 @@ get(
  *         time.
  * @return a const reference to that element.
  */
-template<typename T,
-         typename... Types>
+template<typename    T,
+         typename... Types,
+         std::size_t At = internal::tuple_number<T, Types...>::value>
 RE_STD_CONSTEXPR
-typename enable_if<
-    internal::count_of<T, Types...>::value == 1,
-    const T&
->::type
+const T&
 get(
     const tuple<Types...>& _t
 ) RE_STD_NOEXCEPT
 {
-    return get<internal::first_index_of<T, Types...>::value>(_t);
+    return internal::tuple_access::element<At>(_t);
 }
 
 /**
@@ -362,19 +243,16 @@ get(
  *         time.
  * @return an rvalue reference to that element.
  */
-template<typename T,
-         typename... Types>
+template<typename    T,
+         typename... Types,
+         std::size_t At = internal::tuple_number<T, Types...>::value>
 RE_STD_CONSTEXPR
-typename enable_if<
-    internal::count_of<T, Types...>::value == 1,
-    T&&
->::type
+T&&
 get(
     tuple<Types...>&& _t
 ) RE_STD_NOEXCEPT
 {
-    return get<internal::first_index_of<T, Types...>::value>(
-        static_cast<tuple<Types...>&&>(_t));
+    return static_cast<T&&>(internal::tuple_access::element<At>(_t));
 }
 
 /**
@@ -385,22 +263,97 @@ get(
  *         time.
  * @return a const rvalue reference to that element.
  */
-template<typename T,
-         typename... Types>
+template<typename    T,
+         typename... Types,
+         std::size_t At = internal::tuple_number<T, Types...>::value>
 RE_STD_CONSTEXPR
-typename enable_if<
-    internal::count_of<T, Types...>::value == 1,
-    const T&&
->::type
+const T&&
 get(
     const tuple<Types...>&& _t
 ) RE_STD_NOEXCEPT
 {
-    return get<internal::first_index_of<T, Types...>::value>(
-        static_cast<const tuple<Types...>&&>(_t));
+    return static_cast<const T&&>(internal::tuple_access::element<At>(_t));
 }
 
-#endif  // RE_STD_LANG_IS_CPP14_OR_HIGHER
+
+//==============================================================================
+// 3.  WHAT HAS A SIZE AND A GET OF ITS OWN
+//==============================================================================
+
+namespace internal
+{
+
+    // is_tuple
+    //   trait: whether a Type is a tuple, whose parts are known already.
+    template<typename Type>
+    struct is_tuple
+    {
+        // value
+        //   constant: whether it is.
+        static const bool value = false;
+    };
+
+    template<typename... Types>
+    struct is_tuple<tuple<Types...> >
+    {
+        // value
+        //   constant: it is.
+        static const bool value = true;
+    };
+
+    // tuple_parts_by_get
+    //   trait: the parts of a Type that has tuple_size, tuple_element and a get
+    // which argument-dependent lookup finds.
+    template<typename Type,
+             typename Indices = make_index_sequence<tuple_size<Type>::value> >
+    struct tuple_parts_by_get;
+
+    template<typename       Type,
+             std::size_t... Numbers>
+    struct tuple_parts_by_get<Type, index_sequence<Numbers...> >
+    {
+        // value, types, size
+        //   constant, type: it has parts, of these types.
+        static const bool value = true;
+
+        typedef tuple_types<typename tuple_element<Numbers, Type>::type...>
+            types;
+
+        static const std::size_t size = sizeof...(Numbers);
+
+        /**
+         * @brief Gives one of them.
+         *
+         * @param[in,out] _like  the object, forwarded.
+         * @return the part, as its get gives it.
+         */
+        template<std::size_t At,
+                 typename    Like>
+        static RE_STD_CONSTEXPR
+        auto
+        part(
+            Like&& _like
+        ) -> decltype(get<At>(re_std::forward<Like>(_like)))
+        {
+            return get<At>(re_std::forward<Like>(_like));
+        }
+    };
+
+    // tuple_pieces<Type, a size and nothing here for it>
+    //   trait: those.
+    template<typename Type>
+    struct tuple_pieces
+    <
+        Type,
+        typename enable_if<
+            ( (!tuple_like<Type>::value)  &&
+              (!is_tuple<Type>::value)    &&
+              (tuple_size<Type>::value + 1 > 0) )>::type
+    >
+        : tuple_parts_by_get<Type>
+    {};
+
+}  // internal
 
 }  // re_std
 
