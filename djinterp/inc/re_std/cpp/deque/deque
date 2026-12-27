@@ -4,7 +4,8 @@
 * The umbrella of re_std's <deque>:
 *   deque<Type, Allocator>, an array that grows at both ends; its comparisons,
 * swap, erase and erase_if. All of it is there from C++98, but for what needs a
-* later language: moves, lists in braces and ranges.
+* later language: moves, lists in braces and ranges. As std's does, it brings
+* begin, end, size and the rest of their family, from C++11.
 *
 * HOW TO USE
 * ----------
@@ -31,10 +32,11 @@
 #define RE_STD_DEQUE_DEQUE 1
 
 // re_std
-#include "./deque.hpp"          // deque
-#include "./deque_compare.hpp"  // == and <=>, or the six
-#include "./deque_erase.hpp"    // erase, erase_if
-#include "./deque_swap.hpp"     // swap
+#include "./deque.hpp"                   // deque
+#include "./deque_compare.hpp"           // == and <=>, or the six
+#include "./deque_erase.hpp"             // erase, erase_if
+#include "./deque_swap.hpp"              // swap
+#include "../iterator/range_access.hpp"  // begin, end, size ...
 
 
 #endif  // RE_STD_DEQUE_DEQUE

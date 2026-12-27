@@ -11,6 +11,8 @@
 * level, but calling data() on a non-contiguous container yields
 * a pointer that does not generalise to the next element via ++.
 *
+*   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
+*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::data, part of re_std's <iterator>; it needs
@@ -30,7 +32,7 @@
 * path:      /inc/re_std/cpp/iterator/data.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_DATA_HPP
@@ -41,6 +43,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+    // re_std
+    #include "./gives_way.hpp"  // gives_way
     // std
     #include <cstddef>           // size_t
     #include <initializer_list>  // initializer_list
@@ -55,12 +59,14 @@ namespace re_std
  * @param[in,out] _c  the container.
  * @return _c.data().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 data(
-    C& _c
-) -> decltype(_c.data())
+    C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.data()), More...>::type
 {
     return _c.data();
 }
@@ -71,12 +77,14 @@ data(
  * @param[in] _c  the container.
  * @return _c.data().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 data(
-    const C& _c
-) -> decltype(_c.data())
+    const C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.data()), More...>::type
 {
     return _c.data();
 }
@@ -87,12 +95,14 @@ data(
  * @param[in,out] _arr  the array.
  * @return _arr.
  */
-template<typename T,
-         std::size_t N>
+template<typename    T,
+         std::size_t N,
+         typename... More>
 RE_STD_CONSTEXPR
-T*
+typename internal::gives_way<T*, More...>::type
 data(
-    T (&_arr)[N]
+    T (&_arr)[N],
+    More...
 ) RE_STD_NOEXCEPT
 {
     return _arr;
@@ -104,11 +114,13 @@ data(
  * @param[in] _il  the list.
  * @return _il.begin().
  */
-template<typename E>
+template<typename    E,
+         typename... More>
 RE_STD_CONSTEXPR
-const E*
+typename internal::gives_way<const E*, More...>::type
 data(
-    std::initializer_list<E> _il
+    std::initializer_list<E> _il,
+    More...
 ) RE_STD_NOEXCEPT
 {
     return _il.begin();

@@ -716,6 +716,17 @@ namespace
         two.push_back(1);
         D_TEST_REQUIRE( (two < one) && (one != two) );
 
+    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        // they come with the umbrella; where std's is found too, one is taken
+        using std::begin;
+
+        D_TEST_REQUIRE( (begin(two) == two.begin())              &&
+                        (re_std::cend(two) == two.cend())        &&
+                        (re_std::crbegin(two) == two.crbegin())  &&
+                        (re_std::size(two) == two.size())        &&
+                        (!re_std::empty(two)) );
+    #endif
+
         return true;
     }
 

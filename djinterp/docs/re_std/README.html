@@ -272,18 +272,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>956 in 55 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>959 in 55 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>400 declare something at C++98, 480 from C++11, 62 from C++20</td>
+<td>400 declare something at C++98, 482 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1305 rows in 53 headers; 1275 work, 582 of them at C++98; 120 of the
-1275 have a noted fault or difference</td>
+<td>1306 rows in 53 headers; 1276 work, 582 of them at C++98; 120 of the
+1276 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -299,7 +299,8 @@ the views of <code>&lt;ranges&gt;</code> and its <code>to</code>,
 <code>&lt;utility&gt;</code>, <code>basic_streambuf</code>,
 <code>&lt;string_view&gt;</code>, <code>optional</code>,
 <code>variant</code> and <code>expected</code>, the numeric headers, the
-move family and the integers. <code>&lt;cmath&gt;</code>,
+move family, the integers, and <code>swap</code> and <code>begin</code>
+beside std's. <code>&lt;cmath&gt;</code>,
 <code>&lt;coroutine&gt;</code>,
 <code>&lt;complex&gt;</code>, <code>&lt;random&gt;</code>,
 <code>&lt;valarray&gt;</code>, <code>&lt;charconv&gt;</code>,
@@ -317,7 +318,7 @@ Windows too, built by Clang with libc++ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>755; 731 work at C++23 with GCC and with Clang</td>
+<td>758; 734 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -330,6 +331,13 @@ page</a>. The ones to know before writing code against re_std:</p>
 types <code>any</code> keeps converted in its small buffer.</li>
 <li><code>&lt;ranges&gt;</code>'s names are split between
 <code>re_std::</code> and <code>re_std::ranges::</code>.</li>
+<li><code>swap</code>, <code>begin</code>, <code>end</code>,
+<code>size</code> and the rest of their family give way to std's where a
+call finds both. So <code>using std::swap; swap(a, b);</code>, which is
+what std's own algorithms do, takes what is re_std's, and generic code
+that asks for <code>begin</code> in this way does too. Other functions
+do not: name <code>re_std::</code> or <code>std::</code> before an
+algorithm.</li>
 <li><code>&lt;cmath&gt;</code>'s elementary functions are constant
 expressions from C++14, and correctly rounded there. At run time they
 are the C library's, whose last digit can differ.

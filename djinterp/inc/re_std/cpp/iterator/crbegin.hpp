@@ -6,10 +6,12 @@
 * overload of rbegin() and so always yields a const_reverse_iterator
 * (or reverse_iterator<const T*> for arrays).
 *
+*   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
+*
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <iterator> at once: it
-* includes each header of its folder, iterator/.
+*   Include this header for re_std::crbegin, part of re_std's <iterator>; it
+* needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -25,7 +27,7 @@
 * path:      /inc/re_std/cpp/iterator/crbegin.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CRBEGIN_HPP
@@ -36,7 +38,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./rbegin.hpp"  // rbegin
+    // re_std
+    #include "./rbegin.hpp"     // rbegin
+    #include "./gives_way.hpp"  // gives_way
 
 
 namespace re_std
@@ -48,12 +52,14 @@ namespace re_std
  * @param[in] _c  the container.
  * @return re_std::rbegin(_c), _c being const.
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 crbegin(
-    const C& _c
-) -> decltype(re_std::rbegin(_c))
+    const C& _c,
+    More...
+) -> typename internal::gives_way<decltype(re_std::rbegin(_c)), More...>::type
 {
     return re_std::rbegin(_c);
 }

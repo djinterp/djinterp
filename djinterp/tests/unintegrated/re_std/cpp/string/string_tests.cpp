@@ -476,6 +476,16 @@ namespace
         passed = passed && (a == "dxya") && (*fixed.crbegin() == 'a');
         passed = passed && (*--fixed.cend() == 'a') && (2 + first)[0] == 'y';
 
+    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        // they come with the umbrella; where std's is found too, one is taken
+        using std::begin;
+
+        passed = passed && (begin(a) == a.begin());
+        passed = passed && (re_std::end(fixed) == fixed.end());
+        passed = passed && (re_std::size(a) == 4) && (!re_std::empty(a));
+        passed = passed && (re_std::data(fixed) == fixed.data());
+    #endif
+
         return passed;
     }
 

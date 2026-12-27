@@ -19,6 +19,8 @@
 #include <vector>  // std::vector
 // djinterp
 #include "reduce_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../inc/re_std/cpp/vector/vector"  // re_std::vector
 
 
 NS_DJINTERP
@@ -327,6 +329,7 @@ tests_rt_finds_begin_end_by_adl
   Tests the following:
   - a range with no member begin()/end() folds correctly
   - the same range has no members (so ADL is the only way it could have worked)
+  - a container of re_std's, whose begin is found beside std's, folds too
 */
 bool tests_rt_finds_begin_end_by_adl()
 {
@@ -347,6 +350,10 @@ bool tests_rt_finds_begin_end_by_adl()
     // an empty ADL range returns the seed.
     const DAdlRange none{ data, 0 };
     ok = ok && (reduce_rt(DSumWith<DRtLeaf>(), 7, none) == 7);
+
+    // re_std's begin gives way to std's, so that the call is not ambiguous.
+    const re_std::vector<int> ours(data, data + 3);
+    ok = ok && (reduce_rt(DDigitsRt(), 0, ours) == 123);
 #endif
 
     return ok;

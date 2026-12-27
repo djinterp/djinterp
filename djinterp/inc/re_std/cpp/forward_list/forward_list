@@ -5,7 +5,8 @@
 *   forward_list<Type, Allocator>, elements that stay where they are, each
 * joined to the one after it; its comparisons, swap, erase and erase_if. All of
 * it is there from C++98, but for what needs a later language: moves, lists in
-* braces and ranges.
+* braces and ranges. As std's does, it brings begin, end, size and the rest of
+* their family, from C++11.
 *
 * HOW TO USE
 * ----------
@@ -32,10 +33,11 @@
 #define RE_STD_FORWARD_LIST_FORWARD_LIST 1
 
 // re_std
-#include "./forward_list.hpp"          // forward_list
-#include "./forward_list_compare.hpp"  // == and <=>, or the six
-#include "./forward_list_erase.hpp"    // erase, erase_if
-#include "./forward_list_swap.hpp"     // swap
+#include "./forward_list.hpp"            // forward_list
+#include "./forward_list_compare.hpp"    // == and <=>, or the six
+#include "./forward_list_erase.hpp"      // erase, erase_if
+#include "./forward_list_swap.hpp"       // swap
+#include "../iterator/range_access.hpp"  // begin, end, size ...
 
 
 #endif  // RE_STD_FORWARD_LIST_FORWARD_LIST

@@ -1,6 +1,6 @@
 {
   "header": "<iterator>",
-  "subtitle": "Measured 2026-12-21: 39 of 44 rows work (10 from C++98, 28 from C++11, 1 from C++20). Per-symbol coverage of the C++ <iterator> header. Tags, iterator_traits, stepping (advance/distance/next/prev), 11 range-access free functions, and 5 non-stream adaptors. Stream iterators await <iostream>.",
+  "subtitle": "Measured 2026-12-25: 40 of 45 rows work (10 from C++98, 29 from C++11, 1 from C++20). Per-symbol coverage of the C++ <iterator> header. Tags, iterator_traits, stepping (advance/distance/next/prev), 12 range-access free functions, and 5 non-stream adaptors. Stream iterators await <iostream>.",
   "legend_blurb": "Per-symbol coverage of the C++ <iterator> header. Tags, iterator_traits, stepping, range access, and the 5 non-stream adaptors shipped in Phases 7a + 7b (2026-05-08/09). Stream iterators await <iostream>; common/counted_iterator await <ranges>.",
   "symbols": [
     {
@@ -214,9 +214,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Four overload categories: container& / const container& (member begin), T(&)[N] (raw arrays), and initializer_list.",
+      "notes": "Four overload categories: container& / const container& (member begin), T(&)[N] (raw arrays), and initializer_list. As its whole family does, it gives way to std's where a call finds both: `using std::begin; begin(x)` takes a container of re_std's, and `using re_std::begin; begin(x)` one of std's. Every container's umbrella brings the family.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -234,7 +234,7 @@
       "deprecated_in": null,
       "notes": "Mirrors begin.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -252,7 +252,7 @@
       "deprecated_in": null,
       "notes": "Forces const path of begin. Always yields const_iterator (or const T* on arrays).",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -270,7 +270,7 @@
       "deprecated_in": null,
       "notes": "Pairs with cbegin.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -288,7 +288,7 @@
       "deprecated_in": null,
       "notes": "For containers, forwards member rbegin. For arrays/initializer_list, wraps end()/il.end() in re_std::reverse_iterator.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -306,7 +306,7 @@
       "deprecated_in": null,
       "notes": "Pairs with rbegin.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -324,7 +324,7 @@
       "deprecated_in": null,
       "notes": "Forces const path of rbegin.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -342,7 +342,7 @@
       "deprecated_in": null,
       "notes": "Pairs with crbegin.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -358,9 +358,27 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Forwards member size for containers; returns N for raw arrays. Std ssize (signed-size variant, C++20) not yet implemented.",
+      "notes": "Forwards member size for containers; returns N for raw arrays.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
+      "reexport": false
+    },
+    {
+      "name": "ssize",
+      "group": "Range access",
+      "primary_in": "C++20",
+      "secondary_min": "C++11",
+      "constexpr_in_primary": "C++20",
+      "constexpr_in_secondary": "C++11",
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "The size in a type with a sign: ptrdiff_t, or the size's own kind where that holds more; the extent of a raw array.",
+      "depends_on": [],
+      "failure_reason": "As size.",
       "reexport": false
     },
     {
@@ -378,7 +396,7 @@
       "deprecated_in": null,
       "notes": "Forwards member empty for containers; returns false for raw arrays (zero-extent is ill-formed); checks .size() == 0 for initializer_list.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {
@@ -396,7 +414,7 @@
       "deprecated_in": null,
       "notes": "Forwards member data; pointer-to-first for arrays; il.begin() for initializer_list. Caller is responsible for the contiguity precondition.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "From C++11 here and in std: its result is what the container's own function gives (decltype).",
       "reexport": false
     },
     {

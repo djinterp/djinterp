@@ -751,9 +751,10 @@ a header that compiled.</p>
 <code>iter_swap(a, b)</code> on a <code>std::vector</code>'s iterators
 finds <code>std::iter_swap</code> too, and the call is ambiguous.
 Eighteen algorithms failed that way. Write
-<code>re_std::iter_swap(a, b)</code>. The one call that must stay
-unqualified is <code>swap</code> on a user's type, after
-<code>using re_std::swap;</code>.</li>
+<code>re_std::iter_swap(a, b)</code>. The calls that must stay
+unqualified are those that a type may answer by itself:
+<code>swap</code>, after <code>using re_std::swap;</code>, and
+<code>begin</code> and its family.</li>
 <li><strong>Declaring a move operation deletes the copies.</strong>
 <code>tuple</code> had this once, and <code>pair</code> after it. If you
 declare a move constructor, default the copy constructor beside it.</li>
@@ -831,11 +832,18 @@ alone, and may be one that can only be moved. Ask
 <code>internal::iterator_kind</code> what it is and
 <code>range_value_t</code> what it gives, and pass it on with a
 <code>move</code>.</li>
-<li><strong><code>using re_std::swap; swap(a, b)</code> is
-ambiguous</strong> where a type of std's is one of the template
-arguments, for std's <code>swap</code> is found too. For what only
-re_std's containers hold, such as an allocator, call
-<code>re_std::swap</code>.</li>
+<li><strong>What std has too and is called without a namespace gives
+way to std's.</strong> <code>using std::swap; swap(a, b)</code> finds
+re_std's as well for what is re_std's, and so does every
+<code>swap</code> in std's own algorithms. As long as neither was the
+better match, <code>std::reverse</code> could not take a
+<code>re_std::complex</code>, nor generic code a
+<code>re_std::vector</code>. So the general <code>swap</code> has a type
+for each argument, and <code>begin</code> and its family end in a pack
+that is always empty: <code>iterator/gives_way.hpp</code> says why that
+is enough. A <code>swap</code> for a type of re_std's own needs nothing
+of the kind. The umbrella of a container includes
+<code>iterator/range_access.hpp</code>, as std's headers do.</li>
 <li><strong>A member type is asked for in the signature.</strong> A
 constructor that takes any string names <code>typename
 String::value_type</code> among its own parameters. Named inside a trait

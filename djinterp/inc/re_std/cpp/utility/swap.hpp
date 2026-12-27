@@ -18,12 +18,14 @@
 * unqualified-name lookup and take precedence per the usual two-step
 * swap idiom.
 *
-*   The two-step idiom alone, `using re_std::swap; swap(a, b);`, is ambiguous
-* for a type of namespace std with no swap of its own, such as
-* std::complex<double> or std::chrono::seconds: argument-dependent lookup finds
-* std's generic swap, which is no better a match than re_std's. So re_std's own
-* calls go through internal::swap_at, which asks argument-dependent lookup
-* first, and uses re_std::swap where that finds none.
+*   IT GIVES WAY TO STD'S. Its two arguments have a type each, which must be the
+* same, so that std's generic swap, with one type for the two, is the better
+* match wherever a call finds both. So `using std::swap; swap(a, b);` takes what
+* is re_std's and has no swap of its own, such as a re_std::complex, and so do
+* std's algorithms, which call swap in this way; and the same with
+* `using re_std::swap` takes a std::complex. re_std's own calls go through
+* internal::swap_at, which asks argument-dependent lookup first, and uses
+* re_std::swap where that finds none.
 *
 *   noexcept on C++11+ matches the standard's
 *   noexcept(is_nothrow_move_constructible<T>::value &&
@@ -52,7 +54,7 @@
 * path:      /inc/re_std/cpp/utility/swap.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_SWAP_HPP
@@ -64,13 +66,14 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../type_traits/enable_if.hpp"     // enable_if
+#include "../type_traits/is_same.hpp"       // is_same
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
     #include "move.hpp"  // move
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-    #include "../type_traits/enable_if.hpp"                      // enable_if
     #include "../type_traits/is_move_constructible.hpp"          // is_move_constructible
     #include "../type_traits/is_move_assignable.hpp"             // is_move_assignable
     #include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
@@ -99,13 +102,15 @@ namespace re_std
          * @param[in,out] _lhs  the first object.
          * @param[in,out] _rhs  the second object.
          */
-        template<typename Type>
+        template<typename Type,
+                 typename Other>
         RE_STD_CONSTEXPR
-        typename enable_if<is_move_constructible<Type>::value  &&
+        typename enable_if<is_same<Type, Other>::value         &&
+                           is_move_constructible<Type>::value  &&
                            is_move_assignable<Type>::value>::type
         swap(
-            Type& _lhs,
-            Type& _rhs
+            Type&  _lhs,
+            Other& _rhs
         ) noexcept(
 is_nothrow_move_constructible<Type>::value &&
 is_nothrow_move_assignable<Type>::value)
@@ -128,12 +133,13 @@ is_nothrow_move_assignable<Type>::value)
          * @param[in,out] _lhs  the first object.
          * @param[in,out] _rhs  the second object.
          */
-        template<typename Type>
+        template<typename Type,
+                 typename Other>
         RE_STD_CONSTEXPR
-        void
+        typename enable_if<is_same<Type, Other>::value>::type
         swap(
-            Type& _lhs,
-            Type& _rhs
+            Type&  _lhs,
+            Other& _rhs
         )
         {
             Type tmp(re_std::move(_lhs));
@@ -159,12 +165,14 @@ is_nothrow_move_assignable<Type>::value)
          * @param[in,out] _lhs  the first object.
          * @param[in,out] _rhs  the second object.
          */
-        template<typename Type>
-        typename enable_if<is_move_constructible<Type>::value  &&
+        template<typename Type,
+                 typename Other>
+        typename enable_if<is_same<Type, Other>::value         &&
+                           is_move_constructible<Type>::value  &&
                            is_move_assignable<Type>::value>::type
         swap(
-            Type& _lhs,
-            Type& _rhs
+            Type&  _lhs,
+            Other& _rhs
         ) noexcept(
 is_nothrow_move_constructible<Type>::value &&
 is_nothrow_move_assignable<Type>::value)
@@ -185,11 +193,12 @@ is_nothrow_move_assignable<Type>::value)
          * @param[in,out] _lhs  the first object.
          * @param[in,out] _rhs  the second object.
          */
-        template<typename Type>
-        void
+        template<typename Type,
+                 typename Other>
+        typename enable_if<is_same<Type, Other>::value>::type
         swap(
-            Type& _lhs,
-            Type& _rhs
+            Type&  _lhs,
+            Other& _rhs
         )
         {
             Type tmp(re_std::move(_lhs));
@@ -209,11 +218,12 @@ is_nothrow_move_assignable<Type>::value)
      * @param[in,out] _lhs  the first object.
      * @param[in,out] _rhs  the second object.
      */
-    template<typename Type>
-    void
+    template<typename Type,
+             typename Other>
+    typename enable_if<is_same<Type, Other>::value>::type
     swap(
-        Type& _lhs,
-        Type& _rhs
+        Type&  _lhs,
+        Other& _rhs
     )
     {
         Type tmp(_lhs);
@@ -409,36 +419,41 @@ namespace internal
 }  // internal
 
 // RE_STD_SWAP_ARRAY_RESULT, RE_STD_SWAP_ARRAY_NOEXCEPT
-//   macro: the array swap's result, void and only for an element that can be
-// swapped, and its noexcept; plain void and nothing at C++98.
+//   macro: the array swap's result, void and only for two arrays of one type of
+// element, which can be swapped, and its noexcept; at C++98 the first asks for
+// one type alone and the second is nothing.
 #if ( RE_STD_LANG_IS_CPP11_OR_HIGHER &&                                        \
       RE_STD_LANG_HAS_VARIADIC_TEMPLATES )
-    #define RE_STD_SWAP_ARRAY_RESULT(T)                                        \
-        typename enable_if<internal::swap_exists<T>::value>::type
+    #define RE_STD_SWAP_ARRAY_RESULT(T, U)                                     \
+        typename enable_if<is_same<T, U>::value  &&                            \
+                           internal::swap_exists<T>::value>::type
     #define RE_STD_SWAP_ARRAY_NOEXCEPT(T)                                      \
         noexcept(internal::swap_exists<T>::nothrow)
 #else
-    #define RE_STD_SWAP_ARRAY_RESULT(T)    void
+    #define RE_STD_SWAP_ARRAY_RESULT(T, U)                                     \
+        typename enable_if<is_same<T, U>::value>::type
     #define RE_STD_SWAP_ARRAY_NOEXCEPT(T)
 #endif
 
 // the array swap, defined below: swap_at_by calls it for an array of arrays
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
     template<typename    Type,
+             typename    Other,
              std::size_t Size>
     RE_STD_CONSTEXPR
-    RE_STD_SWAP_ARRAY_RESULT(Type)
+    RE_STD_SWAP_ARRAY_RESULT(Type, Other)
     swap(
-        Type (&_lhs)[Size],
-        Type (&_rhs)[Size]
+        Type  (&_lhs)[Size],
+        Other (&_rhs)[Size]
     ) RE_STD_SWAP_ARRAY_NOEXCEPT(Type);
 #else
     template<typename    Type,
+             typename    Other,
              std::size_t Size>
-    RE_STD_SWAP_ARRAY_RESULT(Type)
+    RE_STD_SWAP_ARRAY_RESULT(Type, Other)
     swap(
-        Type (&_lhs)[Size],
-        Type (&_rhs)[Size]
+        Type  (&_lhs)[Size],
+        Other (&_rhs)[Size]
     ) RE_STD_SWAP_ARRAY_NOEXCEPT(Type);
 #endif
 
@@ -526,13 +541,14 @@ namespace internal
      * @param[in,out] _lhs  the first array.
      * @param[in,out] _rhs  the second array.
      */
-    template<typename Type,
+    template<typename    Type,
+             typename    Other,
              std::size_t Size>
     RE_STD_CONSTEXPR
-    RE_STD_SWAP_ARRAY_RESULT(Type)
+    RE_STD_SWAP_ARRAY_RESULT(Type, Other)
     swap(
-        Type (&_lhs)[Size],
-        Type (&_rhs)[Size]
+        Type  (&_lhs)[Size],
+        Other (&_rhs)[Size]
     ) RE_STD_SWAP_ARRAY_NOEXCEPT(Type)
     {
         for (std::size_t i = 0; i < Size; ++i)
@@ -552,12 +568,13 @@ namespace internal
      * @param[in,out] _lhs  the first array.
      * @param[in,out] _rhs  the second array.
      */
-    template<typename Type,
+    template<typename    Type,
+             typename    Other,
              std::size_t Size>
-    RE_STD_SWAP_ARRAY_RESULT(Type)
+    RE_STD_SWAP_ARRAY_RESULT(Type, Other)
     swap(
-        Type (&_lhs)[Size],
-        Type (&_rhs)[Size]
+        Type  (&_lhs)[Size],
+        Other (&_rhs)[Size]
     ) RE_STD_SWAP_ARRAY_NOEXCEPT(Type)
     {
         for (std::size_t i = 0; i < Size; ++i)
@@ -577,12 +594,13 @@ namespace internal
      * @param[in,out] _lhs  the first array.
      * @param[in,out] _rhs  the second array.
      */
-    template<typename Type,
+    template<typename    Type,
+             typename    Other,
              std::size_t Size>
-    RE_STD_SWAP_ARRAY_RESULT(Type)
+    RE_STD_SWAP_ARRAY_RESULT(Type, Other)
     swap(
-        Type (&_lhs)[Size],
-        Type (&_rhs)[Size]
+        Type  (&_lhs)[Size],
+        Other (&_rhs)[Size]
     ) RE_STD_SWAP_ARRAY_NOEXCEPT(Type)
     {
         for (std::size_t i = 0; i < Size; ++i)
@@ -610,7 +628,8 @@ namespace internal
         Type& held;
 
         RE_STD_CONSTEXPR_CPP14
-        Type& operator*() const
+        Type&
+        operator*() const RE_STD_NOEXCEPT
         {
             return held;
         }

@@ -3,11 +3,12 @@
 *
 * size function header:
 * size(c) returns c.size() for containers, or the extent N for raw
-* arrays of size N. The array overload returns std::size_t (the
-* signed C++20 ssize variant is a separate symbol, ssize.hpp, not
-* yet implemented).
+* arrays of size N. The array overload returns std::size_t; the
+* signed one, C++20's ssize, is in ssize.hpp.
 *
 * added in std C++17.
+*
+*   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
 *
 * HOW TO USE
 * ----------
@@ -28,7 +29,7 @@
 * path:      /inc/re_std/cpp/iterator/size.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_SIZE_HPP
@@ -39,6 +40,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+    // re_std
+    #include "./gives_way.hpp"  // gives_way
     // std
     #include <cstddef>  // size_t
 
@@ -52,12 +55,14 @@ namespace re_std
  * @param[in] _c  the container.
  * @return _c.size().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 size(
-    const C& _c
-) -> decltype(_c.size())
+    const C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.size()), More...>::type
 {
     return _c.size();
 }
@@ -67,12 +72,14 @@ size(
  *
  * @return N.
  */
-template<typename T,
-         std::size_t N>
+template<typename    T,
+         std::size_t N,
+         typename... More>
 RE_STD_CONSTEXPR
-std::size_t
+typename internal::gives_way<std::size_t, More...>::type
 size(
-    const T (&)[N]
+    const T (&)[N],
+    More...
 ) RE_STD_NOEXCEPT
 {
     return N;

@@ -8,6 +8,9 @@
 *   initializer_list::begin() is itself constexpr in C++11 — a
 *   one-tier constexpr back-port. noexcept on every tier.
 *
+*   It gives way to std's wherever a call finds both; ../iterator/gives_way.hpp
+* says how.
+*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::begin, part of re_std's <initializer_list>;
@@ -27,7 +30,7 @@
 * path:      /inc/re_std/cpp/initializer_list/begin.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_INITIALIZER_LIST_BEGIN_HPP
@@ -39,7 +42,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "initializer_list.hpp"  // initializer_list
+#include "../iterator/gives_way.hpp"  // gives_way
+#include "initializer_list.hpp"       // initializer_list
 
 
 namespace re_std
@@ -51,11 +55,13 @@ namespace re_std
      * @param[in] _il  the list.
      * @return the pointer _il.begin() gives.
      */
-    template<typename Type>
+    template<typename    Type,
+             typename... More>
     RE_STD_CONSTEXPR
-    const Type*
+    typename internal::gives_way<const Type*, More...>::type
     begin(
-        initializer_list<Type> _il
+        initializer_list<Type> _il,
+        More...
     ) RE_STD_NOEXCEPT
     {
         return _il.begin();

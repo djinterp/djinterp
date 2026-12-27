@@ -4,10 +4,12 @@
 * rend function header:
 * rend(c) — reverse-iteration end. Pairs with rbegin(c).
 *
+*   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
+*
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <iterator> at once: it
-* includes each header of its folder, iterator/.
+*   Include this header for re_std::rend, part of re_std's <iterator>; it needs
+* C++11 or later.
 *
 * OPTIONS
 * -------
@@ -23,7 +25,7 @@
 * path:      /inc/re_std/cpp/iterator/rend.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_REND_HPP
@@ -34,11 +36,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+    // re_std
+    #include "./gives_way.hpp"         // gives_way
+    #include "./reverse_iterator.hpp"  // reverse_iterator
     // std
     #include <cstddef>           // size_t
     #include <initializer_list>  // initializer_list
-
-    #include "./reverse_iterator.hpp"  // reverse_iterator
 
 
 namespace re_std
@@ -50,12 +53,14 @@ namespace re_std
  * @param[in,out] _c  the container.
  * @return _c.rend().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 rend(
-    C& _c
-) -> decltype(_c.rend())
+    C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.rend()), More...>::type
 {
     return _c.rend();
 }
@@ -66,12 +71,14 @@ rend(
  * @param[in] _c  the container.
  * @return _c.rend().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 rend(
-    const C& _c
-) -> decltype(_c.rend())
+    const C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.rend()), More...>::type
 {
     return _c.rend();
 }
@@ -82,12 +89,14 @@ rend(
  * @param[in,out] _arr  the array.
  * @return reverse_iterator<T*>(_arr).
  */
-template<typename T,
-         std::size_t N>
+template<typename    T,
+         std::size_t N,
+         typename... More>
 RE_STD_CONSTEXPR
-reverse_iterator<T*>
+typename internal::gives_way<reverse_iterator<T*>, More...>::type
 rend(
-    T (&_arr)[N]
+    T (&_arr)[N],
+    More...
 )
 {
     return reverse_iterator<T*>(_arr);
@@ -99,11 +108,13 @@ rend(
  * @param[in] _il  the list.
  * @return reverse_iterator<const E*>(_il.begin()).
  */
-template<typename E>
+template<typename    E,
+         typename... More>
 RE_STD_CONSTEXPR
-reverse_iterator<const E*>
+typename internal::gives_way<reverse_iterator<const E*>, More...>::type
 rend(
-    std::initializer_list<E> _il
+    std::initializer_list<E> _il,
+    More...
 )
 {
     return reverse_iterator<const E*>(_il.begin());

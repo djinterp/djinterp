@@ -75,6 +75,13 @@ ELSEWHERE = {
                     'tuple/pair_tuple_size.hpp', 'variant/monostate.hpp'},
 }
 
+# std's headers that bring begin, end, size and the rest of their family, as
+# <iterator> does; a folder that is not here yet is not asked
+RANGE_ACCESS = {'array', 'deque', 'flat_map', 'flat_set', 'forward_list',
+                'inplace_vector', 'list', 'map', 'regex', 'set', 'span',
+                'string', 'string_view', 'unordered_map', 'unordered_set',
+                'valarray', 'vector'}
+
 
 def closure(path, seen):
     """Every header `path` includes by name, itself among them."""
@@ -115,6 +122,9 @@ def main():
             wanted = [name for name in sorted(headers) if name != top]
             wanted += [os.path.join('..', name)
                        for name in sorted(ELSEWHERE.get(folder, ()))]
+            if folder in RANGE_ACCESS:
+                wanted.append(os.path.join('..', 'iterator',
+                                           'range_access.hpp'))
             for name in wanted:
                 if os.path.normpath(os.path.join(where, name)) not in covered:
                     missing += 1

@@ -4,7 +4,8 @@
 * string_view umbrella header:
 *   Aggregates the granular per-symbol headers under
 * /inc/re_std/string_view/. Mirrors the standard <string_view>
-* convenience header. This umbrella adds no symbols of its own.
+* convenience header, and as that does it brings begin, end, size and the
+* rest of their family. This umbrella adds no symbols of its own.
 *
 *   GRANULARITY:
 *   Every public symbol lives in its own .hpp file under this
@@ -21,7 +22,7 @@
 * path:      /inc/re_std/cpp/string_view/string_view
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -47,6 +48,9 @@ VI.   LITERAL OPERATORS
 
 VII.  STREAM OPERATOR
       ---------------
+
+VIII. RANGE ACCESS
+      ------------
 */
 
 #ifndef RE_STD_STRING_VIEW_STRING_VIEW
@@ -103,6 +107,13 @@ VII.  STREAM OPERATOR
 // =============================================================================
 
 #include "./string_view_stream.hpp"
+
+
+// =============================================================================
+// VIII.RANGE ACCESS
+// =============================================================================
+
+#include "../iterator/range_access.hpp"
 
 
 #endif  // RE_STD_STRING_VIEW_STRING_VIEW

@@ -18,6 +18,10 @@
 *   using re_std::begin;
 *   auto it = begin(c);
 *
+*   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
+* So that idiom also takes what is std's, and the same with `using std::begin`
+* what is re_std's.
+*
 * added in std C++11; size_t-based array overload existed earlier.
 *
 * HOW TO USE
@@ -39,7 +43,7 @@
 * path:      /inc/re_std/cpp/iterator/begin.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_BEGIN_HPP
@@ -50,10 +54,11 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <cstddef>                        // size_t
-                                              // re_std
+    // re_std
     #include "../initializer_list/begin.hpp"  // begin(initializer_list<E>)
+    #include "./gives_way.hpp"                // gives_way
+    // std
+    #include <cstddef>  // size_t
 
 
 namespace re_std
@@ -65,12 +70,14 @@ namespace re_std
  * @param[in,out] _c  the container.
  * @return _c.begin().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 begin(
-    C& _c
-) -> decltype(_c.begin())
+    C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.begin()), More...>::type
 {
     return _c.begin();
 }
@@ -81,12 +88,14 @@ begin(
  * @param[in] _c  the container.
  * @return _c.begin().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 begin(
-    const C& _c
-) -> decltype(_c.begin())
+    const C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.begin()), More...>::type
 {
     return _c.begin();
 }
@@ -97,12 +106,14 @@ begin(
  * @param[in,out] _arr  the array.
  * @return a pointer to its first element.
  */
-template<typename T,
-         std::size_t N>
+template<typename    T,
+         std::size_t N,
+         typename... More>
 RE_STD_CONSTEXPR
-T*
+typename internal::gives_way<T*, More...>::type
 begin(
-    T (&_arr)[N]
+    T (&_arr)[N],
+    More...
 ) RE_STD_NOEXCEPT
 {
     return _arr;

@@ -16,7 +16,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Three-tier impl: C++14+ constexpr move-based, C++11 move-based, C++98 copy-based. Conditional noexcept gated on variadic templates.",
+      "notes": "Three-tier impl: C++14+ constexpr move-based, C++11 move-based, C++98 copy-based. Conditional noexcept gated on variadic templates. Its two arguments have a type each, which must be the same, so that it gives way to std's where a call finds both: std's algorithms swap what is re_std's, and `using re_std::swap; swap(a, b)` takes what is std's.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -34,7 +34,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Element-wise swap on T[N]. Unqualified noexcept pending is_nothrow_swappable (C++17). Measured 2026-12-21: works at C++98.",
+      "notes": "Element-wise swap on T[N]. Measured 2026-12-21: works at C++98.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false

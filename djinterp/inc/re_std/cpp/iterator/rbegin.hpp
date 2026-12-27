@@ -9,10 +9,12 @@
 *
 * added in std C++14.
 *
+*   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
+*
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <iterator> at once: it
-* includes each header of its folder, iterator/.
+*   Include this header for re_std::rbegin, part of re_std's <iterator>; it
+* needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -28,7 +30,7 @@
 * path:      /inc/re_std/cpp/iterator/rbegin.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_RBEGIN_HPP
@@ -39,11 +41,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+    // re_std
+    #include "./gives_way.hpp"         // gives_way
+    #include "./reverse_iterator.hpp"  // reverse_iterator
     // std
     #include <cstddef>           // size_t
     #include <initializer_list>  // initializer_list
-
-    #include "./reverse_iterator.hpp"  // reverse_iterator
 
 
 namespace re_std
@@ -55,12 +58,14 @@ namespace re_std
  * @param[in,out] _c  the container.
  * @return _c.rbegin().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 rbegin(
-    C& _c
-) -> decltype(_c.rbegin())
+    C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.rbegin()), More...>::type
 {
     return _c.rbegin();
 }
@@ -72,12 +77,14 @@ rbegin(
  * @param[in] _c  the container.
  * @return _c.rbegin().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 rbegin(
-    const C& _c
-) -> decltype(_c.rbegin())
+    const C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.rbegin()), More...>::type
 {
     return _c.rbegin();
 }
@@ -88,12 +95,14 @@ rbegin(
  * @param[in,out] _arr  the array.
  * @return reverse_iterator<T*>(_arr + N).
  */
-template<typename T,
-         std::size_t N>
+template<typename    T,
+         std::size_t N,
+         typename... More>
 RE_STD_CONSTEXPR
-reverse_iterator<T*>
+typename internal::gives_way<reverse_iterator<T*>, More...>::type
 rbegin(
-    T (&_arr)[N]
+    T (&_arr)[N],
+    More...
 )
 {
     return reverse_iterator<T*>(_arr + N);
@@ -105,11 +114,13 @@ rbegin(
  * @param[in] _il  the list.
  * @return reverse_iterator<const E*>(_il.end()).
  */
-template<typename E>
+template<typename    E,
+         typename... More>
 RE_STD_CONSTEXPR
-reverse_iterator<const E*>
+typename internal::gives_way<reverse_iterator<const E*>, More...>::type
 rbegin(
-    std::initializer_list<E> _il
+    std::initializer_list<E> _il,
+    More...
 )
 {
     return reverse_iterator<const E*>(_il.end());

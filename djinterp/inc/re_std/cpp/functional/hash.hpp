@@ -36,19 +36,25 @@
 * path:      /inc/re_std/cpp/functional/hash.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_HASH_HPP
 #define RE_STD_FUNCTIONAL_HASH_HPP 1
 
 // std
-#include <cfloat>    // LDBL_MANT_DIG
 #include <cstddef>   // size_t, nullptr_t (gated below)
 #include <cstring>   // memcpy for fp hashing
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
+
+// a compiler that says the number itself is asked: with some of macOS's headers
+// <cfloat> has none once <cmath> was read
+#ifndef __LDBL_MANT_DIG__
+    // std
+    #include <cfloat>  // LDBL_MANT_DIG
+#endif
 
 namespace re_std
 {
@@ -101,9 +107,15 @@ namespace internal
             return 0;
         }
 
+        #ifdef __LDBL_MANT_DIG__
+            const int digits = __LDBL_MANT_DIG__;
+        #else
+            const int digits = LDBL_MANT_DIG;
+        #endif
+
         // the bytes that hold the value: x87's 80-bit format is stored in 12 or
         // 16, and what is in the others is not said
-        const std::size_t count  = ( (LDBL_MANT_DIG == 64) &&
+        const std::size_t count  = ( (digits == 64) &&
                                      (sizeof(Type) > 10) ) ? 10 : sizeof(Type);
         std::size_t       result = 0;
 

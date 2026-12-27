@@ -46,7 +46,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_swappable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_SWAPPABLE_WITH_HPP
@@ -75,10 +75,8 @@ namespace re_std
         // swappable_lookup
         //   namespace: where an unqualified swap is found by argument-dependent
         //              lookup alone: the swap declared here hides re_std's
-        //              from it. A using-declaration of re_std::swap beside
-        //              it, the standard's own idiom, would find two generic
-        //              swaps, std's and re_std's, for a type of namespace std
-        //              that has none of its own, and call neither.
+        //              from it, which is asked for by its full name instead.
+        //              So what is found is what internal::swap_at calls.
         namespace swappable_lookup
         {
 

@@ -4,6 +4,8 @@
 * end function header:
 * free-function end(container) — see begin.hpp for design notes.
 *
+*   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
+*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::end, part of re_std's <iterator>; it needs
@@ -23,7 +25,7 @@
 * path:      /inc/re_std/cpp/iterator/end.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_END_HPP
@@ -34,10 +36,11 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <cstddef>                      // size_t
-                                            // re_std
+    // re_std
     #include "../initializer_list/end.hpp"  // end(initializer_list<E>)
+    #include "./gives_way.hpp"              // gives_way
+    // std
+    #include <cstddef>  // size_t
 
 
 namespace re_std
@@ -49,12 +52,14 @@ namespace re_std
  * @param[in,out] _c  the container.
  * @return _c.end().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 end(
-    C& _c
-) -> decltype(_c.end())
+    C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.end()), More...>::type
 {
     return _c.end();
 }
@@ -65,12 +70,14 @@ end(
  * @param[in] _c  the container.
  * @return _c.end().
  */
-template<typename C>
+template<typename    C,
+         typename... More>
 RE_STD_CONSTEXPR
 auto
 end(
-    const C& _c
-) -> decltype(_c.end())
+    const C& _c,
+    More...
+) -> typename internal::gives_way<decltype(_c.end()), More...>::type
 {
     return _c.end();
 }
@@ -81,12 +88,14 @@ end(
  * @param[in,out] _arr  the array.
  * @return _arr + N.
  */
-template<typename T,
-         std::size_t N>
+template<typename    T,
+         std::size_t N,
+         typename... More>
 RE_STD_CONSTEXPR
-T*
+typename internal::gives_way<T*, More...>::type
 end(
-    T (&_arr)[N]
+    T (&_arr)[N],
+    More...
 ) RE_STD_NOEXCEPT
 {
     return _arr + N;

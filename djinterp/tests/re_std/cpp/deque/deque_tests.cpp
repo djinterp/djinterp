@@ -740,6 +740,17 @@ namespace
         D_TEST_REQUIRE( (other > list) && (other >= other) );
         D_TEST_REQUIRE( (list != other) && (!(list == other)) );
 
+    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        // they come with the umbrella; where std's is found too, one is taken
+        using std::begin;
+
+        D_TEST_REQUIRE( (begin(other) == other.begin())              &&
+                        (re_std::cend(other) == other.cend())        &&
+                        (re_std::crbegin(other) == other.crbegin())  &&
+                        (re_std::size(other) == other.size())        &&
+                        (!re_std::empty(other)) );
+    #endif
+
         return true;
     }
 

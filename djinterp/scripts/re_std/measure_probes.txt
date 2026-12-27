@@ -375,6 +375,8 @@ initializer_list|initializer_list<E>|S::initializer_list<int> l={1,2,3}; OK(l.si
 iterator|iterator_traits advance distance next prev|int a[]={1,2,3}; int*p=a; S::advance(p,2); OK(S::distance(a,p)==2); S::iterator_traits<int*>::value_type v=1; OK(v)
 iterator|next prev|int a[]={1,2,3}; OK(S::next(a)==a+1&&S::prev(a+2)==a+1)
 iterator|begin end size data empty rbegin cbegin|int a[]={1,2,3}; OK(S::end(a)-S::begin(a)==3&&S::size(a)==3&&S::data(a)==a&&!S::empty(a)&&*S::rbegin(a)==3&&*S::cbegin(a)==1)
+iterator|ssize|int a[]={1,2,3}; S::vector<int> v(2); OK(S::ssize(a)==3&&S::ssize(v)-3==-1)
+iterator|begin and size beside std's|S::vector<int> v(3,7); std::vector<S::pair<int,int> > w(2); { using std::begin; using std::end; OK(*begin(v)==7&&end(v)-begin(v)==3&&end(w)-begin(w)==2); } { using S::begin; OK(*begin(v)==7&&begin(w)==w.begin()); }
 iterator|reverse_iterator|int a[]={1,2,3}; S::reverse_iterator<int*> r(a+3); OK(*r==3&&*++r==2&&r[1]==1)
 iterator|reverse_iterator with std's algorithms|int a[]={1,2,3}; typedef S::reverse_iterator<int*> R; int b[3]; std::copy(R(a+3),R(a),b); OK(b[0]==3); std::vector<int> v(R(a+3),R(a)); OK(v[0]==3)
 iterator|make_reverse_iterator|int a[]={1,2,3}; OK(*S::make_reverse_iterator(a+3)==3)
@@ -702,6 +704,7 @@ utility|vector of pair|std::vector<S::pair<int,int> > v; v.push_back(S::pair<int
 utility|pair from const pair&|const S::pair<int,int> a(1,2); S::pair<int,int> b=a; OK(b.first==1)
 utility|pair converting copy|S::pair<int,int> a(1,2); S::pair<long,long> b(a); OK(b.first==1)
 utility|pair structured bindings (move)|auto [a,b]=S::pair<int,int>(1,2); OK(a==1&&b==2)
+utility|swap beside std's|S::complex<double> a(1.0),b(2.0); { using std::swap; swap(a,b); } OK(a.real()==2.0); std::vector<S::complex<double> > v(2); v[0]=a; std::iter_swap(v.begin(),v.begin()+1); OK(v[1].real()==2.0); std::allocator<int> c,d; { using S::swap; swap(c,d); } OK(c==d)
 utility|swap two std::string|std::string a("a"),b("b"); S::swap(a,b); OK(a=="b")
 valarray|valarray constructors size|double a[]={1,2,3}; S::valarray<double> v(a,3),w(2.0,4),x(5),y; OK(v.size()==3&&v[2]==3&&w[3]==2&&x[4]==0&&y.size()==0)
 valarray|valarray(initializer_list)|S::valarray<int> v{1,2,3}; OK(v.size()==3&&v[2]==3); v={4,5,6}; OK(v[0]==4)

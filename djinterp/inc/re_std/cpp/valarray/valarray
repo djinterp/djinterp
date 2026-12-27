@@ -4,7 +4,7 @@
 * <valarray>, complete:
 *   Every header of re_std's valarray module: the class template valarray and
 * its operators, slices of one and of several dimensions, the functions of an
-* array, swap, and begin and end.
+* array, swap, and begin, end, size and the rest of their family.
 *
 *     #include <re_std/cpp/valarray/valarray>
 *
@@ -36,25 +36,24 @@
 * path:      /inc/re_std/cpp/valarray/valarray
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_VALARRAY_VALARRAY
 #define RE_STD_VALARRAY_VALARRAY 1
 
 // re_std
-#include "../../config.hpp"         // RE_STD_* configuration
-#include "./valarray.hpp"           // valarray and its operators
-#include "./slice.hpp"              // slice
-#include "./slice_array.hpp"        // slice_array
-#include "./gslice.hpp"             // gslice
-#include "./gslice_array.hpp"       // gslice_array
-#include "./mask_array.hpp"         // mask_array
-#include "./indirect_array.hpp"     // indirect_array
-#include "./transcendentals.hpp"    // abs, sin, pow and the rest
-#include "./valarray_swap.hpp"      // swap
-#include "../iterator/begin.hpp"    // begin
-#include "../iterator/end.hpp"      // end
+#include "../../config.hpp"              // RE_STD_* configuration
+#include "./valarray.hpp"                // valarray and its operators
+#include "./slice.hpp"                   // slice
+#include "./slice_array.hpp"             // slice_array
+#include "./gslice.hpp"                  // gslice
+#include "./gslice_array.hpp"            // gslice_array
+#include "./mask_array.hpp"              // mask_array
+#include "./indirect_array.hpp"          // indirect_array
+#include "./transcendentals.hpp"         // abs, sin, pow and the rest
+#include "./valarray_swap.hpp"           // swap
+#include "../iterator/range_access.hpp"  // begin, end, size ...
 
 
 #endif  // RE_STD_VALARRAY_VALARRAY
