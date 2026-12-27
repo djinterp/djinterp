@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_plugin_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./cli_plugin_tests.h"  // corresponding header
 // std
@@ -144,8 +144,8 @@ d_tests_cli_plugin_modules(
  *
  * @param[in]  _kind  the probe's kind: `probe`, `other`.
  * @param[out] _path  receives the path.
- * @param[in]  _size  the room in `_path`.
- * @return `_path`.
+ * @param[in]  _size  the room in `_path`, at least 1.
+ * @return `_path`; empty if the path does not fit in it.
  */
 static
 const char*
@@ -155,12 +155,20 @@ d_internal_cli_probe_path(
     size_t      _size
 )
 {
-    (void)snprintf(_path,
-                   _size,
-                   "%s" D_TESTS_CLI_SLASH "prog-%s%s",
-                   dj_internal_tests_cli_modules,
-                   _kind,
-                   D_ENV_CLI_MODULE_SUFFIX);
+    const int written = snprintf(_path,
+                                 _size,
+                                 "%s" D_TESTS_CLI_SLASH "prog-%s%s",
+                                 dj_internal_tests_cli_modules,
+                                 _kind,
+                                 D_ENV_CLI_MODULE_SUFFIX);
+
+    // a path the room cannot hold names no module: an empty one fails the
+    // case that loads it, where a cut one could name another file
+    if ( (written < 0) ||
+         ((size_t)written >= _size) )
+    {
+        _path[0] = '\0';
+    }
 
     return _path;
 }
