@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/util/color/color.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_HPP
@@ -49,6 +49,7 @@
 #include "./color_common.hpp"             // channel_t, the model tags,
                                           // is_color_model
 #include "./color_rgb.hpp"                // DRgb, DRgba, lerp
+#include "./color_rgba_u8.hpp"            // DRgbaU8
 #include "./color_cmyk.hpp"               // DCmyk
 #include "./color_hsv.hpp"                // DHsv
 #include "./color_hsl.hpp"                // DHsl

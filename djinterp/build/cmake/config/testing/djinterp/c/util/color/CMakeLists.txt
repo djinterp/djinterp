@@ -2,11 +2,12 @@
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/util/color/CMakeLists.txt
 #
 #   Test leaf for c/util/color - color.h's CIEDE2000 difference, the models'
-# conversions and the API's C linkage - in the C spec form: the runner in this
-# directory, the section translation units globbed from the tests tree, the
-# linkage block's C++ half (a C++ unit naming the C units' functions), every
-# color model's source (color.h includes them all, and each .c emits its
-# model's out-of-line definitions), and DTest's C face, from djinterp_c_test.
+# conversions, the API's C linkage, and colors made from others and as text -
+# in the C spec form: the runner in this directory, the section translation
+# units globbed from the tests tree, the linkage block's C++ half (a C++ unit
+# naming the C units' functions), every color model's source (color.h includes
+# them all, and each .c emits its model's out-of-line definitions) with
+# color_mix.c and color_text.c, and DTest's C face, from djinterp_c_test.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.17
 # =============================================================================
@@ -27,7 +28,9 @@ djinterp_add_test_executable(c_color_tests
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/color/color_hsl.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/color/color_hsv.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/color/color_lab.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/util/color/color_mix.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/color/color_rgb.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/util/color/color_text.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/color/color_ycbcr.c"
     LIBRARIES
         djinterp_c_test

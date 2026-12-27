@@ -4,8 +4,9 @@
 * The color module's C suite in DTest's C face (modules/test/c/test_suite.h):
 * color.h's CIEDE2000 difference, d_color_delta_e and d_color_rgb_delta_e,
 * checked against the published reference pairs; the bytes, hex, alpha and
-* conversions of the models, against their definitions and their inverses; and
-* the API's C linkage, seen from a C++ unit (color_tests_linkage.cpp).
+* conversions of the models, against their definitions and their inverses; the
+* API's C linkage, seen from a C++ unit (color_tests_linkage.cpp); color_mix.h's
+* colors made from others; and color_text.h's colors as text.
 *
 *
 * requires:  C17
@@ -27,6 +28,8 @@ TABLE OF CONTENTS
     1.  Perceptual difference
     2.  Conversions
     3.  Linkage
+    4.  Colors made from others
+    5.  Colors as text
 3.  SPEC
     ----
     1.  The provider
@@ -224,6 +227,58 @@ d_tests_color_linkage_same_function(void);
 bool
 d_tests_color_linkage_same_value(void);
 
+// 2.4    Colors made from others
+//------------------------------------------------------------------------------
+/**
+ * @brief Tests a color by its number and by how it looks.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_mix_made(void);
+
+/**
+ * @brief Tests a color on the way from one to another.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_mix_way(void);
+
+/**
+ * @brief Tests colors beside each other.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_mix_beside(void);
+
+/**
+ * @brief Tests a color as light, and light as a color.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_mix_light(void);
+
+// 2.5    Colors as text
+//------------------------------------------------------------------------------
+/**
+ * @brief Tests a color written.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_text_written(void);
+
+/**
+ * @brief Tests a color read.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_text_read(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -290,6 +345,36 @@ static const struct dj_test_case_spec dj_internal_tests_color_linkage_rows[] =
       d_tests_color_linkage_same_value }
 };
 
+// dj_internal_tests_color_mix_rows
+//   constant: the colors made from others block's rows.
+static const struct dj_test_case_spec dj_internal_tests_color_mix_rows[] =
+{
+    { "d_tests_color_mix_made",
+      "by its number, and by lightness, strength and hue",
+      d_tests_color_mix_made },
+    { "d_tests_color_mix_way",
+      "lighter, darker, thinner, and on the way from one to another",
+      d_tests_color_mix_way },
+    { "d_tests_color_mix_beside",
+      "how far apart two colors are, and which reads on a third",
+      d_tests_color_mix_beside },
+    { "d_tests_color_mix_light",
+      "a color as light, by sRGB's curve, and light as a color",
+      d_tests_color_mix_light }
+};
+
+// dj_internal_tests_color_text_rows
+//   constant: the colors as text block's rows.
+static const struct dj_test_case_spec dj_internal_tests_color_text_rows[] =
+{
+    { "d_tests_color_text_written",
+      "a color written, with its alpha where it is not opaque",
+      d_tests_color_text_written },
+    { "d_tests_color_text_read",
+      "a color read back, and what is none",
+      d_tests_color_text_read }
+};
+
 // dj_internal_tests_color_blocks
 //   constant: the suite's blocks.
 static const struct dj_test_block_spec dj_internal_tests_color_blocks[] =
@@ -308,7 +393,17 @@ static const struct dj_test_block_spec dj_internal_tests_color_blocks[] =
       "the API's C linkage, from a C++ unit",
       dj_internal_tests_color_linkage_rows,
       sizeof(dj_internal_tests_color_linkage_rows) /
-          sizeof(dj_internal_tests_color_linkage_rows[0]) }
+          sizeof(dj_internal_tests_color_linkage_rows[0]) },
+    { "mix",
+      "color_mix.h's colors, made from others and held against them",
+      dj_internal_tests_color_mix_rows,
+      sizeof(dj_internal_tests_color_mix_rows) /
+          sizeof(dj_internal_tests_color_mix_rows[0]) },
+    { "text",
+      "color_text.h's colors, written and read",
+      dj_internal_tests_color_text_rows,
+      sizeof(dj_internal_tests_color_text_rows) /
+          sizeof(dj_internal_tests_color_text_rows[0]) }
 };
 
 // dj_internal_tests_color_module
@@ -317,7 +412,7 @@ static const struct dj_test_module_spec dj_internal_tests_color_module =
 {
     "color",
     "c/util/color: the CIEDE2000 color difference; the models' conversions; "
-    "the API's C linkage",
+    "the API's C linkage; colors made from others, and as text",
     dj_internal_tests_color_blocks,
     sizeof(dj_internal_tests_color_blocks) /
     sizeof(dj_internal_tests_color_blocks[0])
