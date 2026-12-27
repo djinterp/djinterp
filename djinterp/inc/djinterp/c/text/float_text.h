@@ -2,7 +2,8 @@
 * djinterp [text]                                                   float_text.h
 *
 * Floating-point text in C's own spelling, whatever the locale: reading with
-* the strto* functions, and writing the shortest text that reads back.
+* the strto* functions, writing the shortest text that reads back, and writing
+* a fixed count of decimals.
 *   C's strtof, strtod and strtold, and printf's %g, read and write the
 * current locale's decimal point: "1,5" where the locale is French. A format,
 * a configuration file or a command line wants "1.5" everywhere. The readers
@@ -14,8 +15,8 @@
 * is safe to call from any thread and follows a thread's own locale where the
 * runtime has one.
 *   Writing with no precision gives the fewest significant digits that read
-* back as the same value, trying 1, 2, ... up to the type's decimal digits
-* (C11's FLT_DECIMAL_DIG and its kin: 9, 17 and 21 or 36), so 0.1 writes as
+* back as the same value, up to the type's decimal digits (C11's
+* FLT_DECIMAL_DIG and its kin: 9, 17 and 21 or 36), so 0.1 writes as
 * "0.1" and not "0.10000000000000001"; a number whose integer part those
 * digits can hold is written in fixed notation, 100 and not 1e+02. NaN and
 * the infinities are written "nan", "-nan", "inf" and "-inf" on every
@@ -30,11 +31,17 @@
 * and write one back in C's spelling, into room for D_FLOAT_TEXT_MAX bytes:
 *         char         text[D_FLOAT_TEXT_MAX];
 *         const size_t length = d_float_text_write_double(value, 0, text);
+* or with a count of decimals, for a table, a label or a drawing:
+*         d_float_text_write_fixed_double(12.5, 3, false, text, sizeof(text));
+* writes "12.500", and with true, which drops the zeros that say nothing,
+* "12.5".
 *
 * OPTIONS
 * -------
 *   The precision a writer takes: 0 for the shortest text that reads back, a
-* positive count for that many significant digits, as %.<count>g.
+* positive count for that many significant digits, as %.<count>g. The fixed
+* writer takes its decimals, as %.<count>f, and whether to drop their
+* trailing zeros.
 *
 * CONFIGURATION
 * -------------
@@ -47,7 +54,7 @@
 * path:      /inc/djinterp/c/text/float_text.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -57,7 +64,9 @@ TABLE OF CONTENTS
     -------------------
     1.  D_FLOAT_TEXT_MAX
     2.  D_FLOAT_TEXT_POINT_MAX
-    3.  dj_float_text_status
+    3.  D_FLOAT_TEXT_PLACES_MAX
+    4.  D_FLOAT_TEXT_FIXED_MAX
+    5.  dj_float_text_status
 2.  THE DECIMAL POINT
     -----------------
 3.  READING
@@ -92,9 +101,21 @@ TABLE OF CONTENTS
 // a point that would not fit, which no locale has, is read as '.'.
 #define D_FLOAT_TEXT_POINT_MAX  8u
 
+// 1.3
+// D_FLOAT_TEXT_PLACES_MAX
+//   constant: the most decimals the fixed writer gives: past a double's 17
+// digits they would say nothing of the value.
+#define D_FLOAT_TEXT_PLACES_MAX  17
+
+// 1.4
+// D_FLOAT_TEXT_FIXED_MAX
+//   constant: the room any double needs in fixed notation, its terminator
+// included: a sign, DBL_MAX's 309 digits, a point and the most decimals.
+#define D_FLOAT_TEXT_FIXED_MAX  336u
+
 D_EXTERN_C_BEGIN
 
-// 1.3
+// 1.5
 // dj_float_text_status
 //   enum: what a reader found.
 enum dj_float_text_status
@@ -237,6 +258,33 @@ d_float_text_write_long_double(
     long double _value,
     int         _precision,
     char        _out[D_FLOAT_TEXT_MAX]
+);
+
+/**
+ * @brief Writes a double in fixed notation, never with an exponent.
+ *
+ * @param[in]  _value     the value; NaN and the infinities are written as the
+ *                        other writers write them.
+ * @param[in]  _places    the decimals, rounded to as printf's %f rounds: the
+ *                        exact value to the nearest, a tie to the even digit.
+ *                        Fewer than 0 is 0, more than
+ *                        D_FLOAT_TEXT_PLACES_MAX that many.
+ * @param[in]  _trim      true to drop the decimals' trailing zeros, the point
+ *                        with the last of them, and the sign of a zero.
+ * @param[out] _out       receives the text, terminated; untouched on a
+ *                        failure.
+ * @param[in]  _capacity  the room at `_out` in bytes; D_FLOAT_TEXT_FIXED_MAX
+ *                        is enough for any value.
+ * @return the text's length; 0 when it does not fit, or the runtime could not
+ *         write it.
+ */
+size_t
+d_float_text_write_fixed_double(
+    double _value,
+    int    _places,
+    bool   _trim,
+    char*  _out,
+    size_t _capacity
 );
 
 D_EXTERN_C_END

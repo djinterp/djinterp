@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/text/float_text_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./float_text_tests.h"  // corresponding header
 
@@ -18,11 +18,14 @@
 #include <float.h>   // FLT_MAX, DBL_MAX
 #include <locale.h>  // setlocale, LC_NUMERIC
 #include <math.h>    // isnan, isinf, HUGE_VAL
-#include <stdio.h>   // printf
-#include <string.h>  // strcmp, memset
+#include <stdio.h>   // printf, snprintf
+#include <stdlib.h>  // strtod
+#include <string.h>  // strcmp, memset, memcpy, strlen, strpbrk
 // djinterp
 #include "../../../../inc/djinterp/c/text/float_text.h"          // d_float_text_*
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
 // D_INTERNAL_FLOAT_TEXT
@@ -417,6 +420,247 @@ d_tests_float_text_special(void)
                                              text) == 4u)  &&
                    (strcmp(text,
                            "-inf") == 0) );
+
+    return true;
+}
+
+/**
+ * @brief The next of a run of numbers that wanders over every bit.
+ *
+ * @param[in,out] _state  the run's state, not 0.
+ * @return the number.
+ */
+static
+uint64_t
+d_internal_next(
+    uint64_t* _state
+)
+{
+    // xorshift64: enough of a spread for a test, the same on every machine
+    *_state ^= *_state << 13;
+    *_state ^= *_state >> 7;
+    *_state ^= *_state << 17;
+
+    return *_state;
+}
+
+/*
+d_tests_float_text_fewest
+  The search from the type's own digits.
+  Tests the following:
+  - over 20000 doubles of any exponent, the text reads back, and the text of
+    one digit fewer does not
+  - the same over the subnormals
+*/
+bool
+d_tests_float_text_fewest(void)
+{
+    uint64_t state = 0x9E3779B97F4A7C15ull;
+
+    // three in four of any exponent, the fourth subnormal
+    for (int at = 0; at < 20000; ++at)
+    {
+        const uint64_t mask  = ((at & 3) == 3) ? 0x000FFFFFFFFFFFFFull
+                                               : 0xFFFFFFFFFFFFFFFFull;
+        const uint64_t bits  = d_internal_next(&state) & mask;
+        double         value = 0.0;
+        double         back  = 0.0;
+        char           text[D_FLOAT_TEXT_MAX];   // filled before it is read
+        char           fewer[D_FLOAT_TEXT_MAX];  // filled before it is read
+
+        memcpy(&value,
+               &bits,
+               sizeof(value));
+
+        if ( (isnan(value))  ||
+             (isinf(value))  ||
+             (value == 0.0) )
+        {
+            continue;
+        }
+
+        const size_t length = d_float_text_write_double(value,
+                                                        0,
+                                                        text);
+        int          digits = 0;
+        bool         begun  = false;
+
+        D_TEST_REQUIRE(d_float_text_read_double(text,
+                                                length,
+                                                &back) == D_FLOAT_TEXT_OK);
+        D_TEST_REQUIRE(back == value);
+
+        // the significant digits written
+        for (const char* mark = text;
+             ( (*mark != '\0') &&
+               (*mark != 'e') );
+             ++mark)
+        {
+            begun   = ( (begun) ||
+                        ( (*mark >= '1') &&
+                          (*mark <= '9') ) );
+            digits += ( (begun)         &&
+                        (*mark >= '0')  &&
+                        (*mark <= '9') ) ? 1 : 0;
+        }
+
+        // a whole number written out in full has the digits of its place
+        if (strpbrk(text,
+                    ".e") == NULL)
+        {
+            continue;
+        }
+
+        // one fewer names another value
+        if (digits > 1)
+        {
+            D_TEST_REQUIRE(snprintf(fewer,
+                                    sizeof(fewer),
+                                    "%.*e",
+                                    digits - 2,
+                                    value) > 0);
+            D_TEST_REQUIRE(strtod(fewer,
+                                  NULL) != value);
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief Whether a double writes in fixed notation as a text.
+ *
+ * @param[in] _value     the value.
+ * @param[in] _places    the decimals.
+ * @param[in] _trim      whether to drop trailing zeros.
+ * @param[in] _expected  the text expected.
+ * @return true when it does, its length with it.
+ */
+static
+bool
+d_internal_fixes(
+    double      _value,
+    int         _places,
+    bool        _trim,
+    const char* _expected
+)
+{
+    char         text[D_FLOAT_TEXT_FIXED_MAX];  // filled before it is read
+    const size_t length = d_float_text_write_fixed_double(_value,
+                                                          _places,
+                                                          _trim,
+                                                          text,
+                                                          sizeof(text));
+
+    return ( (length == strlen(_expected)) &&
+             (strcmp(text,
+                     _expected) == 0) );
+}
+
+/*
+d_tests_float_text_fixed
+  A count of decimals.
+  Tests the following:
+  - decimals kept, and trimmed with the point; a zero's sign kept, and
+    trimmed
+  - a tie goes to the even digit, as the exact value has it: 0.125, and
+    0.145, which is a little less than it reads
+  - a count below 0 is 0, one past the most is the most
+  - a number of 309 digits; too little room writes nothing
+*/
+bool
+d_tests_float_text_fixed(void)
+{
+    char room[4] = "abc";
+
+    D_TEST_EXPECT(d_internal_fixes(12.5, 3, false, "12.500"));
+    D_TEST_EXPECT(d_internal_fixes(12.5, 3, true, "12.5"));
+    D_TEST_EXPECT(d_internal_fixes(12.0, 3, true, "12"));
+    D_TEST_EXPECT(d_internal_fixes(100.0, 0, true, "100"));
+    D_TEST_EXPECT(d_internal_fixes(-0.001, 2, false, "-0.00"));
+    D_TEST_EXPECT(d_internal_fixes(-0.001, 2, true, "0"));
+    D_TEST_EXPECT(d_internal_fixes(-0.25, 2, true, "-0.25"));
+    D_TEST_EXPECT(d_internal_fixes(0.125, 2, false, "0.12"));
+    D_TEST_EXPECT(d_internal_fixes(0.375, 2, false, "0.38"));
+    D_TEST_EXPECT(d_internal_fixes(0.145, 2, false, "0.14"));
+    D_TEST_EXPECT(d_internal_fixes(0.999, 2, false, "1.00"));
+    D_TEST_EXPECT(d_internal_fixes(1.5, -3, false, "2"));
+    D_TEST_EXPECT(d_internal_fixes(0.5, 99, false, "0.50000000000000000"));
+    D_TEST_EXPECT(d_internal_fixes(1e15, 2, true, "1000000000000000"));
+
+    char wide[D_FLOAT_TEXT_FIXED_MAX];  // filled before it is read
+
+    D_TEST_EXPECT(d_float_text_write_fixed_double(-DBL_MAX,
+                                                  D_FLOAT_TEXT_PLACES_MAX,
+                                                  false,
+                                                  wide,
+                                                  sizeof(wide)) == 328u);
+
+    // "1.50" and its terminator need five bytes
+    D_TEST_EXPECT(d_float_text_write_fixed_double(1.5,
+                                                  2,
+                                                  false,
+                                                  room,
+                                                  sizeof(room)) == 0u);
+    D_TEST_EXPECT(strcmp(room,
+                         "abc") == 0);
+
+    return true;
+}
+
+/*
+d_tests_float_text_fixed_same
+  The integer's way against printf's.
+  Tests the following:
+  - 60000 values between 1e-7 and 1e10, of each sign, at 0 to 7 decimals
+  - of them, one in three is a decimal that ends in 5, at or beside a tie
+*/
+bool
+d_tests_float_text_fixed_same(void)
+{
+    static const double tens[9] =
+        { 1e-7, 1e-5, 1e-3, 1e-1, 1.0, 1e2, 1e4, 1e7, 1e10 };
+    uint64_t            state   = 0xD1B54A32D192ED03ull;
+
+    // each value written both ways
+    for (int at = 0; at < 60000; ++at)
+    {
+        const uint64_t bits   = d_internal_next(&state);
+        const int      places = (int)(bits % 8u);
+        const double   unit   = (double)(bits >> 11) / 9007199254740992.0;
+        double         value  = unit * tens[(bits >> 3) % 9u];
+        char           text[D_FLOAT_TEXT_FIXED_MAX];  // filled before read
+        char           same[D_FLOAT_TEXT_FIXED_MAX];  // filled before read
+
+        // a decimal ending in 5, one place past those kept
+        if ((at % 3) == 0)
+        {
+            double scale = 10.0;
+
+            for (int place = 0; place < places; ++place)
+            {
+                scale *= 10.0;
+            }
+
+            value = (((double)((bits >> 20) % 1000000u) * 10.0) + 5.0) /
+                    scale;
+        }
+
+        value = ((bits & 4u) != 0u) ? -value : value;
+        D_TEST_REQUIRE(snprintf(same,
+                                sizeof(same),
+                                "%.*f",
+                                places,
+                                value) > 0);
+        D_TEST_REQUIRE(d_float_text_write_fixed_double(value,
+                                                       places,
+                                                       false,
+                                                       text,
+                                                       sizeof(text)) ==
+                       strlen(same));
+        D_TEST_REQUIRE(strcmp(text,
+                              same) == 0);
+    }
 
     return true;
 }

@@ -6,20 +6,29 @@
 * with %.<digits>g, reads the text back with the same strto* in the same
 * locale until it names the value, then puts '.' back. Each type's value
 * travels in one union, so that the search is written once.
+*   The search starts at the digits every text of the type survives (FLT_DIG
+* and its kin: 6, 15, 18 or 33), not at 1. A text of no more digits than that
+* reads as a value that prints as the text again, so where fewer digits would
+* do, printing that many gives them and zeros, which %g drops. It ends after
+* four tries at most rather than seventeen. A subnormal keeps fewer digits
+* than its type promises, and is searched from 1.
+*   The fixed writer rounds in an integer where one holds the scaled value
+* exactly enough, and asks printf where it does not, or where the value is so
+* near a tie that the scaling may have moved it across.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/float_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/float_text.h"  // corresponding header
 
 // std
 #include <errno.h>   // errno, ERANGE
-#include <float.h>   // FLT_MANT_DIG, DBL_MANT_DIG, LDBL_MANT_DIG
-#include <math.h>    // isnan, isinf, signbit
+#include <float.h>   // FLT_MANT_DIG, FLT_DIG, FLT_MIN and their kin
+#include <math.h>    // isnan, isinf, signbit, fabs, floor
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // strtof, strtod, strtold, malloc, free
 #include <string.h>  // memcpy, memmove, memcmp, strchr, strlen, strstr
@@ -29,6 +38,9 @@
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
 #include "../../../../inc/djinterp/env/os/env_windows.h"  // D_ENV_WIN_IS_MINGW
 #endif
+
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
 
 //==============================================================================
@@ -89,6 +101,38 @@ d_internal_float_text_digits(
         :                                           LDBL_MANT_DIG;
 
     return 1 + (((mantissa * 30103) + 99999) / 100000);
+}
+
+/**
+ * @brief Gives the significant digits a value's shortest text is searched
+ *        from.
+ *
+ * @param[in] _kind   the type.
+ * @param[in] _value  the value, finite.
+ * @return the digits any decimal text of the type survives; 1 for a
+ *         subnormal, which promises none, and for zero, which needs no more.
+ */
+static int
+d_internal_float_text_least(
+    int                                       _kind,
+    const union dj_internal_float_text_value* _value
+)
+{
+    // each type against its own least normal value
+    if (_kind == D_INTERNAL_FLOAT_TEXT_FLOAT)
+    {
+        return ( (_value->f < FLT_MIN) &&
+                 (_value->f > -FLT_MIN) ) ? 1 : FLT_DIG;
+    }
+
+    if (_kind == D_INTERNAL_FLOAT_TEXT_DOUBLE)
+    {
+        return ( (_value->d < DBL_MIN) &&
+                 (_value->d > -DBL_MIN) ) ? 1 : DBL_DIG;
+    }
+
+    return ( (_value->r < LDBL_MIN) &&
+             (_value->r > -LDBL_MIN) ) ? 1 : LDBL_DIG;
 }
 
 /**
@@ -539,7 +583,10 @@ d_internal_float_text_write(
     size_t    length = 0u;
 
     // the fewest digits that read back, or the precision asked for
-    for (int digits = (_precision > 0) ? _precision : 1;
+    for (int digits = (_precision > 0)
+                      ? _precision
+                      : d_internal_float_text_least(_kind,
+                                                    _value);
          digits <= last;
          ++digits)
     {
@@ -599,6 +646,118 @@ d_internal_float_text_write(
 
     return d_internal_float_text_normalize(_out,
                                            length);
+}
+
+/**
+ * @brief Drops the decimals' trailing zeros, and the sign of a zero.
+ *
+ * @param[in,out] _text    the text in C's spelling, fixed notation,
+ *                         terminated.
+ * @param[in]     _length  its length.
+ * @return the length afterwards.
+ */
+static size_t
+d_internal_float_text_trim(
+    char*  _text,
+    size_t _length
+)
+{
+    // zeros after the point, and the point when nothing is left after it
+    if (memchr(_text,
+               '.',
+               _length) != NULL)
+    {
+        while (_text[_length - 1u] == '0')
+        {
+            _length--;
+        }
+
+        _length -= (_text[_length - 1u] == '.') ? 1u : 0u;
+    }
+
+    // a value that rounds to nothing has no sign to keep
+    if ( (_length == 2u)    &&
+         (_text[0] == '-')  &&
+         (_text[1] == '0') )
+    {
+        _text[0] = '0';
+        _length  = 1u;
+    }
+
+    _text[_length] = '\0';
+
+    return _length;
+}
+
+/**
+ * @brief Writes a value in fixed notation through an integer.
+ *
+ * @param[in]  _value   the value.
+ * @param[in]  _places  the decimals, 0 or more.
+ * @param[out] _out     receives the text; room for 32 bytes.
+ * @return its length; 0, nothing written, where the integer could not hold the
+ *         scaled value, or could round it to the wrong side of a tie.
+ */
+static size_t
+d_internal_float_text_scaled(
+    double _value,
+    int    _places,
+    char*  _out
+)
+{
+    static const double tens[7] =
+        { 1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0 };
+
+    // under 1e15 scaled, a double still holds the tie to a part in eight
+    if ( (_places > 6) ||
+         (!(fabs(_value) < 1e9)) )
+    {
+        return 0u;
+    }
+
+    const double scaled = fabs(_value) * tens[_places];
+    const double whole  = floor(scaled);
+    const double part   = scaled - whole;
+
+    // the product is within half a unit in its last place of the exact one:
+    // nearer to a tie than that, the exact decimal decides, as printf has it
+    if (fabs(part - 0.5) <= (4.0 * DBL_EPSILON * (scaled + 1.0)))
+    {
+        return 0u;
+    }
+
+    int64_t digits = (int64_t)whole + ((part > 0.5) ? 1 : 0);
+    char    text[32];  // the digits, the last one first
+    int     count  = 0;
+    size_t  length = 0u;
+
+    // at least one digit before the point
+    while ( (digits > 0) ||
+            (count <= _places) )
+    {
+        text[count++] = (char)('0' + (int)(digits % 10));
+        digits       /= 10;
+    }
+
+    if (signbit(_value))
+    {
+        _out[length++] = '-';
+    }
+
+    // back in order, the point before the last _places
+    while (count > 0)
+    {
+        if (count == _places)
+        {
+            _out[length++] = '.';
+        }
+
+        _out[length++] = text[--count];
+    }
+
+    _out[length] = '\0';
+
+    return length;
 }
 
 
@@ -797,4 +956,83 @@ d_float_text_write_long_double(
                                        &value,
                                        _precision,
                                        _out);
+}
+
+/*
+d_float_text_write_fixed_double
+  Through an integer where one is enough, else through printf, whose text is
+put into C's spelling; then trimmed when asked, and copied out if it fits.
+*/
+size_t
+d_float_text_write_fixed_double(
+    double _value,
+    int    _places,
+    bool   _trim,
+    char*  _out,
+    size_t _capacity
+)
+{
+    // filled before it is read; a locale's long point is still to be cut
+    char text[D_FLOAT_TEXT_FIXED_MAX + D_FLOAT_TEXT_POINT_MAX];
+
+    union dj_internal_float_text_value value;  // filled before it is read
+
+    value.d = _value;
+
+    const int places = (_places < 0)
+                       ? 0
+                       : (_places > D_FLOAT_TEXT_PLACES_MAX)
+                         ? D_FLOAT_TEXT_PLACES_MAX
+                         : _places;
+    size_t    length = d_internal_float_text_special(
+                           D_INTERNAL_FLOAT_TEXT_DOUBLE,
+                           &value,
+                           text);
+    const bool finite = (length == 0u);
+
+    // a number: the short way, or printf's
+    if (finite)
+    {
+        length = d_internal_float_text_scaled(_value,
+                                              places,
+                                              text);
+    }
+
+    if (length == 0u)
+    {
+        const int written = snprintf(text,
+                                     sizeof(text),
+                                     "%.*f",
+                                     places,
+                                     _value);
+
+        // the runtime failed, or wrote more than any double has
+        if ( (written <= 0) ||
+             ((size_t)written >= sizeof(text)) )
+        {
+            return 0u;
+        }
+
+        length = d_internal_float_text_normalize(text,
+                                                 (size_t)written);
+    }
+
+    if ( (_trim) &&
+         (finite) )
+    {
+        length = d_internal_float_text_trim(text,
+                                            length);
+    }
+
+    // no room for it and its terminator
+    if (length >= _capacity)
+    {
+        return 0u;
+    }
+
+    memcpy(_out,
+           text,
+           length + 1u);
+
+    return length;
 }

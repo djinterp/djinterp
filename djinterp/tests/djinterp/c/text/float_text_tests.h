@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/float_text_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -106,6 +106,30 @@ bool
 d_tests_float_text_precision(void);
 
 /**
+ * @brief Tests the shortest text against the slow search.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_float_text_fewest(void);
+
+/**
+ * @brief Tests a count of decimals.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_float_text_fixed(void);
+
+/**
+ * @brief Tests the fixed writer against printf.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_float_text_fixed_same(void);
+
+/**
  * @brief Tests NaN and the infinities.
  *
  * @return true if every check passed, else false.
@@ -153,6 +177,14 @@ dj_internal_tests_float_text_write_rows[] =
                 "themselves"),
     D_TEST_CASE(d_tests_float_text_precision,
                 "%.<n>g's digits, and an exponent of two digits"),
+    D_TEST_CASE(d_tests_float_text_fewest,
+                "no fewer digits read back, over a spread of values, "
+                "subnormals too"),
+    D_TEST_CASE(d_tests_float_text_fixed,
+                "decimals kept or trimmed, a zero's sign, the ends of the "
+                "range, no room"),
+    D_TEST_CASE(d_tests_float_text_fixed_same,
+                "%.<n>f's text to the byte, ties and near ties among them"),
     D_TEST_CASE(d_tests_float_text_special,
                 "nan, -nan, inf and -inf on every runtime")
 };
