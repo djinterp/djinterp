@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [container]                                    graph_layout_layered.h
 *
-*   The layered layout's steps, for its three sources alone:
-* graph_layout_rank.c, which turns cycles and gives layers;
-* graph_layout_order.c, which orders the nodes in them; and
+*   The layered layout's steps, for its four sources alone: graph_layout_turn.c,
+* which turns round a link of each circle; graph_layout_rank.c, which gives
+* layers; graph_layout_order.c, which orders the nodes in them; and
 * graph_layout_layered.c, which places them and calls the rest. Nothing
 * installs it.
 *   A link longer than one layer is taken as a chain of steps from each layer
@@ -13,7 +13,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include it from one of the three sources. A dj_graph_layout_flow is filled
+*   Include it from one of the four sources. A dj_graph_layout_flow is filled
 * step by step, in the order its operations are declared.
 *
 * OPTIONS
@@ -29,7 +29,7 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_layered.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -117,8 +117,8 @@ struct dj_graph_layout_flow
 //------------------------------------------------------------------------------
 // 2.1.1
 /**
- * @brief Turns round the links that close cycles, so that the rest follow a
- *        direction (graph_layout_rank.c).
+ * @brief Turns round a link of every circle, and as few of them as may be, so
+ *        that the rest follow a direction (graph_layout_turn.c).
  *
  * @param[in,out] _flow  the flow, room for its links made.
  * @return true, or false without memory.

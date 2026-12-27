@@ -1,9 +1,10 @@
 /*******************************************************************************
 * djinterp [container]                                       graph_layout_rank.c
 *
-*   The layers of a layered layout (graph_layout_internal.h): links that close
-* a cycle are turned round, and every node is given a layer after those of the
-* nodes that link to it, so that the links are as short as can be in total.
+*   The layers of a layered layout (graph_layout_layered.h): every node is given
+* a layer after those of the nodes that link to it, so that the links are as
+* short as can be in total. Those that close a circle have been turned round
+* (graph_layout_turn.c).
 *   The layers are found by network simplex, as Gansner, Koutsofios, North and
 * Vo lay them out: a spanning tree of links one layer long is kept, and as
 * long as cutting one of them and closing the tree elsewhere shortens the
@@ -15,7 +16,7 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_rank.c
 * link(s):   https://www.graphviz.org/documentation/TSE93.pdf
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./graph_layout_layered.h"  // corresponding header
 // std
@@ -617,152 +618,6 @@ d_internal_layout_simplex_balance(
 //==============================================================================
 // 2.  THE LAYERS
 //==============================================================================
-
-/**
- * @brief Walks a part depth first from a node, and turns round each link that
- *        leads back into the walk's own path.
- *
- * @param[in,out] _flow   the flow, its links as the part gives them.
- * @param[in]     _out    each node's links as their tail.
- * @param[in]     _start  where the walk starts.
- * @param[in,out] _state  each node's state: 0 not met, 1 on the path, 2 done.
- * @param[in,out] _stack  room for the path.
- * @param[in,out] _next   each node's next link to read.
- */
-static
-void
-d_internal_layout_turn_from(
-    struct dj_graph_layout_flow*       _flow,
-    const struct dj_graph_layout_ends* _out,
-    uint32_t                           _start,
-    uint32_t*                          _state,
-    uint32_t*                          _stack,
-    uint32_t*                          _next
-)
-{
-    uint32_t depth = 1u;
-
-    _stack[0]      = _start;
-    _state[_start] = 1u;
-
-    while (depth > 0u)
-    {
-        const uint32_t node = _stack[depth - 1u];
-
-        if (_next[node] == _out->first[node + 1u])
-        {
-            _state[node] = 2u;
-            depth       -= 1u;
-
-            continue;
-        }
-
-        const uint32_t link  = _out->link[_next[node]++];
-        const uint32_t other = _flow->part->to[link];
-
-        // back into the path: this link closes a cycle
-        if (_state[other] == 1u)
-        {
-            _flow->turned[link] = true;
-        }
-        else if (_state[other] == 0u)
-        {
-            _state[other]   = 1u;
-            _stack[depth++] = other;
-        }
-    }
-
-    return;
-}
-
-/*
-d_graph_internal_layout_turn
-  The walk starts at the nodes no link leads to, those that ask to be first
-before the rest, and then at any node not met yet.
-*/
-bool
-d_graph_internal_layout_turn(
-    struct dj_graph_layout_flow* _flow
-)
-{
-    const struct dj_graph_layout_part* part  = _flow->part;
-    struct dj_graph_layout_ends        out;  // filled before it is read
-    struct dj_graph_layout_ends        in;   // filled before it is read
-    uint32_t*                          state = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                                   part->arena,
-                                                   uint32_t,
-                                                   part->node_count);
-    uint32_t*                          stack = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                                   part->arena,
-                                                   uint32_t,
-                                                   part->node_count);
-    uint32_t*                          next  = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                                   part->arena,
-                                                   uint32_t,
-                                                   part->node_count);
-
-    if ( (!state)                                    ||
-         (!stack)                                    ||
-         (!next)                                     ||
-         (!d_graph_internal_layout_ends_make(part->arena,
-                                             part->node_count,
-                                             part->from,
-                                             part->link_count,
-                                             &out))  ||
-         (!d_graph_internal_layout_ends_make(part->arena,
-                                             part->node_count,
-                                             part->to,
-                                             part->link_count,
-                                             &in)) )
-    {
-        return false;
-    }
-
-    for (uint32_t node = 0u; node < part->node_count; ++node)
-    {
-        next[node] = out.first[node];
-    }
-
-    // those that ask to be first, those nothing leads to, and the rest
-    for (uint32_t pass = 0u; pass < 3u; ++pass)
-    {
-        for (uint32_t node = 0u; node < part->node_count; ++node)
-        {
-            const bool asks     =
-                ((part->flags[node] & D_GRAPH_LAYOUT_NODE_FIRST) != 0u);
-            const bool free_end = (in.first[node] == in.first[node + 1u]);
-            const bool now      = ( (pass == 2u)    ||
-                                    ( (pass == 1u) &&
-                                      (free_end) )  ||
-                                    (asks) );
-
-            if ( (now) &&
-                 (state[node] == 0u) )
-            {
-                d_internal_layout_turn_from(_flow,
-                                            &out,
-                                            node,
-                                            state,
-                                            stack,
-                                            next);
-            }
-        }
-    }
-
-    for (uint32_t link = 0u; link < part->link_count; ++link)
-    {
-        const bool turned = _flow->turned[link];
-
-        _flow->tail[link]    = (turned) ? part->to[link] : part->from[link];
-        _flow->head[link]    = (turned) ? part->from[link] : part->to[link];
-        _flow->tail_at[link] =
-            (turned) ? part->to_at[link] : part->from_at[link];
-        _flow->head_at[link] =
-            (turned) ? part->from_at[link] : part->to_at[link];
-    }
-
-    return true;
-}
 
 /*
 d_graph_internal_layout_rank

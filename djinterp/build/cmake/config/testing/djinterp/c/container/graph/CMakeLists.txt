@@ -41,6 +41,7 @@ djinterp_add_test_executable(c_graph_layout_tests
         ${_layout_sections}
         "${_graph_dir}/graph.c"
         "${_graph_dir}/graph_layout.c"
+        "${_graph_dir}/graph_layout_turn.c"
         "${_graph_dir}/graph_layout_rank.c"
         "${_graph_dir}/graph_layout_order.c"
         "${_graph_dir}/graph_layout_layered.c"

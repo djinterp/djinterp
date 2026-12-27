@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_layered.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
@@ -247,6 +247,186 @@ d_tests_layout_layered_cycle(void)
                                             24.0));
         d_graph_layout_free(layout);
     }
+
+    return true;
+}
+
+/**
+ * @brief The fewest links of a graph that can run back, found over every set of
+ *        its nodes: which of them goes last, and what then leads out of it.
+ *
+ * @param[in] _graph  the graph; eight nodes at the most.
+ * @return how many.
+ */
+static
+uint32_t
+d_internal_layout_fewest(
+    const struct dj_tests_layout_graph* _graph
+)
+{
+    uint32_t       fewest[256];
+    const uint32_t sets = (uint32_t)1u << _graph->node_count;
+
+    fewest[0] = 0u;
+
+    for (uint32_t set = 1u; set < sets; ++set)
+    {
+        fewest[set] = UINT32_MAX;
+
+        for (uint32_t last = 0u; last < _graph->node_count; ++last)
+        {
+            const uint32_t rest = set & ~((uint32_t)1u << last);
+            uint32_t       back = 0u;
+
+            if (rest == set)
+            {
+                continue;
+            }
+
+            for (uint32_t link = 0u; link < _graph->link_count; ++link)
+            {
+                back +=
+                    ( (_graph->links[link].from == last) &&
+                      (((rest >> _graph->links[link].to) & 1u) != 0u) )
+                    ? 1u
+                    : 0u;
+            }
+
+            fewest[set] =
+                ((fewest[rest] + back) < fewest[set])
+                ? (fewest[rest] + back)
+                : fewest[set];
+        }
+    }
+
+    return fewest[sets - 1u];
+}
+
+/**
+ * @brief How many links of a layout run back.
+ *
+ * @param[in] _graph   the graph.
+ * @param[in] _layout  its layout.
+ * @return how many.
+ */
+static
+uint32_t
+d_internal_layout_back(
+    const struct dj_tests_layout_graph* _graph,
+    const struct dj_graph_layout*       _layout
+)
+{
+    uint32_t back = 0u;
+
+    for (uint32_t link = 0u; link < _graph->link_count; ++link)
+    {
+        back +=
+            (d_graph_layout_layer(_layout,
+                                  _graph->links[link].to) <
+             d_graph_layout_layer(
+                _layout,
+                _graph->links[link].from)) ? 1u : 0u;
+    }
+
+    return back;
+}
+
+/*
+d_tests_layout_layered_fewest
+  Which links run back.
+  Tests the following:
+  - a link that is in two circles runs back, and not one of each
+  - a link that is in no circle does not, wherever there are some
+  - over 300 graphs of 3 to 8 nodes, as few run back as can in nine of ten that
+    have circles, and in all of them together no more than one in twenty over
+*/
+bool
+d_tests_layout_layered_fewest(void)
+{
+    // 0 > 1, then by 2 and by 3 back to 0; and 1 > 4 > 5 > 4
+    static const uint32_t ENDS[8][2] =
+        { { 0u, 1u }, { 1u, 2u }, { 2u, 0u }, { 1u, 3u }, { 3u, 0u },
+          { 1u, 4u }, { 4u, 5u }, { 5u, 4u } };
+    uint64_t                     state   = 0xA0761D6478BD642Full;
+    struct dj_tests_layout_graph graph;  // filled before it is read
+    uint32_t                     circled = 0u;
+    uint32_t                     least   = 0u;
+    uint32_t                     total   = 0u;
+    uint32_t                     reached = 0u;
+
+    d_tests_layout_random(&state,
+                          6u,
+                          8u,
+                          &graph);
+
+    for (uint32_t link = 0u; link < 8u; ++link)
+    {
+        d_tests_layout_join(&state,
+                            &graph,
+                            link,
+                            ENDS[link][0],
+                            ENDS[link][1]);
+    }
+
+    struct dj_graph_layout* layout = d_tests_layout_make(&graph,
+                                                         NULL);
+
+    D_TEST_REQUIRE(layout != NULL);
+    D_TEST_EXPECT(d_internal_layout_back(&graph,
+                                         layout) == 2u);
+    D_TEST_EXPECT(d_graph_layout_layer(layout,
+                                       1u) < d_graph_layout_layer(layout,
+                                                                  0u));
+    D_TEST_EXPECT(d_graph_layout_layer(layout,
+                                       1u) < d_graph_layout_layer(layout,
+                                                                  4u));
+    d_graph_layout_free(layout);
+
+    for (uint32_t round = 0u; round < 300u; ++round)
+    {
+        const uint32_t nodes = 3u + d_tests_layout_next(&state,
+                                                        6u);
+
+        d_tests_layout_random(&state,
+                              nodes,
+                              nodes + d_tests_layout_next(&state,
+                                                          nodes * 2u),
+                              &graph);
+
+        for (uint32_t link = 0u; link < graph.link_count; ++link)
+        {
+            const uint32_t from = d_tests_layout_next(&state,
+                                                      nodes);
+
+            d_tests_layout_join(
+                &state,
+                &graph,
+                link,
+                from,
+                (from + 1u + d_tests_layout_next(&state,
+                                                 nodes - 1u)) % nodes);
+        }
+
+        layout = d_tests_layout_make(&graph,
+                                     NULL);
+        D_TEST_REQUIRE(layout != NULL);
+
+        const uint32_t fewest = d_internal_layout_fewest(&graph);
+        const uint32_t back   = d_internal_layout_back(&graph,
+                                                       layout);
+
+        D_TEST_REQUIRE(back >= fewest);
+        circled += (fewest > 0u) ? 1u : 0u;
+        reached += ( (fewest > 0u) &&
+                     (back == fewest) ) ? 1u : 0u;
+        least   += fewest;
+        total   += back;
+        d_graph_layout_free(layout);
+    }
+
+    D_TEST_EXPECT(circled > 100u);
+    D_TEST_EXPECT((reached * 10u) >= (circled * 9u));
+    D_TEST_EXPECT((total * 20u) <= (least * 21u));
 
     return true;
 }

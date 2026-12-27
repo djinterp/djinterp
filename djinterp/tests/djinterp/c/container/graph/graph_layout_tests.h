@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -273,6 +273,14 @@ bool
 d_tests_layout_layered_cycle(void);
 
 /**
+ * @brief Tests how few links run back.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_layout_layered_fewest(void);
+
+/**
  * @brief Tests nodes that ask to be first or last.
  *
  * @return true if every check passed, else false.
@@ -437,6 +445,8 @@ static const struct dj_test_case_spec dj_internal_tests_layout_layered_rows[] =
                 "no layering makes the links shorter in total"),
     D_TEST_CASE(d_tests_layout_layered_cycle,
                 "a cycle is cut once, and its nodes are still apart"),
+    D_TEST_CASE(d_tests_layout_layered_fewest,
+                "a link of two circles runs back, and not one of each"),
     D_TEST_CASE(d_tests_layout_layered_ends,
                 "a node that asks is first or last, where its links let it"),
     D_TEST_CASE(d_tests_layout_layered_crossings,

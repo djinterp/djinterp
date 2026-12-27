@@ -9,15 +9,16 @@
 * (d_graph_layout_new). It draws nothing and knows no units: sizes in give
 * positions out.
 *   Six kinds (graph_layout_options.h). A layered layout puts each node after
-* every node that links to it: cycles are broken where a search closes them,
-* the layers are the ones that make the links shortest in total (network
-* simplex), nodes are ordered within them so that few links cross, and each is
-* then placed so that links run straight, long ones first (Brandes and Koepf's
-* method, with the nodes' sizes and the points on their sides where the links
-* attach). A tree is drawn as Reingold and Tilford's tidy trees are, or wound
-* about its root. A circle is ordered so that few links cross. A spring layout
-* puts nodes as far apart as the paths between them are long, by stochastic
-* gradient descent, then parts any that touch. A grid is rows and columns.
+* every node that links to it: of a cycle one link runs back, and as few of them
+* as may be, never one that is in no cycle; the layers are the ones that make
+* the links shortest in total (network simplex), nodes are ordered within them
+* so that few links cross, and each is then placed so that links run straight,
+* long ones first (Brandes and Koepf's method, with the nodes' sizes and the
+* points on their sides where the links attach). A tree is drawn as Reingold and
+* Tilford's tidy trees are, or wound about its root. A circle is ordered so that
+* few links cross. A spring layout puts nodes as far apart as the paths between
+* them are long, by stochastic gradient descent, then parts any that touch. A
+* grid is rows and columns.
 *   Parts of a graph that no link joins are laid out one by one and packed in
 * rows. The same input always gives the same layout.
 *   The layout's corner is at (0, 0): every node's box, and every bend, lies
@@ -63,7 +64,7 @@
 * path:      /inc/djinterp/c/container/graph/graph_layout.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
