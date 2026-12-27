@@ -1,0 +1,34 @@
+/*******************************************************************************
+* djinterp [render]                                             dots2d_options.c
+*
+*   The options' defaults (dots2d_options.h).
+*
+*
+* requires:  C99 <--> C23
+* path:      /src/djinterp/modules/render/c/dots2d_options.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
+*                                                            revised: 2026.12.25
+*******************************************************************************/
+#include "../../../../../inc/djinterp/modules/render/c/dots2d_options.h"  // its header
+
+
+//==============================================================================
+// 1.  OPTIONS
+//==============================================================================
+
+/*
+d_dots2d_options_init
+  Each as its description says.
+*/
+void
+d_dots2d_options_init(
+    struct dj_dots2d_options* _options
+)
+{
+    _options->words = D_CHART2D_WORDS_FITTING;
+    _options->trend = false;
+    _options->sized = false;
+
+    return;
+}

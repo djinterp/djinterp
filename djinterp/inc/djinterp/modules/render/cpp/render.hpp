@@ -12,7 +12,10 @@
 * joints, ink.hpp outlines it. light.hpp is a studio's lamps and room, bake.hpp
 * and shadow.hpp what a place sees of them, and draw.hpp the picture. Rays go
 * through triangle_tree.hpp, and obj.hpp writes a scene for other programs.
-*   render3d depends on math, and for the sRGB curve on color, and nothing else.
+*   A stage (stage3d.hpp) is some solids (mesh3d.hpp) seen from one side, as a
+* picture for a scene of two dimensions. It is the module's C side, which what
+* uses it links; this renderer is one of the painters it may have.
+*   The rest depends on math, and for the sRGB curve on color, and nothing else.
 * It is deliberately free of any UI, windowing, or drawing-backend dependency:
 * a picture is a vector of bytes, and the scene-to-draw-list layer that consumes
 * a camera lives above this, in the UI framework.
@@ -37,7 +40,7 @@
 * path:      /inc/djinterp/modules/render/cpp/render.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_RENDER_HPP
@@ -79,6 +82,10 @@
 #include "./draw.hpp"            // draw
 #include "./obj_options.hpp"     // DObjOptions
 #include "./obj.hpp"             // DObjPart, to_obj
+#include "./vec3d.hpp"           // DVec3D
+#include "./mesh3d.hpp"          // DMesh3D
+#include "./lens3d.hpp"          // DLens3D
+#include "./stage3d.hpp"         // DStage3D
 
 #endif  // floor, for now
 
