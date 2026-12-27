@@ -349,3 +349,71 @@ d_tests_text_intern_embedded_nul(void)
 
     return true;
 }
+
+/*
+d_tests_text_intern_still
+  Names stay where they are.
+  Tests the following:
+  - the first name's address, and one of five thousand bytes', are the same
+    after ten thousand more
+  - a name longer than a block leaves the block being filled in use
+*/
+bool
+d_tests_text_intern_still(void)
+{
+    struct dj_text_intern* table = d_text_intern_new();
+    char                   text[5000];
+
+    D_TEST_REQUIRE(table != NULL);
+    memset(text,
+           'x',
+           sizeof(text));
+
+    const uint32_t    first      = d_text_intern_add(table,
+                                                     "first",
+                                                     5u);
+    const char* const first_at   = d_text_intern_text(table,
+                                                      first);
+    const uint32_t    wide       = d_text_intern_add(table,
+                                                     text,
+                                                     sizeof(text));
+    const char* const wide_at    = d_text_intern_text(table,
+                                                      wide);
+    const uint32_t    second     = d_text_intern_add(table,
+                                                     "second",
+                                                     6u);
+
+    // beside the first, not after the long one
+    D_TEST_EXPECT(d_text_intern_text(table,
+                                     second) == (first_at + 6));
+
+    // ten thousand more
+    for (int at = 0; at < 10000; ++at)
+    {
+        char      name[16];  // filled before it is read
+        const int length = snprintf(name,
+                                    sizeof(name),
+                                    "n%d",
+                                    at);
+
+        D_TEST_REQUIRE(d_text_intern_add(table,
+                                         name,
+                                         (size_t)length) !=
+                       D_TEXT_INTERN_NONE);
+    }
+
+    D_TEST_EXPECT(d_text_intern_text(table,
+                                     first) == first_at);
+    D_TEST_EXPECT(d_text_intern_text(table,
+                                     wide) == wide_at);
+    D_TEST_EXPECT(strcmp(first_at,
+                         "first") == 0);
+    D_TEST_EXPECT(memcmp(wide_at,
+                         text,
+                         sizeof(text)) == 0);
+    D_TEST_EXPECT(d_text_intern_length(table,
+                                       wide) == sizeof(text));
+    d_text_intern_free(table);
+
+    return true;
+}

@@ -9,7 +9,8 @@
 * though d_text_intern_text then shows only the part before it.
 *   The table keeps its own copy of every name, so a caller's text need not
 * outlive the call that interns it. The set only grows: there is no removal,
-* since a symbol handed out must keep meaning its name.
+* since a symbol handed out must keep meaning its name. Nor does a name move:
+* the address d_text_intern_text gives is good for as long as the table is.
 *
 *   Moved from dawk's dsymbol (tools/dawk), where the sheet and every tree it is
 * matched against intern into one table, on 2026.11.18. The library's copy
@@ -38,7 +39,7 @@
 * path:      /inc/djinterp/c/text/text_intern.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -116,7 +117,7 @@ d_text_intern_free(
  * @param[in]     _length  its length in bytes.
  * @return the symbol; D_TEXT_INTERN_NONE when an argument is NULL, or the
  *         table could not grow, or it would need more than 32 bits to hold
- *         the name's offset or number. A failure leaves the table as it was.
+ *         the name's length or number. A failure leaves the table as it was.
  */
 uint32_t
 d_text_intern_add(
@@ -147,8 +148,8 @@ d_text_intern_find(
  *
  * @param[in] _table   the table.
  * @param[in] _symbol  the symbol.
- * @return the name, valid until the next d_text_intern_add or the table's
- *         free; "" for a symbol the table does not have.
+ * @return the name, at the same address until the table's free, whatever is
+ *         added after it; "" for a symbol the table does not have.
  */
 const char*
 d_text_intern_text(

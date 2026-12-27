@@ -1,18 +1,20 @@
 /*******************************************************************************
 * djinterp [text]                                                  text_intern.c
 *
-* Text interning: an arena of names, each terminated, with its offset, length
-* and hash, and an open-addressed bucket array mapping a hash to a symbol.
-*   The buckets double before they pass two thirds full, where linear probing
-* starts to cluster, and a rehash reads no text: every symbol lands where its
-* stored hash says.
+* Text interning: blocks of names, each name terminated, with its address,
+* length and hash, and an open-addressed bucket array mapping a hash to a
+* symbol.
+*   A block is never moved or freed while the table lives, so a name's address
+* is good for as long. The buckets double before they pass two thirds full,
+* where linear probing starts to cluster, and a rehash reads no text: every
+* symbol lands where its stored hash says.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/text_intern.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_intern.h"  // corresponding header
 // std
@@ -25,21 +27,37 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, UINT32_MAX
 
 
+// BLOCK_BYTES
+//   constant: a block of names' usual size, its head included; a name too long
+// for one takes a block of its own.
+static const size_t BLOCK_BYTES = 4096u;
+
+// dj_internal_text_block
+//   struct: the head of a block of names, which follow it, each with its
+// terminator.
+struct dj_internal_text_block
+{
+    struct dj_internal_text_block* next;      // the block made before it
+    size_t                         used;      // bytes of names in it
+    size_t                         capacity;  // and room for them
+};
+
 // dj_text_intern
-//   struct: the arena of names; per symbol its offset, length and hash; and
-// the bucket array mapping a hash to a symbol.
+//   struct: the blocks of names, the one being filled first; per symbol its
+// name's address, length and hash; and the bucket array mapping a hash to a
+// symbol.
 struct dj_text_intern
 {
-    char*     text;           // every name, each followed by a terminator
-    size_t    text_used;
-    size_t    text_capacity;
-    uint32_t* offsets;        // where each symbol's name starts in `text`
-    uint32_t* lengths;
-    uint32_t* hashes;
-    size_t    count;
-    size_t    capacity;       // of offsets, lengths and hashes
-    uint32_t* buckets;        // a symbol, or D_TEXT_INTERN_NONE
-    size_t    bucket_mask;    // the bucket count less one; 0 before any
+    struct dj_internal_text_block* blocks;
+    const char**                   names;    // each terminated, in a block
+    uint32_t*                      lengths;
+    uint32_t*                      hashes;
+    size_t                         count;
+    size_t                         capacity;  // of names, lengths and hashes
+    uint32_t*                      buckets;   // a symbol, or
+                                              // D_TEXT_INTERN_NONE
+    size_t                         bucket_mask;  // the bucket count less one;
+                                                 // 0 before any
 };
 
 /**
@@ -137,7 +155,7 @@ d_internal_text_intern_slot(
         if ( (_table->hashes[symbol] == _hash)     &&
              (_table->lengths[symbol] == _length)  &&
              ( (_length == 0u) ||
-               (memcmp(_table->text + _table->offsets[symbol],
+               (memcmp(_table->names[symbol],
                        _text,
                        _length) == 0) ) )
         {
@@ -172,28 +190,33 @@ d_internal_text_intern_reserve(
         return true;
     }
 
-    size_t bytes;  // filled before it is read
+    size_t bytes;       // filled before it is read
+    size_t name_bytes;  // filled before it is read
     if ( ( (_table->capacity != 0u) &&
            (d_ckd_mul(&grown,
                       _table->capacity,
-                      2u)) ) ||
+                      2u)) )            ||
          (d_ckd_mul(&bytes,
                     grown,
-                    sizeof(uint32_t))) )
+                    sizeof(uint32_t)))  ||
+         (d_ckd_mul(&name_bytes,
+                    grown,
+                    sizeof(const char*))) )
     {
         return false;
     }
 
-    uint32_t* array = (uint32_t*)realloc(_table->offsets,
-                                         bytes);
+    const char** names = (const char**)realloc((void*)_table->names,
+                                               name_bytes);
 
-    if (!array)
+    if (!names)
     {
         return false;
     }
 
-    _table->offsets = array;
-    array           = (uint32_t*)realloc(_table->lengths,
+    _table->names = names;
+
+    uint32_t* array = (uint32_t*)realloc(_table->lengths,
                                          bytes);
 
     if (!array)
@@ -217,59 +240,70 @@ d_internal_text_intern_reserve(
 }
 
 /**
- * @brief Room in the arena for _needed more bytes.
+ * @brief A block with room for a name and its terminator: the one being
+ *        filled, or a new one.
  *
  * @param[in,out] _table   the table.
- * @param[in]     _needed  how many bytes.
- * @return true, or false without memory.
+ * @param[in]     _needed  how many bytes, at least 1.
+ * @return the block, the name's bytes not yet counted as used; NULL without
+ *         memory.
+ *
+ * A name longer than a block's usual room takes a block of its own, put behind
+ * the one being filled, whose room is not lost to it.
  */
 static
-bool
+struct dj_internal_text_block*
 d_internal_text_intern_room(
     struct dj_text_intern* _table,
     size_t                 _needed
 )
 {
-    size_t wanted;  // filled before it is read
-    if (d_ckd_add(&wanted,
-                  _table->text_used,
-                  _needed))
+    struct dj_internal_text_block* first = _table->blocks;
+    const size_t                   head  = sizeof(*first);
+    const size_t                   usual = BLOCK_BYTES - head;
+
+    // it fits the block being filled
+    if ( (first) &&
+         ((first->capacity - first->used) >= _needed) )
     {
-        return false;
+        return first;
     }
 
-    if (wanted <= _table->text_capacity)
+    const size_t capacity = (_needed > usual) ? _needed : usual;
+    size_t       bytes;  // filled before it is read
+
+    if (d_ckd_add(&bytes,
+                  head,
+                  capacity))
     {
-        return true;
+        return NULL;
     }
 
-    size_t grown =
-        (_table->text_capacity == 0u) ? 1024u : _table->text_capacity;
+    struct dj_internal_text_block* made =
+        (struct dj_internal_text_block*)malloc(bytes);
 
-    while (grown < wanted)
+    if (!made)
     {
-        if (d_ckd_mul(&grown,
-                      grown,
-                      2u))
-        {
-            grown = wanted;
-
-            break;
-        }
+        return NULL;
     }
 
-    char* text = (char*)realloc(_table->text,
-                                grown);
+    made->used     = 0u;
+    made->capacity = capacity;
 
-    if (!text)
+    // a block of one long name goes behind the one with room left
+    if ( (first) &&
+         (_needed > usual) )
     {
-        return false;
+        made->next  = first->next;
+        first->next = made;
+    }
+    else
+    {
+        made->next     = first;
+        _table->blocks = made;
     }
 
-    _table->text          = text;
-    _table->text_capacity = grown;
-
-    return true;
+    return made;
 }
 
 /*
@@ -297,8 +331,16 @@ d_text_intern_free(
         return;
     }
 
-    free(_table->text);
-    free(_table->offsets);
+    // each block, and its names with it
+    while (_table->blocks)
+    {
+        struct dj_internal_text_block* next = _table->blocks->next;
+
+        free(_table->blocks);
+        _table->blocks = next;
+    }
+
+    free((void*)_table->names);
     free(_table->lengths);
     free(_table->hashes);
     free(_table->buckets);
@@ -310,9 +352,9 @@ d_text_intern_free(
 /*
 d_text_intern_add
   Finds the name, or adds it: the buckets first, so that the slot found is
-the one the name takes; then room for one more symbol and its text. The
-arena keeps a terminator after each name, so d_text_intern_text can give a C
-string. A name whose offset or number would not fit in 32 bits is refused:
+the one the name takes; then room for one more symbol and its text. A block
+keeps a terminator after each name, so d_text_intern_text can give a C string.
+A name whose length or number would not fit in 32 bits is refused:
 D_TEXT_INTERN_NONE is the one number no name may have.
 */
 uint32_t
@@ -349,10 +391,9 @@ d_text_intern_add(
     }
 
     size_t needed;  // filled before it is read
-    // a new name: its number, its offset and its length must fit 32 bits
+    // a new name: its number and its length must fit 32 bits
     if ( (_table->count >= (size_t)(D_TEXT_INTERN_NONE - 1u))  ||
          (_length >= (size_t)UINT32_MAX)                       ||
-         (_table->text_used > (size_t)UINT32_MAX)              ||
          (d_ckd_add(&needed,
                     _length,
                     1u)) )
@@ -374,29 +415,34 @@ d_text_intern_add(
                                            hash);
     }
 
-    if ( (!d_internal_text_intern_reserve(_table)) ||
-         (!d_internal_text_intern_room(_table,
-                                       needed)) )
+    struct dj_internal_text_block* block =
+        (d_internal_text_intern_reserve(_table))
+            ? d_internal_text_intern_room(_table,
+                                          needed)
+            : NULL;
+
+    if (!block)
     {
         return D_TEXT_INTERN_NONE;
     }
 
     uint32_t symbol = (uint32_t)_table->count;
+    char*    name   = (char*)(block + 1) + block->used;
 
     if (_length > 0u)
     {
-        memcpy(_table->text + _table->text_used,
+        memcpy(name,
                _text,
                _length);
     }
 
-    _table->text[_table->text_used + _length] = '\0';
-    _table->offsets[symbol] = (uint32_t)_table->text_used;
+    name[_length]           = '\0';
+    _table->names[symbol]   = name;
     _table->lengths[symbol] = (uint32_t)_length;
     _table->hashes[symbol]  = hash;
-    _table->text_used      += needed;
+    _table->buckets[slot]   = symbol;
+    block->used            += needed;
     ++_table->count;
-    _table->buckets[slot] = symbol;
 
     return symbol;
 }
@@ -445,7 +491,7 @@ d_text_intern_text(
         return "";
     }
 
-    return _table->text + _table->offsets[_symbol];
+    return _table->names[_symbol];
 }
 
 /*

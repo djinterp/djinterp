@@ -107,6 +107,14 @@ d_tests_text_intern_text(void);
 bool
 d_tests_text_intern_embedded_nul(void);
 
+/**
+ * @brief Tests that a name never moves.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_intern_still(void);
+
 
 //==============================================================================
 // 2.  SPEC
@@ -137,7 +145,7 @@ static const struct dj_test_case_spec dj_internal_tests_text_intern_add_rows[] =
     D_TEST_CASE(d_tests_text_intern_find,
                 "find gives an added name's symbol and adds nothing on a miss"),
     D_TEST_CASE(d_tests_text_intern_growth,
-                "ten thousand names survive every rehash and arena growth")
+                "ten thousand names survive every rehash and block")
 };
 
 // dj_internal_tests_text_intern_read_rows
@@ -149,7 +157,9 @@ dj_internal_tests_text_intern_read_rows[] =
                 "text and length give the name back, terminated; "
                 "unknown is \"\""),
     D_TEST_CASE(d_tests_text_intern_embedded_nul,
-                "a name holding a NUL is its own, and length counts past it")
+                "a name holding a NUL is its own, and length counts past it"),
+    D_TEST_CASE(d_tests_text_intern_still,
+                "a name's address is the same whatever is added after it")
 };
 
 // dj_internal_tests_text_intern_blocks
