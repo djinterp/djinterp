@@ -617,6 +617,14 @@ bool
 d_tests_scene2d_nodes_tidied(void);
 
 /**
+ * @brief Tests nodes in circles, and between them.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_scene2d_nodes_circles(void);
+
+/**
  * @brief Tests nodes in a graph's layouts.
  *
  * @return true if every check passed, else false.
@@ -881,6 +889,8 @@ static const struct dj_test_case_spec dj_internal_tests_scene2d_nodes_rows[] =
     D_TEST_CASE(d_tests_scene2d_nodes_tidied,
                 "a small graph in columns, some of it placed by hand, on a "
                 "grid and on none, and one that goes round about"),
+    D_TEST_CASE(d_tests_scene2d_nodes_circles,
+                "two circles, and a node between them that feeds much"),
     D_TEST_CASE(d_tests_scene2d_nodes_arranged,
                 "a small graph in each of the six ways a graph is laid out, "
                 "and in layers by its own options"),

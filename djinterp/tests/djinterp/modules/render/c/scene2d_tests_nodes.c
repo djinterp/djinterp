@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/render/c/scene2d_tests_nodes.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./scene2d_tests.h"  // corresponding header
 
@@ -789,6 +789,68 @@ d_tests_scene2d_nodes_tidied(void)
 
         D_TEST_EXPECT(next);
     }
+
+    return true;
+}
+
+/*
+d_tests_scene2d_nodes_circles
+  - of two circles and what is between them, one link of each runs back, and
+    none that is in neither: a node that feeds much stands after what feeds it
+*/
+bool
+d_tests_scene2d_nodes_circles(void)
+{
+    // 0 and 1 feed each other, 0 feeds 2, which feeds much, and 3 and 6 each
+    // other
+    static const uint32_t ENDS[10][2] =
+        { { 0u, 1u }, { 1u, 0u }, { 0u, 2u }, { 2u, 3u }, { 2u, 4u },
+          { 2u, 5u }, { 3u, 6u }, { 4u, 6u }, { 5u, 6u }, { 6u, 3u } };
+    const struct dj_scene2d_paint paint =
+        d_scene2d_paint_solid(d_color_rgba_u8_from_rgb_hex(0x336699u),
+                              0u);
+    struct dj_nodes2d_node        nodes[7];
+    struct dj_nodes2d_link        links[10];
+    struct dj_nodes2d             all;  // begun before it is read
+    uint32_t                      back  = 0u;
+
+    for (uint32_t at = 0u; at < 7u; ++at)
+    {
+        nodes[at] = d_nodes2d_node_of("node",
+                                      paint);
+    }
+
+    for (uint32_t at = 0u; at < 10u; ++at)
+    {
+        links[at] = d_nodes2d_link_of(ENDS[at][0],
+                                      D_NODES2D_NONE,
+                                      ENDS[at][1],
+                                      D_NODES2D_NONE,
+                                      paint);
+    }
+
+    d_nodes2d_init(&all,
+                   nodes,
+                   7u,
+                   links,
+                   10u,
+                   NULL,
+                   0u,
+                   NULL);
+    D_TEST_REQUIRE(d_nodes2d_lay(&all));
+
+    for (uint32_t at = 0u; at < 10u; ++at)
+    {
+        const bool runs = (nodes[ENDS[at][0]].at.x < nodes[ENDS[at][1]].at.x);
+
+        back += (runs) ? 0u : 1u;
+        D_TEST_EXPECT( (runs)      ||
+                       (at <= 1u)  ||
+                       (at == 6u)  ||
+                       (at == 9u) );
+    }
+
+    D_TEST_EXPECT(back == 2u);
 
     return true;
 }

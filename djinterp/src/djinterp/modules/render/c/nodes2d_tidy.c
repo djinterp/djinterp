@@ -10,13 +10,14 @@
 * path:      /src/djinterp/modules/render/c/nodes2d_tidy.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/nodes2d_tidy.h"  // its header
 // std
 #include <math.h>    // fmax, round
 #include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // calloc, free, qsort
+#include <string.h>  // memset
 // djinterp
 #include "../../../../../inc/djinterp/c/container/graph/graph_layout.h"  // d_graph_layout_new
 // re_std
@@ -58,6 +59,9 @@ struct dj_internal_nodes2d_tidy
     uint32_t*                         rank;     // where in that each is
     uint32_t*                         feeds;    // how many links end at it,
     uint32_t*                         reads;    // and begin, that still count
+    uint32_t*                         marks;    // which it leads to, and which
+                                                // lead to it
+    uint32_t*                         stack;    // room for a walk
     uint32_t*                         room;     // where all of these are
 };
 
@@ -108,7 +112,7 @@ d_internal_nodes2d_begin(
     _tidy->places  = (struct dj_internal_nodes2d_place*)calloc(
         nodes * 2u,
         sizeof(struct dj_internal_nodes2d_place));
-    _tidy->room    = (uint32_t*)calloc((nodes * 7u) + (links * 2u) + 2u,
+    _tidy->room    = (uint32_t*)calloc((nodes * 9u) + (links * 2u) + 2u,
                                        sizeof(uint32_t));
 
     // where they are now is known before anything can go wrong
@@ -135,6 +139,8 @@ d_internal_nodes2d_begin(
     _tidy->rank     = _tidy->way + nodes;
     _tidy->feeds    = _tidy->rank + nodes;
     _tidy->reads    = _tidy->feeds + nodes;
+    _tidy->marks    = _tidy->reads + nodes;
+    _tidy->stack    = _tidy->marks + nodes;
 
     for (uint32_t at = 0u; at < _nodes->node_count; ++at)
     {
@@ -217,9 +223,115 @@ d_internal_nodes2d_take(
 }
 
 /**
+ * @brief Marks the nodes with no place yet that a node leads to, or that lead
+ *        to it, by however many links.
+ *
+ * @param[in,out] _tidy  the nodes being placed.
+ * @param[in]     _node  the node.
+ * @param[in]     _up    whether it is those that lead to it.
+ * @param[in]     _mark  the bit that is added to the mark of each.
+ */
+static
+void
+d_internal_nodes2d_reach(
+    struct dj_internal_nodes2d_tidy* _tidy,
+    uint32_t                         _node,
+    bool                             _up,
+    uint32_t                         _mark
+)
+{
+    const struct dj_nodes2d_link* links = _tidy->nodes->links;
+    const uint32_t*               first = (_up) ? _tidy->in : _tidy->out;
+    const uint32_t*               next  =
+        (_up) ? _tidy->in_next : _tidy->out_next;
+    uint32_t                      count = 1u;
+
+    _tidy->stack[0] = _node;
+
+    while (count > 0u)
+    {
+        const uint32_t here = _tidy->stack[--count];
+
+        for (uint32_t link = first[here];
+             link != D_NODES2D_NONE;
+             link = next[link])
+        {
+            const uint32_t other = (_up) ? links[link].from : links[link].to;
+
+            if ( (_tidy->rank[other] == D_NODES2D_NONE) &&
+                 ((_tidy->marks[other] & _mark) == 0u) )
+            {
+                _tidy->marks[other]  |= _mark;
+                _tidy->stack[count++] = other;
+            }
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief Which node goes next where each that is left is in a circle, or after
+ *        one: of a circle that nothing else feeds, the one that feeds the most
+ *        beyond what feeds it.
+ *
+ * @param[in,out] _tidy  the nodes being placed.
+ * @return the node.
+ */
+static
+uint32_t
+d_internal_nodes2d_open(
+    struct dj_internal_nodes2d_tidy* _tidy
+)
+{
+    const uint32_t count = _tidy->nodes->node_count;
+    uint32_t       best  = D_NODES2D_NONE;
+    uint32_t       next  = D_NODES2D_NONE;
+
+    // from any circle to one before it, as long as there is one: 1 is after
+    // the node, 2 before it, and both is in a circle with it
+    do
+    {
+        best = next;
+        next = D_NODES2D_NONE;
+
+        if (best != D_NODES2D_NONE)
+        {
+            memset(_tidy->marks,
+                   0,
+                   (size_t)count * sizeof(uint32_t));
+            d_internal_nodes2d_reach(_tidy,
+                                     best,
+                                     false,
+                                     1u);
+            d_internal_nodes2d_reach(_tidy,
+                                     best,
+                                     true,
+                                     2u);
+        }
+
+        for (uint32_t at = 0u; at < count; ++at)
+        {
+            if ( (_tidy->rank[at] == D_NODES2D_NONE)  &&
+                 ( (best == D_NODES2D_NONE) ||
+                   (_tidy->marks[at] == 2u) )         &&
+                 ( (next == D_NODES2D_NONE) ||
+                   ((_tidy->reads[at] + _tidy->feeds[next]) >
+                    (_tidy->reads[next] + _tidy->feeds[at])) ) )
+            {
+                next = at;
+            }
+        }
+    }
+    while (next != D_NODES2D_NONE);
+
+    return best;
+}
+
+/**
  * @brief Puts the nodes in an order in which as few links as may be run back:
- *        what nothing feeds first, what feeds nothing last, and of a circle
- *        first the one that feeds the most beyond what feeds it.
+ *        what nothing feeds first, what feeds nothing last, and a circle
+ *        opened where it feeds the most beyond what feeds it.
  *
  * @param[in,out] _tidy  the nodes being placed.
  */
@@ -244,7 +356,6 @@ d_internal_nodes2d_forward(
     while (front < end)
     {
         const uint32_t before = end - front;
-        uint32_t       most   = D_NODES2D_NONE;
 
         for (uint32_t at = 0u; at < count; ++at)
         {
@@ -267,19 +378,13 @@ d_internal_nodes2d_forward(
                                         at,
                                         end);
             }
-            else if ( (most == D_NODES2D_NONE) ||
-                      ((_tidy->reads[at] + _tidy->feeds[most]) >
-                       (_tidy->reads[most] + _tidy->feeds[at])) )
-            {
-                most = at;
-            }
         }
 
         // nothing but circles is left
         if ((end - front) == before)
         {
             d_internal_nodes2d_take(_tidy,
-                                    most,
+                                    d_internal_nodes2d_open(_tidy),
                                     front);
             front += 1u;
         }
