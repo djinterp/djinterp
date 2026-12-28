@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/filesys/file_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"  // corresponding header
 // std
@@ -25,6 +25,7 @@
 #include <stdio.h>   // FILE, fileno
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_desc.h"  // D_INTERNAL_FILE_DESC_*
 #include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON
@@ -908,6 +909,17 @@ d_file_open(
         va_end(args);
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_OPEN,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_open",
+                          -1);
+
     int result = -1;
 
     D_INTERNAL_FILE_RETRY_EINTR(result,
@@ -924,7 +936,14 @@ d_file_open(
                                "d_file_open",
                                D_INTERNAL_FILE_NOTIFY_PATH(_path),
                                "open failed");
+
+        return result;
     }
+
+    // a fault hook follows the descriptor by its path
+    D_INTERNAL_IO_OPENED(_path,
+                         result,
+                         NULL);
 
     return result;
 }
@@ -968,6 +987,17 @@ d_file_dup_fd(
                             NULL,
                             "descriptor is negative",
                             -1);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_DUP,
+                          NULL,
+                          NULL,
+                          _fd,
+                          NULL,
+                          "d_file_dup_fd",
+                          -1);
 
     int result = -1;
 
@@ -1013,6 +1043,17 @@ d_file_dup2_fd(
                             "target descriptor is negative",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_DUP,
+                          NULL,
+                          NULL,
+                          _fd,
+                          NULL,
+                          "d_file_dup2_fd",
+                          -1);
+
     int result = -1;
 
     D_INTERNAL_FILE_RETRY_EINTR(result,
@@ -1053,8 +1094,31 @@ d_file_close_fd(
                             "descriptor is negative",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: asked first, but the descriptor is closed all
+    // the same, as it is when a close fails (file_common.h, 6.2.6)
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_CLOSE,
+                                            NULL,
+                                            NULL,
+                                            _fd,
+                                            NULL,
+                                            NULL);
+
+    D_INTERNAL_IO_CLOSED(_fd,
+                         NULL);
+
     // deliberately not wrapped in D_INTERNAL_FILE_RETRY_EINTR - see above
     const int result = d_internal_desc_close(_fd);
+
+    // closed, and failed at the fault point
+    if (result == 0)
+    {
+        D_INTERNAL_FILE_FAULT_FAIL(fault,
+                                   "d_file_close_fd",
+                                   NULL,
+                                   -1);
+    }
 
     // report the failure; the descriptor is released either way
     if (result < 0)

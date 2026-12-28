@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/filesys/file_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_io.h"  // corresponding header
 // std
@@ -32,7 +32,8 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*, d_internal_file_alloc
+#include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED, d_internal_file_alloc
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_open, d_file_close_fd
 #include "../../../../inc/djinterp/c/filesys/file_open.h"    // d_file_open_stream, d_file_close_stream
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_dirname
@@ -2334,8 +2335,25 @@ d_file_read_fd(
         return 0;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: a failure, or a read of fewer bytes, even none,
+    // which is the end of the file (file_common.h, 6.2.6)
+    size_t       allowed = _count;
+    const int    fault   = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                                 NULL,
+                                                 NULL,
+                                                 _fd,
+                                                 NULL,
+                                                 &allowed);
+
+    D_INTERNAL_FILE_FAULT_FAIL(fault,
+                               "d_file_read_fd",
+                               NULL,
+                               -1);
+
     const size_t chunk  =
-        d_internal_file_io_clamp(_count,
+        d_internal_file_io_clamp(allowed,
                                  (size_t)D_INTERNAL_FILE_READ_CHUNK_SIZE);
     ssize_t      result = -1;
 
@@ -2485,8 +2503,25 @@ d_file_pread_fd64(
         return 0;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: a failure, or a read of fewer bytes, even none,
+    // which is the end of the file (file_common.h, 6.2.6)
+    size_t       allowed = _count;
+    const int    fault   = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                                 NULL,
+                                                 NULL,
+                                                 _fd,
+                                                 NULL,
+                                                 &allowed);
+
+    D_INTERNAL_FILE_FAULT_FAIL(fault,
+                               "d_file_pread_fd64",
+                               NULL,
+                               -1);
+
     const size_t chunk  =
-        d_internal_file_io_clamp(_count,
+        d_internal_file_io_clamp(allowed,
                                  (size_t)D_INTERNAL_FILE_READ_CHUNK_SIZE);
     ssize_t      result = -1;
 
@@ -2573,8 +2608,31 @@ d_file_write_fd(
         return 0;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: a failure, or a write of fewer bytes, even none
+    // (file_common.h, 6.2.6)
+    size_t       allowed = _count;
+    const int    fault   = D_INTERNAL_IO_FAULTED(D_IO_OP_WRITE,
+                                                 NULL,
+                                                 NULL,
+                                                 _fd,
+                                                 NULL,
+                                                 &allowed);
+
+    D_INTERNAL_FILE_FAULT_FAIL(fault,
+                               "d_file_write_fd",
+                               NULL,
+                               -1);
+
+    // a write of nothing writes nothing
+    if (allowed == 0)
+    {
+        return 0;
+    }
+
     const size_t chunk  =
-        d_internal_file_io_clamp(_count,
+        d_internal_file_io_clamp(allowed,
                                  (size_t)D_INTERNAL_FILE_WRITE_CHUNK_SIZE);
     ssize_t      result = -1;
 
@@ -2731,8 +2789,31 @@ d_file_pwrite_fd64(
         return 0;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: a failure, or a write of fewer bytes, even none
+    // (file_common.h, 6.2.6)
+    size_t       allowed = _count;
+    const int    fault   = D_INTERNAL_IO_FAULTED(D_IO_OP_WRITE,
+                                                 NULL,
+                                                 NULL,
+                                                 _fd,
+                                                 NULL,
+                                                 &allowed);
+
+    D_INTERNAL_FILE_FAULT_FAIL(fault,
+                               "d_file_pwrite_fd64",
+                               NULL,
+                               -1);
+
+    // a write of nothing writes nothing
+    if (allowed == 0)
+    {
+        return 0;
+    }
+
     const size_t chunk  =
-        d_internal_file_io_clamp(_count,
+        d_internal_file_io_clamp(allowed,
                                  (size_t)D_INTERNAL_FILE_WRITE_CHUNK_SIZE);
     ssize_t      result = -1;
 
@@ -2785,6 +2866,17 @@ d_file_read_all_stream(
     {
         *_size = 0;
     }
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_READ,
+                          NULL,
+                          NULL,
+                          -1,
+                          _stream,
+                          "d_file_read_all_stream",
+                          NULL);
 
     size_t length = 0;
 
@@ -2908,6 +3000,30 @@ d_file_read_all_into(
         return errno ? errno : ENOENT;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point for its read, which is its own: the stream
+    // closed, and the failure handed back as its code, as a failed read's is
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            file,
+                                            NULL);
+
+    if (fault != 0)
+    {
+        (void)d_file_close_stream(file);
+        errno = fault;
+        D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_ERROR,
+                               fault,
+                               "d_file_read_all_into",
+                               D_INTERNAL_FILE_NOTIFY_PATH(_path),
+                               "failed at a test's fault point");
+
+        return fault;
+    }
+
     const int result      = d_internal_file_read_into(file,
                                                       (char*)_buf,
                                                       capacity,
@@ -2953,9 +3069,55 @@ d_file_write_all(
                             "data is NULL with a non-zero size",
                             -1);
 
-    return d_internal_io_write_all(_path,
-                                   _data,
-                                   _size);
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault points, one for each operation it makes on the file,
+    // asked before any is made: its open and its write, its sync where the
+    // build syncs, and the rename that replaces it where the build replaces
+    // (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_OPEN,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_write_all",
+                          -1);
+    D_INTERNAL_FILE_FAULT(D_IO_OP_WRITE,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_write_all",
+                          -1);
+#if (D_INTERNAL_FILE_WRITE_SYNC == 1)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_SYNC,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_write_all",
+                          -1);
+#endif  // D_INTERNAL_FILE_WRITE_SYNC == 1
+#if (D_INTERNAL_FILE_WRITE_ATOMIC == 1)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_RENAME,
+                          NULL,
+                          _path,
+                          -1,
+                          NULL,
+                          "d_file_write_all",
+                          -1);
+#endif  // D_INTERNAL_FILE_WRITE_ATOMIC == 1
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
+    const int result = d_internal_io_write_all(_path,
+                                               _data,
+                                               _size);
+
+    D_INTERNAL_IO_QUIET_END;
+
+    return result;
 }
 
 /*
@@ -2989,12 +3151,47 @@ d_file_append_all(
                             "data is NULL with a non-zero size",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault points, one for each operation it makes on the file,
+    // asked before any is made: its open and its write, and its sync where
+    // the build syncs (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_OPEN,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_append_all",
+                          -1);
+    D_INTERNAL_FILE_FAULT(D_IO_OP_WRITE,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_append_all",
+                          -1);
+#if (D_INTERNAL_FILE_WRITE_SYNC == 1)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_SYNC,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_append_all",
+                          -1);
+#endif  // D_INTERNAL_FILE_WRITE_SYNC == 1
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
+    int result = d_internal_io_store(_path,
+                                     _data,
+                                     _size,
+                                     1);
+
     // report the failure; errno is the platform's
-    if (d_internal_io_store(_path,
-                            _data,
-                            _size,
-                            1) != 0)
+    if (result != 0)
     {
+        D_INTERNAL_IO_QUIET_END;
         D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_ERROR,
                                errno,
                                "d_file_append_all",
@@ -3004,8 +3201,12 @@ d_file_append_all(
         return -1;
     }
 
-    return d_internal_io_settle(_path,
-                                "d_file_append_all");
+    result = d_internal_io_settle(_path,
+                                  "d_file_append_all");
+
+    D_INTERNAL_IO_QUIET_END;
+
+    return result;
 }
 
 

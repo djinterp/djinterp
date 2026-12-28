@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_link.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_link.h"  // corresponding header
 // std
@@ -24,6 +24,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"     // d_dir_entry_path
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_dirname, d_path_root_length
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_dir_exists, d_file_mode_nofollow
@@ -897,6 +898,17 @@ d_file_symlink(
                             "link path is NULL",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_LINK,
+                          _linkpath,
+                          _target,
+                          -1,
+                          NULL,
+                          "d_file_symlink",
+                          -1);
+
     // report the failure; errno is the platform's
     if (d_internal_link_create(_target,
                                _linkpath) != 0)
@@ -943,6 +955,17 @@ d_file_readlink(
                             _path,
                             "buffer size is 0",
                             -1);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_LINK,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_readlink",
+                          -1);
 
     const ssize_t result = d_internal_link_read(_path,
                                                 _buf,

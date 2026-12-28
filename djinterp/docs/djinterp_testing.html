@@ -3534,7 +3534,8 @@ number, in the run's), and its stack of fixtures set up. What is the
 whole process's stays shared: fakes, fixtures' values, captured output
 and ending checks, snapshot redactions, the defaults a runner sets for
 checks made with no suite, a test's clock made the process's
-(12.30), the environment and the working directory. A
+(12.30), a test's faults made the process's (12.31), the environment
+and the working directory. A
 test that uses them is tagged <code>serial</code>, and runs alone; a test
 beside others is refused them, and fails, saying why (<code>it changes
 the environment, which is the whole process's: in a run of worker
@@ -4029,6 +4030,132 @@ sets how a thread's tests make their clocks where no C suite runs to
 say, as the face's runs and worker threads do, and
 <code>d_test_clock_settings</code> reads what the next clock is made
 with (<code>struct dj_test_clock_settings</code>).</p>
+<h3 id="1231-a-tests-faults">12.31 A test's faults</h3>
+<p>A test's faults are failures the test arms in djinterp's I/O, so the
+code's error paths run on cue: a refused open, a full disk, a short
+read or write, a rename that fails, in every run and on every platform
+(<code>test_fault.h</code>, which <code>test_suite.h</code>
+includes).</p>
+<pre><code>D_TEST(save, full_disk, &quot;a save that runs out of room keeps the old&quot;)
+{
+    D_TEST_REQUIRE(d_test_fault_every(D_IO_OP_WRITE,
+                                      &quot;*settings.cfg&quot;,
+                                      ENOSPC) &gt;= 0);
+    D_TEST_EXPECT(!settings_save(path, &amp;settings));
+    D_TEST_EXPECT(settings_load(path, &amp;loaded));
+
+    return true;
+}</code></pre>
+<p><strong>Arming.</strong> A fault names an operation
+(<code>D_IO_OP_OPEN</code>, <code>_CLOSE</code>, <code>_READ</code>,
+<code>_WRITE</code>, <code>_SEEK</code>, <code>_SYNC</code>,
+<code>_STAT</code>, <code>_RENAME</code>, <code>_REMOVE</code>,
+<code>_MKDIR</code>, <code>_RMDIR</code>, <code>_LINK</code>,
+<code>_LOCK</code>, <code>_TRUNCATE</code>, <code>_CHMOD</code>,
+<code>_COPY</code>, <code>_TEMP</code>, <code>_DUP</code>,
+<code>_CHDIR</code>, <code>_SPACE</code> and <code>_PIPE</code>, in
+<code>dio.h</code>), the paths it matches, a glob with <code>*</code> and
+<code>?</code> over the whole path or <code>NULL</code> for every file,
+and which of the matching calls it fails: the Nth alone
+(<code>d_test_fault</code>), from the Nth on
+(<code>d_test_fault_from</code>), every one
+(<code>d_test_fault_every</code>), or a stretch, a first call and a count
+(<code>d_test_fault_arm</code> with a <code>struct dj_test_fault</code>).
+It fails a call with its errno, and the call does nothing; an errno of 0
+counts the calls and fails none. <code>d_test_fault_short</code> makes the
+Nth read or write short: the call moves no more bytes than it allows, and
+returns what it moved; a call that must move everything,
+<code>d_file_write_all</code> and its kin, fails at its fault point
+instead, with ENOSPC for a write and EIO for a read. A test may arm
+<code>D_CFG_TEST_FAULT_MAX</code> faults (16); an arm past that, or of a
+fault it cannot keep, is refused with -1.</p>
+<p><strong>Matching files.</strong> A call that names a path matches by
+it; a rename, a copy or a link by either of its paths. A call on a
+descriptor, a stream or a directory matches by the path it was opened
+with, where it was opened after the test armed its first fault: from
+then on the files the code opens are followed, a stream with its
+descriptor. A descriptor duplicated, or opened before, matches only a
+fault on every file.</p>
+<p><strong>What a call does.</strong> A close still closes, and the
+descriptor or stream is gone, as it is when a close fails; a reopen that
+fails leaves its stream closed. A call that does its work through other
+calls asks once, at its head, for each operation it makes:
+<code>d_file_write_all</code> asks an open, a write, a sync where the
+build syncs and a rename where it replaces, and the calls it makes for
+them are not asked again; <code>d_file_read_all</code> asks the open,
+read and close it makes. The failure sets errno whatever the build
+reports through, and raises the notice the platform's own would.</p>
+<p><strong>Counting and the report.</strong> <code>d_test_fault_calls</code>
+counts the calls a fault matched, <code>d_test_fault_fired</code> those it
+failed or made short, and <code>d_test_faults_fired</code> all of the
+test's; <code>d_test_fault_disarm</code> and
+<code>d_test_faults_disarm</code> stop faults matching, their counts
+kept. As the test's body ends, before its <code>after_each</code>, its
+runner ends its faults: a note for each one armed, what it was and how
+many it fired of the calls it matched (<code>fault: write
+&quot;*settings.cfg&quot;, every call: No space left on device (errno 28);
+fired 1 of the 1 calls it matched</code>), then every one disarmed and
+the fault hook taken away, so the <code>after_each</code>, the fixtures'
+ends and the scope's cleanup meet none. Between a retried test's attempts
+the same happens. <code>d_test_faults_close</code> does it for a runner of
+another's, a line at a time.</p>
+<p><strong>Whose faults.</strong> They are the thread's
+(<code>D_TEST_FAULT_THREAD</code>, the default), so tests side by side in
+threads keep apart, and a thread the test starts meets none. For code
+that does its I/O in threads of its own, they may be the whole process's
+(<code>D_TEST_FAULT_PROCESS</code>), by the tag
+<code>faults:process</code> or <code>d_test_faults_scope</code> before the
+first fault. Such a test runs alone under jobs: beside others in threads
+it fails, as a test that changes anything else of the process's does
+(12.26). DTest's own I/O goes past every test's faults: its report, its
+text, file and snapshot checks, captured output, its temporary
+directories and its working directory change, and its watchdog;
+<code>d_test_faults_bypass</code> takes a thread's own past them too.</p>
+<p><strong>What reaches them.</strong> Every operation of
+<code>c/filesys</code> that reaches the platform asks dio's fault hook
+(<code>dio.h</code>, section 5), and so do dio's stream calls,
+<code>d_fgets</code>, <code>d_fputs</code>, <code>d_fscanf</code>,
+<code>d_fscanf_s</code> and <code>d_gets_s</code>. A program may set a
+hook of its own: <code>d_io_fault_set</code> for the calling thread,
+<code>d_io_fault_set_process</code> for every thread without one, each a
+<code>struct dj_io_fault_hook</code> whose <code>ask</code> decides each
+call (a <code>struct dj_io_fault_call</code>: its operation, its paths,
+its descriptor or stream, a read's or a write's count) and whose
+<code>opened</code> and <code>closed</code> follow the files the calls
+open. <code>d_io_fault_quiet</code> quiets the points while a call does
+what it asked about at its head, and <code>D_CFG_TEST_FAULTS 0</code>
+builds the points out, when every arm here is refused and
+<code>d_test_faults_available</code> says so.</p>
+<p><strong>The C library's calls.</strong> Code that calls the C
+library directly is reached where its program's link wraps the
+calls, as for a test's clock (12.30):</p>
+<pre><code>dtest_wrap_libc(my_tests FILES)</code></pre>
+<p>With <code>FILES</code>, or with neither <code>TIME</code> nor
+<code>FILES</code>, <code>dtest_wrap_libc</code> wraps the opens, closes,
+reads, writes, seeks, syncs and truncates of descriptors and streams and
+the calls on paths (<code>open</code>, <code>openat</code>,
+<code>creat</code>, <code>close</code>, <code>read</code>,
+<code>pread</code>, <code>write</code>, <code>pwrite</code>,
+<code>lseek</code>, <code>fsync</code>, <code>fdatasync</code>,
+<code>ftruncate</code>, <code>truncate</code>, <code>dup</code>,
+<code>dup2</code>, <code>rename</code>, <code>renameat</code>,
+<code>unlink</code>, <code>unlinkat</code>, <code>remove</code>,
+<code>mkdir</code>, <code>rmdir</code>, <code>fopen</code>,
+<code>fdopen</code>, <code>fclose</code>, <code>fread</code>,
+<code>fwrite</code>, <code>fflush</code>, <code>fseek</code>,
+<code>fseeko</code>, <code>fgets</code> and <code>fputs</code>, with
+glibc's <code>*64</code> forms and its fortified reads), each of which
+then asks the fault hook (<code>test_wrap_files.c</code>), and defines
+<code>D_TEST_WRAPPED_FILES 1</code> for the program's sources, which
+<code>test_wrap.h</code> makes 0 where the program is not wrapped. A call
+through <code>c/filesys</code> is asked once, at filesys's own point: the
+C library calls it makes are not asked again. The formatted calls
+(<code>fprintf</code> and its kin) and C++'s streams are not reached;
+their failures come through <code>fflush</code> and
+<code>fclose</code>.</p>
+<p><strong>The C++ face.</strong> The functions are the C face's, and
+the tag works as in C; the face's runner ends a test's faults as its body
+ends, its notes in the test's report.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4435,7 +4562,23 @@ Added 2027-01-01 (12.30), by the owner's ruling of 2026-12-26:
 <code>D_CFG_TEST_CLOCK_STEP_US</code>, <code>_RATE</code> and
 <code>_SCOPE</code>; and <code>djinterp_c_test_wrap</code>,
 <code>dtest_wrap_libc</code>, <code>test_wrap.h</code> and
-<code>D_TEST_WRAPPED_TIME</code>.</p>
+<code>D_TEST_WRAPPED_TIME</code>.
+Added 2027-01-01 (12.31), by the owner's ruling of 2026-12-26:
+<code>test_fault.h</code>'s <code>D_TEST_FAULT_THREAD</code> and
+<code>_PROCESS</code>, <code>D_TEST_FAULT_PROCESS_TAG</code>,
+<code>D_TEST_FAULT_EVERY</code>, <code>D_TEST_FAULT_NOT_SHORT</code>,
+<code>dj_test_fault</code>, <code>fn_test_fault_note</code>,
+<code>d_test_fault_arm</code>, <code>d_test_fault</code>,
+<code>_from</code>, <code>_every</code>, <code>_short</code>,
+<code>_fired</code>, <code>_calls</code> and <code>_disarm</code>, and
+<code>d_test_faults_fired</code>, <code>_disarm</code>,
+<code>_scope</code>, <code>_available</code>, <code>_bypass</code> and
+<code>_close</code>; <code>D_CFG_TEST_FAULT_MAX</code>;
+<code>dio.h</code>'s section 5, <code>D_CFG_TEST_FAULTS</code>,
+<code>D_IO_HAS_FAULTS</code>, <code>D_IO_OP_*</code>,
+<code>dj_io_fault_call</code>, <code>dj_io_fault_hook</code> and the
+<code>d_io_fault_*</code> functions; and <code>test_wrap_files.c</code>
+and <code>D_TEST_WRAPPED_FILES</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -4555,7 +4698,9 @@ option <code>type_names</code> and <code>run_type_names</code>.
 Added 2027-01-01 (12.30), by the owner's ruling of 2026-12-26: the
 options <code>clock_step</code>, <code>clock_rate</code> and
 <code>clock_scope</code>, and <code>run_clock_step</code>,
-<code>run_clock_rate</code> and <code>run_clock_scope</code>.</p>
+<code>run_clock_rate</code> and <code>run_clock_scope</code>.
+Added 2027-01-01 (12.31), by the same ruling: a test's faults, the C
+face's functions, ended by the face's runner as a test's body ends.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

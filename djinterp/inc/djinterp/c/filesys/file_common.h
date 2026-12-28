@@ -12,6 +12,12 @@
 * whose calls it makes itself, Windows' through file_windows.h. It contains no
 * configuration logic - every D_CFG_FILE_* knob is resolved in
 * cfg_file_common.h and only read here.
+*   FAULT POINTS. Each operation that reaches the platform first asks the
+* calling thread's fault hook (dio.h, section 5) whether to fail, as a test
+* arms it to (DTest's test_fault.h): a refused open, a full disk, a short
+* read or write, a rename that fails. A failure so made sets errno and
+* raises the notice the platform's own would; a close still closes, as a
+* failed close does. D_CFG_TEST_FAULTS 0 builds the points out.
 *   TWO WIDTHS. Whatever holds an offset, a size, a timestamp, an inode number
 * or a capacity is declared twice, each with a fixed layout: a 32-bit twin
 * (dj_stat32_t, d_file_stat32) and a 64-bit one (dj_stat64_t, d_file_stat64).
@@ -61,7 +67,7 @@
 * path:      /inc/djinterp/c/filesys/file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -136,6 +142,8 @@ TABLE OF CONTENTS
          3.  D_INTERNAL_FILE_NOTIFY_PATH
          4.  D_INTERNAL_FILE_FAIL
          5.  D_INTERNAL_FILE_REQUIRE
+         6.  D_INTERNAL_FILE_FAULT_FAIL
+         7.  D_INTERNAL_FILE_FAULT
     3.  Interrupted calls
          1.  D_INTERNAL_FILE_RETRY_EINTR
     4.  Large files
@@ -964,6 +972,51 @@ d_internal_file_notify_emit(
     #define D_INTERNAL_FILE_REQUIRE(_cond, _code, _fn, _path, _msg, _ret)      \
         ((void)0)
 #endif
+
+// 6.2.6
+// D_INTERNAL_FILE_FAULT_FAIL
+//   macro: a fault point's answer acted on: given the errno value a test's
+// fault hook failed the operation with, sets errno to it whatever the build
+// reports through, raises the error notice the platform's failure would, and
+// hands back the operation's failure; given 0, nothing.
+#define D_INTERNAL_FILE_FAULT_FAIL(_fault, _fn, _path, _ret)                   \
+    do                                                                         \
+    {                                                                          \
+        if ((_fault) != 0)                                                     \
+        {                                                                      \
+            errno = (_fault);                                                  \
+            D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_ERROR,                        \
+                                   (_fault),                                   \
+                                   (_fn),                                      \
+                                   D_INTERNAL_FILE_NOTIFY_PATH(_path),         \
+                                   "failed at a test's fault point");          \
+            return (_ret);                                                     \
+        }                                                                      \
+    }                                                                          \
+    while (0)
+
+// 6.2.7
+// D_INTERNAL_FILE_FAULT
+//   macro: a test's fault point, at the head of an operation, after its
+// parameter checks: asks the calling thread's fault hook (dio.h's
+// D_INTERNAL_IO_FAULTED, so a source with fault points includes dio.h) and
+// fails the operation as it answers (6.2.6). Nothing is left of it with
+// D_CFG_TEST_FAULTS 0.
+#define D_INTERNAL_FILE_FAULT(_op, _path, _target, _fd, _stream, _fn, _ret)  \
+    do                                                                         \
+    {                                                                          \
+        const int d_internal_file_fault = D_INTERNAL_IO_FAULTED((_op),         \
+                                                                (_path),       \
+                                                                (_target),     \
+                                                                (_fd),         \
+                                                                (_stream),     \
+                                                                NULL);         \
+        D_INTERNAL_FILE_FAULT_FAIL(d_internal_file_fault,                      \
+                                   (_fn),                                      \
+                                   (_path),                                    \
+                                   (_ret));                                    \
+    }                                                                          \
+    while (0)
 
 // 6.3    Interrupted calls
 //------------------------------------------------------------------------------

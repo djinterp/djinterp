@@ -911,6 +911,18 @@
     #error "D_CFG_TEST_CLOCK_SCOPE must be 0 (the thread's) or 1 (the process's)"
 #endif
 
+// D_CFG_TEST_FAULT_MAX
+//   brief: how many faults one test may arm (test_fault.h): 16 by default,
+// 1 to 256; an arm past it is refused.
+#ifndef D_CFG_TEST_FAULT_MAX
+    #define D_CFG_TEST_FAULT_MAX 16
+#endif  // D_CFG_TEST_FAULT_MAX
+
+#if ( (D_CFG_NORM(D_CFG_TEST_FAULT_MAX) < 1) ||                               \
+      (D_CFG_NORM(D_CFG_TEST_FAULT_MAX) > 256) )
+    #error "D_CFG_TEST_FAULT_MAX must be 1 to 256"
+#endif
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -1200,6 +1212,11 @@
 //   brief: the resolved scope of a test's clock.
 #define D_INTERNAL_TEST_SUITE_CLOCK_SCOPE                                      \
     D_CFG_NORM(D_CFG_TEST_CLOCK_SCOPE)
+
+// D_INTERNAL_TEST_SUITE_FAULT_MAX
+//   brief: the resolved number of faults a test may arm.
+#define D_INTERNAL_TEST_SUITE_FAULT_MAX                                        \
+    D_CFG_NORM(D_CFG_TEST_FAULT_MAX)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

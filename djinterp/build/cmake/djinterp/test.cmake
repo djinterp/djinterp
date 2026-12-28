@@ -14,8 +14,10 @@
 # (test_register.h), which runs them all; a library of its one unit.
 #   djinterp_c_test_wrap: the wrappers of the C library's time calls
 # (test_wrap.c), which route them through dtime's time source so a test's
-# clock reaches them; a library of its one unit, which a program links by
-# dtest_wrap_libc (dtest_wrap.cmake), as its link wraps the calls.
+# clock reaches them, and of its file calls (test_wrap_files.c), which route
+# them through dio's fault hook so a test's faults do; a library of the two
+# units, each pulled in by the calls the program wraps, which a program
+# links by dtest_wrap_libc (dtest_wrap.cmake), as its link wraps them.
 #   djinterp_c_test_sync: test.sync's C face, the managed threads and the
 # runs on them, over c/sync. A library of its own, so a suite that never
 # starts a thread links no thread library through DTest.
@@ -50,6 +52,7 @@ djinterp_add_library(djinterp_c_test_main
 djinterp_add_library(djinterp_c_test_wrap
     SOURCES
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_wrap.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_wrap_files.c"
     LINKS
         djinterp_c_test)
 

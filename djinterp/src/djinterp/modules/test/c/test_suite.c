@@ -27,6 +27,11 @@
 * spec macros, and a check made with no suite, hand it what they would have
 * counted or kept. A spec test this file runs hides it, and gives it back.
 *
+*   A test's faults (section 30) are dio's fault hook, set in front of the
+* thread's I/O, or the process's, at the test's first fault, and taken away
+* as its body ends, before its after_each, with a note for each fault. DTest's
+* own report writers go past them.
+*
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/test_suite.c
@@ -1020,15 +1025,33 @@ d_internal_test_suite_clock_open(
     size_t                _index
 );
 
+// a test's faults, defined in section 30: their scope, which a test's start
+// takes from its tags, and their end, as its body ends
+static
+void
+d_internal_test_suite_faults_open(
+    struct dj_test_suite* _suite,
+    size_t                _index
+);
+
+static
+void
+d_internal_test_suite_faults_close(
+    struct dj_test_suite* _suite
+);
+
 /**
  * @brief Ends what a test set up to last its length, as it ends or between
- *        its attempts: its fixtures (test_fixture.h), then its clock
- *        (test_clock.h).
+ *        its attempts: any faults still armed, unreported, where the body's
+ *        end did not end them (test_fault.h); its fixtures (test_fixture.h);
+ *        then its clock (test_clock.h).
  */
 static
 void
 d_internal_test_suite_end_lasting(void)
 {
+    (void)d_test_faults_close(NULL,
+                              NULL);
     d_test_fixtures_end(D_TEST_FIXTURE_TEST);
     d_test_clock_end();
 
@@ -1235,6 +1258,9 @@ d_internal_test_suite_fire_node(
     {
         struct dj_test_watchdog* const dog = (struct dj_test_watchdog*)_arg;
         struct timespec                nap = { 0, 5000000L };
+
+        // its own output goes past every test's faults (test_fault.h)
+        d_test_faults_bypass(true);
 
         // until the watchdog is freed
         for (;;)
@@ -2039,6 +2065,54 @@ d_internal_test_suite_close_told(
 }
 
 /**
+ * @brief Ends what follows a test's body, in order: its time, so the hooks
+ *        after it are not its time; its watch; its faults, so its after_each
+ *        meets none, each reported in a note (test_fault.h); the block's
+ *        after_each, for a test that ran, unless it ran between the test's
+ *        attempts and failed there; and what it set up to last its length,
+ *        its fixtures among them, before its scope and leaks are judged
+ *        (test_fixture.h).
+ *
+ * @param[in,out] _suite  the suite, with the test open.
+ * @param[in]     _index  the test.
+ * @param[in]     _ran    whether it ran.
+ */
+static
+void
+d_internal_test_suite_end_body(
+    struct dj_test_suite* _suite,
+    size_t                _index,
+    bool                  _ran
+)
+{
+    struct dj_test_suite_node* const test = &_suite->nodes[_index];
+
+    // its clock stops first
+    if (test->clocked)
+    {
+        const uint64_t now = (uint64_t)d_test_clock_real_ns();
+
+        test->elapsed_ns = (now >= test->started_ns) ? (now - test->started_ns)
+                                                     : 0u;
+    }
+
+    d_internal_test_suite_watch(_suite,
+                                D_INTERNAL_TEST_SUITE_NONE);
+    d_internal_test_suite_faults_close(_suite);
+
+    // the block's after_each, where it is due
+    if ( (_ran) &&
+         (!test->after_each_done) )
+    {
+        d_internal_test_suite_after_each(_suite);
+    }
+
+    d_internal_test_suite_end_lasting();
+
+    return;
+}
+
+/**
  * @brief Ends the open test: takes its time, runs the block's after_each,
  *        holds it to its time limit, counts a failure towards the run's
  *        stop, and tells the listeners how it ended.
@@ -2079,28 +2153,9 @@ d_internal_test_suite_close_test(
         return;
     }
 
-    // its clock stops first, so the hooks after it are not its time
-    if (test->clocked)
-    {
-        const uint64_t now = (uint64_t)d_test_clock_real_ns();
-
-        test->elapsed_ns = (now >= test->started_ns) ? (now - test->started_ns)
-                                                     : 0u;
-    }
-
-    d_internal_test_suite_watch(_suite,
-                                D_INTERNAL_TEST_SUITE_NONE);
-
-    // the block's after_each, for a test that ran, unless it ran between
-    // the test's attempts and failed there; then its fixtures, before its
-    // scope and leaks are judged (test_fixture.h)
-    if ( (ran) &&
-         (!test->after_each_done) )
-    {
-        d_internal_test_suite_after_each(_suite);
-    }
-
-    d_internal_test_suite_end_lasting();
+    d_internal_test_suite_end_body(_suite,
+                                   index,
+                                   ran);
 
     // a test that returned past its limit fails, and one that broke its
     // plan; and its marks are settled
@@ -2898,9 +2953,12 @@ d_internal_test_suite_begin_test(
     test->scope     = d_test_scope_open();
     test->scoped    = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
 
-    // its clock, where its tags ask, before its hook reads it (test_clock.h)
+    // its clock, where its tags ask, before its hook reads it (test_clock.h),
+    // and its faults' scope (test_fault.h)
     d_internal_test_suite_clock_open(_suite,
                                      _index);
+    d_internal_test_suite_faults_open(_suite,
+                                      _index);
 
     // a failed before_each guards the test, as the options say
     if (!d_internal_test_suite_hook(_suite->block_hooks.before_each))
@@ -3837,6 +3895,9 @@ d_internal_test_suite_out_write(
         return;
     }
 
+    // DTest's own output goes past every test's faults (test_fault.h)
+    d_test_faults_bypass(true);
+
     // the ostream, the file, or nowhere
     if (_out->ostream)
     {
@@ -3851,6 +3912,8 @@ d_internal_test_suite_out_write(
                      _length,
                      _out->file);
     }
+
+    d_test_faults_bypass(false);
 
     return;
 }
@@ -3933,6 +3996,9 @@ d_internal_test_suite_out_printf(
     va_start(args,
              _format);
 
+    // DTest's own output goes past every test's faults (test_fault.h)
+    d_test_faults_bypass(true);
+
     // the ostream, the file, or nowhere
     if (_out->ostream)
     {
@@ -3947,6 +4013,7 @@ d_internal_test_suite_out_printf(
                        args);
     }
 
+    d_test_faults_bypass(false);
     va_end(args);
 
     return;
@@ -14075,7 +14142,7 @@ d_test_text_file(
  */
 static
 void
-d_internal_test_suite_read(
+d_internal_test_suite_read_in(
     struct dj_test_suite_side* _side
 )
 {
@@ -14152,6 +14219,25 @@ d_internal_test_suite_read(
     {
         _side->bytes = _side->owned;
     }
+
+    return;
+}
+
+/**
+ * @brief Reads a side of a text check, past every test's faults
+ *        (test_fault.h).
+ */
+static
+void
+d_internal_test_suite_read(
+    struct dj_test_suite_side* _side
+)
+{
+    d_test_faults_bypass(true);
+
+    d_internal_test_suite_read_in(_side);
+
+    d_test_faults_bypass(false);
 
     return;
 }
@@ -14684,7 +14770,7 @@ d_internal_test_suite_place_note(
  */
 static
 int
-d_internal_test_suite_write_file(
+d_internal_test_suite_write_file_in(
     const char* _path,
     const char* _bytes,
     size_t      _length
@@ -14721,6 +14807,29 @@ d_internal_test_suite_write_file(
     }
 
     return error;
+}
+
+/**
+ * @brief Writes a file of a text check's, past every test's faults
+ *        (test_fault.h).
+ */
+static
+int
+d_internal_test_suite_write_file(
+    const char* _path,
+    const char* _bytes,
+    size_t      _length
+)
+{
+    d_test_faults_bypass(true);
+
+    const int result = d_internal_test_suite_write_file_in(_path,
+                                                           _bytes,
+                                                           _length);
+
+    d_test_faults_bypass(false);
+
+    return result;
 }
 
 /**
@@ -17057,7 +17166,7 @@ d_internal_test_capture_stream(
  */
 static
 void
-d_internal_test_capture_end(
+d_internal_test_capture_end_in(
     struct dj_internal_test_scope_change* _change
 )
 {
@@ -17072,6 +17181,24 @@ d_internal_test_capture_end(
     (void)fclose(_change->file);
     _change->file  = NULL;
     _change->saved = -1;
+
+    return;
+}
+
+/**
+ * @brief Ends a capture, past every test's faults (test_fault.h).
+ */
+static
+void
+d_internal_test_capture_end(
+    struct dj_internal_test_scope_change* _change
+)
+{
+    d_test_faults_bypass(true);
+
+    d_internal_test_capture_end_in(_change);
+
+    d_test_faults_bypass(false);
 
     return;
 }
@@ -17677,13 +17804,17 @@ d_test_defer(
     return d_internal_test_scope_add(change);
 }
 
-/*
-d_test_temp_dir
-  The directory is made at the first call in a scope and its path kept for
-the scope's length.
-*/
+/**
+ * @brief The calling test's temporary directory, as d_test_temp_dir gives it.
+ *
+ * @return its path, or `NULL` outside a run or where it cannot be made.
+ *
+ * The directory is made at the first call in a scope and its path kept for
+ * the scope's length.
+ */
+static
 const char*
-d_test_temp_dir(void)
+d_internal_test_temp_dir_in(void)
 {
     char path[1200] = {0};
 
@@ -17736,6 +17867,23 @@ d_test_temp_dir(void)
     frame->dir = d_internal_test_scope_strdup(path);
 
     return frame->dir;
+}
+
+/*
+d_test_temp_dir
+  Made past every test's faults (test_fault.h): DTest's own, on the test's
+behalf.
+*/
+const char*
+d_test_temp_dir(void)
+{
+    d_test_faults_bypass(true);
+
+    const char* const dir = d_internal_test_temp_dir_in();
+
+    d_test_faults_bypass(false);
+
+    return dir;
 }
 
 /*
@@ -17805,13 +17953,17 @@ d_test_setenv(
     return true;
 }
 
-/*
-d_test_chdir
-  The directory before is read first, so a move is made only when it can be
-undone.
-*/
+/**
+ * @brief Moves the working directory for the rest of the test, as
+ *        d_test_chdir does: the directory before is read first, so a move is
+ *        made only when it can be undone.
+ *
+ * @param[in] _path  the directory.
+ * @return `true` when it moved.
+ */
+static
 bool
-d_test_chdir(
+d_internal_test_chdir_in(
     const char* _path
 )
 {
@@ -17858,6 +18010,25 @@ d_test_chdir(
     }
 
     return true;
+}
+
+/*
+d_test_chdir
+  The change, past every test's faults (test_fault.h): DTest's own, on the
+test's behalf.
+*/
+bool
+d_test_chdir(
+    const char* _path
+)
+{
+    d_test_faults_bypass(true);
+
+    const bool result = d_internal_test_chdir_in(_path);
+
+    d_test_faults_bypass(false);
+
+    return result;
 }
 
 /**
@@ -17920,7 +18091,7 @@ d_internal_test_capture_find(
  */
 static
 bool
-d_internal_test_capture_one(
+d_internal_test_capture_one_in(
     int _stream
 )
 {
@@ -17978,6 +18149,25 @@ d_internal_test_capture_one(
     }
 
     return true;
+}
+
+/**
+ * @brief Captures one of the standard streams, past every test's faults
+ *        (test_fault.h).
+ */
+static
+bool
+d_internal_test_capture_one(
+    int _stream
+)
+{
+    d_test_faults_bypass(true);
+
+    const bool result = d_internal_test_capture_one_in(_stream);
+
+    d_test_faults_bypass(false);
+
+    return result;
 }
 
 /*
@@ -24359,7 +24549,7 @@ d_internal_test_snapshot_names(
  */
 static
 int
-d_internal_test_snapshot_write(
+d_internal_test_snapshot_write_in(
     const char* _path,
     const char* _bytes,
     size_t      _size
@@ -24393,6 +24583,28 @@ d_internal_test_snapshot_write(
     return d_internal_test_suite_write_file(_path,
                                             _bytes,
                                             _size);
+}
+
+/**
+ * @brief Writes a snapshot, past every test's faults (test_fault.h).
+ */
+static
+int
+d_internal_test_snapshot_write(
+    const char* _path,
+    const char* _bytes,
+    size_t      _size
+)
+{
+    d_test_faults_bypass(true);
+
+    const int result = d_internal_test_snapshot_write_in(_path,
+                                                         _bytes,
+                                                         _size);
+
+    d_test_faults_bypass(false);
+
+    return result;
 }
 
 /**
@@ -25611,6 +25823,8 @@ d_internal_test_suite_rescope(
     test->scoped    = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
     d_internal_test_suite_clock_open(_suite,
                                      _index);
+    d_internal_test_suite_faults_open(_suite,
+                                      _index);
 
     return kept;
 }
@@ -25711,7 +25925,9 @@ d_internal_test_suite_retry(
                                             _at);
     }
 
-    // the failed attempt's after_each
+    // the failed attempt's faults, then its after_each
+    d_internal_test_suite_faults_close(_suite);
+
     if (!d_internal_test_suite_hook(_suite->block_hooks.after_each))
     {
         d_internal_test_suite_retry_hook_failed(_suite,
@@ -35426,6 +35642,1332 @@ d_internal_test_suite_clock_open(
 
     (void)d_internal_test_clock_start(scope,
                                       &settings);
+
+    return;
+}
+
+
+//==============================================================================
+// 30. A TEST'S FAULTS
+//==============================================================================
+
+// D_INTERNAL_TEST_FAULT_PER_THREAD
+//   macro: a test's faults' state of the thread's own, where the compiler
+// keeps any; else the process's.
+#if D_THREAD_LOCAL_AVAILABLE
+    #define D_INTERNAL_TEST_FAULT_PER_THREAD  D_THREAD_LOCAL
+#else
+    #define D_INTERNAL_TEST_FAULT_PER_THREAD
+#endif  // D_THREAD_LOCAL_AVAILABLE
+
+// dj_internal_test_faults_past
+//   variable: how many of DTest's own stretches of I/O are under way on the
+// calling thread, which go past every test's faults (d_test_faults_bypass).
+static D_INTERNAL_TEST_FAULT_PER_THREAD int dj_internal_test_faults_past = 0;
+
+#if D_IO_HAS_FAULTS
+
+// D_INTERNAL_TEST_FAULT_LINE
+//   constant: the room for one line of a test's report of its faults.
+#define D_INTERNAL_TEST_FAULT_LINE 512
+
+// dj_internal_test_fault
+//   struct: one fault a test armed, and what it has done.
+struct dj_internal_test_fault
+{
+    bool     armed;    // it still matches calls
+    int      op;       // one of D_IO_OP_*
+    char*    pattern;  // a copy, or NULL for every file
+    unsigned first;    // the first matching call it fails
+    unsigned count;    // how many; D_TEST_FAULT_EVERY for all
+    int      error;    // the errno value it fails with
+    size_t   size;     // a short one's most bytes, or D_TEST_FAULT_NOT_SHORT
+    size_t   calls;    // the calls it has matched
+    size_t   fired;    // the calls it has failed or made short
+};
+
+// dj_internal_test_fault_file
+//   struct: a file a test's faults follow, by its descriptor, its stream or
+// both, with the path it was opened with.
+struct dj_internal_test_fault_file
+{
+    int         fd;      // -1 for none
+    const void* stream;  // NULL for none
+    char*       path;    // a copy, or NULL where it was opened without one
+};
+
+// dj_internal_test_faults
+//   struct: a test's faults, the thread's or the process's: whether they
+// are set in front of the I/O and whose; the faults; the files they follow;
+// and the hook that puts them in front, with the hook it stood in front of.
+struct dj_internal_test_faults
+{
+    bool                                on;
+    int                                 scope;  // D_TEST_FAULT_THREAD, _PROCESS
+    struct dj_internal_test_fault       table[D_INTERNAL_TEST_SUITE_FAULT_MAX];
+    size_t                              count;  // the handles given out
+    struct dj_internal_test_fault_file* files;
+    size_t                              file_count;
+    size_t                              file_room;
+    struct dj_io_fault_hook             hook;   // what dio asks
+    const struct dj_io_fault_hook*      was;    // the hook before it
+};
+
+// dj_internal_test_faults_mine
+//   variable: the calling thread's own faults.
+static D_INTERNAL_TEST_FAULT_PER_THREAD struct dj_internal_test_faults
+    dj_internal_test_faults_mine;
+
+// dj_internal_test_faults_shared
+//   variable: the process's faults, which every thread without a hook of its
+// own meets; read and changed under the jobs' lock where worker threads are
+// built.
+static struct dj_internal_test_faults dj_internal_test_faults_shared;
+
+// dj_internal_test_faults_began_shared
+//   variable: whether the calling thread set the process's faults, so that
+// it is the thread to end them.
+static D_INTERNAL_TEST_FAULT_PER_THREAD bool
+    dj_internal_test_faults_began_shared = false;
+
+// dj_internal_test_faults_next
+//   variable: the scope the calling thread's next test's first fault takes
+// (d_test_faults_scope).
+static D_INTERNAL_TEST_FAULT_PER_THREAD int dj_internal_test_faults_next =
+    D_TEST_FAULT_THREAD;
+
+/**
+ * @brief Holds or lets go of a test's faults: the process's hold the jobs'
+ *        lock, where worker threads are built; a thread's need none.
+ *
+ * @param[in] _faults  the faults.
+ * @param[in] _hold    `true` to hold them, `false` to let them go.
+ */
+static
+void
+d_internal_test_faults_hold(
+    const struct dj_internal_test_faults* _faults,
+    bool                                  _hold
+)
+{
+    // the process's, met from any thread
+    if (_faults == &dj_internal_test_faults_shared)
+    {
+        d_internal_test_jobs_hold(_hold);
+    }
+
+    return;
+}
+
+/**
+ * @brief The faults the calling thread's test armed: its own, or the
+ *        process's where it set them.
+ *
+ * @return them, or `NULL` where it has armed none.
+ */
+static
+struct dj_internal_test_faults*
+d_internal_test_faults_current(void)
+{
+    if (dj_internal_test_faults_mine.on)
+    {
+        return &dj_internal_test_faults_mine;
+    }
+
+    return ( (dj_internal_test_faults_began_shared) &&
+             (dj_internal_test_faults_shared.on) )
+               ? &dj_internal_test_faults_shared
+               : NULL;
+}
+
+/**
+ * @brief The file a call works on, among those the faults follow: by its
+ *        stream first, then by its descriptor.
+ *
+ * @param[in] _faults  the faults, held.
+ * @param[in] _fd      the call's descriptor, or -1.
+ * @param[in] _stream  the call's stream or directory, or `NULL`.
+ * @return the file, or `NULL` where none is followed.
+ */
+static
+struct dj_internal_test_fault_file*
+d_internal_test_faults_file(
+    struct dj_internal_test_faults* _faults,
+    int                             _fd,
+    const void*                     _stream
+)
+{
+    size_t i = 0;
+
+    // by its stream
+    if (_stream)
+    {
+        for (i = 0; i < _faults->file_count; ++i)
+        {
+            if (_faults->files[i].stream == _stream)
+            {
+                return &_faults->files[i];
+            }
+        }
+    }
+
+    // by its descriptor
+    if (_fd >= 0)
+    {
+        for (i = 0; i < _faults->file_count; ++i)
+        {
+            if (_faults->files[i].fd == _fd)
+            {
+                return &_faults->files[i];
+            }
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief Whether a fault matches a call: every file, or a path of the
+ *        call's, or the path its file was opened with, that its glob matches.
+ *
+ * @param[in] _fault     the fault.
+ * @param[in] _call      the call.
+ * @param[in] _followed  the path its file was opened with, or `NULL`.
+ * @return `true` when it matches.
+ */
+static
+bool
+d_internal_test_fault_matches(
+    const struct dj_internal_test_fault* _fault,
+    const struct dj_io_fault_call*       _call,
+    const char*                          _followed
+)
+{
+    size_t length = 0;
+
+    // every file
+    if (!_fault->pattern)
+    {
+        return true;
+    }
+
+    length = strlen(_fault->pattern);
+
+    return ( ( (_call->path)                               &&
+               (d_internal_test_glob(_fault->pattern,
+                                     length,
+                                     _call->path)) )    ||
+             ( (_call->target)                             &&
+               (d_internal_test_glob(_fault->pattern,
+                                     length,
+                                     _call->target)) )  ||
+             ( (_followed)                                 &&
+               (d_internal_test_glob(_fault->pattern,
+                                     length,
+                                     _followed)) ) );
+}
+
+/**
+ * @brief What a fault that is due does to a call: fails it, or makes it
+ *        short; a call that cannot be short fails instead, with the fault's
+ *        errno, or ENOSPC for a write and EIO for a read.
+ *
+ * @param[in]     _fault  the fault.
+ * @param[in,out] _call   the call; its size lowered for a short one.
+ * @return the errno value the call fails with, or 0.
+ */
+static
+int
+d_internal_test_fault_answer(
+    const struct dj_internal_test_fault* _fault,
+    struct dj_io_fault_call*             _call
+)
+{
+    // a failure
+    if (_fault->size == D_TEST_FAULT_NOT_SHORT)
+    {
+        return _fault->error;
+    }
+
+    // a short read or write
+    if (_call->size > 0u)
+    {
+        if (_call->size > _fault->size)
+        {
+            _call->size = _fault->size;
+        }
+
+        return 0;
+    }
+
+    // a call that must move everything
+    if (_fault->error != 0)
+    {
+        return _fault->error;
+    }
+
+    return (_call->op == D_IO_OP_WRITE) ? ENOSPC : EIO;
+}
+
+/**
+ * @brief Decides a call, as dio's fault hook asks: each armed fault for its
+ *        operation that matches it counts it, and the first that is due
+ *        fails it or makes it short.
+ *
+ * @param[in]     _context  the faults.
+ * @param[in,out] _call     the call.
+ * @return the errno value it fails with, or 0.
+ */
+static
+int
+d_internal_test_faults_ask(
+    void*                    _context,
+    struct dj_io_fault_call* _call
+)
+{
+    struct dj_internal_test_faults* const     faults   =
+        (struct dj_internal_test_faults*)_context;
+    const struct dj_internal_test_fault_file* file     = NULL;
+    const char*                               followed = NULL;
+    int                                       error    = 0;
+    bool                                      fired    = false;
+    size_t                                    i        = 0;
+
+    // DTest's own I/O
+    if (dj_internal_test_faults_past > 0)
+    {
+        return 0;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    // ended while the call came
+    if (!faults->on)
+    {
+        d_internal_test_faults_hold(faults,
+                                    false);
+
+        return 0;
+    }
+
+    // a call with no path of its own, by the path its file was opened with
+    if (!_call->path)
+    {
+        file     = d_internal_test_faults_file(faults,
+                                               _call->fd,
+                                               _call->stream);
+        followed = (file) ? file->path : NULL;
+    }
+
+    // each fault for the operation, in the order armed
+    for (i = 0; i < faults->count; ++i)
+    {
+        struct dj_internal_test_fault* const fault = &faults->table[i];
+
+        // disarmed, another operation, or another file
+        if ( (!fault->armed)           ||
+             (fault->op != _call->op)  ||
+             (!d_internal_test_fault_matches(fault,
+                                             _call,
+                                             followed)) )
+        {
+            continue;
+        }
+
+        fault->calls++;
+
+        // not yet due, past its count, or a call another has decided
+        if ( (fault->calls < (size_t)fault->first)       ||
+             ( (fault->count != D_TEST_FAULT_EVERY) &&
+               (fault->calls >= (size_t)fault->first +
+                                (size_t)fault->count) )  ||
+             (fired) )
+        {
+            continue;
+        }
+
+        fired = true;
+        fault->fired++;
+        error = d_internal_test_fault_answer(fault,
+                                             _call);
+    }
+
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    return error;
+}
+
+/**
+ * @brief Copies a path for the faults to follow a file by.
+ *
+ * @param[in] _path  the path, or `NULL`.
+ * @return the copy, or `NULL` for none or with no memory left.
+ */
+static
+char*
+d_internal_test_faults_copy(
+    const char* _path
+)
+{
+    size_t length = 0;
+    char*  copy   = NULL;
+
+    // nothing to copy
+    if (!_path)
+    {
+        return NULL;
+    }
+
+    length = strlen(_path);
+    copy   = (char*)malloc(length + 1u);
+
+    if (copy)
+    {
+        memcpy(copy,
+               _path,
+               length + 1u);
+    }
+
+    return copy;
+}
+
+/**
+ * @brief Follows a file an operation opened, as dio's fault hook tells: by
+ *        its descriptor and stream, with its path, or with the path its
+ *        descriptor was followed by already, as a stream over it is.
+ *
+ * @param[in] _context  the faults.
+ * @param[in] _call     what was opened.
+ */
+static
+void
+d_internal_test_faults_opened(
+    void*                          _context,
+    const struct dj_io_fault_call* _call
+)
+{
+    struct dj_internal_test_faults* const faults =
+        (struct dj_internal_test_faults*)_context;
+    struct dj_internal_test_fault_file*   file   = NULL;
+    char*                                 copy   = NULL;
+
+    // DTest's own files are not the code's
+    if (dj_internal_test_faults_past > 0)
+    {
+        return;
+    }
+
+    copy = d_internal_test_faults_copy(_call->path);
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    // ended while the call came
+    if (!faults->on)
+    {
+        d_internal_test_faults_hold(faults,
+                                    false);
+        free(copy);
+
+        return;
+    }
+
+    file = (_call->fd >= 0) ? d_internal_test_faults_file(faults,
+                                                          _call->fd,
+                                                          NULL)
+                            : NULL;
+
+    // a descriptor followed already: a stream over it, or its number again
+    if (file)
+    {
+        if (_call->stream)
+        {
+            file->stream = _call->stream;
+        }
+
+        if (copy)
+        {
+            free(file->path);
+            file->path = copy;
+        }
+
+        d_internal_test_faults_hold(faults,
+                                    false);
+
+        return;
+    }
+
+    // room for one more, doubled
+    if (faults->file_count == faults->file_room)
+    {
+        const size_t room = (faults->file_room) ? (faults->file_room * 2u)
+                                                : 8u;
+        struct dj_internal_test_fault_file* const grown =
+            (struct dj_internal_test_fault_file*)realloc(
+                faults->files,
+                room * sizeof(*grown));
+
+        // no memory: the file goes unfollowed
+        if (!grown)
+        {
+            d_internal_test_faults_hold(faults,
+                                        false);
+            free(copy);
+
+            return;
+        }
+
+        faults->files     = grown;
+        faults->file_room = room;
+    }
+
+    file         = &faults->files[faults->file_count++];
+    file->fd     = _call->fd;
+    file->stream = _call->stream;
+    file->path   = copy;
+
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    return;
+}
+
+/**
+ * @brief Stops following a file an operation is closing, as dio's fault
+ *        hook tells: every entry with its stream or its descriptor.
+ *
+ * @param[in] _context  the faults.
+ * @param[in] _call     what is closing.
+ */
+static
+void
+d_internal_test_faults_closed(
+    void*                          _context,
+    const struct dj_io_fault_call* _call
+)
+{
+    struct dj_internal_test_faults* const faults =
+        (struct dj_internal_test_faults*)_context;
+    size_t                                i      = 0;
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    // each entry it names, the last moved into its place
+    while ( (faults->on) &&
+            (i < faults->file_count) )
+    {
+        struct dj_internal_test_fault_file* const file = &faults->files[i];
+
+        if ( ( (_call->stream)                    &&
+               (file->stream == _call->stream) )  ||
+             ( (_call->fd >= 0)                   &&
+               (file->fd == _call->fd) ) )
+        {
+            free(file->path);
+            *file = faults->files[--faults->file_count];
+
+            continue;
+        }
+
+        ++i;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    return;
+}
+
+/**
+ * @brief Sets a test's faults in front of the thread's I/O, or the
+ *        process's.
+ *
+ * @param[in] _scope  D_TEST_FAULT_THREAD or D_TEST_FAULT_PROCESS.
+ * @return the faults, or `NULL` where the process's are refused: beside
+ *         other tests in threads, which fails the test, or while another
+ *         thread's test has them.
+ */
+static
+struct dj_internal_test_faults*
+d_internal_test_faults_start(
+    int _scope
+)
+{
+    struct dj_internal_test_faults* const faults =
+        (_scope == D_TEST_FAULT_PROCESS) ? &dj_internal_test_faults_shared
+                                         : &dj_internal_test_faults_mine;
+
+    // the process's, which a test beside others may not take, nor two tests
+    if (_scope == D_TEST_FAULT_PROCESS)
+    {
+        if (d_test_jobs_refuses(D_INTERNAL_TEST_FAULT_EVERY_THREAD))
+        {
+            return NULL;
+        }
+
+        if (faults->on)
+        {
+            return (dj_internal_test_faults_began_shared) ? faults : NULL;
+        }
+    }
+    else if (faults->on)
+    {
+        return faults;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                true);
+    faults->scope        = _scope;
+    faults->count        = 0u;
+    faults->files        = NULL;
+    faults->file_count   = 0u;
+    faults->file_room    = 0u;
+    faults->hook.ask     = &d_internal_test_faults_ask;
+    faults->hook.opened  = &d_internal_test_faults_opened;
+    faults->hook.closed  = &d_internal_test_faults_closed;
+    faults->hook.context = faults;
+    faults->on           = true;
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    // in front of the thread's I/O, or the process's
+    if (_scope == D_TEST_FAULT_PROCESS)
+    {
+        faults->was                          =
+            d_io_fault_set_process(&faults->hook);
+        dj_internal_test_faults_began_shared = true;
+    }
+    else
+    {
+        faults->was = d_io_fault_set(&faults->hook);
+    }
+
+    return faults;
+}
+
+/**
+ * @brief Writes one line of a test's report of its faults: what a fault
+ *        was, and what it did.
+ *
+ * @param[in]  _fault  the fault.
+ * @param[out] _line   receives the line.
+ * @param[in]  _size   its room.
+ */
+static
+void
+d_internal_test_fault_line(
+    const struct dj_internal_test_fault* _fault,
+    char*                                _line,
+    size_t                               _size
+)
+{
+    char when[64]    = {0};
+    char what[160]   = {0};
+    char reason[112] = {0};
+
+    // which of its calls
+    if (_fault->count == 1u)
+    {
+        snprintf(when,
+                 sizeof(when),
+                 "call %u",
+                 _fault->first);
+    }
+    else if (_fault->count != D_TEST_FAULT_EVERY)
+    {
+        snprintf(when,
+                 sizeof(when),
+                 "calls %u to %lu",
+                 _fault->first,
+                 (unsigned long)_fault->first +
+                     (unsigned long)_fault->count - 1ul);
+    }
+    else if (_fault->first == 1u)
+    {
+        snprintf(when,
+                 sizeof(when),
+                 "every call");
+    }
+    else
+    {
+        snprintf(when,
+                 sizeof(when),
+                 "calls %u on",
+                 _fault->first);
+    }
+
+    // how
+    if (_fault->size != D_TEST_FAULT_NOT_SHORT)
+    {
+        snprintf(what,
+                 sizeof(what),
+                 "short, %lu bytes at most",
+                 (unsigned long)_fault->size);
+    }
+    else
+    {
+        snprintf(what,
+                 sizeof(what),
+                 "%s (errno %d)",
+                 d_internal_test_suite_reason(_fault->error,
+                                              reason,
+                                              sizeof(reason)),
+                 _fault->error);
+    }
+
+    snprintf(_line,
+             _size,
+             "fault: %s %s%s%s, %s: %s; fired %lu of the %lu calls it "
+             "matched",
+             d_io_op_name(_fault->op),
+             (_fault->pattern) ? "\"" : "",
+             (_fault->pattern) ? _fault->pattern : "on every file",
+             (_fault->pattern) ? "\"" : "",
+             when,
+             what,
+             (unsigned long)_fault->fired,
+             (unsigned long)_fault->calls);
+
+    return;
+}
+
+/**
+ * @brief Ends one set of a test's faults: its hook taken away first, so the
+ *        report's own I/O meets no fault, then a line for each fault, then
+ *        everything freed.
+ *
+ * @param[in,out] _faults   the faults.
+ * @param[in]     _note     takes each line, or `NULL`.
+ * @param[in]     _context  given to `_note`.
+ * @return how many faults it had armed.
+ */
+static
+size_t
+d_internal_test_faults_end(
+    struct dj_internal_test_faults* _faults,
+    fn_test_fault_note              _note,
+    void*                           _context
+)
+{
+    char   line[D_INTERNAL_TEST_FAULT_LINE] = {0};
+    size_t count                            = 0u;
+    size_t i                                = 0u;
+
+    // none set
+    if (!_faults->on)
+    {
+        return 0u;
+    }
+
+    // the hook it stood in front of, back in its place
+    if (_faults == &dj_internal_test_faults_shared)
+    {
+        (void)d_io_fault_set_process(_faults->was);
+        dj_internal_test_faults_began_shared = false;
+    }
+    else
+    {
+        (void)d_io_fault_set(_faults->was);
+    }
+
+    _faults->was = NULL;
+
+    // off, so a call still under way in another thread leaves it alone
+    d_internal_test_faults_hold(_faults,
+                                true);
+    _faults->on = false;
+    count       = _faults->count;
+    d_internal_test_faults_hold(_faults,
+                                false);
+
+    // a line for each, then its pattern freed
+    for (i = 0u; i < count; ++i)
+    {
+        if (_note)
+        {
+            d_internal_test_fault_line(&_faults->table[i],
+                                       line,
+                                       sizeof(line));
+            _note(_context,
+                  line);
+        }
+
+        free(_faults->table[i].pattern);
+        _faults->table[i].pattern = NULL;
+    }
+
+    // the files followed
+    for (i = 0u; i < _faults->file_count; ++i)
+    {
+        free(_faults->files[i].path);
+    }
+
+    free(_faults->files);
+    _faults->files      = NULL;
+    _faults->file_count = 0u;
+    _faults->file_room  = 0u;
+    _faults->count      = 0u;
+
+    return count;
+}
+
+#endif  // D_IO_HAS_FAULTS
+
+/*
+d_test_fault_arm
+  The test's first fault sets its faults in front of the I/O, in the scope
+chosen; each later one takes the next slot.
+*/
+int
+d_test_fault_arm(
+    const struct dj_test_fault* _fault
+)
+{
+#if D_IO_HAS_FAULTS
+    struct dj_internal_test_faults* faults = NULL;
+    struct dj_internal_test_fault*  slot   = NULL;
+    char*                           copy   = NULL;
+    int                             handle = -1;
+
+    // a fault it can arm
+    if ( (!_fault)                      ||
+         (_fault->op < 0)               ||
+         (_fault->op >= D_IO_OP_COUNT)  ||
+         (_fault->first == 0u) )
+    {
+        return -1;
+    }
+
+    faults = d_internal_test_faults_current();
+
+    if (!faults)
+    {
+        faults = d_internal_test_faults_start(dj_internal_test_faults_next);
+    }
+
+    // refused
+    if (!faults)
+    {
+        return -1;
+    }
+
+    // its pattern, copied before the lock
+    if (_fault->pattern)
+    {
+        copy = d_internal_test_faults_copy(_fault->pattern);
+
+        if (!copy)
+        {
+            return -1;
+        }
+    }
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    // the table full
+    if (faults->count >= (size_t)D_INTERNAL_TEST_SUITE_FAULT_MAX)
+    {
+        d_internal_test_faults_hold(faults,
+                                    false);
+        free(copy);
+
+        return -1;
+    }
+
+    slot          = &faults->table[faults->count];
+    slot->armed   = true;
+    slot->op      = _fault->op;
+    slot->pattern = copy;
+    slot->first   = _fault->first;
+    slot->count   = _fault->count;
+    slot->error   = _fault->error;
+    slot->size    = _fault->size;
+    slot->calls   = 0u;
+    slot->fired   = 0u;
+    handle        = (int)faults->count++;
+
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    return handle;
+#else
+    (void)_fault;
+
+    return -1;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_test_fault
+  One call.
+*/
+int
+d_test_fault(
+    int         _op,
+    const char* _pattern,
+    unsigned    _nth,
+    int         _error
+)
+{
+    struct dj_test_fault fault;
+
+    fault.op      = _op;
+    fault.pattern = _pattern;
+    fault.first   = _nth;
+    fault.count   = 1u;
+    fault.error   = _error;
+    fault.size    = D_TEST_FAULT_NOT_SHORT;
+
+    return d_test_fault_arm(&fault);
+}
+
+/*
+d_test_fault_from
+  The Nth on.
+*/
+int
+d_test_fault_from(
+    int         _op,
+    const char* _pattern,
+    unsigned    _nth,
+    int         _error
+)
+{
+    struct dj_test_fault fault;
+
+    fault.op      = _op;
+    fault.pattern = _pattern;
+    fault.first   = _nth;
+    fault.count   = D_TEST_FAULT_EVERY;
+    fault.error   = _error;
+    fault.size    = D_TEST_FAULT_NOT_SHORT;
+
+    return d_test_fault_arm(&fault);
+}
+
+/*
+d_test_fault_every
+  From the first.
+*/
+int
+d_test_fault_every(
+    int         _op,
+    const char* _pattern,
+    int         _error
+)
+{
+    return d_test_fault_from(_op,
+                             _pattern,
+                             1u,
+                             _error);
+}
+
+/*
+d_test_fault_short
+  One call, short; a read or a write alone.
+*/
+int
+d_test_fault_short(
+    int         _op,
+    const char* _pattern,
+    unsigned    _nth,
+    size_t      _size
+)
+{
+    struct dj_test_fault fault;
+
+    // only a read or a write can be short
+    if ( (_op != D_IO_OP_READ) &&
+         (_op != D_IO_OP_WRITE) )
+    {
+        return -1;
+    }
+
+    fault.op      = _op;
+    fault.pattern = _pattern;
+    fault.first   = _nth;
+    fault.count   = 1u;
+    fault.error   = 0;
+    fault.size    = (_size == D_TEST_FAULT_NOT_SHORT) ? (_size - 1u)
+                                                      : _size;
+
+    return d_test_fault_arm(&fault);
+}
+
+/*
+d_test_fault_fired
+  Read under the faults' hold.
+*/
+size_t
+d_test_fault_fired(
+    int _handle
+)
+{
+#if D_IO_HAS_FAULTS
+    struct dj_internal_test_faults* const faults =
+        d_internal_test_faults_current();
+    size_t                                fired  = 0u;
+
+    if ( (!faults)      ||
+         (_handle < 0) )
+    {
+        return 0u;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    if ((size_t)_handle < faults->count)
+    {
+        fired = faults->table[_handle].fired;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    return fired;
+#else
+    (void)_handle;
+
+    return 0u;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_test_fault_calls
+  Read under the faults' hold.
+*/
+size_t
+d_test_fault_calls(
+    int _handle
+)
+{
+#if D_IO_HAS_FAULTS
+    struct dj_internal_test_faults* const faults =
+        d_internal_test_faults_current();
+    size_t                                calls  = 0u;
+
+    if ( (!faults)      ||
+         (_handle < 0) )
+    {
+        return 0u;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    if ((size_t)_handle < faults->count)
+    {
+        calls = faults->table[_handle].calls;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    return calls;
+#else
+    (void)_handle;
+
+    return 0u;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_test_faults_fired
+  Every handle's.
+*/
+size_t
+d_test_faults_fired(void)
+{
+#if D_IO_HAS_FAULTS
+    struct dj_internal_test_faults* const faults =
+        d_internal_test_faults_current();
+    size_t                                fired  = 0u;
+    size_t                                i      = 0u;
+
+    if (!faults)
+    {
+        return 0u;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    for (i = 0u; i < faults->count; ++i)
+    {
+        fired += faults->table[i].fired;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    return fired;
+#else
+    return 0u;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_test_fault_disarm
+  Its counts stay.
+*/
+bool
+d_test_fault_disarm(
+    int _handle
+)
+{
+#if D_IO_HAS_FAULTS
+    struct dj_internal_test_faults* const faults =
+        d_internal_test_faults_current();
+    bool                                  was    = false;
+
+    if ( (!faults)      ||
+         (_handle < 0) )
+    {
+        return false;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    if ((size_t)_handle < faults->count)
+    {
+        was                           = faults->table[_handle].armed;
+        faults->table[_handle].armed = false;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                false);
+
+    return was;
+#else
+    (void)_handle;
+
+    return false;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_test_faults_disarm
+  Every handle's; the hook stays until the test ends, matching nothing.
+*/
+void
+d_test_faults_disarm(void)
+{
+#if D_IO_HAS_FAULTS
+    struct dj_internal_test_faults* const faults =
+        d_internal_test_faults_current();
+    size_t                                i      = 0u;
+
+    if (!faults)
+    {
+        return;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                true);
+
+    for (i = 0u; i < faults->count; ++i)
+    {
+        faults->table[i].armed = false;
+    }
+
+    d_internal_test_faults_hold(faults,
+                                false);
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_test_faults_scope
+  Before the first fault; the process's refused beside other tests in
+threads, which fails the test where its checks go.
+*/
+bool
+d_test_faults_scope(
+    int _scope
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_internal_test_faults* const faults =
+        d_internal_test_faults_current();
+
+    // a scope it does not know
+    if ( (_scope != D_TEST_FAULT_THREAD) &&
+         (_scope != D_TEST_FAULT_PROCESS) )
+    {
+        return false;
+    }
+
+    // armed already: only the scope it has
+    if (faults)
+    {
+        return (faults->scope == _scope);
+    }
+
+    if ( (_scope == D_TEST_FAULT_PROCESS) &&
+         (d_test_jobs_refuses(D_INTERNAL_TEST_FAULT_EVERY_THREAD)) )
+    {
+        return false;
+    }
+
+    dj_internal_test_faults_next = _scope;
+
+    return true;
+#else
+    (void)_scope;
+
+    return false;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_test_faults_available
+  The build's.
+*/
+bool
+d_test_faults_available(void)
+{
+    return (D_IO_HAS_FAULTS != 0);
+}
+
+/*
+d_test_faults_bypass
+  A count, so stretches nest; never below 0.
+*/
+void
+d_test_faults_bypass(
+    bool _on
+)
+{
+    if (_on)
+    {
+        dj_internal_test_faults_past++;
+    }
+    else if (dj_internal_test_faults_past > 0)
+    {
+        dj_internal_test_faults_past--;
+    }
+
+    return;
+}
+
+/*
+d_test_faults_close
+  The thread's own, then the process's where this thread set them; the next
+test's faults are the thread's again until it chooses.
+*/
+size_t
+d_test_faults_close(
+    fn_test_fault_note _note,
+    void*              _context
+)
+{
+#if D_IO_HAS_FAULTS
+    size_t armed = d_internal_test_faults_end(&dj_internal_test_faults_mine,
+                                              _note,
+                                              _context);
+
+    if (dj_internal_test_faults_began_shared)
+    {
+        armed += d_internal_test_faults_end(&dj_internal_test_faults_shared,
+                                            _note,
+                                            _context);
+    }
+
+    dj_internal_test_faults_next = D_TEST_FAULT_THREAD;
+
+    return armed;
+#else
+    (void)_note;
+    (void)_context;
+
+    return 0u;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/**
+ * @brief Gives a test's faults to the whole process where its tags ask
+ *        (faults:process); beside other tests in threads, the test fails.
+ *
+ * @param[in,out] _suite  the suite, with the test open.
+ * @param[in]     _index  the test.
+ */
+static
+void
+d_internal_test_suite_faults_open(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    const char* const tags = _suite->nodes[_index].tags;
+
+    // not asked for
+    if (!d_test_has_tag(tags,
+                        D_TEST_FAULT_PROCESS_TAG,
+                        sizeof(D_TEST_FAULT_PROCESS_TAG) - 1u))
+    {
+        return;
+    }
+
+    // beside other tests in threads: the test fails
+    if (d_test_jobs_thread() == D_TEST_JOBS_BESIDE)
+    {
+        (void)d_internal_test_suite_count(_suite,
+                                          false,
+                                          D_INTERNAL_TEST_FAULT_REFUSED,
+                                          NULL,
+                                          NULL,
+                                          0);
+
+        return;
+    }
+
+    (void)d_test_faults_scope(D_TEST_FAULT_PROCESS);
+
+    return;
+}
+
+/**
+ * @brief Attaches one line of a test's report of its faults to the test,
+ *        as a note.
+ *
+ * @param[in] _context  the suite, with the test open.
+ * @param[in] _text     the line.
+ */
+static
+void
+d_internal_test_suite_fault_note(
+    void*       _context,
+    const char* _text
+)
+{
+    (void)d_test_suite_note((struct dj_test_suite*)_context,
+                            "%s",
+                            _text);
+
+    return;
+}
+
+/**
+ * @brief Ends a test's faults as its body ends, before its after_each: a
+ *        note for each, and every one disarmed (test_fault.h).
+ *
+ * @param[in,out] _suite  the suite, with the test open.
+ */
+static
+void
+d_internal_test_suite_faults_close(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_faults_close(&d_internal_test_suite_fault_note,
+                              _suite);
 
     return;
 }

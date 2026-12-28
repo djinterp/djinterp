@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_sync.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_sync.h"  // corresponding header
 // std
@@ -22,6 +22,7 @@
 #include <stdio.h>  // FILE, fflush
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_descriptor_stream
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_sync.h"  // D_INTERNAL_FILE_SYNC_*
 #include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON, D_CFG_IS_OFF
@@ -162,6 +163,17 @@ d_file_sync_fd(
                             "descriptor is negative",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_SYNC,
+                          NULL,
+                          NULL,
+                          _fd,
+                          NULL,
+                          "d_file_sync_fd",
+                          -1);
+
     // a failed sync means the data is not durable, whatever else happened
     if (d_internal_file_sync_raw(_fd) != 0)
     {
@@ -197,6 +209,10 @@ d_file_sync_stream(
                             NULL,
                             "stream is NULL",
                             -1);
+
+    // its fault point is d_file_sync_fd's; its flush is marked as djinterp's
+    // all the same, so that a wrapped C library does not count it
+    D_INTERNAL_IO_FAULT_SCOPE;
 
     // stdio first: fsync cannot flush what it cannot see
     if (fflush(_stream) != 0)
@@ -238,6 +254,17 @@ d_file_flush_stream(
     FILE* _stream
 )
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_SYNC,
+                          NULL,
+                          NULL,
+                          -1,
+                          _stream,
+                          "d_file_flush_stream",
+                          EOF);
+
     const int result = fflush(_stream);
 
     // a failure means the kernel did not accept the buffered data

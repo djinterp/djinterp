@@ -4623,6 +4623,57 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Gives a test's faults to the whole process where its tags ask
+     *        (c/test_fault.h): faults:process.
+     *
+     * @param[in] _tags  the test's tags, its block's and its module's.
+     * @return `false` where they were asked for beside other tests in
+     *         threads, which the caller fails the test for.
+     */
+    inline
+    bool
+    test_faults_open(
+        const std::string& _tags
+    )
+    {
+        // not asked for
+        if (!d_test_has_tag(_tags.c_str(),
+                            D_TEST_FAULT_PROCESS_TAG,
+                            sizeof(D_TEST_FAULT_PROCESS_TAG) - 1u))
+        {
+            return true;
+        }
+
+        // beside other tests in threads
+        if (d_test_jobs_thread() == D_TEST_JOBS_BESIDE)
+        {
+            return false;
+        }
+
+        (void)d_test_faults_scope(D_TEST_FAULT_PROCESS);
+
+        return true;
+    }
+
+    /**
+     * @brief Ends a test's faults as its body ends, before its after_each:
+     *        a note for each, and every one disarmed (c/test_fault.h).
+     *
+     * @param[in,out] _tally  the test's tally, which takes the notes.
+     */
+    inline
+    void
+    test_faults_close(
+        DTestRunTally& _tally
+    )
+    {
+        (void)d_test_faults_close(&test_run_note,
+                                  &_tally);
+
+        return;
+    }
+
+    /**
      * @brief Whether a test's tags, its block's and module's with them, ask
      *        only for probes that hold (c/test_probe.h).
      *
@@ -4966,7 +5017,9 @@ NS_INTERNAL
                                                : _tally.first;
         }
 
-        // the failed attempt's after_each
+        // the failed attempt's faults, then its after_each
+        test_faults_close(_tally);
+
         if (!test_hook_held(_scope.block->after_each,
                             _tally))
         {
@@ -4995,13 +5048,24 @@ NS_INTERNAL
         _control.leak_mark = _leaks;
         _depth             = d_test_scope_open();
 
-        if (!test_clock_open(test_tags(_scope.module->tags,
-                                       _scope.block->tags,
-                                       _test.tags),
+        const std::string again_tags = test_tags(_scope.module->tags,
+                                                 _scope.block->tags,
+                                                 _test.tags);
+
+        if (!test_clock_open(again_tags,
                              _opts))
         {
             test_run_fail(_tally,
                           D_INTERNAL_TEST_CLOCK_REFUSED,
+                          nullptr,
+                          nullptr,
+                          0);
+        }
+
+        if (!test_faults_open(again_tags))
+        {
+            test_run_fail(_tally,
+                          D_INTERNAL_TEST_FAULT_REFUSED,
                           nullptr,
                           nullptr,
                           0);
@@ -5257,12 +5321,22 @@ NS_INTERNAL
         std::size_t scope = d_test_scope_open();
 
         // its clock, where its tags ask, before its hook reads it
-        // (c/test_clock.h); the process's, beside others in threads, fails it
+        // (c/test_clock.h), and its faults' scope (c/test_fault.h); the
+        // process's, beside others in threads, fails it
         if (!test_clock_open(tags,
                              _opts))
         {
             test_run_fail(tally,
                           D_INTERNAL_TEST_CLOCK_REFUSED,
+                          nullptr,
+                          nullptr,
+                          0);
+        }
+
+        if (!test_faults_open(tags))
+        {
+            test_run_fail(tally,
+                          D_INTERNAL_TEST_FAULT_REFUSED,
                           nullptr,
                           nullptr,
                           0);
@@ -5286,6 +5360,8 @@ NS_INTERNAL
         // a paused run left it out
         if (!run.selected)
         {
+            (void)d_test_faults_close(nullptr,
+                                      nullptr);
             d_test_clock_end();
             (void)d_test_scope_close(scope,
                                      false,
@@ -5324,6 +5400,10 @@ NS_INTERNAL
                                   mode,
                                   elapsed);
         }
+
+        // its faults end with its body, so its after_each meets none, each
+        // reported in a note (c/test_fault.h)
+        test_faults_close(tally);
 
         // the block's after_each, for a test that ran, unless it ran between
         // the test's attempts and failed there; then its fixtures, before

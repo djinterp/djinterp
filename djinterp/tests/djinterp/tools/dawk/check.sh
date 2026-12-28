@@ -38,14 +38,15 @@ W="$W ${CFLAGS:-}"
 # only the interpreter's and the shared dxml, dzip and dfs, and the library's
 # text edit and text source, c/text's, and the wiki c/text's regions too;
 # the source opens its files through c/filesys's portable streams, whose two
-# units go with it, as in dawk's CMake libraries
+# units go with it, and dio, whose fault hook they ask, as in dawk's CMake
+# libraries
 E=$S/ext
 # text's codec and the sinks it writes through, which filesys, dxml and the
 # wiki call; a program takes them once, through TX or by name
 CODEC="src/djinterp/c/text/unicode/utf.c src/djinterp/c/util/sink_common.c"
 TX="src/djinterp/c/text/text_edit.c src/djinterp/c/text/text_source.c
     src/djinterp/c/filesys/file_common.c src/djinterp/c/filesys/file_open.c
-    $CODEC"
+    src/djinterp/c/dio.c $CODEC"
 # the regular expressions are the library's, c/util/dregex, which dawk uses
 RX=src/djinterp/c/util/dregex.c
 CORE="$S/dinterp.c $S/dparse.c $S/dlex.c $RX $S/dvalue.c $S/dtree.c

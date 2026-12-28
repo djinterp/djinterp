@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/filesys/file_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_temp.h"  // corresponding header
 // std
@@ -29,6 +29,7 @@
 #include <time.h>    // clock, time
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_open
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"     // d_dir_entry_path
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
@@ -408,6 +409,17 @@ wrapper adds only the failure notice, and ENOSYS where there is no tmpfile
 FILE*
 d_file_temp_stream(void)
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_TEMP,
+                          NULL,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_temp_stream",
+                          NULL);
+
     FILE* const result = d_internal_temp_anonymous();
 
     // report the failure; errno is the platform's
@@ -418,7 +430,14 @@ d_file_temp_stream(void)
                                "d_file_temp_stream",
                                NULL,
                                "tmpfile failed");
+
+        return NULL;
     }
+
+    // a fault hook follows the stream, which has no path
+    D_INTERNAL_IO_OPENED(NULL,
+                         -1,
+                         result);
 
     return result;
 }
@@ -463,8 +482,26 @@ d_file_temp_create(
     char* _template
 )
 {
-    return d_internal_file_temp_create(_template,
-                                       D_INTERNAL_FILE_TEMP_MODE);
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_TEMP,
+                          _template,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_temp_create",
+                          -1);
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
+    const int result = d_internal_file_temp_create(_template,
+                                                   D_INTERNAL_FILE_TEMP_MODE);
+
+    D_INTERNAL_IO_QUIET_END;
+
+    return result;
 }
 
 #if (D_INTERNAL_FILE_TEMP_TMPNAM == 1)
@@ -566,6 +603,22 @@ d_file_temp_name(
     size_t _maxsize
 )
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: its code handed back, as its failures' are
+    // (file_common.h, 6.2.6)
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_TEMP,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            NULL,
+                                            NULL);
+
+    D_INTERNAL_FILE_FAULT_FAIL(fault,
+                               "d_file_temp_name",
+                               NULL,
+                               fault);
+
     struct dj_internal_file_path dir_held = {0};
     char* const dir = d_internal_file_path_room(&dir_held);
 
@@ -577,10 +630,14 @@ d_file_temp_name(
         return ENOMEM;
     }
 
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
     const int result = d_internal_file_temp_name_in(_s,
                                                     _maxsize,
                                                     dir);
 
+    D_INTERNAL_IO_QUIET_END;
     d_internal_file_path_release(&dir_held);
 
     return result;

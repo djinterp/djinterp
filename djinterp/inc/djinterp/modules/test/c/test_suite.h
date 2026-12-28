@@ -292,6 +292,7 @@ TABLE OF CONTENTS
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
 #include "./test_fake.h"                           // D_TEST_FAKE_VOID
+#include "./test_fault.h"                          // d_test_fault_every
 #include "./test_fixture.h"                        // D_TEST_FIXTURE
 #include "./test_jobs.h"                           // D_TEST_JOBS_POOL
 #include "./test_kit.h"                            // D_TEST_PLAN

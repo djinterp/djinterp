@@ -9,17 +9,23 @@
 * same everywhere: its engine, first below, hands each directive of a format
 * to the plain library function and holds %c, %s and %[ to their buffer
 * sizes (decision 38 of the register, 2026.10.04).
+*   The fault hook is kept here, beneath c/filesys, so that both its file
+* operations and the stream calls below reach the one hook: the thread's own
+* where the compiler has thread-local storage, else the process's. The
+* stream calls ask it first, and a read or a write it makes short reads or
+* writes the part it allows.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
 #include <ctype.h>   // isdigit, isspace
+#include <errno.h>   // errno, ENOSPC: a fault point's failure
 #include <limits.h>  // INT_MAX
 #include <stdarg.h>  // va_list, va_start, va_copy
 #include <stddef.h>  // ptrdiff_t, size_t, wchar_t
@@ -27,6 +33,8 @@
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, memset, strchr
 #include <wchar.h>   // mbrtowc, mbstate_t
+// djinterp
+#include "../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t
 
@@ -1629,7 +1637,7 @@ d_vsscanf_s(
 
 /*
 d_fscanf
-  Collects the variadic arguments and calls vfscanf.
+  Collects the variadic arguments and calls vfscanf, after its fault point.
 */
 int
 d_fscanf(
@@ -1638,6 +1646,23 @@ d_fscanf(
     ...
 )
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            _stream,
+                                            NULL);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return EOF;
+    }
+
     va_list args;
 
     va_start(args,
@@ -1654,8 +1679,8 @@ d_fscanf(
 
 /*
 d_fscanf_s
-  The engine over a stream; a null stream or format is refused as at
-d_vsscanf_s.
+  The engine over a stream, after its fault point; a null stream or format is
+refused as at d_vsscanf_s.
 */
 int
 d_fscanf_s(
@@ -1668,6 +1693,23 @@ d_fscanf_s(
     if ( (!_stream) ||
          (!_format) )
     {
+        return EOF;
+    }
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            _stream,
+                                            NULL);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
         return EOF;
     }
 
@@ -1941,7 +1983,8 @@ d_asprintf(
 
 /*
 d_gets_s
-  gets_s, where the C library has it (D_INTERNAL_DIO_HAS_GETS_S).
+  gets_s, where the C library has it (D_INTERNAL_DIO_HAS_GETS_S), after its
+fault point.
 */
 char*
 d_gets_s(
@@ -1956,6 +1999,23 @@ d_gets_s(
         return NULL;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            stdin,
+                                            NULL);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return NULL;
+    }
+
     char* result = gets_s(_buffer,
                           _size);
 
@@ -1966,9 +2026,10 @@ d_gets_s(
 
 /*
 d_gets_s
-  Fallback: fgets from stdin, with the trailing newline stripped. Unlike
-gets_s, a line longer than the buffer is not an error: its first part is
-returned and the rest stays in stdin. _size is narrowed to int for fgets.
+  Fallback: fgets from stdin, after its fault point, with the trailing newline
+stripped. Unlike gets_s, a line longer than the buffer is not an error: its
+first part is returned and the rest stays in stdin. _size is narrowed to int
+for fgets.
 */
 char*
 d_gets_s(
@@ -1980,6 +2041,23 @@ d_gets_s(
     if ( (!_buffer) ||
          (_size == 0) )
     {
+        return NULL;
+    }
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            stdin,
+                                            NULL);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
         return NULL;
     }
 
@@ -2007,7 +2085,9 @@ d_gets_s(
 
 /*
 d_fputs
-  Delegates to fputs.
+  Delegates to fputs, after its fault point: a fault fails it before it
+writes, and a short write writes the part allowed and then fails as a full
+disk does.
 */
 int
 d_fputs(
@@ -2015,13 +2095,47 @@ d_fputs(
     FILE*       _stream
 )
 {
+#if D_IO_HAS_FAULTS
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const size_t length  = (_str) ? strlen(_str) : 0u;
+    size_t       allowed = length;
+    const int    fault   = d_io_fault_ask(D_IO_OP_WRITE,
+                                          NULL,
+                                          NULL,
+                                          -1,
+                                          _stream,
+                                          &allowed);
+
+    // a test's fault point: the write fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return EOF;
+    }
+
+    // a short write: the part allowed, then the disk is full
+    if (allowed < length)
+    {
+        (void)fwrite(_str,
+                     1,
+                     allowed,
+                     _stream);
+        errno = ENOSPC;
+
+        return EOF;
+    }
+#endif  // D_IO_HAS_FAULTS
+
     return fputs(_str,
                  _stream);
 }
 
 /*
 d_fgets
-  Delegates to fgets.
+  Delegates to fgets, after its fault point: a fault fails it before it reads,
+and a short read reads no more than the hook allows, one character at least.
 */
 char*
 d_fgets(
@@ -2030,6 +2144,35 @@ d_fgets(
     FILE* _stream
 )
 {
+#if D_IO_HAS_FAULTS
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const size_t room    = (_num > 1) ? (size_t)(_num - 1) : 0u;
+    size_t       allowed = room;
+    const int    fault   = d_io_fault_ask(D_IO_OP_READ,
+                                          NULL,
+                                          NULL,
+                                          -1,
+                                          _stream,
+                                          &allowed);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return NULL;
+    }
+
+    // a short read: no more than allowed, and something
+    if (allowed < room)
+    {
+        return fgets(_str,
+                     (int)((allowed > 0u) ? allowed : 1u) + 1,
+                     _stream);
+    }
+#endif  // D_IO_HAS_FAULTS
+
     return fgets(_str,
                  _num,
                  _stream);
@@ -2086,4 +2229,370 @@ d_clearerr(
     clearerr(_stream);
 
     return;
+}
+
+// fault points
+#if D_IO_HAS_FAULTS
+    // dj_internal_io_fault_process
+    //   variable: the process's fault hook, which a thread without its own
+    // asks.
+    static const struct dj_io_fault_hook* dj_internal_io_fault_process = NULL;
+
+    #if D_THREAD_LOCAL_AVAILABLE
+        // dj_internal_io_fault_thread
+        //   variable: the calling thread's own fault hook.
+        static D_THREAD_LOCAL const struct dj_io_fault_hook*
+            dj_internal_io_fault_thread = NULL;
+
+        // dj_internal_io_fault_marks
+        //   variable: how many of djinterp's I/O calls are under way on the
+        // calling thread.
+        static D_THREAD_LOCAL int dj_internal_io_fault_marks = 0;
+
+        // dj_internal_io_fault_quiet
+        //   variable: how many quiet stretches are under way on the calling
+        // thread (d_io_fault_quiet).
+        static D_THREAD_LOCAL int dj_internal_io_fault_quiet = 0;
+    #else
+        static int dj_internal_io_fault_marks = 0;
+        static int dj_internal_io_fault_quiet = 0;
+    #endif  // D_THREAD_LOCAL_AVAILABLE
+#endif  // D_IO_HAS_FAULTS
+
+// dj_internal_io_op_names
+//   variable: each operation's name, in D_IO_OP_* order.
+static const char* const dj_internal_io_op_names[D_IO_OP_COUNT] =
+{
+    "open",
+    "close",
+    "read",
+    "write",
+    "seek",
+    "sync",
+    "stat",
+    "rename",
+    "remove",
+    "mkdir",
+    "rmdir",
+    "link",
+    "lock",
+    "truncate",
+    "chmod",
+    "copy",
+    "temp",
+    "dup",
+    "chdir",
+    "space",
+    "pipe"
+};
+
+/*
+d_io_fault_set
+  The thread's own where the compiler has thread-local storage, else the
+process's.
+*/
+const struct dj_io_fault_hook*
+d_io_fault_set(
+    const struct dj_io_fault_hook* _hook
+)
+{
+#if ( (D_IO_HAS_FAULTS) &&                                                     \
+      (D_THREAD_LOCAL_AVAILABLE) )
+    const struct dj_io_fault_hook* const was = dj_internal_io_fault_thread;
+
+    dj_internal_io_fault_thread = _hook;
+
+    return was;
+#else
+    return d_io_fault_set_process(_hook);
+#endif
+}
+
+/*
+d_io_fault_set_process
+  A plain variable: set it while no other thread does I/O.
+*/
+const struct dj_io_fault_hook*
+d_io_fault_set_process(
+    const struct dj_io_fault_hook* _hook
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_io_fault_hook* const was = dj_internal_io_fault_process;
+
+    dj_internal_io_fault_process = _hook;
+
+    return was;
+#else
+    (void)_hook;
+
+    return NULL;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_fault_hook
+  The thread's own first, then the process's.
+*/
+const struct dj_io_fault_hook*
+d_io_fault_hook(void)
+{
+#if D_IO_HAS_FAULTS
+    #if D_THREAD_LOCAL_AVAILABLE
+        if (dj_internal_io_fault_thread)
+        {
+            return dj_internal_io_fault_thread;
+        }
+    #endif  // D_THREAD_LOCAL_AVAILABLE
+
+    return dj_internal_io_fault_process;
+#else
+    return NULL;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_fault_ask
+  The hook's answer, its count written back; while it decides, the calls it
+makes are marked as djinterp's, so that a wrapped C library does not ask it
+about them in turn.
+*/
+int
+d_io_fault_ask(
+    int         _op,
+    const char* _path,
+    const char* _target,
+    int         _fd,
+    const void* _stream,
+    size_t*     _size
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_io_fault_hook* const hook = d_io_fault_hook();
+    struct dj_io_fault_call              call;
+    int                                  error = 0;
+
+    // no hook, one that decides nothing, or a call that asked at its head
+    if ( (!hook)       ||
+         (!hook->ask)  ||
+         (dj_internal_io_fault_quiet > 0) )
+    {
+        return 0;
+    }
+
+    call.op     = _op;
+    call.path   = _path;
+    call.target = _target;
+    call.fd     = _fd;
+    call.stream = _stream;
+    call.size   = (_size) ? *_size : 0u;
+
+    dj_internal_io_fault_marks++;
+    error = hook->ask(hook->context,
+                      &call);
+    dj_internal_io_fault_marks--;
+
+    // a short read or write, never a longer one
+    if ( (_size)               &&
+         (call.size < *_size) )
+    {
+        *_size = call.size;
+    }
+
+    return error;
+#else
+    (void)_op;
+    (void)_path;
+    (void)_target;
+    (void)_fd;
+    (void)_stream;
+    (void)_size;
+
+    return 0;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_fault_opened
+  Told only where a hook listens.
+*/
+void
+d_io_fault_opened(
+    const char* _path,
+    int         _fd,
+    const void* _stream
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_io_fault_hook* const hook = d_io_fault_hook();
+    struct dj_io_fault_call              call;
+
+    // no hook, or one that does not listen
+    if ( (!hook) ||
+         (!hook->opened) )
+    {
+        return;
+    }
+
+    call.op     = D_IO_OP_OPEN;
+    call.path   = _path;
+    call.target = NULL;
+    call.fd     = _fd;
+    call.stream = _stream;
+    call.size   = 0u;
+
+    dj_internal_io_fault_marks++;
+    hook->opened(hook->context,
+                 &call);
+    dj_internal_io_fault_marks--;
+#else
+    (void)_path;
+    (void)_fd;
+    (void)_stream;
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_io_fault_closed
+  Told only where a hook listens.
+*/
+void
+d_io_fault_closed(
+    int         _fd,
+    const void* _stream
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_io_fault_hook* const hook = d_io_fault_hook();
+    struct dj_io_fault_call              call;
+
+    // no hook, or one that does not listen
+    if ( (!hook) ||
+         (!hook->closed) )
+    {
+        return;
+    }
+
+    call.op     = D_IO_OP_CLOSE;
+    call.path   = NULL;
+    call.target = NULL;
+    call.fd     = _fd;
+    call.stream = _stream;
+    call.size   = 0u;
+
+    dj_internal_io_fault_marks++;
+    hook->closed(hook->context,
+                 &call);
+    dj_internal_io_fault_marks--;
+#else
+    (void)_fd;
+    (void)_stream;
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_io_fault_quiet
+  A count, so stretches nest; never below 0.
+*/
+void
+d_io_fault_quiet(
+    int _on
+)
+{
+#if D_IO_HAS_FAULTS
+    if (_on)
+    {
+        dj_internal_io_fault_quiet++;
+    }
+    else if (dj_internal_io_fault_quiet > 0)
+    {
+        dj_internal_io_fault_quiet--;
+    }
+#else
+    (void)_on;
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_io_fault_enter
+  Marked only while a hook is set: with none, nothing asks, and the C
+library's wrappers need not be told.
+*/
+int
+d_io_fault_enter(void)
+{
+#if D_IO_HAS_FAULTS
+    // no hook: nothing to keep apart
+    if (!d_io_fault_hook())
+    {
+        return 0;
+    }
+
+    dj_internal_io_fault_marks++;
+
+    return 1;
+#else
+    return 0;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_fault_leave
+  Only what was marked.
+*/
+void
+d_io_fault_leave(
+    const int* _entered
+)
+{
+#if D_IO_HAS_FAULTS
+    if ( (_entered)   &&
+         (*_entered)  &&
+         (dj_internal_io_fault_marks > 0) )
+    {
+        dj_internal_io_fault_marks--;
+    }
+#else
+    (void)_entered;
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_io_fault_depth
+  The calling thread's marks.
+*/
+int
+d_io_fault_depth(void)
+{
+#if D_IO_HAS_FAULTS
+    return dj_internal_io_fault_marks;
+#else
+    return 0;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_op_name
+  The table's, in range.
+*/
+const char*
+d_io_op_name(
+    int _op
+)
+{
+    if ( (_op < 0) ||
+         (_op >= D_IO_OP_COUNT) )
+    {
+        return "unknown";
+    }
+
+    return dj_internal_io_op_names[_op];
 }

@@ -19,7 +19,8 @@
 # A), which a program that never asks about a word does not link. With
 # "files", the units of the tree's portable forms a probe that reads or
 # writes a file calls (DS81 A): string_fn's bounded copies and the memory
-# they use, and filesys's stream opener, which needs POSIX's fdopen: build
+# they use, and filesys's stream opener, with dio's fault hook it asks,
+# which needs POSIX's fdopen: build
 # them with -D_XOPEN_SOURCE=700, as djinterp's own
 # scripts build filesys. "lr" is taken and says nothing more: the frontend is in
 # every list, as the parser is, which reads every session (DS8 A). With
@@ -90,7 +91,7 @@ for u in compose grammar identity lower lr_automaton lr_example \
 done
 if [ $FILES = 1 ]; then
     for u in string_fn.c memory/dmemory.c filesys/file_open.c \
-             filesys/file_common.c; do
+             filesys/file_common.c dio.c; do
         echo "$C/$u"
     done
 fi

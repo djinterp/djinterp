@@ -74,6 +74,7 @@ TABLE OF CONTENTS
     28. Shards and lists
     29. Typed tests and contracts
     30. A test's clock
+    31. A test's faults
 3.  SPEC
     ----
     1.  The provider
@@ -534,6 +535,20 @@ bool d_tests_test_suite_clock_tagged(void);
 bool d_tests_test_suite_clock_sources(void);
 
 bool d_tests_test_suite_clock_flags(void);
+
+// 2.31   A test's faults
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_faults_arm(void);
+
+bool d_tests_test_suite_faults_calls(void);
+
+bool d_tests_test_suite_faults_follow(void);
+
+bool d_tests_test_suite_faults_report(void);
+
+bool d_tests_test_suite_faults_runner(void);
+
+bool d_tests_test_suite_faults_scope(void);
 
 
 //==============================================================================
@@ -1112,6 +1127,25 @@ dj_internal_tests_test_suite_clock_rows[] =
                 "--clock-step, --clock-rate and --clock-scope")
 };
 
+// dj_internal_tests_test_suite_faults_rows
+//   constant: a test's faults' block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_faults_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_faults_arm,
+                "arming, and a fault that fails one call"),
+    D_TEST_CASE(d_tests_test_suite_faults_calls,
+                "from the Nth on, a stretch, every call, and disarmed"),
+    D_TEST_CASE(d_tests_test_suite_faults_follow,
+                "descriptors and streams matched by their paths; short"),
+    D_TEST_CASE(d_tests_test_suite_faults_report,
+                "a line for each fault as they end; DTest's own I/O past"),
+    D_TEST_CASE(d_tests_test_suite_faults_runner,
+                "a test's runner ends the faults it left armed"),
+    D_TEST_CASE(d_tests_test_suite_faults_scope,
+                "the thread's, or the process's by the scope")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1294,6 +1328,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       dj_internal_tests_test_suite_clock_rows,
       sizeof(dj_internal_tests_test_suite_clock_rows) /
           sizeof(dj_internal_tests_test_suite_clock_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
+    { "faults",
+      "a test's faults, which djinterp's I/O meets on cue",
+      dj_internal_tests_test_suite_faults_rows,
+      sizeof(dj_internal_tests_test_suite_faults_rows) /
+          sizeof(dj_internal_tests_test_suite_faults_rows[0]),
       D_TESTS_TEST_SUITE_SHARED }
 };
 

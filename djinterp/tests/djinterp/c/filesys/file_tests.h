@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_FILE_TESTS_H_
@@ -401,6 +401,9 @@ bool d_tests_file_pipe_all(struct dj_test_suite* _suite);
 bool d_tests_file_space_all(struct dj_test_suite* _suite);
 
 #endif
+
+// XVI.  fault points (dio's fault hook, which every module's calls ask)
+bool d_tests_file_fault_all(struct dj_test_suite* _suite);
 
 // master runner
 bool d_tests_file_run_all(struct dj_test_suite* _suite);

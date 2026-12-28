@@ -21,7 +21,7 @@
 #include "test_defaults_tests.hpp"  // corresponding header
 
 // std
-#include <cerrno>   // ENOENT
+#include <cerrno>   // EACCES, ENOENT
 #include <cstdio>   // std::remove
 #include <cstdlib>  // std::free, std::malloc
 #include <cstring>  // std::memset
@@ -32,8 +32,10 @@
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
+#include "djinterp/c/dio.h"                // D_IO_OP_OPEN, d_io_fault_hook
 #include "djinterp/c/dstdlib.h"            // d_getenv_dup, d_unsetenv
 #include "djinterp/c/dtime.h"              // d_monotonic_time_ns, d_sleep_ms
+#include "djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd
 #include "djinterp/c/filesys/file_dir.h"   // d_dir_remove_all
 #include "djinterp/c/filesys/file_stat.h"  // d_dir_exists
 // re_std
@@ -1978,6 +1980,94 @@ bool tests_life_clock()
         ok = D_TD_CHECK(dt::run_clock_step(o) == 250u)                 && ok;
         ok = D_TD_CHECK(dt::run_clock_rate(o) == 500u)                 && ok;
         ok = D_TD_CHECK(dt::run_clock_scope(o) == D_TEST_CLOCK_PROCESS) && ok;
+    }
+
+    return ok;
+}
+
+// a test's faults, through this face's run
+//------------------------------------------------------------------------------
+static int g_life_faults_mine  = -1;
+static int g_life_faults_other = -1;
+
+// the errno an open of a path fails with, or 0 where it opens
+static int life_faults_open_error(const std::string& _path)
+{
+    errno = 0;
+
+    const int fd = d_file_open(_path.c_str(), O_RDONLY);
+
+    if (fd >= 0)
+    {
+        (void)d_file_close_fd(fd);
+
+        return 0;
+    }
+
+    return errno;
+}
+
+// a test that arms a fault on a path no file has, and opens it, here and in
+// a thread it starts
+static bool life_faults_open()
+{
+    const char* const dir  = d_test_temp_dir();
+    const std::string path = std::string((dir != nullptr) ? dir : ".") +
+                             "/life_faults_none.txt";
+
+    (void)d_test_fault_every(D_IO_OP_OPEN, "*life_faults_none.txt", EACCES);
+    g_life_faults_mine = life_faults_open_error(path);
+
+    std::thread other([&path]() {
+        g_life_faults_other = life_faults_open_error(path);
+    });
+
+    other.join();
+
+    return true;
+}
+
+/*
+tests_life_faults
+  A test's faults in this face's run (c/test_fault.h).
+  Tests the following:
+  - a test's fault fails its own thread's open, and not a thread it starts
+  - tagged faults:process, the thread it starts meets it too
+  - the run's end takes the test's fault hook away
+*/
+bool tests_life_faults()
+{
+    bool ok = true;
+
+    dt::DTestSpec mine   = spec("life_faults_mine", &life_faults_open);
+    dt::DTestSpec shared = spec("life_faults_shared", &life_faults_open);
+
+    shared.tags = D_TEST_FAULT_PROCESS_TAG;
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_faults_mine  = -1;
+        g_life_faults_other = -1;
+        ok = D_TD_CHECK(dt::run_module(of("faulted", { mine }), "faulted",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_faults_mine == EACCES)                  && ok;
+        ok = D_TD_CHECK(g_life_faults_other == ENOENT)                 && ok;
+        ok = D_TD_CHECK(d_io_fault_hook() == nullptr)                  && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_faults_mine  = -1;
+        g_life_faults_other = -1;
+        ok = D_TD_CHECK(dt::run_module(of("shared", { shared }), "shared",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_faults_mine == EACCES)                  && ok;
+        ok = D_TD_CHECK(g_life_faults_other == EACCES)                 && ok;
+        ok = D_TD_CHECK(d_io_fault_hook() == nullptr)                  && ok;
     }
 
     return ok;

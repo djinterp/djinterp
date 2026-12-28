@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/filesys/file_stat.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"  // corresponding header
 // std
@@ -31,6 +31,7 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_stat.h"  // D_INTERNAL_FILE_STAT_*
 #include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
@@ -1460,6 +1461,18 @@ d_internal_stat_path(
 {
     const int follow = ((_how & D_INTERNAL_STAT_FOLLOW) != 0);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point, for every query by path: the status, the size,
+    // the mode, and whether it is there (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_STAT,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          _fn,
+                          -1);
+
     // the answer, from statx or stat
     if (d_internal_stat_lookup_path(_path,
                                     follow,
@@ -1603,6 +1616,17 @@ d_file_stat_fd64(
                             "output buffer is NULL",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_STAT,
+                          NULL,
+                          NULL,
+                          _fd,
+                          NULL,
+                          "d_file_stat_fd64",
+                          -1);
+
     // the answer, from statx or fstat
     if (d_internal_stat_lookup_fd(_fd,
                                   _buf,
@@ -1733,6 +1757,17 @@ d_file_access(
                             "mode is not F_OK or R_OK, W_OK and X_OK",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_STAT,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_access",
+                          -1);
+
     // a refusal is an answer, reported at info severity
     if (d_internal_stat_access(_path,
                                _mode) != 0)
@@ -1767,6 +1802,17 @@ d_file_chmod(
                             NULL,
                             "path is NULL",
                             -1);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_CHMOD,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_chmod",
+                          -1);
 
     // report the failure; errno is the platform's
     if (d_internal_stat_chmod(_path,

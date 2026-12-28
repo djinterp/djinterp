@@ -245,9 +245,11 @@ add_library(djinterp_dawk_checker STATIC
     "${_tool}/dtokens.c"
     "${_tool}/dtree.c"
     "${_tool}/dxml.c"
-    # c/filesys's portable streams, which drenumber reads and writes through
+    # c/filesys's portable streams, which drenumber reads and writes through,
+    # and dio, whose fault hook they ask
     "${_files}/file_common.c"
     "${_files}/file_open.c"
+    "${DJINTERP_DAWK_ROOT}/src/djinterp/c/dio.c"
     # the library's text: interning, edits, and the text as read
     "${_text}/text_edit.c"
     "${_text}/text_intern.c"
@@ -297,9 +299,11 @@ add_library(djinterp_dawk_ninja STATIC
     "${_ext}/ninja/dninja.c"
     "${_ext}/ninja/dninja_eval.c"
     "${_ext}/ninja/dninja_doc.c"
-    # c/filesys's portable streams, which text_source opens its files through
+    # c/filesys's portable streams, which text_source opens its files
+    # through, and dio, whose fault hook they ask
     "${_files}/file_common.c"
     "${_files}/file_open.c"
+    "${DJINTERP_DAWK_ROOT}/src/djinterp/c/dio.c"
     "${_text}/text_edit.c"
     "${_text}/text_source.c"
     "${_tool}/dfs.c"

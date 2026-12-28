@@ -8,8 +8,8 @@
 # memory functions string_fn calls (ruled 2026.11.17), and dstdlib, the
 # environment's portable form (ruled 2026.11.22). Their atomic and mutex
 # kinds are djinterp_c_sync's (sync.cmake).
-#   dtime, string_fn with its memory functions, and dstdlib, the portable
-# forms of the C runtime's calls, are listed once, in
+#   dtime, string_fn with its memory functions, dstdlib and dio, the
+# portable forms of the C runtime's calls, are listed once, in
 # runtime_forms_sources.cmake, which a project outside the tree's build
 # that makes them itself includes alone (the command-line kit's programs:
 # ruled 2026.12.02).
@@ -52,9 +52,6 @@ set(_djinterp_runtime_sources
     # writes (ruled 2026.12.09)
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/ostream/ostream_string.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/dstring.c"
-    # the measure of a format, which dstring.c and DTest's face take
-    # (d_vformat_length), and the C runtime's formatted allocation beside it
-    "${DJINTERP_SRC_ROOT}/djinterp/c/dio.c"
     # text's UTF-8 and UTF-16 codec, which DTest's face reads its columns
     # with; it writes through the sinks above
     "${DJINTERP_SRC_ROOT}/djinterp/c/text/unicode/utf.c"
@@ -77,8 +74,11 @@ set(_djinterp_runtime_sources
     "${DJINTERP_SRC_ROOT}/djinterp/c/memory/pool.c"
     # the portable forms of the C runtime's calls: the language root's time
     # and string functions, the memory functions the string functions call
-    # (d_memcpy), and the environment, read and set the same on every
-    # platform (dstdlib.h), which any unit may need in place of getenv
+    # (d_memcpy), the environment, read and set the same on every platform
+    # (dstdlib.h), which any unit may need in place of getenv, and dio: the
+    # measure of a format, which dstring.c and DTest's face take
+    # (d_vformat_length), the C runtime's formatted allocation beside it,
+    # and the fault hook filesys's operations ask
     ${DJINTERP_C_RUNTIME_FORMS_SOURCES}
     # the counter and the timer, plain and event kinds: libc only
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/counter/counter.c"
