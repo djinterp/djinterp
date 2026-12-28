@@ -79,6 +79,7 @@ TABLE OF CONTENTS
 #include "../compress/compress_options.h"  // dj_compress_options,
                                            // D_COMPRESS_KNOB_UNSET
 #include "../sink_common.h"                // dj_pack_text
+#include "./archive_options_codes.h"       // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -106,19 +107,20 @@ D_EXTERN_C_BEGIN
 // and C++ may resolve differently for one declaration.
 
 // dj_zip_method
-//   enum: the per-entry ZIP compression method; values are the method codes
-// the ZIP specification puts in the local header, so the mapping to the wire
-// is the identity.  `lzma` is named so a reader can report it, but neither the
-// writer nor the reader handles it (D_PACK_STATUS_UNSUPPORTED): ZIP's LZMA is
-// a raw LZMA1 stream, which the codec set does not make.
+//   enum: the per-entry ZIP compression method; values are the method codes the
+// ZIP specification puts in the local header, so the mapping to the wire is the
+// identity. `lzma` is named so a reader can report it, but neither the writer
+// nor the reader handles it (D_PACK_STATUS_UNSUPPORTED): ZIP's LZMA is a raw
+// LZMA1 stream, which the codec set does not make. Values:
+// archive_options_codes.h, 1.
 enum dj_zip_method
 {
-    D_ZIP_METHOD_STORE   = 0,
-    D_ZIP_METHOD_DEFLATE = 8,
-    D_ZIP_METHOD_BZIP2   = 12,
-    D_ZIP_METHOD_LZMA    = 14,
-    D_ZIP_METHOD_ZSTD    = 93,
-    D_ZIP_METHOD_XZ      = 95
+    D_ZIP_METHOD_STORE   = D_ZIP_METHOD_STORE_V,
+    D_ZIP_METHOD_DEFLATE = D_ZIP_METHOD_DEFLATE_V,
+    D_ZIP_METHOD_BZIP2   = D_ZIP_METHOD_BZIP2_V,
+    D_ZIP_METHOD_LZMA    = D_ZIP_METHOD_LZMA_V,
+    D_ZIP_METHOD_ZSTD    = D_ZIP_METHOD_ZSTD_V,
+    D_ZIP_METHOD_XZ      = D_ZIP_METHOD_XZ_V
 };
 
 // dj_zip_encryption
