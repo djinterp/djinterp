@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -911,6 +911,19 @@
     #error "D_CFG_TEST_CLOCK_SCOPE must be 0 (the thread's) or 1 (the process's)"
 #endif
 
+// D_CFG_TEST_CHILD
+//   knob: how a test's child process starts, the option child's default
+// (test_child.h): 0 a fork of the run (D_TEST_CHILD_FORK), 1 the program run
+// again for its test (D_TEST_CHILD_EXEC). Windows always runs it again.
+#ifndef D_CFG_TEST_CHILD
+    #define D_CFG_TEST_CHILD 0
+#endif  // D_CFG_TEST_CHILD
+
+#if ( (D_CFG_NORM(D_CFG_TEST_CHILD) < 0) ||                                   \
+      (D_CFG_NORM(D_CFG_TEST_CHILD) > 1) )
+    #error "D_CFG_TEST_CHILD must be 0 (a fork) or 1 (the program run again)"
+#endif
+
 // D_CFG_TEST_FAULT_MAX
 //   brief: how many faults one test may arm (test_fault.h): 16 by default,
 // 1 to 256; an arm past it is refused.
@@ -1212,6 +1225,14 @@
 //   brief: the resolved scope of a test's clock.
 #define D_INTERNAL_TEST_SUITE_CLOCK_SCOPE                                      \
     D_CFG_NORM(D_CFG_TEST_CLOCK_SCOPE)
+
+// D_INTERNAL_TEST_SUITE_CHILD
+//   constant: D_CFG_TEST_CHILD, normalized: 1 on Windows, which has no fork.
+#if defined(_WIN32)
+    #define D_INTERNAL_TEST_SUITE_CHILD 1
+#else
+    #define D_INTERNAL_TEST_SUITE_CHILD D_CFG_NORM(D_CFG_TEST_CHILD)
+#endif  // _WIN32
 
 // D_INTERNAL_TEST_SUITE_FAULT_MAX
 //   brief: the resolved number of faults a test may arm.

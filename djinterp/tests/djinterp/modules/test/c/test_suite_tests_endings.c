@@ -3,15 +3,16 @@
 *
 * test_suite.h's suite, section 10: a test's output and how an expression
 * ends. A test captures what it writes to the standard output and error, and
-* compares it; an ending check runs an expression in a child process, and
-* judges whether it exited, with which code, or ended by a signal.
+* compares it; an ending check runs an expression in a child process, a
+* fork or the program run again, and judges whether it exited, with which
+* code, or ended by a signal.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_endings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -196,12 +197,15 @@ d_tests_test_suite_endings_hold
   - an abort, as SIGABRT asked for, and as any signal
   - what the child wrote to stderr and stdout is the ending's output
   - an expression that closes the pipe its child tells on is judged by its
-    end alone, and its child says so on stderr
+    end alone, and its child says so on stderr (not on Windows, whose
+    handles it cannot close so)
+  - a fork, or the program run again (--child=exec, and Windows): run
+    again, the checks before its own give their verdicts and outputs as the
+    parent had them
 */
 bool
 d_tests_test_suite_endings_hold(void)
 {
-#if !defined(_WIN32)
     struct dj_test_summary summary = {0};
     int                    code    = 0;
     char* const            report  = d_tests_test_suite_run_row(
@@ -212,11 +216,12 @@ d_tests_test_suite_endings_hold(void)
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(summary.tests_failed == 0);
-    D_TEST_EXPECT(summary.checks == 8);
-    free(report);
+#if defined(_WIN32)
+    D_TEST_EXPECT(summary.checks == 6);
 #else
-    D_TEST_SKIP("an ending check needs fork");
-#endif  // !defined(_WIN32)
+    D_TEST_EXPECT(summary.checks == 8);
+#endif  // _WIN32
+    free(report);
 
     return true;
 }
@@ -228,12 +233,12 @@ d_tests_test_suite_endings_fail
   - an expression that returned: "it returned"
   - an exit with another code: "it exited with 2"
   - an exit where a signal was asked for: "it exited with 0"
-  - a signal where an exit was asked for: "it ended with signal 6"
+  - a signal where an exit was asked for: "it ended with signal 6"; on
+    Windows an abort reads so too, with SIGABRT's number there
 */
 bool
 d_tests_test_suite_endings_fail(void)
 {
-#if !defined(_WIN32)
     struct dj_test_summary summary = {0};
     int                    code    = 0;
     char                   text[48] = {0};
@@ -262,9 +267,6 @@ d_tests_test_suite_endings_fail(void)
                       report,
                       "d_internal_tests_test_suite_end_none() exits with 1"));
     free(report);
-#else
-    D_TEST_SKIP("an ending check needs fork");
-#endif  // !defined(_WIN32)
 
     return true;
 }

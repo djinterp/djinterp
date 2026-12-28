@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1132,6 +1132,7 @@ enum class DTestOption
     clock_step,       // field<unsigned long>  (a test clock's step, in us)
     clock_rate,       // field<unsigned long>  (its rate, in thousandths)
     clock_scope,      // field<int>            (D_TEST_CLOCK_THREAD, _PROCESS)
+    child,            // field<int>            (D_TEST_CHILD_FORK, _EXEC)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1287,6 +1288,7 @@ struct DTestOptionSet
           clock_rate(static_cast<unsigned long>(
               D_INTERNAL_TEST_SUITE_CLOCK_RATE)),
           clock_scope(D_INTERNAL_TEST_SUITE_CLOCK_SCOPE),
+          child(D_INTERNAL_TEST_SUITE_CHILD),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1412,6 +1414,7 @@ struct DTestOptionSet
     unsigned long           clock_step;       // clock_step
     unsigned long           clock_rate;       // clock_rate
     int                     clock_scope;      // clock_scope
+    int                     child;            // child
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1674,6 +1677,9 @@ NS_INTERNAL
                          unsigned long)
     D_INTERNAL_TEST_SLOT(clock_scope,
                          clock_scope,
+                         int)
+    D_INTERNAL_TEST_SLOT(child,
+                         child,
                          int)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
@@ -2019,6 +2025,10 @@ D_INTERNAL_TEST_RO(run_clock_rate,
 D_INTERNAL_TEST_RO(run_clock_scope,
                    DTestOption::clock_scope,
                    clock_scope,
+                   int)
+D_INTERNAL_TEST_RO(run_child,
+                   DTestOption::child,
+                   child,
                    int)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,

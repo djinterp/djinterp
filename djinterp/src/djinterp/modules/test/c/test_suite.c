@@ -37,7 +37,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -280,6 +280,17 @@
     #define D_INTERNAL_TEST_SUITE_HAS_LSAN 0
 #endif
 
+// D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
+//   constant: 1 where the C runtime's debug heap counts the blocks in use:
+// MSVC's debug runtimes, which define _DEBUG.
+#if ( defined(_MSC_VER) &&                                                    \
+      defined(_DEBUG) )
+    #include <crtdbg.h>  // _CrtMemCheckpoint, _CrtMemState, _NORMAL_BLOCK
+    #define D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS 1
+#else
+    #define D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS 0
+#endif  // MSVC's debug runtime
+
 #if (D_INTERNAL_TEST_SUITE_HAS_LSAN == 1)
     int __lsan_do_recoverable_leak_check(void) __attribute__((weak));
 #elif (D_INTERNAL_TEST_SUITE_HAS_LSAN == 2)
@@ -300,11 +311,147 @@
     #include <unistd.h>    // fork, pipe, read, write, _exit, sysconf
 #endif
 // a watch's own file (section 26), which Apple's systems give by name
+// a child run again (section 31): Windows' runtime descriptors over its
+// handles, or POSIX's descriptors and environment
+#if defined(_WIN32)
+    // windows
+    #include <io.h>  // _open_osfhandle, _get_osfhandle, _dup2, _fileno
+#elif D_TEST_SUITE_HAS_WATCH
+    // posix
+    #include <fcntl.h>  // open, fcntl, O_CLOEXEC, FD_CLOEXEC
+    #if defined(__APPLE__)
+        #include <crt_externs.h>  // _NSGetEnviron
+    #else
+        // environ
+        //   variable: the process's environment, POSIX's
+        extern char** environ;
+    #endif  // __APPLE__
+#endif  // the platform
+
 #if ( D_TEST_SUITE_HAS_WATCH &&                                               \
       defined(__APPLE__) )
     // apple
     #include <mach-o/dyld.h>  // _NSGetExecutablePath
 #endif
+
+#if D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
+/**
+ * @brief Begins DTest's own use of the heap: what it takes from here is the
+ *        debug heap's ignore blocks, which a test's leak check passes by, and
+ *        which anyone may free.
+ *
+ * @return the debug heap's flags, for d_internal_test_own_end.
+ */
+static
+int
+d_internal_test_own_begin(void)
+{
+    const int flags = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+
+    (void)_CrtSetDbgFlag(flags & ~_CRTDBG_ALLOC_MEM_DF);
+
+    return flags;
+}
+
+/**
+ * @brief Ends DTest's own use of the heap.
+ *
+ * @param[in] _flags  what d_internal_test_own_begin gave.
+ */
+static
+void
+d_internal_test_own_end(
+    int _flags
+)
+{
+    (void)_CrtSetDbgFlag(_flags);
+
+    return;
+}
+
+/**
+ * @brief malloc, DTest's own (d_internal_test_own_begin).
+ *
+ * @param[in] _size  the size.
+ * @return the block, or `NULL`.
+ */
+static
+void*
+d_internal_test_own_malloc(
+    size_t _size
+)
+{
+    const int   flags = d_internal_test_own_begin();
+    void* const block = (malloc)(_size);
+
+    d_internal_test_own_end(flags);
+
+    return block;
+}
+
+/**
+ * @brief calloc, DTest's own.
+ *
+ * @param[in] _count  how many.
+ * @param[in] _size   each one's size.
+ * @return the block, or `NULL`.
+ */
+static
+void*
+d_internal_test_own_calloc(
+    size_t _count,
+    size_t _size
+)
+{
+    const int   flags = d_internal_test_own_begin();
+    void* const block = (calloc)(_count,
+                                 _size);
+
+    d_internal_test_own_end(flags);
+
+    return block;
+}
+
+/**
+ * @brief realloc, DTest's own.
+ *
+ * @param[in] _block  the block, or `NULL`.
+ * @param[in] _size   its new size.
+ * @return the block, or `NULL`.
+ */
+static
+void*
+d_internal_test_own_realloc(
+    void*  _block,
+    size_t _size
+)
+{
+    const int   flags = d_internal_test_own_begin();
+    void* const block = (realloc)(_block,
+                                  _size);
+
+    d_internal_test_own_end(flags);
+
+    return block;
+}
+
+// malloc, calloc and realloc
+//   macros: in an MSVC debug build, every block this file takes is DTest's
+// own, so a test's leak check counts only what the test's code keeps.
+#undef malloc
+#undef calloc
+#undef realloc
+#define malloc(_size)          d_internal_test_own_malloc(_size)
+#define calloc(_count, _size)  d_internal_test_own_calloc(_count,           \
+                                                          _size)
+#define realloc(_block, _size) d_internal_test_own_realloc(_block,          \
+                                                           _size)
+#else
+    // d_internal_test_own_begin, d_internal_test_own_end
+    //   macros: nothing to mark where there is no debug heap.
+    #define d_internal_test_own_begin()     0
+    #define d_internal_test_own_end(_flags) ((void)(_flags))
+#endif  // D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
 
 // D_INTERNAL_TEST_SUITE_NONE
 //   constant: no node of this kind is open.
@@ -526,6 +673,43 @@ static void d_internal_test_suite_jobs_run(struct dj_test_suite*,
                                            size_t,
                                            int);
 #endif  // D_INTERNAL_TEST_SUITE_ANY_JOBS
+
+// D_INTERNAL_TEST_CHILD_FORK and the rest
+//   constants: an ending check's turn (section 31): it forks a child, runs
+// the program again, is this child's own, is passed by here, or can have no
+// child.
+#define D_INTERNAL_TEST_CHILD_FORK 0
+#define D_INTERNAL_TEST_CHILD_EXEC 1
+#define D_INTERNAL_TEST_CHILD_MINE 2
+#define D_INTERNAL_TEST_CHILD_SKIP 3
+#define D_INTERNAL_TEST_CHILD_NONE 4
+
+// the children's own, section 31's, which the endings, the run's start, its
+// walk and its attempts call
+static void d_internal_test_child_read(void);
+static int  d_internal_test_child_picks(const char*,
+                                        const char*,
+                                        const char*);
+static bool d_internal_test_child_top_spec(const struct dj_test_suite*);
+static int  d_internal_test_child_ending_turn(void);
+static void d_internal_test_child_ending_become(void);
+static bool d_internal_test_child_ending_skipped(void);
+static void d_internal_test_child_ending_note(bool);
+static bool d_internal_test_child_send(intptr_t,
+                                       const void*,
+                                       size_t);
+static void d_internal_test_child_at_exit(void);
+#if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
+static bool d_internal_test_child_ending_start(FILE*,
+                                               FILE*,
+                                               intptr_t*,
+                                               intptr_t*,
+                                               intptr_t*);
+#endif  // the program can be run again
+#if defined(_WIN32)
+static unsigned long d_internal_test_child_reap(intptr_t,
+                                                intptr_t);
+#endif  // _WIN32
 
 // D_INTERNAL_TEST_SUITE_PER_THREAD
 //   macro: what makes a variable each thread's own where worker threads run a
@@ -4044,6 +4228,12 @@ d_test_suite_new(void)
            0,
            sizeof(*suite));
     d_test_suite_options_init(&suite->options);
+
+    // the program run again: a suite made outside its test runs as a
+    // child's (section 31)
+    (void)d_test_child_prepare(0,
+                               NULL,
+                               &suite->options);
     d_test_progress_begin(&suite->progress,
                           &suite->options);
 
@@ -4227,6 +4417,9 @@ d_test_suite_options_init(
     _options->clock_rate    = (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_RATE;
     _options->clock_scope   = D_INTERNAL_TEST_SUITE_CLOCK_SCOPE;
 
+    // how a test's child starts (test_child.h)
+    _options->child = D_INTERNAL_TEST_SUITE_CHILD;
+
     return;
 }
 
@@ -4268,7 +4461,8 @@ d_internal_test_suite_synopsis(
         "          [--watch-run=CMD] [--watch-interval=MS]\n"
         "          [--shard=K/N] [--shard-by=HOW] [--no-shard-env]\n"
         "          [--list=FORMAT] [--no-type-names] [--clock-step=US]\n"
-        "          [--clock-rate=R] [--clock-scope=WHO] [--help]\n",
+        "          [--clock-rate=R] [--clock-scope=WHO] [--child=HOW]\n"
+        "          [--help]\n",
         (_program) ? _program : "tests");
 
     return;
@@ -4353,7 +4547,10 @@ d_internal_test_suite_usage_loop(
         "                      real time's multiple, 0 (frozen, the\n"
         "                      default) to 1000, three places at most\n"
         "  --clock-scope=WHO   thread (the default) or process: whose\n"
-        "                      clock a test's is\n");
+        "                      clock a test's is\n"
+        "  --child=HOW         fork (the default where it exists) or exec:\n"
+        "                      a test's child process, a fork of the run\n"
+        "                      or the program run again for the test\n");
 
     return;
 }
@@ -5107,6 +5304,31 @@ d_internal_test_suite_parse_clock(
                         "process") == 0)
         {
             _options->clock_scope = D_TEST_CLOCK_PROCESS;
+        }
+        else
+        {
+            return 0;
+        }
+
+        return 1;
+    }
+
+    // how a test's child starts (test_child.h)
+    if (strncmp(_arg,
+                "--child=",
+                8) == 0)
+    {
+        const char* const how = _arg + 8;
+
+        if (strcmp(how,
+                   "fork") == 0)
+        {
+            _options->child = D_TEST_CHILD_FORK;
+        }
+        else if (strcmp(how,
+                        "exec") == 0)
+        {
+            _options->child = D_TEST_CHILD_EXEC;
         }
         else
         {
@@ -6220,6 +6442,12 @@ d_test_suite_set_options(
 
     _suite->options = *_options;
 
+    // the program run again: a suite set outside its test runs as a child's
+    // (section 31)
+    (void)d_test_child_prepare(0,
+                               NULL,
+                               &_suite->options);
+
     // a run that lists its slowest tests times them (section 26), and so
     // does a run shared out by time, so its state file keeps the times the
     // next one shares by (section 27)
@@ -6652,10 +6880,13 @@ d_internal_test_suite_count_outside(
     }
 
     // the sink installed takes the check, with its values if it takes them
+    // what the sink keeps is DTest's own, past a test's leak check
     if ( (dj_internal_test_suite_sink)  &&
          (cut)                          &&
          (dj_internal_test_suite_sink->check_values) )
     {
+        const int own = d_internal_test_own_begin();
+
         dj_internal_test_suite_sink->check_values(
             dj_internal_test_suite_sink->context,
             _result,
@@ -6663,10 +6894,13 @@ d_internal_test_suite_count_outside(
             cut,
             _file,
             _line);
+        d_internal_test_own_end(own);
     }
     else if ( (dj_internal_test_suite_sink) &&
               (dj_internal_test_suite_sink->check) )
     {
+        const int own = d_internal_test_own_begin();
+
         dj_internal_test_suite_sink->check(
             dj_internal_test_suite_sink->context,
             _result,
@@ -6674,6 +6908,7 @@ d_internal_test_suite_count_outside(
             _message,
             _file,
             _line);
+        d_internal_test_own_end(own);
     }
     else if ( (!dj_internal_test_suite_sink) &&
               (!_result) )
@@ -7065,9 +7300,12 @@ d_test_suite_skip_current(
     {
         if (dj_internal_test_suite_sink->skip)
         {
+            const int own = d_internal_test_own_begin();
+
             dj_internal_test_suite_sink->skip(
                 dj_internal_test_suite_sink->context,
                 _reason);
+            d_internal_test_own_end(own);
         }
 
         return;
@@ -7116,9 +7354,12 @@ d_test_suite_note_current(
 
         if (text)
         {
+            const int own = d_internal_test_own_begin();
+
             dj_internal_test_suite_sink->note(
                 dj_internal_test_suite_sink->context,
                 text);
+            d_internal_test_own_end(own);
             free(text);
             recorded = true;
         }
@@ -8010,13 +8251,18 @@ d_internal_test_suite_attempt(
     const struct dj_test_check_sink* const outer_sink =
         dj_internal_test_suite_sink;
 
+    // the run's own test begins its children's count (section 31)
+    const bool top = d_internal_test_child_top_spec(_suite);
+
     dj_internal_test_suite_current = _suite;
     dj_internal_test_suite_sink    = NULL;
 
-    // the test, here or in a child process
+    // the test, here or in a child process; here in a child run again for an
+    // ending, whose ending is the test's own
     const bool returned =
 #if D_TEST_SUITE_HAS_ISOLATE
-        (_suite->options.timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE)
+        ( (_suite->options.timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE) &&
+          (d_test_child_isolates()) )
             ? d_internal_test_suite_isolate(_suite,
                                             _case)
             : d_internal_test_suite_cases(_suite,
@@ -8053,6 +8299,12 @@ d_internal_test_suite_attempt(
                                     NULL,
                                     NULL,
                                     0);
+    }
+
+    // its children's count ends with it
+    if (top)
+    {
+        d_test_child_top_end();
     }
 
     return;
@@ -8470,6 +8722,16 @@ d_internal_test_suite_picked(
     const char*           _tags
 )
 {
+    const int again = d_internal_test_child_picks(_module,
+                                                  _block,
+                                                  _name);
+
+    // the program run again keeps to the test it was run for (section 31)
+    if (again >= 0)
+    {
+        return (again == 1);
+    }
+
     // the filter, and a rerun
     if (!d_internal_test_suite_selected(_suite->options.filter,
                                         d_internal_test_suite_rerun(_suite),
@@ -10099,11 +10361,19 @@ d_internal_test_suite_print_notes(
     // leak checks asked for, with nothing to make them
     if (_suite->leak_told)
     {
+#if defined(_WIN32)
+        d_internal_test_suite_out_puts(_out,
+                                       "  leaks:   not checked: no leak "
+                                       "checker (build with MSVC's debug "
+                                       "runtime,\n           /MDd or "
+                                       "/MTd)\n");
+#else
         d_internal_test_suite_out_puts(_out,
                                        "  leaks:   not checked: no leak "
                                        "checker (run under valgrind, or "
                                        "build\n           with -fsanitize="
                                        "address or leak)\n");
+#endif  // _WIN32
     }
 
     return;
@@ -12751,6 +13021,12 @@ d_internal_test_suite_prepare(
                             : D_TEST_SUITE_EXIT_ERROR;
     }
 
+    // the program's arguments for a child run again; and a child's run made
+    // one (section 31)
+    (void)d_test_child_prepare(_argc,
+                               _argv,
+                               _options);
+
 #if !D_INTERNAL_TEST_SUITE_LISTENERS
     // the JUnit report is a listener: a build without them has none
     if (_options->report_junit)
@@ -14736,9 +15012,12 @@ d_internal_test_suite_place_note(
         // a sink that takes notes
         if (dj_internal_test_suite_sink->note)
         {
+            const int own = d_internal_test_own_begin();
+
             dj_internal_test_suite_sink->note(
                 dj_internal_test_suite_sink->context,
                 _note->text);
+            d_internal_test_own_end(own);
         }
     }
     else if (!_suite)
@@ -16022,6 +16301,13 @@ d_test_suite_take_stop(void)
         { "thread",  (int64_t)D_TEST_CLOCK_THREAD }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_child_names[] =
+    {
+        { "exec", (int64_t)D_TEST_CHILD_EXEC },
+        { "fork", (int64_t)D_TEST_CHILD_FORK }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -16308,7 +16594,12 @@ d_test_suite_take_stop(void)
                                  dj_internal_clock_scope_names,
                                  D_CFG_TEST_CLOCK_SCOPE,
                                  "whose clock a test's is: thread or "
-                                 "process")
+                                 "process"),
+        D_OPTION_ENV_CHOICE_KNOB("child",
+                                 dj_internal_child_names,
+                                 D_CFG_TEST_CHILD,
+                                 "how a test's child process starts: fork "
+                                 "or exec")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -16600,6 +16891,11 @@ d_test_suite_take_stop(void)
                                   _scope,
                                   "clock_scope",
                                   (int64_t)_out->clock_scope);
+        _out->child         = (int)d_internal_test_suite_env_int(
+                                  _env,
+                                  _scope,
+                                  "child",
+                                  (int64_t)_out->child);
 
         return;
     }
@@ -18300,70 +18596,72 @@ d_test_captured(
 //==============================================================================
 
 // dj_internal_test_ending
-//   variable: the ending check under way: its child, the pipe it says it
-// returned on, and where its output goes; and the last check's output.
+//   variable: the ending check under way: its child, a fork or the program
+// run again (section 31), the pipe it says how its expression went on, and
+// where its output goes; and the last check's output.
 static struct
 {
-    bool   forked;     // a child was made, and not yet judged
-    int    child;      // its process id
-    int    said;       // the pipe's reading end, in the parent
-    int    tell;       // its writing end, in the child
-    int    status;     // how the last child ended, as waitpid gave it
-    FILE*  out;        // the child's standard output
-    FILE*  err;        // its standard error
-    char*  out_text;   // the last check's child's standard output
-    size_t out_length;
-    char*  err_text;   // its standard error
-    size_t err_length;
+    bool          forked;      // a child was made, and not yet judged
+    bool          skip;        // the program run again passes this check by
+    intptr_t      child;       // its process: an id, or a HANDLE's value
+    intptr_t      job;         // its job on Windows; -1 for none
+    intptr_t      said;        // the pipe's reading end, in the parent
+    intptr_t      tell;        // its writing end, in the child
+    int           status;      // how the last child ended, as waitpid gave it
+    unsigned long code;        // its exit code, on Windows
+    FILE*         out;         // the child's standard output
+    FILE*         err;         // its standard error
+    char*         out_text;    // the last check's child's standard output
+    size_t        out_length;
+    char*         err_text;    // its standard error
+    size_t        err_length;
 } dj_internal_test_ending =
-    { false, 0, -1, -1, 0, NULL, NULL, NULL, 0u, NULL, 0u };
+    { false, false, 0, -1, -1, -1, 0, 0ul, NULL, NULL, NULL, 0u, NULL, 0u };
 
-/*
-d_test_ending_fork
-  The parent keeps the child and the pipe for d_test_ending_check; the child's
-standard output and error go to files the parent reads after.
-*/
-bool
-d_test_ending_fork(void)
+/**
+ * @brief Closes an ending check's output files, where it has them.
+ */
+static
+void
+d_internal_test_ending_files_close(void)
 {
-    dj_internal_test_ending.forked = false;
-
-    // a worker thread's test beside others: a fork would copy them mid-test
-    if (d_test_jobs_refuses("it checks an ending, in a child process"))
+    if (dj_internal_test_ending.out)
     {
-        return false;
+        (void)fclose(dj_internal_test_ending.out);
     }
 
-#if defined(_WIN32)
-    return false;
-#else
+    if (dj_internal_test_ending.err)
+    {
+        (void)fclose(dj_internal_test_ending.err);
+    }
+
+    dj_internal_test_ending.out = NULL;
+    dj_internal_test_ending.err = NULL;
+
+    return;
+}
+
+#if !defined(_WIN32)
+/**
+ * @brief Forks an ending check's child: its output to the files, the pipe
+ *        kept to say how its expression went.
+ *
+ * @return `true` in the child; `false` in the parent, with the child kept
+ *         when one was made.
+ */
+static
+bool
+d_internal_test_ending_fork_child(void)
+{
     int fds[2] = { -1, -1 };
 
-    dj_internal_test_ending.out = d_internal_test_capture_file();
-    dj_internal_test_ending.err = d_internal_test_capture_file();
-
-    // no files, or no pipe: no child
-    if ( (!dj_internal_test_ending.out)  ||
-         (!dj_internal_test_ending.err)  ||
-         (pipe(fds) != 0) )
+    // no pipe: no child
+    if (pipe(fds) != 0)
     {
-        if (dj_internal_test_ending.out)
-        {
-            (void)fclose(dj_internal_test_ending.out);
-        }
-
-        if (dj_internal_test_ending.err)
-        {
-            (void)fclose(dj_internal_test_ending.err);
-        }
-
-        dj_internal_test_ending.out = NULL;
-        dj_internal_test_ending.err = NULL;
+        d_internal_test_ending_files_close();
 
         return false;
     }
-
-    (void)fflush(NULL);
 
     const pid_t child = fork();
 
@@ -18372,10 +18670,7 @@ d_test_ending_fork(void)
     {
         (void)close(fds[0]);
         (void)close(fds[1]);
-        (void)fclose(dj_internal_test_ending.out);
-        (void)fclose(dj_internal_test_ending.err);
-        dj_internal_test_ending.out = NULL;
-        dj_internal_test_ending.err = NULL;
+        d_internal_test_ending_files_close();
 
         return false;
     }
@@ -18397,14 +18692,101 @@ d_test_ending_fork(void)
 
     (void)close(fds[1]);
     dj_internal_test_ending.forked = true;
-    dj_internal_test_ending.child  = (int)child;
+    dj_internal_test_ending.child  = (intptr_t)child;
     dj_internal_test_ending.said   = fds[0];
 
     return false;
+}
+#endif  // !_WIN32
+
+/*
+d_test_ending_fork
+  The parent keeps the child and the pipe for d_test_ending_check; the child's
+standard output and error go to files the parent reads after. A child is a
+fork, or the program run again as far as this check (section 31), which
+passes the checks before it by and runs this one as its own.
+*/
+bool
+d_test_ending_fork(void)
+{
+    dj_internal_test_ending.forked = false;
+    dj_internal_test_ending.skip   = false;
+
+    // counted first, as the program run again counts every check
+    const int turn = d_internal_test_child_ending_turn();
+
+    // the program run again: the checks before its own passed by
+    if (turn == D_INTERNAL_TEST_CHILD_SKIP)
+    {
+        dj_internal_test_ending.skip = true;
+
+        return false;
+    }
+
+    // its own check, whose expression it runs
+    if (turn == D_INTERNAL_TEST_CHILD_MINE)
+    {
+        d_internal_test_child_ending_become();
+
+        return true;
+    }
+
+    // a worker thread's test beside others: a fork would copy them mid-test
+    if (d_test_jobs_refuses("it checks an ending, in a child process"))
+    {
+        return false;
+    }
+
+    // no child to be had: not checked
+    if (turn == D_INTERNAL_TEST_CHILD_NONE)
+    {
+        return false;
+    }
+
+    dj_internal_test_ending.out = d_internal_test_capture_file();
+    dj_internal_test_ending.err = d_internal_test_capture_file();
+
+    // no files: no child
+    if ( (!dj_internal_test_ending.out) ||
+         (!dj_internal_test_ending.err) )
+    {
+        d_internal_test_ending_files_close();
+
+        return false;
+    }
+
+    (void)fflush(NULL);
+
+#if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
+    // the program run again, as far as this check
+    if (turn == D_INTERNAL_TEST_CHILD_EXEC)
+    {
+        dj_internal_test_ending.forked = d_internal_test_child_ending_start(
+            dj_internal_test_ending.out,
+            dj_internal_test_ending.err,
+            &dj_internal_test_ending.child,
+            &dj_internal_test_ending.job,
+            &dj_internal_test_ending.said);
+
+        // not started: no child
+        if (!dj_internal_test_ending.forked)
+        {
+            d_internal_test_ending_files_close();
+        }
+
+        return false;
+    }
+#endif  // the program can be run again
+
+#if defined(_WIN32)
+    d_internal_test_ending_files_close();
+
+    return false;
+#else
+    return d_internal_test_ending_fork_child();
 #endif  // _WIN32
 }
 
-#if !defined(_WIN32)
 /**
  * @brief Tells the parent how the child's expression went, on the ending's
  *        pipe: 'R' when it returned, 'T' when it threw. A write a signal
@@ -18422,30 +18804,19 @@ d_internal_test_ending_tell(char _said)
     static const char untold[] =
         "dtest: the child could not tell its parent how its expression "
         "went\n";
-    ssize_t           wrote    = -1;
-
-    // through signals
-    while ( ( (wrote = write(dj_internal_test_ending.tell,
-                             &_said,
-                             1u)) < 0 ) &&
-            (errno == EINTR) )
-    {
-    }
 
     // refused: said where the parent reads the child's output
-    if (wrote != 1)
+    if (!d_internal_test_child_send(dj_internal_test_ending.tell,
+                                    &_said,
+                                    1u))
     {
-        while ( ( (wrote = write(2,
-                                 untold,
-                                 sizeof(untold) - 1u)) < 0 ) &&
-                (errno == EINTR) )
-        {
-        }
+        (void)fputs(untold,
+                    stderr);
+        (void)fflush(stderr);
     }
 
     return;
 }
-#endif  // !_WIN32
 
 /*
 d_test_ending_returned
@@ -18455,11 +18826,9 @@ or buffers.
 bool
 d_test_ending_returned(void)
 {
-#if !defined(_WIN32)
     (void)fflush(NULL);
     d_internal_test_ending_tell('R');
     _exit(0);
-#endif  // !_WIN32
 
     return false;
 }
@@ -18471,11 +18840,9 @@ d_test_ending_threw
 bool
 d_test_ending_threw(void)
 {
-#if !defined(_WIN32)
     (void)fflush(NULL);
     d_internal_test_ending_tell('T');
     _exit(0);
-#endif  // !_WIN32
 
     return false;
 }
@@ -18485,8 +18852,9 @@ d_test_ending_threw(void)
  *
  * @param[out] _text   receives the text.
  * @param[in]  _size   its size.
- * @param[in]  _how    D_TEST_ENDS_EXIT or D_TEST_ENDS_SIGNAL.
- * @param[in]  _value  the code or signal, or D_TEST_ENDS_ANY.
+ * @param[in]  _how    D_TEST_ENDS_EXIT, D_TEST_ENDS_SIGNAL or
+ *                     D_TEST_ENDS_EXCEPTION.
+ * @param[in]  _value  the code, signal or exception, or D_TEST_ENDS_ANY.
  * @param[in]  _expr   the expression.
  */
 static
@@ -18501,7 +18869,7 @@ d_internal_test_ending_text(
 {
     const char* const expr = (_expr) ? _expr : "";
 
-    // by exit, or by a signal; a given one, or any
+    // by exit, by a signal or by an exception; a given one, or any
     if (_how == D_TEST_ENDS_EXIT)
     {
         (void)( (_value == D_TEST_ENDS_ANY)
@@ -18514,6 +18882,19 @@ d_internal_test_ending_text(
                                "%s exits with %d",
                                expr,
                                _value) );
+    }
+    else if (_how == D_TEST_ENDS_EXCEPTION)
+    {
+        (void)( (_value == D_TEST_ENDS_ANY)
+                    ? snprintf(_text,
+                               _size,
+                               "%s ends with an exception",
+                               expr)
+                    : snprintf(_text,
+                               _size,
+                               "%s ends with exception 0x%08lX",
+                               expr,
+                               (unsigned long)(unsigned int)_value) );
     }
     else
     {
@@ -18532,8 +18913,6 @@ d_internal_test_ending_text(
     return;
 }
 
-#if ( !defined(_WIN32) ||                                                      \
-      (D_INTERNAL_TEST_SUITE_ENDINGS_UNCHECKED != 0) )
 /**
  * @brief Records an ending check.
  *
@@ -18570,35 +18949,74 @@ d_internal_test_ending_record(
                                               _file,
                                               _line);
 }
-#endif  // a child, or unchecked endings that fail
 
-#if !defined(_WIN32)
+/**
+ * @brief Keeps an ending check's child's output for d_test_ending_output,
+ *        and closes its files.
+ */
+static
+void
+d_internal_test_ending_keep_output(void)
+{
+    free(dj_internal_test_ending.out_text);
+    free(dj_internal_test_ending.err_text);
+    dj_internal_test_ending.out_text =
+        d_internal_test_capture_read(dj_internal_test_ending.out,
+                                     &dj_internal_test_ending.out_length);
+    dj_internal_test_ending.err_text =
+        d_internal_test_capture_read(dj_internal_test_ending.err,
+                                     &dj_internal_test_ending.err_length);
+    d_internal_test_ending_files_close();
+
+    return;
+}
+
 /**
  * @brief Waits for an ending check's child: what it said on the pipe, its
  *        end, and its output, kept for d_test_ending_output.
  *
- * @return 'R' when it said its expression returned, 'T' when it threw, or
- *         0; the child's status is kept for d_internal_test_ending_judge.
+ * @return 'R' when it said its expression returned, 'T' when it threw, 'N'
+ *         when the program run again did not reach the check, 'A' when it
+ *         aborted (Windows), or 0; the child's end is kept for
+ *         d_internal_test_ending_judge.
  */
 static
 char
 d_internal_test_ending_wait(void)
 {
-    char    said   = 0;
-    ssize_t got    = 0;
-    int     status = 0;
+    char said = 0;
+    bool got  = false;
 
     dj_internal_test_ending.forked = false;
 
+#if defined(_WIN32)
+    DWORD read_count = 0;
+
     // whether it said how its expression went, until it closes its end
-    while ( ( (got = read(dj_internal_test_ending.said,
-                          &said,
-                          1u)) < 0 ) &&
+    got = ( (ReadFile((HANDLE)dj_internal_test_ending.said,
+                      &said,
+                      1u,
+                      &read_count,
+                      NULL)) &&
+            (read_count == 1u) );
+    (void)CloseHandle((HANDLE)dj_internal_test_ending.said);
+    dj_internal_test_ending.code =
+        d_internal_test_child_reap(dj_internal_test_ending.child,
+                                   dj_internal_test_ending.job);
+#else
+    ssize_t read_count = 0;
+    int     status     = 0;
+
+    // whether it said how its expression went, until it closes its end
+    while ( ( (read_count = read((int)dj_internal_test_ending.said,
+                                 &said,
+                                 1u)) < 0 ) &&
             (errno == EINTR) )
     {
     }
 
-    (void)close(dj_internal_test_ending.said);
+    got = (read_count == 1);
+    (void)close((int)dj_internal_test_ending.said);
 
     // its end, waited for through signals
     while ( (waitpid((pid_t)dj_internal_test_ending.child,
@@ -18609,31 +19027,135 @@ d_internal_test_ending_wait(void)
     }
 
     dj_internal_test_ending.status = status;
+#endif  // _WIN32
 
-    // its output, kept for d_test_ending_output
-    free(dj_internal_test_ending.out_text);
-    free(dj_internal_test_ending.err_text);
-    dj_internal_test_ending.out_text =
-        d_internal_test_capture_read(dj_internal_test_ending.out,
-                                     &dj_internal_test_ending.out_length);
-    dj_internal_test_ending.err_text =
-        d_internal_test_capture_read(dj_internal_test_ending.err,
-                                     &dj_internal_test_ending.err_length);
-    (void)fclose(dj_internal_test_ending.out);
-    (void)fclose(dj_internal_test_ending.err);
-    dj_internal_test_ending.out = NULL;
-    dj_internal_test_ending.err = NULL;
+    dj_internal_test_ending.said = -1;
+    dj_internal_test_ending.job  = -1;
+    d_internal_test_ending_keep_output();
 
-    return (got == 1) ? said : (char)0;
+    return (got) ? said : (char)0;
 }
+
+#if defined(_WIN32)
+/**
+ * @brief Judges a child on Windows by its exit code: a structured
+ *        exception's code, by its name, as a signal stands for it; or an
+ *        exit's, abort's 3 for SIGABRT as well.
+ *
+ * @param[in]  _how      D_TEST_ENDS_EXIT, _SIGNAL or _EXCEPTION.
+ * @param[in]  _value    the code, signal or exception, or D_TEST_ENDS_ANY.
+ * @param[out] _message  receives how it ended.
+ * @param[in]  _size     its size.
+ * @return `true` when it ended as asked.
+ */
+static
+bool
+d_internal_test_ending_judge_code(
+    int    _how,
+    int    _value,
+    char*  _message,
+    size_t _size
+)
+{
+    const unsigned long code      = dj_internal_test_ending.code;
+    const char* const   name      = d_test_exception_name(code);
+    const int           signal    = d_test_exception_signal(code);
+    const bool          exception = ( (name != NULL) ||
+                                      (code >= 0xC0000000ul) );
+
+    // a structured exception: its code, or the signal it stands for
+    if (exception)
+    {
+        (void)snprintf(_message,
+                       _size,
+                       "it ended with %s (exception 0x%08lX)",
+                       (name) ? name : "an exception",
+                       code);
+
+        return ( ( (_how == D_TEST_ENDS_EXCEPTION) &&
+                   ( (_value == D_TEST_ENDS_ANY) ||
+                     ((unsigned long)(unsigned int)_value == code) ) ) ||
+                 ( (_how == D_TEST_ENDS_SIGNAL)  &&
+                   (signal != 0)                 &&
+                   ( (_value == D_TEST_ENDS_ANY) ||
+                     (_value == signal) ) ) );
+    }
+
+    (void)snprintf(_message,
+                   _size,
+                   (code == 3ul) ? "it exited with %lu (abort's code)"
+                                 : "it exited with %lu",
+                   code);
+
+    return ( ( (_how == D_TEST_ENDS_EXIT) &&
+               ( (_value == D_TEST_ENDS_ANY) ||
+                 ((unsigned long)(unsigned int)_value == code) ) ) ||
+             ( (_how == D_TEST_ENDS_SIGNAL)  &&
+               (code == 3ul)                 &&
+               ( (_value == D_TEST_ENDS_ANY) ||
+                 (_value == SIGABRT) ) ) );
+}
+#else
+/**
+ * @brief Judges a child on POSIX by its status: an exit's code, or a
+ *        signal's; no child ends by a structured exception here.
+ *
+ * @param[in]  _how      D_TEST_ENDS_EXIT, _SIGNAL or _EXCEPTION.
+ * @param[in]  _value    the code, signal or exception, or D_TEST_ENDS_ANY.
+ * @param[out] _message  receives how it ended.
+ * @param[in]  _size     its size.
+ * @return `true` when it ended as asked.
+ */
+static
+bool
+d_internal_test_ending_judge_code(
+    int    _how,
+    int    _value,
+    char*  _message,
+    size_t _size
+)
+{
+    const int status = dj_internal_test_ending.status;
+
+    if (WIFEXITED(status))
+    {
+        (void)snprintf(_message,
+                       _size,
+                       "it exited with %d",
+                       WEXITSTATUS(status));
+
+        return ( (_how == D_TEST_ENDS_EXIT) &&
+                 ( (_value == D_TEST_ENDS_ANY) ||
+                   (WEXITSTATUS(status) == _value) ) );
+    }
+
+    if (WIFSIGNALED(status))
+    {
+        (void)snprintf(_message,
+                       _size,
+                       "it ended with signal %d",
+                       WTERMSIG(status));
+
+        return ( (_how == D_TEST_ENDS_SIGNAL) &&
+                 ( (_value == D_TEST_ENDS_ANY) ||
+                   (WTERMSIG(status) == _value) ) );
+    }
+
+    (void)snprintf(_message,
+                   _size,
+                   "it ended in a way it could not be told");
+
+    return false;
+}
+#endif  // _WIN32
 
 /**
  * @brief Judges how an ending check's child ended against how it should
  *        have, and says how it did.
  *
- * @param[in]  _said     what the child said: 'R', 'T' or 0.
- * @param[in]  _how      D_TEST_ENDS_EXIT or D_TEST_ENDS_SIGNAL.
- * @param[in]  _value    the code or signal, or D_TEST_ENDS_ANY.
+ * @param[in]  _said     what the child said: 'R', 'T', 'N', 'A' or 0.
+ * @param[in]  _how      D_TEST_ENDS_EXIT, _SIGNAL or _EXCEPTION.
+ * @param[in]  _value    the code, signal or exception, or D_TEST_ENDS_ANY.
  * @param[out] _message  receives how it ended.
  * @param[in]  _size     its size.
  * @return `true` when it ended as asked.
@@ -18648,9 +19170,6 @@ d_internal_test_ending_judge(
     size_t _size
 )
 {
-    const int status = dj_internal_test_ending.status;
-    bool      held   = false;
-
     // its expression returned or threw, so it ended neither way asked
     if ( (_said == 'R') ||
          (_said == 'T') )
@@ -18659,42 +19178,47 @@ d_internal_test_ending_judge(
                        _size,
                        (_said == 'R') ? "it returned"
                                       : "it threw an exception");
-    }
-    else if (WIFEXITED(status))
-    {
-        held = ( (_how == D_TEST_ENDS_EXIT) &&
-                 ( (_value == D_TEST_ENDS_ANY) ||
-                   (WEXITSTATUS(status) == _value) ) );
-        (void)snprintf(_message,
-                       _size,
-                       "it exited with %d",
-                       WEXITSTATUS(status));
-    }
-    else if (WIFSIGNALED(status))
-    {
-        held = ( (_how == D_TEST_ENDS_SIGNAL) &&
-                 ( (_value == D_TEST_ENDS_ANY) ||
-                   (WTERMSIG(status) == _value) ) );
-        (void)snprintf(_message,
-                       _size,
-                       "it ended with signal %d",
-                       WTERMSIG(status));
-    }
-    else
-    {
-        (void)snprintf(_message,
-                       _size,
-                       "it ended in a way it could not be told");
+
+        return false;
     }
 
-    return held;
+#if defined(_WIN32)
+    // abort, which the child's handler told: SIGABRT, as POSIX has it
+    if (_said == 'A')
+    {
+        (void)snprintf(_message,
+                       _size,
+                       "it ended with signal %d (abort)",
+                       SIGABRT);
+
+        return ( (_how == D_TEST_ENDS_SIGNAL) &&
+                 ( (_value == D_TEST_ENDS_ANY) ||
+                   (_value == SIGABRT) ) );
+    }
+#endif  // _WIN32
+
+    // the program run again went another way, and never reached the check
+    if (_said == 'N')
+    {
+        (void)snprintf(_message,
+                       _size,
+                       "the program run again did not reach this check: "
+                       "its test went another way there");
+
+        return false;
+    }
+
+    return d_internal_test_ending_judge_code(_how,
+                                             _value,
+                                             _message,
+                                             _size);
 }
-#endif  // !_WIN32
 
 /*
 d_test_ending_check
   With no child, the check was not run: a note, or a failure, as
-D_CFG_TEST_ENDINGS_UNCHECKED says.
+D_CFG_TEST_ENDINGS_UNCHECKED says. The program run again passes the checks
+before its own by, as held, and records nothing of them.
 */
 bool
 d_test_ending_check(
@@ -18708,6 +19232,14 @@ d_test_ending_check(
 )
 {
     char text[1024] = {0};
+
+    // a check the program run again passes by, as the parent had it
+    if (dj_internal_test_ending.skip)
+    {
+        dj_internal_test_ending.skip = false;
+
+        return d_internal_test_child_ending_skipped();
+    }
 
     d_internal_test_ending_text(text,
                                 sizeof(text),
@@ -18727,43 +19259,46 @@ d_test_ending_check(
                                         "not checked: %s (no child "
                                         "process to run it in)",
                                         text) );
+        d_internal_test_child_ending_note(true);
 
         return true;
 #else
-        return d_internal_test_ending_record(_suite,
-                                             _in_run,
-                                             false,
-                                             text,
-                                             "not checked: no child process "
-                                             "to run it in",
-                                             _file,
-                                             _line);
+        const bool refused = d_internal_test_ending_record(
+                                 _suite,
+                                 _in_run,
+                                 false,
+                                 text,
+                                 "not checked: no child process to run it "
+                                 "in",
+                                 _file,
+                                 _line);
+
+        d_internal_test_child_ending_note(refused);
+
+        return refused;
 #endif  // D_INTERNAL_TEST_SUITE_ENDINGS_UNCHECKED == 0
     }
 
-#if defined(_WIN32)
-    // no child is made here, so none is judged
-    (void)_file;
-    (void)_line;
-
-    return false;
-#else
-    char       message[128] = {0};
+    char       message[160] = {0};
     const char said         = d_internal_test_ending_wait();
     const bool held         = d_internal_test_ending_judge(said,
                                                            _how,
                                                            _value,
                                                            message,
                                                            sizeof(message));
+    const bool result       = d_internal_test_ending_record(
+                                  _suite,
+                                  _in_run,
+                                  held,
+                                  text,
+                                  (held) ? NULL : message,
+                                  _file,
+                                  _line);
 
-    return d_internal_test_ending_record(_suite,
-                                         _in_run,
-                                         held,
-                                         text,
-                                         (held) ? NULL : message,
-                                         _file,
-                                         _line);
-#endif  // _WIN32
+    // what it gave, for a child run again for a check after it
+    d_internal_test_child_ending_note(result);
+
+    return result;
 }
 
 /*
@@ -18826,8 +19361,43 @@ d_test_leak_checker(void)
     return D_TEST_LEAK_LSAN;
 #endif  // D_INTERNAL_TEST_SUITE_HAS_LSAN
 
+#if D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
+    // MSVC's debug runtime
+    return D_TEST_LEAK_CRT;
+#else
     return D_TEST_LEAK_NONE;
+#endif  // D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
 }
+
+#if D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
+/**
+ * @brief The C runtime's debug heap's count of bytes in use, in the blocks a
+ *        program allocates (its normal and client blocks, not the runtime's
+ *        own).
+ *
+ * @param[out] _blocks  receives the blocks; may be `NULL`.
+ * @return the bytes.
+ */
+static
+size_t
+d_internal_test_leak_crt(
+    size_t* _blocks
+)
+{
+    _CrtMemState state;
+
+    _CrtMemCheckpoint(&state);
+
+    if (_blocks)
+    {
+        *_blocks = (size_t)(state.lCounts[_NORMAL_BLOCK] +
+                            state.lCounts[_CLIENT_BLOCK]);
+    }
+
+    return (size_t)(state.lSizes[_NORMAL_BLOCK] +
+                    state.lSizes[_CLIENT_BLOCK]);
+}
+#endif  // D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
 
 #if D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
 /**
@@ -18899,6 +19469,14 @@ d_test_leak_mark(void)
     }
 #endif  // D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
 
+#if D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
+    // the debug heap's bytes in use
+    if (d_test_leak_checker() == D_TEST_LEAK_CRT)
+    {
+        return d_internal_test_leak_crt(NULL);
+    }
+#endif  // D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
+
     return 0u;
 }
 
@@ -18951,6 +19529,34 @@ d_test_leak_found(
         return true;
     }
 #endif  // D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+
+#if D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
+    // the debug heap: bytes in use past the mark
+    if (checker == D_TEST_LEAK_CRT)
+    {
+        size_t       blocks = 0u;
+        const size_t bytes  = d_internal_test_leak_crt(&blocks);
+
+        // as many as at the mark, or fewer: none of this test's
+        if (bytes <= _mark)
+        {
+            return false;
+        }
+
+        // what it leaked
+        if (_message)
+        {
+            (void)snprintf(_message,
+                           _size,
+                           "it leaked %lu bytes (the C runtime's debug heap; "
+                           "%lu blocks are in use in all)",
+                           (unsigned long)(bytes - _mark),
+                           (unsigned long)blocks);
+        }
+
+        return true;
+    }
+#endif  // D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
 
 #if (D_INTERNAL_TEST_SUITE_HAS_LSAN != 0)
     // LeakSanitizer: any, until the first
@@ -22505,9 +23111,12 @@ d_test_suite_plan(
         if ( (dj_internal_test_suite_sink) &&
              (dj_internal_test_suite_sink->plan) )
         {
+            const int own = d_internal_test_own_begin();
+
             dj_internal_test_suite_sink->plan(
                 dj_internal_test_suite_sink->context,
                 _count);
+            d_internal_test_own_end(own);
 
             return true;
         }
@@ -22708,10 +23317,13 @@ d_internal_test_suite_mark(
         if ( (dj_internal_test_suite_sink) &&
              (dj_internal_test_suite_sink->mark) )
         {
+            const int own = d_internal_test_own_begin();
+
             dj_internal_test_suite_sink->mark(
                 dj_internal_test_suite_sink->context,
                 _mark,
                 _reason);
+            d_internal_test_own_end(own);
 
             return true;
         }
@@ -36971,3 +37583,2254 @@ d_internal_test_suite_faults_close(
 
     return;
 }
+
+
+//==============================================================================
+// 31. A TEST'S CHILD, THE PROGRAM RUN AGAIN
+//==============================================================================
+
+// dj_internal_test_exception
+//   struct: a structured exception a child on Windows may end with: its code,
+// the signal it stands for in an ending check, and its name in a report.
+struct dj_internal_test_exception
+{
+    unsigned long code;
+    int           signal;
+    const char*   name;
+};
+
+// dj_internal_test_exceptions
+//   variable: the exceptions DTest names, by code.
+static const struct dj_internal_test_exception
+dj_internal_test_exceptions[] =
+{
+    { 0x80000002ul, 0,       "a misaligned access" },
+    { 0x80000003ul, 0,       "a breakpoint" },
+    { 0xC0000005ul, SIGSEGV, "an access violation" },
+    { 0xC0000006ul, SIGSEGV, "an in-page error" },
+    { 0xC000001Dul, SIGILL,  "an illegal instruction" },
+    { 0xC000008Cul, SIGSEGV, "an array bound exceeded" },
+    { 0xC000008Dul, SIGFPE,  "a denormal floating-point operand" },
+    { 0xC000008Eul, SIGFPE,  "a floating-point divide by zero" },
+    { 0xC000008Ful, SIGFPE,  "an inexact floating-point result" },
+    { 0xC0000090ul, SIGFPE,  "an invalid floating-point operation" },
+    { 0xC0000091ul, SIGFPE,  "a floating-point overflow" },
+    { 0xC0000092ul, SIGFPE,  "a floating-point stack check" },
+    { 0xC0000093ul, SIGFPE,  "a floating-point underflow" },
+    { 0xC0000094ul, SIGFPE,  "an integer divide by zero" },
+    { 0xC0000095ul, SIGFPE,  "an integer overflow" },
+    { 0xC0000096ul, SIGILL,  "a privileged instruction" },
+    { 0xC00000FDul, SIGSEGV, "a stack overflow" },
+    { 0xC000013Aul, SIGINT,  "a Ctrl+C" },
+    { 0xC0000374ul, SIGABRT, "a corrupted heap" },
+    { 0xC0000409ul, SIGABRT, "a fast fail (abort, or a failed security "
+                             "check)" },
+    { 0xC0000417ul, SIGABRT, "an invalid parameter to the C runtime" },
+    { 0xE06D7363ul, SIGABRT, "an unhandled C++ exception" }
+};
+
+/**
+ * @brief The entry for a structured exception's code.
+ *
+ * @param[in] _code  the code.
+ * @return the entry, or `NULL` for a code DTest does not know.
+ */
+static
+const struct dj_internal_test_exception*
+d_internal_test_exception_find(
+    unsigned long _code
+)
+{
+    const size_t count = sizeof(dj_internal_test_exceptions) /
+                         sizeof(dj_internal_test_exceptions[0]);
+
+    for (size_t i = 0u; i < count; i++)
+    {
+        if (dj_internal_test_exceptions[i].code == (_code & 0xFFFFFFFFul))
+        {
+            return &dj_internal_test_exceptions[i];
+        }
+    }
+
+    return NULL;
+}
+
+/*
+d_test_exception_name
+  A table, the same on every platform, so a report read elsewhere names it.
+*/
+const char*
+d_test_exception_name(
+    unsigned long _code
+)
+{
+    const struct dj_internal_test_exception* const found =
+        d_internal_test_exception_find(_code);
+
+    return (found) ? found->name : NULL;
+}
+
+/*
+d_test_exception_signal
+  As d_test_exception_name.
+*/
+int
+d_test_exception_signal(
+    unsigned long _code
+)
+{
+    const struct dj_internal_test_exception* const found =
+        d_internal_test_exception_find(_code);
+
+    return (found) ? found->signal : 0;
+}
+
+// D_INTERNAL_TEST_CHILD_ENDING
+//   constant: what the program run again is for, the first letter of its
+// variable's value: an ending check's expression.
+#define D_INTERNAL_TEST_CHILD_ENDING 'E'
+
+// dj_internal_test_child_argc, dj_internal_test_child_argv
+//   variables: the program's arguments, as a runner was given them, which a
+// child run again on POSIX takes; Windows takes its command line whole.
+static int    dj_internal_test_child_argc = 0;
+static char** dj_internal_test_child_argv = NULL;
+
+// dj_internal_test_child_run_how
+//   variable: how the program's own run asked its children to start, which
+// the suites its tests run take too: D_TEST_CHILD_FORK or _EXEC.
+static int dj_internal_test_child_run_how = D_INTERNAL_TEST_SUITE_CHILD;
+
+#if defined(_WIN32)
+// dj_internal_test_child_home
+//   variable: the working directory the run began in, where a child run
+// again starts, whatever directory a test has moved to; kept for the
+// process's life.
+static wchar_t* dj_internal_test_child_home = NULL;
+
+// dj_internal_test_child_start_env
+//   variable: the environment the run began with, a block as Windows keeps
+// one, which a child run again starts with, whatever a test has set since;
+// kept for the process's life.
+static wchar_t* dj_internal_test_child_start_env = NULL;
+#elif D_TEST_SUITE_HAS_WATCH
+// dj_internal_test_child_home
+//   variable: as Windows', in the system's own bytes.
+static char* dj_internal_test_child_home = NULL;
+
+// dj_internal_test_child_exe
+//   variable: the program's own file, found as the run began, before a test
+// moved anywhere; kept for the process's life.
+static char* dj_internal_test_child_exe = NULL;
+
+// dj_internal_test_child_start_env
+//   variable: the environment the run began with, its NAME=value strings
+// and a NULL after them, which a child run again starts with; kept for the
+// process's life.
+static char** dj_internal_test_child_start_env = NULL;
+#endif  // the platform
+
+// dj_internal_test_child_past
+//   struct: what one ending check gave: its verdict, and its child's output,
+// which d_test_ending_output gives after it.
+struct dj_internal_test_child_past
+{
+    bool   held;
+    char*  out;         // owned; may be NULL
+    size_t out_length;
+    char*  err;         // owned; may be NULL
+    size_t err_length;
+};
+
+// dj_internal_test_child_self
+//   variable: this process, where it is a test's child run again: what for,
+// the pipe and files it tells and writes on, and the test it runs.
+static struct
+{
+    bool     read;     // the environment was read
+    bool     again;    // this process is a child run again
+    char     kind;     // D_INTERNAL_TEST_CHILD_ENDING
+    intptr_t tell;     // the pipe's writing end: a descriptor or a HANDLE
+    intptr_t out;      // an ending's output file, the same
+    intptr_t err;      // its error file
+    intptr_t given;    // the file of what the checks before its own gave
+    unsigned ordinal;  // which ending check under its path
+    char*    path;     // the test the run began with, module/block/name
+    bool     reached;  // what it was run for was reached
+} dj_internal_test_child_self =
+    { false, false, 0, -1, -1, -1, -1, 0u, NULL, false };
+
+// dj_internal_test_child_top
+//   variable: the thread's test the run itself began, under which ending
+// checks are counted; each thread's own where worker threads run tests side
+// by side.
+static D_INTERNAL_TEST_SUITE_PER_THREAD struct
+{
+    bool     on;        // an attempt is under way
+    char*    path;      // its path; NULL where it has none
+    unsigned endings;   // the ending checks under it so far
+    struct dj_internal_test_child_past* past;  // each check's, in order
+    size_t   past_count;
+    size_t   past_room;
+} dj_internal_test_child_top;
+
+// dj_internal_test_child_given
+//   variable: in a child run again for an ending, what the checks before its
+// own gave in the parent, which it gives as it passes them by.
+static struct
+{
+    struct dj_internal_test_child_past* past;
+    size_t                              count;
+} dj_internal_test_child_given = { NULL, 0u };
+
+/**
+ * @brief A copy of a text, as the children keep their paths.
+ *
+ * @param[in] _text  the text.
+ * @return the copy, the caller's to free; or `NULL`.
+ */
+static
+char*
+d_internal_test_child_copy(
+    const char* _text
+)
+{
+    const size_t length = strlen(_text);
+    char* const  copy   = (char*)malloc(length + 1u);
+
+    if (copy)
+    {
+        memcpy(copy,
+               _text,
+               length + 1u);
+    }
+
+    return copy;
+}
+
+/**
+ * @brief Frees what ending checks gave.
+ *
+ * @param[in,out] _past   the list; freed.
+ * @param[in]     _count  how many.
+ */
+static
+void
+d_internal_test_child_past_free(
+    struct dj_internal_test_child_past* _past,
+    size_t                              _count
+)
+{
+    for (size_t i = 0u; i < _count; i++)
+    {
+        free(_past[i].out);
+        free(_past[i].err);
+    }
+
+    free(_past);
+
+    return;
+}
+
+/**
+ * @brief A copy of bytes, NUL after them.
+ *
+ * @param[in] _bytes   the bytes, or `NULL`.
+ * @param[in] _length  how many.
+ * @return the copy, the caller's to free; `NULL` for none.
+ */
+static
+char*
+d_internal_test_child_bytes(
+    const char* _bytes,
+    size_t      _length
+)
+{
+    char* const copy = (_bytes) ? (char*)malloc(_length + 1u) : NULL;
+
+    if (copy)
+    {
+        memcpy(copy,
+               _bytes,
+               _length);
+        copy[_length] = '\0';
+    }
+
+    return copy;
+}
+
+/*
+d_internal_test_child_ending_note
+  Under the run's own test only: a child run again is started from it.
+*/
+static
+void
+d_internal_test_child_ending_note(
+    bool _held
+)
+{
+    if (!dj_internal_test_child_top.on)
+    {
+        return;
+    }
+
+    // room for one more
+    if (dj_internal_test_child_top.past_count ==
+            dj_internal_test_child_top.past_room)
+    {
+        const size_t room = (dj_internal_test_child_top.past_room)
+                                ? (dj_internal_test_child_top.past_room * 2u)
+                                : 8u;
+        struct dj_internal_test_child_past* const grown =
+            (struct dj_internal_test_child_past*)realloc(
+                dj_internal_test_child_top.past,
+                room * sizeof(*grown));
+
+        if (!grown)
+        {
+            return;
+        }
+
+        dj_internal_test_child_top.past      = grown;
+        dj_internal_test_child_top.past_room = room;
+    }
+
+    struct dj_internal_test_child_past* const at =
+        &dj_internal_test_child_top.past[dj_internal_test_child_top.past_count];
+
+    at->held       = _held;
+    at->out_length = dj_internal_test_ending.out_length;
+    at->err_length = dj_internal_test_ending.err_length;
+    at->out        = d_internal_test_child_bytes(
+                         dj_internal_test_ending.out_text,
+                         dj_internal_test_ending.out_length);
+    at->err        = d_internal_test_child_bytes(
+                         dj_internal_test_ending.err_text,
+                         dj_internal_test_ending.err_length);
+    dj_internal_test_child_top.past_count++;
+
+    return;
+}
+
+#if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
+/**
+ * @brief Writes what the ending checks before the one a child is started for
+ *        gave, to a file the child reads: a line "H OUT ERR" for each, its
+ *        verdict and its outputs' lengths, then its outputs.
+ *
+ * @param[in] _before  how many checks came before it.
+ * @return the file, at its start; or `NULL`.
+ */
+static
+FILE*
+d_internal_test_child_given_write(
+    unsigned _before
+)
+{
+    FILE* const file = d_internal_test_capture_file();
+
+    if (!file)
+    {
+        return NULL;
+    }
+
+    for (size_t i = 0u; ( (i < (size_t)_before) &&
+                          (i < dj_internal_test_child_top.past_count) ); i++)
+    {
+        const struct dj_internal_test_child_past* const at =
+            &dj_internal_test_child_top.past[i];
+
+        (void)fprintf(file,
+                      "%c %lu %lu\n",
+                      (at->held) ? '1' : '0',
+                      (unsigned long)((at->out) ? at->out_length : 0u),
+                      (unsigned long)((at->err) ? at->err_length : 0u));
+
+        if (at->out)
+        {
+            (void)fwrite(at->out,
+                         1u,
+                         at->out_length,
+                         file);
+        }
+
+        if (at->err)
+        {
+            (void)fwrite(at->err,
+                         1u,
+                         at->err_length,
+                         file);
+        }
+    }
+
+    (void)fflush(file);
+    (void)fseek(file,
+                0L,
+                SEEK_SET);
+
+    return file;
+}
+
+/**
+ * @brief Reads, in a child run again for an ending, what the checks before
+ *        its own gave in the parent, from the file it was given.
+ *
+ * @param[in] _given  the file's descriptor or HANDLE.
+ */
+static
+void
+d_internal_test_child_given_read(
+    intptr_t _given
+)
+{
+#if defined(_WIN32)
+    const int fd = _open_osfhandle(_given,
+                                   0);
+#else
+    const int fd = (int)_given;
+#endif  // _WIN32
+#if defined(_WIN32)
+    FILE* const file = (fd >= 0) ? _fdopen(fd,
+                                           "rb") : NULL;
+#else
+    FILE* const file = (fd >= 0) ? fdopen(fd,
+                                          "rb") : NULL;
+#endif  // _WIN32
+    char          line[64]   = {0};
+    unsigned long out_length = 0ul;
+    unsigned long err_length = 0ul;
+    char*         end        = NULL;
+
+    if (!file)
+    {
+        return;
+    }
+
+    // each check's line, "H OUT ERR", then its outputs
+    while (fgets(line,
+                 (int)sizeof(line),
+                 file))
+    {
+        const char held = line[0];
+
+        out_length = strtoul(line + 1,
+                             &end,
+                             10);
+        err_length = strtoul(end,
+                             &end,
+                             10);
+
+        // not such a line: the record ends
+        if ( ( (held != '0') &&
+               (held != '1') ) ||
+             (*end != '\n') )
+        {
+            break;
+        }
+
+        struct dj_internal_test_child_past* const grown =
+            (struct dj_internal_test_child_past*)realloc(
+                dj_internal_test_child_given.past,
+                (dj_internal_test_child_given.count + 1u) * sizeof(*grown));
+
+        if (!grown)
+        {
+            break;
+        }
+
+        dj_internal_test_child_given.past = grown;
+
+        struct dj_internal_test_child_past* const at =
+            &grown[dj_internal_test_child_given.count];
+
+        at->held       = (held == '1');
+        at->out_length = (size_t)out_length;
+        at->err_length = (size_t)err_length;
+        at->out        = (char*)malloc((size_t)out_length + 1u);
+        at->err        = (char*)malloc((size_t)err_length + 1u);
+
+        if ( (!at->out)                           ||
+             (!at->err)                           ||
+             (fread(at->out,
+                    1u,
+                    (size_t)out_length,
+                    file) != (size_t)out_length)  ||
+             (fread(at->err,
+                    1u,
+                    (size_t)err_length,
+                    file) != (size_t)err_length) )
+        {
+            free(at->out);
+            free(at->err);
+
+            break;
+        }
+
+        at->out[out_length] = '\0';
+        at->err[err_length] = '\0';
+        dj_internal_test_child_given.count++;
+    }
+
+    (void)fclose(file);
+
+    return;
+}
+#endif  // the program can be run again
+
+/*
+d_internal_test_child_ending_skipped
+  The check's verdict as the parent had it, and its output for the code after
+it; a check the parent never told of holds, with no output.
+*/
+static
+bool
+d_internal_test_child_ending_skipped(void)
+{
+    const size_t index = (size_t)dj_internal_test_child_top.endings;
+
+    free(dj_internal_test_ending.out_text);
+    free(dj_internal_test_ending.err_text);
+    dj_internal_test_ending.out_text   = NULL;
+    dj_internal_test_ending.err_text   = NULL;
+    dj_internal_test_ending.out_length = 0u;
+    dj_internal_test_ending.err_length = 0u;
+
+    // past the record: as held
+    if ( (index == 0u) ||
+         (index > dj_internal_test_child_given.count) )
+    {
+        return true;
+    }
+
+    const struct dj_internal_test_child_past* const at =
+        &dj_internal_test_child_given.past[index - 1u];
+
+    dj_internal_test_ending.out_text   =
+        d_internal_test_child_bytes(at->out,
+                                    at->out_length);
+    dj_internal_test_ending.err_text   =
+        d_internal_test_child_bytes(at->err,
+                                    at->err_length);
+    dj_internal_test_ending.out_length = at->out_length;
+    dj_internal_test_ending.err_length = at->err_length;
+
+    return at->held;
+}
+
+/*
+d_internal_test_child_send
+  Every byte, or false: through signals on POSIX, in pieces on Windows.
+*/
+static
+bool
+d_internal_test_child_send(
+    intptr_t    _tell,
+    const void* _bytes,
+    size_t      _length
+)
+{
+    const char* at = (const char*)_bytes;
+
+    // no pipe to tell on
+    if (_tell == -1)
+    {
+        return false;
+    }
+
+    while (_length != 0u)
+    {
+#if defined(_WIN32)
+        DWORD       wrote = 0;
+        const DWORD part  = (_length > 0x10000u) ? 0x10000u : (DWORD)_length;
+
+        if ( (!WriteFile((HANDLE)_tell,
+                         at,
+                         part,
+                         &wrote,
+                         NULL)) ||
+             (wrote == 0) )
+        {
+            return false;
+        }
+#else
+        const ssize_t wrote = write((int)_tell,
+                                    at,
+                                    _length);
+
+        if (wrote < 0)
+        {
+            if (errno == EINTR)
+            {
+                continue;
+            }
+
+            return false;
+        }
+#endif  // _WIN32
+
+        at      += wrote;
+        _length -= (size_t)wrote;
+    }
+
+    return true;
+}
+
+/*
+d_test_child_again
+  Read with the environment, before a runner's first run.
+*/
+bool
+d_test_child_again(void)
+{
+    d_internal_test_child_read();
+
+    return dj_internal_test_child_self.again;
+}
+
+/*
+d_test_child_can_exec
+  As d_test_child_how decides it.
+*/
+bool
+d_test_child_can_exec(void)
+{
+#if defined(_WIN32)
+    return true;
+#elif D_TEST_SUITE_HAS_WATCH
+    return ( (dj_internal_test_child_argv) &&
+             (dj_internal_test_child_argc > 0) );
+#else
+    return false;
+#endif  // the platform
+}
+
+/*
+d_test_child_how
+  Windows has only the one way. Elsewhere the run's options choose, the
+current suite's first, and exec needs the program's arguments.
+*/
+int
+d_test_child_how(void)
+{
+#if defined(_WIN32)
+    return D_TEST_CHILD_EXEC;
+#elif D_TEST_SUITE_HAS_WATCH
+    const struct dj_test_suite* const suite = dj_internal_test_suite_current;
+    const int                         how   =
+        ( (dj_internal_test_child_run_how == D_TEST_CHILD_EXEC) ||
+          ( (suite) &&
+            (suite->options.child == D_TEST_CHILD_EXEC) ) )
+            ? D_TEST_CHILD_EXEC
+            : D_TEST_CHILD_FORK;
+
+    return ( (how == D_TEST_CHILD_EXEC)     &&
+             (dj_internal_test_child_argv)  &&
+             (dj_internal_test_child_argc > 0) ) ? D_TEST_CHILD_EXEC
+                                                 : D_TEST_CHILD_FORK;
+#else
+    return D_TEST_CHILD_FORK;
+#endif  // the platform
+}
+
+/*
+d_test_child_args
+  Kept as given: main's arguments outlive the run.
+*/
+void
+d_test_child_args(
+    int    _argc,
+    char** _argv
+)
+{
+    // the first runner's, the program's own
+    if ( (!dj_internal_test_child_argv)  &&
+         (_argc > 0)                     &&
+         (_argv) )
+    {
+        dj_internal_test_child_argc = _argc;
+        dj_internal_test_child_argv = _argv;
+    }
+
+    return;
+}
+
+/**
+ * @brief Reads one number of the child's variable, and the ';' after it.
+ *
+ * @param[in,out] _at     where the number starts; moved past its ';'.
+ * @param[out]    _value  receives it.
+ * @return `true` when a number and its ';' were there.
+ */
+static
+bool
+d_internal_test_child_number(
+    const char** _at,
+    intptr_t*    _value
+)
+{
+    char*            end   = NULL;
+    const long long  value = strtoll(*_at,
+                                     &end,
+                                     10);
+
+    if ( (end == *_at) ||
+         (*end != ';') )
+    {
+        return false;
+    }
+
+    *_value = (intptr_t)value;
+    *_at    = end + 1;
+
+    return true;
+}
+
+/**
+ * @brief Keeps a handle a child was given from its own children: the test's
+ *        child processes do not hold the pipe open.
+ *
+ * @param[in] _handle  a descriptor or a HANDLE's value; -1 for none.
+ */
+static
+void
+d_internal_test_child_keep(
+    intptr_t _handle
+)
+{
+    if (_handle == -1)
+    {
+        return;
+    }
+
+#if defined(_WIN32)
+    (void)SetHandleInformation((HANDLE)_handle,
+                               HANDLE_FLAG_INHERIT,
+                               0);
+#elif D_TEST_SUITE_HAS_WATCH
+    (void)fcntl((int)_handle,
+                F_SETFD,
+                FD_CLOEXEC);
+#endif  // the platform
+
+    return;
+}
+
+/**
+ * @brief Reads the variable that makes this process a test's child run
+ *        again, once, and takes it away, so the test's own children do not
+ *        read it: "E;TELL;OUT;ERR;GIVEN;N;PATH" for the Nth ending check
+ *        under PATH.
+ */
+static
+void
+d_internal_test_child_read(void)
+{
+    char*       value = NULL;
+    const char* at    = NULL;
+    intptr_t    n     = 0;
+
+    // once
+    if (dj_internal_test_child_self.read)
+    {
+        return;
+    }
+
+    dj_internal_test_child_self.read = true;
+
+    if ( (d_getenv_dup(D_INTERNAL_TEST_CHILD_ENV,
+                       &value) != 0) ||
+         (!value) )
+    {
+        return;
+    }
+
+    (void)d_unsetenv(D_INTERNAL_TEST_CHILD_ENV);
+    at = value + 2;
+
+    // its kind, its pipe, its files, its number, its path
+    if ( (value[0] == D_INTERNAL_TEST_CHILD_ENDING)  &&
+         (value[1] == ';')                           &&
+         (d_internal_test_child_number(
+              &at,
+              &dj_internal_test_child_self.tell))    &&
+         (d_internal_test_child_number(
+              &at,
+              &dj_internal_test_child_self.out))     &&
+         (d_internal_test_child_number(
+              &at,
+              &dj_internal_test_child_self.err))     &&
+         (d_internal_test_child_number(
+              &at,
+              &dj_internal_test_child_self.given))   &&
+         (d_internal_test_child_number(&at,
+                                       &n))          &&
+         (n > 0)                                     &&
+         (*at != '\0') )
+    {
+        dj_internal_test_child_self.again   = true;
+        dj_internal_test_child_self.kind    = value[0];
+        dj_internal_test_child_self.ordinal = (unsigned)n;
+        dj_internal_test_child_self.path    =
+            d_internal_test_child_copy(at);
+        d_internal_test_child_keep(dj_internal_test_child_self.tell);
+        d_internal_test_child_keep(dj_internal_test_child_self.out);
+        d_internal_test_child_keep(dj_internal_test_child_self.err);
+
+        // however it ends, the parent hears that it never got there
+        (void)atexit(d_internal_test_child_at_exit);
+
+#if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
+        // what the checks before its own gave
+        d_internal_test_child_given_read(dj_internal_test_child_self.given);
+#endif  // the program can be run again
+#if defined(_WIN32)
+        // a crash ends it with its code, and no dialog waits for anyone
+        (void)SetErrorMode(SEM_FAILCRITICALERRORS |
+                           SEM_NOGPFAULTERRORBOX);
+    #if defined(_MSC_VER)
+        (void)_set_abort_behavior(0,
+                                  _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+    #endif  // _MSC_VER
+#endif  // _WIN32
+    }
+
+    free(value);
+
+    return;
+}
+
+#if ( !defined(_WIN32) &&                                                      \
+      D_TEST_SUITE_HAS_WATCH )
+/**
+ * @brief The process's environment, as POSIX keeps it.
+ *
+ * @return the list, NULL-ended.
+ */
+static
+char**
+d_internal_test_child_environ(void)
+{
+#if defined(__APPLE__)
+    return *_NSGetEnviron();
+#else
+    return environ;
+#endif  // __APPLE__
+}
+#endif  // POSIX's calls
+
+/**
+ * @brief Keeps the environment the run begins with, once, which a child run
+ *        again starts with, whatever a test sets after.
+ */
+static
+void
+d_internal_test_child_env_keep(void)
+{
+#if defined(_WIN32)
+    // the environment, once, as its block is
+    if (!dj_internal_test_child_start_env)
+    {
+        wchar_t* const env   = GetEnvironmentStringsW();
+        size_t         total = 0u;
+
+        // its length, to the empty string that ends it
+        while ( (env) &&
+                (env[total] != L'\0') )
+        {
+            total += wcslen(env + total) + 1u;
+        }
+
+        dj_internal_test_child_start_env =
+            (env) ? (wchar_t*)malloc((total + 1u) * sizeof(wchar_t)) : NULL;
+
+        if (dj_internal_test_child_start_env)
+        {
+            memcpy(dj_internal_test_child_start_env,
+                   env,
+                   (total + 1u) * sizeof(wchar_t));
+        }
+
+        if (env)
+        {
+            (void)FreeEnvironmentStringsW(env);
+        }
+    }
+#elif D_TEST_SUITE_HAS_WATCH
+    // the environment, once, each string copied
+    if (!dj_internal_test_child_start_env)
+    {
+        char** const env   = d_internal_test_child_environ();
+        size_t       count = 0u;
+
+        while ( (env) &&
+                (env[count]) )
+        {
+            count++;
+        }
+
+        char** const kept = (char**)calloc(count + 1u,
+                                           sizeof(char*));
+
+        for (size_t i = 0u; ( (kept) &&
+                              (i < count) ); i++)
+        {
+            kept[i] = d_internal_test_child_copy(env[i]);
+
+            // short of memory: none kept, and a child takes the live one
+            if (!kept[i])
+            {
+                for (size_t j = 0u; j < i; j++)
+                {
+                    free(kept[j]);
+                }
+
+                free(kept);
+
+                return;
+            }
+        }
+
+        dj_internal_test_child_start_env = kept;
+    }
+
+#endif  // the platform
+
+    return;
+}
+
+/**
+ * @brief Keeps the working directory the run begins in, once, where a child
+ *        run again starts; and on POSIX the program's own file.
+ */
+static
+void
+d_internal_test_child_home_keep(void)
+{
+#if defined(_WIN32)
+    // once, at its length
+    if (!dj_internal_test_child_home)
+    {
+        const DWORD    room = GetCurrentDirectoryW(0u,
+                                                   NULL);
+        wchar_t* const home = (room != 0u)
+                                  ? (wchar_t*)malloc(room * sizeof(wchar_t))
+                                  : NULL;
+        const DWORD    got  = (home) ? GetCurrentDirectoryW(room,
+                                                            home)
+                                     : 0u;
+
+        if ( (got != 0u) &&
+             (got < room) )
+        {
+            dj_internal_test_child_home = home;
+        }
+        else
+        {
+            free(home);
+        }
+    }
+#elif D_TEST_SUITE_HAS_WATCH
+    // the program's own file, once its arguments are known
+    if ( (!dj_internal_test_child_exe) &&
+         (dj_internal_test_child_argv) )
+    {
+        dj_internal_test_child_exe =
+            d_internal_test_watch_self(dj_internal_test_child_argv[0]);
+    }
+
+    // once, larger until it fits
+    for (size_t room = 256u; ( (!dj_internal_test_child_home) &&
+                               (room <= 65536u) ); room *= 2u)
+    {
+        char* const home = (char*)malloc(room);
+
+        if (!home)
+        {
+            return;
+        }
+
+        if (getcwd(home,
+                   room))
+        {
+            dj_internal_test_child_home = home;
+
+            return;
+        }
+
+        free(home);
+
+        // failed for another reason than room
+        if (errno != ERANGE)
+        {
+            return;
+        }
+    }
+#endif  // the platform
+
+    return;
+}
+
+/*
+d_test_child_prepare
+  Every run begun outside a test, a runner's or a suite made by hand: the
+test's own runs inside it are runs as ever.
+*/
+bool
+d_test_child_prepare(
+    int                           _argc,
+    char**                        _argv,
+    struct dj_test_suite_options* _options
+)
+{
+    // the program's own run's choice, which its tests' suites take too
+    if ( (!dj_internal_test_child_argv) &&
+         (!dj_internal_test_child_top.on) )
+    {
+        dj_internal_test_child_run_how = _options->child;
+    }
+
+    d_test_child_args(_argc,
+                      _argv);
+    d_internal_test_child_read();
+
+    // where, and with what, a child run again starts
+    if (!dj_internal_test_child_top.on)
+    {
+        d_internal_test_child_env_keep();
+        d_internal_test_child_home_keep();
+    }
+
+    // a child's runs outside its test only
+    if ( (!dj_internal_test_child_self.again) ||
+         (dj_internal_test_child_top.on) )
+    {
+        return false;
+    }
+
+    _options->output         = D_TEST_SUITE_OUTPUT_NONE;
+    _options->report_junit   = NULL;
+    _options->report_tap     = NULL;
+    _options->report_json    = NULL;
+    _options->output_file    = NULL;
+    _options->state          = NULL;
+    _options->rerun_failed   = false;
+    _options->failed_first   = false;
+    _options->list           = false;
+    _options->list_probes    = false;
+    _options->watch          = false;
+    _options->repeat         = 1u;
+    _options->repeat_until   = D_TEST_SUITE_REPEAT_ALL;
+    _options->shuffle        = false;
+    _options->jobs           = 1u;
+    _options->retries        = 0u;
+    _options->progress       = D_TEST_SUITE_PROGRESS_NONE;
+    _options->durations      = 0u;
+    _options->focus_fails    = false;
+    _options->shard          = NULL;
+    _options->shard_env      = false;
+    _options->timeout_ms     = 0ul;
+    _options->timeout_mode   = D_TEST_SUITE_TIMEOUT_AFTER;
+
+    return true;
+}
+
+/**
+ * @brief Whether a test the run's own walk reaches is the one the program
+ *        was run again for.
+ *
+ * @param[in] _module  its module's name.
+ * @param[in] _block   its block's name.
+ * @param[in] _name    its name.
+ * @return -1 outside such a walk, where the run's own selection holds; else
+ *         1 for the test, 0 for any other.
+ */
+static
+int
+d_internal_test_child_picks(
+    const char* _module,
+    const char* _block,
+    const char* _name
+)
+{
+    const char* const target = d_test_child_target();
+
+    // a run as ever, or a test's own run
+    if (!target)
+    {
+        return -1;
+    }
+
+    const size_t module = strlen((_module) ? _module : "");
+    const size_t block  = strlen((_block) ? _block : "");
+
+    return ( (strncmp(target,
+                      (_module) ? _module : "",
+                      module) == 0)                &&
+             (target[module] == '/')               &&
+             (strncmp(target + module + 1u,
+                      (_block) ? _block : "",
+                      block) == 0)                 &&
+             (target[module + 1u + block] == '/')  &&
+             (strcmp(target + module + 2u + block,
+                     (_name) ? _name : "") == 0) ) ? 1 : 0;
+}
+
+/*
+d_test_child_target
+  Only the run's own walk, outside every test, keeps to it.
+*/
+const char*
+d_test_child_target(void)
+{
+    d_internal_test_child_read();
+
+    return ( (dj_internal_test_child_self.again) &&
+             (!dj_internal_test_child_top.on) )
+               ? dj_internal_test_child_self.path
+               : NULL;
+}
+
+/*
+d_test_child_top_begin
+  A test inside another counts under the outer.
+*/
+bool
+d_test_child_top_begin(
+    const char* _path
+)
+{
+    d_internal_test_child_read();
+
+    // inside a test the run began
+    if (dj_internal_test_child_top.on)
+    {
+        return false;
+    }
+
+    dj_internal_test_child_top.on         = true;
+    dj_internal_test_child_top.path       = (_path)
+                                                ? d_internal_test_child_copy(
+                                                      _path)
+                                                : NULL;
+    dj_internal_test_child_top.endings    = 0u;
+    dj_internal_test_child_top.past       = NULL;
+    dj_internal_test_child_top.past_count = 0u;
+    dj_internal_test_child_top.past_room  = 0u;
+
+    return true;
+}
+
+/**
+ * @brief Tells the parent, on the pipe it gave, that what this child was run
+ *        for was not reached, and ends: its test went another way here.
+ */
+static
+void
+d_internal_test_child_unreached(void)
+{
+    static const char said = 'N';
+
+    (void)fflush(NULL);
+    (void)fputs("dtest: the program run again did not reach what it was "
+                "run for; its test went another way here\n",
+                stderr);
+    (void)fflush(stderr);
+    d_internal_test_child_send(dj_internal_test_child_self.tell,
+                               &said,
+                               1u);
+    _exit(2);
+}
+
+/*
+d_test_child_top_end
+  A child that has finished the test it was run for without reaching its
+check ends here.
+*/
+void
+d_test_child_top_end(void)
+{
+    const bool was_target =
+        ( (dj_internal_test_child_self.again)  &&
+          (dj_internal_test_child_top.path)    &&
+          (dj_internal_test_child_self.path)   &&
+          (strcmp(dj_internal_test_child_top.path,
+                  dj_internal_test_child_self.path) == 0) );
+
+    free(dj_internal_test_child_top.path);
+    d_internal_test_child_past_free(dj_internal_test_child_top.past,
+                                    dj_internal_test_child_top.past_count);
+    dj_internal_test_child_top.path       = NULL;
+    dj_internal_test_child_top.past       = NULL;
+    dj_internal_test_child_top.past_count = 0u;
+    dj_internal_test_child_top.past_room  = 0u;
+    dj_internal_test_child_top.on         = false;
+
+    // the test it was run for, over without what it was run for
+    if ( (was_target) &&
+         (!dj_internal_test_child_self.reached) )
+    {
+        d_internal_test_child_unreached();
+    }
+
+    return;
+}
+
+/**
+ * @brief As the program run again exits, having never reached what it was
+ *        run for (its test's path, or its way, differs here), it tells the
+ *        parent so on its pipe.
+ */
+static
+void
+d_internal_test_child_at_exit(void)
+{
+    static const char said = 'N';
+
+    if ( (dj_internal_test_child_self.again) &&
+         (!dj_internal_test_child_self.reached) )
+    {
+        (void)d_internal_test_child_send(dj_internal_test_child_self.tell,
+                                         &said,
+                                         1u);
+    }
+
+    return;
+}
+
+/**
+ * @brief Begins a spec test's attempt as the run's own, where it is: its
+ *        path, module/block/name, for the children under it.
+ *
+ * @param[in] _suite  the suite, with the test open.
+ * @return `true` when it began one, which the attempt ends.
+ */
+static
+bool
+d_internal_test_child_top_spec(
+    const struct dj_test_suite* _suite
+)
+{
+    // inside a test the run began, or a test opened by hand
+    if ( (dj_internal_test_child_top.on) ||
+         (_suite->imperative) )
+    {
+        return (dj_internal_test_child_top.on)
+                   ? false
+                   : d_test_child_top_begin(NULL);
+    }
+
+    const char* const module = _suite->nodes[_suite->open_module].name;
+    const char* const block  = _suite->nodes[_suite->open_block].name;
+    const char* const test   = _suite->nodes[_suite->open_test].name;
+    const size_t      length = strlen(module) + strlen(block) + strlen(test) +
+                               3u;
+    char* const       path   = (char*)malloc(length);
+
+    // no memory: no path to find it by
+    if (!path)
+    {
+        return d_test_child_top_begin(NULL);
+    }
+
+    (void)snprintf(path,
+                   length,
+                   "%s/%s/%s",
+                   module,
+                   block,
+                   test);
+
+    const bool began = d_test_child_top_begin(path);
+
+    free(path);
+
+    return began;
+}
+
+/*
+d_internal_test_child_ending_turn
+  A child run again for an ending passes the checks before its own by, and
+runs its own; elsewhere a child is forked, or the program is run again where
+a path finds the test.
+*/
+static
+int
+d_internal_test_child_ending_turn(void)
+{
+    d_internal_test_child_read();
+
+    const unsigned n = (dj_internal_test_child_top.on)
+                           ? ++dj_internal_test_child_top.endings
+                           : 0u;
+
+    // the program run again for an ending check
+    if ( (dj_internal_test_child_self.again)                                 &&
+         (dj_internal_test_child_self.kind == D_INTERNAL_TEST_CHILD_ENDING)  &&
+         (n != 0u) )
+    {
+        if (n == dj_internal_test_child_self.ordinal)
+        {
+            dj_internal_test_child_self.reached = true;
+
+            return D_INTERNAL_TEST_CHILD_MINE;
+        }
+
+        return D_INTERNAL_TEST_CHILD_SKIP;
+    }
+
+    // a fork, or the program run again where its test has a path
+    if (d_test_child_how() == D_TEST_CHILD_FORK)
+    {
+        return D_INTERNAL_TEST_CHILD_FORK;
+    }
+
+    return ( (dj_internal_test_child_top.on) &&
+             (dj_internal_test_child_top.path) )
+               ? D_INTERNAL_TEST_CHILD_EXEC
+               : D_INTERNAL_TEST_CHILD_NONE;
+}
+
+/*
+d_test_child_isolates
+  A child run again for an ending runs its test in place, so the ending is
+its own.
+*/
+bool
+d_test_child_isolates(void)
+{
+    d_internal_test_child_read();
+
+    return !( (dj_internal_test_child_self.again) &&
+              (dj_internal_test_child_self.kind ==
+                   D_INTERNAL_TEST_CHILD_ENDING) );
+}
+
+#if defined(_WIN32)
+/**
+ * @brief An abort in the program run again for an ending: it tells the
+ *        parent so on its pipe, abort's exit code, 3, being an exit's too;
+ *        abort then ends the process as ever.
+ *
+ * @param[in] _signal  SIGABRT.
+ */
+static
+void
+d_internal_test_child_aborted(
+    int _signal
+)
+{
+    static const char said = 'A';
+
+    (void)_signal;
+    (void)d_internal_test_child_send(dj_internal_test_child_self.tell,
+                                     &said,
+                                     1u);
+
+    return;
+}
+#endif  // _WIN32
+
+/*
+d_internal_test_child_ending_become
+  The child's output goes to the parent's files from here, as a fork's does;
+on Windows an abort tells the parent so.
+*/
+static
+void
+d_internal_test_child_ending_become(void)
+{
+    (void)fflush(NULL);
+#if defined(_WIN32)
+    const int out = _open_osfhandle(dj_internal_test_child_self.out,
+                                    0);
+    const int err = _open_osfhandle(dj_internal_test_child_self.err,
+                                    0);
+
+    if (out >= 0)
+    {
+        (void)_dup2(out,
+                    1);
+        (void)SetStdHandle(STD_OUTPUT_HANDLE,
+                           (HANDLE)dj_internal_test_child_self.out);
+    }
+
+    if (err >= 0)
+    {
+        (void)_dup2(err,
+                    2);
+        (void)SetStdHandle(STD_ERROR_HANDLE,
+                           (HANDLE)dj_internal_test_child_self.err);
+    }
+
+    (void)signal(SIGABRT,
+                 d_internal_test_child_aborted);
+#else
+    (void)d_file_dup2_fd((int)dj_internal_test_child_self.out,
+                         1);
+    (void)d_file_dup2_fd((int)dj_internal_test_child_self.err,
+                         2);
+#endif  // _WIN32
+    dj_internal_test_ending.tell = dj_internal_test_child_self.tell;
+
+    return;
+}
+
+#if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
+/**
+ * @brief The value of the variable that makes the program run again a test's
+ *        child, for an ending check.
+ *
+ * @param[in] _tell     the pipe's writing end, as the child sees it.
+ * @param[in] _out      the check's output file, as the child sees it.
+ * @param[in] _err      its error file.
+ * @param[in] _given    the file of what the checks before its own gave.
+ * @param[in] _ordinal  which ending check under the path.
+ * @return the value, the caller's to free; or `NULL`.
+ */
+static
+char*
+d_internal_test_child_value(
+    intptr_t _tell,
+    intptr_t _out,
+    intptr_t _err,
+    intptr_t _given,
+    unsigned _ordinal
+)
+{
+    const char* const path   = dj_internal_test_child_top.path;
+    const size_t      length = strlen(path) + 96u;
+    char* const       value  = (char*)malloc(length);
+
+    if (!value)
+    {
+        return NULL;
+    }
+
+    (void)snprintf(value,
+                   length,
+                   "%c;%lld;%lld;%lld;%lld;%u;%s",
+                   D_INTERNAL_TEST_CHILD_ENDING,
+                   (long long)_tell,
+                   (long long)_out,
+                   (long long)_err,
+                   (long long)_given,
+                   _ordinal,
+                   path);
+
+    return value;
+}
+#endif  // the program can be run again
+
+#if defined(_WIN32)
+/**
+ * @brief An inheritable copy of a handle, for a child; or of the null
+ *        device where there is none.
+ *
+ * @param[in] _handle  the handle; `NULL` or INVALID_HANDLE_VALUE for none.
+ * @return the copy, the caller's to close; or INVALID_HANDLE_VALUE.
+ */
+static
+HANDLE
+d_internal_test_child_inherit(
+    HANDLE _handle
+)
+{
+    HANDLE              copy = INVALID_HANDLE_VALUE;
+    SECURITY_ATTRIBUTES sa;
+
+    // the handle itself, made the child's
+    if ( (_handle)                          &&
+         (_handle != INVALID_HANDLE_VALUE)  &&
+         (DuplicateHandle(GetCurrentProcess(),
+                          _handle,
+                          GetCurrentProcess(),
+                          &copy,
+                          0,
+                          TRUE,
+                          DUPLICATE_SAME_ACCESS)) )
+    {
+        return copy;
+    }
+
+    // the null device
+    sa.nLength              = sizeof(sa);
+    sa.lpSecurityDescriptor = NULL;
+    sa.bInheritHandle       = TRUE;
+
+    return CreateFileW(L"NUL",
+                       GENERIC_READ | GENERIC_WRITE,
+                       FILE_SHARE_READ | FILE_SHARE_WRITE,
+                       &sa,
+                       OPEN_EXISTING,
+                       0,
+                       NULL);
+}
+
+/**
+ * @brief Writes one variable of an environment block, NAME=value and its
+ *        NUL, the value from UTF-8.
+ *
+ * @param[out] _to      where it goes.
+ * @param[in]  _name    the name.
+ * @param[in]  _naming  its length.
+ * @param[in]  _value   the value, UTF-8.
+ * @param[in]  _valued  its length in bytes.
+ * @return where the next goes.
+ */
+static
+wchar_t*
+d_internal_test_child_put_var(
+    wchar_t*       _to,
+    const wchar_t* _name,
+    size_t         _naming,
+    const char*    _value,
+    size_t         _valued
+)
+{
+    int wide = 0;
+
+    memcpy(_to,
+           _name,
+           _naming * sizeof(wchar_t));
+    _to         += _naming;
+    *_to++       = L'=';
+    wide         = MultiByteToWideChar(CP_UTF8,
+                                       0,
+                                       _value,
+                                       (int)_valued,
+                                       _to,
+                                       (int)_valued);
+    _to         += (wide > 0) ? wide : 0;
+    *_to++       = L'\0';
+
+    return _to;
+}
+
+/**
+ * @brief The environment the run began with (the live one where it was not
+ *        kept), with the variable that makes a child in its place among the
+ *        names, as CreateProcessW takes it.
+ *
+ * @param[in] _value  the variable's value.
+ * @return the block, the caller's to free; or `NULL`.
+ */
+static
+wchar_t*
+d_internal_test_child_block(
+    const char* _value
+)
+{
+    wchar_t* const live    = (dj_internal_test_child_start_env)
+                                 ? NULL
+                                 : GetEnvironmentStringsW();
+    const wchar_t* env     = (dj_internal_test_child_start_env)
+                                 ? dj_internal_test_child_start_env
+                                 : live;
+    const wchar_t  name[]  = L"" D_INTERNAL_TEST_CHILD_ENV;
+    const size_t   naming  = (sizeof(name) / sizeof(name[0])) - 1u;
+    const size_t   valued  = strlen(_value);
+    size_t         total   = 0u;
+    wchar_t*       block   = NULL;
+    wchar_t*       to      = NULL;
+    bool           placed  = false;
+
+    if (!env)
+    {
+        return NULL;
+    }
+
+    // its length, to the empty string that ends it
+    while (env[total] != L'\0')
+    {
+        total += wcslen(env + total) + 1u;
+    }
+
+    block = (wchar_t*)malloc((total + naming + valued + 3u) *
+                             sizeof(wchar_t));
+
+    if (block)
+    {
+        to = block;
+
+        // each variable, the new one before the first that sorts after it
+        for (const wchar_t* at = env; *at != L'\0'; at += wcslen(at) + 1u)
+        {
+            const size_t length = wcslen(at);
+
+            if ( (!placed)        &&
+                 (at[0] != L'=')  &&
+                 (_wcsnicmp(at,
+                            name,
+                            naming) > 0) )
+            {
+                to     = d_internal_test_child_put_var(to,
+                                                       name,
+                                                       naming,
+                                                       _value,
+                                                       valued);
+                placed = true;
+            }
+
+            // an old one of the same name is left out
+            if ( (_wcsnicmp(at,
+                            name,
+                            naming) != 0) ||
+                 (at[naming] != L'=') )
+            {
+                memcpy(to,
+                       at,
+                       (length + 1u) * sizeof(wchar_t));
+                to += length + 1u;
+            }
+        }
+
+        if (!placed)
+        {
+            to = d_internal_test_child_put_var(to,
+                                               name,
+                                               naming,
+                                               _value,
+                                               valued);
+        }
+
+        *to = L'\0';
+    }
+
+    if (live)
+    {
+        (void)FreeEnvironmentStringsW(live);
+    }
+
+    return block;
+}
+#endif  // _WIN32
+
+#if defined(_WIN32)
+/**
+ * @brief The program's own file, as Windows names it.
+ *
+ * @return the path, the caller's to free; or `NULL`.
+ */
+static
+wchar_t*
+d_internal_test_child_module(void)
+{
+    // larger until the name fits
+    for (DWORD room = 260u; room <= 32768u; room *= 2u)
+    {
+        wchar_t* const path = (wchar_t*)malloc(room * sizeof(wchar_t));
+        DWORD          got  = 0;
+
+        if (!path)
+        {
+            return NULL;
+        }
+
+        got = GetModuleFileNameW(NULL,
+                                 path,
+                                 room);
+
+        if ( (got != 0u) &&
+             (got < room) )
+        {
+            return path;
+        }
+
+        free(path);
+
+        // failed for another reason than room
+        if (got == 0u)
+        {
+            return NULL;
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief The program's command line, as it was run, in a copy CreateProcessW
+ *        may write to.
+ *
+ * @return the copy, the caller's to free; or `NULL`.
+ */
+static
+wchar_t*
+d_internal_test_child_line(void)
+{
+    const wchar_t* const line   = GetCommandLineW();
+    const size_t         length = (line) ? wcslen(line) : 0u;
+    wchar_t* const       copy   = (wchar_t*)malloc((length + 1u) *
+                                                   sizeof(wchar_t));
+
+    if (copy)
+    {
+        memcpy(copy,
+               (line) ? line : L"",
+               length * sizeof(wchar_t));
+        copy[length] = L'\0';
+    }
+
+    return copy;
+}
+
+/**
+ * @brief A job for a child: the child's own children end with it, as the
+ *        job is closed, and a crash in it ends it at once, with no dialog.
+ *
+ * @param[in] _process  the child, not yet running.
+ * @return the job, or `NULL` where none could be made, as in a job that does
+ *         not allow one within.
+ */
+static
+HANDLE
+d_internal_test_child_job(
+    HANDLE _process
+)
+{
+    HANDLE                               job    = CreateJobObjectW(NULL,
+                                                                    NULL);
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits;
+
+    if (!job)
+    {
+        return NULL;
+    }
+
+    ZeroMemory(&limits,
+               sizeof(limits));
+    limits.BasicLimitInformation.LimitFlags =
+        JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE |
+        JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION;
+
+    if ( (!SetInformationJobObject(job,
+                                   JobObjectExtendedLimitInformation,
+                                   &limits,
+                                   sizeof(limits))) ||
+         (!AssignProcessToJobObject(job,
+                                    _process)) )
+    {
+        (void)CloseHandle(job);
+
+        return NULL;
+    }
+
+    return job;
+}
+
+/**
+ * @brief Starts the program again, suspended until its job is set: the
+ *        handles it inherits only those listed, where the system can list
+ *        them.
+ *
+ * @param[in]  _block    its environment.
+ * @param[in]  _list     the handles it inherits, its standard three first.
+ * @param[in]  _listed   how many.
+ * @param[out] _process  receives the child.
+ * @param[out] _job      receives its job, or `NULL`.
+ * @return `true` when it started.
+ */
+static
+bool
+d_internal_test_child_create(
+    wchar_t* _block,
+    HANDLE*  _list,
+    size_t   _listed,
+    HANDLE*  _process,
+    HANDLE*  _job
+)
+{
+    wchar_t* const      self  = d_internal_test_child_module();
+    wchar_t* const      line  = d_internal_test_child_line();
+    STARTUPINFOEXW      si;
+    PROCESS_INFORMATION pi;
+    DWORD               flags = CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT;
+    void*               list  = NULL;
+    BOOL                made  = FALSE;
+
+    ZeroMemory(&si,
+               sizeof(si));
+    ZeroMemory(&pi,
+               sizeof(pi));
+    si.StartupInfo.cb         = sizeof(STARTUPINFOW);
+    si.StartupInfo.dwFlags    = STARTF_USESTDHANDLES;
+    si.StartupInfo.hStdInput  = _list[0];
+    si.StartupInfo.hStdOutput = _list[1];
+    si.StartupInfo.hStdError  = _list[2];
+#if defined(PROC_THREAD_ATTRIBUTE_HANDLE_LIST)
+    {
+        SIZE_T size = 0;
+
+        (void)InitializeProcThreadAttributeList(NULL,
+                                                1,
+                                                0,
+                                                &size);
+        list = malloc(size);
+
+        // only these handles; else every inheritable one, as before Vista
+        if ( (list) &&
+             (InitializeProcThreadAttributeList(
+                  (LPPROC_THREAD_ATTRIBUTE_LIST)list,
+                  1,
+                  0,
+                  &size)) )
+        {
+            if (UpdateProcThreadAttribute(
+                    (LPPROC_THREAD_ATTRIBUTE_LIST)list,
+                    0,
+                    PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+                    _list,
+                    _listed * sizeof(HANDLE),
+                    NULL,
+                    NULL))
+            {
+                si.lpAttributeList = (LPPROC_THREAD_ATTRIBUTE_LIST)list;
+                si.StartupInfo.cb  = sizeof(si);
+                flags             |= EXTENDED_STARTUPINFO_PRESENT;
+            }
+        }
+    }
+#else
+    (void)_listed;
+#endif  // PROC_THREAD_ATTRIBUTE_HANDLE_LIST
+    made = ( (self)  &&
+             (line)  &&
+             (CreateProcessW(self,
+                             line,
+                             NULL,
+                             NULL,
+                             TRUE,
+                             flags,
+                             _block,
+                             dj_internal_test_child_home,
+                             &si.StartupInfo,
+                             &pi)) );
+#if defined(PROC_THREAD_ATTRIBUTE_HANDLE_LIST)
+    if (si.lpAttributeList)
+    {
+        DeleteProcThreadAttributeList(si.lpAttributeList);
+    }
+#endif  // PROC_THREAD_ATTRIBUTE_HANDLE_LIST
+    free(list);
+    free(line);
+    free(self);
+
+    if (!made)
+    {
+        return false;
+    }
+
+    *_job     = d_internal_test_child_job(pi.hProcess);
+    *_process = pi.hProcess;
+    (void)ResumeThread(pi.hThread);
+    (void)CloseHandle(pi.hThread);
+
+    return true;
+}
+
+/**
+ * @brief Closes the handles a child was given, the parent's copies.
+ *
+ * @param[in,out] _list    the handles; each closed is set to
+ *                         INVALID_HANDLE_VALUE.
+ * @param[in]     _listed  how many.
+ */
+static
+void
+d_internal_test_child_close(
+    HANDLE* _list,
+    size_t  _listed
+)
+{
+    for (size_t i = 0u; i < _listed; i++)
+    {
+        if ( (_list[i]) &&
+             (_list[i] != INVALID_HANDLE_VALUE) )
+        {
+            (void)CloseHandle(_list[i]);
+        }
+
+        _list[i] = INVALID_HANDLE_VALUE;
+    }
+
+    return;
+}
+
+/*
+d_internal_test_child_start
+  The child's standard input is the null device, and it writes nowhere until
+its check takes the parent's files; it starts where the run began.
+*/
+static
+bool
+d_internal_test_child_start(
+    unsigned  _ordinal,
+    FILE*     _out,
+    FILE*     _err,
+    FILE*     _given,
+    intptr_t* _process,
+    intptr_t* _job,
+    intptr_t* _said
+)
+{
+    HANDLE   read_end = NULL;
+    HANDLE   list[7]  = { INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+                          INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+                          INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+                          INVALID_HANDLE_VALUE };
+    HANDLE   process  = NULL;
+    HANDLE   job      = NULL;
+    char*    value    = NULL;
+    wchar_t* block    = NULL;
+    bool     started  = false;
+
+    // the pipe, its writing end the child's to inherit
+    if (!CreatePipe(&read_end,
+                    &list[3],
+                    NULL,
+                    0))
+    {
+        return false;
+    }
+
+    (void)SetHandleInformation(list[3],
+                               HANDLE_FLAG_INHERIT,
+                               HANDLE_FLAG_INHERIT);
+
+    // the null device for its standard three; its check's files, and what
+    // the checks before its own gave
+    list[0] = d_internal_test_child_inherit(NULL);
+    list[1] = d_internal_test_child_inherit(NULL);
+    list[2] = d_internal_test_child_inherit(NULL);
+    list[4] = d_internal_test_child_inherit(
+                  (HANDLE)_get_osfhandle(_fileno(_out)));
+    list[5] = d_internal_test_child_inherit(
+                  (HANDLE)_get_osfhandle(_fileno(_err)));
+    list[6] = d_internal_test_child_inherit(
+                  (HANDLE)_get_osfhandle(_fileno(_given)));
+    value   = d_internal_test_child_value((intptr_t)list[3],
+                                          (intptr_t)list[4],
+                                          (intptr_t)list[5],
+                                          (intptr_t)list[6],
+                                          _ordinal);
+    block   = (value) ? d_internal_test_child_block(value) : NULL;
+    started = ( (block)                            &&
+                (list[0] != INVALID_HANDLE_VALUE)  &&
+                (list[1] != INVALID_HANDLE_VALUE)  &&
+                (list[2] != INVALID_HANDLE_VALUE)  &&
+                (list[4] != INVALID_HANDLE_VALUE)  &&
+                (list[5] != INVALID_HANDLE_VALUE)  &&
+                (list[6] != INVALID_HANDLE_VALUE)  &&
+                (d_internal_test_child_create(block,
+                                              list,
+                                              7u,
+                                              &process,
+                                              &job)) );
+    d_internal_test_child_close(list,
+                                7u);
+    free(block);
+    free(value);
+
+    if (!started)
+    {
+        (void)CloseHandle(read_end);
+
+        return false;
+    }
+
+    *_process = (intptr_t)process;
+    *_job     = (intptr_t)job;
+    *_said    = (intptr_t)read_end;
+
+    return true;
+}
+
+/**
+ * @brief Waits for a child to end, and frees it.
+ *
+ * @param[in] _process  the child.
+ * @param[in] _job      its job, or -1 or 0 for none.
+ * @return its exit code.
+ */
+static
+unsigned long
+d_internal_test_child_reap(
+    intptr_t _process,
+    intptr_t _job
+)
+{
+    DWORD code = 0;
+
+    (void)WaitForSingleObject((HANDLE)_process,
+                              INFINITE);
+
+    if (!GetExitCodeProcess((HANDLE)_process,
+                            &code))
+    {
+        code = 0xFFFFFFFFul;
+    }
+
+    (void)CloseHandle((HANDLE)_process);
+
+    // the job last: closing it ends what is left in it
+    if ( (_job != -1) &&
+         (_job != 0) )
+    {
+        (void)CloseHandle((HANDLE)_job);
+    }
+
+    return (unsigned long)code;
+}
+#elif D_TEST_SUITE_HAS_WATCH
+/**
+ * @brief The environment the run began with (the live one where it was not
+ *        kept), with the variable that makes a child in place of any it had,
+ *        for execve.
+ *
+ * @param[in] _value  the variable's value.
+ * @return the list, its last name the new one's: free it, and its last
+ *         name, with d_internal_test_child_envp_free; or `NULL`.
+ */
+static
+char**
+d_internal_test_child_envp(
+    const char* _value
+)
+{
+    char** const env    = (dj_internal_test_child_start_env)
+                              ? dj_internal_test_child_start_env
+                              : d_internal_test_child_environ();
+    const size_t naming = strlen(D_INTERNAL_TEST_CHILD_ENV);
+    const size_t length = naming + 1u + strlen(_value) + 1u;
+    size_t       count  = 0u;
+    size_t       kept   = 0u;
+
+    while ( (env) &&
+            (env[count]) )
+    {
+        count++;
+    }
+
+    char** const envp = (char**)malloc((count + 2u) * sizeof(char*));
+    char* const  var  = (char*)malloc(length);
+
+    if ( (!envp) ||
+         (!var) )
+    {
+        free(envp);
+        free(var);
+
+        return NULL;
+    }
+
+    (void)snprintf(var,
+                   length,
+                   "%s=%s",
+                   D_INTERNAL_TEST_CHILD_ENV,
+                   _value);
+
+    // each name but an old one of the same, then the new one
+    for (size_t i = 0u; i < count; i++)
+    {
+        if ( (strncmp(env[i],
+                      D_INTERNAL_TEST_CHILD_ENV,
+                      naming) != 0) ||
+             (env[i][naming] != '=') )
+        {
+            envp[kept++] = env[i];
+        }
+    }
+
+    envp[kept++] = var;
+    envp[kept]   = NULL;
+
+    return envp;
+}
+
+/**
+ * @brief Frees a list d_internal_test_child_envp made.
+ *
+ * @param[in] _envp  the list, or `NULL`.
+ */
+static
+void
+d_internal_test_child_envp_free(
+    char** _envp
+)
+{
+    size_t count = 0u;
+
+    if (!_envp)
+    {
+        return;
+    }
+
+    while (_envp[count])
+    {
+        count++;
+    }
+
+    // its own name, the last
+    if (count != 0u)
+    {
+        free(_envp[count - 1u]);
+    }
+
+    free(_envp);
+
+    return;
+}
+
+/*
+d_internal_test_child_start
+  The list and the paths are made before the fork, so the child calls only
+what a fork's child may before execve.
+*/
+static
+bool
+d_internal_test_child_start(
+    unsigned  _ordinal,
+    FILE*     _out,
+    FILE*     _err,
+    FILE*     _given,
+    intptr_t* _process,
+    intptr_t* _job,
+    intptr_t* _said
+)
+{
+    const int    out   = d_file_descriptor_stream(_out);
+    const int    err   = d_file_descriptor_stream(_err);
+    const int    given = d_file_descriptor_stream(_given);
+    int          fds[2] = { -1, -1 };
+    const char*  exe   = dj_internal_test_child_exe;
+    char*        value = NULL;
+    char**       envp  = NULL;
+    int          nul   = -1;
+    pid_t        pid   = -1;
+
+    if ( (!exe)                          ||
+         (!dj_internal_test_child_argv)  ||
+         (out < 0)                       ||
+         (err < 0)                       ||
+         (given < 0)                     ||
+         (pipe(fds) != 0) )
+    {
+        return false;
+    }
+
+    // neither end to a child another thread starts meanwhile
+    (void)fcntl(fds[0],
+                F_SETFD,
+                FD_CLOEXEC);
+    (void)fcntl(fds[1],
+                F_SETFD,
+                FD_CLOEXEC);
+    value = d_internal_test_child_value(fds[1],
+                                        out,
+                                        err,
+                                        given,
+                                        _ordinal);
+    envp  = (value) ? d_internal_test_child_envp(value) : NULL;
+    nul   = open("/dev/null",
+                 O_RDWR | O_CLOEXEC);
+    pid   = ( (envp) &&
+              (nul >= 0) ) ? fork() : -1;
+
+    // the child: what it keeps across execve, its standard three the null
+    // device, then the program
+    if (pid == 0)
+    {
+        (void)fcntl(fds[1],
+                    F_SETFD,
+                    0);
+        (void)fcntl(out,
+                    F_SETFD,
+                    0);
+        (void)fcntl(err,
+                    F_SETFD,
+                    0);
+        (void)fcntl(given,
+                    F_SETFD,
+                    0);
+        (void)dup2(nul,
+                   0);
+        (void)dup2(nul,
+                   1);
+        (void)dup2(nul,
+                   2);
+
+        // the directory the run began in, as the parent began there
+        if (dj_internal_test_child_home)
+        {
+            (void)chdir(dj_internal_test_child_home);
+        }
+
+        (void)execve(exe,
+                     dj_internal_test_child_argv,
+                     envp);
+        _exit(127);
+    }
+
+    (void)close(fds[1]);
+
+    if (nul >= 0)
+    {
+        (void)close(nul);
+    }
+
+    d_internal_test_child_envp_free(envp);
+    free(value);
+
+    if (pid < 0)
+    {
+        (void)close(fds[0]);
+
+        return false;
+    }
+
+    *_process = (intptr_t)pid;
+    *_job     = -1;
+    *_said    = (intptr_t)fds[0];
+
+    return true;
+}
+#endif  // the platform
+
+#if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
+/*
+d_internal_test_child_ending_start
+  The check's number under the test the run began is the one counted as its
+turn was taken.
+*/
+static
+bool
+d_internal_test_child_ending_start(
+    FILE*     _out,
+    FILE*     _err,
+    intptr_t* _process,
+    intptr_t* _job,
+    intptr_t* _said
+)
+{
+    FILE* const given   = d_internal_test_child_given_write(
+                              dj_internal_test_child_top.endings - 1u);
+    const bool  started = ( (given) &&
+                            (d_internal_test_child_start(
+                                 dj_internal_test_child_top.endings,
+                                 _out,
+                                 _err,
+                                 given,
+                                 _process,
+                                 _job,
+                                 _said)) );
+
+    // the child holds the file now: the parent's copy goes
+    if (given)
+    {
+        (void)fclose(given);
+    }
+
+    return started;
+}
+
+
+#endif  // the program can be run again

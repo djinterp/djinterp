@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -236,6 +236,7 @@ struct dj_test_desc_options_record
     unsigned long clock_step_us;
     unsigned long clock_rate;
     int           clock_scope;
+    int           child;
 };
 
 // dj_test_desc_case_record
@@ -396,7 +397,8 @@ struct dj_test_desc_module_record
     D_TEST_DESC_ROW(dj_test_suite_options, options, type_names),               \
     D_TEST_DESC_ROW(dj_test_suite_options, options, clock_step_us),            \
     D_TEST_DESC_ROW(dj_test_suite_options, options, clock_rate),               \
-    D_TEST_DESC_ROW(dj_test_suite_options, options, clock_scope)
+    D_TEST_DESC_ROW(dj_test_suite_options, options, clock_scope),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, child)
 
 /**
  * @brief DTest's layout rows as the caller is built: each described type's

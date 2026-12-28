@@ -3,15 +3,16 @@
 *
 * test_suite.h from C++, section 7: a test's output and how an expression
 * ends, from C++: std::cout captured as stdout is, std::exit and std::abort
-* judged in a child, and an exception that leaves the expression ending the
-* child, in an inner C suite and by the C++ face's run_test.
+* judged in a child, a fork or the program run again, and an exception that
+* leaves the expression ending the child, in an inner C suite and by the C++
+* face's run_test.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests_endings.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./test_suite_tests.hpp"  // corresponding header
 
@@ -143,7 +144,6 @@ tests_suite_endings_hold
 bool
 tests_suite_endings_hold()
 {
-#if !defined(_WIN32)
     const struct dj_test_case_spec row = D_TEST_CASE(suite_inner_end_hold,
                                                      "endings as asked");
     struct dj_test_summary summary = {};
@@ -156,9 +156,6 @@ tests_suite_endings_hold()
                                  report));
     D_TEST_EXPECT(summary.checks == 4);
     D_TEST_EXPECT(summary.checks_failed == 0);
-#else
-    D_TEST_SKIP("an ending check needs fork");
-#endif  // !defined(_WIN32)
 
     return true;
 }
@@ -174,7 +171,6 @@ tests_suite_endings_throw
 bool
 tests_suite_endings_throw()
 {
-#if !defined(_WIN32)
     const struct dj_test_case_spec row = D_TEST_CASE(suite_inner_end_throw,
                                                      "a throw in the child");
     struct dj_test_summary summary = {};
@@ -190,9 +186,6 @@ tests_suite_endings_throw()
     D_TEST_EXPECT(report.find("suite_end_throw() exits with 0") !=
                   std::string::npos);
     D_TEST_EXPECT(report.find("it threw an exception") != std::string::npos);
-#else
-    D_TEST_SKIP("an ending check needs fork");
-#endif  // !defined(_WIN32)
 
     return true;
 }
@@ -219,12 +212,11 @@ tests_suite_endings_cpp_run()
 
     D_TEST_EXPECT(kept.status == ::djinterp::test::DTestStatus::passed);
     D_TEST_EXPECT(kept.checks == 3);
-#if !defined(_WIN32)
+
     const ::djinterp::test::DTestRun ended = ::djinterp::test::run_test(hold);
 
     D_TEST_EXPECT(ended.status == ::djinterp::test::DTestStatus::passed);
     D_TEST_EXPECT(ended.checks == 4);
-#endif  // !defined(_WIN32)
 
     return true;
 }

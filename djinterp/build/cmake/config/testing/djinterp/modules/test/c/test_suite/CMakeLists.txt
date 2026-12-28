@@ -4,8 +4,9 @@
 #   Test leaf for DTest's C face, modules/test/c/test_suite.h, in the C spec
 # form: the runner in this directory, the section translation units globbed
 # from the tests tree, and the module's one source, which djinterp_c_runtime
-# does not carry, so the leaf compiles it. The same suite is built again
-# with worker threads (D_CFG_TEST_JOBS_THREADS), over c/sync's threads.
+# does not carry, so the leaf compiles it. The same suite runs again in
+# jobs and with its children run again, and is built again with worker
+# threads (D_CFG_TEST_JOBS_THREADS), over c/sync's threads.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.05
 # =============================================================================
@@ -33,6 +34,20 @@ if (BUILD_TESTING)
     get_test_property(c_test_suite_tests LABELS _labels)
     if (_labels)
         set_tests_properties(c_test_suite_tests_jobs PROPERTIES
+                             LABELS "${_labels}")
+    endif()
+endif()
+
+#   The same suite with each test's children the program run again
+# (test_child.h, --child=exec): every ending check's child runs the suite
+# again, as far as the check, as Windows' always do.
+if (BUILD_TESTING)
+    add_test(NAME              c_test_suite_tests_exec
+             COMMAND           c_test_suite_tests --child=exec
+             WORKING_DIRECTORY "$<TARGET_FILE_DIR:c_test_suite_tests>")
+    get_test_property(c_test_suite_tests LABELS _labels)
+    if (_labels)
+        set_tests_properties(c_test_suite_tests_exec PROPERTIES
                              LABELS "${_labels}")
     endif()
 endif()

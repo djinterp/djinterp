@@ -5,8 +5,8 @@
 * the C face's suites do: the listeners and what they are told, the hooks
 * of a module and a block and what their failures do, pausing, a test's time
 * limit after it returns, the arrays-equal check's count, the JUnit report,
-* the developer loop, typed tests and contracts, and the flags that set
-* them.  Each case runs
+* the developer loop, typed tests and contracts, a test's clock and faults,
+* how a test's child starts, and the flags that set them.  Each case runs
 * run_module_tests, whose runs it reads, or run_module, with an option set
 * whose ostream is a fixed buffer.
 *
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_lifecycle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
@@ -2069,6 +2069,44 @@ bool tests_life_faults()
         ok = D_TD_CHECK(g_life_faults_other == EACCES)                 && ok;
         ok = D_TD_CHECK(d_io_fault_hook() == nullptr)                  && ok;
     }
+
+    return ok;
+}
+
+/*
+tests_life_child
+  How a test's child starts, in this face (c/test_child.h).
+  Tests the following:
+  - the option's default is the configured one; --child=exec and
+    --child=fork read into the set, and another name is refused
+  - this process is no child run again, and inside a test no walk keeps to
+    one test
+*/
+bool tests_life_child()
+{
+    bool ok = true;
+
+    {
+        held               out;
+        dt::DTestOptionSet o     = quiet_options(out);
+        char               a0[]  = "tests";
+        char               a1[]  = "--child=exec";
+        char               a2[]  = "--child=fork";
+        char               a3[]  = "--child=spawn";
+        char*              exec[]   = { a0, a1 };
+        char*              forked[] = { a0, a2 };
+        char*              other[]  = { a0, a3 };
+
+        ok = D_TD_CHECK(dt::run_child(o) == D_INTERNAL_TEST_SUITE_CHILD) && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, exec, o) == 0)       && ok;
+        ok = D_TD_CHECK(dt::run_child(o) == D_TEST_CHILD_EXEC)         && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, forked, o) == 0)     && ok;
+        ok = D_TD_CHECK(dt::run_child(o) == D_TEST_CHILD_FORK)         && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, other, o) == -1)     && ok;
+    }
+
+    ok = D_TD_CHECK(!d_test_child_again())                             && ok;
+    ok = D_TD_CHECK(d_test_child_target() == nullptr)                  && ok;
 
     return ok;
 }

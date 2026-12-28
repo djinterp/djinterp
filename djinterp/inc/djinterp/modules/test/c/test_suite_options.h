@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -188,6 +188,9 @@ struct dj_ostream;
 // (--clock-step=US; 0 for none); how fast it runs by itself, in thousandths
 // of real time (--clock-rate=R; 0 frozen); and whose it is,
 // D_TEST_CLOCK_THREAD or D_TEST_CLOCK_PROCESS (--clock-scope).
+//   child says how a test's child process starts (test_child.h):
+// D_TEST_CHILD_FORK, a fork of the run, or D_TEST_CHILD_EXEC, the program
+// run again for its test (--child=fork|exec); Windows always runs it again.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -260,6 +263,7 @@ struct dj_test_suite_options
     unsigned long      clock_step_us;    // a test clock's step at a reading
     unsigned long      clock_rate;       // its rate: real time's thousandths
     int                clock_scope;      // D_TEST_CLOCK_THREAD or _PROCESS
+    int                child;            // D_TEST_CHILD_FORK or _EXEC
 };
 
 

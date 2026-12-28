@@ -106,7 +106,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -4019,9 +4019,13 @@ NS_INTERNAL
         const char*          _tags  = nullptr
     )
     {
-        // no filter and no rerun selects everything
-        if ( (_filter.empty()) &&
-             (_rerun == nullptr) )
+        const char* const again = d_test_child_target();
+
+        // no filter and no rerun selects everything, but in the program run
+        // again for one test (c/test_child.h)
+        if ( (_filter.empty())    &&
+             (_rerun == nullptr)  &&
+             (again == nullptr) )
         {
             return true;
         }
@@ -4030,6 +4034,12 @@ NS_INTERNAL
                                                                   : "") +
                                  "/" + ((_block != nullptr) ? _block : "") +
                                  "/" + ((_test != nullptr) ? _test : "");
+
+        // the program run again keeps to the test it was run for
+        if (again != nullptr)
+        {
+            return (path == again);
+        }
 
         return ( (d_test_selects_tagged(_filter.c_str(),
                                         path.c_str(),
@@ -4206,6 +4216,16 @@ NS_INTERNAL
         return;
     }
 
+    // a test's path, module/block/test, defined with the shards below: the
+    // run's own test begins its children's count by it (c/test_child.h)
+    inline
+    std::string
+    test_path_of(
+        const DModuleSpec& _module,
+        const DBlockSpec&  _block,
+        const DTestSpec&   _test
+    );
+
     // DTestScope
     //   struct: where a test runs: its module and block, whose hooks are
     // around it, and the guard a failed setup left (empty for none).
@@ -4339,10 +4359,20 @@ NS_INTERNAL
         const uint64_t    started  = (clocked) ? internal::test_ns() : 0u;
         bool              alone    = false;
         bool              returned = true;
+        // the run's own test begins its children's count (c/test_child.h)
+        const bool        top      =
+            ( (_scope.module != nullptr) &&
+              (_scope.block != nullptr) )
+                ? d_test_child_top_begin(test_path_of(*_scope.module,
+                                                      *_scope.block,
+                                                      _test).c_str())
+                : d_test_child_top_begin(nullptr);
 
 #if D_TEST_SUITE_HAS_ISOLATE
-        // a child process of its own, held to its limit
-        if (_mode == DTestTimeoutMode::isolate)
+        // a child process of its own, held to its limit; in place in the
+        // program run again for an ending, whose ending is its own
+        if ( (_mode == DTestTimeoutMode::isolate) &&
+             (d_test_child_isolates()) )
         {
             alone = test_isolated(_test,
                                   _limit,
@@ -4393,6 +4423,12 @@ NS_INTERNAL
         if (d_test_suite_take_stop())
         {
             _control.stopped = true;
+        }
+
+        // its children's count ends with it
+        if (top)
+        {
+            d_test_child_top_end();
         }
 
         return;
@@ -11024,11 +11060,18 @@ NS_INTERNAL
             return;
         }
 
+#if defined(_WIN32)
+        write_reportf(_opts,
+                      stdout,
+                      "  leaks:   not checked: no leak checker (build with "
+                      "MSVC's debug runtime,\n           /MDd or /MTd)\n");
+#else
         write_reportf(_opts,
                       stdout,
                       "  leaks:   not checked: no leak checker (run under "
                       "valgrind, or build\n           with -fsanitize="
                       "address or leak)\n");
+#endif  // _WIN32
 
         return;
     }
@@ -12810,10 +12853,28 @@ NS_INTERNAL
         return;
     }
 
+    // the C face's options from a set, and back (12.1): the program run
+    // again for one test makes a run begun outside it a child's
+    inline
+    dj_test_suite_options
+    c_options_from(
+        const DTestOptionSet& _opts
+    );
+
+    inline
+    void
+    take_c_options(
+        const dj_test_suite_options& _c,
+        DTestOptionSet&              _opts,
+        std::string*                 _output,
+        bool                         _show
+    );
+
     /**
      * @brief The one flow every entry point runs (run_specs_made), with each
      *        case of a table a test of its own where the run's each says so
-     *        (c/test_each.h).
+     *        (c/test_each.h); in the program run again for one test, a run
+     *        begun outside it as a child's (c/test_child.h).
      *
      * @warning Allocates.
      *
@@ -12842,12 +12903,43 @@ NS_INTERNAL
         const DTestListeners*                  _listeners = nullptr
     )
     {
+        DTestOptionSet opts(_opts);
+
+        // the program run again, outside its test: a child's run, whose
+        // parent reports
+        if (d_test_child_again())
+        {
+            dj_test_suite_options c = c_options_from(_opts);
+
+            if (d_test_child_prepare(0,
+                                     nullptr,
+                                     &c))
+            {
+                take_c_options(c,
+                               opts,
+                               nullptr,
+                               false);
+
+                // and what a set alone holds: no sink, document, route,
+                // report or state file of its own
+                opts.sinks    = DTestSink::none;
+                opts.document = test_doc_type::text;
+                opts.output_path.clear();
+                opts.routes.clear();
+                opts.report_junit.clear();
+                opts.report_tap.clear();
+                opts.report_json.clear();
+                opts.state.clear();
+                _pdf = nullptr;
+            }
+        }
+
         // a typed test's cases named as the run asks, as they are made
-        const DTestTypeNames named(run_type_names(_opts));
+        const DTestTypeNames named(run_type_names(opts));
         DTestMade            made{};
 
         test_make_modules(_modules,
-                          (run_each(_opts) == D_TEST_EACH_TESTS),
+                          (run_each(opts) == D_TEST_EACH_TESTS),
                           made);
 
         return run_specs_made(made.modules,
@@ -12857,7 +12949,7 @@ NS_INTERNAL
                               _title,
                               _subtitle,
                               _pdf,
-                              _opts,
+                              opts,
                               _listeners);
     }
 
@@ -13218,6 +13310,7 @@ NS_INTERNAL
         c.clock_step_us   = run_clock_step(_opts);
         c.clock_rate      = run_clock_rate(_opts);
         c.clock_scope     = run_clock_scope(_opts);
+        c.child           = run_child(_opts);
 
         return c;
     }
@@ -13353,6 +13446,7 @@ NS_INTERNAL
         _opts.clock_step  = _c.clock_step_us;
         _opts.clock_rate  = _c.clock_rate;
         _opts.clock_scope = _c.clock_scope;
+        _opts.child       = _c.child;
 
         // the filter, copied
         if (_c.filter != nullptr)
@@ -13539,6 +13633,12 @@ NS_INTERNAL
             return (parsed > 0) ? D_TEST_SUITE_EXIT_PASSED
                                 : D_TEST_SUITE_EXIT_ERROR;
         }
+
+        // the program's arguments for a child run again; and a child's run
+        // made one (c/test_child.h)
+        (void)d_test_child_prepare(_argc,
+                                   _argv,
+                                   &c);
 
         // a watch sees what it watches as the run starts, and may give the
         // run a state file and its failures first (c/test_suite.h, 3.17)

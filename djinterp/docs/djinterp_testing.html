@@ -2481,18 +2481,21 @@ the signal, or by any. Each has an <code>EXPECT</code> form and a
 code or signal comes first, and the expression may hold commas where
 the preprocessor has variadic macros. A failure says how the child did
 end: <code>it returned</code>, <code>it exited with N</code>,
-<code>it ended with signal N</code>, or <code>it threw an
-exception</code>. In C++11 and up with exceptions, an exception that
+<code>it ended with signal N</code>, on Windows <code>it ended with an
+access violation (exception 0xC0000005)</code> and its kin, or <code>it
+threw an exception</code>. In C++11 and up with exceptions, an exception that
 leaves the expression ends the child there, so the child never goes on
 into the test; in C++98 the expression must not throw. What the child
 wrote is kept: <code>d_test_ending_output(stream)</code> gives the last
 check's, until the next. Its standard output goes to a file, so it is
 fully buffered: a child that ends by a signal keeps only what it
-flushed. An ending check needs no <code>isolate</code> mode, since it
-forks for its expression alone. Where fork does not exist, as on
-Windows, the expression is not run: the check notes <code>not checked:
-... (no child process to run it in)</code> and counts nothing, or, with
-<code>D_CFG_TEST_ENDINGS_UNCHECKED</code> 1, fails.</p>
+flushed. An ending check needs no <code>isolate</code> mode: its child
+is a fork for its expression alone, or the program run again as far as
+the check, as on Windows (12.32). Where neither can be had, as for an
+imperative suite's test run again, the expression is not run: the check
+notes <code>not checked: ... (no child process to run it in)</code> and
+counts nothing, or, with <code>D_CFG_TEST_ENDINGS_UNCHECKED</code> 1,
+fails.</p>
 <p><strong>Leaks.</strong> With <code>--leak-check</code>
 (<code>leak_check</code>, <code>D_CFG_TEST_LEAK_CHECK</code> 1), each
 test is checked for memory it leaked, from just before its
@@ -2509,8 +2512,14 @@ With LeakSanitizer (<code>-fsanitize=address</code> or
 is lost now, the first test that leaks fails and the tests after it in
 the same process are not judged, since each would find the same block;
 run with <code>--timeout-mode=isolate</code> and each test is judged in
-its own child, where its leaks die with it. With neither, no test is
-checked, and the summary says so:
+its own child, where its leaks die with it. With MSVC's debug C
+runtime (<code>/MDd</code> or <code>/MTd</code>), each test is judged by
+the bytes its code holds on the debug heap past what it held as it
+started, DTest's own blocks passed by (<code>it leaked N bytes (the C
+runtime's debug heap; ...)</code>): a block the code keeps for later, as
+a cache keeps one, reads as leaked, so make it before the test or free
+it in the test. With none of them, no test is checked, and the summary
+says so:
 <code>leaks:   not checked: no leak checker</code>. A runner that is
 neither face's calls <code>d_test_leak_mark</code> before a test and
 <code>d_test_leak_found</code> after it, and
@@ -4156,6 +4165,70 @@ their failures come through <code>fflush</code> and
 <p><strong>The C++ face.</strong> The functions are the C face's, and
 the tag works as in C; the face's runner ends a test's faults as its body
 ends, its notes in the test's report.</p>
+<h3 id="1232-a-tests-child">12.32 A test's child</h3>
+<p>A test's child is the process an ending check runs its expression in
+(12.9): a fork of the run where the system has fork, or the program run
+again as far as the check (<code>test_child.h</code>, which
+<code>test_suite.h</code> includes). Windows has no fork, so its child
+is always the program run again; elsewhere fork is the default, and
+<code>--child=exec</code> (the option <code>child</code>,
+<code>D_CFG_TEST_CHILD</code> 1) runs the program again there too, a
+child with none of the run's threads or state. A test isolated by
+<code>--timeout-mode=isolate</code> runs in a fork, where the system
+has one.</p>
+<p><strong>The program run again.</strong> It is the same program with
+the same arguments, which a runner keeps
+(<code>d_test_run_modules</code>, <code>run_argv</code>, or
+<code>d_test_child_args</code> for a runner of another's). A variable
+tells it what it is for: the path of the test the run began with,
+<code>module/block/test</code>, and which ending check under it, counted
+in the order the test reaches them, inner suites' and nested tests'
+among them. It runs that test alone, quietly, with no report, file or
+list of its own, as one job with no retries, watch or limit; passes the
+checks before its own by, each giving the verdict and the output the
+parent's had, so the test goes on as it did there; and runs its own
+check's expression, telling the parent on a pipe how it went, its
+output in the parent's files. A test must take the same way there: one
+whose way depends on the time, on chance or on being run again
+(<code>d_test_child_again</code>) may not reach the check, which then
+fails: <code>the program run again did not reach this check: its test
+went another way there</code>. A test of an imperative suite has no path
+to be found by, and its ending checks are not checked (12.9).</p>
+<p><strong>On Windows.</strong> DTest starts the child itself
+(<code>CreateProcessW</code> on the program's own file, its handles
+passed alone), in a job object, so the test's own children end with it,
+and with no error dialog to wait on. A crash ends it with its structured
+exception's code, which the check names as POSIX's signal is named
+(<code>d_test_exception_name</code>): <code>D_TEST_EXPECT_SIGNAL</code>'s
+signals match their exceptions
+(<code>d_test_exception_signal</code>): <code>SIGSEGV</code> an access
+violation, a stack overflow, an in-page error or an array bound
+exceeded; <code>SIGFPE</code> an integer divide by zero or overflow and
+the floating-point exceptions; <code>SIGILL</code> an illegal or a
+privileged instruction; <code>SIGABRT</code> <code>abort</code>, which
+the child tells the parent of, a fast fail, a corrupted heap, an invalid
+parameter or an unhandled C++ exception, and an exit with 3, abort's
+code, where the child could not tell; and <code>SIGINT</code> Ctrl+C.
+<code>D_TEST_EXPECT_EXCEPTION_CODE(code, expr)</code>, with its
+<code>REQUIRE</code> and <code>CHECK</code> forms, checks the code
+itself, or any for <code>D_TEST_ENDS_ANY</code>; off Windows no child
+ends so, and the check fails, saying how it did end.</p>
+<pre><code>D_TEST(driver, bad_pointer, &quot;a bad pointer is an access violation&quot;)
+{
+    D_TEST_EXPECT_SIGNAL(SIGSEGV, driver_poke(NULL));
+    D_TEST_EXPECT_EXCEPTION_CODE(0xC0000005ul, driver_poke(NULL));
+
+    return true;
+}</code></pre>
+<p><strong>Leaks on Windows.</strong> With MSVC's debug C runtime, the
+leak check judges each test by its debug heap (12.9,
+<code>D_TEST_LEAK_CRT</code>); what DTest itself takes there, its
+records and the C++ face's, is the heap's ignore blocks, which the check
+passes by.</p>
+<p><strong>The C++ face.</strong> The option is <code>child</code>, read
+by <code>run_child</code>; the face's runner keeps the arguments, finds
+the test by its path, and runs a child's run as the C face's does, with
+no document, route or report of its own.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4689,6 +4762,18 @@ and <code>list_format</code>, and <code>run_shard</code>,
 <code>run_list_format</code>; and <code>DTestSpec</code>'s
 <code>file</code> and <code>line</code>, before its
 <code>each_index</code>.
+Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27:
+<code>test_child.h</code>'s <code>D_TEST_CHILD_FORK</code> and
+<code>_EXEC</code>, <code>D_TEST_ENDS_EXCEPTION</code>,
+<code>d_test_child_how</code>, <code>_can_exec</code>,
+<code>_again</code>, <code>_isolates</code>, <code>_prepare</code>,
+<code>_args</code>, <code>_target</code>, <code>_top_begin</code>
+and <code>_top_end</code>, <code>d_test_exception_name</code> and
+<code>_signal</code>, and
+<code>D_TEST_EXPECT_EXCEPTION_CODE</code>, <code>_REQUIRE_</code> and
+<code>_CHECK_</code>; <code>D_TEST_LEAK_CRT</code>; and the options'
+<code>child</code>, the djin's row of the same name,
+<code>--child</code>, and <code>D_CFG_TEST_CHILD</code>.
 Added 2027-01-01 (12.29), by the owner's ruling of 2026-12-26:
 <code>cpp/test_each.hpp</code>'s <code>DTestTypeName</code>,
 <code>D_TEST_TYPE_NAME</code>, <code>D_TEST_TYPED</code> and
@@ -4700,7 +4785,9 @@ options <code>clock_step</code>, <code>clock_rate</code> and
 <code>clock_scope</code>, and <code>run_clock_step</code>,
 <code>run_clock_rate</code> and <code>run_clock_scope</code>.
 Added 2027-01-01 (12.31), by the same ruling: a test's faults, the C
-face's functions, ended by the face's runner as a test's body ends.</p>
+face's functions, ended by the face's runner as a test's body ends.
+Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27: the
+option <code>child</code> and <code>run_child</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

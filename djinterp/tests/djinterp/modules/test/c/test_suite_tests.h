@@ -25,7 +25,7 @@
 *   Where the suite is built for worker threads (test_jobs.h), the blocks
 * whose tests use what the whole process shares (its environment and
 * directory, its output and endings, its leak checker, the defaults checks
-* take with no suite, fakes, fixtures, probes, and forks of its own) are
+* take with no suite, fakes, fixtures, probes, and children of its own) are
 * tagged serial, so a run in threads runs each of their tests alone.
 *
 *
@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -75,6 +75,7 @@ TABLE OF CONTENTS
     29. Typed tests and contracts
     30. A test's clock
     31. A test's faults
+    32. A test's child
 3.  SPEC
     ----
     1.  The provider
@@ -549,6 +550,16 @@ bool d_tests_test_suite_faults_report(void);
 bool d_tests_test_suite_faults_runner(void);
 
 bool d_tests_test_suite_faults_scope(void);
+
+// 2.32   A test's child
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_child_exception(void);
+
+bool d_tests_test_suite_child_names(void);
+
+bool d_tests_test_suite_child_option(void);
+
+bool d_tests_test_suite_child_strays(void);
 
 
 //==============================================================================
@@ -1146,6 +1157,21 @@ dj_internal_tests_test_suite_faults_rows[] =
                 "the thread's, or the process's by the scope")
 };
 
+// dj_internal_tests_test_suite_child_rows
+//   constant: a test's child's block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_child_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_child_exception,
+                "an ending checked by its exception code, or its signal"),
+    D_TEST_CASE(d_tests_test_suite_child_names,
+                "Windows' exceptions named, and the signals they stand for"),
+    D_TEST_CASE(d_tests_test_suite_child_option,
+                "--child's names, its default, and who can run again"),
+    D_TEST_CASE(d_tests_test_suite_child_strays,
+                "run again, a check its test does not reach fails")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1334,6 +1360,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       dj_internal_tests_test_suite_faults_rows,
       sizeof(dj_internal_tests_test_suite_faults_rows) /
           sizeof(dj_internal_tests_test_suite_faults_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
+    { "child",
+      "a test's child, a fork or the program run again",
+      dj_internal_tests_test_suite_child_rows,
+      sizeof(dj_internal_tests_test_suite_child_rows) /
+          sizeof(dj_internal_tests_test_suite_child_rows[0]),
       D_TESTS_TEST_SUITE_SHARED }
 };
 

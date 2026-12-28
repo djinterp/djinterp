@@ -7,8 +7,9 @@
 # the C face's one source, which djinterp_c_runtime does not yet carry; and
 # test_options.c and test_cvar.c, with the containers they use, which the C
 # linkage section calls from C++. The C face's own suite is
-# c_test_suite_tests, in modules/test/c/test_suite. The same suite is built
-# again with worker threads (D_CFG_TEST_JOBS_THREADS), over c/sync's threads.
+# c_test_suite_tests, in modules/test/c/test_suite. The same suite runs again
+# with its children run again, and is built again with worker threads
+# (D_CFG_TEST_JOBS_THREADS), over c/sync's threads.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.15
 # =============================================================================
@@ -29,6 +30,19 @@ djinterp_add_test_executable(test_suite_tests
         "${DJINTERP_SRC_ROOT}/djinterp/c/container/registry/registry.c"
     INCLUDES
         "${_tests_dir}")
+
+#   The same suite with each ending check's child the program run again
+# (c/test_child.h, --child=exec), as Windows' always is.
+if (BUILD_TESTING)
+    add_test(NAME              test_suite_tests_exec
+             COMMAND           test_suite_tests --child=exec
+             WORKING_DIRECTORY "$<TARGET_FILE_DIR:test_suite_tests>")
+    get_test_property(test_suite_tests LABELS _labels)
+    if (_labels)
+        set_tests_properties(test_suite_tests_exec PROPERTIES
+                             LABELS "${_labels}")
+    endif()
+endif()
 
 #   The same suite built with worker threads (c/test_jobs.h), which need
 # c/sync's threads: its jobs block runs inner modules in them.

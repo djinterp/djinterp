@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_TESTS_
@@ -215,6 +215,7 @@ bool tests_life_shard();
 bool tests_life_typed();
 bool tests_life_clock();
 bool tests_life_faults();
+bool tests_life_child();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -493,6 +494,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_faults",
                       "a test's faults, the thread's or by its tag the "
                       "process's, as the C face's", &tests_life_faults },
+                    { "tests_life_child",
+                      "how a test's child starts, by the option, as the C "
+                      "face's", &tests_life_child },
                 }
             },
         }

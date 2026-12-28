@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -168,6 +168,7 @@ TABLE OF CONTENTS
          1.  D_TEST_LEAK_NONE
          2.  D_TEST_LEAK_VALGRIND
          3.  D_TEST_LEAK_LSAN
+         4.  D_TEST_LEAK_CRT
     16. Streams
          1.  D_TEST_STREAM_TAP
          2.  D_TEST_STREAM_JSON
@@ -284,6 +285,7 @@ TABLE OF CONTENTS
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../env/env.h"                       // D_ENV_OS_*, D_ENV_PP_*
 #include "../config/c/cfg_test_suite.h"            // the knobs
+#include "./test_child.h"                          // D_TEST_CHILD_EXEC
 #include "./test_clock.h"                          // d_test_clock_begin
 #include "./test_compare.h"                        // D_TEST_REQUIRE_EQ,
                                                    // dj_test_check_values
@@ -697,6 +699,14 @@ struct dj_ostream;
 //   constant: the run has LeakSanitizer (-fsanitize=address or leak), which
 // says whether any memory is leaked now, not how much.
 #define D_TEST_LEAK_LSAN      2
+
+// 1.15.4
+// D_TEST_LEAK_CRT
+//   constant: the run has the C runtime's debug heap (MSVC's debug runtimes,
+// /MDd and /MTd), which counts the bytes each test's code holds past what it
+// held as the test started, DTest's own blocks passed by; a block kept for
+// later, as a cache keeps one, counts as leaked.
+#define D_TEST_LEAK_CRT       3
 
 // 1.16   Streams
 //------------------------------------------------------------------------------
@@ -1841,10 +1851,10 @@ d_test_suite_take_stop(void);
     // assume, deny, unknown_probe_fails, list_probes, jobs, jobs_mode,
     // jobs_report, jobs_order, progress, durations, focus_fails, watch,
     // watch_paths, watch_run, watch_interval, shard, shard_by, shard_env,
-    // list_format, type_names, clock_step, clock_rate and clock_scope.
-    // A time limit's mode the build has not got is an unbuilt value: binding
-    // it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  62u
+    // list_format, type_names, clock_step, clock_rate, clock_scope and
+    // child. A time limit's mode the build has not got is an unbuilt value:
+    // binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  63u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
