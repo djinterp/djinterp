@@ -219,7 +219,7 @@ d_tests_writer_sinks()
     D_TESTS_WRITER_CHECK(!to_throwing.ok());
 
     // a caller's stream, over a fixed array
-    char                    buffer[16];
+    char                    buffer[16];  // filled before it is read
     djinterp::DOutputStream stream;
 
     D_TESTS_WRITER_CHECK(stream.attach_fixed(buffer,
@@ -325,7 +325,7 @@ d_tests_writer_file_printer()
 
     if (in != NULL)
     {
-        char        chunk[256];
+        char        chunk[256];  // filled before it is read
         std::size_t n = 0;
 
         while ((n = std::fread(chunk,
@@ -406,7 +406,7 @@ d_tests_writer_document()
 
     if (in != NULL)
     {
-        char        chunk[256];
+        char        chunk[256];  // filled before it is read
         std::size_t n = 0;
 
         while ((n = std::fread(chunk,

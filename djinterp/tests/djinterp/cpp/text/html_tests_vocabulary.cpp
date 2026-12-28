@@ -307,10 +307,11 @@ d_tests_html_versions(void)
           (std::string(html_doctype_string(
                            DHtmlVersion::unspecified)).empty()) ));
 
-    D_TESTS_TEXT_CHECK( (is_xhtml_version(DHtmlVersion::xhtml1_strict))       &&
-                        (is_xhtml_version(DHtmlVersion::xhtml1_transitional)) &&
-                        (is_xhtml_version(DHtmlVersion::xhtml1_frameset))     &&
-                        (xhtml5) );
+    D_TESTS_TEXT_CHECK(
+        ( (is_xhtml_version(DHtmlVersion::xhtml1_strict))        &&
+          (is_xhtml_version(DHtmlVersion::xhtml1_transitional))  &&
+          (is_xhtml_version(DHtmlVersion::xhtml1_frameset))      &&
+          (xhtml5) ));
     D_TESTS_TEXT_CHECK( (!is_xhtml_version(DHtmlVersion::html5))         &&
                         (!is_xhtml_version(DHtmlVersion::html4_strict))  &&
                         (!is_xhtml_version(DHtmlVersion::custom)) );
@@ -340,9 +341,8 @@ d_tests_html_kinds(void)
     D_CONSTEXPR DHtmlElementKind at_compile = html_kind_from_name("table");
     std::size_t      named = 0;
     bool             round = true;
-    std::size_t      k;
 
-    for (k = 0; k <= last; ++k)
+    for (std::size_t k = 0; k <= last; ++k)
     {
         const DHtmlElementKind kind = static_cast<DHtmlElementKind>(k);
         const char* const      name = name_from_html_kind(kind);
@@ -362,14 +362,14 @@ d_tests_html_kinds(void)
     D_TESTS_TEXT_CHECK( (round)         &&
                         (named == 113)  &&
                         (last == 112) );
-    D_TESTS_TEXT_CHECK(
-        ( (std::string(name_from_html_kind(DHtmlElementKind::html_root)) ==
-           "html") &&
-          (std::string(name_from_html_kind(DHtmlElementKind::div_)) == "div") &&
-          (std::string(name_from_html_kind(DHtmlElementKind::template_)) ==
-           "template") &&
-          (std::string(name_from_html_kind(DHtmlElementKind::param)) ==
-           "param") ));
+    D_TESTS_TEXT_CHECK(std::string(name_from_html_kind(
+                           DHtmlElementKind::html_root)) == "html");
+    D_TESTS_TEXT_CHECK(std::string(name_from_html_kind(
+                           DHtmlElementKind::div_)) == "div");
+    D_TESTS_TEXT_CHECK(std::string(name_from_html_kind(
+                           DHtmlElementKind::template_)) == "template");
+    D_TESTS_TEXT_CHECK(std::string(name_from_html_kind(
+                           DHtmlElementKind::param)) == "param");
     D_TESTS_TEXT_CHECK( (std::string(tags::small_) == "small") &&
                         (html_kind_from_name("small") ==
                          DHtmlElementKind::small_) );
@@ -421,9 +421,8 @@ d_tests_html_categories(void)
     std::size_t       void_kinds = 0;
     bool              named_voids = true;
     bool              agree = true;
-    std::size_t       k;
 
-    for (k = 0; k <= last; ++k)
+    for (std::size_t k = 0; k <= last; ++k)
     {
         const DHtmlElementKind kind = static_cast<DHtmlElementKind>(k);
         const char* const      name = name_from_html_kind(kind);
@@ -439,7 +438,7 @@ d_tests_html_categories(void)
                    is_raw_text_element_kind(kind)) );
     }
 
-    for (k = 0; k < 14; ++k)
+    for (std::size_t k = 0; k < 14; ++k)
     {
         named_voids = ( (named_voids) &&
                         (is_void_element_name(voids[k])) );

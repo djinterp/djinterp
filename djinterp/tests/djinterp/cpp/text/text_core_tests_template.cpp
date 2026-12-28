@@ -62,8 +62,6 @@ d_tests_text_core_align(void)
     };
     bool        distinct   = true;
     bool        round_trip = true;
-    std::size_t i;
-    std::size_t j;
 
     D_TESTS_TEXT_CHECK(sizeof(alignment) == 1);
     D_TESTS_TEXT_CHECK((std::is_same<underlying, re_std::uint8_t>::value));
@@ -72,9 +70,9 @@ d_tests_text_core_align(void)
     D_TESTS_TEXT_CHECK(static_cast<int>(alignment::right) == 2);
     D_TESTS_TEXT_CHECK(static_cast<int>(alignment::justify) == 3);
 
-    for (i = 0; i < 4; ++i)
+    for (std::size_t i = 0; i < 4; ++i)
     {
-        for (j = 0; j < 4; ++j)
+        for (std::size_t j = 0; j < 4; ++j)
         {
             distinct = ( (distinct) &&
                          ((all[i] == all[j]) == (i == j)) );

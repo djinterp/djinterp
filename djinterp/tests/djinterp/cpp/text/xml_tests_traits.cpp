@@ -523,12 +523,13 @@ d_tests_xml_structure(void)
           (has_set_attribute_method<DTestsXmlFullNode>::value)     &&
           (has_remove_attribute_method<DTestsXmlFullNode>::value)  &&
           (has_attribute_count_method<DTestsXmlFullNode>::value) ));
-    D_TESTS_TEXT_CHECK( (has_find_child_method<DTestsXmlFullNode>::value)     &&
-                        (xml::has_add_child_method<DTestsXmlFullNode>::value) &&
-                        (has_remove_child_method<DTestsXmlFullNode>::value)   &&
-                        (has_child_count_method<DTestsXmlFullNode>::value)    &&
-                        (xml::has_parent_method<DTestsXmlFullNode>::value)    &&
-                        (has_set_text_method<DTestsXmlFullNode>::value) );
+    D_TESTS_TEXT_CHECK(
+        ( (has_find_child_method<DTestsXmlFullNode>::value)      &&
+          (xml::has_add_child_method<DTestsXmlFullNode>::value)  &&
+          (has_remove_child_method<DTestsXmlFullNode>::value)    &&
+          (has_child_count_method<DTestsXmlFullNode>::value)     &&
+          (xml::has_parent_method<DTestsXmlFullNode>::value)     &&
+          (has_set_text_method<DTestsXmlFullNode>::value) ));
     D_TESTS_TEXT_CHECK(
         ( (!has_set_attribute_method<DTestsXmlGetterNode>::value)   &&
           (!xml::has_add_child_method<DTestsXmlGetterNode>::value)  &&

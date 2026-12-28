@@ -301,15 +301,17 @@ d_tests_text_core_detached_convert(void)
                            (is_detached_handle<counted_leaf>::value)    &&
                            (!is_detached_handle<DTestsCounted>::value)  &&
                            (!is_detached_handle<int>::value) );
-    const bool convertible =
-        ( (is_detached_convertible<DTestsCountedLeaf, DTestsCounted>::value) &&
-          (is_detached_convertible<DTestsCounted, DTestsCounted>::value) &&
-          (!is_detached_convertible<DTestsCounted, DTestsCountedLeaf>::value) &&
-          (!is_detached_convertible<DTestsOther, DTestsCounted>::value) );
 
     D_TESTS_TEXT_CHECK(up_only);
     D_TESTS_TEXT_CHECK(handles);
-    D_TESTS_TEXT_CHECK(convertible);
+    D_TESTS_TEXT_CHECK((is_detached_convertible<DTestsCountedLeaf,
+                                                DTestsCounted>::value));
+    D_TESTS_TEXT_CHECK((is_detached_convertible<DTestsCounted,
+                                                DTestsCounted>::value));
+    D_TESTS_TEXT_CHECK((!is_detached_convertible<DTestsCounted,
+                                                 DTestsCountedLeaf>::value));
+    D_TESTS_TEXT_CHECK((!is_detached_convertible<DTestsOther,
+                                                 DTestsCounted>::value));
 
     return;
 }
