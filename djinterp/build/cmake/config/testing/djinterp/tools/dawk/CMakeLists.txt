@@ -1,8 +1,8 @@
 #*******************************************************************************
 # djinterp [tools]                                                CMakeLists.txt
 #
-# Test leaf for the checker under tools/dawk: dcheck, which the style gates
-# run, and the programs that test it.
+# Test leaf for tools/dawk: dcheck, the checker, which the style gates run,
+# and dawk itself, with the programs that test them.
 #   The CMake twin of tools/build.sh. Builds the checker's units as C, at
 # C11, into one static library, links dcheck and the test programs against
 # it, and gives CTest the suites: the unit tests, every rule fixture against
@@ -31,9 +31,11 @@
 # files - and, where git and a shell are found, against git.
 #   Every unit reaches its headers by a path relative to itself, so no target
 # here has an include directory at all.
-#   NOT BUILT HERE: dawk itself, the interpreter (main.c, dinterp.c and the
-# units only it uses). It is not the checker's, and dinterp.c opens a pipe
-# with POSIX's popen.
+#   dawk itself, the interpreter with its extensions, is built where the C
+# library has POSIX's popen, which it opens a pipe with. On a Unix its suites
+# are the scripts check.sh runs, which need a shell and run dawk as a user
+# does. The units it stands on, its values, its parser and its explainer
+# among them, are tested wherever this leaf is built.
 #
 #   PLAIN CMAKE, ON PURPOSE, as the parsegen leaves are: the framework's own
 # CMake is being rewritten, and a leaf that guessed its helper's signature
@@ -53,7 +55,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -150,11 +152,12 @@ function(djinterp_dawk_flags _target)
 endfunction()
 
 # djinterp_dawk_program
-#   function: one executable of the leaf: its own source, the checker's
-# library, and the flags. The target is named for the leaf, so that it
-# cannot meet another project's, and the file for the program.
+#   function: one executable of the leaf: its own source, any units after it
+# that the checker's library does not hold, that library, and the flags. The
+# target is named for the leaf, so that it cannot meet another project's, and
+# the file for the program.
 function(djinterp_dawk_program _name _source)
-    add_executable(djinterp_dawk_${_name} "${_source}")
+    add_executable(djinterp_dawk_${_name} "${_source}" ${ARGN})
 
     set_target_properties(djinterp_dawk_${_name} PROPERTIES
         OUTPUT_NAME ${_name})
@@ -189,6 +192,23 @@ function(djinterp_dawk_script _test _script)
              WORKING_DIRECTORY "${DJINTERP_DAWK_ROOT}")
 
     set_tests_properties(${_test} PROPERTIES
+        FAIL_REGULAR_EXPRESSION "FAIL ")
+endfunction()
+
+# djinterp_dawk_suite
+#   function: one suite of dawk's own, a shell script that runs dawk over
+# cases it makes, some with a test program of the leaf's. It is run from the
+# repository root, which it names dawk's scripts from.
+function(djinterp_dawk_suite _test _script _helper)
+    add_test(NAME ${_test}
+             COMMAND "${DJINTERP_DAWK_SH}"
+                     "${_unit}/${_script}"
+                     "${_dawk}"
+                     "$<TARGET_FILE:djinterp_dawk_${_helper}>"
+             WORKING_DIRECTORY "${DJINTERP_DAWK_ROOT}")
+
+    set_tests_properties(${_test} PROPERTIES
+        PASS_REGULAR_EXPRESSION "[1-9][0-9]* passed, 0 failed"
         FAIL_REGULAR_EXPRESSION "FAIL ")
 endfunction()
 
@@ -351,15 +371,43 @@ djinterp_dawk_program(lint  "${_mine}/lint.c")
 djinterp_dawk_program(test_dext      "${_mine}/test_dext.c")
 djinterp_dawk_program(test_dfs       "${_mine}/test_dfs.c")
 djinterp_dawk_program(test_daudit    "${_unit}/test_daudit.c")
+djinterp_dawk_program(test_dedit     "${_unit}/test_dedit.c")
 djinterp_dawk_program(test_dselect   "${_unit}/test_dselect.c")
 djinterp_dawk_program(test_dsettings "${_unit}/test_dsettings.c")
 djinterp_dawk_program(test_dtoc      "${_unit}/test_dtoc.c")
 djinterp_dawk_program(test_dss       "${_unit}/test_dss.c")
+djinterp_dawk_program(test_dxml      "${_unit}/test_dxml.c")
 djinterp_dawk_program(test_dcmake    "${_unit}/ext/cmake/test_dcmake.c")
 djinterp_dawk_program(test_dcmake_doc "${_unit}/ext/cmake/test_dcmake_doc.c")
 djinterp_dawk_program(test_dext_cmake "${_unit}/ext/check/test_dext_cmake.c")
 djinterp_dawk_program(test_dmsvs     "${_unit}/ext/msvs/test_dmsvs.c")
 djinterp_dawk_program(test_dmsvs_doc "${_unit}/ext/msvs/test_dmsvs_doc.c")
+
+# those of units the checker does without: the interpreter's values, parser
+# and explainer, the story extension's archives, and make's reader, its
+# dialects and the documents over it, which no extension reads with yet
+file(GLOB _make CONFIGURE_DEPENDS "${_ext}/make/*.c")
+djinterp_dawk_program(test_dvalue "${_unit}/test_dvalue.c"
+    "${_tool}/dvalue.c")
+djinterp_dawk_program(test_dparse "${_unit}/test_dparse.c"
+    "${_tool}/dparse.c"
+    "${_tool}/dlex.c"
+    "${_util}/dregex.c")
+djinterp_dawk_program(test_dexplain "${_unit}/test_dexplain.c"
+    "${_tool}/dexplain.c"
+    "${_tool}/dparse.c"
+    "${_tool}/dlex.c"
+    "${_util}/dregex.c")
+djinterp_dawk_program(test_dzip "${_unit}/test_dzip.c"
+    "${_tool}/dzip.c")
+djinterp_dawk_program(test_dmake "${_unit}/ext/make/test_dmake.c"
+    ${_make})
+
+# the C library's mathematics, a library of its own where there is one
+if(UNIX)
+    target_link_libraries(djinterp_dawk_test_dvalue   PRIVATE m)
+    target_link_libraries(djinterp_dawk_test_dexplain PRIVATE m)
+endif()
 
 # the wiki's test, with the wiki's library and the walk dfs.c gives it
 add_executable(djinterp_dawk_test_dwiki
@@ -389,6 +437,71 @@ set_target_properties(djinterp_dawk_test_dgit PROPERTIES
 
 target_link_libraries(djinterp_dawk_test_dgit PRIVATE djinterp_dawk_git)
 djinterp_dawk_flags(djinterp_dawk_test_dgit)
+
+# dawk itself, where the C library declares popen as the units are compiled,
+# with _XOPEN_SOURCE=700; MSVC names it _popen
+include(CheckSymbolExists)
+set(CMAKE_REQUIRED_DEFINITIONS -D_XOPEN_SOURCE=700)
+check_symbol_exists(popen "stdio.h" DJINTERP_DAWK_HAS_POPEN)
+unset(CMAKE_REQUIRED_DEFINITIONS)
+
+if(DJINTERP_DAWK_HAS_POPEN)
+    # the extensions, each whole in a folder of its own
+    file(GLOB _hosts CONFIGURE_DEPENDS
+         "${_ext}/cmake/*.c"
+         "${_ext}/git/*.c"
+         "${_ext}/msvs/*.c"
+         "${_ext}/ninja/*.c"
+         "${_ext}/story/*.c"
+         "${_ext}/wiki/*.c")
+
+    # the interpreter and its extensions, with the units they share and the
+    # library's they stand on: once, for dawk and for the story extension's
+    # test, which makes the stories the scripts read
+    add_library(djinterp_dawk_interpreter STATIC
+        "${_tool}/dexplain.c"
+        "${_tool}/dfs.c"
+        "${_tool}/dinterp.c"
+        "${_tool}/dlex.c"
+        "${_tool}/dparse.c"
+        "${_tool}/dsettings.c"
+        "${_tool}/dtree.c"
+        "${_tool}/dvalue.c"
+        "${_tool}/dxml.c"
+        "${_tool}/dzip.c"
+        ${_hosts}
+        # c/filesys's portable streams, and dio, whose fault hook they ask
+        "${_files}/file_common.c"
+        "${_files}/file_open.c"
+        "${DJINTERP_DAWK_ROOT}/src/djinterp/c/dio.c"
+        "${_text}/text_edit.c"
+        "${_text}/text_region.c"
+        "${_text}/text_source.c"
+        "${_text}/unicode/utf.c"
+        "${_util}/dregex.c"
+        "${_util}/sink_common.c")
+
+    djinterp_dawk_flags(djinterp_dawk_interpreter)
+
+    # the C library's mathematics, a library of its own where there is one
+    if(UNIX)
+        target_link_libraries(djinterp_dawk_interpreter PUBLIC m)
+    endif()
+
+    add_executable(djinterp_dawk_awk "${_tool}/main.c")
+    add_executable(djinterp_dawk_test_dhost_story
+        "${_unit}/ext/story/test_dhost_story.c")
+
+    set_target_properties(djinterp_dawk_awk PROPERTIES
+        OUTPUT_NAME dawk)
+    set_target_properties(djinterp_dawk_test_dhost_story PROPERTIES
+        OUTPUT_NAME test_dhost_story)
+
+    foreach(_target IN ITEMS djinterp_dawk_awk djinterp_dawk_test_dhost_story)
+        target_link_libraries(${_target} PRIVATE djinterp_dawk_interpreter)
+        djinterp_dawk_flags(${_target})
+    endforeach()
+endif()
 
 
 # the checker twice more, with a deliberately wrong repair compiled in: once
@@ -453,6 +566,26 @@ add_test(NAME djinterp_dawk_test_dtoc
 set_tests_properties(djinterp_dawk_test_dtoc PROPERTIES
     PASS_REGULAR_EXPRESSION "[1-9][0-9]* checks, 0 failed"
     FAIL_REGULAR_EXPRESSION "FAIL ")
+
+# the interpreter's values, its parser and its explainer, and the reader of
+# XML, all in memory
+foreach(_name IN ITEMS test_dexplain test_dparse test_dvalue test_dxml)
+    add_test(NAME djinterp_dawk_${_name}
+             COMMAND djinterp_dawk_${_name})
+    set_tests_properties(djinterp_dawk_${_name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "[1-9][0-9]* checks, 0 failed"
+        FAIL_REGULAR_EXPRESSION "FAIL ")
+endforeach()
+
+# lines edited in a file, archives, and makefiles; each test writes the files
+# it needs beneath the build directory
+foreach(_name IN ITEMS test_dedit test_dmake test_dzip)
+    add_test(NAME djinterp_dawk_${_name}
+             COMMAND djinterp_dawk_${_name} "${CMAKE_CURRENT_BINARY_DIR}")
+    set_tests_properties(djinterp_dawk_${_name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "[1-9][0-9]* checks, 0 failed"
+        FAIL_REGULAR_EXPRESSION "FAIL ")
+endforeach()
 
 # the CMake reader and the extension over it; the extension's test writes
 # a small tree of its own beneath the build directory
@@ -543,8 +676,7 @@ set_tests_properties(djinterp_dawk_test_dninja PROPERTIES
     FAIL_REGULAR_EXPRESSION "FAIL ")
 
 # random changes to every manifest among ninja.sh's cases, made in memory
-# and each proved to touch only what it said; ninja.sh itself needs dawk,
-# which is not built here
+# and each proved to touch only what it said
 add_test(NAME djinterp_dawk_ninja_fuzz
          COMMAND djinterp_dawk_test_dninja --fuzz
                  "${_unit}/ext/ninja/cases" 1 200)
@@ -570,21 +702,66 @@ set_tests_properties(djinterp_dawk_git_corpus djinterp_dawk_git_fuzz
     PASS_REGULAR_EXPRESSION " 0 failed"
     FAIL_REGULAR_EXPRESSION "FAIL ")
 
-# git's units against git itself, over repositories git makes: only where
-# git and a shell to run git.sh are found; dawk is not built here, so its
-# extension's part of the suite is not run
-find_program(DJINTERP_DAWK_GIT git)
+# dawk as the shell scripts are told it: "none" where it is not built, where
+# it is built for another system than the one it is tested on, and where that
+# is no Unix
 find_program(DJINTERP_DAWK_SH sh)
+set(_dawk none)
 
-if(DJINTERP_DAWK_GIT AND DJINTERP_DAWK_SH)
+if( (TARGET djinterp_dawk_awk)  AND
+    (UNIX)                      AND
+    (NOT CMAKE_CROSSCOMPILING) )
+    set(_dawk "$<TARGET_FILE:djinterp_dawk_awk>")
+endif()
+
+# git's units against git itself, over repositories git makes: only where
+# git and a shell to run git.sh are found, and never in a build for another
+# system, whose test git.sh could not run; and dawk's git extension over the
+# same repositories, where there is a dawk to run
+find_program(DJINTERP_DAWK_GIT git)
+
+if( (DJINTERP_DAWK_GIT)  AND
+    (DJINTERP_DAWK_SH)   AND
+    (NOT CMAKE_CROSSCOMPILING) )
     add_test(NAME djinterp_dawk_git_oracle
              COMMAND "${DJINTERP_DAWK_SH}"
                      "${_unit}/ext/git/git.sh"
-                     none "$<TARGET_FILE:djinterp_dawk_test_dgit>"
+                     "${_dawk}" "$<TARGET_FILE:djinterp_dawk_test_dgit>"
              WORKING_DIRECTORY "${DJINTERP_DAWK_ROOT}")
     set_tests_properties(djinterp_dawk_git_oracle PROPERTIES
         PASS_REGULAR_EXPRESSION "git: [0-9]+ passed, 0 failed"
         FAIL_REGULAR_EXPRESSION "FAIL ")
+endif()
+
+# the stories dawk's story extension reads and writes, which the test makes
+# beneath the build directory
+if(TARGET djinterp_dawk_awk)
+    add_test(NAME djinterp_dawk_test_dhost_story
+             COMMAND djinterp_dawk_test_dhost_story
+                     "${CMAKE_CURRENT_BINARY_DIR}")
+    set_tests_properties(djinterp_dawk_test_dhost_story PROPERTIES
+        PASS_REGULAR_EXPRESSION "[1-9][0-9]* checks, 0 failed"
+        FAIL_REGULAR_EXPRESSION "FAIL ")
+endif()
+
+# dawk itself, where there is one to run and a shell: the interpreter against
+# outputs fixed in advance; then each extension, with the scripts res/ has
+# for it, against its own, and against CMake, ninja and the readers of wiki
+# pages that are installed
+if( (NOT _dawk STREQUAL "none")  AND
+    (DJINTERP_DAWK_SH) )
+    djinterp_dawk_suite(djinterp_dawk_regress "regress.sh"
+        test_dhost_story)
+    djinterp_dawk_suite(djinterp_dawk_ext_cmake "ext/cmake/cmake.sh"
+        test_dcmake)
+    djinterp_dawk_suite(djinterp_dawk_ext_msvs "ext/msvs/msvs.sh"
+        test_dmsvs)
+    djinterp_dawk_suite(djinterp_dawk_ext_ninja "ext/ninja/ninja.sh"
+        test_dninja)
+    djinterp_dawk_suite(djinterp_dawk_ext_story "ext/story/story.sh"
+        test_dhost_story)
+    djinterp_dawk_suite(djinterp_dawk_ext_wiki "ext/wiki/wiki.sh"
+        test_dwiki)
 endif()
 
 # the MediaWiki reader against MediaWiki itself, over MediaWiki's own parser

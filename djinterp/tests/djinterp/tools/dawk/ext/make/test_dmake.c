@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/make/test_dmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake.h"  // corresponding header
 // std
@@ -43,6 +43,8 @@
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake_doc.h"  // dj_make_doc
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
 static int dj_internal_checks = 0;
@@ -1876,11 +1878,11 @@ static const char* const dj_internal_pieces[] =
 static
 size_t
 d_tests_random(
-    unsigned long* _state,
-    size_t         _below
+    uint64_t* _state,
+    size_t    _below
 )
 {
-    *_state = (*_state * 6364136223846793005UL) + 1442695040888963407UL;
+    *_state = (*_state * 6364136223846793005ULL) + 1442695040888963407ULL;
 
     return (_below > 0u) ? (size_t)((*_state >> 33) % _below) : 0u;
 }
@@ -1894,8 +1896,8 @@ d_tests_random(
 static
 void
 d_tests_random_text(
-    unsigned long* _state,
-    char*          _out
+    uint64_t* _state,
+    char*     _out
 )
 {
     const size_t count  = 1u + d_tests_random(_state,
@@ -1929,7 +1931,7 @@ static
 bool
 d_tests_random_change(
     struct dj_make_doc* _doc,
-    unsigned long*      _state
+    uint64_t*           _state
 )
 {
     const struct dj_make* const    make    = d_make_doc_records(_doc);
@@ -2133,11 +2135,11 @@ d_tests_fuzz(
     size_t        _count
 )
 {
-    char          path[4096] = {0};
-    unsigned long state      = _seed;
-    size_t        kept       = 0;
-    size_t        refused    = 0;
-    size_t        failed     = 0;
+    char     path[4096] = {0};
+    uint64_t state      = _seed;
+    size_t   kept       = 0;
+    size_t   refused    = 0;
+    size_t   failed     = 0;
 
     // each path, one to a line
     while (fgets(path,

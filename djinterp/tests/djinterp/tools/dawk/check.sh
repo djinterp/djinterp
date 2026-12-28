@@ -12,8 +12,9 @@
 # installed, has git answer as dgit does over repositories it makes.
 #
 # The differential and T.* suites need another awk and one-true-awk's testdir,
-# so they run apart; see diff_awk.sh and conformance.sh. dcheck builds through
-# CMake, and its suites are ctest's.
+# so they run apart; see diff_awk.sh and conformance.sh. CTest runs what is
+# here, and dcheck's suites, from dawk's CMake leaf; this script needs a
+# compiler and a shell alone.
 #
 #   sh tests/djinterp/tools/dawk/check.sh [build directory]
 #
