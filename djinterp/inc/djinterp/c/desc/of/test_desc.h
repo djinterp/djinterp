@@ -193,6 +193,9 @@ struct dj_test_desc_options_record
     const char*   state;
     bool          rerun_failed;
     bool          failed_first;
+    size_t        value_width;
+    void*         value_format;
+    void*         value_context;
 };
 
 // dj_test_desc_case_record
@@ -316,6 +319,9 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, state),
         D_TEST_DESC_ROW(dj_test_suite_options, options, rerun_failed),
         D_TEST_DESC_ROW(dj_test_suite_options, options, failed_first),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, value_width),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, value_format),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, value_context),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

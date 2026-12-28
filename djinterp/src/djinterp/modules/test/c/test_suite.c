@@ -251,6 +251,7 @@ struct dj_test_suite_record
     char*  file;     // owned; may be NULL
     int    line;
     bool   updated;  // a failed check that rewrote its expected text
+    struct dj_test_check_values* values;  // owned, one block; may be NULL
 };
 
 // dj_test_suite
@@ -340,6 +341,12 @@ static bool dj_internal_test_suite_paused = false;
 // (d_test_suite_set_array_diffs_default), as the C++ face's runs set it.
 static size_t dj_internal_test_suite_array_diffs =
     (size_t)D_INTERNAL_TEST_SUITE_ARRAY_DIFFS;
+
+// dj_internal_test_suite_value_width
+//   variable: the width a check made with no suite cuts its values to
+// (d_test_suite_set_value_width_default), as the C++ face's runs set it.
+static size_t dj_internal_test_suite_value_width =
+    (size_t)D_INTERNAL_TEST_SUITE_VALUE_WIDTH;
 
 // dj_internal_test_suite_break
 //   variable: whether a failing check made with no suite stops in a debugger
@@ -480,6 +487,21 @@ d_internal_test_suite_count(
     const char*           _message,
     const char*           _file,
     int                   _line
+);
+
+// a check's values, kept and cut, and their lines, defined in section 15
+static
+struct dj_test_check_values*
+d_internal_test_values_copy(
+    const struct dj_test_check_values* _values,
+    size_t                             _width
+);
+
+static
+char*
+d_internal_test_values_lines(
+    const struct dj_test_check_values* _values,
+    const char*                        _indent
 );
 
 /**
@@ -2148,18 +2170,22 @@ d_internal_test_suite_append(
  * @param[in]     _result   whether it held.
  * @param[in]     _text     the expression or name; copied.
  * @param[in]     _message  copied; may be `NULL`.
+ * @param[in]     _values   its values, copied and cut to the run's
+ *                          value_width; may be `NULL`.
  * @param[in]     _file     copied; may be `NULL`.
  * @param[in]     _line     the source line.
+ * @return the record, or `NULL` when there was no room for it.
  */
 static
-void
+struct dj_test_suite_record*
 d_internal_test_suite_keep(
-    struct dj_test_suite* _suite,
-    bool                  _result,
-    const char*           _text,
-    const char*           _message,
-    const char*           _file,
-    int                   _line
+    struct dj_test_suite*              _suite,
+    bool                               _result,
+    const char*                        _text,
+    const char*                        _message,
+    const struct dj_test_check_values* _values,
+    const char*                        _file,
+    int                                _line
 )
 {
     struct dj_test_suite_record* record = d_internal_test_suite_append(_suite);
@@ -2167,7 +2193,7 @@ d_internal_test_suite_keep(
     // no room for the check: the suite records the error
     if (!record)
     {
-        return;
+        return NULL;
     }
 
     record->node    = _suite->open_test;
@@ -2180,7 +2206,20 @@ d_internal_test_suite_keep(
                                                    _file);
     record->line    = _line;
 
-    return;
+    // its values, when it kept them; losing them loses no verdict
+    if (_values)
+    {
+        record->values = d_internal_test_values_copy(
+                             _values,
+                             _suite->options.value_width);
+
+        if (!record->values)
+        {
+            _suite->error = true;
+        }
+    }
+
+    return record;
 }
 
 /**
@@ -2838,6 +2877,7 @@ d_test_suite_free(
         free(_suite->records[i].text);
         free(_suite->records[i].message);
         free(_suite->records[i].file);
+        free(_suite->records[i].values);
     }
 
     free(_suite->nodes);
@@ -2919,6 +2959,9 @@ d_test_suite_options_init(
     _options->state           = NULL;
     _options->rerun_failed    = false;
     _options->failed_first    = (D_INTERNAL_TEST_SUITE_FAILED_FIRST != 0);
+    _options->value_width     = (size_t)D_INTERNAL_TEST_SUITE_VALUE_WIDTH;
+    _options->value_format    = NULL;
+    _options->value_context   = NULL;
 
     return;
 }
@@ -2949,7 +2992,8 @@ d_internal_test_suite_usage(
         "          [--report-json=PATH] [--document=FORMAT]\n"
         "          [--split=HOW] [--output-file=PATH] [--list]\n"
         "          [--shuffle] [--seed=N] [--state=PATH]\n"
-        "          [--rerun-failed] [--failed-first] [--help]\n",
+        "          [--rerun-failed] [--failed-first]\n"
+        "          [--value-width=N] [--help]\n",
         (_program) ? _program : "tests");
 
     // the flags, in two pieces, each within C99's 4095 characters
@@ -2978,6 +3022,8 @@ d_internal_test_suite_usage(
         "  --failed-first      run the tests the state file says failed\n"
         "                      first; --no-failed-first and\n"
         "                      --no-rerun-failed turn them off\n"
+        "  --value-width=N     how much of a check's value is shown, 12\n"
+        "                      to 65535 (72 by default), or 0 for all\n"
         "  --output=WHERE      write the report to stdout (the default),\n"
         "                      stderr, none (no report) or a file's path\n"
         "  --color=WHEN        auto (on a terminal, the default), always\n"
@@ -3437,12 +3483,13 @@ d_internal_test_suite_parse_memory_setting(
 }
 
 /**
- * @brief Reads one of the run's settings that check more of a test than its
- *        checks: whether it leaked memory.
+ * @brief Reads one of the run's settings for what a check says and checks:
+ *        how much of a value it shows, and whether a test leaked memory.
  *
  * @param[in,out] _options  the options.
  * @param[in]     _arg      the argument.
- * @return 1 when the argument was such a setting, and -1 for any other.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
  */
 static
 int
@@ -3451,6 +3498,28 @@ d_internal_test_suite_parse_check_setting(
     const char*                   _arg
 )
 {
+    // how much of a value is shown; too narrow for a cut's marks, the
+    // narrowest that fits
+    if (strncmp(_arg,
+                "--value-width=",
+                14) == 0)
+    {
+        const bool good =
+            d_internal_test_suite_parse_count(_arg + 14,
+                                              0,
+                                              65535,
+                                              &_options->value_width);
+
+        if ( (good)                         &&
+             (_options->value_width != 0u)  &&
+             (_options->value_width < 12u) )
+        {
+            _options->value_width = 12u;
+        }
+
+        return (good) ? 1 : 0;
+    }
+
     // on, or off
     if ( (strcmp(_arg,
                  "--leak-check") == 0) ||
@@ -3777,11 +3846,13 @@ d_internal_test_suite_parse_setting(
         return (limit == 1);
     }
 
-    // a check of more than a test's checks, which takes no value
-    if (d_internal_test_suite_parse_check_setting(_options,
-                                                  _arg) == 1)
+    const int check = d_internal_test_suite_parse_check_setting(_options,
+                                                                _arg);
+
+    // what a check shows, or a check of more than a test's checks
+    if (check >= 0)
     {
-        return true;
+        return (check == 1);
     }
 
     // a report beside the run's own
@@ -4331,48 +4402,23 @@ d_internal_test_suite_break(
 }
 
 /**
- * @brief Hands a check made with no suite to the check sink installed, or,
- *        with none, writes a failure to stderr.
+ * @brief Writes a failed check made with no suite and no sink to stderr,
+ *        its values beneath it.
  *
- * @param[in] _result   whether the check held.
- * @param[in] _text     the expression or name; may be `NULL`.
- * @param[in] _message  may be `NULL`.
- * @param[in] _file     may be `NULL`.
- * @param[in] _line     the source line.
+ * @param[in] _text    the expression or name; may be `NULL`.
+ * @param[in] _values  its values, cut; may be `NULL`.
+ * @param[in] _file    may be `NULL`.
+ * @param[in] _line    the source line.
  */
 static
 void
-d_internal_test_suite_count_outside(
-    bool        _result,
-    const char* _text,
-    const char* _message,
-    const char* _file,
-    int         _line
+d_internal_test_suite_count_stderr(
+    const char*                        _text,
+    const struct dj_test_check_values* _values,
+    const char*                        _file,
+    int                                _line
 )
 {
-    // the sink installed takes the check, if it takes checks
-    if (dj_internal_test_suite_sink)
-    {
-        if (dj_internal_test_suite_sink->check)
-        {
-            dj_internal_test_suite_sink->check(
-                dj_internal_test_suite_sink->context,
-                _result,
-                (_text) ? _text : "",
-                _message,
-                _file,
-                _line);
-        }
-
-        return;
-    }
-
-    // a passing check without a suite says nothing
-    if (_result)
-    {
-        return;
-    }
-
     // where the check was made, when the caller knew
     if (_file)
     {
@@ -4386,44 +4432,133 @@ d_internal_test_suite_count_outside(
             "check failed (no suite): %s\n",
             (_text) ? _text : "");
 
+    // its values, beneath it
+    if (_values)
+    {
+        char* const lines = d_internal_test_values_lines(_values,
+                                                         "    ");
+
+        if (lines)
+        {
+            fputs(lines,
+                  stderr);
+            free(lines);
+        }
+    }
+
     return;
 }
 
 /**
- * @brief Counts a check against the open test, opening one first if none is.
+ * @brief Hands a check made with no suite to the check sink installed, or,
+ *        with none, writes a failure to stderr; a failure a test made stops
+ *        in the debugger first.
+ *
+ * @param[in] _result   whether the check held.
+ * @param[in] _text     the expression or name; may be `NULL`.
+ * @param[in] _message  may be `NULL`.
+ * @param[in] _values   its values, cut here to the default value_width; may
+ *                      be `NULL`.
+ * @param[in] _file     may be `NULL`.
+ * @param[in] _line     the source line.
+ */
+static
+void
+d_internal_test_suite_count_outside(
+    bool                               _result,
+    const char*                        _text,
+    const char*                        _message,
+    const struct dj_test_check_values* _values,
+    const char*                        _file,
+    int                                _line
+)
+{
+    struct dj_test_check_values* cut = NULL;
+
+    // a failing check a test made, not one the runner counted
+    if ( (!_result) &&
+         (_file) )
+    {
+        d_internal_test_suite_break(dj_internal_test_suite_break);
+    }
+
+    // its values, cut as the run cuts them; lost, the check goes on
+    if (_values)
+    {
+        cut = d_internal_test_values_copy(_values,
+                                          dj_internal_test_suite_value_width);
+    }
+
+    // the sink installed takes the check, with its values if it takes them
+    if ( (dj_internal_test_suite_sink)  &&
+         (cut)                          &&
+         (dj_internal_test_suite_sink->check_values) )
+    {
+        dj_internal_test_suite_sink->check_values(
+            dj_internal_test_suite_sink->context,
+            _result,
+            (_text) ? _text : "",
+            cut,
+            _file,
+            _line);
+    }
+    else if ( (dj_internal_test_suite_sink) &&
+              (dj_internal_test_suite_sink->check) )
+    {
+        dj_internal_test_suite_sink->check(
+            dj_internal_test_suite_sink->context,
+            _result,
+            (_text) ? _text : "",
+            _message,
+            _file,
+            _line);
+    }
+    else if ( (!dj_internal_test_suite_sink) &&
+              (!_result) )
+    {
+        d_internal_test_suite_count_stderr(_text,
+                                           cut,
+                                           _file,
+                                           _line);
+    }
+
+    free(cut);
+
+    return;
+}
+
+/**
+ * @brief Counts a check against the open test, opening one first if none is,
+ *        and keeps its values with it.
  *
  * @param[in,out] _suite    the suite.
  * @param[in]     _result   whether the check held.
  * @param[in]     _text     the expression or name.
  * @param[in]     _message  may be `NULL`.
+ * @param[in]     _values   its values; may be `NULL`.
  * @param[in]     _file     may be `NULL`.
  * @param[in]     _line     the source line.
  * @return `_result`.
  */
 static
 bool
-d_internal_test_suite_count(
-    struct dj_test_suite* _suite,
-    bool                  _result,
-    const char*           _text,
-    const char*           _message,
-    const char*           _file,
-    int                   _line
+d_internal_test_suite_count_values(
+    struct dj_test_suite*              _suite,
+    bool                               _result,
+    const char*                        _text,
+    const char*                        _message,
+    const struct dj_test_check_values* _values,
+    const char*                        _file,
+    int                                _line
 )
 {
-    // no suite: a stop in the debugger first, then the sink, or stderr
+    // no suite: the sink, or stderr
     if (!_suite)
     {
-        // a failing check a test made, not one the runner counted
-        if ( (!_result) &&
-             (_file) )
-        {
-            d_internal_test_suite_break(dj_internal_test_suite_break);
-        }
-
         d_internal_test_suite_count_outside(_result,
                                             _text,
                                             _message,
+                                            _values,
                                             _file,
                                             _line);
 
@@ -4471,19 +4606,22 @@ d_internal_test_suite_count(
         }
     }
 
+    const struct dj_test_suite_record* kept = NULL;
+
     // a failing check is always kept; a passing one at --checks
     if ( (!_result) ||
          (_suite->options.show == D_TEST_SUITE_SHOW_CHECKS) )
     {
-        d_internal_test_suite_keep(_suite,
-                                   _result,
-                                   _text,
-                                   _message,
-                                   _file,
-                                   _line);
+        kept = d_internal_test_suite_keep(_suite,
+                                          _result,
+                                          _text,
+                                          _message,
+                                          _values,
+                                          _file,
+                                          _line);
     }
 
-    // a failure is told to the listeners
+    // a failure is told to the listeners, with its values as kept
     if ( (!_result) &&
          (_suite->listeners) )
     {
@@ -4498,12 +4636,44 @@ d_internal_test_suite_count(
         check.message = _message;
         check.file    = _file;
         check.line    = _line;
+        check.values  = (kept) ? kept->values : NULL;
         d_internal_test_suite_fire(_suite,
                                    D_TEST_EVENT_CHECK_FAILED,
                                    &check);
     }
 
     return _result;
+}
+
+/**
+ * @brief Counts a check against the open test, opening one first if none is.
+ *
+ * @param[in,out] _suite    the suite.
+ * @param[in]     _result   whether the check held.
+ * @param[in]     _text     the expression or name.
+ * @param[in]     _message  may be `NULL`.
+ * @param[in]     _file     may be `NULL`.
+ * @param[in]     _line     the source line.
+ * @return `_result`.
+ */
+static
+bool
+d_internal_test_suite_count(
+    struct dj_test_suite* _suite,
+    bool                  _result,
+    const char*           _text,
+    const char*           _message,
+    const char*           _file,
+    int                   _line
+)
+{
+    return d_internal_test_suite_count_values(_suite,
+                                              _result,
+                                              _text,
+                                              _message,
+                                              NULL,
+                                              _file,
+                                              _line);
 }
 
 /*
@@ -4981,12 +5151,13 @@ d_test_suite_set_check_sink(
         {
             const struct dj_test_suite_record* const one =
                 &_suite->records[r];
-            const int32_t flags[4] =
+            const int32_t flags[5] =
             {
                 (one->note) ? 1 : 0,
                 (one->result) ? 1 : 0,
                 (one->updated) ? 1 : 0,
-                (int32_t)one->line
+                (int32_t)one->line,
+                (one->values) ? 1 : 0
             };
 
             d_internal_test_suite_put(&out,
@@ -4998,6 +5169,28 @@ d_test_suite_set_check_sink(
                                            one->message);
             d_internal_test_suite_put_text(&out,
                                            one->file);
+
+            // its values: the operator and kind, then the four texts
+            if (one->values)
+            {
+                const int32_t how[2] =
+                {
+                    (int32_t)one->values->op,
+                    (int32_t)one->values->kind
+                };
+
+                d_internal_test_suite_put(&out,
+                                          (const char*)how,
+                                          sizeof(how));
+                d_internal_test_suite_put_text(&out,
+                                               one->values->left_text);
+                d_internal_test_suite_put_text(&out,
+                                               one->values->right_text);
+                d_internal_test_suite_put_text(&out,
+                                               one->values->left);
+                d_internal_test_suite_put_text(&out,
+                                               one->values->right);
+            }
         }
 
         fflush(NULL);
@@ -5035,14 +5228,16 @@ d_test_suite_set_check_sink(
         const char*           _end
     )
     {
-        int32_t flags[4] = { 0, 0, 0, 0 };
-        char*   text     = NULL;
-        char*   message  = NULL;
-        char*   file     = NULL;
-        bool    whole    = true;
+        int32_t flags[5]  = { 0, 0, 0, 0, 0 };
+        int32_t how[2]    = { 0, 0 };
+        char*   text      = NULL;
+        char*   message   = NULL;
+        char*   file      = NULL;
+        char*   sides[4]  = { NULL, NULL, NULL, NULL };
+        bool    whole     = true;
 
         // its flags, then its three texts
-        for (size_t i = 0; i < 4; i++)
+        for (size_t i = 0; i < 5; i++)
         {
             whole = ( (whole) &&
                       (d_internal_test_suite_take_int(_at,
@@ -5064,6 +5259,26 @@ d_test_suite_set_check_sink(
                                                    _end,
                                                    &file)) );
 
+        // its values, when it kept them
+        if ( (whole) &&
+             (flags[4]) )
+        {
+            whole = ( (d_internal_test_suite_take_int(_at,
+                                                      _end,
+                                                      &how[0])) &&
+                      (d_internal_test_suite_take_int(_at,
+                                                      _end,
+                                                      &how[1])) );
+
+            for (size_t i = 0; ( (whole) && (i < 4) ); i++)
+            {
+                whole = d_internal_test_suite_take_text(_suite,
+                                                        _at,
+                                                        _end,
+                                                        &sides[i]);
+            }
+        }
+
         // a note keeps its text; a check is kept, a failure told
         if ( (whole) &&
              (flags[0]) )
@@ -5074,12 +5289,23 @@ d_test_suite_set_check_sink(
         }
         else if (whole)
         {
-            d_internal_test_suite_keep(_suite,
-                                       flags[1] != 0,
-                                       text,
-                                       message,
-                                       file,
-                                       (int)flags[3]);
+            const struct dj_test_check_values values =
+            {
+                (int)how[0],
+                (int)how[1],
+                sides[0],
+                sides[1],
+                (sides[2]) ? sides[2] : "",
+                sides[3]
+            };
+            const struct dj_test_suite_record* const kept =
+                d_internal_test_suite_keep(_suite,
+                                           flags[1] != 0,
+                                           text,
+                                           message,
+                                           (flags[4]) ? &values : NULL,
+                                           file,
+                                           (int)flags[3]);
 
             // a check that rewrote its expected text
             if ( (flags[2]) &&
@@ -5103,6 +5329,7 @@ d_test_suite_set_check_sink(
                 check.message = message;
                 check.file    = file;
                 check.line    = (int)flags[3];
+                check.values  = (kept) ? kept->values : NULL;
                 d_internal_test_suite_fire(_suite,
                                            D_TEST_EVENT_CHECK_FAILED,
                                            &check);
@@ -5112,6 +5339,11 @@ d_test_suite_set_check_sink(
         free(text);
         free(message);
         free(file);
+
+        for (size_t i = 0; i < 4; i++)
+        {
+            free(sides[i]);
+        }
 
         return whole;
     }
@@ -6237,6 +6469,21 @@ d_internal_test_suite_print_record(
 
     d_internal_test_suite_out_putc(_out,
                                    '\n');
+
+    // its values, beneath it, each side its own line
+    if (_record->values)
+    {
+        char* const lines = d_internal_test_values_lines(_record->values,
+                                                         "               ");
+
+        if (lines)
+        {
+            d_internal_test_suite_out_printf(_out,
+                                             "%s",
+                                             lines);
+            free(lines);
+        }
+    }
 
     return;
 }
@@ -8114,33 +8361,51 @@ d_internal_test_suite_junit_failure(
                        _check->line);
     }
 
+    // its values, a line each beneath it
+    char* const values =
+        (_check->values) ? d_internal_test_values_lines(_check->values,
+                                                        "  ")
+                         : NULL;
+
     const size_t length = ( (one->failures) ? strlen(one->failures) + 1
                                             : 0 ) +
                           ( (_check->file) ? strlen(_check->file) : 0 ) +
                           strlen(head) +
                           strlen(_check->text) +
                           ( (_check->message) ? strlen(_check->message) + 3
-                                              : 0 ) + 1;
+                                              : 0 ) +
+                          ( (values) ? strlen(values) : 0 ) + 1;
     char* const  line   = malloc(length);
 
     // no memory: the report says it lost tests
     if (!line)
     {
+        free(values);
         _junit->lost = true;
 
         return;
     }
 
+    // the values' lines end in a newline, which the next failure supplies
+    if ( (values) &&
+         (values[0]) )
+    {
+        values[strlen(values) - 1] = '\0';
+    }
+
     (void)snprintf(line,
                    length,
-                   "%s%s%s%s%s%s%s",
+                   "%s%s%s%s%s%s%s%s%s",
                    (one->failures) ? one->failures : "",
                    (one->failures) ? "\n" : "",
                    (_check->file) ? _check->file : "",
                    (_check->file) ? head : "",
                    _check->text,
                    (_check->message) ? " - " : "",
-                   (_check->message) ? _check->message : "");
+                   (_check->message) ? _check->message : "",
+                   ( (values) && (values[0]) ) ? "\n" : "",
+                   (values) ? values : "");
+    free(values);
     free(one->failures);
     one->failures = line;
 
@@ -8555,6 +8820,76 @@ d_internal_test_stream_status(
 }
 
 /**
+ * @brief Writes a field's text into a TAP line's YAML, escaped as JSON
+ *        escapes it, which YAML reads: a quote and a backslash after a
+ *        backslash, a control character as a space, each whole character as
+ *        it is, and a byte that begins none as a question mark; while room
+ *        is left for the longest character and the field's end.
+ *
+ * @param[in,out] _at    where it goes; moved past what was written.
+ * @param[in,out] _left  the room left; less what was written.
+ * @param[in]     _text  the text.
+ */
+static
+void
+d_internal_test_stream_tap_escape(
+    char**      _at,
+    size_t*     _left,
+    const char* _text
+)
+{
+    char*  at   = *_at;
+    size_t left = *_left;
+
+    // each character, while room is left
+    for (const unsigned char* c = (const unsigned char*)_text;
+         ( (*c) && (left > 8u) );
+         c++)
+    {
+        if ( (*c == '"') ||
+             (*c == '\\') )
+        {
+            *at++ = '\\';
+            *at++ = (char)*c;
+            left -= 2u;
+        }
+        else if (*c < 0x20u)
+        {
+            *at++ = ' ';
+            left--;
+        }
+        else
+        {
+            uint32_t     code_point = 0u;
+            const size_t bytes      =
+                d_internal_test_suite_character((const char*)c,
+                                                &code_point);
+
+            // no character: a question mark for the byte
+            if (bytes == 0u)
+            {
+                *at++ = '?';
+                left--;
+
+                continue;
+            }
+
+            memcpy(at,
+                   c,
+                   bytes);
+            at   += bytes;
+            left -= bytes;
+            c    += (bytes - 1u);
+        }
+    }
+
+    *_at   = at;
+    *_left = left;
+
+    return;
+}
+
+/**
  * @brief Keeps a failed check as a YAML entry for the TAP line of its test.
  *
  * @param[in,out] _stream  the stream.
@@ -8567,15 +8902,32 @@ d_internal_test_stream_tap_check(
     const struct dj_test_suite_event_check* _check
 )
 {
-    const char* const text    = (_check->text) ? _check->text : "";
-    const char* const message = _check->message;
-    const char* const file    = _check->file;
-    const size_t      had     = (_stream->diag) ? strlen(_stream->diag) : 0u;
-    const size_t      room    = had + (2u * strlen(text)) +
-                                ( (message) ? (2u * strlen(message)) : 0u ) +
-                                ( (file) ? (2u * strlen(file)) : 0u ) + 160u;
-    char* const       diag    = (char*)realloc(_stream->diag,
-                                               room);
+    const struct dj_test_check_values* const values = _check->values;
+    const char* const parts[6] =
+    {
+        (_check->text) ? _check->text : "",
+        _check->message,
+        _check->file,
+        (values) ? values->left : NULL,
+        (values) ? values->right : NULL,
+        ( (values) &&
+          (values->op != D_TEST_OP_NONE) ) ? d_test_op_text(values->op) : NULL
+    };
+    const char* const keys[6]  = { "    - check: ", "      message: ",
+                                   "      file: ", "      found: ",
+                                   "      wanted: ", "      compare: " };
+    const size_t      had      = (_stream->diag) ? strlen(_stream->diag)
+                                                 : 0u;
+    size_t            room     = had + 240u;
+
+    // room for each field, every byte of it escaped
+    for (size_t k = 0; k < 6u; k++)
+    {
+        room += (parts[k]) ? (2u * strlen(parts[k])) : 0u;
+    }
+
+    char* const diag = (char*)realloc(_stream->diag,
+                                      room);
 
     // no memory: the test's line says so
     if (!diag)
@@ -8588,85 +8940,47 @@ d_internal_test_stream_tap_check(
     _stream->diag = diag;
     diag[had]     = '\0';
 
-    // each field, escaped as JSON escapes it, which YAML reads
+    char*  at   = diag + had;
+    size_t left = room - had;
+
+    // each field, escaped as JSON escapes it, which YAML reads; the line,
+    // where the check says, after its file
+    for (size_t k = 0; k < 6u; k++)
     {
-        char*       at   = diag + had;
-        size_t      left = room - had;
-        const char* parts[3] = { text, message, file };
-        const char* keys[3]  = { "    - check: ", "      message: ",
-                                 "      file: " };
+        int n = 0;
 
-        for (size_t k = 0; k < 3u; k++)
+        if ( (k == 3u) &&
+             (parts[2]) )
         {
-            if (!parts[k])
-            {
-                continue;
-            }
-
-            int n = snprintf(at,
-                             left,
-                             "%s\"",
-                             keys[k]);
-
-            at   += n;
-            left -= (size_t)n;
-
-            for (const unsigned char* c = (const unsigned char*)parts[k];
-                 ( (*c) && (left > 8u) );
-                 c++)
-            {
-                if ( (*c == '"') ||
-                     (*c == '\\') )
-                {
-                    *at++ = '\\';
-                    *at++ = (char)*c;
-                    left -= 2u;
-                }
-                else if (*c < 0x20u)
-                {
-                    *at++ = ' ';
-                    left--;
-                }
-                else
-                {
-                    uint32_t     code_point = 0u;
-                    const size_t bytes      =
-                        d_internal_test_suite_character((const char*)c,
-                                                        &code_point);
-
-                    // no character: a question mark for the byte
-                    if (bytes == 0u)
-                    {
-                        *at++ = '?';
-                        left--;
-
-                        continue;
-                    }
-
-                    memcpy(at,
-                           c,
-                           bytes);
-                    at   += bytes;
-                    left -= bytes;
-                    c    += (bytes - 1u);
-                }
-            }
-
             n     = snprintf(at,
                              left,
-                             "\"\n");
+                             "      line: %d\n",
+                             _check->line);
             at   += n;
             left -= (size_t)n;
         }
 
-        // the line, where the check says
-        if (file)
+        if (!parts[k])
         {
-            (void)snprintf(at,
-                           left,
-                           "      line: %d\n",
-                           _check->line);
+            continue;
         }
+
+        n     = snprintf(at,
+                         left,
+                         "%s\"",
+                         keys[k]);
+        at   += n;
+        left -= (size_t)n;
+
+        d_internal_test_stream_tap_escape(&at,
+                                          &left,
+                                          parts[k]);
+
+        n     = snprintf(at,
+                         left,
+                         "\"\n");
+        at   += n;
+        left -= (size_t)n;
     }
 
     return;
@@ -8851,8 +9165,38 @@ d_internal_test_stream_json_check(
     d_internal_test_stream_quote(_stream->file,
                                  _check->file);
     fprintf(_stream->file,
-            ",\"line\":%d}\n",
+            ",\"line\":%d",
             (_check->file) ? _check->line : 0);
+
+    // its values, when it kept them
+    if (_check->values)
+    {
+        fputs(",\"values\":{\"op\":",
+              _stream->file);
+        d_internal_test_stream_quote(_stream->file,
+                                     d_test_op_text(_check->values->op));
+        fputs(",\"left_text\":",
+              _stream->file);
+        d_internal_test_stream_quote(_stream->file,
+                                     _check->values->left_text);
+        fputs(",\"left\":",
+              _stream->file);
+        d_internal_test_stream_quote(_stream->file,
+                                     _check->values->left);
+        fputs(",\"right_text\":",
+              _stream->file);
+        d_internal_test_stream_quote(_stream->file,
+                                     _check->values->right_text);
+        fputs(",\"right\":",
+              _stream->file);
+        d_internal_test_stream_quote(_stream->file,
+                                     _check->values->right);
+        fputs("}",
+              _stream->file);
+    }
+
+    fputs("}\n",
+          _stream->file);
 
     return;
 }
@@ -12215,7 +12559,13 @@ d_test_suite_take_stop(void)
                           "run only the tests that failed last time"),
         D_OPTION_ENV_BOOL_KNOB("failed_first",
                                D_CFG_TEST_FAILED_FIRST,
-                               "run the tests that failed last time first")
+                               "run the tests that failed last time first"),
+        D_OPTION_ENV_INT_RANGE_KNOB("value_width",
+                                    D_CFG_TEST_VALUE_WIDTH,
+                                    0,
+                                    65535,
+                                    "how much of a check's value is shown; "
+                                    "0 for all")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -12649,6 +12999,18 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "failed_first",
                                     _out->failed_first);
+        _out->value_width     = (size_t)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "value_width",
+                                    (int64_t)_out->value_width);
+
+        // a width too narrow for a cut's marks is the narrowest that fits
+        if ( (_out->value_width != 0u) &&
+             (_out->value_width < 12u) )
+        {
+            _out->value_width = 12u;
+        }
 
         const char* const output = d_internal_test_suite_env_text(_env,
                                                                   _scope,
@@ -16079,4 +16441,1492 @@ d_test_run_registered(
     free(records);
 
     return code;
+}
+
+
+//==============================================================================
+// 15. COMPARISONS
+//==============================================================================
+
+// D_INTERNAL_TEST_CUT_MARK
+//   constant: what stands for the text a cut leaves out, at either end.
+#define D_INTERNAL_TEST_CUT_MARK  "..."
+
+/**
+ * @brief Whether a kind of value is text, whose two sides are always shown
+ *        and lined up.
+ *
+ * @param[in] _kind  D_TEST_VALUE_*.
+ * @return `true` for a string, bytes or C++'s text.
+ */
+static
+bool
+d_internal_test_value_is_text(
+    int _kind
+)
+{
+    return ( (_kind == D_TEST_VALUE_STR)  ||
+             (_kind == D_TEST_VALUE_MEM)  ||
+             (_kind == D_TEST_VALUE_TEXT) );
+}
+
+/**
+ * @brief Where two texts first differ.
+ *
+ * @param[in] _a  a text.
+ * @param[in] _b  another; `NULL` differs at once.
+ * @return the index of the first byte that differs, or the shorter's
+ *         length.
+ */
+static
+size_t
+d_internal_test_values_differ(
+    const char* _a,
+    const char* _b
+)
+{
+    size_t at = 0u;
+
+    // one side alone differs from the start
+    if ( (!_a) ||
+         (!_b) )
+    {
+        return 0u;
+    }
+
+    while ( (_a[at] != '\0') &&
+            (_a[at] == _b[at]) )
+    {
+        at++;
+    }
+
+    return at;
+}
+
+/**
+ * @brief The part of a text a cut keeps: from `_start`, at most `_width`
+ *        bytes, the marks of a cut counted, and never a UTF-8 sequence
+ *        split.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _start   where the kept part begins.
+ * @param[in]  _width   the most it may be, marks included; at least 12.
+ * @param[out] _out     where to write it; may be `NULL` to measure.
+ * @return its length.
+ */
+static
+size_t
+d_internal_test_values_piece(
+    const char* _text,
+    size_t      _start,
+    size_t      _width,
+    char*       _out
+)
+{
+    const size_t length = strlen(_text);
+    const size_t mark   = sizeof(D_INTERNAL_TEST_CUT_MARK) - 1u;
+    size_t       start  = (_start < length) ? _start : length;
+    size_t       room   = 0u;
+    size_t       end    = 0u;
+    size_t       at     = 0u;
+
+    // the whole text fits
+    if (length <= _width)
+    {
+        if (_out)
+        {
+            memcpy(_out,
+                   _text,
+                   length);
+        }
+
+        return length;
+    }
+
+    // a start inside a UTF-8 sequence moves back to its first byte
+    while ( (start > 0u) &&
+            ((((unsigned char)_text[start]) & 0xC0u) == 0x80u) )
+    {
+        start--;
+    }
+
+    room = _width - ( (start > 0u) ? mark : 0u );
+    end  = ( (length - start) <= room ) ? length
+                                        : (start + room - mark);
+
+    // an end inside a UTF-8 sequence moves back too
+    while ( (end > start)   &&
+            (end < length)  &&
+            ((((unsigned char)_text[end]) & 0xC0u) == 0x80u) )
+    {
+        end--;
+    }
+
+    if (_out)
+    {
+        if (start > 0u)
+        {
+            memcpy(_out,
+                   D_INTERNAL_TEST_CUT_MARK,
+                   mark);
+            at += mark;
+        }
+
+        memcpy(_out + at,
+               _text + start,
+               end - start);
+        at += end - start;
+
+        if (end < length)
+        {
+            memcpy(_out + at,
+                   D_INTERNAL_TEST_CUT_MARK,
+                   mark);
+        }
+    }
+
+    return ( (start > 0u) ? mark : 0u ) + (end - start) +
+           ( (end < length) ? mark : 0u );
+}
+
+/**
+ * @brief Writes a value, cut or whole, and its NUL, where a copy keeps it.
+ *
+ * @param[out] _at     where.
+ * @param[in]  _text   the value.
+ * @param[in]  _start  where a cut begins.
+ * @param[in]  _width  the cut's width; 0 for the value whole.
+ * @param[in]  _size   the bytes it takes, NUL included.
+ * @return `_at`.
+ */
+static
+char*
+d_internal_test_values_place(
+    char*       _at,
+    const char* _text,
+    size_t      _start,
+    size_t      _width,
+    size_t      _size
+)
+{
+    // cut, or whole
+    if (_width != 0u)
+    {
+        (void)d_internal_test_values_piece(_text,
+                                           _start,
+                                           _width,
+                                           _at);
+    }
+    else
+    {
+        memcpy(_at,
+               _text,
+               _size - 1u);
+    }
+
+    _at[_size - 1u] = '\0';
+
+    return _at;
+}
+
+/*
+d_internal_test_values_copy
+  One block holds the struct and its four texts, so one free releases it. A
+cut starts a third of the width before the first difference, the same on
+both sides, so the two line up beneath each other.
+*/
+static
+struct dj_test_check_values*
+d_internal_test_values_copy(
+    const struct dj_test_check_values* _values,
+    size_t                             _width
+)
+{
+    const char* const left   = (_values->left) ? _values->left : "";
+    const char* const right  = _values->right;
+    const size_t      width  = ( (_width != 0u) &&
+                                 (_width < 12u) ) ? 12u : _width;
+    const size_t      differ = d_internal_test_values_differ(left,
+                                                             right);
+    const size_t      start  = (differ > (width / 3u)) ? differ - (width / 3u)
+                                                       : 0u;
+    size_t            sizes[4] = { 0u, 0u, 0u, 0u };
+    size_t            total    = sizeof(struct dj_test_check_values);
+
+    // each text's length, a value's as cut
+    sizes[0] = (_values->left_text) ? strlen(_values->left_text) + 1u : 0u;
+    sizes[1] = (_values->right_text) ? strlen(_values->right_text) + 1u : 0u;
+    sizes[2] = ( (width != 0u) ? d_internal_test_values_piece(left,
+                                                              start,
+                                                              width,
+                                                              NULL)
+                               : strlen(left) ) + 1u;
+    sizes[3] = (!right) ? 0u
+             : ( (width != 0u) ? d_internal_test_values_piece(right,
+                                                              start,
+                                                              width,
+                                                              NULL)
+                               : strlen(right) ) + 1u;
+
+    for (size_t i = 0u; i < 4u; i++)
+    {
+        total += sizes[i];
+    }
+
+    struct dj_test_check_values* const copy =
+        (struct dj_test_check_values*)malloc(total);
+
+    // no memory: the check goes on without its values
+    if (!copy)
+    {
+        return NULL;
+    }
+
+    char* at = (char*)(copy + 1);
+
+    copy->op         = _values->op;
+    copy->kind       = _values->kind;
+    copy->left_text  = NULL;
+    copy->right_text = NULL;
+    copy->right      = NULL;
+
+    // the sides as written, whole
+    if (sizes[0])
+    {
+        memcpy(at,
+               _values->left_text,
+               sizes[0]);
+        copy->left_text = at;
+        at             += sizes[0];
+    }
+
+    if (sizes[1])
+    {
+        memcpy(at,
+               _values->right_text,
+               sizes[1]);
+        copy->right_text = at;
+        at              += sizes[1];
+    }
+
+    // the values, cut
+    copy->left = d_internal_test_values_place(at,
+                                              left,
+                                              start,
+                                              width,
+                                              sizes[2]);
+    at        += sizes[2];
+
+    if (right)
+    {
+        copy->right = d_internal_test_values_place(at,
+                                                   right,
+                                                   start,
+                                                   width,
+                                                   sizes[3]);
+    }
+
+    return copy;
+}
+
+/*
+d_internal_test_values_lines
+  A side whose value reads as it is written is a literal, and its line says
+nothing the check's text does not; a text's two sides are shown whatever
+they are, so the caret beneath them has both to point between.
+*/
+static
+char*
+d_internal_test_values_lines(
+    const struct dj_test_check_values* _values,
+    const char*                        _indent
+)
+{
+    struct dj_test_suite_writer out = { NULL, 0, 0, false };
+    const bool  is_text   = d_internal_test_value_is_text(_values->kind);
+    const char* labels[2] = { (_values->left_text) ? _values->left_text
+                                                   : "left",
+                              (_values->right_text) ? _values->right_text
+                                                    : "right" };
+    const char* sides[2]  = { (_values->left) ? _values->left : "",
+                              _values->right };
+    bool        shown[2]  = { false, false };
+    size_t      width     = 0u;
+
+    // which sides say something
+    for (size_t i = 0u; i < 2u; i++)
+    {
+        shown[i] = ( (sides[i] != NULL) &&
+                     ( (is_text) ||
+                       (strcmp(sides[i],
+                               labels[i]) != 0) ) );
+
+        if ( (shown[i]) &&
+             (strlen(labels[i]) > width) )
+        {
+            width = strlen(labels[i]);
+        }
+    }
+
+    // each shown side, its label padded to the longer
+    for (size_t i = 0u; i < 2u; i++)
+    {
+        if (!shown[i])
+        {
+            continue;
+        }
+
+        d_internal_test_suite_puts(&out,
+                                   _indent);
+        d_internal_test_suite_puts(&out,
+                                   labels[i]);
+        d_internal_test_suite_puts(&out,
+                                   ":");
+
+        for (size_t pad = strlen(labels[i]); pad < width; pad++)
+        {
+            d_internal_test_suite_puts(&out,
+                                       " ");
+        }
+
+        d_internal_test_suite_puts(&out,
+                                   " ");
+        d_internal_test_suite_puts(&out,
+                                   sides[i]);
+        d_internal_test_suite_puts(&out,
+                                   "\n");
+    }
+
+    // a caret beneath the first place two texts differ
+    if ( (is_text)   &&
+         (shown[0])  &&
+         (shown[1])  &&
+         (strcmp(sides[0],
+                 sides[1]) != 0) )
+    {
+        const size_t differ = d_internal_test_values_differ(sides[0],
+                                                            sides[1]);
+
+        d_internal_test_suite_puts(&out,
+                                   _indent);
+
+        for (size_t pad = 0u; pad < (width + 2u + differ); pad++)
+        {
+            d_internal_test_suite_puts(&out,
+                                       " ");
+        }
+
+        d_internal_test_suite_puts(&out,
+                                   "^\n");
+    }
+
+    // nothing to say is an empty text, not a lost one
+    if ( (!out.failed) &&
+         (!out.text) )
+    {
+        out.text = (char*)calloc(1u,
+                                 1u);
+    }
+
+    if (out.failed)
+    {
+        free(out.text);
+
+        return NULL;
+    }
+
+    return out.text;
+}
+
+/**
+ * @brief Puts one byte on a text being written as snprintf writes.
+ *
+ * @param[out]    _buffer  the text; may be `NULL` when `_size` is 0.
+ * @param[in]     _size    its bytes, NUL included.
+ * @param[in,out] _at      the length so far, written or not.
+ * @param[in]     _byte    the byte.
+ */
+static
+void
+d_internal_test_value_put(
+    char*   _buffer,
+    size_t  _size,
+    size_t* _at,
+    char    _byte
+)
+{
+    // room for it and the NUL
+    if ( (_buffer) &&
+         ((*_at + 1u) < _size) )
+    {
+        _buffer[*_at] = _byte;
+    }
+
+    (*_at)++;
+
+    return;
+}
+
+/**
+ * @brief Puts a text on a text being written as snprintf writes.
+ *
+ * @param[out]    _buffer  the text; may be `NULL` when `_size` is 0.
+ * @param[in]     _size    its bytes, NUL included.
+ * @param[in,out] _at      the length so far, written or not.
+ * @param[in]     _text    the text.
+ */
+static
+void
+d_internal_test_value_puts(
+    char*       _buffer,
+    size_t      _size,
+    size_t*     _at,
+    const char* _text
+)
+{
+    for (const char* c = _text; *c != '\0'; c++)
+    {
+        d_internal_test_value_put(_buffer,
+                                  _size,
+                                  _at,
+                                  *c);
+    }
+
+    return;
+}
+
+/**
+ * @brief Puts an unsigned number in a base on a text being written.
+ *
+ * @param[out]    _buffer  the text; may be `NULL` when `_size` is 0.
+ * @param[in]     _size    its bytes, NUL included.
+ * @param[in,out] _at      the length so far, written or not.
+ * @param[in]     _value   the number.
+ * @param[in]     _base    10 or 16.
+ */
+static
+void
+d_internal_test_value_number(
+    char*                _buffer,
+    size_t               _size,
+    size_t*              _at,
+    D_INTERNAL_TEST_UINT _value,
+    unsigned             _base
+)
+{
+    char   digits[72] = {0};
+    size_t count      = 0u;
+
+    // the digits, last first
+    do
+    {
+        digits[count++] = "0123456789abcdef"[_value % _base];
+        _value         /= _base;
+    } while ( (_value != 0u) &&
+              (count < sizeof(digits)) );
+
+    while (count > 0u)
+    {
+        d_internal_test_value_put(_buffer,
+                                  _size,
+                                  _at,
+                                  digits[--count]);
+    }
+
+    return;
+}
+
+/**
+ * @brief Puts a string quoted, with C's escapes, on a text being written.
+ *
+ * @param[out]    _buffer  the text; may be `NULL` when `_size` is 0.
+ * @param[in]     _size    its bytes, NUL included.
+ * @param[in,out] _at      the length so far, written or not.
+ * @param[in]     _string  the string.
+ */
+static
+void
+d_internal_test_value_string(
+    char*       _buffer,
+    size_t      _size,
+    size_t*     _at,
+    const char* _string
+)
+{
+    d_internal_test_value_put(_buffer,
+                              _size,
+                              _at,
+                              '"');
+
+    for (const unsigned char* c = (const unsigned char*)_string;
+         *c != '\0';
+         c++)
+    {
+        const char* escape = (*c == '"')  ? "\\\""
+                           : (*c == '\\') ? "\\\\"
+                           : (*c == '\n') ? "\\n"
+                           : (*c == '\r') ? "\\r"
+                           : (*c == '\t') ? "\\t"
+                           : NULL;
+
+        // an escape of its own, a control byte in hexadecimal, or the byte
+        if (escape)
+        {
+            d_internal_test_value_puts(_buffer,
+                                       _size,
+                                       _at,
+                                       escape);
+        }
+        else if ( (*c < 0x20u) ||
+                  (*c == 0x7Fu) )
+        {
+            d_internal_test_value_puts(_buffer,
+                                       _size,
+                                       _at,
+                                       "\\x");
+            d_internal_test_value_put(_buffer,
+                                      _size,
+                                      _at,
+                                      "0123456789abcdef"[*c >> 4]);
+            d_internal_test_value_put(_buffer,
+                                      _size,
+                                      _at,
+                                      "0123456789abcdef"[*c & 15u]);
+        }
+        else
+        {
+            d_internal_test_value_put(_buffer,
+                                      _size,
+                                      _at,
+                                      (char)*c);
+        }
+    }
+
+    d_internal_test_value_put(_buffer,
+                              _size,
+                              _at,
+                              '"');
+
+    return;
+}
+
+/**
+ * @brief Puts bytes in hexadecimal, two digits each, spaced, on a text
+ *        being written.
+ *
+ * @param[out]    _buffer  the text; may be `NULL` when `_size` is 0.
+ * @param[in]     _size    its bytes, NUL included.
+ * @param[in,out] _at      the length so far, written or not.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _count   how many.
+ */
+static
+void
+d_internal_test_value_bytes(
+    char*                _buffer,
+    size_t               _size,
+    size_t*              _at,
+    const unsigned char* _bytes,
+    size_t               _count
+)
+{
+    for (size_t i = 0u; i < _count; i++)
+    {
+        // a space between two bytes
+        if (i > 0u)
+        {
+            d_internal_test_value_put(_buffer,
+                                      _size,
+                                      _at,
+                                      ' ');
+        }
+
+        d_internal_test_value_put(_buffer,
+                                  _size,
+                                  _at,
+                                  "0123456789abcdef"[_bytes[i] >> 4]);
+        d_internal_test_value_put(_buffer,
+                                  _size,
+                                  _at,
+                                  "0123456789abcdef"[_bytes[i] & 15u]);
+    }
+
+    return;
+}
+
+/**
+ * @brief Puts a number on a text being written: a signed one in decimal, an
+ *        unsigned one too, and above 255 in hexadecimal as well; a double by
+ *        the fewest digits, up to 17, that strtod reads back as it.
+ *
+ * @param[out]    _buffer  the text; may be `NULL` when `_size` is 0.
+ * @param[in]     _size    its bytes, NUL included.
+ * @param[in,out] _at      the length so far, written or not.
+ * @param[in]     _value   an _INT, _UINT, _SIZE or _DBL operand.
+ *
+ * A NaN or an infinity is as %g writes it, which no count of digits reads
+ * back.
+ */
+static
+void
+d_internal_test_value_numeric(
+    char*                         _buffer,
+    size_t                        _size,
+    size_t*                       _at,
+    const struct dj_test_operand* _value
+)
+{
+    char                 number[64] = {0};
+    D_INTERNAL_TEST_UINT magnitude  = _value->as.u;
+
+    // a double, by its fewest digits
+    if (_value->kind == D_TEST_VALUE_DBL)
+    {
+        for (int digits = 1; digits <= 17; digits++)
+        {
+            (void)snprintf(number,
+                           sizeof(number),
+                           "%.*g",
+                           digits,
+                           _value->as.d);
+
+            if ( (_value->as.d != _value->as.d) ||
+                 (strtod(number,
+                         NULL) == _value->as.d) )
+            {
+                break;
+            }
+        }
+
+        d_internal_test_value_puts(_buffer,
+                                   _size,
+                                   _at,
+                                   number);
+
+        return;
+    }
+
+    // a negative number's magnitude, the most negative's too
+    if (_value->kind == D_TEST_VALUE_INT)
+    {
+        magnitude = (D_INTERNAL_TEST_UINT)_value->as.i;
+
+        if (_value->as.i < 0)
+        {
+            d_internal_test_value_put(_buffer,
+                                      _size,
+                                      _at,
+                                      '-');
+            magnitude = (D_INTERNAL_TEST_UINT)0u - magnitude;
+        }
+    }
+
+    d_internal_test_value_number(_buffer,
+                                 _size,
+                                 _at,
+                                 magnitude,
+                                 10u);
+
+    // above a byte, an unsigned number's bits read better in hexadecimal
+    if ( (_value->kind != D_TEST_VALUE_INT) &&
+         (magnitude > 255u) )
+    {
+        d_internal_test_value_puts(_buffer,
+                                   _size,
+                                   _at,
+                                   " (0x");
+        d_internal_test_value_number(_buffer,
+                                     _size,
+                                     _at,
+                                     magnitude,
+                                     16u);
+        d_internal_test_value_put(_buffer,
+                                  _size,
+                                  _at,
+                                  ')');
+    }
+
+    return;
+}
+
+/*
+d_test_value_text
+  Each kind by its helper; NULL by name wherever a pointer may be one.
+*/
+int
+d_test_value_text(
+    const struct dj_test_operand* _value,
+    char*                         _buffer,
+    size_t                        _size
+)
+{
+    char   pointer[64] = {0};
+    size_t at          = 0u;
+
+    // parameter validation
+    if ( (!_value) ||
+         ( (!_buffer) &&
+           (_size != 0u) ) )
+    {
+        return -1;
+    }
+
+    switch (_value->kind)
+    {
+        case D_TEST_VALUE_INT:
+        case D_TEST_VALUE_UINT:
+        case D_TEST_VALUE_SIZE:
+        case D_TEST_VALUE_DBL:
+            d_internal_test_value_numeric(_buffer,
+                                          _size,
+                                          &at,
+                                          _value);
+            break;
+
+        case D_TEST_VALUE_PTR:
+            (void)snprintf(pointer,
+                           sizeof(pointer),
+                           "%p",
+                           _value->as.p);
+            d_internal_test_value_puts(_buffer,
+                                       _size,
+                                       &at,
+                                       (_value->as.p) ? pointer : "NULL");
+            break;
+
+        case D_TEST_VALUE_STR:
+            if (_value->as.s)
+            {
+                d_internal_test_value_string(_buffer,
+                                             _size,
+                                             &at,
+                                             _value->as.s);
+            }
+            else
+            {
+                d_internal_test_value_puts(_buffer,
+                                           _size,
+                                           &at,
+                                           "NULL");
+            }
+
+            break;
+
+        case D_TEST_VALUE_BOOL:
+            d_internal_test_value_puts(_buffer,
+                                       _size,
+                                       &at,
+                                       (_value->as.b) ? "true" : "false");
+            break;
+
+        case D_TEST_VALUE_MEM:
+            if (_value->as.p)
+            {
+                d_internal_test_value_bytes(
+                    _buffer,
+                    _size,
+                    &at,
+                    (const unsigned char*)_value->as.p,
+                    _value->size);
+            }
+            else
+            {
+                d_internal_test_value_puts(_buffer,
+                                           _size,
+                                           &at,
+                                           "NULL");
+            }
+
+            break;
+
+        case D_TEST_VALUE_TEXT:
+            d_internal_test_value_puts(_buffer,
+                                       _size,
+                                       &at,
+                                       (_value->as.s) ? _value->as.s : "NULL");
+            break;
+
+        default:
+            return -1;
+    }
+
+    // the NUL, where there is room
+    if (_size != 0u)
+    {
+        _buffer[(at < _size) ? at : (_size - 1u)] = '\0';
+    }
+
+    return (int)at;
+}
+
+/**
+ * @brief Shows a value by the suite's formatter, or d_test_value_text.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in] _suite  the suite whose options name a formatter, or `NULL`.
+ * @param[in] _value  the value.
+ * @return the text, or `NULL` for no memory.
+ */
+static
+char*
+d_internal_test_value_show(
+    const struct dj_test_suite*   _suite,
+    const struct dj_test_operand* _value
+)
+{
+    const dj_test_format_fn format =
+        (_suite) ? _suite->options.value_format : NULL;
+    char  first[128] = {0};
+    int   length     = -1;
+
+    // the run's formatter first, then the default
+    if (format)
+    {
+        length = format(_suite->options.value_context,
+                        _value,
+                        first,
+                        sizeof(first));
+    }
+
+    if (length < 0)
+    {
+        length = d_test_value_text(_value,
+                                   first,
+                                   sizeof(first));
+    }
+
+    if (length < 0)
+    {
+        length = 0;
+    }
+
+    char* const text = (char*)malloc((size_t)length + 1u);
+
+    // no memory: the check goes on without its values
+    if (!text)
+    {
+        return NULL;
+    }
+
+    // it fit the first time
+    if ((size_t)length < sizeof(first))
+    {
+        memcpy(text,
+               first,
+               (size_t)length + 1u);
+
+        return text;
+    }
+
+    // again, with room for all of it
+    if ( (!format) ||
+         (format(_suite->options.value_context,
+                 _value,
+                 text,
+                 (size_t)length + 1u) < 0) )
+    {
+        (void)d_test_value_text(_value,
+                                text,
+                                (size_t)length + 1u);
+    }
+
+    text[length] = '\0';
+
+    return text;
+}
+
+/**
+ * @brief Compares two values of one kind.
+ *
+ * @param[in] _left   the left side.
+ * @param[in] _right  the right side.
+ * @param[in] _op     D_TEST_OP_EQ to D_TEST_OP_GE.
+ * @return whether `_left` stands in `_op` to `_right`.
+ */
+static
+bool
+d_internal_test_compare_values(
+    const struct dj_test_operand* _left,
+    const struct dj_test_operand* _right,
+    int                           _op
+)
+{
+    int order = 0;
+
+    switch (_left->kind)
+    {
+        case D_TEST_VALUE_INT:
+            order = (_left->as.i < _right->as.i) ? -1
+                  : (_left->as.i > _right->as.i) ? 1
+                  : 0;
+            break;
+
+        case D_TEST_VALUE_UINT:
+        case D_TEST_VALUE_SIZE:
+            order = (_left->as.u < _right->as.u) ? -1
+                  : (_left->as.u > _right->as.u) ? 1
+                  : 0;
+            break;
+
+        case D_TEST_VALUE_PTR:
+        {
+            // by address, as the numbers the pointers convert to
+            const D_INTERNAL_TEST_UINT a = (D_INTERNAL_TEST_UINT)(size_t)
+                                               _left->as.p;
+            const D_INTERNAL_TEST_UINT b = (D_INTERNAL_TEST_UINT)(size_t)
+                                               _right->as.p;
+
+            order = (a < b) ? -1
+                  : (a > b) ? 1
+                  : 0;
+            break;
+        }
+
+        case D_TEST_VALUE_STR:
+        case D_TEST_VALUE_TEXT:
+            // NULL before any string, and equal to another NULL
+            if ( (!_left->as.s) ||
+                 (!_right->as.s) )
+            {
+                order = (_left->as.s == _right->as.s) ? 0
+                      : (!_left->as.s) ? -1
+                      : 1;
+            }
+            else
+            {
+                order = strcmp(_left->as.s,
+                               _right->as.s);
+            }
+
+            break;
+
+        case D_TEST_VALUE_BOOL:
+            order = (int)_left->as.b - (int)_right->as.b;
+            break;
+
+        case D_TEST_VALUE_DBL:
+            // a NaN is unordered: only != holds
+            if ( (_left->as.d != _left->as.d) ||
+                 (_right->as.d != _right->as.d) )
+            {
+                return (_op == D_TEST_OP_NE);
+            }
+
+            order = (_left->as.d < _right->as.d) ? -1
+                  : (_left->as.d > _right->as.d) ? 1
+                  : 0;
+            break;
+
+        case D_TEST_VALUE_MEM:
+            // no bytes are equal; NULL bytes before any
+            if ( (_left->size == 0u) ||
+                 (_left->as.p == _right->as.p) )
+            {
+                order = 0;
+            }
+            else if ( (!_left->as.p) ||
+                      (!_right->as.p) )
+            {
+                order = (!_left->as.p) ? -1 : 1;
+            }
+            else
+            {
+                order = memcmp(_left->as.p,
+                               _right->as.p,
+                               _left->size);
+            }
+
+            break;
+
+        default:
+            return false;
+    }
+
+    return (_op == D_TEST_OP_EQ) ? (order == 0)
+         : (_op == D_TEST_OP_NE) ? (order != 0)
+         : (_op == D_TEST_OP_LT) ? (order < 0)
+         : (_op == D_TEST_OP_LE) ? (order <= 0)
+         : (_op == D_TEST_OP_GT) ? (order > 0)
+         : (_op == D_TEST_OP_GE) ? (order >= 0)
+         : false;
+}
+
+/*
+d_test_op_text
+  The operators in D_TEST_OP_* order.
+*/
+const char*
+d_test_op_text(
+    int _op
+)
+{
+    static const char* const ops[6] = { "==", "!=", "<", "<=", ">", ">=" };
+
+    return ( (_op >= D_TEST_OP_EQ) &&
+             (_op <= D_TEST_OP_GE) ) ? ops[_op]
+                                     : "";
+}
+
+/*
+d_test_compare
+  A passing check's values are shown only where they are kept: at --checks,
+in a suite. Its text, "left OP right", is built on the stack when it fits.
+*/
+bool
+d_test_compare(
+    struct dj_test_suite*         _suite,
+    int                           _op,
+    const struct dj_test_operand* _left,
+    const struct dj_test_operand* _right,
+    const char*                   _left_text,
+    const char*                   _right_text,
+    const char*                   _file,
+    int                           _line
+)
+{
+    struct dj_test_suite* const suite  = d_internal_test_suite_which(_suite);
+    const char* const           a      = (_left_text) ? _left_text : "left";
+    const char* const           b      = (_right_text) ? _right_text
+                                                       : "right";
+    const char* const           op     = d_test_op_text(_op);
+    char                        here[256] = {0};
+    char*                       text      = here;
+    bool                        result    = false;
+
+    // parameter validation: two sides of one kind, an operator listed
+    if ( (_left)                        &&
+         (_right)                       &&
+         (_left->kind == _right->kind)  &&
+         (op[0] != '\0') )
+    {
+        result = d_internal_test_compare_values(_left,
+                                                _right,
+                                                _op);
+    }
+
+    // the check's text
+    {
+        const size_t length = strlen(a) + strlen(op) + strlen(b) + 3u;
+
+        if (length > sizeof(here))
+        {
+            text = (char*)malloc(length);
+        }
+
+        if (text)
+        {
+            (void)snprintf(text,
+                           length,
+                           "%s %s %s",
+                           a,
+                           op,
+                           b);
+        }
+    }
+
+    // the values, where they will be kept or told
+    if ( (_left)   &&
+         (_right)  &&
+         ( (!result) ||
+           ( (suite) &&
+             (suite->options.show == D_TEST_SUITE_SHOW_CHECKS) ) ) )
+    {
+        char* const left  = d_internal_test_value_show(suite,
+                                                       _left);
+        char* const right = d_internal_test_value_show(suite,
+                                                       _right);
+        const struct dj_test_check_values values =
+        {
+            _op,
+            _left->kind,
+            a,
+            b,
+            left,
+            right
+        };
+
+        (void)d_internal_test_suite_count_values(
+                  suite,
+                  result,
+                  (text) ? text : a,
+                  NULL,
+                  ( (left) && (right) ) ? &values : NULL,
+                  _file,
+                  _line);
+        free(left);
+        free(right);
+    }
+    else
+    {
+        (void)d_internal_test_suite_count(suite,
+                                          result,
+                                          (text) ? text : a,
+                                          NULL,
+                                          _file,
+                                          _line);
+    }
+
+    if (text != here)
+    {
+        free(text);
+    }
+
+    return result;
+}
+
+/*
+d_test_compare_int
+  The sides as values of their kind; d_test_compare does the rest.
+*/
+bool
+d_test_compare_int(
+    struct dj_test_suite* _suite,
+    int                   _op,
+    D_INTERNAL_TEST_INT   _left,
+    D_INTERNAL_TEST_INT   _right,
+    const char*           _left_text,
+    const char*           _right_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand left  = {0};
+    struct dj_test_operand right = {0};
+
+    left.kind   = D_TEST_VALUE_INT;
+    left.as.i   = _left;
+    right.kind  = D_TEST_VALUE_INT;
+    right.as.i  = _right;
+
+    return d_test_compare(_suite,
+                          _op,
+                          &left,
+                          &right,
+                          _left_text,
+                          _right_text,
+                          _file,
+                          _line);
+}
+
+/*
+d_test_compare_uint
+  As d_test_compare_int.
+*/
+bool
+d_test_compare_uint(
+    struct dj_test_suite* _suite,
+    int                   _op,
+    D_INTERNAL_TEST_UINT  _left,
+    D_INTERNAL_TEST_UINT  _right,
+    const char*           _left_text,
+    const char*           _right_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand left  = {0};
+    struct dj_test_operand right = {0};
+
+    left.kind   = D_TEST_VALUE_UINT;
+    left.as.u   = _left;
+    right.kind  = D_TEST_VALUE_UINT;
+    right.as.u  = _right;
+
+    return d_test_compare(_suite,
+                          _op,
+                          &left,
+                          &right,
+                          _left_text,
+                          _right_text,
+                          _file,
+                          _line);
+}
+
+/*
+d_test_compare_size
+  As d_test_compare_int.
+*/
+bool
+d_test_compare_size(
+    struct dj_test_suite* _suite,
+    int                   _op,
+    size_t                _left,
+    size_t                _right,
+    const char*           _left_text,
+    const char*           _right_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand left  = {0};
+    struct dj_test_operand right = {0};
+
+    left.kind   = D_TEST_VALUE_SIZE;
+    left.as.u   = (D_INTERNAL_TEST_UINT)_left;
+    right.kind  = D_TEST_VALUE_SIZE;
+    right.as.u  = (D_INTERNAL_TEST_UINT)_right;
+
+    return d_test_compare(_suite,
+                          _op,
+                          &left,
+                          &right,
+                          _left_text,
+                          _right_text,
+                          _file,
+                          _line);
+}
+
+/*
+d_test_compare_ptr
+  As d_test_compare_int.
+*/
+bool
+d_test_compare_ptr(
+    struct dj_test_suite* _suite,
+    int                   _op,
+    const void*           _left,
+    const void*           _right,
+    const char*           _left_text,
+    const char*           _right_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand left  = {0};
+    struct dj_test_operand right = {0};
+
+    left.kind   = D_TEST_VALUE_PTR;
+    left.as.p   = _left;
+    right.kind  = D_TEST_VALUE_PTR;
+    right.as.p  = _right;
+
+    return d_test_compare(_suite,
+                          _op,
+                          &left,
+                          &right,
+                          _left_text,
+                          _right_text,
+                          _file,
+                          _line);
+}
+
+/*
+d_test_compare_str
+  As d_test_compare_int.
+*/
+bool
+d_test_compare_str(
+    struct dj_test_suite* _suite,
+    int                   _op,
+    const char*           _left,
+    const char*           _right,
+    const char*           _left_text,
+    const char*           _right_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand left  = {0};
+    struct dj_test_operand right = {0};
+
+    left.kind   = D_TEST_VALUE_STR;
+    left.as.s   = _left;
+    right.kind  = D_TEST_VALUE_STR;
+    right.as.s  = _right;
+
+    return d_test_compare(_suite,
+                          _op,
+                          &left,
+                          &right,
+                          _left_text,
+                          _right_text,
+                          _file,
+                          _line);
+}
+
+/*
+d_test_compare_bool
+  As d_test_compare_int.
+*/
+bool
+d_test_compare_bool(
+    struct dj_test_suite* _suite,
+    int                   _op,
+    bool                  _left,
+    bool                  _right,
+    const char*           _left_text,
+    const char*           _right_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand left  = {0};
+    struct dj_test_operand right = {0};
+
+    left.kind   = D_TEST_VALUE_BOOL;
+    left.as.b   = _left;
+    right.kind  = D_TEST_VALUE_BOOL;
+    right.as.b  = _right;
+
+    return d_test_compare(_suite,
+                          _op,
+                          &left,
+                          &right,
+                          _left_text,
+                          _right_text,
+                          _file,
+                          _line);
+}
+
+/*
+d_test_compare_dbl
+  As d_test_compare_int.
+*/
+bool
+d_test_compare_dbl(
+    struct dj_test_suite* _suite,
+    int                   _op,
+    double                _left,
+    double                _right,
+    const char*           _left_text,
+    const char*           _right_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand left  = {0};
+    struct dj_test_operand right = {0};
+
+    left.kind   = D_TEST_VALUE_DBL;
+    left.as.d   = _left;
+    right.kind  = D_TEST_VALUE_DBL;
+    right.as.d  = _right;
+
+    return d_test_compare(_suite,
+                          _op,
+                          &left,
+                          &right,
+                          _left_text,
+                          _right_text,
+                          _file,
+                          _line);
+}
+
+/*
+d_test_compare_mem
+  Both sides take the one size.
+*/
+bool
+d_test_compare_mem(
+    struct dj_test_suite* _suite,
+    int                   _op,
+    const void*           _left,
+    const void*           _right,
+    size_t                _size,
+    const char*           _left_text,
+    const char*           _right_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand left  = {0};
+    struct dj_test_operand right = {0};
+
+    left.kind   = D_TEST_VALUE_MEM;
+    left.as.p   = _left;
+    left.size   = _size;
+    right.kind  = D_TEST_VALUE_MEM;
+    right.as.p  = _right;
+    right.size  = _size;
+
+    return d_test_compare(_suite,
+                          _op,
+                          &left,
+                          &right,
+                          _left_text,
+                          _right_text,
+                          _file,
+                          _line);
+}
+
+/*
+d_test_suite_check_values
+  A suite given, or the one being run, keeps the values cut to its width; a
+sink, or stderr, takes them cut to the default.
+*/
+bool
+d_test_suite_check_values(
+    struct dj_test_suite*              _suite,
+    bool                               _result,
+    const char*                        _text,
+    const struct dj_test_check_values* _values,
+    const char*                        _file,
+    int                                _line
+)
+{
+    return d_internal_test_suite_count_values(
+               d_internal_test_suite_which(_suite),
+               _result,
+               (_text) ? _text : "",
+               NULL,
+               _values,
+               _file,
+               _line);
+}
+
+/*
+d_test_suite_set_value_width_default
+  Read by a check made with no suite; a width under 12 but not 0 is 12, so
+the marks of a cut fit.
+*/
+size_t
+d_test_suite_set_value_width_default(
+    size_t _width
+)
+{
+    const size_t was = dj_internal_test_suite_value_width;
+
+    dj_internal_test_suite_value_width = ( (_width != 0u) &&
+                                           (_width < 12u) ) ? 12u : _width;
+
+    return was;
+}
+
+/*
+d_test_suite_wants_values
+  As d_test_compare decides for its own values.
+*/
+bool
+d_test_suite_wants_values(
+    struct dj_test_suite* _suite,
+    bool                  _result
+)
+{
+    const struct dj_test_suite* const suite =
+        d_internal_test_suite_which(_suite);
+
+    return ( (!_result) ||
+             ( (suite) &&
+               (suite->options.show == D_TEST_SUITE_SHOW_CHECKS) ) );
+}
+
+/*
+d_test_values_lines
+  The report's own lines, for a face or a listener that prints its own.
+*/
+char*
+d_test_values_lines(
+    const struct dj_test_check_values* _values,
+    const char*                        _indent
+)
+{
+    // parameter validation
+    if (!_values)
+    {
+        return NULL;
+    }
+
+    return d_internal_test_values_lines(_values,
+                                        (_indent) ? _indent : "");
 }

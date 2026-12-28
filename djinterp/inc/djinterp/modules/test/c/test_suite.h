@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -257,6 +257,8 @@ TABLE OF CONTENTS
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../env/env.h"                       // D_ENV_OS_*, D_ENV_PP_*
 #include "../config/c/cfg_test_suite.h"            // the knobs
+#include "./test_compare.h"                        // D_TEST_REQUIRE_EQ,
+                                                   // dj_test_check_values
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
@@ -787,6 +789,9 @@ struct dj_test_text
 // may be NULL, and what it would have taken is then dropped. A note arrives
 // formatted, and a text check's note follows its check. Each is called on
 // the thread that made the check.
+//   check_values, after context so a sink of three functions leaves it NULL,
+// takes a check that kept its values (test_compare.h), cut to the default
+// value_width; with none, check takes it without them.
 struct dj_test_check_sink
 {
     void  (*check)(void*       _context,
@@ -800,6 +805,12 @@ struct dj_test_check_sink
     void  (*note)(void*       _context,
                   const char* _text);
     void* context;
+    void  (*check_values)(void*                              _context,
+                          bool                               _result,
+                          const char*                        _text,
+                          const struct dj_test_check_values* _values,
+                          const char*                        _file,
+                          int                                _line);
 };
 
 // 2.6    Listeners
@@ -829,7 +840,8 @@ struct dj_test_suite_event_node
 // 2.6.2
 // dj_test_suite_event_check
 //   struct: what the check_failed event's context points at: the test, and
-// the check's text, message, file and line.
+// the check's text, message, file and line, and its values when it kept
+// them (test_compare.h), cut to the run's value_width.
 struct dj_test_suite_event_check
 {
     const struct dj_test_suite_event_node* node;
@@ -837,6 +849,7 @@ struct dj_test_suite_event_check
     const char*                            message;  // may be NULL
     const char*                            file;     // may be NULL
     int                                    line;
+    const struct dj_test_check_values*     values;   // may be NULL
 };
 
 // 2.6.3
@@ -1562,10 +1575,10 @@ d_test_suite_take_stop(void);
     // stop_on_failure, max_failures, repeat, repeat_until, update,
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
     // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
-    // report_junit, report_tap, report_json, state, rerun_failed and
-    // failed_first. A time limit's mode the build has not got is an unbuilt
-    // value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  30u
+    // report_junit, report_tap, report_json, state, rerun_failed,
+    // failed_first and value_width. A time limit's mode the build has not
+    // got is an unbuilt value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  31u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

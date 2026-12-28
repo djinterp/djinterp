@@ -2756,6 +2756,77 @@ is named for its block, its name and its line, so two files of one
 program that write one block and name at one line do not link; rename
 one. <code>d_test_registered</code> gives every record in the run's
 order, and <code>d_test_register</code> hands one over by hand.</p>
+<h3 id="1214-checks-that-keep-both-values">12.14 Checks that keep both
+values</h3>
+<p>A comparison written as a check of its own keeps both sides' values,
+and the report shows them beneath it.
+<code>test_compare.h</code>, which <code>test_suite.h</code> includes,
+gives six operators, <code>_EQ</code>, <code>_NE</code>,
+<code>_LT</code>, <code>_LE</code>, <code>_GT</code> and
+<code>_GE</code>, each in the three forms the other checks have:
+<code>D_TEST_REQUIRE_EQ_INT(a, b)</code> returns false from the test
+when it fails, <code>D_TEST_EXPECT_EQ_INT(a, b)</code> gives the
+result and goes on, and <code>D_TEST_CHECK_EQ_INT(suite, a, b)</code>
+records in the suite given (or, given <code>NULL</code>, as
+<code>EXPECT</code> does). Each side is evaluated once.
+<code>D_TEST_REQUIRE(expr)</code> is unchanged.</p>
+<pre><code>D_TEST_REQUIRE_EQ_INT(parse_count(&quot;42&quot;, &amp;end), 42);
+D_TEST_REQUIRE_EQ_STR(end, &quot;&quot;);
+D_TEST_EXPECT_LT_SIZE(strlen(buffer), sizeof(buffer));</code></pre>
+<p>When the first fails, the report shows</p>
+<pre><code>          FAIL tests.c:12: parse_count(&quot;42&quot;, &amp;end) == 42
+               parse_count(&quot;42&quot;, &amp;end): 4</code></pre>
+<p><strong>The types.</strong> A typed name says how both sides are
+compared and shown: <code>_INT</code> (signed), <code>_UINT</code>,
+<code>_SIZE</code>, <code>_PTR</code> (by address),
+<code>_STR</code> (by <code>strcmp</code>, <code>NULL</code> before any
+string), <code>_BOOL</code>, <code>_DBL</code> (a NaN is unordered, so
+only <code>_NE</code> holds) and <code>_MEM</code>, which takes a count
+of bytes after the two sides and compares by <code>memcmp</code>. In
+C11 the untyped name, <code>D_TEST_REQUIRE_EQ(a, b)</code>, chooses by
+the type of the two sides together, as <code>1 ? a : b</code> has it: a
+signed or unsigned integer, a floating type, a string (a string
+compared with <code>NULL</code> stays one), a bool on the left, else a
+pointer. Below C11 only the typed names exist.</p>
+<p><strong>C++.</strong> In C++11 the untyped names compare with the
+operator itself, as <code>a == b</code> would, so any type with the
+operator can be checked, and show each side by
+<code>to_test_text</code>; two C strings compare by
+<code>strcmp</code>, as in C. <code>D_TEST_REQUIRE_THAT(a == b)</code>,
+<code>D_TEST_EXPECT_THAT</code> and <code>D_TEST_CHECK_THAT</code> read
+one comparison, <code>==</code>, <code>!=</code>, <code>&lt;</code>,
+<code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code>, and show
+both of its sides, labelled as written; or one value, which holds when
+it converts to true, shown unless it is a bool. The expression keeps
+its meaning: it is the test's own operator on its own operands. A bare
+<code>a &amp;&amp; b</code> or <code>a || b</code> does not compile,
+since the check could not keep its short circuit; in parentheses it is
+one value. <code>to_test_text</code> shows a number, a character, a
+string, a pointer, <code>nullptr</code> or an enumeration as C does,
+else by the type's <code>operator&lt;&lt;</code>, else as
+<code>{?}</code>. A type of one's own is shown by a
+<code>to_test_text(const T&amp;)</code> beside it, found by
+argument-dependent lookup, or by a specialisation of
+<code>DTestText&lt;T&gt;</code>.</p>
+<p><strong>What is shown.</strong> A side whose value reads as it is
+written, a literal, is left out; a string's or bytes' two sides are
+always shown, and a caret beneath them marks where they first differ. A
+value longer than the run's <code>value_width</code>
+(<code>--value-width=N</code>, the knob
+<code>D_CFG_TEST_VALUE_WIDTH</code>, 72 by default; 0 shows it all) is
+cut around that place, the same way on both sides, with
+<code>...</code> where it lost text. A passing check's values are
+shown at <code>--checks</code>, and not made otherwise. The values are
+kept as data on the check, apart from its words: a listener's
+<code>check_failed</code> event carries them
+(<code>dj_test_check_values</code>), the JSON stream as a
+<code>values</code> object, the TAP stream as <code>found</code>,
+<code>wanted</code> and <code>compare</code>, and the JUnit report as
+lines beneath the check; a check sink with a
+<code>check_values</code> function takes them too. In C the options'
+<code>value_format</code> shows a value in place of
+<code>d_test_value_text</code>, as <code>snprintf</code> writes, given
+<code>value_context</code>.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -2907,7 +2978,27 @@ and <code>D_TEST_REGISTER_FORM</code>; <code>dj_test_registration</code>,
 <code>d_test_registered_module</code>,
 <code>d_test_program_name</code> and
 <code>d_test_run_registered</code>; <code>D_CFG_TEST_REGISTER</code>;
-and the library <code>djinterp_c_test_main</code>.</p>
+and the library <code>djinterp_c_test_main</code>.
+Added 2027-01-01 (12.14), by the owner's ruling of 2026-12-23:
+<code>test_compare.h</code>'s checks,
+<code>D_TEST_CHECK_</code>, <code>D_TEST_EXPECT_</code> and
+<code>D_TEST_REQUIRE_</code> with <code>EQ</code>, <code>NE</code>,
+<code>LT</code>, <code>LE</code>, <code>GT</code> or <code>GE</code>,
+typed by <code>_INT</code>, <code>_UINT</code>, <code>_SIZE</code>,
+<code>_PTR</code>, <code>_STR</code>, <code>_BOOL</code>,
+<code>_DBL</code> or <code>_MEM</code>, or untyped;
+<code>D_TEST_OP_*</code> and <code>D_TEST_VALUE_*</code>;
+<code>dj_test_operand</code>, <code>dj_test_check_values</code> and
+<code>dj_test_format_fn</code>; <code>d_test_compare</code> and its
+typed forms, <code>d_test_op_text</code>, <code>d_test_value_text</code>,
+<code>d_test_values_lines</code>, <code>d_test_suite_check_values</code>,
+<code>d_test_suite_wants_values</code> and
+<code>d_test_suite_set_value_width_default</code>; the options'
+<code>value_width</code>, <code>value_format</code> and
+<code>value_context</code>, and the djin's <code>value_width</code>;
+the check sink's <code>check_values</code> and the check event's
+<code>values</code>; <code>--value-width</code>; and
+<code>D_CFG_TEST_VALUE_WIDTH</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -2951,7 +3042,12 @@ Added 2026-12-28 (12.12), by the same ruling: the keys
 <code>run_rerun_failed</code> and <code>run_failed_first</code>.
 Added 2026-12-28 (12.13), by the same ruling:
 <code>run_registered</code>, <code>D_TEST_CPP_RUN_REGISTERED</code> and
-<code>D_TEST_CPP_MAIN</code>.</p>
+<code>D_TEST_CPP_MAIN</code>.
+Added 2027-01-01 (12.14), by the same ruling:
+<code>cpp/test_compare.hpp</code>'s <code>to_test_text</code> and
+<code>DTestText</code>, <code>D_TEST_REQUIRE_THAT</code>,
+<code>D_TEST_EXPECT_THAT</code> and <code>D_TEST_CHECK_THAT</code>; the
+option <code>value_width</code> and <code>run_value_width</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

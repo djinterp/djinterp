@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -453,6 +453,20 @@
     #error "D_CFG_TEST_REGISTER must be 0 (none), 1, 2 or 3 (the best there is)"
 #endif
 
+// D_CFG_TEST_VALUE_WIDTH
+//   brief: how much of a check's value is shown (test_compare.h): a longer
+// one is cut around the place the two sides first differ. Default 72; 0
+// shows a value whole; otherwise at least 12, so the marks of a cut fit.
+#ifndef D_CFG_TEST_VALUE_WIDTH
+    #define D_CFG_TEST_VALUE_WIDTH 72
+#endif  // D_CFG_TEST_VALUE_WIDTH
+
+#if ( (D_CFG_NORM(D_CFG_TEST_VALUE_WIDTH) != 0) &&                            \
+      ( (D_CFG_NORM(D_CFG_TEST_VALUE_WIDTH) < 12) ||                          \
+        (D_CFG_NORM(D_CFG_TEST_VALUE_WIDTH) > 65535) ) )
+    #error "D_CFG_TEST_VALUE_WIDTH must be 0 (whole) or 12 to 65535"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -597,6 +611,11 @@
 //   brief: the resolved registration knob, before test_register.h fits it to
 // the toolchain.
 #define D_INTERNAL_TEST_SUITE_REGISTER  D_CFG_NORM(D_CFG_TEST_REGISTER)
+
+// D_INTERNAL_TEST_SUITE_VALUE_WIDTH
+//   brief: the resolved value width; 0 for a value whole.
+#define D_INTERNAL_TEST_SUITE_VALUE_WIDTH                                      \
+    D_CFG_NORM(D_CFG_TEST_VALUE_WIDTH)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

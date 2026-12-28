@@ -52,6 +52,8 @@ TABLE OF CONTENTS
     11. Leaks
     12. Selection and order
     13. Streams
+    14. Memory between runs
+    15. Checks that keep both values
 3.  SPEC
     ----
     1.  The provider
@@ -339,6 +341,24 @@ bool d_tests_test_suite_memory_kept(void);
 bool d_tests_test_suite_memory_flags(void);
 
 bool d_tests_test_suite_memory_imperative(void);
+
+// 2.15   Checks that keep both values
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_compare_typed(void);
+
+bool d_tests_test_suite_compare_text(void);
+
+bool d_tests_test_suite_compare_report(void);
+
+bool d_tests_test_suite_compare_cut(void);
+
+bool d_tests_test_suite_compare_format(void);
+
+bool d_tests_test_suite_compare_sink(void);
+
+bool d_tests_test_suite_compare_untyped(void);
+
+bool d_tests_test_suite_compare_outputs(void);
 
 
 //==============================================================================
@@ -653,6 +673,29 @@ dj_internal_tests_test_suite_memory_rows[] =
                 "a state bound by hand; a rerun leaves tests out")
 };
 
+// dj_internal_tests_test_suite_compare_rows
+//   constant: the compare block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_compare_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_compare_typed,
+                "each typed comparison's result, every operator"),
+    D_TEST_CASE(d_tests_test_suite_compare_text,
+                "a value as text, each kind, as snprintf writes"),
+    D_TEST_CASE(d_tests_test_suite_compare_report,
+                "each side's value beneath a check, literals left out"),
+    D_TEST_CASE(d_tests_test_suite_compare_cut,
+                "a long value cut around the first difference"),
+    D_TEST_CASE(d_tests_test_suite_compare_format,
+                "a formatter of one's own, asked again when long"),
+    D_TEST_CASE(d_tests_test_suite_compare_sink,
+                "a sink takes the values; one of three functions does not"),
+    D_TEST_CASE(d_tests_test_suite_compare_untyped,
+                "the untyped names choose by the two sides' type"),
+    D_TEST_CASE(d_tests_test_suite_compare_outputs,
+                "the JSON and TAP streams and JUnit carry the values")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -746,7 +789,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "what a run remembers between runs",
       dj_internal_tests_test_suite_memory_rows,
       sizeof(dj_internal_tests_test_suite_memory_rows) /
-          sizeof(dj_internal_tests_test_suite_memory_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_memory_rows[0]) },
+    { "compare",
+      "checks that keep both values",
+      dj_internal_tests_test_suite_compare_rows,
+      sizeof(dj_internal_tests_test_suite_compare_rows) /
+          sizeof(dj_internal_tests_test_suite_compare_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

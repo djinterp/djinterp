@@ -104,7 +104,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -1305,6 +1305,14 @@ NS_INTERNAL
         int         line;         // the check's line
         bool        has_message;  // whether it had a message
         bool        has_file;     // whether it had a file
+        bool        has_values;   // whether the check kept its values
+        int         op;           // their D_TEST_OP_*
+        int         value_kind;   // their D_TEST_VALUE_*
+        std::string left_text;    // the left side, as written
+        std::string right_text;   // the right, as written
+        std::string left;         // the left's value
+        std::string right;        // the right's
+        bool        has_right;    // whether there is a right side
     };
 
     // DTestRunTally
@@ -1418,17 +1426,25 @@ NS_INTERNAL
      * @param[in]     _message  its message, or `nullptr`.
      * @param[in]     _file     its file, or `nullptr`.
      * @param[in]     _line     its line.
+     * @param[in]     _values   its values, or `nullptr`; each shown side a
+     *                          line of its own, after the check's.
      */
     inline
     void
     test_run_fail(
-        DTestRunTally& _tally,
-        const char*    _text,
-        const char*    _message,
-        const char*    _file,
-        int            _line
+        DTestRunTally&              _tally,
+        const char*                 _text,
+        const char*                 _message,
+        const char*                 _file,
+        int                         _line,
+        const dj_test_check_values* _values = nullptr
     )
     {
+        char* const shown = (_values != nullptr)
+                                ? d_test_values_lines(_values,
+                                                      "     ")
+                                : nullptr;
+
         std::string line("FAIL ");
 
         // where, when it is known
@@ -1456,6 +1472,24 @@ NS_INTERNAL
                                 std::memory_order_relaxed);
         _tally.said.push_back(static_cast<std::string&&>(line));
 
+        // its values, a line each beneath it
+        if (shown != nullptr)
+        {
+            const char* start = shown;
+
+            for (const char* at = shown; *at != '\0'; ++at)
+            {
+                if (*at == '\n')
+                {
+                    _tally.said.push_back(std::string(start,
+                                                      at));
+                    start = at + 1;
+                }
+            }
+
+            std::free(shown);
+        }
+
         // a child keeps it for its parent
         if (_tally.records != nullptr)
         {
@@ -1468,6 +1502,24 @@ NS_INTERNAL
             one.line        = _line;
             one.has_message = (_message != nullptr);
             one.has_file    = (_file != nullptr);
+            one.has_values  = (_values != nullptr);
+
+            // its values, each text kept
+            if (_values != nullptr)
+            {
+                one.op         = _values->op;
+                one.value_kind = _values->kind;
+                one.left_text  = (_values->left_text != nullptr)
+                                     ? _values->left_text : "";
+                one.right_text = (_values->right_text != nullptr)
+                                     ? _values->right_text : "";
+                one.left       = (_values->left != nullptr)
+                                     ? _values->left : "";
+                one.right      = (_values->right != nullptr)
+                                     ? _values->right : "";
+                one.has_right  = (_values->right != nullptr);
+            }
+
             _tally.records->push_back(static_cast<DTestRunRecord&&>(one));
         }
 
@@ -1487,6 +1539,7 @@ NS_INTERNAL
             check.message = _message;
             check.file    = _file;
             check.line    = _line;
+            check.values  = _values;
             _tally.control->listeners->fire(D_TEST_EVENT_CHECK_FAILED,
                                             &check,
                                             _tally.control->quiet);
@@ -1537,6 +1590,51 @@ NS_INTERNAL
                       _message,
                       _file,
                       _line);
+
+        return;
+    }
+
+    /**
+     * @brief The check sink's check with values: as test_run_check, a
+     *        failed one's values shown beneath it and told.
+     *
+     * @warning Allocates, for a failed check.
+     *
+     * @param[in] _context  the test's DTestRunTally.
+     * @param[in] _result   whether the check passed.
+     * @param[in] _text     its text, or `nullptr`.
+     * @param[in] _values   its values, cut to the run's value_width.
+     * @param[in] _file     its file, or `nullptr`.
+     * @param[in] _line     its line.
+     */
+    inline
+    void
+    test_run_check_values(
+        void*                       _context,
+        bool                        _result,
+        const char*                 _text,
+        const dj_test_check_values* _values,
+        const char*                 _file,
+        int                         _line
+    )
+    {
+        DTestRunTally* const tally = static_cast<DTestRunTally*>(_context);
+
+        // a passed check is only counted
+        if (_result)
+        {
+            tally->checks.fetch_add(1,
+                                    std::memory_order_relaxed);
+
+            return;
+        }
+
+        test_run_fail(*tally,
+                      _text,
+                      nullptr,
+                      _file,
+                      _line,
+                      _values);
 
         return;
     }
@@ -1718,7 +1816,8 @@ NS_INTERNAL
         const dj_test_check_sink sink = { &test_run_check,
                                           &test_run_skip,
                                           &test_run_note,
-                                          &_tally };
+                                          &_tally,
+                                          &test_run_check_values };
 
         return sink;
     }
@@ -2097,6 +2196,27 @@ NS_INTERNAL
             test_child_put(out,
                            static_cast<uint64_t>(
                                static_cast<int64_t>(records[i].line)));
+            test_child_put(out,
+                           records[i].has_values ? 1u : 0u);
+
+            // its values: the operator, the kind, the four texts
+            if (records[i].has_values)
+            {
+                test_child_put(out,
+                               static_cast<uint64_t>(records[i].op));
+                test_child_put(out,
+                               static_cast<uint64_t>(records[i].value_kind));
+                test_child_put(out,
+                               records[i].has_right ? 1u : 0u);
+                test_child_put_text(out,
+                                    records[i].left_text);
+                test_child_put_text(out,
+                                    records[i].right_text);
+                test_child_put_text(out,
+                                    records[i].left);
+                test_child_put_text(out,
+                                    records[i].right);
+            }
         }
 
         std::fflush(nullptr);
@@ -2257,6 +2377,52 @@ NS_INTERNAL
                 return false;
             }
 
+            // whether it kept its values, and they
+            if (!test_child_get(_in,
+                                _at,
+                                has))
+            {
+                return false;
+            }
+
+            one.has_values = (has != 0);
+
+            if (one.has_values)
+            {
+                uint64_t op         = 0;
+                uint64_t value_kind = 0;
+                uint64_t has_right  = 0;
+
+                if ( (!test_child_get(_in,
+                                      _at,
+                                      op))                   ||
+                     (!test_child_get(_in,
+                                      _at,
+                                      value_kind))           ||
+                     (!test_child_get(_in,
+                                      _at,
+                                      has_right))            ||
+                     (!test_child_get_text(_in,
+                                           _at,
+                                           one.left_text))   ||
+                     (!test_child_get_text(_in,
+                                           _at,
+                                           one.right_text))  ||
+                     (!test_child_get_text(_in,
+                                           _at,
+                                           one.left))        ||
+                     (!test_child_get_text(_in,
+                                           _at,
+                                           one.right)) )
+                {
+                    return false;
+                }
+
+                one.op         = static_cast<int>(op);
+                one.value_kind = static_cast<int>(value_kind);
+                one.has_right  = (has_right != 0);
+            }
+
             one.kind = static_cast<int>(kind);
             one.line = static_cast<int>(static_cast<int64_t>(line));
             _records.push_back(static_cast<DTestRunRecord&&>(one));
@@ -2316,13 +2482,24 @@ NS_INTERNAL
             // a failed check, a skip or a note
             if (one.kind == 0)
             {
+                const dj_test_check_values values =
+                {
+                    one.op,
+                    one.value_kind,
+                    one.left_text.c_str(),
+                    (one.has_right) ? one.right_text.c_str() : nullptr,
+                    one.left.c_str(),
+                    (one.has_right) ? one.right.c_str() : nullptr
+                };
+
                 ++failed;
                 test_run_fail(_tally,
                               one.text.c_str(),
                               (one.has_message) ? one.message.c_str()
                                                 : nullptr,
                               (one.has_file) ? one.file.c_str() : nullptr,
-                              one.line);
+                              one.line,
+                              (one.has_values) ? &values : nullptr);
             }
             else if (one.kind == 1)
             {
@@ -3824,6 +4001,8 @@ NS_INTERNAL
             : m_update(d_test_suite_set_update_default(run_update(_opts))),
               m_diffs(
                   d_test_suite_set_array_diffs_default(run_array_diffs(_opts))),
+              m_width(
+                  d_test_suite_set_value_width_default(run_value_width(_opts))),
               m_break(d_test_suite_set_break_default(
                   static_cast<int>(run_break(_opts)))),
               m_keep(static_cast<int>(run_keep_temp(_opts))),
@@ -3847,6 +4026,7 @@ NS_INTERNAL
                                      false,
                                      m_keep);
             (void)d_test_suite_set_break_default(m_break);
+            (void)d_test_suite_set_value_width_default(m_width);
             (void)d_test_suite_set_array_diffs_default(m_diffs);
             (void)d_test_suite_set_update_default(m_update);
         }
@@ -3854,6 +4034,7 @@ NS_INTERNAL
     private:
         bool        m_update;  // the update mode it replaced
         std::size_t m_diffs;   // the count it replaced
+        std::size_t m_width;   // the value width it replaced
         int         m_break;   // the debugger stop it replaced
         int         m_keep;    // the run's keep_temp
         std::size_t m_scope;   // the run's scope's depth
@@ -7404,6 +7585,9 @@ NS_INTERNAL
         c.state           = nullptr;
         c.rerun_failed    = run_rerun_failed(_opts);
         c.failed_first    = run_failed_first(_opts);
+        c.value_width     = run_value_width(_opts);
+        c.value_format    = nullptr;
+        c.value_context   = nullptr;
 
         return c;
     }
@@ -7468,6 +7652,7 @@ NS_INTERNAL
         _opts.seed            = _c.seed;
         _opts.rerun_failed    = _c.rerun_failed;
         _opts.failed_first    = _c.failed_first;
+        _opts.value_width     = _c.value_width;
 
         // the filter, copied
         if (_c.filter != nullptr)

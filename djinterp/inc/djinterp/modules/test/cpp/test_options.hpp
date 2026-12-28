@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -1068,6 +1068,7 @@ enum class DTestOption
     state,            // field<std::string>    (a state file's path)
     rerun_failed,     // field<bool>           (last time's failures only)
     failed_first,     // field<bool>           (last time's failures first)
+    value_width,      // field<std::size_t>    (a value shown; 0 all of it)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1183,6 +1184,8 @@ struct DTestOptionSet
               D_INTERNAL_TEST_SUITE_SEED)),
           rerun_failed(false),
           failed_first(D_INTERNAL_TEST_SUITE_FAILED_FIRST != 0),
+          value_width(
+              static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_VALUE_WIDTH)),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1276,6 +1279,7 @@ struct DTestOptionSet
     re_std::uint32_t        seed;             // seed
     bool                    rerun_failed;     // rerun_failed
     bool                    failed_first;     // failed_first
+    std::size_t             value_width;      // value_width
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1443,6 +1447,9 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(failed_first,
                          failed_first,
                          bool)
+    D_INTERNAL_TEST_SLOT(value_width,
+                         value_width,
+                         std::size_t)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1660,6 +1667,10 @@ D_INTERNAL_TEST_RO(run_failed_first,
                    DTestOption::failed_first,
                    failed_first,
                    bool)
+D_INTERNAL_TEST_RO(run_value_width,
+                   DTestOption::value_width,
+                   value_width,
+                   std::size_t)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

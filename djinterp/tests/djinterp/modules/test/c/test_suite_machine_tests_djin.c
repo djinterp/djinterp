@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./test_suite_machine_tests.h"  // corresponding header
 
@@ -56,7 +56,7 @@
         "paused_tests", "array_diffs",     "break_on",     "keep_temp",
         "leak_check",   "list",            "shuffle",      "seed",
         "report_junit", "report_tap",      "report_json",  "state",
-        "rerun_failed", "failed_first"
+        "rerun_failed", "failed_first",    "value_width"
     };
 
     /**
@@ -138,14 +138,15 @@
                  (_a->report_json == _b->report_json)          &&
                  (_a->state == _b->state)                      &&
                  (_a->rerun_failed == _b->rerun_failed)        &&
-                 (_a->failed_first == _b->failed_first) );
+                 (_a->failed_first == _b->failed_first)        &&
+                 (_a->value_width == _b->value_width) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 30 rows, named as the options' members, in the documented order
+      - 31 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list and rerun_failed have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -162,7 +163,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 30u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 31u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -302,7 +303,8 @@
             "shuffle=true",         "seed=4294967295",
             "report_junit=j.xml",   "report_tap=-",
             "report_json=e.jsonl",  "state=s.state",
-            "rerun_failed=true",    "failed_first=true"
+            "rerun_failed=true",    "failed_first=true",
+            "value_width=40"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -364,6 +366,7 @@
                                 "s.state") == 0) );
         D_TEST_REQUIRE(read.rerun_failed);
         D_TEST_REQUIRE(read.failed_first);
+        D_TEST_REQUIRE(read.value_width == 40u);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

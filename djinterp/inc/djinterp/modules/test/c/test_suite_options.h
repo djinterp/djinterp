@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 #include <stdio.h>   // FILE
 // djinterp
 #include "../../../c/djinterp.h"                   // framework root
+#include "./test_compare.h"                        // dj_test_format_fn
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -129,6 +130,10 @@ struct dj_ostream;
 // last result and time in that file (--state). rerun_failed runs only the
 // tests it says failed last time (--rerun-failed), and failed_first runs
 // them first (--failed-first); test_suite.h, 3.16.
+//   value_width is how much of a check's value is shown (--value-width): a
+// longer one is cut around the place the two sides first differ; 0 shows it
+// all. value_format, when set, shows each value in place of
+// d_test_value_text, given value_context (test_compare.h).
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -166,6 +171,9 @@ struct dj_test_suite_options
     const char*        state;            // a state file's path, or NULL
     bool               rerun_failed;     // run only last time's failures
     bool               failed_first;     // run last time's failures first
+    size_t             value_width;      // a value shown, at most; 0 all
+    dj_test_format_fn  value_format;     // shows a value; may be NULL
+    void*              value_context;    // value_format's context
 };
 
 

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -35,6 +35,7 @@ TABLE OF CONTENTS
     5.  C linkage
     6.  Exceptions
     7.  Endings
+    8.  Values
 3.  SPEC
     ----
     1.  The provider
@@ -223,6 +224,20 @@ bool tests_suite_endings_throw();
 
 bool tests_suite_endings_cpp_run();
 
+// 2.8    Values
+//------------------------------------------------------------------------------
+bool tests_suite_compare_text();
+
+bool tests_suite_compare_fail();
+
+bool tests_suite_compare_pass();
+
+bool tests_suite_compare_split();
+
+bool tests_suite_compare_cpp_run();
+
+bool tests_suite_compare_in_suite();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -323,6 +338,24 @@ suite_spec()
                                 "a throw ends the child; the check says so"),
                     D_TEST_CASE(tests_suite_endings_cpp_run,
                                 "run_test counts them through its sink")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "compare",
+                "cpp/test_compare.hpp's checks that keep both values",
+                {
+                    D_TEST_CASE(tests_suite_compare_text,
+                                "to_test_text for each kind, a type's own"),
+                    D_TEST_CASE(tests_suite_compare_fail,
+                                "each side's value shown beneath a check"),
+                    D_TEST_CASE(tests_suite_compare_pass,
+                                "strings by strcmp; REQUIRE_THAT holds"),
+                    D_TEST_CASE(tests_suite_compare_split,
+                                "REQUIRE_THAT's labels from its text"),
+                    D_TEST_CASE(tests_suite_compare_cpp_run,
+                                "run_test says each value's line"),
+                    D_TEST_CASE(tests_suite_compare_in_suite,
+                                "CHECK records in the suite given")
                 }
             }
         }
