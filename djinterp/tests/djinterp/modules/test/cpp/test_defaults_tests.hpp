@@ -212,6 +212,7 @@ bool tests_life_registered();
 bool tests_life_parse();
 bool tests_life_loop();
 bool tests_life_shard();
+bool tests_life_typed();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -481,6 +482,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_shard",
                       "shards and lists, as JSON too, as the C face's",
                       &tests_life_shard },
+                    { "tests_life_typed",
+                      "typed tests' cases and contracts' blocks, as the C "
+                      "face's", &tests_life_typed },
                 }
             },
         }

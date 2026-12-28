@@ -1128,6 +1128,7 @@ enum class DTestOption
     shard_by,         // field<int>            (D_TEST_SUITE_SHARD_BY_*)
     shard_env,        // field<bool>           (with none, Bazel's shard)
     list_format,      // field<int>            (D_TEST_SUITE_LIST_*)
+    type_names,       // field<bool>           (typed cases by their types)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1277,6 +1278,7 @@ struct DTestOptionSet
           shard_by(D_INTERNAL_TEST_SUITE_SHARD_BY),
           shard_env(D_INTERNAL_TEST_SUITE_SHARD_ENV != 0),
           list_format(D_INTERNAL_TEST_SUITE_LIST_FORMAT),
+          type_names(D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1398,6 +1400,7 @@ struct DTestOptionSet
     int                     shard_by;         // shard_by
     bool                    shard_env;        // shard_env
     int                     list_format;      // list_format
+    bool                    type_names;       // type_names
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1649,6 +1652,9 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(list_format,
                          list_format,
                          int)
+    D_INTERNAL_TEST_SLOT(type_names,
+                         type_names,
+                         bool)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1978,6 +1984,10 @@ D_INTERNAL_TEST_RO(run_list_format,
                    DTestOption::list_format,
                    list_format,
                    int)
+D_INTERNAL_TEST_RO(run_type_names,
+                   DTestOption::type_names,
+                   type_names,
+                   bool)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

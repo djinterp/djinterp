@@ -180,6 +180,9 @@ struct dj_ostream;
 // (--no-shard-env turns it off). list_format is how a list is written
 // (D_TEST_SUITE_LIST_TEXT, a path a line, or D_TEST_SUITE_LIST_JSON, one
 // JSON document, --list=json); test_suite.h, 3.18.
+//   type_names says whether a typed test's cases are named for their types,
+// name[int], or by their index, name[0] (--no-type-names); test_each.h,
+// cpp/test_each.hpp.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -248,6 +251,7 @@ struct dj_test_suite_options
     int                shard_by;         // D_TEST_SUITE_SHARD_BY_*
     bool               shard_env;        // with no shard, take Bazel's
     int                list_format;      // D_TEST_SUITE_LIST_*
+    bool               type_names;       // typed cases named for their types
 };
 
 

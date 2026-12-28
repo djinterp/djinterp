@@ -2446,6 +2446,8 @@ struct dj_internal_test_suite_lister
     int                             format;  // D_TEST_SUITE_LIST_*
     size_t                          named;   // the tests named so far
     bool                            lost;    // memory ran out
+    bool                            types;   // typed cases named for their
+                                             // types, not their index
 };
 
 /**
@@ -4123,6 +4125,9 @@ d_test_suite_options_init(
     _options->shard_env   = (D_INTERNAL_TEST_SUITE_SHARD_ENV != 0);
     _options->list_format = D_INTERNAL_TEST_SUITE_LIST_FORMAT;
 
+    // a typed test's cases' names (test_each.h)
+    _options->type_names = (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0);
+
     return;
 }
 
@@ -4163,7 +4168,7 @@ d_internal_test_suite_synopsis(
         "          [--focus | --no-focus] [--watch[=PATHS]]\n"
         "          [--watch-run=CMD] [--watch-interval=MS]\n"
         "          [--shard=K/N] [--shard-by=HOW] [--no-shard-env]\n"
-        "          [--list=FORMAT] [--help]\n",
+        "          [--list=FORMAT] [--no-type-names] [--help]\n",
         (_program) ? _program : "tests");
 
     return;
@@ -4296,6 +4301,8 @@ d_internal_test_suite_usage(
         "  --each=HOW          tests (the default), each case of a table\n"
         "                      a test of its own, or loop, every case in\n"
         "                      one test, its failed checks labelled\n"
+        "  --no-type-names     a typed test's cases by their index,\n"
+        "                      name[0]; --type-names, their types'\n"
         "  --snapshot=MODE     check (the default), new, pending or\n"
         "                      rewrite: what a missing or differing\n"
         "                      snapshot does\n"
@@ -4860,7 +4867,8 @@ d_internal_test_suite_parse_watch(
 
 /**
  * @brief Reads a shard's settings (3.18): which shard, how the tests are
- *        shared, and whether Bazel's variables count.
+ *        shared, and whether Bazel's variables count; and how a typed
+ *        test's cases are named (test_each.h).
  *
  * @param[in,out] _options  the options.
  * @param[in]     _arg      the argument.
@@ -4923,6 +4931,18 @@ d_internal_test_suite_parse_shard(
                  "--no-shard-env") == 0) )
     {
         _options->shard_env = (_arg[2] == 's');
+
+        return 1;
+    }
+
+    // a typed test's cases, named for their types or by their index, as
+    // the list and the run name them
+    if ( (strcmp(_arg,
+                 "--type-names") == 0) ||
+         (strcmp(_arg,
+                 "--no-type-names") == 0) )
+    {
+        _options->type_names = (_arg[2] == 't');
 
         return 1;
     }
@@ -8124,18 +8144,22 @@ d_internal_test_suite_arrange(
  *
  * @param[in] _test   the row.
  * @param[in] _index  the case.
+ * @param[in] _types  whether a typed test's cases are named for their types
+ *                    (the options' type_names), not their index.
  * @return the name, or `NULL` with no memory.
  */
 static
 char*
 d_internal_test_suite_case_name(
     const struct dj_test_case_spec* _test,
-    size_t                          _index
+    size_t                          _index,
+    bool                            _types
 )
 {
     struct dj_test_each_cursor cursor = d_test_each_cursor(_test->each,
                                                            false);
     const char* const          name   = (_test->name) ? _test->name : "";
+    const bool                 was    = d_test_each_set_type_names(_types);
 
     // the case's name, or its index where the source has not the case
     if (!d_test_each_seek(&cursor,
@@ -8148,6 +8172,7 @@ d_internal_test_suite_case_name(
     }
 
     d_test_each_close(&cursor);
+    (void)d_test_each_set_type_names(was);
 
     const size_t room = strlen(name) + strlen(cursor.name) + 3u;
     char* const  text = (char*)malloc(room);
@@ -8388,8 +8413,10 @@ d_internal_test_suite_add_row(
     // a test a case
     for (size_t i = 0; ( (held) && (i < cases) ); i++)
     {
-        char* const name = d_internal_test_suite_case_name(_test,
-                                                           i);
+        char* const name = d_internal_test_suite_case_name(
+                               _test,
+                               i,
+                               _suite->options.type_names);
 
         // no memory for its name
         if (!name)
@@ -11539,6 +11566,48 @@ d_internal_test_stream_tap_check(
 }
 
 /**
+ * @brief Writes a failed test's YAML block to a TAP stream: its checks, or
+ *        that it made none, and any memory that ran out for them.
+ *
+ * @param[in] _stream  the stream, which holds the test's failed checks.
+ * @param[in] _node    the test.
+ */
+static
+void
+d_internal_test_stream_tap_failure(
+    struct dj_test_stream*                 _stream,
+    const struct dj_test_suite_event_node* _node
+)
+{
+    fputs("  ---\n",
+          _stream->file);
+
+    if (_node->checks == 0)
+    {
+        fputs("  reason: \"the test made no check\"\n",
+              _stream->file);
+    }
+
+    if (_stream->diag)
+    {
+        fprintf(_stream->file,
+                "  failures:\n%s",
+                _stream->diag);
+    }
+
+    if (_stream->lost)
+    {
+        fputs("  lost: \"memory ran out for some checks\"\n",
+              _stream->file);
+    }
+
+    fputs("  ...\n",
+          _stream->file);
+
+    return;
+}
+
+/**
  * @brief Writes a test's TAP line at its end, and its failed checks as YAML
  *        beneath it.
  *
@@ -11621,30 +11690,8 @@ d_internal_test_stream_tap_end(
     if ( (failed) ||
          (held) )
     {
-        fputs("  ---\n",
-              _stream->file);
-
-        if (_node->checks == 0)
-        {
-            fputs("  reason: \"the test made no check\"\n",
-                  _stream->file);
-        }
-
-        if (_stream->diag)
-        {
-            fprintf(_stream->file,
-                    "  failures:\n%s",
-                    _stream->diag);
-        }
-
-        if (_stream->lost)
-        {
-            fputs("  lost: \"memory ran out for some checks\"\n",
-                  _stream->file);
-        }
-
-        fputs("  ...\n",
-              _stream->file);
+        d_internal_test_stream_tap_failure(_stream,
+                                           _node);
     }
 
     free(_stream->diag);
@@ -13001,8 +13048,10 @@ d_internal_test_suite_list_row(
                            (i == 0u) ) ); i++)
     {
         char* const       made = (cases != 0u)
-                                     ? d_internal_test_suite_case_name(_test,
-                                                                       i)
+                                     ? d_internal_test_suite_case_name(
+                                           _test,
+                                           i,
+                                           _lister->types)
                                      : NULL;
         const char* const name = (made) ? made
                                : (_test->name) ? _test->name : "";
@@ -13232,6 +13281,7 @@ d_internal_test_suite_list_specs(
     lister.filter = filter;
     lister.rerun  = rerun;
     lister.each   = (_options->each == D_TEST_EACH_TESTS);
+    lister.types  = _options->type_names;
     lister.focus  = focus;
 
     // a shard's share, planned over the tests as they are written
@@ -15930,7 +15980,11 @@ d_test_suite_take_stop(void)
         D_OPTION_ENV_CHOICE_KNOB("list_format",
                                  dj_internal_list_format_names,
                                  D_CFG_TEST_LIST_FORMAT,
-                                 "how a list is written: text or json")
+                                 "how a list is written: text or json"),
+        D_OPTION_ENV_BOOL_KNOB("type_names",
+                               D_CFG_TEST_TYPE_NAMES,
+                               "a typed test's cases named for their types, "
+                               "not their index")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -16168,8 +16222,8 @@ d_test_suite_take_stop(void)
     }
 
     /**
-     * @brief Reads a shard's settings and a list's format (3.18) from a
-     *        frame.
+     * @brief Reads a shard's settings and a list's format (3.18), and how a
+     *        typed test's cases are named (test_each.h), from a frame.
      *
      * @param[in]     _env    the frame.
      * @param[in]     _scope  the scope.
@@ -16202,6 +16256,10 @@ d_test_suite_take_stop(void)
                                 _scope,
                                 "list_format",
                                 (int64_t)_out->list_format);
+        _out->type_names  = d_internal_test_suite_env_bool(_env,
+                                                           _scope,
+                                                           "type_names",
+                                                           _out->type_names);
 
         return;
     }
@@ -20152,8 +20210,77 @@ d_internal_test_tree_free(
 }
 
 /**
+ * @brief Opens a block of a tree for a record: its block, or for a
+ *        contract's instance, the instance's block over its own rows, its
+ *        hooks the instance's.
+ *
+ * @param[in,out] _tree    the tree.
+ * @param[in]     _index   the block's index.
+ * @param[in]     _record  the record that opens it.
+ * @param[in]     _rows    where a test record's rows start.
+ */
+static
+void
+d_internal_test_tree_block(
+    struct dj_internal_test_tree*      _tree,
+    size_t                             _index,
+    const struct dj_test_registration* _record,
+    struct dj_test_case_spec*          _rows
+)
+{
+    struct dj_test_block_spec* const block = &_tree->blocks[_index];
+    const struct dj_test_contract_instance* const instance =
+        _record->contract;
+
+    block->name       = _record->block;
+    block->descriptor = _record->block;
+    block->tests      = _rows;
+
+    // a contract's instance: its descriptor, rows and hooks
+    if (instance)
+    {
+        block->descriptor = (instance->descriptor) ? instance->descriptor
+                                                   : _record->block;
+        block->tests      = instance->tests;
+        block->count      = instance->count;
+        block->setup      = instance->enter;
+        block->teardown   = instance->leave;
+        block->tags       = _record->tags;
+    }
+
+    return;
+}
+
+/**
+ * @brief Fills a tree's row from a test's record.
+ *
+ * @param[out] _row     the row.
+ * @param[in]  _record  the record.
+ */
+static
+void
+d_internal_test_tree_row(
+    struct dj_test_case_spec*          _row,
+    const struct dj_test_registration* _record
+)
+{
+    _row->name       = _record->name;
+    _row->descriptor = _record->descriptor;
+    _row->fn         = _record->fn;
+    _row->timeout_ms = _record->timeout_ms;
+    _row->tags       = _record->tags;
+    _row->each       = _record->each;
+    _row->file       = _record->file;
+    _row->line       = (_record->line > 0) ? (unsigned long)_record->line
+                                           : 0u;
+
+    return;
+}
+
+/**
  * @brief Makes the module and block specs sorted records run as: a module
- *        a module name, a block a block name within it, a row a record.
+ *        a module name, a block a block name within it, a row a record,
+ *        and a contract's instance a block of its own.
  *
  * @warning Allocates: free with d_internal_test_tree_free.
  *
@@ -20209,7 +20336,8 @@ d_internal_test_tree_make(
         return false;
     }
 
-    // each record a row; a new module or block where the name changes
+    // each record a row, or a contract's instance a block of its own; a new
+    // module or block where the name changes
     for (size_t i = 0u; i < _count; i++)
     {
         const struct dj_test_registration* const r = _records[i];
@@ -20233,31 +20361,32 @@ d_internal_test_tree_make(
             _tree->modules[m].blocks     = &_tree->blocks[b];
             _tree->pointers[m]           = &_tree->modules[m];
             m++;
-            b++;
-            _tree->blocks[b - 1u].name       = r->block;
-            _tree->blocks[b - 1u].descriptor = r->block;
-            _tree->blocks[b - 1u].tests      = &_tree->cases[i];
-            _tree->modules[m - 1u].count     = 1u;
+            d_internal_test_tree_block(_tree,
+                                       b++,
+                                       r,
+                                       &_tree->cases[i]);
+            _tree->modules[m - 1u].count = 1u;
         }
-        else if (strcmp(_tree->blocks[b - 1u].name,
-                        r->block) != 0)
+        else if ( (r->contract)                          ||
+                  (_tree->blocks[b - 1u].setup != NULL)  ||
+                  (strcmp(_tree->blocks[b - 1u].name,
+                          r->block) != 0) )
         {
-            _tree->blocks[b].name       = r->block;
-            _tree->blocks[b].descriptor = r->block;
-            _tree->blocks[b].tests      = &_tree->cases[i];
-            b++;
+            d_internal_test_tree_block(_tree,
+                                       b++,
+                                       r,
+                                       &_tree->cases[i]);
             _tree->modules[m - 1u].count++;
         }
 
-        _tree->cases[i].name       = r->name;
-        _tree->cases[i].descriptor = r->descriptor;
-        _tree->cases[i].fn         = r->fn;
-        _tree->cases[i].timeout_ms = r->timeout_ms;
-        _tree->cases[i].tags       = r->tags;
-        _tree->cases[i].each       = r->each;
-        _tree->cases[i].file       = r->file;
-        _tree->cases[i].line       = (r->line > 0) ? (unsigned long)r->line
-                                                   : 0u;
+        // an instance's tests are its own rows
+        if (r->contract)
+        {
+            continue;
+        }
+
+        d_internal_test_tree_row(&_tree->cases[i],
+                                 r);
         _tree->blocks[b - 1u].count++;
     }
 
@@ -22351,6 +22480,12 @@ d_test_has_tag(
 static D_INTERNAL_TEST_SUITE_PER_THREAD const struct dj_test_each_cursor*
     dj_internal_test_each_now = NULL;
 
+// dj_internal_test_each_type_names
+//   variable: whether a typed test's cases are named for their types (1) or
+// by their index (0); -1 until a runner sets it, D_CFG_TEST_TYPE_NAMES then.
+static D_INTERNAL_TEST_SUITE_PER_THREAD int
+    dj_internal_test_each_type_names = -1;
+
 // D_INTERNAL_TEST_EACH_PART
 //   constant: the scratch bytes each part of a product keeps for its case.
 #define D_INTERNAL_TEST_EACH_PART  32u
@@ -22576,6 +22711,72 @@ d_test_each_product_count(
     }
 
     return count;
+}
+
+/*
+d_test_each_type_name
+  A comma would split the filter's patterns, so ';' stands for it; a name
+cut to fit is still a name.
+*/
+int
+d_test_each_type_name(
+    const void* _source,
+    const void* _case,
+    size_t      _index,
+    char*       _buffer,
+    size_t      _size
+)
+{
+    const struct dj_test_type_case* const type =
+        (const struct dj_test_type_case*)_case;
+    const char* const                     name =
+        ( (type) && (type->name) ) ? type->name() : NULL;
+    size_t                                at   = 0u;
+
+    (void)_source;
+    (void)_index;
+
+    // named by its index: as the run asks, or for a type with no name
+    if ( (!d_test_each_type_names())  ||
+         (!name)                      ||
+         (name[0] == '\0')            ||
+         (!_buffer)                   ||
+         (_size == 0u) )
+    {
+        return -1;
+    }
+
+    // the name, each comma ';' and the space after one dropped
+    for (const char* c = name; ( (*c != '\0') && (at + 1u < _size) ); c++)
+    {
+        if ( (*c == ' ')  &&
+             (c != name)  &&
+             (c[-1] == ',') )
+        {
+            continue;
+        }
+
+        _buffer[at++] = (*c == ',') ? ';' : *c;
+    }
+
+    _buffer[at] = '\0';
+
+    return (int)at;
+}
+
+/*
+d_test_each_type_run
+  The case is the type's dj_test_type_case; outside one, nothing runs.
+*/
+bool
+d_test_each_type_run(void)
+{
+    const struct dj_test_type_case* const type =
+        (const struct dj_test_type_case*)d_test_param();
+
+    return ( (type) &&
+             (type->run) ) ? type->run()
+                           : false;
 }
 
 /*
@@ -23020,6 +23221,35 @@ d_test_param_part_int(
     return value;
 }
 
+/*
+d_test_each_set_type_names
+  The calling thread's: a runner sets it from its options' type_names while
+it names its cases, and gives the one it found back.
+*/
+bool
+d_test_each_set_type_names(
+    bool _named
+)
+{
+    const bool was = d_test_each_type_names();
+
+    dj_internal_test_each_type_names = (_named) ? 1 : 0;
+
+    return was;
+}
+
+/*
+d_test_each_type_names
+  D_CFG_TEST_TYPE_NAMES until a runner sets it.
+*/
+bool
+d_test_each_type_names(void)
+{
+    return (dj_internal_test_each_type_names < 0)
+               ? (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0)
+               : (dj_internal_test_each_type_names != 0);
+}
+
 /**
  * @brief Runs a spec row's function for its cases: once, for a row with no
  *        table; for the one case its test runs, a test a case; for every
@@ -23046,6 +23276,8 @@ d_internal_test_suite_cases(
         d_test_each_cursor(_case->each,
                            (_suite->row_case == D_INTERNAL_TEST_SUITE_NONE));
     bool                       returned = true;
+    const bool                 was      =
+        d_test_each_set_type_names(_suite->options.type_names);
 
     // a test run once, or one case of the row's
     if ( (!_case->each) ||
@@ -23056,6 +23288,7 @@ d_internal_test_suite_cases(
                                        _suite->row_case)) ) ? _case->fn()
                                                             : false;
         d_test_each_close(&cursor);
+        (void)d_test_each_set_type_names(was);
 
         return returned;
     }
@@ -23065,6 +23298,7 @@ d_internal_test_suite_cases(
     {
         (void)d_test_suite_skip(_suite,
                                 "no cases");
+        (void)d_test_each_set_type_names(was);
 
         return true;
     }
@@ -23090,6 +23324,8 @@ d_internal_test_suite_cases(
                                               0);
         }
     }
+
+    (void)d_test_each_set_type_names(was);
 
     return true;
 }
@@ -31259,6 +31495,7 @@ d_internal_test_suite_focus_count(
     lister.filter = _options->filter;
     lister.rerun  = _rerun;
     lister.each   = (_options->each == D_TEST_EACH_TESTS);
+    lister.types  = _options->type_names;
     lister.focus  = true;
 
     return d_internal_test_suite_walk_rows(&lister,
@@ -33549,6 +33786,7 @@ d_internal_test_suite_shard_unready(
     lister.filter = _suite->options.filter;
     lister.rerun  = d_internal_test_suite_rerun(_suite);
     lister.each   = (_suite->options.each == D_TEST_EACH_TESTS);
+    lister.types  = _suite->options.type_names;
     lister.focus  = _suite->focus;
     lister.plan   = _suite->shard;
     (void)d_internal_test_suite_walk_rows(&lister,
@@ -33961,4 +34199,117 @@ d_test_list_json(
     }
 
     return json.text;
+}
+
+
+//==============================================================================
+// 28. CONTRACTS
+//==============================================================================
+
+// dj_internal_test_contract_now
+//   variable: the instance whose block is running (test_contract.h); NULL
+// outside every contract's block.
+static D_INTERNAL_TEST_SUITE_PER_THREAD
+    const struct dj_test_contract_instance* dj_internal_test_contract_now =
+        NULL;
+
+/*
+d_test_contract_enter
+  The instance is current before its setup runs, so the setup finds its
+table; a setup that fails leaves none current, since the block's teardown
+will not run.
+*/
+bool
+d_test_contract_enter(
+    const struct dj_test_contract_instance* _instance
+)
+{
+    bool held = true;
+
+    // no instance
+    if (!_instance)
+    {
+        return false;
+    }
+
+    dj_internal_test_contract_now = _instance;
+    held                          = (_instance->setup) ? _instance->setup()
+                                                       : true;
+
+    // a setup that failed: no teardown will follow
+    if (!held)
+    {
+        dj_internal_test_contract_now = NULL;
+    }
+
+    return held;
+}
+
+/*
+d_test_contract_leave
+  The teardown runs while the instance is current, so it finds its table.
+*/
+bool
+d_test_contract_leave(
+    const struct dj_test_contract_instance* _instance
+)
+{
+    const bool held = ( (_instance) &&
+                        (_instance->teardown) ) ? _instance->teardown()
+                                                : true;
+
+    // none current, where this one was
+    if (dj_internal_test_contract_now == _instance)
+    {
+        dj_internal_test_contract_now = NULL;
+    }
+
+    return held;
+}
+
+/*
+d_test_contract_current
+  The calling thread's.
+*/
+const struct dj_test_contract_instance*
+d_test_contract_current(void)
+{
+    return dj_internal_test_contract_now;
+}
+
+/*
+d_test_contract_table
+  The current instance's table.
+*/
+const void*
+d_test_contract_table(void)
+{
+    return (dj_internal_test_contract_now)
+               ? dj_internal_test_contract_now->table
+               : NULL;
+}
+
+/*
+d_test_contract_context
+  The current instance's context.
+*/
+void*
+d_test_contract_context(void)
+{
+    return (dj_internal_test_contract_now)
+               ? dj_internal_test_contract_now->context
+               : NULL;
+}
+
+/*
+d_test_contract_name
+  The current instance's implementation's name.
+*/
+const char*
+d_test_contract_name(void)
+{
+    return ( (dj_internal_test_contract_now) &&
+             (dj_internal_test_contract_now->name) )
+               ? dj_internal_test_contract_now->name
+               : "";
 }

@@ -72,6 +72,7 @@ TABLE OF CONTENTS
     26. Jobs
     27. The developer loop
     28. Shards and lists
+    29. Typed tests and contracts
 3.  SPEC
     ----
     1.  The provider
@@ -508,6 +509,18 @@ bool d_tests_test_suite_shard_path(void);
 bool d_tests_test_suite_shard_imperative(void);
 
 bool d_tests_test_suite_shard_flags(void);
+
+// 2.29   Typed tests and contracts
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_contract_blocks(void);
+
+bool d_tests_test_suite_contract_current(void);
+
+bool d_tests_test_suite_contract_list(void);
+
+bool d_tests_test_suite_contract_types(void);
+
+bool d_tests_test_suite_contract_flags(void);
 
 
 //==============================================================================
@@ -1052,6 +1065,23 @@ dj_internal_tests_test_suite_shard_rows[] =
                 "--shard, --shard-by, --shard-env and --list=FORMAT")
 };
 
+// dj_internal_tests_test_suite_contract_rows
+//   constant: the typed tests and contracts block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_contract_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_contract_blocks,
+                "each implementation a block of its own, its table current"),
+    D_TEST_CASE(d_tests_test_suite_contract_current,
+                "the current implementation, entered, left and refused"),
+    D_TEST_CASE(d_tests_test_suite_contract_list,
+                "an instance's tests listed, each at its row's place"),
+    D_TEST_CASE(d_tests_test_suite_contract_types,
+                "a typed case's name: its type's, ';' for ',', or its index"),
+    D_TEST_CASE(d_tests_test_suite_contract_flags,
+                "--type-names and --no-type-names")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1222,6 +1252,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       dj_internal_tests_test_suite_shard_rows,
       sizeof(dj_internal_tests_test_suite_shard_rows) /
           sizeof(dj_internal_tests_test_suite_shard_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
+    { "contract",
+      "typed tests' names, and contracts, each implementation a block",
+      dj_internal_tests_test_suite_contract_rows,
+      sizeof(dj_internal_tests_test_suite_contract_rows) /
+          sizeof(dj_internal_tests_test_suite_contract_rows[0]),
       D_TESTS_TEST_SUITE_SHARED }
 };
 

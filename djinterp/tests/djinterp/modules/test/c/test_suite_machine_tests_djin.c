@@ -63,7 +63,8 @@
         "list_probes",  "jobs",            "jobs_mode",    "jobs_report",
         "jobs_order",   "progress",        "durations",    "focus_fails",
         "watch",        "watch_paths",     "watch_run",    "watch_interval",
-        "shard",        "shard_by",        "shard_env",    "list_format"
+        "shard",        "shard_by",        "shard_env",    "list_format",
+        "type_names"
     };
 
     /**
@@ -210,14 +211,15 @@
                       _b->shard))                                  &&
                  (_a->shard_by == _b->shard_by)                    &&
                  (_a->shard_env == _b->shard_env)                  &&
-                 (_a->list_format == _b->list_format) );
+                 (_a->list_format == _b->list_format)              &&
+                 (_a->type_names == _b->type_names) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 58 rows, named as the options' members, in the documented order
+      - 59 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list, rerun_failed and list_probes have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -234,7 +236,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 58u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 59u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -410,7 +412,8 @@
             "watch=true",           "watch_paths=src,inc",
             "watch_run=make",       "watch_interval=250",
             "shard=2/4",            "shard_by=time",
-            "shard_env=false",      "list_format=json"
+            "shard_env=false",      "list_format=json",
+            "type_names=false"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -500,6 +503,7 @@
         D_TEST_REQUIRE(read.shard_by == D_TEST_SUITE_SHARD_BY_TIME);
         D_TEST_REQUIRE(!read.shard_env);
         D_TEST_REQUIRE(read.list_format == D_TEST_SUITE_LIST_JSON);
+        D_TEST_REQUIRE(!read.type_names);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

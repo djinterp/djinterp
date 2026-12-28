@@ -861,6 +861,18 @@
     #error "D_CFG_TEST_LIST_FORMAT must be 0 (text) or 1 (json)"
 #endif
 
+// D_CFG_TEST_TYPE_NAMES
+//   brief: a typed test's cases (cpp/test_each.hpp) named for their types,
+// name[int] (1, the default), or by their index, name[0] (0).
+#ifndef D_CFG_TEST_TYPE_NAMES
+    #define D_CFG_TEST_TYPE_NAMES 1
+#endif  // D_CFG_TEST_TYPE_NAMES
+
+#if ( (D_CFG_NORM(D_CFG_TEST_TYPE_NAMES) < 0) ||                              \
+      (D_CFG_NORM(D_CFG_TEST_TYPE_NAMES) > 1) )
+    #error "D_CFG_TEST_TYPE_NAMES must be 0 or 1"
+#endif
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -1130,6 +1142,11 @@
 //   brief: the resolved format of a list.
 #define D_INTERNAL_TEST_SUITE_LIST_FORMAT                                      \
     D_CFG_NORM(D_CFG_TEST_LIST_FORMAT)
+
+// D_INTERNAL_TEST_SUITE_TYPE_NAMES
+//   brief: the resolved word on a typed test's cases' names.
+#define D_INTERNAL_TEST_SUITE_TYPE_NAMES                                       \
+    D_CFG_NORM(D_CFG_TEST_TYPE_NAMES)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

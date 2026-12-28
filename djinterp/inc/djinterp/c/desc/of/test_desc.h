@@ -232,6 +232,7 @@ struct dj_test_desc_options_record
     int           shard_by;
     bool          shard_env;
     int           list_format;
+    bool          type_names;
 };
 
 // dj_test_desc_case_record
@@ -388,7 +389,8 @@ struct dj_test_desc_module_record
     D_TEST_DESC_ROW(dj_test_suite_options, options, shard),                    \
     D_TEST_DESC_ROW(dj_test_suite_options, options, shard_by),                 \
     D_TEST_DESC_ROW(dj_test_suite_options, options, shard_env),                \
-    D_TEST_DESC_ROW(dj_test_suite_options, options, list_format)
+    D_TEST_DESC_ROW(dj_test_suite_options, options, list_format),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, type_names)
 
 /**
  * @brief DTest's layout rows as the caller is built: each described type's

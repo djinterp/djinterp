@@ -34,6 +34,10 @@
 * by the linker, as any unreferenced object is: put registered tests in the
 * executable, or link the library whole.
 *
+*   A record may also be a contract's instance (test_contract.h): the whole
+* block of the contract's tests for one implementation, which the run makes
+* a block of its own; and a typed test (cpp/test_each.hpp) registers one
+* record whose cases are its types.
 *   D_TEST_BESIDE writes a test beside the code it tests, in a production
 * source. It registers in a build that defines D_TESTING (D_CFG_TEST_BESIDE
 * says when), and elsewhere its body is still checked by the compiler but
@@ -78,7 +82,7 @@
 * path:      /inc/djinterp/modules/test/c/test_register.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -227,7 +231,11 @@ D_EXTERN_C_BEGIN
 // module written in quotes loses them.
 //   each, where set, is the source of the cases it runs for (test_each.h),
 // whose struct is test_each.h's, unseen here.
+//   contract, where set, makes the record a contract's instance
+// (test_contract.h): the run makes it a block, named block, of the
+// instance's tests, its hooks the instance's; fn and each are then unused.
 struct dj_test_each;
+struct dj_test_contract_instance;
 
 struct dj_test_registration
 {
@@ -242,6 +250,10 @@ struct dj_test_registration
     struct dj_test_registration* next;        // the handed-over list's link
     const char*                  tags;        // its tags (test_marks.h)
     const struct dj_test_each*   each;        // its cases (test_each.h)
+    const struct dj_test_contract_instance*
+                                 contract;    // an instance's block
+                                              // (test_contract.h); NULL for
+                                              // a test
 };
 
 
@@ -564,10 +576,34 @@ D_EXTERN_C_END
             __LINE__,                                                          \
             NULL,                                                              \
             (_tags),                                                           \
-            (_each)                                                            \
+            (_each),                                                           \
+            NULL                                                               \
         };                                                                     \
     D_INTERNAL_TEST_ENTER(_block, _name)                                       \
     static bool D_INTERNAL_TEST_ID(case, _block, _name)(void)
+
+// D_INTERNAL_TEST_RECORD
+//   macro: a registered test's record and entry, for a function made
+// elsewhere, _fn: a typed test's (cpp/test_each.hpp).
+#define D_INTERNAL_TEST_RECORD(_block, _name, _descriptor, _fn, _each)         \
+    D_INTERNAL_TEST_MAYBE_UNUSED                                               \
+    static struct dj_test_registration                                         \
+        D_INTERNAL_TEST_ID(record, _block, _name) =                            \
+        {                                                                      \
+            D_INTERNAL_TEST_MODULE_TEXT,                                       \
+            #_block,                                                           \
+            #_name,                                                            \
+            (_descriptor),                                                     \
+            (_fn),                                                             \
+            0u,                                                                \
+            __FILE__,                                                          \
+            __LINE__,                                                          \
+            NULL,                                                              \
+            NULL,                                                              \
+            (_each),                                                           \
+            NULL                                                               \
+        };                                                                     \
+    D_INTERNAL_TEST_ENTER(_block, _name)
 
 // D_INTERNAL_TEST_DEFINE_UNUSED
 //   macro: a test that is not built: the head of a function whose body the

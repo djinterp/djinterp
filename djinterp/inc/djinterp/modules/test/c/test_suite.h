@@ -286,6 +286,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_compare.h"                        // D_TEST_REQUIRE_EQ,
                                                    // dj_test_check_values
+#include "./test_contract.h"                       // D_TEST_CONTRACT_RUN
 #include "./test_each.h"                           // D_TEST_CASE_EACH
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
@@ -1837,11 +1838,11 @@ d_test_suite_take_stop(void);
     // snapshot_path, snapshot_redact, retries, flaky_fails, quarantine,
     // assume, deny, unknown_probe_fails, list_probes, jobs, jobs_mode,
     // jobs_report, jobs_order, progress, durations, focus_fails, watch,
-    // watch_paths, watch_run, watch_interval, shard, shard_by, shard_env and
-    // list_format.
+    // watch_paths, watch_run, watch_interval, shard, shard_by, shard_env,
+    // list_format and type_names.
     // A time limit's mode the build has not got is an unbuilt value: binding
     // it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  58u
+    #define D_TEST_SUITE_ENV_VAR_COUNT  59u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

@@ -71,7 +71,7 @@ static struct dj_test_registration dj_internal_tests_register_extra =
 {
     "\"zz_extra\"", "hand", "twice", "handed over twice, run once",
     &d_internal_tests_register_extra, 0u, "register_tests_main.c", 1, NULL,
-    NULL, NULL
+    NULL, NULL, NULL
 };
 
 /**
@@ -201,25 +201,37 @@ d_internal_tests_register_records(
                           &count);
     static const char* const      blocks[] = { "alpha", "delta", "gamma",
                                                "alpha", "alpha", "alpha",
-                                               "beta",  "hand" };
+                                               "beta", "counted[first]",
+                                               "typed", "hand" };
     static const char* const      names[]  = { "b_first", "fails_when_asked",
                                                "slow_enough", "a_two",
                                                "a_one", "c_cpp", "b_one",
-                                               "twice" };
+                                               "first", "sized", "twice" };
+    const size_t                  typed    =
+        (d_tests_register_typed() != 0u) ? 1u : 0u;
+    const size_t                  expected = 9u + typed;
 
-    D_INTERNAL_TESTS_REGISTER_CHECK(count == 8u);
+    D_INTERNAL_TESTS_REGISTER_CHECK(count == expected);
 
-    for (size_t i = 0u; ( (records) && (i < count) && (i < 8u) ); i++)
+    // each record's block and name, the typed test's only where it is built
+    for (size_t i = 0u; ( (records) && (i < count) && (i < expected) ); i++)
     {
+        const size_t at = ( (i >= 8u) && (!typed) ) ? (i + 1u) : i;
+
         D_INTERNAL_TESTS_REGISTER_CHECK(strcmp(records[i]->block,
-                                               blocks[i]) == 0);
+                                               blocks[at]) == 0);
         D_INTERNAL_TESTS_REGISTER_CHECK(strcmp(records[i]->name,
-                                               names[i]) == 0);
+                                               names[at]) == 0);
     }
 
     if ( (records) &&
-         (count == 8u) )
+         (count == expected) )
     {
+        // the contract's instance: a block of its own, its tests its own
+        D_INTERNAL_TESTS_REGISTER_CHECK(records[7]->fn == NULL);
+        D_INTERNAL_TESTS_REGISTER_CHECK( (records[7]->contract != NULL) &&
+                                         (records[7]->contract->count ==
+                                          2u) );
         D_INTERNAL_TESTS_REGISTER_CHECK(records[2]->timeout_ms == 5000u);
         D_INTERNAL_TESTS_REGISTER_CHECK(records[0]->timeout_ms == 0u);
         D_INTERNAL_TESTS_REGISTER_CHECK(
@@ -254,7 +266,10 @@ main(
     char              output[600]  = {0};
     char              expected[2048] = {0};
     char*             listed       = NULL;
-    static const int  every[]      = { 1, 2, 3, 4, 5, 6, 7, 8 };
+    static const int  every[]      = { 1, 2, 3, 4, 5, 6, 7, 9, 10, 11,
+                                       11, 8 };
+    static const int  untyped[]    = { 1, 2, 3, 4, 5, 6, 7, 9, 10, 8 };
+    const bool        typed        = (d_tests_register_typed() != 0u);
     static const int  alpha[]      = { 4, 5, 6 };
     static const int  failing[]    = { 2 };
     char              filter[]     = "--filter=registered/alpha";
@@ -293,10 +308,18 @@ main(
                    "%s/gamma/slow_enough\n"
                    "registered/alpha/a_two\nregistered/alpha/a_one\n"
                    "registered/alpha/c_cpp\nregistered/beta/b_one\n"
+                   "registered/counted[first]/"
+                   "d_internal_tests_register_counted_one\n"
+                   "registered/counted[first]/"
+                   "d_internal_tests_register_counted_two\n"
+                   "%s"
                    "zz_extra/hand/twice\n",
                    program,
                    program,
-                   program);
+                   program,
+                   (typed) ? "registered/typed/sized[int]\n"
+                             "registered/typed/sized[double]\n"
+                           : "");
     argv[1] = list;
     argv[2] = output;
     D_INTERNAL_TESTS_REGISTER_CHECK(D_TEST_RUN_REGISTERED(3, argv) == 0);
@@ -334,8 +357,12 @@ main(
     // every test, in that order
     argv[1] = none;
     D_INTERNAL_TESTS_REGISTER_CHECK(D_TEST_RUN_REGISTERED(2, argv) == 0);
-    D_INTERNAL_TESTS_REGISTER_CHECK(d_internal_tests_register_ran(every,
-                                                                  8u));
+    D_INTERNAL_TESTS_REGISTER_CHECK(
+        (typed) ? d_internal_tests_register_ran(every,
+                                                12u)
+                : d_internal_tests_register_ran(untyped,
+                                                10u));
+    D_INTERNAL_TESTS_REGISTER_CHECK(d_test_contract_current() == NULL);
 
     // a part, by the filter
     d_tests_register_forget();

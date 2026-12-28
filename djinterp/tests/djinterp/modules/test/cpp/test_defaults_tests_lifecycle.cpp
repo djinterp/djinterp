@@ -5,7 +5,8 @@
 * the C face's suites do: the listeners and what they are told, the hooks
 * of a module and a block and what their failures do, pausing, a test's time
 * limit after it returns, the arrays-equal check's count, the JUnit report,
-* the developer loop, and the flags that set them.  Each case runs
+* the developer loop, typed tests and contracts, and the flags that set
+* them.  Each case runs
 * run_module_tests, whose runs it reads, or run_module, with an option set
 * whose ostream is a fixed buffer.
 *
@@ -27,6 +28,7 @@
 #include <fstream>  // std::ifstream, std::ofstream
 #include <iterator> // std::istreambuf_iterator
 #include <string>   // std::string
+#include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
 #include "djinterp/c/dstdlib.h"            // d_getenv_dup, d_unsetenv
@@ -52,6 +54,14 @@
     #define D_INTERNAL_TESTS_LEAK_QUIET_BEGIN  ((void)0)
     #define D_INTERNAL_TESTS_LEAK_QUIET_END    ((void)0)
 #endif  // D_INTERNAL_TESTS_LEAK_QUIET
+
+// a type with a name of its own, for the typed tests
+struct dj_tests_life_named
+{
+    int value;
+};
+
+D_TEST_TYPE_NAME(dj_tests_life_named, "named");
 
 NS_DJINTERP
 NS_TESTING
@@ -1303,35 +1313,91 @@ D_TEST(first_block, runs_first, "registered, run first")
     return true;
 }
 
+// a typed test, a case a type, run last as its block's name says
+D_TEST_TYPED(typed_block, sized, "each type has a size", int,
+             dj_tests_life_named)
+{
+    D_TEST_EXPECT(sizeof(TypeParam) > 0u);
+    g_registered.push_back(3);
+
+    return true;
+}
+
+// life_contract
+//   struct: a C++ contract, its one test the implementation's value, run
+// for each type it is instantiated for.
+template<typename Impl>
+struct life_contract
+{
+    static bool holds()
+    {
+        g_registered.push_back(Impl::value);
+
+        return true;
+    }
+
+    static constexpr dj_test_case_spec tests[] =
+    {
+        D_TEST_CASE(holds, "the implementation's value is the one run")
+    };
+};
+
+// life_impl_four
+//   struct: an implementation of life_contract, whose value is 4.
+struct life_impl_four
+{
+    static constexpr int value = 4;
+};
+
+D_TEST_CONTRACT_TYPE(life_contract, life_impl_four, four,
+                     "the fourth implementation");
+
 #undef D_TEST_MODULE
 
 // tests_life_registered
 //   tests that register themselves run through this face: listed, run and
-// filtered, in the order the C face gives them.
+// filtered, in the order the C face gives them; a typed test a case a type,
+// named for it or by its index; a C++ contract's instance a block of its
+// own.
 bool tests_life_registered()
 {
-    bool              ok     = true;
-    const std::string path   = out_path("dtest_registered_cpp.txt");
-    std::string       output = "--output=" + path;
-    char              a0[]   = "tests";
-    char              list[] = "--list";
-    char              none[] = "--output=none";
-    char              only[] = "--filter=*/second_block/*";
-    char*             argv[3] = { a0, list, &output[0] };
+    bool              ok      = true;
+    const std::string path    = out_path("dtest_registered_cpp.txt");
+    std::string       output  = "--output=" + path;
+    char              a0[]    = "tests";
+    char              list[]  = "--list";
+    char              none[]  = "--output=none";
+    char              only[]  = "--filter=*/second_block/*";
+    char              index[] = "--no-type-names";
+    char*             argv[4] = { a0, list, &output[0], index };
 
     // the list, in the run's order
     (void)std::remove(path.c_str());
     ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(3, argv) == 0)           && ok;
     ok = D_TD_CHECK(read_file(path) ==
                     "life_registered/first_block/runs_first\n"
-                    "life_registered/second_block/runs_second\n")      && ok;
+                    "life_registered/life_contract[four]/holds\n"
+                    "life_registered/second_block/runs_second\n"
+                    "life_registered/typed_block/sized[int]\n"
+                    "life_registered/typed_block/sized[named]\n")      && ok;
     ok = D_TD_CHECK(g_registered.empty())                              && ok;
+    (void)std::remove(path.c_str());
+
+    // the typed cases by their index, as the run asks
+    ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(4, argv) == 0)           && ok;
+    ok = D_TD_CHECK(has(read_file(path),
+                        "typed_block/sized[0]\n"
+                        "life_registered/typed_block/sized[1]\n"))     && ok;
+    ok = D_TD_CHECK(d_test_each_type_names() ==
+                    (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0))            && ok;
     (void)std::remove(path.c_str());
 
     // every test, then a part
     argv[1] = none;
     ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(2, argv) == 0)           && ok;
-    ok = D_TD_CHECK( (g_registered == std::vector<int>{ 1, 2 }) )      && ok;
+    ok = D_TD_CHECK( (g_registered ==
+                      std::vector<int>{ 1, 4, 2, 3, 3 }) )              && ok;
+    ok = D_TD_CHECK(d_test_contract_current() == nullptr)              && ok;
     g_registered.clear();
     argv[2] = only;
     ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(3, argv) == 0)           && ok;
@@ -1680,6 +1746,126 @@ bool tests_life_shard()
         ok = D_TD_CHECK(dt::run_list(o))                               && ok;
         ok = D_TD_CHECK(dt::run_list_format(o) ==
                         D_TEST_SUITE_LIST_JSON)                         && ok;
+    }
+
+    return ok;
+}
+
+// a typed test for a spec row, run through this face
+static int g_life_typed = 0;
+
+D_TEST_TYPED_DEFINE(life_typed, int, dj_tests_life_named)
+{
+    g_life_typed++;
+    D_TEST_EXPECT(sizeof(TypeParam) >= sizeof(int));
+
+    return true;
+}
+
+// tests_life_typed
+//   a type's name, its own or the compiler's; a typed test's row through
+// this face, a case a type, listed for their types or by their index, and
+// run; a contract's instance as this face's block, its implementation
+// current while it runs; and the flags.
+bool tests_life_typed()
+{
+    bool ok = true;
+
+    // a type's name: its own where it has one; the compiler's, its
+    // cv-qualifiers and its reference kept, where the build demangles
+    ok = D_TD_CHECK(std::string(
+                        dt::DTestTypeName<dj_tests_life_named>::name()) ==
+                    "named")                                            && ok;
+#if D_INTERNAL_TEST_TYPE_NAMES_DEMANGLE
+    ok = D_TD_CHECK(std::string(dt::DTestTypeName<int>::name()) ==
+                    "int")                                              && ok;
+    ok = D_TD_CHECK(std::string(
+                        dt::DTestTypeName<const long&>::name()) ==
+                    "long const&")                                      && ok;
+    ok = D_TD_CHECK(std::string(
+                        dt::DTestTypeName<std::pair<int, long> >::name()) ==
+                    "std::pair<int, long>")                             && ok;
+#endif  // D_INTERNAL_TEST_TYPE_NAMES_DEMANGLE
+
+    // a typed test's row, listed and run
+    dt::DTestSpec typed = spec("life_typed", &d_test_each_type_run);
+
+    typed.each = &life_typed_types;
+
+    const dt::DModuleSpec m = of("typed", { typed });
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.list = true;
+        ok = D_TD_CHECK(dt::run_module(m, "typed", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(has(out.read(), "/life_typed[int]\n"))         && ok;
+        ok = D_TD_CHECK(has(out.read(), "/life_typed[named]\n"))       && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.list       = true;
+        o.type_names = false;
+        ok = D_TD_CHECK(dt::run_module(m, "typed", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(has(out.read(), "/life_typed[0]\n"))           && ok;
+        ok = D_TD_CHECK(has(out.read(), "/life_typed[1]\n"))           && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_typed = 0;
+        ok = D_TD_CHECK(dt::run_module(m, "typed", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(g_life_typed == 2)                             && ok;
+    }
+
+    // a contract's instance as this face's block, run with its hooks
+    {
+        const dt::DBlockSpec block = dt::contract_block(
+            D_TEST_CONTRACT_INSTANCE(life_contract, four));
+        dt::DModuleSpec      contracted{};
+        held                 out;
+        dt::DTestOptionSet   o = quiet_options(out);
+
+        ok = D_TD_CHECK(std::string(block.name) ==
+                        "life_contract[four]")                          && ok;
+        ok = D_TD_CHECK(std::string(block.descriptor) ==
+                        "the fourth implementation")                    && ok;
+        ok = D_TD_CHECK(block.tests.size() == 1u)                      && ok;
+        ok = D_TD_CHECK( (static_cast<bool>(block.setup)) &&
+                         (static_cast<bool>(block.teardown)) )          && ok;
+        contracted.name       = "contracted";
+        contracted.descriptor = "a contract's instance";
+        contracted.blocks.push_back(block);
+        g_registered.clear();
+        ok = D_TD_CHECK(dt::run_module(contracted, "contracted", nullptr,
+                                       o) == 0)                         && ok;
+        ok = D_TD_CHECK( (g_registered == std::vector<int>{ 4 }) )     && ok;
+        ok = D_TD_CHECK(d_test_contract_current() == nullptr)          && ok;
+        g_registered.clear();
+    }
+
+    // the flags, into the set
+    {
+        held               out;
+        dt::DTestOptionSet o    = quiet_options(out);
+        char               a0[] = "tests";
+        char               a1[] = "--no-type-names";
+        char               a2[] = "--type-names";
+        char*              off[] = { a0, a1 };
+        char*              on[]  = { a0, a2 };
+
+        ok = D_TD_CHECK(dt::run_type_names(o) ==
+                        (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0))        && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, off, o) == 0)        && ok;
+        ok = D_TD_CHECK(!dt::run_type_names(o))                        && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, on, o) == 0)         && ok;
+        ok = D_TD_CHECK(dt::run_type_names(o))                         && ok;
     }
 
     return ok;

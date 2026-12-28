@@ -2742,7 +2742,8 @@ line: the file by its name first and its folders after, so the order is
 the same on every toolchain. A registered test lands in the module and
 block trees both faces already run, so filters, hooks, isolation,
 listeners, the streams and the state file see it as a row; registered
-blocks have no hooks of their own.</p>
+blocks have no hooks of their own, save a contract's instance's
+(12.29).</p>
 <p><strong>The main.</strong> <code>D_TEST_MAIN</code> defines a main
 that runs every registered test, reading the command line as
 <code>d_test_run_modules</code> does; a program that links
@@ -3776,6 +3777,155 @@ readies a run's shard (<code>dj_test_shard</code>);
 share the tests out by order or time; <code>d_test_shard_takes</code>,
 <code>d_test_shard_describe</code> and <code>d_test_shard_free</code>;
 and <code>d_test_list_json</code>, a test's line of a JSON list.</p>
+<h3 id="1229-typed-tests-and-contracts">12.29 Typed tests and
+contracts</h3>
+<p>A typed test runs one body for each type of a list, in C++. A contract
+is tests written once against an interface, which each of its
+implementations runs as a block of its own, in both faces
+(<code>test_contract.h</code>, which <code>test_suite.h</code>
+includes).</p>
+<pre><code>D_TEST_TYPE_NAME(std::string, &quot;string&quot;);
+
+D_TEST_TYPED(values, zero, &quot;a value made empty compares equal&quot;,
+             int, double, std::string)
+{
+    D_TEST_EXPECT(TypeParam{} == TypeParam());
+
+    return true;
+}</code></pre>
+<p><strong>Typed tests.</strong> <code>D_TEST_TYPED(block, name,
+&quot;what&quot;, types...)</code> (<code>cpp/test_each.hpp</code>, C++11
+and later) registers a test whose body, a <code>bool ()</code> over
+<code>TypeParam</code>, follows it. Each type is a case of its own, as a
+table's are (12.19): <code>zero[int]</code>, <code>zero[double]</code>
+and <code>zero[string]</code>, listed, filtered, timed and reported
+alone, and <code>--each=loop</code> runs them in one test. A spec row
+takes one that <code>D_TEST_TYPED_DEFINE(name, types...)</code> makes,
+its body following it too: in C by <code>D_TEST_CASE_TYPED(name,
+&quot;what&quot;)</code>, and in a C++ <code>DTestSpec</code> by the test
+<code>d_test_each_type_run</code> with <code>&amp;name_types</code> as its
+<code>each</code>. Underneath, a list of types is a table of
+<code>dj_test_type_case</code>s, each a type's name and its run
+(<code>test_each.h</code>), named by <code>d_test_each_type_name</code>
+and run by <code>d_test_each_type_run</code>.</p>
+<p><strong>A type's name.</strong> <code>DTestTypeName&lt;T&gt;::name()</code>
+names a case: by default the type as the compiler names it, its
+<code>typeid</code> demangled where the C++ library can, its
+cv-qualifiers and references kept (<code>long const&amp;</code>). A
+filter's patterns have commas between them, so a comma in a name is
+written <code>;</code>, with no space after it:
+<code>pairs[std::pair&lt;int;long&gt;]</code>. Compilers name types
+differently, so a suite that several build names its own types:
+<code>D_TEST_TYPE_NAME(type, &quot;name&quot;)</code>, at file scope
+outside any namespace, specializes <code>DTestTypeName</code>. A build
+without <code>typeid</code> names each case by its index,
+<code>zero[0]</code>, and a run asks for indices everywhere with
+<code>--no-type-names</code>, so a state file or a CI's history keeps one
+name across compilers: the option <code>type_names</code>, the djin's
+<code>type_names</code> and <code>D_CFG_TEST_TYPE_NAMES 0</code>, and in
+the C++ face <code>DTestOption::type_names</code>, read by
+<code>run_type_names</code>. <code>--type-names</code> asks for names
+again.</p>
+<pre><code>struct stack_ops { void* (*make)(void); void (*push)(void*, int);
+                   int (*pop)(void*); void (*free)(void*); };
+
+static bool
+stack_push_pop(void)
+{
+    const struct stack_ops* const ops =
+        D_TEST_CONTRACT_TABLE(struct stack_ops);
+    void* const                   s   = ops-&gt;make();
+
+    ops-&gt;push(s, 7);
+    D_TEST_EXPECT(ops-&gt;pop(s) == 7);
+    ops-&gt;free(s);
+
+    return true;
+}
+
+static const struct dj_test_case_spec stack[] =
+{
+    D_TEST_CASE(stack_push_pop, &quot;a value pushed is the one popped&quot;)
+};
+
+D_TEST_CONTRACT_RUN(stack, array, &quot;an array's stack&quot;, &amp;array_ops,
+                    NULL);
+D_TEST_CONTRACT_RUN(stack, list, &quot;a list's stack&quot;, &amp;list_ops, NULL);</code></pre>
+<p><strong>Contracts.</strong> A contract's tests are spec rows in an
+array, written once. Each test reaches the implementation it runs for
+through <code>D_TEST_CONTRACT_TABLE(type)</code>, the implementation's
+table of functions as a <code>type const*</code>
+(<code>d_test_contract_table()</code>);
+<code>d_test_contract_context()</code>, the context it was given; and
+<code>d_test_contract_name()</code>. Each implementation's instance is a
+block of its own, <code>contract[implementation]</code>, so
+<code>stack[array]/stack_push_pop</code> and
+<code>stack[list]/stack_push_pop</code> are listed, timed and reported
+apart, a failure names the implementation it failed for, and
+<code>--filter=stack[list]</code> runs one implementation's.
+<code>D_TEST_CONTRACT_RUN(contract, impl, &quot;what&quot;, table,
+context)</code> makes an instance and registers it in the file's module,
+as <code>D_TEST</code> registers a test (12.13).
+<code>D_TEST_CONTRACT_IMPL</code>, with the same arguments, makes one for
+<code>D_TEST_CONTRACT_BLOCK(contract, impl)</code> to put in a module's
+array of blocks, and <code>D_TEST_CONTRACT_IMPL_HOOKS</code> gives it a
+setup and a teardown of its own, after the context. The table and the
+context are constant addresses, or <code>NULL</code>. With
+<code>D_CFG_TEST_ENABLED 0</code>, <code>D_TEST_CONTRACT_RUN</code> makes
+and registers nothing.</p>
+<p><strong>The current implementation.</strong> While an instance's block
+runs, its implementation is the current one: the block's setup makes it
+so, then runs the instance's own setup, and the block's teardown runs the
+instance's teardown, then makes none current. A setup that fails leaves
+none current, and the block's tests do not run, as any block's failed
+setup does (12.24). Each thread has its own current implementation; a
+run's worker threads each run a block's setup before the first test they
+take from it (12.26), so each has the instance current.
+<code>d_test_contract_current()</code> is the instance, a <code>struct
+dj_test_contract_instance</code>, or <code>NULL</code> outside a
+contract's block; <code>d_test_contract_enter</code> and
+<code>d_test_contract_leave</code> are the hooks, for a block made by
+hand. An instance's block is the one registered block with hooks of its
+own, and a registration (<code>dj_test_registration</code>) names its
+instance in its last member, <code>contract</code>.</p>
+<p><strong>The C++ face.</strong> A contract may be a class template over
+the implementation, whose static rows, <code>tests</code>, are its tests:
+each instance is the template for one type, so its tests need no table.
+<code>D_TEST_CONTRACT_TYPE(contract, type, impl, &quot;what&quot;)</code>
+registers one, in C++11 and later; the type is one token or a name with
+no comma, and a type alias names any other.</p>
+<pre><code>template&lt;typename Stack&gt;
+struct stack_contract
+{
+    static bool push_pop()
+    {
+        Stack s;
+
+        s.push(7);
+        D_TEST_EXPECT(s.pop() == 7);
+
+        return true;
+    }
+
+    static constexpr dj_test_case_spec tests[] =
+    {
+        D_TEST_CASE(push_pop, &quot;a value pushed is the one popped&quot;)
+    };
+};
+
+D_TEST_CONTRACT_TYPE(stack_contract, array_stack, array,
+                     &quot;an array's stack&quot;);</code></pre>
+<p>Before C++17 the template defines <code>tests</code> outside the class
+as well: <code>template&lt;typename Stack&gt; constexpr
+dj_test_case_spec stack_contract&lt;Stack&gt;::tests[];</code>. The C++
+face runs registered instances as blocks too
+(<code>run_registered</code>), and <code>contract_block(instance)</code>
+makes an instance's <code>DBlockSpec</code> for a
+<code>DModuleSpec</code>'s blocks, its setup and teardown the instance's:
+<code>contract_block(D_TEST_CONTRACT_INSTANCE(stack, array))</code>, where
+<code>D_TEST_CONTRACT_INSTANCE(contract, impl)</code> names the instance
+that <code>D_TEST_CONTRACT_IMPL</code>, <code>_RUN</code> or
+<code>_TYPE</code> made.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4147,7 +4297,22 @@ and <code>D_CFG_TEST_SHARD</code>, <code>_SHARD_BY</code>,
 Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25:
 <code>dj_test_case_spec</code>'s <code>file</code> and
 <code>line</code>, which every row macro fills and a registered test takes
-from its function.</p>
+from its function.
+Added 2027-01-01 (12.29), by the owner's ruling of 2026-12-26:
+<code>test_contract.h</code>'s <code>dj_test_contract_instance</code>,
+<code>d_test_contract_enter</code>, <code>_leave</code>,
+<code>_current</code>, <code>_table</code>, <code>_context</code> and
+<code>_name</code>, and <code>D_TEST_CONTRACT_IMPL</code>,
+<code>_IMPL_HOOKS</code>, <code>_BLOCK</code>, <code>_RUN</code>,
+<code>_TABLE</code> and <code>_INSTANCE</code>;
+<code>dj_test_registration</code>'s <code>contract</code>;
+<code>test_each.h</code>'s <code>dj_test_type_case</code>,
+<code>d_test_each_type_name</code>, <code>d_test_each_type_run</code>,
+<code>d_test_each_set_type_names</code> and
+<code>d_test_each_type_names</code>, and <code>D_TEST_CASE_TYPED</code>;
+the options' <code>type_names</code>, the djin's row of the same name,
+<code>--type-names</code> and <code>--no-type-names</code>, and
+<code>D_CFG_TEST_TYPE_NAMES</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -4257,7 +4422,13 @@ and <code>list_format</code>, and <code>run_shard</code>,
 <code>run_shard_by</code>, <code>run_shard_env</code> and
 <code>run_list_format</code>; and <code>DTestSpec</code>'s
 <code>file</code> and <code>line</code>, before its
-<code>each_index</code>.</p>
+<code>each_index</code>.
+Added 2027-01-01 (12.29), by the owner's ruling of 2026-12-26:
+<code>cpp/test_each.hpp</code>'s <code>DTestTypeName</code>,
+<code>D_TEST_TYPE_NAME</code>, <code>D_TEST_TYPED</code> and
+<code>D_TEST_TYPED_DEFINE</code>; <code>test_contract.h</code>'s
+<code>D_TEST_CONTRACT_TYPE</code>; <code>contract_block</code>; and the
+option <code>type_names</code> and <code>run_type_names</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

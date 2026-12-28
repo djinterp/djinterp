@@ -5976,11 +5976,52 @@ NS_INTERNAL
         return;
     }
 
+    // DTestTypeNames
+    //   class: how a typed test's cases are named (c/test_each.h), set for a
+    // run's length, its lists and shard plans included, and given back as it
+    // ends.
+    class DTestTypeNames
+    {
+    public:
+        /**
+         * @brief Sets the calling thread's, keeping the one it replaced.
+         *
+         * @param[in] _named  `true` for their types' names.
+         */
+        explicit
+        DTestTypeNames(
+            bool _named
+        )
+            : m_was(d_test_each_set_type_names(_named))
+        {
+        }
+
+        DTestTypeNames(
+            const DTestTypeNames&
+        ) = delete;
+
+        DTestTypeNames& operator=(
+            const DTestTypeNames&
+        ) = delete;
+
+        /**
+         * @brief Gives back the one it replaced.
+         */
+        ~DTestTypeNames()
+        {
+            (void)d_test_each_set_type_names(m_was);
+        }
+
+    private:
+        bool m_was;  // the setting it replaced
+    };
+
     // DTestRunSettings
     //   class: what a run sets for its length and gives back as it ends: the
     // update mode, the arrays-equal check's count and the debugger stop of the
-    // checks made with no suite, as its tests make them, and the run's scope
-    // (test_scope.h), which a setup's changes last for.
+    // checks made with no suite, as its tests make them, how a typed test's
+    // cases are named (c/test_each.h), and the run's scope (test_scope.h),
+    // which a setup's changes last for.
     class DTestRunSettings
     {
     public:
@@ -6005,7 +6046,8 @@ NS_INTERNAL
               m_scope(d_test_scope_open()),
               m_snapshot(d_test_suite_snapshot_default()),
               m_snapshot_path(d_test_suite_snapshot_path_default()),
-              m_snapshot_redact(d_test_suite_snapshot_redact_default())
+              m_snapshot_redact(d_test_suite_snapshot_redact_default()),
+              m_type_names(d_test_each_set_type_names(run_type_names(_opts)))
         {
             d_test_suite_set_snapshot_default(
                 run_snapshot(_opts),
@@ -6038,6 +6080,7 @@ NS_INTERNAL
             d_test_suite_set_snapshot_default(m_snapshot,
                                               m_snapshot_path,
                                               m_snapshot_redact);
+            (void)d_test_each_set_type_names(m_type_names);
         }
 
     private:
@@ -6050,6 +6093,7 @@ NS_INTERNAL
         int         m_snapshot;         // the snapshot mode it replaced
         const char* m_snapshot_path;    // the template it replaced
         const char* m_snapshot_redact;  // the rules it replaced
+        bool        m_type_names;       // the type names it replaced
     };
 
 #if D_INTERNAL_TEST_JOBS_ANY
@@ -6980,6 +7024,7 @@ NS_INTERNAL
         out.mail = _mail;
         out.up   = true;
         (void)d_test_jobs_thread_set(D_TEST_JOBS_BESIDE);
+        (void)d_test_each_set_type_names(run_type_names(*_opts));
         (void)d_test_scope_thread_begin((_mail->run_dir.empty())
                                             ? nullptr
                                             : _mail->run_dir.c_str(),
@@ -12268,6 +12313,7 @@ NS_INTERNAL
         const DTestListeners*                  _listeners = nullptr
     )
     {
+        const DTestTypeNames   named(run_type_names(_opts));
         const std::size_t      runs       = (run_repeat(_opts) != 0)
                                                 ? run_repeat(_opts)
                                                 : 1;
@@ -12596,7 +12642,9 @@ NS_INTERNAL
         const DTestListeners*                  _listeners = nullptr
     )
     {
-        DTestMade made{};
+        // a typed test's cases named as the run asks, as they are made
+        const DTestTypeNames named(run_type_names(_opts));
+        DTestMade            made{};
 
         test_make_modules(_modules,
                           (run_each(_opts) == D_TEST_EACH_TESTS),
@@ -12966,6 +13014,7 @@ NS_INTERNAL
         c.shard_by        = run_shard_by(_opts);
         c.shard_env       = run_shard_env(_opts);
         c.list_format     = run_list_format(_opts);
+        c.type_names      = run_type_names(_opts);
 
         return c;
     }
@@ -13097,6 +13146,7 @@ NS_INTERNAL
         _opts.shard_by    = _c.shard_by;
         _opts.shard_env   = _c.shard_env;
         _opts.list_format = _c.list_format;
+        _opts.type_names  = _c.type_names;
 
         // the filter, copied
         if (_c.filter != nullptr)
@@ -13502,6 +13552,64 @@ run_suite(
 //------------------------------------------------------------------------------
 
 /**
+ * @brief A contract's instance as this face's block (c/test_contract.h):
+ *        named contract[implementation], its tests the contract's rows, its
+ *        setup and teardown the instance's block's, which make its
+ *        implementation the current one and none.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _instance  the instance, D_TEST_CONTRACT_INSTANCE's.
+ * @param[in] _tags      the block's tests' tags; may be `nullptr`.
+ * @return the block.
+ */
+inline
+DBlockSpec
+contract_block(
+    const dj_test_contract_instance& _instance,
+    const char*                      _tags = nullptr
+)
+{
+    DBlockSpec block{};
+
+    block.name       = (_instance.block != nullptr) ? _instance.block : "";
+    block.descriptor = (_instance.descriptor != nullptr)
+                           ? _instance.descriptor
+                           : block.name;
+    block.tags       = _tags;
+
+    // the hooks, where the instance has them
+    if (_instance.enter != nullptr)
+    {
+        block.setup = _instance.enter;
+    }
+
+    if (_instance.leave != nullptr)
+    {
+        block.teardown = _instance.leave;
+    }
+
+    // each of the contract's rows a test
+    for (std::size_t i = 0; i < _instance.count; i++)
+    {
+        const dj_test_case_spec& row  = _instance.tests[i];
+        DTestSpec                test{};
+
+        test.name       = (row.name != nullptr) ? row.name : "";
+        test.descriptor = (row.descriptor != nullptr) ? row.descriptor : "";
+        test.fn         = row.fn;
+        test.timeout_ms = row.timeout_ms;
+        test.tags       = row.tags;
+        test.each       = row.each;
+        test.file       = row.file;
+        test.line       = row.line;
+        block.tests.push_back(test);
+    }
+
+    return block;
+}
+
+/**
  * @brief The whole runner for every registered test (test_register.h), as
  *        the C face's d_test_run_registered is, through this face: the
  *        records made into module specs, a module a module name and a block
@@ -13576,7 +13684,17 @@ run_registered(
             modules.push_back(spec);
         }
 
-        if ( (modules.back().blocks.empty()) ||
+        // a contract's instance, a block of its own
+        if (r->contract != nullptr)
+        {
+            modules.back().blocks.push_back(contract_block(*r->contract,
+                                                           r->tags));
+
+            continue;
+        }
+
+        if ( (modules.back().blocks.empty())                          ||
+             (static_cast<bool>(modules.back().blocks.back().setup))  ||
              (std::strcmp(modules.back().blocks.back().name,
                           r->block) != 0) )
         {

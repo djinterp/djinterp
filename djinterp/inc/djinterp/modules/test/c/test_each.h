@@ -17,6 +17,9 @@
 *   A case is named by the source's name function where it has one, else by
 * its index; a range's cases by their values, a product's by its parts'
 * names joined with '-'.
+*   In C++, a typed test's source holds types (cpp/test_each.hpp,
+* D_TEST_TYPED): each case is the test's body for one type, a
+* dj_test_type_case, named for its type, or by its index where the run asks.
 *
 * HOW TO USE
 * ----------
@@ -55,11 +58,15 @@
 *   dj_test_suite_options' each (--each=tests|loop): D_TEST_EACH_TESTS runs
 * each case of a row as a test of its own; D_TEST_EACH_LOOP runs a row's
 * cases in one test, its failed checks labelled with their case.
+*   type_names (--type-names, --no-type-names): whether a typed test's cases
+* are named for their types, or by their index.
 *
 * CONFIGURATION
 * -------------
 *   D_CFG_TEST_EACH, in modules/test/config/c/cfg_test_suite.h: the default
 * each, D_TEST_EACH_TESTS.
+*   D_CFG_TEST_TYPE_NAMES, there too: the default type_names, 1, a typed
+* test's cases named for their types.
 *
 *
 * requires:  C99   <--> C23, or
@@ -85,6 +92,7 @@ TABLE OF CONTENTS
     1.  Sources
     2.  Cursors
     3.  The case being run
+    4.  Type names
 4.  MACROS
     ------
     1.  Sources
@@ -185,6 +193,18 @@ struct dj_test_each
     fn_test_each_at    at;        // gives a case; NULL for a table
     fn_test_each_name  name;      // names a case; NULL for its index
     fn_test_each_count count_of;  // counts the cases; NULL for `count`
+};
+
+// dj_test_type_case
+//   struct: one case of a typed test's source (cpp/test_each.hpp): the
+// test's body for one type, and that type's name, as its name trait gives
+// it. A source of them is a table, its cases named by d_test_each_type_name
+// and run by d_test_each_type_run.
+struct dj_test_type_case
+{
+    const char* (*name)(void);  // the type's name; NULL, or one giving NULL,
+                                // for its index
+    bool        (*run)(void);   // the body, for the type
 };
 
 // dj_test_range
@@ -360,6 +380,38 @@ d_test_each_product_count(
     const void* _source
 );
 
+/**
+ * @brief A typed test's case's name: its type's, as the case's name
+ *        function gives it, each comma in it written ';' with the space
+ *        after it dropped, so a filter's pattern can name the case; where
+ *        the run names typed cases by their index
+ *        (d_test_each_set_type_names), or the type has no name, none, and
+ *        the case is named by its index.
+ *
+ * @param[in]  _source  the source's table, unused.
+ * @param[in]  _case    the case, a struct dj_test_type_case.
+ * @param[in]  _index   its index, unused.
+ * @param[out] _buffer  receives the name.
+ * @param[in]  _size    its room.
+ * @return the name's length, or -1 for the index.
+ */
+int
+d_test_each_type_name(
+    const void* _source,
+    const void* _case,
+    size_t      _index,
+    char*       _buffer,
+    size_t      _size
+);
+
+/**
+ * @brief Runs the case being run of a typed test: its body for its type.
+ *
+ * @return what the body returned; `false` outside a typed test's case.
+ */
+bool
+d_test_each_type_run(void);
+
 // 3.2    Cursors
 //------------------------------------------------------------------------------
 
@@ -494,6 +546,29 @@ d_test_param_part_int(
     size_t _part
 );
 
+// 3.4    Type names
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Sets whether a typed test's cases are named for their types or by
+ *        their index, for the calling thread, as a runner does from its
+ *        options' type_names while it names its cases.
+ *
+ * @param[in] _named  `true` for their types' names.
+ * @return the setting before.
+ */
+bool
+d_test_each_set_type_names(
+    bool _named
+);
+
+/**
+ * @brief Whether a typed test's cases are named for their types: the
+ *        calling thread's setting, D_CFG_TEST_TYPE_NAMES until one is set.
+ */
+bool
+d_test_each_type_names(void);
+
 D_EXTERN_C_END
 
 
@@ -597,6 +672,14 @@ D_EXTERN_C_END
 //   macro: D_TEST_CASE_EACH with the row's tags (test_marks.h).
 #define D_TEST_CASE_EACH_TAGS(_fn, _descriptor, _each, _tags)                 \
     { #_fn, (_descriptor), &_fn, 0u, (_tags), &(_each), __FILE__, __LINE__ }
+
+// D_TEST_CASE_TYPED
+//   macro: a spec row of a typed test, _name, whose source of types
+// D_TEST_TYPED_DEFINE (cpp/test_each.hpp) made: each case the body for one
+// type, name[type], or by its index where the run asks.
+#define D_TEST_CASE_TYPED(_name, _descriptor)                                 \
+    { #_name, (_descriptor), &d_test_each_type_run, 0u, NULL,                 \
+      &_name##_types, __FILE__, __LINE__ }
 
 // 4.3    The case being run
 //------------------------------------------------------------------------------
