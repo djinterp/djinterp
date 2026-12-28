@@ -264,6 +264,7 @@ TABLE OF CONTENTS
                                                    // D_TEST_EVENT_*
 #include "./test_kit.h"                            // D_TEST_PLAN
 #include "./test_marks.h"                          // D_TEST_XFAIL
+#include "./test_match.h"                          // D_TEST_EXPECT_NEAR_DBL
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
 #include "./test_snapshot.h"                       // D_TEST_REQUIRE_SNAPSHOT

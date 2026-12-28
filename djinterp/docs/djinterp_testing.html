@@ -3093,6 +3093,55 @@ djin's <code>snapshot_redact</code>,
 <code>d_test_snapshot_redact(pattern, replacement)</code> adds one for every
 snapshot after them, and <code>d_test_snapshot_redact_clear</code> forgets
 those added.</p>
+<h3 id="1221-tolerances-and-matchers">12.21 Tolerances and matchers</h3>
+<p><code>test_match.h</code>, which <code>test_suite.h</code> includes,
+checks a value within a tolerance or of a shape, each check showing its
+values beneath a failure as the checks of 12.14 do and saying its
+condition in its text, <code>FAIL file:12: area near 3.14159 within 1e-08
+(off by 2.5e-06)</code>.</p>
+<pre><code>D_TEST_EXPECT_NEAR_DBL(area(&amp;circle), 3.14159265, 1e-8);
+D_TEST_EXPECT_NEAR_REL_DBL(mean, 100.0, 0.01);
+D_TEST_EXPECT_NEAR_ULP_DBL(sqrt(2.0) * sqrt(2.0), 2.0, 4);
+D_TEST_EXPECT_IN_RANGE_INT(rank, 1, 10);
+D_TEST_EXPECT_STR_CONTAINS(message, &quot;timeout&quot;);
+D_TEST_EXPECT_STR_GLOB(name, &quot;page-?.snap*&quot;);</code></pre>
+<p><strong>Near.</strong> <code>_NEAR_DBL</code> holds when
+<code>|a - b|</code> is at most the tolerance; <code>_NEAR_REL_DBL</code>
+when it is at most the tolerance times the larger of <code>|a|</code> and
+<code>|b|</code>; <code>_NEAR_ULP_DBL</code> and <code>_NEAR_ULP_FLT</code>
+when the two are at most that many doubles (floats) apart, as their ordered
+bit patterns count them. Equal values are near at any tolerance, +0 and -0
+and infinities of one sign included; a NaN is near nothing.
+<code>d_test_is_near</code>, <code>d_test_ulps_dbl</code> and
+<code>_flt</code> answer without a check.</p>
+<p><strong>Ranges and strings.</strong> <code>_IN_RANGE_INT</code>,
+<code>_UINT</code>, <code>_SIZE</code> and <code>_DBL</code> hold from the
+low bound to the high one, both included; a failure shows the bound the
+value crossed. <code>_STR_CONTAINS</code>, <code>_STR_STARTS</code>,
+<code>_STR_ENDS</code> and <code>_STR_GLOB</code> take a string and a
+pattern; a glob matches the whole string, <code>*</code> any run of
+characters, <code>?</code> any one, a backslash the next character
+itself; <code>NULL</code> matches nothing. Each comes as
+<code>D_TEST_CHECK_*</code> (a suite given), <code>D_TEST_EXPECT_*</code>
+and <code>D_TEST_REQUIRE_*</code>.</p>
+<p><strong>C++ matchers.</strong> In C++11 and later,
+<code>cpp/test_match.hpp</code> adds matcher objects, checked by
+<code>D_TEST_EXPECT_MATCH(value, matcher)</code> (and
+<code>_REQUIRE_</code>, <code>_CHECK_</code>): <code>near_abs</code>,
+<code>near_rel</code>, <code>near_ulps</code>; <code>eq</code>,
+<code>ne</code>, <code>lt</code>, <code>le</code>, <code>gt</code>,
+<code>ge</code>, <code>in_range</code>; <code>contains</code> (a string's
+text, or a container's element), <code>starts_with</code>,
+<code>ends_with</code>, <code>matches_glob</code>; <code>is_empty</code>,
+<code>size_is</code>, <code>each</code>, <code>elements_are</code>; and
+<code>all_of</code>, <code>any_of</code> and <code>not_</code>. A
+matcher of one's own is any object with <code>bool matches(const T&amp;)
+const</code> and <code>std::string describe() const</code>. A failure
+shows the value, a container by its elements, beside what the matcher
+wanted.</p>
+<pre><code>D_TEST_EXPECT_MATCH(message, all_of(contains(&quot;timeout&quot;),
+                                    not_(ends_with(&quot;.&quot;))));
+D_TEST_REQUIRE_MATCH(ranks, each(in_range(1, 10)));</code></pre>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3323,7 +3372,21 @@ check sink's <code>snapshot</code>; the options' <code>snapshot</code>,
 rows of those names, <code>--snapshot</code>,
 <code>--snapshot-path</code> and <code>--snapshot-redact</code>, and
 <code>D_CFG_TEST_SNAPSHOT</code>, <code>_SNAPSHOT_PATH</code> and
-<code>_SNAPSHOT_REDACT</code>; <code>scripts/dtest/dtest_snapshots.py</code>.</p>
+<code>_SNAPSHOT_REDACT</code>; <code>scripts/dtest/dtest_snapshots.py</code>.
+Added 2027-01-01 (12.21), by the owner's ruling of 2026-12-23:
+<code>test_match.h</code>'s <code>D_TEST_NEAR_*</code> and
+<code>D_TEST_STR_*</code>; <code>D_TEST_CHECK_</code>,
+<code>_EXPECT_</code> and <code>_REQUIRE_</code> with
+<code>NEAR_DBL</code>, <code>NEAR_REL_DBL</code>,
+<code>NEAR_ULP_DBL</code>, <code>NEAR_ULP_FLT</code>,
+<code>IN_RANGE_INT</code>, <code>_UINT</code>, <code>_SIZE</code>,
+<code>_DBL</code>, <code>STR_CONTAINS</code>, <code>STR_STARTS</code>,
+<code>STR_ENDS</code> and <code>STR_GLOB</code>;
+<code>d_test_near_dbl</code>, <code>_near_flt</code>,
+<code>d_test_in_range_int</code>, <code>_uint</code>, <code>_dbl</code>,
+<code>d_test_str_match</code>, <code>d_test_is_near</code>,
+<code>d_test_ulps_dbl</code>, <code>_flt</code>,
+<code>d_test_glob</code> and <code>d_test_str_is</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -3384,7 +3447,18 @@ Added 2027-01-01 (12.19), by the same ruling:
 Added 2027-01-01 (12.20), by the same ruling: the options
 <code>snapshot</code>, <code>snapshot_path</code> and
 <code>snapshot_redact</code>, and <code>run_snapshot</code>,
-<code>run_snapshot_path</code> and <code>run_snapshot_redact</code>.</p>
+<code>run_snapshot_path</code> and <code>run_snapshot_redact</code>.
+Added 2027-01-01 (12.21), by the same ruling:
+<code>cpp/test_match.hpp</code>'s matchers, <code>near_abs</code>,
+<code>near_rel</code>, <code>near_ulps</code>, <code>eq</code>,
+<code>ne</code>, <code>lt</code>, <code>le</code>, <code>gt</code>,
+<code>ge</code>, <code>in_range</code>, <code>contains</code>,
+<code>starts_with</code>, <code>ends_with</code>,
+<code>matches_glob</code>, <code>is_empty</code>, <code>size_is</code>,
+<code>each</code>, <code>elements_are</code>, <code>all_of</code>,
+<code>any_of</code> and <code>not_</code>, their classes, and
+<code>D_TEST_CHECK_MATCH</code>, <code>_EXPECT_MATCH</code> and
+<code>_REQUIRE_MATCH</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

@@ -40,6 +40,7 @@ TABLE OF CONTENTS
     10. Marks and tags
     11. Cases from a table
     12. Snapshots
+    13. Tolerances and matchers
 3.  SPEC
     ----
     1.  The provider
@@ -266,6 +267,12 @@ bool tests_suite_each_cpp_made();
 //------------------------------------------------------------------------------
 bool tests_suite_snapshot_cpp_run();
 
+// 2.13   Tolerances and matchers
+//------------------------------------------------------------------------------
+bool tests_suite_match_cpp_matchers();
+
+bool tests_suite_match_cpp_run();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -424,6 +431,16 @@ suite_spec()
                 {
                     D_TEST_CASE(tests_suite_snapshot_cpp_run,
                                 "new, check and pending, by the test's name")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "match",
+                "test_match.hpp's matchers, and their checks",
+                {
+                    D_TEST_CASE(tests_suite_match_cpp_matchers,
+                                "each matcher's verdict and description"),
+                    D_TEST_CASE(tests_suite_match_cpp_run,
+                                "a failing match's line and value")
                 }
             }
         }

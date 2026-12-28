@@ -21253,3 +21253,733 @@ d_test_suite_check_snapshot(
                _file,
                _line);
 }
+
+
+//==============================================================================
+// 20. TOLERANCES AND MATCHERS
+//==============================================================================
+
+/*
+d_test_ulps_dbl
+  Each double's bits made an unsigned key that orders as the doubles do, the
+negatives below the positives; the count is the keys' distance.
+*/
+dj_test_uint
+d_test_ulps_dbl(
+    double _a,
+    double _b
+)
+{
+    const uint64_t sign = (uint64_t)1u << 63;
+    uint64_t       a    = 0;
+    uint64_t       b    = 0;
+
+    // a NaN is no count from anything; equal values, +0 and -0, none
+    if ( (_a != _a) ||
+         (_b != _b) )
+    {
+        return (dj_test_uint)-1;
+    }
+
+    if (_a == _b)
+    {
+        return 0u;
+    }
+
+    memcpy(&a,
+           &_a,
+           sizeof(a));
+    memcpy(&b,
+           &_b,
+           sizeof(b));
+    a = (a & sign) ? ~a : (a | sign);
+    b = (b & sign) ? ~b : (b | sign);
+
+    return (dj_test_uint)((a > b) ? (a - b) : (b - a));
+}
+
+/*
+d_test_ulps_flt
+  As d_test_ulps_dbl, over floats' bits.
+*/
+dj_test_uint
+d_test_ulps_flt(
+    float _a,
+    float _b
+)
+{
+    const uint32_t sign = (uint32_t)1u << 31;
+    uint32_t       a    = 0;
+    uint32_t       b    = 0;
+
+    // a NaN is no count from anything; equal values, +0 and -0, none
+    if ( (_a != _a) ||
+         (_b != _b) )
+    {
+        return (dj_test_uint)-1;
+    }
+
+    if (_a == _b)
+    {
+        return 0u;
+    }
+
+    memcpy(&a,
+           &_a,
+           sizeof(a));
+    memcpy(&b,
+           &_b,
+           sizeof(b));
+    a = (a & sign) ? ~a : (a | sign);
+    b = (b & sign) ? ~b : (b | sign);
+
+    return (dj_test_uint)((a > b) ? (a - b) : (b - a));
+}
+
+/**
+ * @brief A double's magnitude, without math.h.
+ */
+static
+double
+d_internal_test_match_abs(
+    double _value
+)
+{
+    return (_value < 0.0) ? -_value : _value;
+}
+
+/*
+d_test_is_near
+  Equal values are near at any tolerance, infinities of one sign included; a
+NaN is near nothing.
+*/
+bool
+d_test_is_near(
+    int    _how,
+    double _a,
+    double _b,
+    double _tolerance
+)
+{
+    // a NaN, or equal values
+    if ( (_a != _a) ||
+         (_b != _b) )
+    {
+        return false;
+    }
+
+    if (_a == _b)
+    {
+        return true;
+    }
+
+    const double apart = d_internal_test_match_abs(_a - _b);
+
+    // a count of doubles apart
+    if (_how == D_TEST_NEAR_ULP)
+    {
+        return ( (_tolerance >= 0.0) &&
+                 ((double)d_test_ulps_dbl(_a, _b) <= _tolerance) );
+    }
+
+    // relative to the larger magnitude
+    if (_how == D_TEST_NEAR_REL)
+    {
+        const double a     = d_internal_test_match_abs(_a);
+        const double b     = d_internal_test_match_abs(_b);
+        const double large = (a > b) ? a : b;
+
+        return (apart <= (_tolerance * large));
+    }
+
+    return (apart <= _tolerance);
+}
+
+/**
+ * @brief Records a check with two values shown, as test_compare.h's
+ *        checks show them: each value's text as written and as shown,
+ *        the run's formatter first.
+ *
+ * @param[in,out] _suite       the suite given, or `NULL`.
+ * @param[in]     _result      whether it held.
+ * @param[in]     _text        the check's text.
+ * @param[in]     _op          D_TEST_OP_*, or D_TEST_OP_NONE.
+ * @param[in]     _left        the left value.
+ * @param[in]     _right       the right value.
+ * @param[in]     _left_text   the left, as written.
+ * @param[in]     _right_text  the right, as written.
+ * @param[in]     _file        the source file.
+ * @param[in]     _line        the source line.
+ * @return `_result`.
+ */
+static
+bool
+d_internal_test_match_record(
+    struct dj_test_suite*         _suite,
+    bool                          _result,
+    const char*                   _text,
+    int                           _op,
+    const struct dj_test_operand* _left,
+    const struct dj_test_operand* _right,
+    const char*                   _left_text,
+    const char*                   _right_text,
+    const char*                   _file,
+    int                           _line
+)
+{
+    struct dj_test_suite* const suite = d_internal_test_suite_which(_suite);
+
+    // values the run would throw away are not shown
+    if (!d_test_suite_wants_values(suite,
+                                   _result))
+    {
+        return d_internal_test_suite_count_values(suite,
+                                                  _result,
+                                                  _text,
+                                                  NULL,
+                                                  NULL,
+                                                  _file,
+                                                  _line);
+    }
+
+    char* const                       left   = d_internal_test_value_show(
+                                                   suite,
+                                                   _left);
+    char* const                       right  = d_internal_test_value_show(
+                                                   suite,
+                                                   _right);
+    const struct dj_test_check_values values =
+    {
+        _op,
+        _left->kind,
+        (_left_text) ? _left_text : "left",
+        (_right_text) ? _right_text : "right",
+        left,
+        right
+    };
+
+    (void)d_internal_test_suite_count_values(suite,
+                                             _result,
+                                             _text,
+                                             NULL,
+                                             (left && right) ? &values : NULL,
+                                             _file,
+                                             _line);
+    free(left);
+    free(right);
+
+    return _result;
+}
+
+/**
+ * @brief Records a check that two doubles are near: its text says how near,
+ *        and how far apart they were when they were not.
+ *
+ * @param[in,out] _suite      the suite given, or `NULL`.
+ * @param[in]     _how        D_TEST_NEAR_*.
+ * @param[in]     _result     whether they are near.
+ * @param[in]     _a          one value.
+ * @param[in]     _b          the other.
+ * @param[in]     _tolerance  the tolerance.
+ * @param[in]     _ulps       how many values apart, for D_TEST_NEAR_ULP.
+ * @param[in]     _a_text     `_a` as written.
+ * @param[in]     _b_text     `_b` as written.
+ * @param[in]     _file       the source file.
+ * @param[in]     _line       the source line.
+ * @return `_result`.
+ */
+static
+bool
+d_internal_test_near_record(
+    struct dj_test_suite* _suite,
+    int                   _how,
+    bool                  _result,
+    double                _a,
+    double                _b,
+    double                _tolerance,
+    dj_test_uint          _ulps,
+    const char*           _a_text,
+    const char*           _b_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand a        = {0};
+    struct dj_test_operand b        = {0};
+    char                   text[512] = {0};
+    const char* const      x         = (_a_text) ? _a_text : "a";
+    const char* const      y         = (_b_text) ? _b_text : "b";
+
+    a.kind = D_TEST_VALUE_DBL;
+    a.as.d = _a;
+    b.kind = D_TEST_VALUE_DBL;
+    b.as.d = _b;
+
+    // how near, and how far apart a failure was
+    if (_how == D_TEST_NEAR_ULP)
+    {
+        (void)snprintf(text,
+                       sizeof(text),
+                       (_result) ? "%s near %s within %g ulps"
+                                 : "%s near %s within %g ulps (%llu apart)",
+                       x,
+                       y,
+                       _tolerance,
+                       (unsigned long long)_ulps);
+    }
+    else
+    {
+        (void)snprintf(text,
+                       sizeof(text),
+                       (_result) ? "%s near %s within %g%s"
+                                 : "%s near %s within %g%s (off by %g)",
+                       x,
+                       y,
+                       _tolerance,
+                       (_how == D_TEST_NEAR_REL) ? " relative" : "",
+                       d_internal_test_match_abs(_a - _b));
+    }
+
+    return d_internal_test_match_record(_suite,
+                                        _result,
+                                        text,
+                                        D_TEST_OP_NONE,
+                                        &a,
+                                        &b,
+                                        x,
+                                        y,
+                                        _file,
+                                        _line);
+}
+
+/*
+d_test_near_dbl
+  Recorded with both values, and the tolerance in the check's text.
+*/
+bool
+d_test_near_dbl(
+    struct dj_test_suite* _suite,
+    int                   _how,
+    double                _a,
+    double                _b,
+    double                _tolerance,
+    const char*           _a_text,
+    const char*           _b_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    return d_internal_test_near_record(_suite,
+                                       _how,
+                                       d_test_is_near(_how,
+                                                      _a,
+                                                      _b,
+                                                      _tolerance),
+                                       _a,
+                                       _b,
+                                       _tolerance,
+                                       d_test_ulps_dbl(_a,
+                                                       _b),
+                                       _a_text,
+                                       _b_text,
+                                       _file,
+                                       _line);
+}
+
+/*
+d_test_near_flt
+  A count of floats for D_TEST_NEAR_ULP; otherwise as doubles.
+*/
+bool
+d_test_near_flt(
+    struct dj_test_suite* _suite,
+    int                   _how,
+    float                 _a,
+    float                 _b,
+    double                _tolerance,
+    const char*           _a_text,
+    const char*           _b_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    const dj_test_uint ulps   = d_test_ulps_flt(_a,
+                                                _b);
+    const bool         result =
+        (_how == D_TEST_NEAR_ULP)
+            ? ( (_a == _a)           &&
+                (_b == _b)           &&
+                (_tolerance >= 0.0)  &&
+                ((double)ulps <= _tolerance) )
+            : d_test_is_near(_how,
+                             (double)_a,
+                             (double)_b,
+                             _tolerance);
+
+    return d_internal_test_near_record(_suite,
+                                       _how,
+                                       result,
+                                       (double)_a,
+                                       (double)_b,
+                                       _tolerance,
+                                       ulps,
+                                       _a_text,
+                                       _b_text,
+                                       _file,
+                                       _line);
+}
+
+/**
+ * @brief Records a check that a value is in a range: a failure shows the
+ *        bound it crossed beside it, a pass the low bound.
+ *
+ * @param[in,out] _suite   the suite given, or `NULL`.
+ * @param[in]     _result  whether it is in the range.
+ * @param[in]     _high    whether it crossed the high bound.
+ * @param[in]     _value   the value.
+ * @param[in]     _low     the low bound.
+ * @param[in]     _top     the high bound.
+ * @param[in]     _texts   the value's, the low's and the high's texts.
+ * @param[in]     _file    the source file.
+ * @param[in]     _line    the source line.
+ * @return `_result`.
+ */
+static
+bool
+d_internal_test_range_record(
+    struct dj_test_suite*         _suite,
+    bool                          _result,
+    bool                          _high,
+    const struct dj_test_operand* _value,
+    const struct dj_test_operand* _low,
+    const struct dj_test_operand* _top,
+    const char* const*            _texts,
+    const char*                   _file,
+    int                           _line
+)
+{
+    char              text[512] = {0};
+    const char* const v         = (_texts[0]) ? _texts[0] : "value";
+    const char* const lo        = (_texts[1]) ? _texts[1] : "low";
+    const char* const hi        = (_texts[2]) ? _texts[2] : "high";
+
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%s in [%s, %s]",
+                   v,
+                   lo,
+                   hi);
+
+    return d_internal_test_match_record(_suite,
+                                        _result,
+                                        text,
+                                        (_high) ? D_TEST_OP_LE : D_TEST_OP_GE,
+                                        _value,
+                                        (_high) ? _top : _low,
+                                        v,
+                                        (_high) ? hi : lo,
+                                        _file,
+                                        _line);
+}
+
+/*
+d_test_in_range_int
+  Both bounds included.
+*/
+bool
+d_test_in_range_int(
+    struct dj_test_suite* _suite,
+    dj_test_int           _value,
+    dj_test_int           _low,
+    dj_test_int           _high,
+    const char*           _value_text,
+    const char*           _low_text,
+    const char*           _high_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand  v        = {0};
+    struct dj_test_operand  lo       = {0};
+    struct dj_test_operand  hi       = {0};
+    const char* const       texts[3] = { _value_text, _low_text, _high_text };
+
+    v.kind  = D_TEST_VALUE_INT;
+    v.as.i  = _value;
+    lo.kind = D_TEST_VALUE_INT;
+    lo.as.i = _low;
+    hi.kind = D_TEST_VALUE_INT;
+    hi.as.i = _high;
+
+    return d_internal_test_range_record(_suite,
+                                        ( (_value >= _low) &&
+                                          (_value <= _high) ),
+                                        (_value > _high),
+                                        &v,
+                                        &lo,
+                                        &hi,
+                                        texts,
+                                        _file,
+                                        _line);
+}
+
+/*
+d_test_in_range_uint
+  Both bounds included.
+*/
+bool
+d_test_in_range_uint(
+    struct dj_test_suite* _suite,
+    dj_test_uint          _value,
+    dj_test_uint          _low,
+    dj_test_uint          _high,
+    const char*           _value_text,
+    const char*           _low_text,
+    const char*           _high_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand  v        = {0};
+    struct dj_test_operand  lo       = {0};
+    struct dj_test_operand  hi       = {0};
+    const char* const       texts[3] = { _value_text, _low_text, _high_text };
+
+    v.kind  = D_TEST_VALUE_UINT;
+    v.as.u  = _value;
+    lo.kind = D_TEST_VALUE_UINT;
+    lo.as.u = _low;
+    hi.kind = D_TEST_VALUE_UINT;
+    hi.as.u = _high;
+
+    return d_internal_test_range_record(_suite,
+                                        ( (_value >= _low) &&
+                                          (_value <= _high) ),
+                                        (_value > _high),
+                                        &v,
+                                        &lo,
+                                        &hi,
+                                        texts,
+                                        _file,
+                                        _line);
+}
+
+/*
+d_test_in_range_dbl
+  Both bounds included; a NaN is in no range, and shows the low bound.
+*/
+bool
+d_test_in_range_dbl(
+    struct dj_test_suite* _suite,
+    double                _value,
+    double                _low,
+    double                _high,
+    const char*           _value_text,
+    const char*           _low_text,
+    const char*           _high_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand  v        = {0};
+    struct dj_test_operand  lo       = {0};
+    struct dj_test_operand  hi       = {0};
+    const char* const       texts[3] = { _value_text, _low_text, _high_text };
+
+    v.kind  = D_TEST_VALUE_DBL;
+    v.as.d  = _value;
+    lo.kind = D_TEST_VALUE_DBL;
+    lo.as.d = _low;
+    hi.kind = D_TEST_VALUE_DBL;
+    hi.as.d = _high;
+
+    return d_internal_test_range_record(_suite,
+                                        ( (_value >= _low) &&
+                                          (_value <= _high) ),
+                                        (_value > _high),
+                                        &v,
+                                        &lo,
+                                        &hi,
+                                        texts,
+                                        _file,
+                                        _line);
+}
+
+/*
+d_test_glob
+  Backtracking only to the last *: the shortest run it takes is grown one
+character at a time, which is enough for a glob.
+*/
+bool
+d_test_glob(
+    const char* _text,
+    const char* _pattern
+)
+{
+    const char* s     = _text;
+    const char* p     = _pattern;
+    const char* star  = NULL;
+    const char* after = NULL;
+
+    // nothing matches nothing
+    if ( (!s) ||
+         (!p) )
+    {
+        return false;
+    }
+
+    // each character of the text
+    while (*s != '\0')
+    {
+        // a run: remember where, and take none of it yet
+        if (*p == '*')
+        {
+            star  = ++p;
+            after = s;
+
+            continue;
+        }
+
+        // one character, or the next one itself
+        if ( ( (*p == '?')       ||
+               ( (*p == '\\')    &&
+                 (p[1] != '\0')  &&
+                 (p[1] == *s) )  ||
+               ( (*p != '\\') &&
+                 (*p == *s) ) ) &&
+             (*p != '\0') )
+        {
+            p += (*p == '\\') ? 2 : 1;
+            s++;
+
+            continue;
+        }
+
+        // a mismatch after a run: the run takes one character more
+        if (star)
+        {
+            p = star;
+            s = ++after;
+
+            continue;
+        }
+
+        return false;
+    }
+
+    // only runs may be left of the pattern
+    while (*p == '*')
+    {
+        p++;
+    }
+
+    return (*p == '\0');
+}
+
+/*
+d_test_str_is
+  Contains by strstr; starts and ends by their lengths.
+*/
+bool
+d_test_str_is(
+    int         _how,
+    const char* _text,
+    const char* _pattern
+)
+{
+    // nothing matches nothing
+    if ( (!_text) ||
+         (!_pattern) )
+    {
+        return false;
+    }
+
+    const size_t text    = strlen(_text);
+    const size_t pattern = strlen(_pattern);
+
+    switch (_how)
+    {
+        case D_TEST_STR_CONTAINS:
+        {
+            return (strstr(_text,
+                           _pattern) != NULL);
+        }
+
+        case D_TEST_STR_STARTS:
+        {
+            return ( (pattern <= text) &&
+                     (strncmp(_text,
+                              _pattern,
+                              pattern) == 0) );
+        }
+
+        case D_TEST_STR_ENDS:
+        {
+            return ( (pattern <= text) &&
+                     (strcmp(_text + (text - pattern),
+                             _pattern) == 0) );
+        }
+
+        case D_TEST_STR_GLOB:
+        {
+            return d_test_glob(_text,
+                               _pattern);
+        }
+
+        default:
+        {
+            return false;
+        }
+    }
+}
+
+/*
+d_test_str_match
+  Recorded with both strings shown, the condition in the check's text.
+*/
+bool
+d_test_str_match(
+    struct dj_test_suite* _suite,
+    int                   _how,
+    const char*           _text,
+    const char*           _pattern,
+    const char*           _text_text,
+    const char*           _pattern_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    static const char* const verbs[] = { "contains", "starts with",
+                                         "ends with", "matches" };
+    struct dj_test_operand   s         = {0};
+    struct dj_test_operand   p         = {0};
+    char                     text[512] = {0};
+    const char* const        x         = (_text_text) ? _text_text : "text";
+    const char* const        y         = (_pattern_text) ? _pattern_text
+                                                         : "pattern";
+
+    s.kind = D_TEST_VALUE_STR;
+    s.as.s = _text;
+    p.kind = D_TEST_VALUE_STR;
+    p.as.s = _pattern;
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%s %s %s",
+                   x,
+                   ( (_how >= 0) &&
+                     (_how <= D_TEST_STR_GLOB) ) ? verbs[_how] : "matches",
+                   y);
+
+    return d_internal_test_match_record(_suite,
+                                        d_test_str_is(_how,
+                                                      _text,
+                                                      _pattern),
+                                        text,
+                                        D_TEST_OP_NONE,
+                                        &s,
+                                        &p,
+                                        x,
+                                        y,
+                                        _file,
+                                        _line);
+}
