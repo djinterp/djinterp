@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/text/symbol/emoji/emoji.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -806,8 +806,9 @@ TABLE OF CONTENTS
 // Equivalent to:
 //   U+1F468 U+200D U+1F469 U+200D U+1F466
 //   \xF0\x9F\x91\xA8\xE2\x80\x8D\xF0\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA6
-#define D_EMOJI_FAMILY_MAN_WOMAN_BOY             \
-    D_EMOJI_PEOPLE_MAN D_UNICODE_ZWJ D_EMOJI_PEOPLE_WOMAN D_UNICODE_ZWJ D_EMOJI_PEOPLE_BOY
+#define D_EMOJI_FAMILY_MAN_WOMAN_BOY                                           \
+    D_EMOJI_PEOPLE_MAN D_UNICODE_ZWJ D_EMOJI_PEOPLE_WOMAN D_UNICODE_ZWJ        \
+    D_EMOJI_PEOPLE_BOY
 
 // D_EMOJI_FAMILY_MAN_WOMAN_GIRL
 //   constant: U+1F468 U+200D U+1F469 U+200D U+1F467, man, ZWJ, woman, ZWJ,

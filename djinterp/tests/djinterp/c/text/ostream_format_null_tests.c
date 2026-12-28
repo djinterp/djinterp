@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/text/ostream_format_null_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "./ostream_format_null_tests.h"  // corresponding header
@@ -27,10 +27,10 @@
 #include <stddef.h>   // NULL, size_t
 #include <string.h>   // memcmp, memset
 // djinterp
-#include "../../../../inc/djinterp/c/memory/mem_source.h"  // the source
-#include "../../../../inc/djinterp/c/text/ostream_format.h"  // printf
+#include "../../../../inc/djinterp/c/memory/mem_source.h"     // the source
+#include "../../../../inc/djinterp/c/text/ostream_format.h"   // printf
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // streams
-#include "../../../../inc/djinterp/c/util/sink_common.h"  // buffer sink
+#include "../../../../inc/djinterp/c/util/sink_common.h"      // buffer sink
 #include "../../../../inc/djinterp/config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_SOURCE_DEFAULT
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 

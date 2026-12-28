@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_utility.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./str_interp_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./str_interp_tests.h"                                  // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/text/str_interp.h"          // d_str_interp_error_string
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strcontains
+#include "../../../../inc/djinterp/c/text/str_interp.h"  // d_str_interp_error_string
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strcontains
 
 
 /******************************************************************************

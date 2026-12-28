@@ -11,14 +11,14 @@
 * path:      /tests/djinterp/c/text/command_line_tests_split.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./command_line_tests.h"  // corresponding header
 
 // std
 #include <string.h>  // memcmp, memcpy
 // djinterp
-#include "../../../../inc/djinterp/c/text/command_line.h"        // d_command_line_*
+#include "../../../../inc/djinterp/c/text/command_line.h"  // d_command_line_*
 #include "../../../../inc/djinterp/c/util/sink_common.h"         // sinks
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 

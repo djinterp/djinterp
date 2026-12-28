@@ -9,14 +9,14 @@
 * path:      /tests/djinterp/c/text/text_wrap_tests_wrap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./text_wrap_tests.h"  // corresponding header
 
 // std
 #include <string.h>  // memcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/text/text_wrap.h"           // d_text_wrap_words
+#include "../../../../inc/djinterp/c/text/text_wrap.h"  // d_text_wrap_words
 #include "../../../../inc/djinterp/c/util/sink_common.h"         // sinks
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 

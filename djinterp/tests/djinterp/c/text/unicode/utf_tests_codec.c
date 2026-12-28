@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/unicode/utf_tests_codec.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./utf_tests.h"  // corresponding header
 
@@ -19,8 +19,8 @@
 #include <string.h>  // memcmp
 #include <wchar.h>   // wchar_t, WCHAR_MAX
 // djinterp
-#include "../../../../../inc/djinterp/c/text/unicode/utf.h"        // d_utf8_*
-#include "../../../../../inc/djinterp/c/util/sink_common.h"        // sinks
+#include "../../../../../inc/djinterp/c/text/unicode/utf.h"         // d_utf8_*
+#include "../../../../../inc/djinterp/c/util/sink_common.h"         // sinks
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 

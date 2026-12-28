@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests_json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -23,7 +23,7 @@
 #include <stdlib.h>  // malloc, free, strtod
 #include <string.h>  // memcpy, strchr, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/text/ostream_template.h"    // the engine
+#include "../../../../inc/djinterp/c/text/ostream_template.h"  // the engine
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_note
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t

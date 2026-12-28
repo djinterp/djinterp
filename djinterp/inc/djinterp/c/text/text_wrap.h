@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/text/text_wrap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../djinterp.h"           // framework root
+#include "../djinterp.h"          // framework root
 #include "../util/sink_common.h"  // dj_pack_text, dj_pack_sink
 
 

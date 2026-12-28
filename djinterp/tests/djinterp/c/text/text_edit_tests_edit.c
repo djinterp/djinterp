@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/text_edit_tests_edit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./text_edit_tests.h"  // corresponding header
 
@@ -17,7 +17,7 @@
 #include <stdlib.h>  // free
 #include <string.h>  // strlen, memcmp
 // djinterp
-#include "../../../../inc/djinterp/c/text/text_edit.h"           // dj_text_edit
+#include "../../../../inc/djinterp/c/text/text_edit.h"  // dj_text_edit
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 
 

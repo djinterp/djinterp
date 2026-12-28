@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../djinterp.h"           // framework root
+#include "../djinterp.h"          // framework root
 #include "../util/sink_common.h"  // dj_pack_sink
 
 

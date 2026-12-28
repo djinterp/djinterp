@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests_choices.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -30,14 +30,14 @@
 #include <stdlib.h>  // strtod, strtoll, strtoull
 #include <string.h>  // memcmp, memset, strchr, strcmp, strlen, strncmp
 // djinterp
-#include "../../../../inc/djinterp/c/text/ostream_format.h"  // grouping
+#include "../../../../inc/djinterp/c/text/ostream_format.h"    // grouping
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // the engine
 #include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // D_ARCHIVE_LOG_CODES
 #include "../../../../inc/djinterp/c/util/compress/compress_common.h"  // D_COMPRESS_LOG_CODES
-#include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // the stream's
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"   // the stream's
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // D_CFG_OSTREAM_TEMPLATE_UTF8
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_note
-#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_NORM
+#include "../../../../inc/djinterp/config/cfg_common.h"        // D_CFG_NORM
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 

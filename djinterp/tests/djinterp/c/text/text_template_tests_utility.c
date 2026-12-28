@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/c/text/text_template_tests_utility.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./text_template_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./text_template_tests.h"                               // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/text/text_template.h"       // d_text_template_error_string
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strcontains
+#include "../../../../inc/djinterp/c/text/text_template.h"  // d_text_template_error_string
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strcontains
 
 
 /******************************************************************************

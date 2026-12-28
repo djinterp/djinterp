@@ -12,12 +12,12 @@
 * path:      /tests/djinterp/c/text/text_template_tests_linkage.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./text_template_tests.h"  // corresponding header
 // std
 #include <cstddef>  // std::size_t, NULL
 // djinterp
-#include "./text_template_tests.h"                          // corresponding header
 #include "../../../../inc/djinterp/c/text/text_template.h"  // dj_text_template
 
 

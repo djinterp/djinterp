@@ -6,17 +6,17 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests_lineup.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./text_lineup_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./text_lineup_tests.h"                                      // corresponding header
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"       // DTest's C face
-#include "../../../../inc/djinterp/c/string_fn.h"                     // d_strcontains
-#include "../../../../inc/djinterp/c/text/text_lineup.h"              // dj_text_lineup_template
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/string_fn.h"       // d_strcontains
+#include "../../../../inc/djinterp/c/text/text_lineup.h"  // dj_text_lineup_template
 #include "../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
-#include "../../../../inc/djinterp/c/memory/dmemory.h"                // d_memset
+#include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
 
 
 /******************************************************************************

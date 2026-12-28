@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests_string_array.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./text_lineup_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./text_lineup_tests.h"                                 // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/text/text_lineup.h"         // dj_string_array
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals
+#include "../../../../inc/djinterp/c/text/text_lineup.h"  // dj_string_array
+#include "../../../../inc/djinterp/c/string_fn.h"         // d_strequals
 
 
 /******************************************************************************
