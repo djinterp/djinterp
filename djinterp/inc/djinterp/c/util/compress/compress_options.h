@@ -113,8 +113,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t, offsetof
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../djinterp.h"            // framework root
 #include "../../../config/c/util/compress/cfg_compress.h"  // D_INTERNAL_COMPRESS_*
+#include "./compress_options_codes.h"  // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, INT32_MIN
 
@@ -180,96 +181,101 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.2.1
 // dj_deflate_strategy
-//   enum: DEFLATE strategy constants; values match zlib's Z_* so the mapping
-// to a zlib-family backend is the identity.
+//   enum: DEFLATE strategy constants; values match zlib's Z_* so the mapping to
+// a zlib-family backend is the identity. Values: compress_options_codes.h, 1.
 enum dj_deflate_strategy
 {
-    D_DEFLATE_STRATEGY_DEFAULT      = 0,
-    D_DEFLATE_STRATEGY_FILTERED     = 1,
-    D_DEFLATE_STRATEGY_HUFFMAN_ONLY = 2,
-    D_DEFLATE_STRATEGY_RLE          = 3,
-    D_DEFLATE_STRATEGY_FIXED        = 4
+    D_DEFLATE_STRATEGY_DEFAULT      = D_DEFLATE_STRATEGY_DEFAULT_V,
+    D_DEFLATE_STRATEGY_FILTERED     = D_DEFLATE_STRATEGY_FILTERED_V,
+    D_DEFLATE_STRATEGY_HUFFMAN_ONLY = D_DEFLATE_STRATEGY_HUFFMAN_ONLY_V,
+    D_DEFLATE_STRATEGY_RLE          = D_DEFLATE_STRATEGY_RLE_V,
+    D_DEFLATE_STRATEGY_FIXED        = D_DEFLATE_STRATEGY_FIXED_V
 };
 
 // 1.2.2
 // dj_lzma_check
 //   enum: the integrity check an .xz container carries; values match liblzma's
-// LZMA_CHECK_*.
+// LZMA_CHECK_*. Values: compress_options_codes.h, 2.
 enum dj_lzma_check
 {
-    D_LZMA_CHECK_NONE   = 0,
-    D_LZMA_CHECK_CRC32  = 1,
-    D_LZMA_CHECK_CRC64  = 4,
-    D_LZMA_CHECK_SHA256 = 10
+    D_LZMA_CHECK_NONE   = D_LZMA_CHECK_NONE_V,
+    D_LZMA_CHECK_CRC32  = D_LZMA_CHECK_CRC32_V,
+    D_LZMA_CHECK_CRC64  = D_LZMA_CHECK_CRC64_V,
+    D_LZMA_CHECK_SHA256 = D_LZMA_CHECK_SHA256_V
 };
 
 // 1.2.3
 // dj_lzma_mode
-//   enum: LZMA match-finder mode; values match liblzma's LZMA_MODE_*.
+//   enum: LZMA match-finder mode; values match liblzma's LZMA_MODE_*. Values:
+// compress_options_codes.h, 3.
 enum dj_lzma_mode
 {
-    D_LZMA_MODE_FAST   = 1,
-    D_LZMA_MODE_NORMAL = 2
+    D_LZMA_MODE_FAST   = D_LZMA_MODE_FAST_V,
+    D_LZMA_MODE_NORMAL = D_LZMA_MODE_NORMAL_V
 };
 
 // 1.2.4
 // dj_lzma_mf
-//   enum: LZMA match finder; values match liblzma's LZMA_MF_*.
+//   enum: LZMA match finder; values match liblzma's LZMA_MF_*. Values:
+// compress_options_codes.h, 4.
 enum dj_lzma_mf
 {
-    D_LZMA_MF_HC3 = 0x03,
-    D_LZMA_MF_HC4 = 0x04,
-    D_LZMA_MF_BT2 = 0x12,
-    D_LZMA_MF_BT3 = 0x13,
-    D_LZMA_MF_BT4 = 0x14
+    D_LZMA_MF_HC3 = D_LZMA_MF_HC3_V,
+    D_LZMA_MF_HC4 = D_LZMA_MF_HC4_V,
+    D_LZMA_MF_BT2 = D_LZMA_MF_BT2_V,
+    D_LZMA_MF_BT3 = D_LZMA_MF_BT3_V,
+    D_LZMA_MF_BT4 = D_LZMA_MF_BT4_V
 };
 
 // 1.2.5
 // dj_zstd_strategy
-//   enum: Zstandard strategy; values match ZSTD_strategy.
+//   enum: Zstandard strategy; values match ZSTD_strategy. Values:
+// compress_options_codes.h, 5.
 enum dj_zstd_strategy
 {
-    D_ZSTD_STRATEGY_FAST     = 1,
-    D_ZSTD_STRATEGY_DFAST    = 2,
-    D_ZSTD_STRATEGY_GREEDY   = 3,
-    D_ZSTD_STRATEGY_LAZY     = 4,
-    D_ZSTD_STRATEGY_LAZY2    = 5,
-    D_ZSTD_STRATEGY_BTLAZY2  = 6,
-    D_ZSTD_STRATEGY_BTOPT    = 7,
-    D_ZSTD_STRATEGY_BTULTRA  = 8,
-    D_ZSTD_STRATEGY_BTULTRA2 = 9
+    D_ZSTD_STRATEGY_FAST     = D_ZSTD_STRATEGY_FAST_V,
+    D_ZSTD_STRATEGY_DFAST    = D_ZSTD_STRATEGY_DFAST_V,
+    D_ZSTD_STRATEGY_GREEDY   = D_ZSTD_STRATEGY_GREEDY_V,
+    D_ZSTD_STRATEGY_LAZY     = D_ZSTD_STRATEGY_LAZY_V,
+    D_ZSTD_STRATEGY_LAZY2    = D_ZSTD_STRATEGY_LAZY2_V,
+    D_ZSTD_STRATEGY_BTLAZY2  = D_ZSTD_STRATEGY_BTLAZY2_V,
+    D_ZSTD_STRATEGY_BTOPT    = D_ZSTD_STRATEGY_BTOPT_V,
+    D_ZSTD_STRATEGY_BTULTRA  = D_ZSTD_STRATEGY_BTULTRA_V,
+    D_ZSTD_STRATEGY_BTULTRA2 = D_ZSTD_STRATEGY_BTULTRA2_V
 };
 
 // 1.2.6
 // dj_lz4_block_size
 //   enum: LZ4 frame block-size selector; values match LZ4F_blockSizeID_t.
+// Values: compress_options_codes.h, 6.
 enum dj_lz4_block_size
 {
-    D_LZ4_BLOCK_SIZE_DEFAULT = 0,
-    D_LZ4_BLOCK_SIZE_64KB    = 4,
-    D_LZ4_BLOCK_SIZE_256KB   = 5,
-    D_LZ4_BLOCK_SIZE_1MB     = 6,
-    D_LZ4_BLOCK_SIZE_4MB     = 7
+    D_LZ4_BLOCK_SIZE_DEFAULT = D_LZ4_BLOCK_SIZE_DEFAULT_V,
+    D_LZ4_BLOCK_SIZE_64KB    = D_LZ4_BLOCK_SIZE_64KB_V,
+    D_LZ4_BLOCK_SIZE_256KB   = D_LZ4_BLOCK_SIZE_256KB_V,
+    D_LZ4_BLOCK_SIZE_1MB     = D_LZ4_BLOCK_SIZE_1MB_V,
+    D_LZ4_BLOCK_SIZE_4MB     = D_LZ4_BLOCK_SIZE_4MB_V
 };
 
 // 1.2.7
 // dj_lz4_block_mode
 //   enum: whether LZ4 frame blocks may reference their predecessors; values
-// match LZ4F_blockMode_t.
+// match LZ4F_blockMode_t. Values: compress_options_codes.h, 7.
 enum dj_lz4_block_mode
 {
-    D_LZ4_BLOCK_MODE_LINKED      = 0,
-    D_LZ4_BLOCK_MODE_INDEPENDENT = 1
+    D_LZ4_BLOCK_MODE_LINKED      = D_LZ4_BLOCK_MODE_LINKED_V,
+    D_LZ4_BLOCK_MODE_INDEPENDENT = D_LZ4_BLOCK_MODE_INDEPENDENT_V
 };
 
 // 1.2.8
 // dj_brotli_mode
-//   enum: Brotli's input hint; values match BROTLI_MODE_*.
+//   enum: Brotli's input hint; values match BROTLI_MODE_*. Values:
+// compress_options_codes.h, 8.
 enum dj_brotli_mode
 {
-    D_BROTLI_MODE_GENERIC = 0,
-    D_BROTLI_MODE_TEXT    = 1,
-    D_BROTLI_MODE_FONT    = 2
+    D_BROTLI_MODE_GENERIC = D_BROTLI_MODE_GENERIC_V,
+    D_BROTLI_MODE_TEXT    = D_BROTLI_MODE_TEXT_V,
+    D_BROTLI_MODE_FONT    = D_BROTLI_MODE_FONT_V
 };
 
 // 1.2.9
