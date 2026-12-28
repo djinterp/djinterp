@@ -170,13 +170,16 @@ tests_options_assignment()
         D_AO_CHECK(::djinterp::test::options_are_default(back));
     }
 
-    // self-assignment
+    // self-assignment, through a reference, so the compiler sees no
+    // statement that assigns a name to itself
     {
-        DArchiveOptions       s;
+        DArchiveOptions        s;
+        const DArchiveOptions& same = s;
+
         s.comment      = "self";
         s.zip.password = "keep";
 
-        s = s;
+        s = same;
 
         D_AO_CHECK(s.comment      == "self");
         D_AO_CHECK(s.zip.password == "keep");
@@ -532,7 +535,6 @@ tests_option_diff_description()
     // included, whose knobs xz takes and which reports as codec.lzma
     {
         DArchiveOptions moved[6];
-        size_t          k;
 
         moved[0].codec.deflate.window_bits = 12;
         moved[1].codec.bzip2.work_factor   = 30;
@@ -541,7 +543,7 @@ tests_option_diff_description()
         moved[4].codec.lz4.block_checksum  = 1;
         moved[5].codec.brotli.quality      = 5;
 
-        for (k = 0; k < 6; ++k)
+        for (size_t k = 0; k < 6; ++k)
         {
             const std::string coarse =
                 ::djinterp::test::describe_diff_from_default(moved[k]);

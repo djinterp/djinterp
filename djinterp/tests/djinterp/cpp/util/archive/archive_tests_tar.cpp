@@ -46,9 +46,8 @@ namespace
     )
     {
         unsigned long v = 0;
-        std::size_t   i;
 
-        for (i = 0; i < _width; ++i)
+        for (std::size_t i = 0; i < _width; ++i)
         {
             char c = _p[i];
 
@@ -329,9 +328,8 @@ tests_tar_checksum()
     {
         const char*   h   = blob.data();
         unsigned long sum = 0;
-        std::size_t   i;
 
-        for (i = 0; i < 512u; ++i)
+        for (std::size_t i = 0; i < 512u; ++i)
         {
             // the 8-byte checksum field [148, 156) is summed as spaces
             unsigned char b =
