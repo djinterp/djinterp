@@ -550,13 +550,13 @@ d_tests_ssh_known_hosts_refusals(
     static const char        NONE[]   =
         "djinterp-no-such-directory/known_hosts";
     unsigned char            blob[1]  = { 0u };
-    char                     far[300] = { 0 };
+    char                     big[300] = { 0 };
     enum dj_ssh_host_match   match    = D_SSH_HOST_KNOWN;
     bool                     result   = true;
 
-    memset(far,
+    memset(big,
            'a',
-           sizeof(far) - 1u);
+           sizeof(big) - 1u);
 
     result = D_TESTS_NET_ASSERT(d_tests_ssh_hosts_answer(NONE,
                                                          "host.example",
@@ -589,7 +589,7 @@ d_tests_ssh_known_hosts_refusals(
 
     result = D_TESTS_NET_ASSERT(
                  (d_tests_ssh_hosts_answer(NONE,
-                                           far,
+                                           big,
                                            22u,
                                            D_SSH_ERROR_MALFORMED))         &&
                  (d_tests_ssh_hosts_answer(NONE,
