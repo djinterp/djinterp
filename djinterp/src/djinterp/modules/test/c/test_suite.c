@@ -30733,11 +30733,11 @@ d_internal_test_suite_print_slowest(
 #define D_INTERNAL_TEST_WATCH_OWN    6u
 
 // D_INTERNAL_TEST_WATCH_NOT_HERE
-//   constant: why a watch cannot be had where D_TEST_SUITE_HAS_WATCH is 0.
+//   constant: why a watch cannot be had where D_TEST_SUITE_HAS_WATCH is 0;
+// the watcher script, which watches from outside, is named after it.
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     #define D_INTERNAL_TEST_WATCH_NOT_HERE                                    \
-        "not on Windows yet: a running program's file cannot be written "     \
-        "there"
+        "not on Windows: a running program's file cannot be written there"
 #elif !D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID)
     #define D_INTERNAL_TEST_WATCH_NOT_HERE                                    \
         "not here: this system cannot run a program again in its place"
@@ -31932,7 +31932,9 @@ d_test_watch_begin(
     (void)_argc;
     (void)_argv;
     fprintf(D_INTERNAL_TEST_SUITE_CONSOLE,
-            "watch:   %s: the run goes on once\n",
+            "watch:   %s\n"
+            "         the run goes on once; scripts/dtest/dtest_watch.py "
+            "watches from outside\n",
             D_INTERNAL_TEST_WATCH_NOT_HERE);
 
     return NULL;

@@ -752,7 +752,8 @@ struct dj_ostream;
 //   constant: 1 when a watch can run the program again in its place
 // (--watch): on a system that does so (the Unix, Apple and BSD systems, and
 // Android), whose headers show their POSIX calls. Elsewhere, and on Windows
-// and WebAssembly, a watch says why, and the run goes on once.
+// and WebAssembly, a watch says why, and the run goes on once; the watcher
+// script, scripts/dtest/dtest_watch.py, watches from outside the program.
 #if ( (D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID)) &&                     \
       (D_INTERNAL_TEST_SUITE_SEES_POSIX) )
     #define D_TEST_SUITE_HAS_WATCH  1

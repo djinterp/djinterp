@@ -3631,8 +3631,29 @@ its streams and its state file) do not. A run inside another run's test
 never watches, nor does a list. A watch needs a system that runs a
 program again in a process's place (<code>D_TEST_SUITE_HAS_WATCH</code>:
 the Unix, Apple and BSD systems, and Android); on Windows, where a running
-program's file cannot be written, and on WebAssembly, it says why and the
-run goes on once.</p>
+program's file cannot be written, and on WebAssembly, it says why, names
+the watcher script, and the run goes on once.</p>
+<p><strong>The watcher script.</strong>
+<code>scripts/dtest/dtest_watch.py</code> keeps the watch from outside the
+program, on every system, Windows among them. It runs the program, waits
+for a change, runs a command first when asked, and runs the program
+again, as the program's own watch does. It holds none of the program's
+files open, so a build can write the program between runs.</p>
+<pre><code>python3 scripts/dtest/dtest_watch.py build/bin/my_tests.exe --filter=parse
+python3 scripts/dtest/dtest_watch.py --watch=src,inc \
+    --run=&quot;cmake --build build&quot; build/bin/my_tests</code></pre>
+<p>Its options come before the program: <code>--watch=PATHS</code>,
+<code>--run=CMD</code> (run by the system's shell),
+<code>--interval=MS</code>, and <code>--runs=N</code>, which stops the
+watch after the Nth run, as a script that drives the watcher may want.
+What follows the program goes to the program. To those arguments the
+watcher adds <code>--state=PATH</code> unless they name a state file;
+<code>--failed-first</code> unless they say <code>--failed-first</code>
+or <code>--no-failed-first</code>; and <code>--no-watch</code>. It passes
+over the files they name for the report, the streams and the state. It
+looks as the program's watch does: 32 deep, at most 100,000 files, names
+beginning with a dot passed over, and a change taken once it stands still
+for one look. Ctrl-C ends the watch with exit code 130.</p>
 <p><strong>The C++ face.</strong> The same flags fill
 <code>DTestOption::progress</code>, <code>durations</code>,
 <code>focus_fails</code>, <code>watch</code>, <code>watch_paths</code>,
@@ -3993,7 +4014,9 @@ Added 2027-01-01 (12.27), by the owner's ruling of 2026-12-24:
 and <code>--watch-interval</code>, and <code>D_CFG_TEST_PROGRESS</code>,
 <code>_DURATIONS</code>, <code>_FOCUS_FAILS</code>, <code>_WATCH</code>,
 <code>_WATCH_PATHS</code>, <code>_WATCH_RUN</code> and
-<code>_WATCH_INTERVAL</code>.</p>
+<code>_WATCH_INTERVAL</code>.
+Added 2027-01-01 (12.27), by the owner's ruling of 2026-12-25:
+<code>scripts/dtest/dtest_watch.py</code> and its options.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
