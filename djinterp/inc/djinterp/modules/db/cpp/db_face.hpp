@@ -3,10 +3,10 @@
 *
 * The C++ face of the database layers: what each layer's face shares.
 *   A layer's face - sqlite_face.hpp, mariadb_face.hpp, postgres_face.hpp,
-* mongodb_face.hpp - is a class that owns the layer's connection, closing it
-* when the object goes, and has every function of the layer as a member of
-* the same name,
-* the connection argument dropped: d_sqlite_has_table(db, schema, table) is
+* mongodb_face.hpp, neo4j_face.hpp - is a class that owns the layer's
+* connection, closing it when the object goes, and has every function of the
+* layer as a member of the same name, the connection argument dropped:
+* d_sqlite_has_table(db, schema, table) is
 * db.has_table(schema, table). The contract of each member is its C
 * function's, which the face neither restates nor changes: the same results,
 * the same NULL for the current schema, and no exceptions. What the face
@@ -21,7 +21,7 @@
 *     NULL apart from '', or a std::string, which cannot;
 *   - scope: transaction and savepoint guards, which roll back what was not
 *     committed or released when the scope is left, however it is left -
-*     a savepoint where the database has them, as MongoDB does not.
+*     a savepoint where the database has them, as MongoDB and Neo4j do not.
 *   The C99 layer is the floor, and the face costs nothing over it: a face is
 * its handle, a list or rows their C struct, text its pointer (section 6
 * asserts each),
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -105,6 +105,7 @@ TABLE OF CONTENTS
          3.  internal::shared_dialect
          4.  internal::sqlite_dialect
          5.  internal::json_dialect
+         6.  internal::cypher_dialect
     4.  Format checking
          1.  internal::arg_kind
          2.  internal::kind_of
@@ -157,8 +158,8 @@ TABLE OF CONTENTS
 #include <vector>     // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"           // framework root
-#include "../config/cpp/cfg_db_face.h"                      // D_CFG_DB_FACE_FORMAT_CHECK
-#include "../c/db_common.h"                                        // the vocabulary, the lists
+#include "../config/cpp/cfg_db_face.h"         // D_CFG_DB_FACE_FORMAT_CHECK
+#include "../c/db_common.h"                    // the vocabulary, the lists
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // INT64_MAX: the floor
 
@@ -421,7 +422,9 @@ namespace internal
 // and sqlite3_mprintf's (%q, %Q, %w, with flags and widths) in any other.
 // MongoDB's layer reads JSON's, the shared dialect without %T - a command
 // is JSON, %Q and %I writing a JSON string, NULL as null - since a
-// namespace is one string, which %Q writes. Code written for every SQL face
+// namespace is one string, which %Q writes. Neo4j's reads Cypher's, which has
+// no %T either: %Q writes a Cypher string, and %I a label, a type or another
+// name, in backticks. Code written for every SQL face
 // keeps to the shared dialect and names a name with %I. A format is a
 // literal: from C++20 it is checked against its arguments. A format built
 // at run time goes through runtime_format: a std::string at every level,
@@ -485,6 +488,13 @@ namespace internal
     // C++20, its check.
     // forward declarations
     struct json_dialect;
+
+    // 2.3.6
+    // cypher_dialect
+    //   type: the formats Neo4j's layer reads: the shared dialect without %T,
+    // since Cypher's names take no qualifier; from C++20, its check.
+    // forward declarations
+    struct cypher_dialect;
 
 }  // namespace internal
 
@@ -855,7 +865,7 @@ namespace internal
      * @param[in] _kinds      the arguments' kinds.
      * @param[in] _count      how many arguments.
      * @param[in] _qualified  whether the dialect has %T, as SQL's does and
-     *                        JSON's does not.
+     *                        JSON's and Cypher's do not.
      */
     consteval
     void check_shared(
@@ -1241,6 +1251,25 @@ namespace internal
 
     // json_dialect - 2.3.5's definition: its check
     struct json_dialect
+    {
+        // check - the shared dialect's, without %T
+        template<typename... Args>
+        static consteval
+        void check(
+            const char* _format
+        ) noexcept
+        {
+            check_shared(_format,
+                         arg_kinds<Args...>::values,
+                         sizeof...(Args),
+                         false);
+
+            return;
+        }
+    };
+
+    // cypher_dialect - 2.3.6's definition: its check
+    struct cypher_dialect
     {
         // check - the shared dialect's, without %T
         template<typename... Args>
@@ -2170,8 +2199,8 @@ concept transactional =
 // 4.1.2
 // DConnection
 //   concept: a transactional face with savepoints, as face::DSavepoint uses
-// one. Each SQL layer's face is one; MongoDB's, whose server has no
-// savepoints, is not.
+// one. Each SQL layer's face is one; MongoDB's and Neo4j's, whose servers have
+// no savepoints, are not.
 template<typename Database>
 concept connection =
     transactional<Database> &&

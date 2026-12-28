@@ -6,9 +6,9 @@
 * its face - a question, of each kind of server; a value written through a
 * parameter; a column array; text owned and released; rows read, converted
 * and released; a statement prepared, bound, run and finalized; a cursor
-* opened, read and closed; a connection closed; from C++11 an f form, in
-* each dialect, its literal format checked at compile time from C++20; from
-* C++23 a std::expected result - and
+* opened, read and closed, by page and by record; a connection closed; from
+* C++11 an f form, in each dialect, its literal format checked at compile time
+* from C++20; from C++23 a std::expected result - and
 * scripts/check_db_face_cost.py compiles this file at -O2 with each compiler,
 * at each level, and checks that the two halves of every pair compile to the
 * same instructions. A connection reaches each half as a pointer to it: a
@@ -22,7 +22,7 @@
 * path:      /tests/unintegrated/cpp/db/t_db_face_cost.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/modules/db/cpp/sqlite/sqlite_face.hpp"      // under
@@ -33,11 +33,13 @@
                                                                      // test
 #include "../../../../inc/djinterp/modules/db/cpp/mongodb/mongodb_face.hpp"    // under
                                                                      // test
+#include "../../../../inc/djinterp/modules/db/cpp/neo4j/neo4j_face.hpp"  // under test
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
                                                       // INT64_MAX
 
 #if defined(INT64_MAX)
+
 
 namespace face = djinterp::db::face;
 
@@ -108,6 +110,23 @@ bool d_tests_db_face_cost_face_mongodb(
 )
 {
     return _db.has_collection(0, "c");
+}
+
+bool
+d_tests_db_face_cost_c_neo4j(
+    struct dj_neo4j* const* _db
+)
+{
+    return d_neo4j_has_label(*_db,
+                             "L");
+}
+
+bool
+d_tests_db_face_cost_face_neo4j(
+    const face::DNeo4j& _db
+)
+{
+    return _db.has_label("L");
 }
 
 // a value written through a parameter
@@ -316,6 +335,68 @@ int d_tests_db_face_cost_face_cursor(
     return result;
 }
 
+// a cursor opened, one record read, and closed when it goes
+int
+d_tests_db_face_cost_c_records(
+    struct dj_neo4j* const* _db,
+    re_std::int64_t*        _first
+)
+{
+    struct dj_neo4j_cursor*      cursor = D_NULLPTR;
+    const struct dj_neo4j_value* record = D_NULLPTR;
+    int                          result = d_neo4j_query_cursor(*_db,
+                                                               &cursor,
+                                                               "RETURN 1",
+                                                               D_NULLPTR,
+                                                               0u);
+
+    // a record, once opened, and its first value
+    if (result == 0)
+    {
+        result = d_neo4j_cursor_next(cursor,
+                                     &record);
+
+        if (result == 0)
+        {
+            result = d_neo4j_value_to_int64(record,
+                                            _first);
+        }
+    }
+
+    // the cursor, when there is one
+    if (cursor)
+    {
+        (void)d_neo4j_cursor_close(cursor);
+    }
+
+    return result;
+}
+
+int
+d_tests_db_face_cost_face_records(
+    face::DNeo4j&    _db,
+    re_std::int64_t& _first
+)
+{
+    face::DNeo4jCursor           cursor;
+    const struct dj_neo4j_value* record = D_NULLPTR;
+    int                          result = _db.query_cursor(cursor,
+                                                          "RETURN 1");
+
+    // a record, once opened, and its first value
+    if (result == 0)
+    {
+        result = cursor.next(record);
+
+        if (result == 0)
+        {
+            result = face::DNeo4jValueView(record).to_int64(_first);
+        }
+    }
+
+    return result;
+}
+
 // a connection closed when it goes
 void d_tests_db_face_cost_c_close(
     struct sqlite3* _db
@@ -399,6 +480,33 @@ int d_tests_db_face_cost_face_json(
     return _db.execf(0, "{\"insert\": %I, \"documents\": [{\"n\": %d, "
                         "\"t\": %Q}]}",
                      "c", _number, _text);
+}
+
+int
+d_tests_db_face_cost_c_cypher(
+    struct dj_neo4j* const* _db,
+    int                     _number,
+    const char*             _text
+)
+{
+    return d_neo4j_execf(*_db,
+                         "CREATE (:%I {n: %d, t: %Q})",
+                         "L",
+                         _number,
+                         _text);
+}
+
+int
+d_tests_db_face_cost_face_cypher(
+    face::DNeo4j& _db,
+    int           _number,
+    const char*   _text
+)
+{
+    return _db.execf("CREATE (:%I {n: %d, t: %Q})",
+                     "L",
+                     _number,
+                     _text);
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
