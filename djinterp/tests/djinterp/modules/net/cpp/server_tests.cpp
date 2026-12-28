@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./server_tests.hpp"  // corresponding header
 // std
@@ -604,7 +604,8 @@ tests_server_requests()
 tests_server_refusals
   Tests the following:
   - a malformed request line is a 400, then the close
-  - a header past the cap is a 413, as is a body past it
+  - a header past the cap is a 413, as are short ones past it together, and a
+    body past its own
   - a chunked body with a bad size line is a 400
 */
 bool
@@ -613,6 +614,7 @@ tests_server_refusals()
     internal::DRunning live;
     net::DOpenResult   garbled;
     net::DOpenResult   headed;
+    net::DOpenResult   crowded;
     net::DOpenResult   heavy;
     net::DOpenResult   broken;
     std::string        held;
@@ -652,6 +654,27 @@ tests_server_refusals()
 
     held.clear();
 
+    std::string many = "GET /hello HTTP/1.1\r\n";
+
+    // headers of 8 bytes, 1,600 in all
+    for (int at = 0; at < 200; ++at)
+    {
+        many += "a: bcd\r\n";
+    }
+
+    const bool sent_many = ( (started)                  &&
+                             (internal::dial(live,
+                                             crowded))  &&
+                             (internal::ask(*crowded,
+                                            many + "\r\n")) );
+    const internal::DReply many_heads =
+        (sent_many) ? internal::receive(*crowded,
+                                        held,
+                                        false)
+                    : internal::DReply();
+
+    held.clear();
+
     const bool sent_body = ( (started)                &&
                              (internal::dial(live,
                                              heavy))  &&
@@ -685,10 +708,13 @@ tests_server_refusals()
                                 (bad_closed),
                                 "a malformed request is a 400, then closed") &&
              result;
-    result = D_TESTS_NET_CHECK( (long_head.complete)  &&
+    result = D_TESTS_NET_CHECK( (long_head.complete)   &&
                                 (long_head.status.find("413") !=
-                                 std::string::npos)   &&
-                                (long_body.complete)  &&
+                                 std::string::npos)    &&
+                                (many_heads.complete)  &&
+                                (many_heads.status.find("413") !=
+                                 std::string::npos)    &&
+                                (long_body.complete)   &&
                                 (long_body.status.find("413") !=
                                  std::string::npos),
                                 "past a cap is a 413") && result;
