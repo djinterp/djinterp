@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/text/html/html.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -139,13 +139,13 @@ NS_HTML
 // when serialising HTML.
 #ifndef D_HTML_DEFAULT_INDENT
     #define D_HTML_DEFAULT_INDENT       "  "
-#endif
+#endif  // D_HTML_DEFAULT_INDENT
 
 // D_HTML_DEFAULT_DOCTYPE
 //   constant: default DOCTYPE string for new documents - HTML5.
 #ifndef D_HTML_DEFAULT_DOCTYPE
     #define D_HTML_DEFAULT_DOCTYPE      "<!DOCTYPE html>"
-#endif
+#endif  // D_HTML_DEFAULT_DOCTYPE
 
 
 //==============================================================================

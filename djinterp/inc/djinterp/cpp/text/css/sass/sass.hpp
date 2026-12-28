@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -142,7 +142,7 @@ using DSassString = ::djinterp::css::DCssString;
 //   constant: prefix character for Sass variables ("$").
 #ifndef D_SASS_VARIABLE_PREFIX
     #define D_SASS_VARIABLE_PREFIX      "$"
-#endif
+#endif  // D_SASS_VARIABLE_PREFIX
 
 // D_SASS_PLACEHOLDER_PREFIX
 //   constant: prefix character for Sass placeholder selectors
@@ -150,16 +150,16 @@ using DSassString = ::djinterp::css::DCssString;
 // extension targets).
 #ifndef D_SASS_PLACEHOLDER_PREFIX
     #define D_SASS_PLACEHOLDER_PREFIX   "%"
-#endif
+#endif  // D_SASS_PLACEHOLDER_PREFIX
 
 // D_SASS_INTERPOLATION_OPEN / CLOSE
 //   constant: delimiters for Sass interpolation ("#{...}").
 #ifndef D_SASS_INTERPOLATION_OPEN
     #define D_SASS_INTERPOLATION_OPEN   "#{"
-#endif
+#endif  // D_SASS_INTERPOLATION_OPEN
 #ifndef D_SASS_INTERPOLATION_CLOSE
     #define D_SASS_INTERPOLATION_CLOSE  "}"
-#endif
+#endif  // D_SASS_INTERPOLATION_CLOSE
 
 
 //==============================================================================

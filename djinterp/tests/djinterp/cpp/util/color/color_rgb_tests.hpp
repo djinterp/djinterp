@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -50,10 +50,10 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/util/color/color_rgb.hpp"  // tested
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // dt::DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // ::djinterp::test must NAME a namespace in both faces before `dt` can alias

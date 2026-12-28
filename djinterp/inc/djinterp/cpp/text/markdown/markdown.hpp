@@ -118,27 +118,27 @@ using DMarkdownSize   = std::size_t;
 // level when serialising markdown source.
 #ifndef D_MARKDOWN_DEFAULT_INDENT
     #define D_MARKDOWN_DEFAULT_INDENT       "  "
-#endif
+#endif  // D_MARKDOWN_DEFAULT_INDENT
 
 // D_MARKDOWN_DEFAULT_BULLET
 //   constant: default bullet character for unordered lists.
 // CommonMark allows `-`, `+`, or `*`; `-` is the convention.
 #ifndef D_MARKDOWN_DEFAULT_BULLET
     #define D_MARKDOWN_DEFAULT_BULLET       '-'
-#endif
+#endif  // D_MARKDOWN_DEFAULT_BULLET
 
 // D_MARKDOWN_DEFAULT_FENCE
 //   constant: default fence character for fenced code blocks.
 // CommonMark allows backtick or tilde.
 #ifndef D_MARKDOWN_DEFAULT_FENCE
     #define D_MARKDOWN_DEFAULT_FENCE        '`'
-#endif
+#endif  // D_MARKDOWN_DEFAULT_FENCE
 
 // D_MARKDOWN_DEFAULT_FENCE_LENGTH
 //   constant: minimum fence length for fenced code blocks.
 #ifndef D_MARKDOWN_DEFAULT_FENCE_LENGTH
     #define D_MARKDOWN_DEFAULT_FENCE_LENGTH 3
-#endif
+#endif  // D_MARKDOWN_DEFAULT_FENCE_LENGTH
 
 
 //==============================================================================

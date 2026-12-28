@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -142,7 +142,7 @@ NS_DJINTERP
     using DXmlString = std::string;
 #else
     using DXmlString = D_XML_STRING_TYPE;
-#endif
+#endif  // D_XML_STRING_TYPE
 
 // DXmlSize
 //   type: unsigned size type for XML counts (children, attributes,
@@ -151,26 +151,26 @@ NS_DJINTERP
     using DXmlSize = std::size_t;
 #else
     using DXmlSize = D_XML_SIZE_TYPE;
-#endif
+#endif  // D_XML_SIZE_TYPE
 
 // D_XML_DEFAULT_VERSION
 //   constant: default XML version string emitted in the prolog.
 #ifndef D_XML_DEFAULT_VERSION
     #define D_XML_DEFAULT_VERSION       "1.0"
-#endif
+#endif  // D_XML_DEFAULT_VERSION
 
 // D_XML_DEFAULT_ENCODING
 //   constant: default XML encoding string emitted in the prolog.
 #ifndef D_XML_DEFAULT_ENCODING
     #define D_XML_DEFAULT_ENCODING      "UTF-8"
-#endif
+#endif  // D_XML_DEFAULT_ENCODING
 
 // D_XML_DEFAULT_INDENT
 //   constant: default whitespace string used per indentation level
 // when serialising.
 #ifndef D_XML_DEFAULT_INDENT
     #define D_XML_DEFAULT_INDENT        "  "
-#endif
+#endif  // D_XML_DEFAULT_INDENT
 
 
 //==============================================================================

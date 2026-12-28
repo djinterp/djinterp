@@ -53,10 +53,10 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // ::djinterp::test must NAME a namespace in both faces before `dt` can alias

@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -808,7 +808,7 @@ struct DFindByKeyBsearch
 #ifndef DJINTERP_NO_SORTED_ASSERT
     D_STATIC_ASSERT(is_key_sorted_v<Entries...>,
                     "find_by_key_bsearch requires Entries sorted by ::key.");
-#endif
+#endif  // DJINTERP_NO_SORTED_ASSERT
 
 private:
     using preds = internal::DNttpKeyPreds<Needle>;
@@ -904,7 +904,7 @@ struct DFindByTypeKeyBsearch
     D_STATIC_ASSERT((internal::type_keys_sorted<Compare, Entries...>::value),
                     "find_by_type_key_bsearch requires Entries sorted by "
                     "::key_type under Compare.");
-#endif
+#endif  // DJINTERP_NO_SORTED_ASSERT
 
 private:
     using preds = internal::DTypeKeyPreds<Needle, Compare>;

@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/text/css/less/less.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -122,22 +122,22 @@ using DLessString = ::djinterp::css::DCssString;
 //   constant: prefix character for Less variables ("@").
 #ifndef D_LESS_VARIABLE_PREFIX
     #define D_LESS_VARIABLE_PREFIX      "@"
-#endif
+#endif  // D_LESS_VARIABLE_PREFIX
 
 // D_LESS_INTERPOLATION_OPEN / CLOSE
 //   constant: delimiters for Less interpolation ("@{name}").
 #ifndef D_LESS_INTERPOLATION_OPEN
     #define D_LESS_INTERPOLATION_OPEN   "@{"
-#endif
+#endif  // D_LESS_INTERPOLATION_OPEN
 #ifndef D_LESS_INTERPOLATION_CLOSE
     #define D_LESS_INTERPOLATION_CLOSE  "}"
-#endif
+#endif  // D_LESS_INTERPOLATION_CLOSE
 
 // D_LESS_ESCAPE_PREFIX
 //   constant: prefix for Less string escaping (`~"..."`).
 #ifndef D_LESS_ESCAPE_PREFIX
     #define D_LESS_ESCAPE_PREFIX        "~"
-#endif
+#endif  // D_LESS_ESCAPE_PREFIX
 
 
 //==============================================================================

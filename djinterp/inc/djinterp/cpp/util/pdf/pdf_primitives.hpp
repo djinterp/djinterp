@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_primitives.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -697,9 +697,9 @@ image_component_count(
 {
     switch (_fmt)
     {
-        case DPdfImageFormat::gray: { return 1; }
-        case DPdfImageFormat::rgb:  { return 3; }
-        case DPdfImageFormat::rgba: { return 4; }
+        case DPdfImageFormat::gray: return 1;
+        case DPdfImageFormat::rgb:  return 3;
+        case DPdfImageFormat::rgba: return 4;
         default:
         {
             return 3;

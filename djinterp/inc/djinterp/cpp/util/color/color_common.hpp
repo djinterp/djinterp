@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/cpp/util/color/color_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_COMMON_HPP
@@ -58,7 +58,7 @@ D_STATIC_ASSERT((std::is_same<D_COLOR_CHANNEL_TYPE, float>::value),
                 "D_COLOR_CHANNEL_TYPE is retired: channel_t is the C color "
                 "kernel's float, which every color model stores. Remove the "
                 "definition.");
-#endif
+#endif  // D_COLOR_CHANNEL_TYPE
 
 /**
  * @brief Clamps a scalar to a range; one return, so it stays a constant
@@ -134,7 +134,10 @@ NS_INTERNAL
     //   a C++11-clean void_t: maps any well-formed type list to void so a
     // partial specialization can probe for a nested member.
     template<typename /*...*/>
-    struct color_detail_void { typedef void type; };
+    struct color_detail_void
+    {
+        typedef void type;
+    };
 
     // has_model_tag_helper
     //   true iff Type names a nested ::model_tag.  Underpins is_color_model.

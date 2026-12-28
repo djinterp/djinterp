@@ -1332,10 +1332,10 @@ private:
     {
         switch (_align)
         {
-            case DTextAlignment::center:  { return ":---:"; }
-            case DTextAlignment::right:   { return "---:";  }
-            case DTextAlignment::left:    { return ":---";  }
-            case DTextAlignment::justify: { return ":---";  }
+            case DTextAlignment::center:  return ":---:";
+            case DTextAlignment::right:   return "---:";
+            case DTextAlignment::left:    return ":---";
+            case DTextAlignment::justify: return ":---";
         }
 
         return ":---";

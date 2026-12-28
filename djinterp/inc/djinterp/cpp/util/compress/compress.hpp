@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -306,7 +306,10 @@ struct codec_traits;
 template<>
 struct codec_traits<codecs::store>
 {
-    enum { is_available = 1 };
+    enum
+    {
+        is_available = 1
+    };
 
     /**
      * @brief Gives the codec's id.
@@ -336,7 +339,10 @@ struct codec_traits<codecs::store>
 template<>
 struct codec_traits<codecs::deflate>
 {
-    enum { is_available = (D_INTERNAL_COMPRESS_DEFLATE != 0) };
+    enum
+    {
+        is_available = (D_INTERNAL_COMPRESS_DEFLATE != 0)
+    };
 
     /**
      * @brief Gives the codec's id.
@@ -366,7 +372,10 @@ struct codec_traits<codecs::deflate>
 template<>
 struct codec_traits<codecs::zlib>
 {
-    enum { is_available = (D_INTERNAL_COMPRESS_ZLIB_WRAP != 0) };
+    enum
+    {
+        is_available = (D_INTERNAL_COMPRESS_ZLIB_WRAP != 0)
+    };
 
     /**
      * @brief Gives the codec's id.
@@ -396,7 +405,10 @@ struct codec_traits<codecs::zlib>
 template<>
 struct codec_traits<codecs::gzip>
 {
-    enum { is_available = (D_INTERNAL_COMPRESS_GZIP_WRAP != 0) };
+    enum
+    {
+        is_available = (D_INTERNAL_COMPRESS_GZIP_WRAP != 0)
+    };
 
     /**
      * @brief Gives the codec's id.
@@ -426,7 +438,10 @@ struct codec_traits<codecs::gzip>
 template<>
 struct codec_traits<codecs::bzip2>
 {
-    enum { is_available = (D_INTERNAL_COMPRESS_BZIP2 != 0) };
+    enum
+    {
+        is_available = (D_INTERNAL_COMPRESS_BZIP2 != 0)
+    };
 
     /**
      * @brief Gives the codec's id.
@@ -456,7 +471,10 @@ struct codec_traits<codecs::bzip2>
 template<>
 struct codec_traits<codecs::xz>
 {
-    enum { is_available = (D_INTERNAL_COMPRESS_LZMA != 0) };
+    enum
+    {
+        is_available = (D_INTERNAL_COMPRESS_LZMA != 0)
+    };
 
     /**
      * @brief Gives the codec's id.
@@ -486,7 +504,10 @@ struct codec_traits<codecs::xz>
 template<>
 struct codec_traits<codecs::zstd>
 {
-    enum { is_available = (D_INTERNAL_COMPRESS_ZSTD != 0) };
+    enum
+    {
+        is_available = (D_INTERNAL_COMPRESS_ZSTD != 0)
+    };
 
     /**
      * @brief Gives the codec's id.
@@ -516,7 +537,10 @@ struct codec_traits<codecs::zstd>
 template<>
 struct codec_traits<codecs::lz4>
 {
-    enum { is_available = (D_INTERNAL_COMPRESS_LZ4 != 0) };
+    enum
+    {
+        is_available = (D_INTERNAL_COMPRESS_LZ4 != 0)
+    };
 
     /**
      * @brief Gives the codec's id.
@@ -546,7 +570,10 @@ struct codec_traits<codecs::lz4>
 template<>
 struct codec_traits<codecs::brotli>
 {
-    enum { is_available = (D_INTERNAL_COMPRESS_BROTLI != 0) };
+    enum
+    {
+        is_available = (D_INTERNAL_COMPRESS_BROTLI != 0)
+    };
 
     /**
      * @brief Gives the codec's id.

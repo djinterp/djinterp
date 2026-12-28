@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -191,10 +191,10 @@ align_to_string(
 {
     switch (_align)
     {
-        case DTextAlignment::left:    { return "left";    }
-        case DTextAlignment::center:  { return "center";  }
-        case DTextAlignment::right:   { return "right";   }
-        case DTextAlignment::justify: { return "justify"; }
+        case DTextAlignment::left:    return "left";
+        case DTextAlignment::center:  return "center";
+        case DTextAlignment::right:   return "right";
+        case DTextAlignment::justify: return "justify";
     }
 
     return "left";

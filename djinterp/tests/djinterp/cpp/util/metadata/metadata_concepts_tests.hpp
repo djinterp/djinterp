@@ -82,20 +82,19 @@
 /*
 TABLE OF CONTENTS
 =================
-I.    check plumbing        (D_MC_CHECK, D_MC_AGREES)
-      -----------------------------------------------
-
-II.   shape fixtures        (mc_*)
-      ----------------------------
-
-III.  constrained vehicles  (mc_pick, mc_accepts)
-      -------------------------------------------
-
-IV.   test declarations
-      -----------------
-
-V.    spec provider         (metadata_concepts_spec)
-      ----------------------------------------------
+1.  CHECK PLUMBING
+    --------------
+2.  SHAPE FIXTURES
+    --------------
+3.  CONSTRAINED VEHICLES
+    --------------------
+4.  TEST DECLARATIONS
+    -----------------
+    1.  Detection
+    2.  Agreement
+    3.  Constraints
+5.  SPEC PROVIDER
+    -------------
 */
 
 #ifndef DJINTERP_TESTS_METADATA_CONCEPTS_TESTS_
@@ -111,10 +110,10 @@ V.    spec provider         (metadata_concepts_spec)
 #include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"  // the traits it must agree with
 #include "djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo,
                                                       // quantifiers
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 NS_DJINTERP
@@ -125,9 +124,10 @@ NS_TESTING
 // dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
-// ===========================================================================
-// I.   check plumbing
-// ===========================================================================
+
+//==============================================================================
+// 1.  CHECK PLUMBING
+//==============================================================================
 
 // D_MC_CHECK
 //   macro: states one claim; on failure names the expression and its
@@ -169,9 +169,10 @@ static_assert(D_ENV_CPP_FEATURE_LANG_CONCEPTS,
     "metadata_concepts_tests requires language concept support; the module "
     "under test compiles to nothing without it");
 
-// ===========================================================================
-// II.  shape fixtures
-// ===========================================================================
+
+//==============================================================================
+// 2.  SHAPE FIXTURES
+//==============================================================================
 //   Re-declared rather than shared with the traits suite; see the header
 // note above.  Each carries exactly one canonical name in one shape.
 
@@ -301,9 +302,10 @@ struct DMcAllNames
     DMcPayload metadata;
 };
 
-// ===========================================================================
-// III. constrained vehicles
-// ===========================================================================
+
+//==============================================================================
+// 3.  CONSTRAINED VEHICLES
+//==============================================================================
 //   Concepts are for constraining, and a concept that only ever appears
 // inside a bool context has not been exercised as a concept at all.  These
 // vehicles put them where they belong: on overloads, where the compiler must
@@ -363,28 +365,51 @@ struct mc_is_admissible<Type,
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// IV.  test declarations
-// ===========================================================================
 
-// I.   detection    (metadata_concepts_tests_detection.cpp)
-bool tests_metadata_concepts_shapes();
-bool tests_metadata_concepts_mirrors();
-bool tests_metadata_concepts_edge_shapes();
+//==============================================================================
+// 4.  TEST DECLARATIONS
+//==============================================================================
 
-// II.  agreement    (metadata_concepts_tests_agreement.cpp)
-bool tests_metadata_concepts_agreement();
-bool tests_metadata_concepts_agreement_hostile();
-bool tests_metadata_concepts_agreement_qualified();
+// 4.1  Detection
+//------------------------------------------------------------------------------
+//   the tests of metadata_concepts_tests_detection.cpp.
+bool
+tests_metadata_concepts_shapes();
 
-// III. constraints  (metadata_concepts_tests_constraints.cpp)
-bool tests_metadata_concepts_constrained_use();
-bool tests_metadata_concepts_subsumption();
-bool tests_metadata_concepts_reexports();
+bool
+tests_metadata_concepts_mirrors();
 
-// ===========================================================================
-// V.   spec provider
-// ===========================================================================
+bool
+tests_metadata_concepts_edge_shapes();
+
+// 4.2  Agreement
+//------------------------------------------------------------------------------
+//   the tests of metadata_concepts_tests_agreement.cpp.
+bool
+tests_metadata_concepts_agreement();
+
+bool
+tests_metadata_concepts_agreement_hostile();
+
+bool
+tests_metadata_concepts_agreement_qualified();
+
+// 4.3  Constraints
+//------------------------------------------------------------------------------
+//   the tests of metadata_concepts_tests_constraints.cpp.
+bool
+tests_metadata_concepts_constrained_use();
+
+bool
+tests_metadata_concepts_subsumption();
+
+bool
+tests_metadata_concepts_reexports();
+
+
+//==============================================================================
+// 5.  SPEC PROVIDER
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

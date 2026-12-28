@@ -138,6 +138,7 @@ main()
     std::printf("passed: %d   failed: %d\n",
                 g_passed,
                 g_failed);
+
     return (g_failed == 0) ? 0 : 1;
 }
 

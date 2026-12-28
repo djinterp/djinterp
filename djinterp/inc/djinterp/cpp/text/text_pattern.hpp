@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/cpp/text/text_pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -126,15 +126,15 @@ NS_DJINTERP
 
 #ifndef D_TEXT_PAT_DEFAULT_PREFIX
     #define D_TEXT_PAT_DEFAULT_PREFIX    "%"
-#endif
+#endif  // D_TEXT_PAT_DEFAULT_PREFIX
 
 #ifndef D_TEXT_PAT_DEFAULT_SUFFIX
     #define D_TEXT_PAT_DEFAULT_SUFFIX    "%"
-#endif
+#endif  // D_TEXT_PAT_DEFAULT_SUFFIX
 
 #ifndef D_TEXT_PAT_DEFAULT_ESCAPE
     #define D_TEXT_PAT_DEFAULT_ESCAPE    '\\'
-#endif
+#endif  // D_TEXT_PAT_DEFAULT_ESCAPE
 
 
 //==============================================================================

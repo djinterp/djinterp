@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/text/css/css.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -159,14 +159,14 @@ using DCssSize    = std::size_t;
 // level when serialising CSS source.
 #ifndef D_CSS_DEFAULT_INDENT
     #define D_CSS_DEFAULT_INDENT        "  "
-#endif
+#endif  // D_CSS_DEFAULT_INDENT
 
 // D_CSS_DEFAULT_NEWLINE
 //   constant: default line terminator emitted between rules
 // and declarations.
 #ifndef D_CSS_DEFAULT_NEWLINE
     #define D_CSS_DEFAULT_NEWLINE       "\n"
-#endif
+#endif  // D_CSS_DEFAULT_NEWLINE
 
 
 //==============================================================================

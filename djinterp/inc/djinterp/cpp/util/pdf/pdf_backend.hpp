@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -569,7 +569,8 @@ NS_INTERNAL
     // adapter_has_draw_path
     template<typename Type,
              typename = void>
-    struct adapter_has_draw_path : std::false_type {};
+    struct adapter_has_draw_path : std::false_type
+    {};
 
     template<typename Type>
     struct adapter_has_draw_path<Type, void_t<

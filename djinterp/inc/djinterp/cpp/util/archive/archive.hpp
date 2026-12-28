@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -246,8 +246,15 @@ struct format_traits;
 template<>
 struct format_traits<formats::zip>
 {
-    enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_ZIP  != 0) };
-    enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_ZIP != 0) };
+    enum
+    {
+        can_read = (D_INTERNAL_ARCHIVE_CAN_READ_ZIP != 0)
+    };
+
+    enum
+    {
+        can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_ZIP != 0)
+    };
 
     /**
      * @brief Gives the format's id.
@@ -277,8 +284,15 @@ struct format_traits<formats::zip>
 template<>
 struct format_traits<formats::tar>
 {
-    enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_TAR  != 0) };
-    enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_TAR != 0) };
+    enum
+    {
+        can_read = (D_INTERNAL_ARCHIVE_CAN_READ_TAR != 0)
+    };
+
+    enum
+    {
+        can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_TAR != 0)
+    };
 
     /**
      * @brief Gives the format's id.
@@ -308,8 +322,15 @@ struct format_traits<formats::tar>
 template<>
 struct format_traits<formats::gz>
 {
-    enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_GZ  != 0) };
-    enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_GZ != 0) };
+    enum
+    {
+        can_read = (D_INTERNAL_ARCHIVE_CAN_READ_GZ != 0)
+    };
+
+    enum
+    {
+        can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_GZ != 0)
+    };
 
     /**
      * @brief Gives the format's id.
@@ -339,8 +360,15 @@ struct format_traits<formats::gz>
 template<>
 struct format_traits<formats::tar_gz>
 {
-    enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_GZ   != 0) };
-    enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_TGZ != 0) };
+    enum
+    {
+        can_read = (D_INTERNAL_ARCHIVE_CAN_READ_GZ != 0)
+    };
+
+    enum
+    {
+        can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_TGZ != 0)
+    };
 
     /**
      * @brief Gives the format's id.
@@ -370,8 +398,15 @@ struct format_traits<formats::tar_gz>
 template<>
 struct format_traits<formats::sevenzip>
 {
-    enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_7Z  != 0) };
-    enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_7Z != 0) };
+    enum
+    {
+        can_read = (D_INTERNAL_ARCHIVE_CAN_READ_7Z != 0)
+    };
+
+    enum
+    {
+        can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_7Z != 0)
+    };
 
     /**
      * @brief Gives the format's id.
@@ -401,8 +436,15 @@ struct format_traits<formats::sevenzip>
 template<>
 struct format_traits<formats::rar>
 {
-    enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_RAR  != 0) };
-    enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_RAR != 0) };
+    enum
+    {
+        can_read = (D_INTERNAL_ARCHIVE_CAN_READ_RAR != 0)
+    };
+
+    enum
+    {
+        can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_RAR != 0)
+    };
 
     /**
      * @brief Gives the format's id.
