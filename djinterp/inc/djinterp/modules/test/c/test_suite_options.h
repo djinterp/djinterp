@@ -140,6 +140,10 @@ struct dj_ostream;
 // test of its own (D_TEST_EACH_TESTS, --each=tests) or every case in one
 // test, its failed checks labelled (D_TEST_EACH_LOOP, --each=loop);
 // test_each.h.
+//   snapshot is what a run does with a snapshot that is missing or differs
+// (D_TEST_SNAPSHOT_*, --snapshot), snapshot_path the template its path is
+// made from (--snapshot-path), and snapshot_redact the rules it is redacted
+// by (--snapshot-redact); test_snapshot.h.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -182,6 +186,9 @@ struct dj_test_suite_options
     void*              value_context;    // value_format's context
     bool               xpass_fails;      // an unexpected pass fails the run
     int                each;             // D_TEST_EACH_*
+    int                snapshot;         // D_TEST_SNAPSHOT_*
+    const char*        snapshot_path;    // its template; NULL the default
+    const char*        snapshot_redact;  // its rules; may be NULL
 };
 
 

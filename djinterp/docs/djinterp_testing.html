@@ -3032,6 +3032,67 @@ with the case; loops nest, and a check in an inner loop is labelled with
 every case it is in, <code>case 1/16</code>. A <code>return</code> ends the
 test; <code>break</code> and <code>continue</code> go on to the next
 case.</p>
+<h3 id="1220-snapshots">12.20 Snapshots</h3>
+<p><code>test_snapshot.h</code>, which <code>test_suite.h</code> includes,
+checks a test's output against a file the check names for itself, writes
+it the first time, and keeps a changed one for review.</p>
+<pre><code>static bool
+tests_render(void)
+{
+    char* const text = render(&amp;document);
+
+    D_TEST_EXPECT_SNAPSHOT(text);
+    D_TEST_EXPECT_SNAPSHOT_NAMED(summary_of(&amp;document), &quot;summary&quot;);
+    free(text);
+
+    return true;
+}</code></pre>
+<pre><code>$ ./tests --snapshot=pending --snapshot-redact='0x@=ADDR;# ms=N ms'
+$ python3 scripts/dtest/dtest_snapshots.py tests/</code></pre>
+<p><strong>Names.</strong> A snapshot's path is made from a template, by
+default <code>{dir}/snapshots/{module}.{block}.{name}.snap</code>, beside
+the test's source: <code>{dir}</code> is the source's directory,
+<code>{file}</code> its name without its extension, <code>{module}</code>,
+<code>{block}</code> and <code>{test}</code> the test's path, and
+<code>{name}</code> the snapshot's name: the one given
+(<code>_NAMED</code>), or the test's, <code>-2</code>, <code>-3</code>
+added for the second and third left unnamed. A character a file name
+cannot hold is made <code>_</code>. The template is the options'
+<code>snapshot_path</code> (<code>--snapshot-path=TEMPLATE</code>, the
+djin's <code>snapshot_path</code>, <code>D_CFG_TEST_SNAPSHOT_PATH</code>);
+the C++ face names a snapshot after the test it runs, through its check
+sink.</p>
+<p><strong>Modes.</strong> What a run does with a snapshot that is missing
+or differs is its mode, the options' <code>snapshot</code>
+(<code>--snapshot=MODE</code>, the djin's <code>snapshot</code>,
+<code>D_CFG_TEST_SNAPSHOT</code>):</p>
+<ul>
+<li><code>check</code>, the default: the check fails, a missing snapshot
+saying how to have one;</li>
+<li><code>new</code>: a missing snapshot is written and the check holds;
+one that differs fails;</li>
+<li><code>pending</code>: the new text is written beside the snapshot,
+<code>NAME.new</code>, and the check fails, showing the difference, for
+<code>scripts/dtest/dtest_snapshots.py</code> to show each diff and accept
+or drop it (<code>--list</code>, <code>--diff</code>,
+<code>--accept-all</code>, <code>--drop-all</code>);</li>
+<li><code>rewrite</code>: the snapshot is written in place and the check
+fails as updated, as <code>--update</code> rewrites an expected text file;
+<code>--update</code> makes a <code>check</code> run a rewrite.</li>
+</ul>
+<p><strong>Redaction.</strong> Before it is compared or written, a text is
+redacted: each rule's pattern, wherever it matches, is replaced. A pattern
+matches itself but for <code>#</code>, every digit there is;
+<code>@</code>, every hex digit; <code>?</code>, one character;
+<code>*</code>, the shortest run within a line that lets the rest match;
+and <code>\</code>, which makes the next character itself. The options'
+<code>snapshot_redact</code> (<code>--snapshot-redact=RULES</code>, the
+djin's <code>snapshot_redact</code>,
+<code>D_CFG_TEST_SNAPSHOT_REDACT</code>) holds rules
+<code>PATTERN=REPLACEMENT</code>, separated by <code>;</code> or new lines;
+<code>d_test_snapshot_redact(pattern, replacement)</code> adds one for every
+snapshot after them, and <code>d_test_snapshot_redact_clear</code> forgets
+those added.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3248,7 +3309,21 @@ Added 2027-01-01 (12.19), by the owner's ruling of 2026-12-23:
 <code>D_TEST_EACH</code>; the case spec's and the registration's
 <code>each</code>; the options' <code>each</code>, the djin's
 <code>each</code>, <code>--each</code> and
-<code>D_CFG_TEST_EACH</code>.</p>
+<code>D_CFG_TEST_EACH</code>.
+Added 2027-01-01 (12.20), by the owner's ruling of 2026-12-23:
+<code>test_snapshot.h</code>'s <code>D_TEST_SNAPSHOT_*</code>,
+<code>D_TEST_CHECK_SNAPSHOT</code>, <code>_REQUIRE_SNAPSHOT</code> and
+<code>_EXPECT_SNAPSHOT</code> and their <code>_NAMED</code> forms,
+<code>d_test_suite_check_snapshot</code>,
+<code>d_test_snapshot_path</code>, <code>d_test_snapshot_redact</code>,
+<code>_redact_clear</code> and <code>_redacted</code>,
+<code>d_test_suite_set_snapshot_default</code> and its three readers; the
+check sink's <code>snapshot</code>; the options' <code>snapshot</code>,
+<code>snapshot_path</code> and <code>snapshot_redact</code>, the djin's
+rows of those names, <code>--snapshot</code>,
+<code>--snapshot-path</code> and <code>--snapshot-redact</code>, and
+<code>D_CFG_TEST_SNAPSHOT</code>, <code>_SNAPSHOT_PATH</code> and
+<code>_SNAPSHOT_REDACT</code>; <code>scripts/dtest/dtest_snapshots.py</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -3305,7 +3380,11 @@ Added 2027-01-01 (12.19), by the same ruling:
 <code>cpp/test_each.hpp</code>'s <code>test_each_of</code>,
 <code>test_param</code> and <code>test_param_part</code>; the specs'
 <code>each</code> and <code>each_index</code>; the option
-<code>each</code> and <code>run_each</code>.</p>
+<code>each</code> and <code>run_each</code>.
+Added 2027-01-01 (12.20), by the same ruling: the options
+<code>snapshot</code>, <code>snapshot_path</code> and
+<code>snapshot_redact</code>, and <code>run_snapshot</code>,
+<code>run_snapshot_path</code> and <code>run_snapshot_redact</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

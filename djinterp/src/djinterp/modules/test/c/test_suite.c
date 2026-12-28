@@ -229,6 +229,7 @@ struct dj_test_suite_node
     bool          unsupported;    // a test marked as not applying here
     int           outcome;        // D_TEST_OUTCOME_*, once the test has ended
     char*         tags;           // its tags and those above it; owned
+    size_t        snapshots;      // the snapshots it has checked
 };
 
 // dj_test_suite_listener
@@ -507,6 +508,13 @@ d_internal_test_suite_join(
     struct dj_test_suite* _suite,
     const char*           _a,
     const char*           _b
+);
+
+// a snapshot mode's name, defined in section 19, which the flags read
+static
+int
+d_internal_test_suite_snapshot_mode(
+    const char* _name
 );
 
 // a row's function run for its cases, defined in section 18, which the spec
@@ -3306,19 +3314,22 @@ d_test_suite_options_init(
     _options->value_context   = NULL;
     _options->xpass_fails     = (D_INTERNAL_TEST_SUITE_XPASS_FAILS != 0);
     _options->each            = D_INTERNAL_TEST_SUITE_EACH;
+    _options->snapshot        = D_INTERNAL_TEST_SUITE_SNAPSHOT;
+    _options->snapshot_path   = D_CFG_TEST_SNAPSHOT_PATH;
+    _options->snapshot_redact = D_CFG_TEST_SNAPSHOT_REDACT;
 
     return;
 }
 
 /**
- * @brief Prints a runner's usage.
+ * @brief Prints a runner's synopsis, the flags it takes in brackets.
  *
  * @param[in] _out      where to print it.
  * @param[in] _program  the program's name; may be `NULL`.
  */
 static
 void
-d_internal_test_suite_usage(
+d_internal_test_suite_synopsis(
     const struct dj_test_suite_out* _out,
     const char*                     _program
 )
@@ -3338,8 +3349,28 @@ d_internal_test_suite_usage(
         "          [--shuffle] [--seed=N] [--state=PATH]\n"
         "          [--rerun-failed] [--failed-first]\n"
         "          [--value-width=N] [--xpass=WHAT] [--each=HOW]\n"
-        "          [--help]\n",
+        "          [--snapshot=MODE] [--snapshot-path=TEMPLATE]\n"
+        "          [--snapshot-redact=RULES] [--help]\n",
         (_program) ? _program : "tests");
+
+    return;
+}
+
+/**
+ * @brief Prints a runner's usage: its synopsis, then each flag.
+ *
+ * @param[in] _out      where to print it.
+ * @param[in] _program  the program's name; may be `NULL`.
+ */
+static
+void
+d_internal_test_suite_usage(
+    const struct dj_test_suite_out* _out,
+    const char*                     _program
+)
+{
+    d_internal_test_suite_synopsis(_out,
+                                   _program);
 
     // the flags, in two pieces, each within C99's 4095 characters
     d_internal_test_suite_out_puts(
@@ -3375,6 +3406,13 @@ d_internal_test_suite_usage(
         "  --each=HOW          tests (the default), each case of a table\n"
         "                      a test of its own, or loop, every case in\n"
         "                      one test, its failed checks labelled\n"
+        "  --snapshot=MODE     check (the default), new, pending or\n"
+        "                      rewrite: what a missing or differing\n"
+        "                      snapshot does\n"
+        "  --snapshot-path=T   a snapshot's path, from {dir}, {file},\n"
+        "                      {module}, {block}, {test} and {name}\n"
+        "  --snapshot-redact=R rules a snapshot is redacted by,\n"
+        "                      PATTERN=REPLACEMENT separated by ';'\n"
         "  --output=WHERE      write the report to stdout (the default),\n"
         "                      stderr, none (no report) or a file's path\n"
         "  --color=WHEN        auto (on a terminal, the default), always\n"
@@ -3834,6 +3872,57 @@ d_internal_test_suite_parse_memory_setting(
 }
 
 /**
+ * @brief Reads one of the run's settings for its snapshots
+ *        (test_snapshot.h): the mode, the path's template, the rules.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_snapshot(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // what a missing or differing snapshot does
+    if (strncmp(_arg,
+                "--snapshot=",
+                11) == 0)
+    {
+        const int mode = d_internal_test_suite_snapshot_mode(_arg + 11);
+
+        _options->snapshot = (mode >= 0) ? mode : _options->snapshot;
+
+        return (mode >= 0) ? 1 : 0;
+    }
+
+    // a snapshot's path's template; empty, the default
+    if (strncmp(_arg,
+                "--snapshot-path=",
+                16) == 0)
+    {
+        _options->snapshot_path = (_arg[16] != '\0') ? _arg + 16 : NULL;
+
+        return 1;
+    }
+
+    // the rules a snapshot is redacted by
+    if (strncmp(_arg,
+                "--snapshot-redact=",
+                18) == 0)
+    {
+        _options->snapshot_redact = _arg + 18;
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads one of the run's settings for what a check says and checks:
  *        how much of a value it shows, and whether a test leaked memory.
  *
@@ -3849,6 +3938,15 @@ d_internal_test_suite_parse_check_setting(
     const char*                   _arg
 )
 {
+    const int snapshot = d_internal_test_suite_parse_snapshot(_options,
+                                                              _arg);
+
+    // a snapshot's setting
+    if (snapshot >= 0)
+    {
+        return snapshot;
+    }
+
     // how a table's cases run: a test a case, or in one test
     if (strncmp(_arg,
                 "--each=",
@@ -13219,6 +13317,15 @@ d_test_suite_take_stop(void)
         { "tests", (int64_t)D_TEST_EACH_TESTS }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_snapshot_names[] =
+    {
+        { "check",   (int64_t)D_TEST_SNAPSHOT_CHECK },
+        { "new",     (int64_t)D_TEST_SNAPSHOT_NEW },
+        { "pending", (int64_t)D_TEST_SNAPSHOT_PENDING },
+        { "rewrite", (int64_t)D_TEST_SNAPSHOT_REWRITE }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -13372,7 +13479,19 @@ d_test_suite_take_stop(void)
                                  dj_internal_each_names,
                                  D_CFG_TEST_EACH,
                                  "how a table's cases run: tests, a test a "
-                                 "case, or loop, in one test")
+                                 "case, or loop, in one test"),
+        D_OPTION_ENV_CHOICE_KNOB("snapshot",
+                                 dj_internal_snapshot_names,
+                                 D_CFG_TEST_SNAPSHOT,
+                                 "what a missing or differing snapshot does: "
+                                 "check, new, pending or rewrite"),
+        D_OPTION_ENV_TEXT_KNOB("snapshot_path",
+                               D_CFG_TEST_SNAPSHOT_PATH,
+                               "a snapshot's path's template"),
+        D_OPTION_ENV_TEXT_KNOB("snapshot_redact",
+                               D_CFG_TEST_SNAPSHOT_REDACT,
+                               "the rules a snapshot is redacted by, "
+                               "PATTERN=REPLACEMENT separated by ';'")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -13525,6 +13644,32 @@ d_test_suite_take_stop(void)
 
         return ( (text) &&
                  (text[0] != '\0') ) ? text : NULL;
+    }
+
+    /**
+     * @brief Reads one TEXT variable, as d_internal_test_suite_env_text,
+     *        keeping `_default` where it gives none.
+     *
+     * @param[in] _env      the frame.
+     * @param[in] _scope    the scope.
+     * @param[in] _name     the variable's name.
+     * @param[in] _default  the value it had.
+     * @return the frame's text, borrowed, or `_default`.
+     */
+    static
+    const char*
+    d_internal_test_suite_env_text_or(
+        const struct dj_option_env* _env,
+        uint32_t                    _scope,
+        const char*                 _name,
+        const char*                 _default
+    )
+    {
+        const char* const text = d_internal_test_suite_env_text(_env,
+                                                                _scope,
+                                                                _name);
+
+        return (text) ? text : _default;
     }
 
     /*
@@ -13821,6 +13966,21 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "each",
                                     (int64_t)_out->each);
+        _out->snapshot        = (int)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "snapshot",
+                                    (int64_t)_out->snapshot);
+        _out->snapshot_path   = d_internal_test_suite_env_text_or(
+                                    _env,
+                                    _scope,
+                                    "snapshot_path",
+                                    _out->snapshot_path);
+        _out->snapshot_redact = d_internal_test_suite_env_text_or(
+                                    _env,
+                                    _scope,
+                                    "snapshot_redact",
+                                    _out->snapshot_redact);
 
         // a width too narrow for a cut's marks is the narrowest that fits
         if ( (_out->value_width != 0u) &&
@@ -19981,4 +20141,1115 @@ d_internal_test_suite_cases(
     }
 
     return true;
+}
+
+
+//==============================================================================
+// 19. SNAPSHOTS
+//==============================================================================
+
+// dj_internal_test_snapshot_mode
+//   variable: the snapshot mode of checks made with no suite.
+static int dj_internal_test_snapshot_mode = D_INTERNAL_TEST_SUITE_SNAPSHOT;
+
+// dj_internal_test_snapshot_template
+//   variable: their paths' template; NULL is D_CFG_TEST_SNAPSHOT_PATH.
+static const char* dj_internal_test_snapshot_template = NULL;
+
+// dj_internal_test_snapshot_rules
+//   variable: their rules; borrowed.
+static const char* dj_internal_test_snapshot_rules =
+    D_CFG_TEST_SNAPSHOT_REDACT;
+
+// dj_internal_test_snapshot_rule
+//   struct: a rule d_test_snapshot_redact added: its pattern and
+// replacement, owned.
+struct dj_internal_test_snapshot_rule
+{
+    char* pattern;
+    char* replacement;
+};
+
+// dj_internal_test_snapshot_added
+//   variable: the rules d_test_snapshot_redact added, and how many.
+static struct dj_internal_test_snapshot_rule
+    dj_internal_test_snapshot_added[D_TEST_SNAPSHOT_RULES_MAX];
+static size_t dj_internal_test_snapshot_added_count = 0;
+
+/*
+d_internal_test_suite_snapshot_mode
+  The mode's name: check, new, pending or rewrite.
+*/
+static
+int
+d_internal_test_suite_snapshot_mode(
+    const char* _name
+)
+{
+    static const char* const names[] = { "check", "new", "pending",
+                                         "rewrite" };
+
+    // each name, in D_TEST_SNAPSHOT_* order
+    for (size_t i = 0; i < (sizeof(names) / sizeof(names[0])); i++)
+    {
+        if (strcmp(_name,
+                   names[i]) == 0)
+        {
+            return (int)i;
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * @brief Whether a character is a decimal or, with `_hex`, a hex digit.
+ */
+static
+bool
+d_internal_test_snapshot_digit(
+    char _c,
+    bool _hex
+)
+{
+    return ( ( (_c >= '0') &&
+               (_c <= '9') )   ||
+             ( (_hex)          &&
+               ( ( (_c >= 'a') &&
+                   (_c <= 'f') ) ||
+                 ( (_c >= 'A') &&
+                   (_c <= 'F') ) ) ) );
+}
+
+/**
+ * @brief Matches a redaction pattern at a place in a text.
+ *
+ * @param[in]  _pattern  the pattern, to its end or `_stop`.
+ * @param[in]  _stop     where the pattern ends: its rule's separator.
+ * @param[in]  _text     the place.
+ * @param[out] _length   receives the match's length.
+ * @return `true` when the pattern matches there.
+ *
+ * # takes every digit there is, @ every hex digit, ? one character but a
+ * line's end, * the shortest run within the line that lets the rest match,
+ * and \ makes the next character itself.
+ */
+static
+bool
+d_internal_test_snapshot_match(
+    const char* _pattern,
+    const char* _stop,
+    const char* _text,
+    size_t*     _length
+)
+{
+    const char* p = _pattern;
+    const char* s = _text;
+
+    // each piece of the pattern
+    while (p < _stop)
+    {
+        const char c = *p;
+
+        // a run of the shortest length that lets the rest match
+        if (c == '*')
+        {
+            for (const char* t = s; ; t++)
+            {
+                size_t rest = 0;
+
+                if (d_internal_test_snapshot_match(p + 1,
+                                                   _stop,
+                                                   t,
+                                                   &rest))
+                {
+                    *_length = (size_t)(t - _text) + rest;
+
+                    return true;
+                }
+
+                // the line's end, the text's: no match
+                if ( (*t == '\0') ||
+                     (*t == '\n') )
+                {
+                    return false;
+                }
+            }
+        }
+
+        // every digit there is, decimal or hex
+        if ( (c == '#') ||
+             (c == '@') )
+        {
+            if (!d_internal_test_snapshot_digit(*s,
+                                                (c == '@')))
+            {
+                return false;
+            }
+
+            while (d_internal_test_snapshot_digit(*s,
+                                                  (c == '@')))
+            {
+                s++;
+            }
+
+            p++;
+
+            continue;
+        }
+
+        // one character, the next one itself, or this one itself
+        if ( (c == '?')    &&
+             (*s != '\0')  &&
+             (*s != '\n') )
+        {
+            s++;
+            p++;
+
+            continue;
+        }
+
+        p += ( (c == '\\') &&
+               ((p + 1) < _stop) ) ? 1 : 0;
+
+        if ( (c == '?')    ||
+             (*s == '\0')  ||
+             (*s != *p) )
+        {
+            return false;
+        }
+
+        s++;
+        p++;
+    }
+
+    *_length = (size_t)(s - _text);
+
+    return true;
+}
+
+/**
+ * @brief Applies one rule to a text: each match replaced, left to right.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in] _text         the text.
+ * @param[in] _pattern      the pattern, to `_stop`.
+ * @param[in] _stop         its end.
+ * @param[in] _replacement  the replacement, as written: \ makes the next
+ *                          character itself.
+ * @param[in] _end          its end.
+ * @return the text after, or `NULL` with no memory.
+ */
+static
+char*
+d_internal_test_snapshot_apply(
+    const char* _text,
+    const char* _pattern,
+    const char* _stop,
+    const char* _replacement,
+    const char* _end
+)
+{
+    struct dj_test_suite_writer out = { NULL, 0, 0, false };
+
+    // each place in the text
+    for (const char* s = _text; *s != '\0'; )
+    {
+        size_t length = 0;
+
+        // a match: its replacement, unescaped
+        if ( (d_internal_test_snapshot_match(_pattern,
+                                             _stop,
+                                             s,
+                                             &length)) &&
+             (length != 0u) )
+        {
+            for (const char* r = _replacement; r < _end; r++)
+            {
+                r += ( (*r == '\\') &&
+                       ((r + 1) < _end) ) ? 1 : 0;
+                d_internal_test_suite_put(&out,
+                                          r,
+                                          1u);
+            }
+
+            s += length;
+
+            continue;
+        }
+
+        d_internal_test_suite_put(&out,
+                                  s,
+                                  1u);
+        s++;
+    }
+
+    d_internal_test_suite_put(&out,
+                              "",
+                              1u);
+
+    // memory ran out
+    if (out.failed)
+    {
+        free(out.text);
+
+        return NULL;
+    }
+
+    return out.text;
+}
+
+/**
+ * @brief Finds a rule's pieces in rules' text: its pattern to the first '='
+ *        not after a \, its replacement to the next ';' or newline not after
+ *        one.
+ *
+ * @param[in]  _at           where the rule starts.
+ * @param[out] _stop         receives its pattern's end.
+ * @param[out] _replacement  receives its replacement's start; `NULL` for a
+ *                           rule with no '='.
+ * @return where the rule ends: its separator, or the text's end.
+ */
+static
+const char*
+d_internal_test_snapshot_rule(
+    const char*  _at,
+    const char** _stop,
+    const char** _replacement
+)
+{
+    const char* s = _at;
+
+    *_stop        = NULL;
+    *_replacement = NULL;
+
+    // to the rule's end, the '=' within it found
+    while ( (*s != '\0')  &&
+            (*s != ';')   &&
+            (*s != '\n') )
+    {
+        if ( (*s == '\\') &&
+             (s[1] != '\0') )
+        {
+            s += 2;
+
+            continue;
+        }
+
+        if ( (*s == '=') &&
+             (!*_replacement) )
+        {
+            *_stop        = s;
+            *_replacement = s + 1;
+        }
+
+        s++;
+    }
+
+    return s;
+}
+
+/*
+d_test_snapshot_redacted
+  The text's rules first, in order, then those added; a rule with no '=' or
+no pattern is passed over.
+*/
+char*
+d_test_snapshot_redacted(
+    const char* _text,
+    const char* _rules
+)
+{
+    // no text
+    if (!_text)
+    {
+        return NULL;
+    }
+
+    const size_t size = strlen(_text) + 1u;
+    char*        text = (char*)malloc(size);
+
+    // no memory
+    if (!text)
+    {
+        return NULL;
+    }
+
+    memcpy(text,
+           _text,
+           size);
+
+    // each rule of the text's
+    for (const char* at = (_rules) ? _rules : "";
+         ( (text) &&
+           (*at != '\0') ); )
+    {
+        const char*       stop        = NULL;
+        const char*       replacement = NULL;
+        const char* const end         = d_internal_test_snapshot_rule(
+                                            at,
+                                            &stop,
+                                            &replacement);
+
+        // a rule with a pattern
+        if ( (replacement) &&
+             (stop > at) )
+        {
+            char* const next = d_internal_test_snapshot_apply(text,
+                                                              at,
+                                                              stop,
+                                                              replacement,
+                                                              end);
+
+            free(text);
+            text = next;
+        }
+
+        at = (*end != '\0') ? (end + 1) : end;
+    }
+
+    // each rule added
+    for (size_t i = 0; ( (text) &&
+                         (i < dj_internal_test_snapshot_added_count) ); i++)
+    {
+        const struct dj_internal_test_snapshot_rule* const rule =
+            &dj_internal_test_snapshot_added[i];
+        char* const next = d_internal_test_snapshot_apply(
+                               text,
+                               rule->pattern,
+                               rule->pattern + strlen(rule->pattern),
+                               rule->replacement,
+                               rule->replacement + strlen(rule->replacement));
+
+        free(text);
+        text = next;
+    }
+
+    return text;
+}
+
+/*
+d_test_snapshot_redact
+  Copies of both, kept until cleared.
+*/
+bool
+d_test_snapshot_redact(
+    const char* _pattern,
+    const char* _replacement
+)
+{
+    // no pattern, or no room
+    if ( (!_pattern)            ||
+         (_pattern[0] == '\0')  ||
+         (dj_internal_test_snapshot_added_count >= D_TEST_SNAPSHOT_RULES_MAX) )
+    {
+        return false;
+    }
+
+    const char* const replacement = (_replacement) ? _replacement : "";
+    char* const       pattern     = (char*)malloc(strlen(_pattern) + 1u);
+    char* const       copy        = (char*)malloc(strlen(replacement) + 1u);
+
+    // no memory
+    if ( (!pattern) ||
+         (!copy) )
+    {
+        free(pattern);
+        free(copy);
+
+        return false;
+    }
+
+    memcpy(pattern,
+           _pattern,
+           strlen(_pattern) + 1u);
+    memcpy(copy,
+           replacement,
+           strlen(replacement) + 1u);
+    dj_internal_test_snapshot_added[dj_internal_test_snapshot_added_count]
+        .pattern = pattern;
+    dj_internal_test_snapshot_added[dj_internal_test_snapshot_added_count]
+        .replacement = copy;
+    dj_internal_test_snapshot_added_count++;
+
+    return true;
+}
+
+/*
+d_test_snapshot_redact_clear
+  Every added rule freed.
+*/
+void
+d_test_snapshot_redact_clear(void)
+{
+    for (size_t i = 0; i < dj_internal_test_snapshot_added_count; i++)
+    {
+        free(dj_internal_test_snapshot_added[i].pattern);
+        free(dj_internal_test_snapshot_added[i].replacement);
+    }
+
+    dj_internal_test_snapshot_added_count = 0;
+
+    return;
+}
+
+/**
+ * @brief Puts a name on a path, each character a file name cannot hold made
+ *        '_'.
+ *
+ * @param[in,out] _out    the path.
+ * @param[in]     _bytes  the name.
+ * @param[in]     _count  its length.
+ */
+static
+void
+d_internal_test_snapshot_put_name(
+    struct dj_test_suite_writer* _out,
+    const char*                  _bytes,
+    size_t                       _count
+)
+{
+    // each character, or '_' in its place
+    for (size_t i = 0; i < _count; i++)
+    {
+        const char c   = _bytes[i];
+        const char put = ( ((unsigned char)c < 0x20u) ||
+                           (strchr("<>:\"/\\|?*",
+                                   c)) ) ? '_' : c;
+
+        d_internal_test_suite_put(_out,
+                                  &put,
+                                  1u);
+    }
+
+    return;
+}
+
+/**
+ * @brief Puts one placeholder's value on a path.
+ *
+ * @param[in,out] _out    the path.
+ * @param[in]     _key    the placeholder, without its braces.
+ * @param[in]     _size   its length.
+ * @param[in]     _file   the source file; may be `NULL`.
+ * @param[in]     _names  the module's, the block's, the test's and the
+ *                        snapshot's names; none `NULL`.
+ * @return `false` for a placeholder it does not know, put as written.
+ */
+static
+bool
+d_internal_test_snapshot_put_key(
+    struct dj_test_suite_writer* _out,
+    const char*                  _key,
+    size_t                       _size,
+    const char*                  _file,
+    const char* const*           _names
+)
+{
+    static const char* const keys[] = { "module", "block", "test", "name" };
+    const char* const        file   = (_file) ? _file : "";
+    const char*              base   = file;
+
+    // the source's directory and name start after its last separator
+    for (const char* s = file; *s != '\0'; s++)
+    {
+        base = ( (*s == '/') ||
+                 (*s == '\\') ) ? (s + 1) : base;
+    }
+
+    // {dir}: the source's directory, or "."
+    if ( (_size == 3u) &&
+         (strncmp(_key, "dir", 3u) == 0) )
+    {
+        d_internal_test_suite_put(_out,
+                                  (base > file) ? file : ".",
+                                  (base > file) ? (size_t)(base - file - 1)
+                                                : 1u);
+
+        return true;
+    }
+
+    // {file}: the source's name, without its extension
+    if ( (_size == 4u) &&
+         (strncmp(_key, "file", 4u) == 0) )
+    {
+        const char* const dot = strrchr(base,
+                                        '.');
+
+        d_internal_test_snapshot_put_name(_out,
+                                          base,
+                                          (dot) ? (size_t)(dot - base)
+                                                : strlen(base));
+
+        return true;
+    }
+
+    // a name, made safe
+    for (size_t i = 0; i < (sizeof(keys) / sizeof(keys[0])); i++)
+    {
+        if ( (strlen(keys[i]) == _size) &&
+             (strncmp(_key,
+                      keys[i],
+                      _size) == 0) )
+        {
+            d_internal_test_snapshot_put_name(_out,
+                                              _names[i],
+                                              strlen(_names[i]));
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/*
+d_test_snapshot_path
+  A placeholder it does not know is kept as written, braces and all.
+*/
+size_t
+d_test_snapshot_path(
+    const char* _template,
+    const char* _file,
+    const char* _module,
+    const char* _block,
+    const char* _test,
+    const char* _name,
+    char*       _out,
+    size_t      _size
+)
+{
+    struct dj_test_suite_writer out      = { NULL, 0, 0, false };
+    const char* const           test     = (_test) ? _test : "";
+    const char* const           names[4] = { (_module) ? _module : "",
+                                             (_block) ? _block : "",
+                                             test,
+                                             (_name) ? _name : test };
+
+    // no room
+    if ( (!_out) ||
+         (_size == 0u) )
+    {
+        return 0u;
+    }
+
+    _out[0] = '\0';
+
+    // the template, its placeholders replaced
+    for (const char* s = (_template) ? _template : D_CFG_TEST_SNAPSHOT_PATH;
+         *s != '\0';
+         s++)
+    {
+        const char* const close = (*s == '{') ? strchr(s, '}') : NULL;
+
+        if ( (close) &&
+             (d_internal_test_snapshot_put_key(&out,
+                                               s + 1,
+                                               (size_t)(close - s - 1),
+                                               _file,
+                                               names)) )
+        {
+            s = close;
+
+            continue;
+        }
+
+        d_internal_test_suite_put(&out,
+                                  s,
+                                  1u);
+    }
+
+    const size_t length = out.length;
+
+    // it fits, or it does not
+    if ( (out.failed) ||
+         (length >= _size) )
+    {
+        free(out.text);
+
+        return 0u;
+    }
+
+    memcpy(_out,
+           out.text,
+           length);
+    _out[length] = '\0';
+    free(out.text);
+
+    return length;
+}
+
+/*
+d_test_suite_set_snapshot_default
+  Borrowed, as the C++ face's runner keeps its options for the run.
+*/
+void
+d_test_suite_set_snapshot_default(
+    int         _mode,
+    const char* _template,
+    const char* _rules
+)
+{
+    dj_internal_test_snapshot_mode     = _mode;
+    dj_internal_test_snapshot_template = _template;
+    dj_internal_test_snapshot_rules    = _rules;
+
+    return;
+}
+
+/*
+d_test_suite_snapshot_default
+  The mode.
+*/
+int
+d_test_suite_snapshot_default(void)
+{
+    return dj_internal_test_snapshot_mode;
+}
+
+/*
+d_test_suite_snapshot_path_default
+  The template.
+*/
+const char*
+d_test_suite_snapshot_path_default(void)
+{
+    return dj_internal_test_snapshot_template;
+}
+
+/*
+d_test_suite_snapshot_redact_default
+  The rules.
+*/
+const char*
+d_test_suite_snapshot_redact_default(void)
+{
+    return dj_internal_test_snapshot_rules;
+}
+
+/**
+ * @brief The names a snapshot's path is made from: the test's module,
+ *        block and name, from the suite's open test or the sink's, and the
+ *        snapshot's own, given or the test's, -2 and on for the second
+ *        unnamed and after.
+ *
+ * @param[in,out] _suite  the suite, or `NULL` for the sink.
+ * @param[in]     _name   the snapshot's name, or `NULL`.
+ * @param[out]    _names  receives the module's, block's and test's names.
+ * @param[out]    _own    receives the snapshot's name.
+ * @param[in]     _size   its room.
+ */
+static
+void
+d_internal_test_snapshot_names(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    const char**          _names,
+    char*                 _own,
+    size_t                _size
+)
+{
+    const struct dj_test_check_sink* const sink   =
+        (_suite) ? NULL : dj_internal_test_suite_sink;
+    size_t                                 number = 1u;
+
+    _names[0] = "";
+    _names[1] = "";
+    _names[2] = "snapshot";
+
+    // a suite's open test, its block and module
+    if ( (_suite) &&
+         (_suite->open_test != D_INTERNAL_TEST_SUITE_NONE) )
+    {
+        struct dj_test_suite_node* const test =
+            &_suite->nodes[_suite->open_test];
+
+        number    = (_name) ? 1u : ++test->snapshots;
+        _names[2] = test->name;
+        _names[1] = (_suite->open_block != D_INTERNAL_TEST_SUITE_NONE)
+                        ? _suite->nodes[_suite->open_block].name
+                        : "";
+        _names[0] = (_suite->open_module != D_INTERNAL_TEST_SUITE_NONE)
+                        ? _suite->nodes[_suite->open_module].name
+                        : "";
+    }
+    // the sink's test, as listeners see it
+    else if ( (sink) &&
+              (sink->snapshot) )
+    {
+        const struct dj_test_suite_event_node* const node =
+            sink->snapshot(sink->context,
+                           (_name) ? NULL : &number);
+
+        if (node)
+        {
+            _names[0] = (node->module) ? node->module : "";
+            _names[1] = (node->block) ? node->block : "";
+            _names[2] = (node->name) ? node->name : "";
+        }
+    }
+
+    // the snapshot's own name
+    if ( (_name) ||
+         (number <= 1u) )
+    {
+        (void)snprintf(_own,
+                       _size,
+                       "%s",
+                       (_name) ? _name : _names[2]);
+    }
+    else
+    {
+        (void)snprintf(_own,
+                       _size,
+                       "%s-%lu",
+                       _names[2],
+                       (unsigned long)number);
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes a snapshot, its directory made first.
+ *
+ * @param[in] _path   the file.
+ * @param[in] _bytes  the text.
+ * @param[in] _size   its length.
+ * @return 0, or the errno of what failed.
+ */
+static
+int
+d_internal_test_snapshot_write(
+    const char* _path,
+    const char* _bytes,
+    size_t      _size
+)
+{
+    char         directory[1024] = {0};
+    const char*  last            = NULL;
+
+    // its directory: to the last separator
+    for (const char* s = _path; *s != '\0'; s++)
+    {
+        last = ( (*s == '/') ||
+                 (*s == '\\') ) ? s : last;
+    }
+
+    if ( (last)          &&
+         (last > _path)  &&
+         ((size_t)(last - _path) < sizeof(directory)) )
+    {
+        memcpy(directory,
+               _path,
+               (size_t)(last - _path));
+
+        if (d_dir_create_parents(directory,
+                                 0777u) != 0)
+        {
+            return (errno != 0) ? errno : EIO;
+        }
+    }
+
+    return d_internal_test_suite_write_file(_path,
+                                            _bytes,
+                                            _size);
+}
+
+/**
+ * @brief Whether a text is a snapshot, line for line, as a text check
+ *        compares them: a line's CR before its LF is no difference.
+ *
+ * @param[in] _text    the text, redacted.
+ * @param[in] _stored  the snapshot, read.
+ * @return `true` when they are the same.
+ */
+static
+bool
+d_internal_test_snapshot_same(
+    const char*                      _text,
+    const struct dj_test_suite_side* _stored
+)
+{
+    struct dj_test_suite_side got  = {0};
+    struct dj_test_suite_diff diff = {0};
+
+    d_internal_test_suite_side(&got,
+                               d_test_text_cstr(_text));
+    d_internal_test_suite_compare(&got,
+                                  _stored,
+                                  &diff);
+
+    const bool same = ( (diff.kind == D_INTERNAL_TEST_SUITE_DIFF_NONE) &&
+                        (d_internal_test_suite_ends_clean(&got) ==
+                         d_internal_test_suite_ends_clean(_stored)) );
+
+    free(got.owned);
+
+    return same;
+}
+
+/**
+ * @brief Settles a snapshot whose file is missing or differs, as the mode
+ *        says: written in place, beside it for review, or not at all.
+ *
+ * @param[in,out] _suite     the suite, or `NULL` for the sink.
+ * @param[in]     _label     the check's name.
+ * @param[in]     _path      the snapshot.
+ * @param[in]     _text      the text, redacted.
+ * @param[in]     _stored    the snapshot as read; `NULL` when missing.
+ * @param[in]     _mode      D_TEST_SNAPSHOT_*.
+ * @param[in]     _file      the check's file.
+ * @param[in]     _line      its line.
+ * @return the check's result.
+ */
+static
+bool
+d_internal_test_snapshot_settle(
+    struct dj_test_suite*            _suite,
+    const char*                      _label,
+    const char*                      _path,
+    const char*                      _text,
+    const struct dj_test_suite_side* _stored,
+    int                              _mode,
+    const char*                      _file,
+    int                              _line
+)
+{
+    char       pending[1110] = {0};  // "pending ", the path and ".new"
+    const bool written       = ( ( (_mode == D_TEST_SNAPSHOT_REWRITE) ||
+                                   ( (_mode == D_TEST_SNAPSHOT_NEW) &&
+                                     (!_stored) ) ) &&
+                                 (d_internal_test_snapshot_write(
+                                      _path,
+                                      _text,
+                                      strlen(_text)) == 0) );
+
+    // rewritten in place: counted as updated
+    if ( (written) &&
+         (_mode == D_TEST_SNAPSHOT_REWRITE) )
+    {
+        return d_internal_test_suite_count_updated(_suite,
+                                                   _label,
+                                                   _path,
+                                                   _file,
+                                                   _line);
+    }
+
+    // a new snapshot written: the check holds
+    if (written)
+    {
+        return d_internal_test_suite_count(_suite,
+                                           true,
+                                           _label,
+                                           "written",
+                                           _file,
+                                           _line);
+    }
+
+    // beside it, for review
+    (void)snprintf(pending,
+                   sizeof(pending),
+                   "pending %s.new",
+                   _path);
+
+    const bool waits = ( (_mode == D_TEST_SNAPSHOT_PENDING) &&
+                         (d_internal_test_snapshot_write(pending + 8,
+                                                         _text,
+                                                         strlen(_text)) ==
+                          0) );
+
+    // missing: fails, saying how to have one
+    if (!_stored)
+    {
+        return d_internal_test_suite_count(
+                   _suite,
+                   false,
+                   _label,
+                   (waits) ? "no snapshot yet: pending review as NAME.new"
+                           : "no snapshot yet: --snapshot=new or pending "
+                             "writes one",
+                   _file,
+                   _line);
+    }
+
+    // differs: fails with where, the new text pending where asked
+    return d_test_suite_check_text_at(_suite,
+                                      (waits) ? pending : _label,
+                                      d_test_text_cstr(_text),
+                                      d_test_text_buffer(_stored->bytes,
+                                                         _stored->length),
+                                      _file,
+                                      _line);
+}
+
+/**
+ * @brief Compares a text, redacted, with its snapshot, and settles one that
+ *        is missing or differs as the mode says.
+ *
+ * @param[in,out] _suite  the suite, or `NULL` for the sink.
+ * @param[in]     _label  the check's name.
+ * @param[in]     _path   the snapshot.
+ * @param[in]     _text   the text; `NULL` fails the check.
+ * @param[in]     _rules  the rules it is redacted by; may be `NULL`.
+ * @param[in]     _mode   D_TEST_SNAPSHOT_*.
+ * @param[in]     _file   the check's file.
+ * @param[in]     _line   its line.
+ * @return the check's result.
+ */
+static
+bool
+d_internal_test_snapshot_compare(
+    struct dj_test_suite* _suite,
+    const char*           _label,
+    const char*           _path,
+    const char*           _text,
+    const char*           _rules,
+    int                   _mode,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_suite_side stored = {0};
+    char* const               text   = d_test_snapshot_redacted(_text,
+                                                                _rules);
+
+    // no text, or no memory for it
+    if (!text)
+    {
+        return d_internal_test_suite_count(_suite,
+                                           false,
+                                           _label,
+                                           (_text) ? "no memory" : "no text",
+                                           _file,
+                                           _line);
+    }
+
+    d_internal_test_suite_side(&stored,
+                               d_test_text_file(_path));
+
+    const bool missing    =
+        ( (stored.state == D_INTERNAL_TEST_SUITE_TEXT_UNREADABLE) &&
+          (stored.error == ENOENT) );
+    char       reason[96] = {0};
+    bool       result     = false;
+
+    // a snapshot that could not be read, for a reason other than its
+    // absence: the check fails, and says why
+    if ( (stored.state != D_INTERNAL_TEST_SUITE_TEXT_OK) &&
+         (!missing) )
+    {
+        result = d_internal_test_suite_count(
+                     _suite,
+                     false,
+                     _label,
+                     (stored.state == D_INTERNAL_TEST_SUITE_TEXT_NO_MEMORY)
+                         ? "no memory"
+                         : d_internal_test_suite_reason(stored.error,
+                                                        reason,
+                                                        sizeof(reason)),
+                     _file,
+                     _line);
+    }
+    // the same: the check holds
+    else if ( (!missing) &&
+              (d_internal_test_snapshot_same(text,
+                                             &stored)) )
+    {
+        result = d_internal_test_suite_count(_suite,
+                                             true,
+                                             _label,
+                                             NULL,
+                                             _file,
+                                             _line);
+    }
+    // missing or differing: as the mode says
+    else
+    {
+        result = d_internal_test_snapshot_settle(_suite,
+                                                 _label,
+                                                 _path,
+                                                 text,
+                                                 (missing) ? NULL : &stored,
+                                                 _mode,
+                                                 _file,
+                                                 _line);
+    }
+
+    free(stored.owned);
+    free(text);
+
+    return result;
+}
+
+/*
+d_test_suite_check_snapshot
+  The text is redacted, then compared with the snapshot read whole; a
+missing or differing one is settled as the mode says, --update making a
+check a rewrite.
+*/
+bool
+d_test_suite_check_snapshot(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    const char*           _text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_suite* const suite =
+        (_suite) ? _suite
+        : (dj_internal_test_suite_sink) ? NULL
+        : dj_internal_test_suite_current;
+    const char*                 names[3]    = { NULL };
+    char                        own[256]    = {0};
+    char                        path[1024]  = {0};
+    char                        label[1040] = {0};
+    int                         mode        =
+        (suite) ? suite->options.snapshot : dj_internal_test_snapshot_mode;
+
+    d_internal_test_snapshot_names(suite,
+                                   _name,
+                                   names,
+                                   own,
+                                   sizeof(own));
+    mode = ( (mode == D_TEST_SNAPSHOT_CHECK) &&
+             (d_test_suite_updating(suite)) ) ? D_TEST_SNAPSHOT_REWRITE
+                                              : mode;
+
+    // its path, from the run's template
+    if (d_test_snapshot_path((suite) ? suite->options.snapshot_path
+                                     : dj_internal_test_snapshot_template,
+                             _file,
+                             names[0],
+                             names[1],
+                             names[2],
+                             own,
+                             path,
+                             sizeof(path)) == 0u)
+    {
+        return d_internal_test_suite_count(suite,
+                                           false,
+                                           "snapshot",
+                                           "its path is too long",
+                                           _file,
+                                           _line);
+    }
+
+    (void)snprintf(label,
+                   sizeof(label),
+                   "snapshot %s",
+                   path);
+
+    return d_internal_test_snapshot_compare(
+               suite,
+               label,
+               path,
+               _text,
+               (suite) ? suite->options.snapshot_redact
+                       : dj_internal_test_snapshot_rules,
+               mode,
+               _file,
+               _line);
 }

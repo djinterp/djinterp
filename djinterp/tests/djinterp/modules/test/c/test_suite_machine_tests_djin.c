@@ -57,7 +57,8 @@
         "leak_check",   "list",            "shuffle",      "seed",
         "report_junit", "report_tap",      "report_json",  "state",
         "rerun_failed", "failed_first",    "value_width",  "xpass_fails",
-        "each"
+        "each",         "snapshot",        "snapshot_path",
+        "snapshot_redact"
     };
 
     /**
@@ -93,6 +94,26 @@
                                            d_test_suite_env_vars(),
                                            D_TEST_SUITE_ENV_VAR_COUNT)
                       .is_ok) );
+    }
+
+    /**
+     * @brief Whether two texts are the same, NULL only the same as NULL.
+     *
+     * @param[in] _a  one; may be NULL.
+     * @param[in] _b  the other; may be NULL.
+     * @return `true` when both are NULL or both hold the same text.
+     */
+    static bool
+    d_internal_tests_test_suite_machine_text_eq(
+        const char* _a,
+        const char* _b
+    )
+    {
+        return ( (_a == _b) ||
+                 ( (_a)  &&
+                   (_b)  &&
+                   (strcmp(_a,
+                           _b) == 0) ) );
     }
 
     /**
@@ -142,14 +163,21 @@
                  (_a->failed_first == _b->failed_first)        &&
                  (_a->value_width == _b->value_width)          &&
                  (_a->xpass_fails == _b->xpass_fails)          &&
-                 (_a->each == _b->each) );
+                 (_a->each == _b->each)                        &&
+                 (_a->snapshot == _b->snapshot)                &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->snapshot_path,
+                      _b->snapshot_path))                      &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->snapshot_redact,
+                      _b->snapshot_redact)) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 33 rows, named as the options' members, in the documented order
+      - 36 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list and rerun_failed have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -166,7 +194,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 33u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 36u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -308,7 +336,8 @@
             "report_json=e.jsonl",  "state=s.state",
             "rerun_failed=true",    "failed_first=true",
             "value_width=40",       "xpass_fails=false",
-            "each=loop"
+            "each=loop",            "snapshot=pending",
+            "snapshot_path={name}", "snapshot_redact=#=N"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -373,6 +402,9 @@
         D_TEST_REQUIRE(read.value_width == 40u);
         D_TEST_REQUIRE(!read.xpass_fails);
         D_TEST_REQUIRE(read.each == D_TEST_EACH_LOOP);
+        D_TEST_REQUIRE(read.snapshot == D_TEST_SNAPSHOT_PENDING);
+        D_TEST_REQUIRE(strcmp(read.snapshot_path, "{name}") == 0);
+        D_TEST_REQUIRE(strcmp(read.snapshot_redact, "#=N") == 0);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

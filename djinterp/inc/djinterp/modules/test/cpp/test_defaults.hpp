@@ -1355,7 +1355,8 @@ NS_INTERNAL
               xfail(false),
               xfail_reason(),
               unsupported(false),
-              outcome(0)
+              outcome(0),
+              snapshots(0)
         {
             lock.clear();
         }
@@ -1437,6 +1438,7 @@ NS_INTERNAL
         std::string                  xfail_reason;  // why
         bool                         unsupported;   // marked not applying
         int                          outcome;  // D_TEST_OUTCOME_*, settled
+        std::size_t                  snapshots;  // unnamed snapshots checked
     };
 
     /**
@@ -1935,6 +1937,35 @@ NS_INTERNAL
     };
 
     /**
+     * @brief The check sink's snapshot (c/test_snapshot.h): the test's node,
+     *        and the number of the unnamed snapshot about to be checked.
+     *
+     * @param[in]  _context  the test's DTestRunTally.
+     * @param[out] _number   receives the number, from 1, counted; `nullptr`
+     *                       for a named snapshot, not counted.
+     * @return the node, or `nullptr` for a run with none.
+     */
+    inline
+    const dj_test_suite_event_node*
+    test_run_snapshot(
+        void*        _context,
+        std::size_t* _number
+    )
+    {
+        DTestRunTally* const tally = static_cast<DTestRunTally*>(_context);
+
+        // an unnamed snapshot: its number in the test
+        if (_number != nullptr)
+        {
+            tally->hold();
+            *_number = ++tally->snapshots;
+            tally->release();
+        }
+
+        return tally->view;
+    }
+
+    /**
      * @brief Gives the check sink over `_tally`.
      *
      * @param[in] _tally  the tally, which must outlive the sink's use.
@@ -1952,7 +1983,8 @@ NS_INTERNAL
                                           &_tally,
                                           &test_run_check_values,
                                           &test_run_plan,
-                                          &test_run_mark };
+                                          &test_run_mark,
+                                          &test_run_snapshot };
 
         return sink;
     }
@@ -2426,17 +2458,21 @@ NS_INTERNAL
      *
      * @warning Allocates.
      *
-     * @param[in] _test  the test.
-     * @param[in] _fd    the pipe's end to write to.
+     * @param[in] _test     the test.
+     * @param[in] _fd       the pipe's end to write to.
+     * @param[in] _control  the run's control.
+     * @param[in] _view     the test's node, the parent's, which a snapshot
+     *                      is named from.
      *
      * It never returns: it leaves by _exit, without the parent's destructors.
      */
     [[noreturn]] inline
     void
     test_child_run(
-        const DTestSpec&       _test,
-        int                    _fd,
-        const DTestRunControl& _control
+        const DTestSpec&          _test,
+        int                       _fd,
+        const DTestRunControl&    _control,
+        dj_test_suite_event_node* _view
     )
     {
         DTestRunTally               tally{};
@@ -2448,6 +2484,7 @@ NS_INTERNAL
         const std::size_t           changes  = d_test_scope_changes();
 
         tally.records = &records;
+        tally.view    = _view;
 
         {
             const dj_test_check_sink sink = test_run_sink(tally);
@@ -3117,7 +3154,8 @@ NS_INTERNAL
             ::close(fds[0]);
             test_child_run(_test,
                            fds[1],
-                           _control);
+                           _control,
+                           _tally.view);
         }
 
         ::close(fds[1]);
@@ -3186,7 +3224,14 @@ run_test(
         return run;
     }
 
-    internal::DTestRunTally tally{};
+    internal::DTestRunTally  tally{};
+    dj_test_suite_event_node view{};
+
+    // the test's node, which a snapshot is named from; no listener is told
+    view.kind       = D_TEST_SUITE_NODE_TEST;
+    view.name       = (_test.name != nullptr) ? _test.name : "";
+    view.descriptor = _test.descriptor;
+    tally.view      = &view;
 
     bool           returned = false;
     const size_t   updated  = d_test_suite_updated_count();
@@ -4387,8 +4432,18 @@ NS_INTERNAL
               m_break(d_test_suite_set_break_default(
                   static_cast<int>(run_break(_opts)))),
               m_keep(static_cast<int>(run_keep_temp(_opts))),
-              m_scope(d_test_scope_open())
-        {}
+              m_scope(d_test_scope_open()),
+              m_snapshot(d_test_suite_snapshot_default()),
+              m_snapshot_path(d_test_suite_snapshot_path_default()),
+              m_snapshot_redact(d_test_suite_snapshot_redact_default())
+        {
+            d_test_suite_set_snapshot_default(
+                run_snapshot(_opts),
+                (run_snapshot_path(_opts).empty())
+                    ? nullptr
+                    : run_snapshot_path(_opts).c_str(),
+                run_snapshot_redact(_opts).c_str());
+        }
 
         DTestRunSettings(
             const DTestRunSettings&
@@ -4410,6 +4465,9 @@ NS_INTERNAL
             (void)d_test_suite_set_value_width_default(m_width);
             (void)d_test_suite_set_array_diffs_default(m_diffs);
             (void)d_test_suite_set_update_default(m_update);
+            d_test_suite_set_snapshot_default(m_snapshot,
+                                              m_snapshot_path,
+                                              m_snapshot_redact);
         }
 
     private:
@@ -4419,6 +4477,9 @@ NS_INTERNAL
         int         m_break;   // the debugger stop it replaced
         int         m_keep;    // the run's keep_temp
         std::size_t m_scope;   // the run's scope's depth
+        int         m_snapshot;         // the snapshot mode it replaced
+        const char* m_snapshot_path;    // the template it replaced
+        const char* m_snapshot_redact;  // the rules it replaced
     };
 
 NS_END  // internal
@@ -8174,6 +8235,11 @@ NS_INTERNAL
         c.value_context   = nullptr;
         c.xpass_fails     = run_xpass_fails(_opts);
         c.each            = run_each(_opts);
+        c.snapshot        = run_snapshot(_opts);
+        c.snapshot_path   = (run_snapshot_path(_opts).empty())
+                                ? nullptr
+                                : run_snapshot_path(_opts).c_str();
+        c.snapshot_redact = run_snapshot_redact(_opts).c_str();
 
         return c;
     }
@@ -8241,6 +8307,18 @@ NS_INTERNAL
         _opts.value_width     = _c.value_width;
         _opts.xpass_fails     = _c.xpass_fails;
         _opts.each            = _c.each;
+        _opts.snapshot        = _c.snapshot;
+
+        // a snapshot's template and rules, where the C options have them
+        if (_c.snapshot_path != nullptr)
+        {
+            _opts.snapshot_path = _c.snapshot_path;
+        }
+
+        if (_c.snapshot_redact != nullptr)
+        {
+            _opts.snapshot_redact = _c.snapshot_redact;
+        }
 
         // the filter, copied
         if (_c.filter != nullptr)

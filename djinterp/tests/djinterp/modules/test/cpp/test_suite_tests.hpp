@@ -39,6 +39,7 @@ TABLE OF CONTENTS
     9.  The assertion kit
     10. Marks and tags
     11. Cases from a table
+    12. Snapshots
 3.  SPEC
     ----
     1.  The provider
@@ -261,6 +262,10 @@ bool tests_suite_each_cpp_run();
 
 bool tests_suite_each_cpp_made();
 
+// 2.12   Snapshots
+//------------------------------------------------------------------------------
+bool tests_suite_snapshot_cpp_run();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -411,6 +416,14 @@ suite_spec()
                                 "every case in one test, or one alone"),
                     D_TEST_CASE(tests_suite_each_cpp_made,
                                 "each case a test of its own, name[case]")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "snapshot",
+                "test_snapshot.h under run_test, named by the sink",
+                {
+                    D_TEST_CASE(tests_suite_snapshot_cpp_run,
+                                "new, check and pending, by the test's name")
                 }
             }
         }

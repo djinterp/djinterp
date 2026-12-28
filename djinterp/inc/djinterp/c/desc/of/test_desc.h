@@ -201,6 +201,9 @@ struct dj_test_desc_options_record
     void*         value_context;
     bool          xpass_fails;
     int           each;
+    int           snapshot;
+    const char*   snapshot_path;
+    const char*   snapshot_redact;
 };
 
 // dj_test_desc_case_record
@@ -336,6 +339,9 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, value_context),
         D_TEST_DESC_ROW(dj_test_suite_options, options, xpass_fails),
         D_TEST_DESC_ROW(dj_test_suite_options, options, each),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot_path),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot_redact),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

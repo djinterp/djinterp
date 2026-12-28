@@ -58,6 +58,7 @@ TABLE OF CONTENTS
     17. Static checks
     18. Marks and tags
     19. Cases from a table
+    20. Snapshots
 3.  SPEC
     ----
     1.  The provider
@@ -393,6 +394,14 @@ bool d_tests_test_suite_each_tests(void);
 bool d_tests_test_suite_each_loop(void);
 
 bool d_tests_test_suite_each_for(void);
+
+// 2.20   Snapshots
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_snapshot_redact(void);
+
+bool d_tests_test_suite_snapshot_path(void);
+
+bool d_tests_test_suite_snapshot_modes(void);
 
 
 //==============================================================================
@@ -773,6 +782,19 @@ dj_internal_tests_test_suite_each_rows[] =
                 "a loop inside a test, nested, its checks labelled")
 };
 
+// dj_internal_tests_test_suite_snapshot_rows
+//   constant: the snapshots block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_snapshot_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_snapshot_redact,
+                "redaction rules: digits, hex, runs, escapes, added rules"),
+    D_TEST_CASE(d_tests_test_suite_snapshot_path,
+                "a snapshot's path from its template, names made safe"),
+    D_TEST_CASE(d_tests_test_suite_snapshot_modes,
+                "check, new, pending, rewrite and --update, on files")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -886,7 +908,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "tests that take their cases from a table",
       dj_internal_tests_test_suite_each_rows,
       sizeof(dj_internal_tests_test_suite_each_rows) /
-          sizeof(dj_internal_tests_test_suite_each_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_each_rows[0]) },
+    { "snapshot",
+      "snapshots: redacted, named by template, and kept as the mode says",
+      dj_internal_tests_test_suite_snapshot_rows,
+      sizeof(dj_internal_tests_test_suite_snapshot_rows) /
+          sizeof(dj_internal_tests_test_suite_snapshot_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

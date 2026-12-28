@@ -266,6 +266,7 @@ TABLE OF CONTENTS
 #include "./test_marks.h"                          // D_TEST_XFAIL
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
+#include "./test_snapshot.h"                       // D_TEST_REQUIRE_SNAPSHOT
 #include "./test_static.h"                         // D_TEST_STATIC_REQUIRE
 #include "./test_suite_options.h"                  // dj_test_suite_options
 // re_std
@@ -809,9 +810,14 @@ struct dj_test_text
 //   check_values, after context so a sink of three functions leaves it NULL,
 // takes a check that kept its values (test_compare.h), cut to the default
 // value_width; with none, check takes it without them. plan, after it,
-// takes a test's plan (test_kit.h); with none, the plan is dropped. mark,
-// last, takes a test's D_TEST_MARK_* (test_marks.h); with none, the mark is
-// dropped.
+// takes a test's plan (test_kit.h); with none, the plan is dropped. mark
+// takes a test's D_TEST_MARK_* (test_marks.h); with none, the mark is
+// dropped. snapshot, last, gives the test being run as listeners see it,
+// and the number of the snapshot about to be checked in it, from 1, which
+// a snapshot's path is made from (test_snapshot.h); with none, a snapshot
+// is named from its file alone.
+struct dj_test_suite_event_node;
+
 struct dj_test_check_sink
 {
     void  (*check)(void*       _context,
@@ -836,6 +842,9 @@ struct dj_test_check_sink
     void  (*mark)(void*       _context,
                   int         _mark,
                   const char* _reason);
+    const struct dj_test_suite_event_node*
+          (*snapshot)(void*   _context,
+                      size_t* _number);
 };
 
 // 2.6    Listeners
@@ -1604,10 +1613,10 @@ d_test_suite_take_stop(void);
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
     // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
     // report_junit, report_tap, report_json, state, rerun_failed,
-    // failed_first, value_width, xpass_fails and each. A time limit's mode
-    // the build has not got is an unbuilt value: binding it is refused by
-    // name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  33u
+    // failed_first, value_width, xpass_fails, each, snapshot,
+    // snapshot_path and snapshot_redact. A time limit's mode the build has
+    // not got is an unbuilt value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  36u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

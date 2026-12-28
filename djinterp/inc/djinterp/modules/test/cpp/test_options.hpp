@@ -1071,6 +1071,9 @@ enum class DTestOption
     value_width,      // field<std::size_t>    (a value shown; 0 all of it)
     xpass_fails,      // field<bool>           (an unexpected pass fails)
     each,             // field<int>            (D_TEST_EACH_*: a table's cases)
+    snapshot,         // field<int>            (D_TEST_SNAPSHOT_*)
+    snapshot_path,    // field<std::string>    (a snapshot's path's template)
+    snapshot_redact,  // field<std::string>    (a snapshot's rules)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1190,6 +1193,9 @@ struct DTestOptionSet
               static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_VALUE_WIDTH)),
           xpass_fails(D_INTERNAL_TEST_SUITE_XPASS_FAILS != 0),
           each(D_INTERNAL_TEST_SUITE_EACH),
+          snapshot(D_INTERNAL_TEST_SUITE_SNAPSHOT),
+          snapshot_path(D_CFG_TEST_SNAPSHOT_PATH),
+          snapshot_redact(D_CFG_TEST_SNAPSHOT_REDACT),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1286,6 +1292,9 @@ struct DTestOptionSet
     std::size_t             value_width;      // value_width
     bool                    xpass_fails;      // xpass_fails
     int                     each;             // each
+    int                     snapshot;         // snapshot
+    std::string             snapshot_path;    // snapshot_path
+    std::string             snapshot_redact;  // snapshot_redact
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1462,6 +1471,15 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(each,
                          each,
                          int)
+    D_INTERNAL_TEST_SLOT(snapshot,
+                         snapshot,
+                         int)
+    D_INTERNAL_TEST_SLOT(snapshot_path,
+                         snapshot_path,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(snapshot_redact,
+                         snapshot_redact,
+                         std::string)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1691,6 +1709,18 @@ D_INTERNAL_TEST_RO(run_each,
                    DTestOption::each,
                    each,
                    int)
+D_INTERNAL_TEST_RO(run_snapshot,
+                   DTestOption::snapshot,
+                   snapshot,
+                   int)
+D_INTERNAL_TEST_RO(run_snapshot_path,
+                   DTestOption::snapshot_path,
+                   snapshot_path,
+                   std::string)
+D_INTERNAL_TEST_RO(run_snapshot_redact,
+                   DTestOption::snapshot_redact,
+                   snapshot_redact,
+                   std::string)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

@@ -532,6 +532,37 @@
     #error "D_CFG_TEST_EACH must be 0 (one test) or 1 (a test a case)"
 #endif
 
+// D_CFG_TEST_SNAPSHOT
+//   brief: what a run does with a snapshot that is missing or differs
+// (test_snapshot.h): 0, the default, fails the check; 1 writes a missing
+// one; 2 writes NAME.new beside it, for review, and fails; 3 rewrites it
+// and fails as updated.
+#ifndef D_CFG_TEST_SNAPSHOT
+    #define D_CFG_TEST_SNAPSHOT 0
+#endif  // D_CFG_TEST_SNAPSHOT
+
+#if ( (D_CFG_NORM(D_CFG_TEST_SNAPSHOT) < 0) ||                                \
+      (D_CFG_NORM(D_CFG_TEST_SNAPSHOT) > 3) )
+    #error "D_CFG_TEST_SNAPSHOT must be 0 (check), 1 (new), 2 or 3"
+#endif
+
+// D_CFG_TEST_SNAPSHOT_PATH
+//   brief: the template a snapshot's path is made from (test_snapshot.h),
+// a string: {dir}, {file}, {module}, {block}, {test} and {name} are
+// replaced. Default beside the test's source, in a snapshots directory.
+#ifndef D_CFG_TEST_SNAPSHOT_PATH
+    #define D_CFG_TEST_SNAPSHOT_PATH                                           \
+        "{dir}/snapshots/{module}.{block}.{name}.snap"
+#endif  // D_CFG_TEST_SNAPSHOT_PATH
+
+// D_CFG_TEST_SNAPSHOT_REDACT
+//   brief: the rules a snapshot is redacted by (test_snapshot.h), a
+// string, "PATTERN=REPLACEMENT" separated by ';' or newlines. Default "",
+// none.
+#ifndef D_CFG_TEST_SNAPSHOT_REDACT
+    #define D_CFG_TEST_SNAPSHOT_REDACT ""
+#endif  // D_CFG_TEST_SNAPSHOT_REDACT
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -715,6 +746,10 @@
 // D_INTERNAL_TEST_SUITE_EACH
 //   brief: the resolved way a row's cases run.
 #define D_INTERNAL_TEST_SUITE_EACH            D_CFG_NORM(D_CFG_TEST_EACH)
+
+// D_INTERNAL_TEST_SUITE_SNAPSHOT
+//   brief: the resolved snapshot mode.
+#define D_INTERNAL_TEST_SUITE_SNAPSHOT        D_CFG_NORM(D_CFG_TEST_SNAPSHOT)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.
