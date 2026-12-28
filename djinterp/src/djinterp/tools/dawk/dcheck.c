@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/dawk/dcheck.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -848,11 +848,12 @@ d_internal_insertion(
             return false;
         }
 
-        (void)snprintf(_out,
-                       _out_size,
-                       "%s%s",
-                       syntax,
-                       derived);
+        (void)memcpy(_out,
+                     syntax,
+                     strlen(syntax));
+        (void)memcpy(_out + strlen(syntax),
+                     derived,
+                     strlen(derived) + 1u);
 
         return true;
     }
