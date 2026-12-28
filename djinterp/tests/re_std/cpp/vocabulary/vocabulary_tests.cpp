@@ -279,6 +279,150 @@ namespace
         return true;
     }
 
+    // exchanged
+    //   fixture: moved and exchanged, and never assigned.
+    struct exchanged
+    {
+        std::string text;
+
+        explicit exchanged(const char* _text) : text(_text) {}
+        exchanged(exchanged&& _other) noexcept
+            : text(std::move(_other.text))
+        {}
+        exchanged& operator=(const exchanged&) = delete;
+
+        friend void swap(
+            exchanged& _a,
+            exchanged& _b
+        ) noexcept
+        {
+            _a.text.swap(_b.text);
+        }
+    };
+
+    // holds_nested
+    //   function: a tuple whose last element is a tuple takes one as that
+    // element, and not for the elements that follow the first.
+    bool holds_nested()
+    {
+        typedef re_std::tuple<long> inner;
+        typedef re_std::tuple<int, re_std::tuple<inner> > outer;
+
+        const inner                one(7L);
+        const re_std::tuple<inner> two(one);
+        const outer                made(1, two);
+        const outer                copied(made);
+
+        return ( (re_std::get<0>(re_std::get<0>(two)) == 7L)            &&
+                 (re_std::get<0>(re_std::get<0>(re_std::get<1>(copied))) ==
+                  7L) );
+    }
+
+    bool tests_products_ask()
+    {
+        using re_std::pair;
+        using re_std::tuple;
+
+        // by name, and not by itself
+        D_TEST_REQUIRE((std::is_constructible<tuple<int, named>,
+                                              int, int>::value));
+        D_TEST_REQUIRE((!std::is_convertible<tuple<int, int>,
+                                             tuple<int, named> >::value));
+        D_TEST_REQUIRE((!std::is_convertible<pair<int, int>,
+                                             tuple<int, named> >::value));
+        D_TEST_REQUIRE((!std::is_convertible<pair<int, int>,
+                                             pair<int, named> >::value));
+        D_TEST_REQUIRE((std::is_convertible<pair<int, int>,
+                                            tuple<int, long> >::value));
+
+        // every element is asked, not the first alone
+        D_TEST_REQUIRE((!std::is_constructible<tuple<int, int>,
+                                               int, std::string>::value));
+        D_TEST_REQUIRE((!std::is_assignable<
+                           tuple<int, int>&,
+                           tuple<int, std::string> >::value));
+        D_TEST_REQUIRE((!std::is_default_constructible<
+                           tuple<int, named> >::value));
+        D_TEST_REQUIRE((!std::is_default_constructible<
+                           pair<int, named> >::value));
+
+        // and what they do is done
+        const tuple<int, named> taken(3, 4);
+        D_TEST_REQUIRE(re_std::get<0>(taken) == 3);
+        D_TEST_REQUIRE(holds_nested());
+
+        tuple<int, std::string> left(1, "one");
+        tuple<int, std::string> right(2, "two");
+        left = right;
+        D_TEST_REQUIRE(re_std::get<1>(left) == "two");
+        left = pair<int, const char*>(3, "three");
+        D_TEST_REQUIRE(re_std::get<1>(left) == "three");
+        swap(left, right);
+        D_TEST_REQUIRE(re_std::get<0>(left) == 2);
+        D_TEST_REQUIRE(re_std::get<1>(right) == "three");
+        D_TEST_REQUIRE(noexcept(swap(left, right)));
+
+        return true;
+    }
+
+    bool tests_optionals_of_two_types()
+    {
+        const re_std::optional<int>  none;
+        const re_std::optional<int>  two(2);
+        const re_std::optional<long> nothing;
+        const re_std::optional<long> three(3L);
+
+        D_TEST_REQUIRE(none == nothing);
+        D_TEST_REQUIRE(none != three);
+        D_TEST_REQUIRE(two < three);
+        D_TEST_REQUIRE(nothing < two);
+        D_TEST_REQUIRE(three >= none);
+        D_TEST_REQUIRE(two <= three);
+        D_TEST_REQUIRE(three > two);
+
+        return true;
+    }
+
+    bool tests_variant_storage()
+    {
+        using re_std::variant;
+
+        // as trivial as what they hold
+        D_TEST_REQUIRE((std::is_trivially_copyable<
+                           variant<int, double> >::value));
+        D_TEST_REQUIRE((std::is_trivially_destructible<
+                           re_std::expected<int, double> >::value));
+        D_TEST_REQUIRE((std::is_trivially_copy_constructible<
+                           re_std::expected<int, double> >::value));
+        D_TEST_REQUIRE((!std::is_trivially_destructible<
+                           variant<int, std::string> >::value));
+
+        variant<int, double>       number(4);
+        const variant<int, double> half(0.5);
+        number = half;
+        D_TEST_REQUIRE((re_std::get<1>(number) == 0.5));
+        number = 7;
+        const variant<int, double> seven(number);
+        D_TEST_REQUIRE((re_std::get<0>(seven) == 7));
+
+        // one that is const is made, never assigned
+        variant<const int, char> fixed('a');
+        fixed.emplace<0>(9);
+        D_TEST_REQUIRE((re_std::get<0>(fixed) == 9));
+
+        // one that can only be exchanged, with another
+        variant<exchanged, int> first(re_std::in_place_index_t<0>(), "text");
+        variant<exchanged, int> second(5);
+        swap(first, second);
+        D_TEST_REQUIRE((re_std::get<1>(first) == 5));
+        D_TEST_REQUIRE((re_std::get<0>(second).text == "text"));
+        first.emplace<0>("more");
+        swap(first, second);
+        D_TEST_REQUIRE((re_std::get<0>(first).text == "text"));
+
+        return true;
+    }
+
     int doubled(int _x) { return 2 * _x; }
 
     re_std::optional<int> halved(
@@ -407,6 +551,12 @@ int main(
         D_TEST_CASE(tests_expected_rules, "what an expected is made from"),
         D_TEST_CASE(tests_pair_of_references,
                     "a pair of references, moved"),
+        D_TEST_CASE(tests_products_ask,
+                    "what a tuple and a pair are made from"),
+        D_TEST_CASE(tests_optionals_of_two_types,
+                    "optionals of two types, compared"),
+        D_TEST_CASE(tests_variant_storage,
+                    "what a variant holds, and how"),
 #endif
         D_TEST_CASE(tests_pair_converts, "a pair of what converts")
     };
