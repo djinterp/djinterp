@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/tools/dawk/dmatch.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -172,13 +172,14 @@ d_match_rule_specificity(
 //------------------------------------------------------------------------------
 /**
  * @brief Finds the first simple selector in a sheet that the matcher cannot
- *        evaluate.
+ *        evaluate, or that nothing could match: an attribute's text tested
+ *        against a number, or its order against a word.
  *
  * @param[in]  _sheet     the sheet.
  * @param[out] _out_line  receives the line of the rule that carries it.
  * @param[out] _out_name  receives its name.
- * @return true when one was found; false when the matcher can evaluate the
- *         whole sheet.
+ * @return true when one was found; false when every selector in the sheet is
+ *         evaluated.
  */
 bool
 d_match_unsupported(

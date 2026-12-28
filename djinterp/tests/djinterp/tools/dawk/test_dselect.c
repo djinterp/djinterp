@@ -1,17 +1,18 @@
 /*******************************************************************************
 * djinterp [tools]                                                test_dselect.c
 *
-* Exercises the selector engine of `dmatch.h` and `dss.h`: the Selectors
-* Level 4 pseudo-classes (:not :is :has :first-child :last-child :only-child
-* :nth-child :nth-last-child), relative selectors inside :has, contiguity of
-* nested selector lists, and the parser's `a[x] [y]` warning.
+* Exercises the selector engine of `dmatch.h` and `dss.h`: the attribute
+* tests on text, the Selectors Level 4 pseudo-classes (:not :is :has
+* :first-child :last-child :only-child :nth-child :nth-last-child), relative
+* selectors inside :has, contiguity of nested selector lists, and the parser's
+* `a[x] [y]` warning.
 *
 *
 * requires:  C11
 * path:      /tests/djinterp/tools/dawk/test_dselect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule,
@@ -21,8 +22,9 @@
 #include "../../../../inc/djinterp/tools/dawk/dss.h"     // dj_dss_sheet,
                                                          // d_dss_parse
 // std
-#include <stdio.h>   // printf, snprintf
-#include <string.h>  // strcmp, strlen, strncat
+#include <stdbool.h>  // bool
+#include <stdio.h>    // printf, snprintf
+#include <string.h>   // strcmp, strlen, strncat
 
 
 // D_TESTS_NONE
@@ -34,10 +36,10 @@
 //   struct: the fixture's tree, and the index of each node the tests name:
 //
 //     file
-//       fn(name=a)  > param(n=1) param(n=2) param(n=3) body > ret
+//       fn(name=a)  > param(n=1) param(n=2) param(n=3) body > ret(lang=en)
 //       fn(name=b)  > param(n=1) body
-//       fn(name=c)  > body
-//       decl(name=d)
+//       fn(name=c, lang=english)  > body
+//       decl(name=d, lang=en-US, words="static  const<tab>volatile")
 struct dj_tests_select_tree
 {
     struct dj_node_tree* tree;
@@ -122,9 +124,13 @@ d_tests_select_build(void)
     f->ret    = d_node_add(f->tree,
                            f->body_a,
                            "ret");
-    f->fn_b   = d_node_add(f->tree,
-                           f->file,
-                           "fn");
+    (void)d_node_set_attribute(f->tree,
+                               f->ret,
+                               "lang",
+                               "en");
+    f->fn_b = d_node_add(f->tree,
+                         f->file,
+                         "fn");
     (void)d_node_set_attribute(f->tree,
                                f->fn_b,
                                "name",
@@ -146,6 +152,10 @@ d_tests_select_build(void)
                                f->fn_c,
                                "name",
                                "c");
+    (void)d_node_set_attribute(f->tree,
+                               f->fn_c,
+                               "lang",
+                               "english");
     f->body_c = d_node_add(f->tree,
                            f->fn_c,
                            "body");
@@ -156,6 +166,14 @@ d_tests_select_build(void)
                                f->decl_d,
                                "name",
                                "d");
+    (void)d_node_set_attribute(f->tree,
+                               f->decl_d,
+                               "lang",
+                               "en-US");
+    (void)d_node_set_attribute(f->tree,
+                               f->decl_d,
+                               "words",
+                               "static  const\tvolatile");
 
     return;
 }
@@ -288,6 +306,92 @@ d_tests_select_expect(
                want);
         ++dj_internal_failed;
     }
+
+    return;
+}
+
+/*
+d_tests_select_text
+  The attribute tests on text, as Selectors Level 4 has them.
+  Tests the following:
+  - ~= finds a word whole, first, between and last, whatever white space parts
+    them
+  - ~= finds no part of a word, no two words, and no empty one
+  - |= finds the value itself and the value before a hyphen, and nothing else
+    that begins with it
+  - ^=, $= and *= find a prefix, a suffix and a substring
+  - an empty prefix, suffix or substring matches nothing
+*/
+static
+void
+d_tests_select_text(void)
+{
+    static const char* const found[] =
+    {
+        "[words~=static]",
+        "[words~=const]",
+        "[words~=volatile]",
+        "[words^=stat]",
+        "[words$=tile]",
+        "[words*=\"  const\"]"
+    };
+    static const char* const missed[] =
+    {
+        "[words~=cons]",
+        "[words~=onst]",
+        "[words~=\"static  const\"]",
+        "[words~=\"\"]",
+        "[words^=\"\"]",
+        "[words$=\"\"]",
+        "[words*=\"\"]",
+        "[words^=const]",
+        "[words$=const]",
+        "[lang|=e]"
+    };
+
+    const struct dj_tests_select_tree* const f = &dj_internal_fixture;
+
+    char sheet[64] = {0};
+
+    // each finds the declaration alone
+    for (size_t k = 0;
+         k < (sizeof(found) / sizeof(found[0]));
+         ++k)
+    {
+        snprintf(sheet,
+                 sizeof(sheet),
+                 "%s { x: 1; }",
+                 found[k]);
+        d_tests_select_expect(sheet,
+                              f->decl_d,
+                              D_TESTS_NONE,
+                              D_TESTS_NONE);
+    }
+
+    // each finds nothing
+    for (size_t k = 0;
+         k < (sizeof(missed) / sizeof(missed[0]));
+         ++k)
+    {
+        snprintf(sheet,
+                 sizeof(sheet),
+                 "%s { x: 1; }",
+                 missed[k]);
+        d_tests_select_expect(sheet,
+                              D_TESTS_NONE,
+                              D_TESTS_NONE,
+                              D_TESTS_NONE);
+    }
+
+    // en is en and en-US, and not english
+    d_tests_select_expect("[lang|=en] { x: 1; }",
+                          f->ret,
+                          f->decl_d,
+                          D_TESTS_NONE);
+    d_tests_select_expect("[lang|=en-US] { x: 1; }",
+                          f->decl_d,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
 
     return;
 }
@@ -494,6 +598,103 @@ d_tests_select_refusals(void)
     return;
 }
 
+/**
+ * @brief Whether an attribute test is reported as one nothing could match, by
+ *        its attribute's name.
+ *
+ * @param[in] _test  the test of `n`, its brackets with it.
+ * @return true when it is reported so; false when it is not reported, or by
+ *         another name.
+ */
+static
+bool
+d_tests_select_reported(
+    const char* _test
+)
+{
+    char                text[64] = {0};
+    struct dj_dss_error error    = {0};
+    uint32_t            line     = 0;
+    const char*         name     = NULL;
+
+    snprintf(text,
+             sizeof(text),
+             "param%s { x: 1; }",
+             _test);
+
+    struct dj_dss_sheet* const sheet = d_dss_parse(text,
+                                                   strlen(text),
+                                                   &error);
+
+    const bool reported = ( (sheet)                       &&
+                            (d_match_unsupported(sheet,
+                                                 &line,
+                                                 &name))  &&
+                            (line == 1)                   &&
+                            (strcmp(name,
+                                    "n") == 0) );
+
+    d_dss_free(sheet);
+
+    return reported;
+}
+
+/*
+d_tests_select_impossible
+  An attribute test that no value could pass is reported; one that a value
+could pass is not.
+  Tests the following:
+  - text tested against a number, by each of the five operators on text
+  - order tested against a word, by each of the four operators on numbers
+  - the same number in quotes, a number under >=, and a word under =, ~= and |=
+    are not reported
+*/
+static
+void
+d_tests_select_impossible(void)
+{
+    static const char* const impossible[] =
+    {
+        "[n^=1]",
+        "[n$=1]",
+        "[n*=1]",
+        "[n~=1]",
+        "[n|=1]",
+        "[n<one]",
+        "[n<=one]",
+        "[n>one]",
+        "[n>=one]"
+    };
+    static const char* const possible[] =
+    {
+        "[n]",
+        "[n=1]",
+        "[n=one]",
+        "[n>=1]",
+        "[n^=\"1\"]",
+        "[n~=one]",
+        "[n|=one]"
+    };
+
+    for (size_t k = 0;
+         k < (sizeof(impossible) / sizeof(impossible[0]));
+         ++k)
+    {
+        d_tests_check(d_tests_select_reported(impossible[k]),
+                      impossible[k]);
+    }
+
+    for (size_t k = 0;
+         k < (sizeof(possible) / sizeof(possible[0]));
+         ++k)
+    {
+        d_tests_check(!d_tests_select_reported(possible[k]),
+                      possible[k]);
+    }
+
+    return;
+}
+
 /*
 d_tests_select_warnings
   C2: whitespace before `[` warns; `*[` silences it.
@@ -540,11 +741,13 @@ int
 main(void)
 {
     d_tests_select_build();
+    d_tests_select_text();
     d_tests_select_structural();
     d_tests_select_logical();
     d_tests_select_has();
     d_tests_select_lists();
     d_tests_select_refusals();
+    d_tests_select_impossible();
     d_tests_select_warnings();
 
     d_node_tree_free(dj_internal_fixture.tree);

@@ -17,12 +17,13 @@
 * path:      /src/djinterp/tools/dawk/dmatch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, calloc, free
-#include <string.h>  // strcmp, strlen, strstr, memcpy
+#include <string.h>  // strcmp, strncmp, strlen, strstr, strspn, strcspn,
+                     // memcmp, memcpy
 
 
 /**
@@ -66,6 +67,51 @@ d_internal_same_name(
 }
 
 /**
+ * @brief Whether one of a text's words, the runs that white space parts, is
+ *        the word given.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _word    the word; empty, or holding white space, it is no
+ *                     text's.
+ * @param[in] _length  its length.
+ * @return true when one is, whole; false otherwise.
+ */
+static
+bool
+d_internal_has_word(
+    const char* _text,
+    const char* _word,
+    size_t      _length
+)
+{
+    static const char blanks[] = " \t\r\n\f";
+
+    const char* at = _text + strspn(_text,
+                                    blanks);
+
+    // each word, to the text's end
+    while (*at)
+    {
+        const size_t run = strcspn(at,
+                                   blanks);
+
+        if ( (run == _length) &&
+             (memcmp(at,
+                     _word,
+                     run) == 0) )
+        {
+            return true;
+        }
+
+        at += run;
+        at += strspn(at,
+                     blanks);
+    }
+
+    return false;
+}
+
+/**
  * @brief Evaluates one attribute predicate against a node.
  *
  * @param[in] _sheet   the sheet.
@@ -78,6 +124,9 @@ d_internal_same_name(
  * A numeric operator on a non-numeric value never matches, rather than
  * comparing as text: the two readings disagree and the silent one is the wrong
  * one to pick.
+ *
+ * The operators on text are those of Selectors Level 4: an empty prefix,
+ * suffix or substring matches nothing.
  *
  * Long as a dispatch on the predicate's operator is, each operator compared on
  * numbers or on text in a few lines.
@@ -166,17 +215,31 @@ d_internal_attribute_matches(
                 return (strcmp(have,
                                want) != 0);
             case D_DSS_ATTR_PREFIX:
-                return ( (want_length <= have_length) &&
+                return ( (want_length > 0)             &&
+                         (want_length <= have_length)  &&
                          (strncmp(have,
                                   want,
                                   want_length) == 0) );
             case D_DSS_ATTR_SUFFIX:
-                return ( (want_length <= have_length) &&
+                return ( (want_length > 0)             &&
+                         (want_length <= have_length)  &&
                          (strcmp(have + (have_length - want_length),
                                  want) == 0) );
             case D_DSS_ATTR_SUBSTRING:
-                return (strstr(have,
-                               want) != NULL);
+                return ( (want_length > 0) &&
+                         (strstr(have,
+                                 want) != NULL) );
+            case D_DSS_ATTR_WORD:
+                return d_internal_has_word(have,
+                                           want,
+                                           want_length);
+            case D_DSS_ATTR_LANG:
+                // the value itself, or it and a hyphen: en finds en-US
+                return ( (strncmp(have,
+                                  want,
+                                  want_length) == 0) &&
+                         ( (have[want_length] == 0) ||
+                           (have[want_length] == '-') ) );
             default:
                 return false;
         }
@@ -1019,9 +1082,40 @@ d_match_rule(
 }
 
 /**
- * @brief Finds a simple the matcher cannot evaluate in one selector, looking
- *        inside the arguments of :not, :is and :has as well; nesting is bounded
- *        by the sheet.
+ * @brief Whether an attribute selector could match anything: a test of text
+ *        needs text to look for, and a test of order a number.
+ *
+ * @param[in] _simple  the attribute selector.
+ * @return true when it could; false when no value would pass it.
+ */
+static
+bool
+d_internal_attribute_can_match(
+    const struct dj_dss_simple* _simple
+)
+{
+    switch (_simple->op)
+    {
+        case D_DSS_ATTR_PREFIX:
+        case D_DSS_ATTR_SUFFIX:
+        case D_DSS_ATTR_SUBSTRING:
+        case D_DSS_ATTR_WORD:
+        case D_DSS_ATTR_LANG:
+            return (!_simple->numeric);
+        case D_DSS_ATTR_LESS:
+        case D_DSS_ATTR_LESS_EQUAL:
+        case D_DSS_ATTR_GREATER:
+        case D_DSS_ATTR_GREATER_EQUAL:
+            return _simple->numeric;
+        default:
+            return true;
+    }
+}
+
+/**
+ * @brief Finds a simple the matcher cannot evaluate in one selector, or an
+ *        attribute selector nothing could match, looking inside the arguments
+ *        of :not, :is and :has as well; nesting is bounded by the sheet.
  *
  * @param[in] _sheet     the sheet.
  * @param[in] _selector  the selector's index.
@@ -1066,6 +1160,12 @@ d_internal_unsupported_in(
                 refused = (simple->pseudo == D_DSS_PSEUDO_UNKNOWN);
             }
 
+            // text tested against a number, or order against a word
+            if (simple->kind == D_DSS_SIMPLE_ATTRIBUTE)
+            {
+                refused = !d_internal_attribute_can_match(simple);
+            }
+
             if (refused)
             {
                 return simple;
@@ -1091,9 +1191,11 @@ d_internal_unsupported_in(
 /*
 d_match_unsupported
   Finds the first simple selector in a sheet that the matcher cannot
-evaluate, and reports the line of the rule that carries it.  A pseudo-class
-the matcher does not know would otherwise match nothing, silently - a typo
-that disables a rule and says nothing is the worst failure a linter can have.
+evaluate, or that nothing could match, and reports the line of the rule that
+carries it.  A pseudo-class the matcher does not know would otherwise match
+nothing, silently - a typo that disables a rule and says nothing is the worst
+failure a linter can have.  So would [text^=0], whose value is a number where
+the operator looks for text: [text^="0"] is what was meant.
 */
 bool
 d_match_unsupported(
