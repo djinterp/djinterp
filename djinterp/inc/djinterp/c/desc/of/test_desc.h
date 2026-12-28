@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -159,6 +159,7 @@ struct dj_test_desc_summary_record
     size_t tests_unresolved;
     size_t tests_unfocused;
     size_t tests_focus_forbidden;
+    size_t tests_other_shards;
 };
 
 // dj_test_desc_options_record
@@ -227,6 +228,10 @@ struct dj_test_desc_options_record
     const char*   watch_paths;
     const char*   watch_run;
     unsigned long watch_interval_ms;
+    const char*   shard;
+    int           shard_by;
+    bool          shard_env;
+    int           list_format;
 };
 
 // dj_test_desc_case_record
@@ -310,7 +315,8 @@ struct dj_test_desc_module_record
     D_TEST_DESC_ROW(dj_test_summary, summary, tests_quarantined),              \
     D_TEST_DESC_ROW(dj_test_summary, summary, tests_unresolved),               \
     D_TEST_DESC_ROW(dj_test_summary, summary, tests_unfocused),                \
-    D_TEST_DESC_ROW(dj_test_summary, summary, tests_focus_forbidden)
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_focus_forbidden),          \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_other_shards)
 
 // D_INTERNAL_TEST_DESC_OPTIONS_ROWS
 //   macro: the options' layout rows, after the summary's.
@@ -376,7 +382,11 @@ struct dj_test_desc_module_record
     D_TEST_DESC_ROW(dj_test_suite_options, options, watch),                    \
     D_TEST_DESC_ROW(dj_test_suite_options, options, watch_paths),              \
     D_TEST_DESC_ROW(dj_test_suite_options, options, watch_run),                \
-    D_TEST_DESC_ROW(dj_test_suite_options, options, watch_interval_ms)
+    D_TEST_DESC_ROW(dj_test_suite_options, options, watch_interval_ms),        \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, shard),                    \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, shard_by),                 \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, shard_env),                \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, list_format)
 
 /**
  * @brief DTest's layout rows as the caller is built: each described type's

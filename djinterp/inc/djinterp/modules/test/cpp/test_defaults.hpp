@@ -106,7 +106,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -1298,7 +1298,8 @@ private:
 // by the options' stop_on_failure or max_failures, a setup's failure under
 // hook_failure stop, or a test's d_test_suite_stop; the listeners the run
 // tells, and whether the run is quiet; the nodes' ids, so each node's events
-// share one; and its line of marks and focus (c/test_suite.h, 3.17).
+// share one; its line of marks and focus (c/test_suite.h, 3.17); and its
+// shard of a split run (3.18).
 struct DTestRunControl
 {
     std::size_t           failures  = 0;        // tests failed so far
@@ -1324,6 +1325,9 @@ struct DTestRunControl
     bool                  focus     = false;    // only its tests tagged focus
                                                 // run
     std::size_t           unfocused = 0;        // the tests focus left out
+    dj_test_shard*        shard     = nullptr;  // its share, or the whole run
+    std::size_t           other_shards = 0;     // the tests left to the other
+                                                // shards
 #if D_TEST_SUITE_HAS_WATCHDOG
     std::shared_ptr<dj_test_watchdog> watchdog;  // started at its first test
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
@@ -5603,6 +5607,170 @@ NS_INTERNAL
     }
 
     /**
+     * @brief A test's path, module/block/test.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _module  the module.
+     * @param[in] _block   the block.
+     * @param[in] _test    the test.
+     * @return the path.
+     */
+    inline
+    std::string
+    test_path_of(
+        const DModuleSpec& _module,
+        const DBlockSpec&  _block,
+        const DTestSpec&   _test
+    )
+    {
+        return std::string((_module.name != nullptr) ? _module.name : "") +
+               "/" + ((_block.name != nullptr) ? _block.name : "") + "/" +
+               ((_test.name != nullptr) ? _test.name : "");
+    }
+
+    /**
+     * @brief Readies a run's shard, as the C face readies one (c/test_suite.h,
+     *        3.18): its options' shard, or Bazel's; by order or by time,
+     *        planned over the tests the run picks, by its filter, a rerun and
+     *        focus, in the order they are written.
+     *
+     * @warning Allocates: the caller frees the shard (d_test_shard_free).
+     *
+     * @param[out] _shard    receives the shard, or `nullptr` for the whole
+     *                       run.
+     * @param[in]  _modules  the specs, as written.
+     * @param[in]  _opts     the options.
+     * @param[in]  _rerun    a rerun's state, or `nullptr`.
+     * @param[in]  _focus    whether the run is focused.
+     * @param[in]  _state    the state's times, for a shard by time, or
+     *                       `nullptr`.
+     * @return `false` when the shard was refused, which is said, or memory
+     *         ran out: the run ends with an error.
+     */
+    inline
+    bool
+    test_shard_plan(
+        dj_test_shard*&                        _shard,
+        const std::vector<const DModuleSpec*>& _modules,
+        const DTestOptionSet&                  _opts,
+        const dj_test_state*                   _rerun,
+        bool                                   _focus,
+        const dj_test_state*                   _state
+    )
+    {
+        dj_test_suite_options c{};
+        bool                  kept = true;
+
+        d_test_suite_options_init(&c);
+        c.shard     = (run_shard(_opts).empty()) ? nullptr
+                                                 : run_shard(_opts).c_str();
+        c.shard_by  = run_shard_by(_opts);
+        c.shard_env = run_shard_env(_opts);
+
+        // refused, or the whole run
+        if (d_test_shard_begin(&_shard,
+                               &c) != 0)
+        {
+            return false;
+        }
+
+        if (_shard == nullptr)
+        {
+            return true;
+        }
+
+        // each test the run picks, as written
+        for (const DModuleSpec* const module : _modules)
+        {
+            for (const DBlockSpec& block : module->blocks)
+            {
+                for (const DTestSpec& test : block.tests)
+                {
+                    const std::string tags = test_tags(module->tags,
+                                                       block.tags,
+                                                       test.tags);
+
+                    if ( (test_selected(run_filter(_opts),
+                                        module->name,
+                                        block.name,
+                                        test.name,
+                                        _rerun,
+                                        tags.c_str())) &&
+                         ( (!_focus) ||
+                           (test_focused(tags)) ) )
+                    {
+                        kept = ( (kept) &&
+                                 (d_test_shard_add(_shard,
+                                                   test_path_of(*module,
+                                                                block,
+                                                                test)
+                                                       .c_str())) );
+                    }
+                }
+            }
+        }
+
+        return ( (kept) &&
+                 (d_test_shard_plan(_shard,
+                                    _state)) );
+    }
+
+    /**
+     * @brief Leaves out of a shard's module the selected tests the other
+     *        shards take, and counts them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, its tests picked.
+     * @param[in]     _module   the module.
+     * @param[in,out] _control  the run's control: its shard, and the tests
+     *                          left to the other shards.
+     * @return `true` when any test is still selected.
+     */
+    inline
+    bool
+    test_shard(
+        DModuleRun&        _run,
+        const DModuleSpec& _module,
+        DTestRunControl&   _control
+    )
+    {
+        bool        any = false;
+        std::size_t bi  = 0;
+
+        // each block's tests
+        for (bi = 0; bi < _module.blocks.size(); ++bi)
+        {
+            const DBlockSpec& b  = _module.blocks[bi];
+            std::size_t       ti = 0;
+
+            for (ti = 0; ti < b.tests.size(); ++ti)
+            {
+                DTestRun& run = _run.blocks[bi][ti];
+
+                // a test another shard takes
+                if ( (run.selected)               &&
+                     (_control.shard != nullptr)  &&
+                     (!d_test_shard_takes(_control.shard,
+                                          test_path_of(_module,
+                                                       b,
+                                                       b.tests[ti])
+                                              .c_str())) )
+                {
+                    run.selected = false;
+                    ++_control.other_shards;
+                }
+
+                any = ( (any) ||
+                        (run.selected) );
+            }
+        }
+
+        return any;
+    }
+
+    /**
      * @brief Marks which of a module's tests a run picks: those its filter
      *        and a rerun select (test_select), and of them, in a focused run,
      *        those focus tags (test_focus).
@@ -5628,8 +5796,11 @@ NS_INTERNAL
         return ( (test_select(_run,
                               _module,
                               _opts,
-                              _control.rerun)) &&
+                              _control.rerun))  &&
                  (test_focus(_run,
+                             _module,
+                             _control))         &&
+                 (test_shard(_run,
                              _module,
                              _control)) );
     }
@@ -10818,6 +10989,44 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Writes a shard's note, as the C face's summary says it: which
+     *        shard the run was, and the tests left to the others.
+     *
+     * @param[in] _opts     the options.
+     * @param[in] _shard    the shard, or `nullptr` for the whole run.
+     * @param[in] _summary  the run's counts.
+     */
+    inline
+    void
+    note_shard(
+        const DTestOptionSet&  _opts,
+        const dj_test_shard*   _shard,
+        const dj_test_summary& _summary
+    )
+    {
+        char how[128] = {0};
+
+        // the whole run
+        if (_shard == nullptr)
+        {
+            return;
+        }
+
+        (void)d_test_shard_describe(_shard,
+                                    how,
+                                    sizeof(how));
+        write_reportf(_opts,
+                      stdout,
+                      "  shard:   %s: %lu %s the other shards'\n",
+                      how,
+                      static_cast<unsigned long>(_summary.tests_other_shards),
+                      (_summary.tests_other_shards == 1u) ? "test is"
+                                                          : "tests are");
+
+        return;
+    }
+
+    /**
      * @brief Writes a repeated run's totals, as the C face writes them.
      *
      * @param[in] _opts    the options.
@@ -11454,8 +11663,74 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Names the tests a run would run, a path a line, in its first
-     *        run's order, where the report goes, and runs none; a seed the
+     * @brief Names one test of a list: its path, or its JSON object, a comma
+     *        before each but the first (c/test_suite.h, 3.18).
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _opts    the options: the list's format, and where the
+     *                         report goes.
+     * @param[in]     _module  the module.
+     * @param[in]     _block   the block.
+     * @param[in]     _test    the test.
+     * @param[in]     _tags    its tags, its block's and module's with them.
+     * @param[in,out] _named   the tests named so far.
+     * @return `false` when memory ran out for its object.
+     */
+    inline
+    bool
+    list_name(
+        const DTestOptionSet& _opts,
+        const DModuleSpec&    _module,
+        const DBlockSpec&     _block,
+        const DTestSpec&      _test,
+        const std::string&    _tags,
+        std::size_t&          _named
+    )
+    {
+        // a path a line
+        if (run_list_format(_opts) != D_TEST_SUITE_LIST_JSON)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "%s\n",
+                          test_path_of(_module,
+                                       _block,
+                                       _test).c_str());
+
+            return true;
+        }
+
+        char* const json = d_test_list_json(_module.name,
+                                            _block.name,
+                                            _test.name,
+                                            _test.descriptor,
+                                            _tags.c_str(),
+                                            _test.timeout_ms,
+                                            nullptr,
+                                            0u);
+
+        // no memory for its object
+        if (json == nullptr)
+        {
+            return false;
+        }
+
+        write_reportf(_opts,
+                      stdout,
+                      "%s%s",
+                      (_named != 0u) ? ",\n" : "",
+                      json);
+        ++_named;
+        std::free(json);
+
+        return true;
+    }
+
+    /**
+     * @brief Names the tests a run would run, in its first run's order,
+     *        where the report goes, a path a line or as a JSON document, and
+     *        runs none; a shard's list names its own tests only; a seed the
      *        clock chose goes to stderr, so the list stays paths, as the C
      *        face lists them.
      *
@@ -11467,9 +11742,11 @@ NS_INTERNAL
      *                      changes, and where the report goes.
      * @param[in] _state    the results remembered between runs, or
      *                      `nullptr`.
+     * @return 0, or D_TEST_SUITE_EXIT_ERROR when the shard was refused or
+     *         memory ran out.
      */
     inline
-    void
+    int
     list_specs(
         const std::vector<const DModuleSpec*>& _modules,
         re_std::uint32_t                       _seed,
@@ -11497,8 +11774,35 @@ NS_INTERNAL
                                 _opts,
                                 rerun) != 0u) );
         std::size_t                           m     = 0;
+        std::size_t                           named = 0;
+        bool                                  kept  = true;
+        dj_test_shard*                        shard = nullptr;
 
-        // each module, block and test the filter picks, and focus leaves
+        // a shard's share, planned over the tests as written
+        if (!test_shard_plan(shard,
+                             _modules,
+                             _opts,
+                             rerun,
+                             focus,
+                             _state))
+        {
+            d_test_shard_free(shard);
+            flush_report(_opts);
+
+            return D_TEST_SUITE_EXIT_ERROR;
+        }
+
+        // a JSON list's first line
+        if (run_list_format(_opts) == D_TEST_SUITE_LIST_JSON)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "%s\n",
+                          D_TEST_SUITE_LIST_JSON_HEAD);
+        }
+
+        // each module, block and test the filter picks, focus leaves, and
+        // the shard takes
         for (m = 0; m < order.size(); ++m)
         {
             const DModuleSpec& module = *order[m];
@@ -11522,19 +11826,36 @@ NS_INTERNAL
                                         rerun,
                                         tags.c_str()))  &&
                          ( (!focus) ||
-                           (test_focused(tags)) ) )
+                           (test_focused(tags)) )       &&
+                         (d_test_shard_takes(shard,
+                                             test_path_of(module,
+                                                          block,
+                                                          block.tests[i])
+                                                 .c_str())) )
                     {
-                        write_reportf(_opts,
-                                      stdout,
-                                      "%s/%s/%s\n",
-                                      module.name,
-                                      block.name,
-                                      block.tests[i].name);
+                        kept = ( (list_name(_opts,
+                                            module,
+                                            block,
+                                            block.tests[i],
+                                            tags,
+                                            named)) &&
+                                 (kept) );
                     }
                 }
             }
         }
 
+        // a JSON list's last line
+        if (run_list_format(_opts) == D_TEST_SUITE_LIST_JSON)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "%s%s\n",
+                          (named != 0u) ? "\n" : "",
+                          D_TEST_SUITE_LIST_JSON_TAIL);
+        }
+
+        d_test_shard_free(shard);
         flush_report(_opts);
 
         // a seed the clock chose, said where the list is not
@@ -11548,7 +11869,7 @@ NS_INTERNAL
                          static_cast<unsigned long>(_seed));
         }
 
-        return;
+        return (kept) ? 0 : D_TEST_SUITE_EXIT_ERROR;
     }
 
     /**
@@ -11717,6 +12038,30 @@ NS_INTERNAL
                                    : _modules_written;
         std::vector<DModuleRun> each{};
         DTestRunControl         control{};
+
+        // a run that picks a test tagged focus runs only such tests, unless
+        // it forbids focus (c/test_suite.h, 3.17); and a shard of a split
+        // run takes its share, or, refused, ends the run (3.18)
+        control.rerun = run_rerun_of(_opts,
+                                     _state);
+        control.focus = ( (!run_focus_fails(_opts)) &&
+                          (test_focus_count(_modules,
+                                            _opts,
+                                            control.rerun) != 0u) );
+
+        if (!test_shard_plan(control.shard,
+                             _modules_written,
+                             _opts,
+                             control.rerun,
+                             control.focus,
+                             _state))
+        {
+            d_test_shard_free(control.shard);
+            _unreported = true;
+
+            return D_TEST_SUITE_EXIT_ERROR;
+        }
+
         DTestListeners          told  = (_listeners != nullptr)
                                             ? *_listeners
                                             : DTestListeners();
@@ -11736,15 +12081,6 @@ NS_INTERNAL
         control.listeners = &told;
         control.quiet     = !run_listeners(_opts);
         control.xpass_fails = run_xpass_fails(_opts);
-        control.rerun     = run_rerun_of(_opts,
-                                         _state);
-
-        // a run that picks a test tagged focus runs only such tests, unless
-        // it forbids focus (c/test_suite.h, 3.17)
-        control.focus     = ( (!run_focus_fails(_opts)) &&
-                              (test_focus_count(_modules,
-                                                _opts,
-                                                control.rerun) != 0u) );
 
         // the state, which keeps each test's result; the caller saves it
         if ( (_state != nullptr) &&
@@ -11848,6 +12184,7 @@ NS_INTERNAL
         d_test_progress_end(&progress);
         control.progress                = nullptr;
         _summary.tests_unfocused        = control.unfocused;
+        _summary.tests_other_shards     = control.other_shards;
         _summary.tests_focus_forbidden  =
             (run_focus_fails(_opts)) ? test_focus_count(_modules,
                                                         _opts,
@@ -11872,6 +12209,10 @@ NS_INTERNAL
                    control.unleaked);
         note_focus(_opts,
                    _summary);
+        note_shard(_opts,
+                   control.shard,
+                   _summary);
+        d_test_shard_free(control.shard);
 
         // focus where it is forbidden fails a run that passed
         return ( (code == 0) &&
@@ -11940,8 +12281,11 @@ NS_INTERNAL
                                        : d_test_state_load(
                                              run_state(_opts).c_str());
 
-        // a run that lists its slowest tests times them, as the C face's does
-        if ( (run_durations(_opts) != 0u) &&
+        // a run that lists its slowest tests times them, as the C face's
+        // does, and so does a run shared out by time, for its state file
+        if ( ( (run_durations(_opts) != 0u) ||
+               ( (run_shard_by(_opts) == D_TEST_SUITE_SHARD_BY_TIME) &&
+                 (!run_state(_opts).empty()) ) ) &&
              (!show_timing(_opts)) )
         {
             DTestOptionSet timed = _opts;
@@ -11989,13 +12333,14 @@ NS_INTERNAL
         // a list names the tests, in the first run's order, and runs none
         if (run_list(_opts))
         {
-            list_specs(_modules,
-                       first,
-                       _opts,
-                       state);
+            const int code = list_specs(_modules,
+                                        first,
+                                        _opts,
+                                        state);
+
             d_test_state_free(state);
 
-            return 0;
+            return code;
         }
 
         // a paused run is the last run's own
@@ -12612,6 +12957,12 @@ NS_INTERNAL
         c.watch_paths     = run_watch_paths(_opts).c_str();
         c.watch_run       = run_watch_run(_opts).c_str();
         c.watch_interval_ms = run_watch_interval(_opts);
+        c.shard           = (run_shard(_opts).empty())
+                                ? nullptr
+                                : run_shard(_opts).c_str();
+        c.shard_by        = run_shard_by(_opts);
+        c.shard_env       = run_shard_env(_opts);
+        c.list_format     = run_list_format(_opts);
 
         return c;
     }
@@ -12737,6 +13088,12 @@ NS_INTERNAL
         {
             _opts.watch_run = _c.watch_run;
         }
+
+        // a shard of a split run, and a list's format
+        _opts.shard       = (_c.shard != nullptr) ? _c.shard : "";
+        _opts.shard_by    = _c.shard_by;
+        _opts.shard_env   = _c.shard_env;
+        _opts.list_format = _c.list_format;
 
         // the filter, copied
         if (_c.filter != nullptr)

@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -171,6 +171,15 @@ struct dj_ostream;
 // program's own file; watch_run is a command run after the change and
 // before the program runs again (--watch-run=CMD), and watch_interval_ms
 // how often a watch looks (--watch-interval=MS); test_suite.h, 3.17.
+//   shard, K/N, is the share of the tests a run takes when it is split
+// across machines, the Kth of N from 1 (--shard=K/N); NULL or "" for the
+// whole run. shard_by says how the tests are shared
+// (D_TEST_SUITE_SHARD_BY_*: by each path's hash, dealt in turn in the order
+// they are written, or by the state file's times, --shard-by), and
+// shard_env whether a run that names no shard takes Bazel's
+// (--no-shard-env turns it off). list_format is how a list is written
+// (D_TEST_SUITE_LIST_TEXT, a path a line, or D_TEST_SUITE_LIST_JSON, one
+// JSON document, --list=json); test_suite.h, 3.18.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -235,6 +244,10 @@ struct dj_test_suite_options
     const char*        watch_paths;      // what a watch looks at; "" itself
     const char*        watch_run;        // a command before the next run
     unsigned long      watch_interval_ms;  // how often a watch looks
+    const char*        shard;            // K/N, or NULL for the whole run
+    int                shard_by;         // D_TEST_SUITE_SHARD_BY_*
+    bool               shard_env;        // with no shard, take Bazel's
+    int                list_format;      // D_TEST_SUITE_LIST_*
 };
 
 

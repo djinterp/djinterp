@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -71,6 +71,7 @@ TABLE OF CONTENTS
     25. Probes
     26. Jobs
     27. The developer loop
+    28. Shards and lists
 3.  SPEC
     ----
     1.  The provider
@@ -489,6 +490,24 @@ bool d_tests_test_suite_loop_focus(void);
 bool d_tests_test_suite_loop_watch(void);
 
 bool d_tests_test_suite_loop_flags(void);
+
+// 2.28   Shards and lists
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_shard_parse(void);
+
+bool d_tests_test_suite_shard_split(void);
+
+bool d_tests_test_suite_shard_time(void);
+
+bool d_tests_test_suite_shard_bazel(void);
+
+bool d_tests_test_suite_shard_json(void);
+
+bool d_tests_test_suite_shard_path(void);
+
+bool d_tests_test_suite_shard_imperative(void);
+
+bool d_tests_test_suite_shard_flags(void);
 
 
 //==============================================================================
@@ -1008,6 +1027,29 @@ dj_internal_tests_test_suite_loop_rows[] =
                 "--progress, --durations, --focus, --watch and their kin")
 };
 
+// dj_internal_tests_test_suite_shard_rows
+//   constant: the shards and lists block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_shard_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_shard_parse,
+                "K/N, from 1; one of one, or none, the whole run"),
+    D_TEST_CASE(d_tests_test_suite_shard_split,
+                "by hash, by order and by time, each test to one shard"),
+    D_TEST_CASE(d_tests_test_suite_shard_time,
+                "by the state's times, the longest first; none, by hash"),
+    D_TEST_CASE(d_tests_test_suite_shard_bazel,
+                "Bazel's variables, its file touched; the run's own wins"),
+    D_TEST_CASE(d_tests_test_suite_shard_json,
+                "--list=json: one document, a test a line, escaped"),
+    D_TEST_CASE(d_tests_test_suite_shard_path,
+                "path:PATH picks one test exactly"),
+    D_TEST_CASE(d_tests_test_suite_shard_imperative,
+                "an imperative suite's tests, dealt as the code opens them"),
+    D_TEST_CASE(d_tests_test_suite_shard_flags,
+                "--shard, --shard-by, --shard-env and --list=FORMAT")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1172,6 +1214,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       dj_internal_tests_test_suite_loop_rows,
       sizeof(dj_internal_tests_test_suite_loop_rows) /
           sizeof(dj_internal_tests_test_suite_loop_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
+    { "shard",
+      "shards of a split run, and a list as JSON",
+      dj_internal_tests_test_suite_shard_rows,
+      sizeof(dj_internal_tests_test_suite_shard_rows) /
+          sizeof(dj_internal_tests_test_suite_shard_rows[0]),
       D_TESTS_TEST_SUITE_SHARED }
 };
 

@@ -32,7 +32,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -461,6 +461,12 @@ struct dj_test_suite
                                                      // focus run
     size_t                         unfocused;        // the tests focus left
                                                      // out
+    struct dj_test_shard*          shard;            // its share of a split
+                                                     // run (section 27)
+    bool                           shard_bad;        // its options' shard
+                                                     // was refused
+    size_t                         other_shards;     // the tests left to the
+                                                     // other shards
 };
 
 // D_INTERNAL_TEST_SUITE_ANY_JOBS
@@ -912,6 +918,26 @@ size_t
 d_internal_test_suite_focus_count(
     const struct dj_test_suite_options*      _options,
     const struct dj_test_state*              _rerun,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+);
+
+// a shard's share of a run, defined in section 27, which a spec test's pick,
+// an imperative test's and a spec run's start call
+static
+bool
+d_internal_test_suite_shard_takes(
+    struct dj_test_suite* _suite,
+    const char*           _module,
+    const char*           _block,
+    const char*           _name
+);
+
+static
+bool
+d_internal_test_suite_shard_unready(
+    struct dj_test_suite*                    _suite,
+    const struct dj_test_state*              _state,
     const struct dj_test_module_spec* const* _modules,
     size_t                                   _count
 );
@@ -2402,6 +2428,67 @@ d_internal_test_suite_before_failed(
  * long for the buffer is put together in memory; when there is none, the
  * test runs, as a filter that cannot be judged leaves nothing out.
  */
+// dj_internal_test_suite_lister
+//   struct: what a walk over a spec's rows does with each test the filter
+// picks: names it where its list goes, as text or JSON, adds it to a shard's
+// plan, or counts it; in a focused run, only the tests focus tags, and with
+// a shard, only the shard's.
+struct dj_internal_test_suite_lister
+{
+    const struct dj_test_suite_out* out;     // where it is named; NULL none
+    const char*                     filter;  // the run's filter
+    const struct dj_test_state*     rerun;   // a rerun's state, or NULL
+    bool                            each;    // each case a test of its own
+    bool                            focus;   // only the tests tagged focus
+    struct dj_test_shard*           shard;   // only its tests; may be NULL
+    struct dj_test_shard*           plan;    // each test added to it; NULL
+                                             // none
+    int                             format;  // D_TEST_SUITE_LIST_*
+    size_t                          named;   // the tests named so far
+    bool                            lost;    // memory ran out
+};
+
+/**
+ * @brief A test's path, module/block/test.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in] _module  the module's name; `NULL` is "".
+ * @param[in] _block   the block's name; `NULL` is "".
+ * @param[in] _name    the test's name; `NULL` is "".
+ * @return the path, or `NULL` when memory ran out.
+ */
+static
+char*
+d_internal_test_suite_path_of(
+    const char* _module,
+    const char* _block,
+    const char* _name
+)
+{
+    const char* const module = (_module) ? _module : "";
+    const char* const block  = (_block) ? _block : "";
+    const char* const name   = (_name) ? _name : "";
+    const size_t      length = strlen(module) + strlen(block) + strlen(name) +
+                               3u;
+    char* const       path   = (char*)malloc(length);
+
+    // no memory
+    if (!path)
+    {
+        return NULL;
+    }
+
+    (void)snprintf(path,
+                   length,
+                   "%s/%s/%s",
+                   module,
+                   block,
+                   name);
+
+    return path;
+}
+
 static
 bool
 d_internal_test_suite_selected(
@@ -2611,7 +2698,21 @@ d_internal_test_suite_unpicked(
             test->name,
             test->tags))
     {
-        return false;
+        // a shard's, as the code opens it; another shard's is counted
+        if (d_internal_test_suite_shard_takes(
+                _suite,
+                (_suite->open_module != D_INTERNAL_TEST_SUITE_NONE)
+                    ? _suite->nodes[_suite->open_module].name
+                    : NULL,
+                (_suite->open_block != D_INTERNAL_TEST_SUITE_NONE)
+                    ? _suite->nodes[_suite->open_block].name
+                    : NULL,
+                test->name))
+        {
+            return false;
+        }
+
+        _suite->other_shards++;
     }
 
     test->paused  = true;
@@ -3909,6 +4010,7 @@ d_test_suite_free(
     d_test_stream_free((struct dj_test_stream*)_suite->streams[0]);
     d_test_stream_free((struct dj_test_stream*)_suite->streams[1]);
     d_internal_test_suite_unwatch(_suite);
+    d_test_shard_free(_suite->shard);
 
     // the run's scope, and any of its tests' left open, closed
     (void)d_test_scope_close(_suite->scope,
@@ -4015,6 +4117,12 @@ d_test_suite_options_init(
     _options->watch_interval_ms =
         (unsigned long)D_INTERNAL_TEST_SUITE_WATCH_INTERVAL;
 
+    // a shard of a split run, and a list's format (test_suite.h, 3.18)
+    _options->shard       = D_CFG_TEST_SHARD;
+    _options->shard_by    = D_INTERNAL_TEST_SUITE_SHARD_BY;
+    _options->shard_env   = (D_INTERNAL_TEST_SUITE_SHARD_ENV != 0);
+    _options->list_format = D_INTERNAL_TEST_SUITE_LIST_FORMAT;
+
     return;
 }
 
@@ -4053,7 +4161,9 @@ d_internal_test_suite_synopsis(
         "          [--jobs=N] [--jobs-mode=MODE] [--jobs-report=HOW]\n"
         "          [--jobs-order=HOW] [--progress=HOW] [--durations=N]\n"
         "          [--focus | --no-focus] [--watch[=PATHS]]\n"
-        "          [--watch-run=CMD] [--watch-interval=MS] [--help]\n",
+        "          [--watch-run=CMD] [--watch-interval=MS]\n"
+        "          [--shard=K/N] [--shard-by=HOW] [--no-shard-env]\n"
+        "          [--list=FORMAT] [--help]\n",
         (_program) ? _program : "tests");
 
     return;
@@ -4121,7 +4231,16 @@ d_internal_test_suite_usage_loop(
         "  --watch-run=CMD     run CMD after a change, say the build, and\n"
         "                      the program again only when it succeeds\n"
         "  --watch-interval=MS how often a watch looks, 10 to 60000\n"
-        "                      milliseconds; 500 by default\n");
+        "                      milliseconds; 500 by default\n"
+        "  --shard=K/N         run the Kth of N shards of the tests, from\n"
+        "                      1; --no-shard runs them all\n"
+        "  --shard-by=HOW      hash (the default), each path's; order,\n"
+        "                      dealt in turn as written; or time, by\n"
+        "                      --state's times\n"
+        "  --no-shard-env      leave Bazel's shard variables alone;\n"
+        "                      --shard-env takes them (the default)\n"
+        "  --list=FORMAT       text (as --list) or json: one document, a\n"
+        "                      test a line, for tools\n");
 
     return;
 }
@@ -4152,7 +4271,8 @@ d_internal_test_suite_usage(
         "  --filter=LIST       run only the tests the patterns pick, each\n"
         "                      a part of a test's module/block/test path\n"
         "                      or, with * or ?, a glob over all of it,\n"
-        "                      or tag:NAME for the tests with a tag;\n"
+        "                      or tag:NAME for the tests with a tag, or\n"
+        "                      path:PATH for the one test at PATH;\n"
         "                      commas between them, and - before one to\n"
         "                      leave out what it matches\n"
         "  --list              name the tests a run would run, a path a\n"
@@ -4547,6 +4667,24 @@ d_internal_test_suite_parse_order_setting(
         return 1;
     }
 
+    // a list in a format: text, or JSON for tools (3.18)
+    if (strncmp(_arg,
+                "--list=",
+                7) == 0)
+    {
+        const bool text = (strcmp(_arg + 7,
+                                  "text") == 0);
+        const bool json = (strcmp(_arg + 7,
+                                  "json") == 0);
+
+        _options->list        = ( (text) ||
+                                  (json) );
+        _options->list_format = (json) ? D_TEST_SUITE_LIST_JSON
+                                       : D_TEST_SUITE_LIST_TEXT;
+
+        return (_options->list) ? 1 : 0;
+    }
+
     // shuffled, or as written
     if ( (strcmp(_arg,
                  "--shuffle") == 0) ||
@@ -4721,6 +4859,78 @@ d_internal_test_suite_parse_watch(
 }
 
 /**
+ * @brief Reads a shard's settings (3.18): which shard, how the tests are
+ *        shared, and whether Bazel's variables count.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_shard(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // the Kth of N, or the whole run
+    if (strncmp(_arg,
+                "--shard=",
+                8) == 0)
+    {
+        _options->shard = _arg + 8;
+
+        return (d_test_shard_parse(_arg + 8,
+                                   NULL,
+                                   NULL)) ? 1 : 0;
+    }
+
+    if (strcmp(_arg,
+               "--no-shard") == 0)
+    {
+        _options->shard = NULL;
+
+        return 1;
+    }
+
+    // how the tests are shared
+    if (strncmp(_arg,
+                "--shard-by=",
+                11) == 0)
+    {
+        const char* const how = _arg + 11;
+        const int         by  = (strcmp(how,
+                                        "hash") == 0)
+                                    ? D_TEST_SUITE_SHARD_BY_HASH
+                                : (strcmp(how,
+                                          "order") == 0)
+                                    ? D_TEST_SUITE_SHARD_BY_ORDER
+                                : (strcmp(how,
+                                          "time") == 0)
+                                    ? D_TEST_SUITE_SHARD_BY_TIME
+                                    : -1;
+
+        _options->shard_by = (by >= 0) ? by : _options->shard_by;
+
+        return (by >= 0) ? 1 : 0;
+    }
+
+    // Bazel's variables, taken or left alone
+    if ( (strcmp(_arg,
+                 "--shard-env") == 0) ||
+         (strcmp(_arg,
+                 "--no-shard-env") == 0) )
+    {
+        _options->shard_env = (_arg[2] == 's');
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads one of the developer loop's settings (3.17): the progress
  *        shown, the slowest tests listed, focus, and a watch's.
  *
@@ -4785,8 +4995,13 @@ d_internal_test_suite_parse_loop(
         return 1;
     }
 
-    return d_internal_test_suite_parse_watch(_options,
-                                             _arg);
+    const int watch = d_internal_test_suite_parse_watch(_options,
+                                                        _arg);
+
+    // a shard's, after a watch's (3.18)
+    return (watch != -1) ? watch
+                         : d_internal_test_suite_parse_shard(_options,
+                                                             _arg);
 }
 
 /**
@@ -5729,8 +5944,13 @@ d_test_suite_set_options(
 
     _suite->options = *_options;
 
-    // a run that lists its slowest tests times them (section 26)
-    if (_suite->options.durations != 0u)
+    // a run that lists its slowest tests times them (section 26), and so
+    // does a run shared out by time, so its state file keeps the times the
+    // next one shares by (section 27)
+    if ( (_suite->options.durations != 0u) ||
+         ( (_suite->options.shard_by == D_TEST_SUITE_SHARD_BY_TIME)  &&
+           (_suite->options.state)                                   &&
+           (_suite->options.state[0] != '\0') ) )
     {
         _suite->options.timing = true;
     }
@@ -5754,6 +5974,12 @@ d_test_suite_set_options(
     d_test_progress_end(&_suite->progress);
     d_test_progress_begin(&_suite->progress,
                           &_suite->options);
+
+    // the share of a split run the suite takes (section 27)
+    d_test_shard_free(_suite->shard);
+    _suite->shard     = NULL;
+    _suite->shard_bad = (d_test_shard_begin(&_suite->shard,
+                                            &_suite->options) != 0);
 
     return;
 }
@@ -7940,6 +8166,62 @@ d_internal_test_suite_case_name(
 }
 
 /**
+ * @brief Whether a spec run picks a test: its filter and a rerun select it,
+ *        focus, in a focused run, tags it, and the run's shard takes it;
+ *        counting those focus and the shard leave out.
+ *
+ * @param[in,out] _suite   the suite.
+ * @param[in]     _module  the module's name.
+ * @param[in]     _block   the block's name.
+ * @param[in]     _name    the test's name: the row's, or name[case].
+ * @param[in]     _tags    its tags, its block's and module's with them.
+ * @return `true` when it does.
+ */
+static
+bool
+d_internal_test_suite_picked(
+    struct dj_test_suite* _suite,
+    const char*           _module,
+    const char*           _block,
+    const char*           _name,
+    const char*           _tags
+)
+{
+    // the filter, and a rerun
+    if (!d_internal_test_suite_selected(_suite->options.filter,
+                                        d_internal_test_suite_rerun(_suite),
+                                        _module,
+                                        _block,
+                                        _name,
+                                        _tags))
+    {
+        return false;
+    }
+
+    // a focused run leaves out the tests focus does not tag, and counts them
+    if ( (_suite->focus) &&
+         (!d_internal_test_suite_focused(_tags)) )
+    {
+        _suite->unfocused++;
+
+        return false;
+    }
+
+    // a shard leaves the other shards' tests to them, and counts them
+    if (!d_internal_test_suite_shard_takes(_suite,
+                                           _module,
+                                           _block,
+                                           _name))
+    {
+        _suite->other_shards++;
+
+        return false;
+    }
+
+    return true;
+}
+
+/**
  * @brief Runs one test of a spec block, when the filter selects it, opening
  *        the module and the block first where they are not open.
  *
@@ -7970,22 +8252,11 @@ d_internal_test_suite_add_test(
                                                          _module,
                                                          _block,
                                                          _test);
-    bool        picked =
-        d_internal_test_suite_selected(_suite->options.filter,
-                                       d_internal_test_suite_rerun(_suite),
-                                       _module->name,
-                                       _block->name,
-                                       _name,
-                                       tags);
-
-    // a focused run leaves out the tests focus does not tag, and counts them
-    if ( (picked)         &&
-         (_suite->focus)  &&
-         (!d_internal_test_suite_focused(tags)) )
-    {
-        picked = false;
-        _suite->unfocused++;
-    }
+    const bool  picked = d_internal_test_suite_picked(_suite,
+                                                      _module->name,
+                                                      _block->name,
+                                                      _name,
+                                                      tags);
 
 #if D_INTERNAL_TEST_SUITE_ANY_JOBS
     // a jobs run collects the test, to hand it out (section 25)
@@ -8504,7 +8775,8 @@ d_internal_test_suite_tally(
         }
     }
 
-    _summary->tests_unfocused = _suite->unfocused;
+    _summary->tests_unfocused    = _suite->unfocused;
+    _summary->tests_other_shards = _suite->other_shards;
 
     // each kept check that rewrote its expected text
     for (size_t r = 0; r < _suite->record_count; r++)
@@ -9523,6 +9795,22 @@ d_internal_test_suite_print_notes(
             (_summary->tests_focus_forbidden == 1u) ? "test" : "tests");
     }
 
+    // the shard the run was, and the tests left to the others (section 27)
+    if (_suite->shard)
+    {
+        char how[128] = {0};
+
+        (void)d_test_shard_describe(_suite->shard,
+                                    how,
+                                    sizeof(how));
+        d_internal_test_suite_out_printf(
+            _out,
+            "  shard:   %s: %lu %s the other shards'\n",
+            how,
+            (unsigned long)_summary->tests_other_shards,
+            (_summary->tests_other_shards == 1u) ? "test is" : "tests are");
+    }
+
     // leak checks asked for, with nothing to make them
     if (_suite->leak_told)
     {
@@ -9633,9 +9921,10 @@ d_internal_test_suite_report(
 }
 
 /**
- * @brief Names a suite's tests, a path a line, in the order they were
- *        opened, as a list run gives them in place of its report: those the
- *        filter left out are not named.
+ * @brief Names a suite's tests, in the order they were opened, a path a
+ *        line or as a JSON document (3.18), as a list run gives them in
+ *        place of its report: those the filter or the shard left out are not
+ *        named. A test the code opens has no place a list could name.
  *
  * @param[in] _suite   the suite.
  * @param[in] _out     the destination.
@@ -9653,6 +9942,17 @@ d_internal_test_suite_list_nodes(
 {
     const char* module = "";
     const char* block  = "";
+    const bool  json   = (_suite->options.list_format ==
+                          D_TEST_SUITE_LIST_JSON);
+    size_t      named  = 0u;
+    bool        lost   = false;
+
+    // a JSON list's first line
+    if (json)
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       D_TEST_SUITE_LIST_JSON_HEAD "\n");
+    }
 
     // each node, the headings remembered for the tests under them
     for (size_t i = 0; i < _suite->node_count; i++)
@@ -9669,7 +9969,8 @@ d_internal_test_suite_list_nodes(
         {
             block = name;
         }
-        else if (!node->omitted)
+        else if ( (!node->omitted) &&
+                  (!json) )
         {
             d_internal_test_suite_out_printf(_out,
                                              "%s/%s/%s\n",
@@ -9677,9 +9978,38 @@ d_internal_test_suite_list_nodes(
                                              block,
                                              name);
         }
+        else if (!node->omitted)
+        {
+            char* const object = d_test_list_json(module,
+                                                  block,
+                                                  name,
+                                                  node->descriptor,
+                                                  node->tags,
+                                                  0u,
+                                                  NULL,
+                                                  0u);
+
+            lost = ( (lost) ||
+                     (!object) );
+            d_internal_test_suite_out_printf(_out,
+                                             "%s%s",
+                                             (named++ != 0u) ? ",\n" : "",
+                                             (object) ? object : "{}");
+            free(object);
+        }
     }
 
-    return ( (_opened) &&
+    // a JSON list's last line
+    if (json)
+    {
+        d_internal_test_suite_out_puts(
+            _out,
+            (named != 0u) ? "\n" D_TEST_SUITE_LIST_JSON_TAIL "\n"
+                          : D_TEST_SUITE_LIST_JSON_TAIL "\n");
+    }
+
+    return ( (_opened)  &&
+             (!lost)    &&
              (!_suite->error) ) ? D_TEST_SUITE_EXIT_PASSED
                                 : D_TEST_SUITE_EXIT_ERROR;
 }
@@ -11966,6 +12296,7 @@ d_internal_test_suite_add_summary(
     _total->tests_unresolved  += _summary->tests_unresolved;
     _total->tests_unfocused   += _summary->tests_unfocused;
     _total->tests_focus_forbidden += _summary->tests_focus_forbidden;
+    _total->tests_other_shards    += _summary->tests_other_shards;
 
     return;
 }
@@ -12409,6 +12740,17 @@ d_internal_test_suite_run_once(
                           _modules,
                           _count) != 0u) );
 
+    // a shard refused, or one whose plan could not be made (section 27)
+    if (d_internal_test_suite_shard_unready(suite,
+                                            _state,
+                                            _modules,
+                                            _count))
+    {
+        d_test_suite_free(suite);
+
+        return -1;
+    }
+
     // a repeated run's own heading
     if (runs > 1)
     {
@@ -12489,44 +12831,163 @@ d_internal_test_suite_run_seed(
 }
 
 /**
+ * @brief Whether a lister takes a test the filter picks: every test, when it
+ *        plans a shard, which it adds the test to; else the tests its shard
+ *        takes, or, with no shard, every one.
+ *
+ * @param[in,out] _lister  the lister.
+ * @param[in]     _module  the module's name.
+ * @param[in]     _block   the block's name.
+ * @param[in]     _name    the test's name: the row's, or name[case].
+ * @return `true` when it does.
+ */
+static
+bool
+d_internal_test_suite_list_takes(
+    struct dj_internal_test_suite_lister* _lister,
+    const char*                           _module,
+    const char*                           _block,
+    const char*                           _name
+)
+{
+    // no shard, and no plan
+    if ( (!_lister->shard) &&
+         (!_lister->plan) )
+    {
+        return true;
+    }
+
+    char* const path = d_internal_test_suite_path_of(_module,
+                                                     _block,
+                                                     _name);
+
+    // no memory for the path
+    if (!path)
+    {
+        _lister->lost = true;
+
+        return false;
+    }
+
+    const bool taken = (_lister->plan)
+                           ? true
+                           : d_test_shard_takes(_lister->shard,
+                                                path);
+
+    // a plan's test, added in the order it is written
+    if ( (_lister->plan) &&
+         (!d_test_shard_add(_lister->plan,
+                            path)) )
+    {
+        _lister->lost = true;
+    }
+
+    free(path);
+
+    return taken;
+}
+
+/**
+ * @brief Names a test a lister takes, where its list goes: its path, or its
+ *        JSON object, a comma before each but the first.
+ *
+ * @param[in,out] _lister  the lister.
+ * @param[in]     _module  the module's spec.
+ * @param[in]     _block   the block's spec.
+ * @param[in]     _test    the row.
+ * @param[in]     _name    the test's name: the row's, or name[case].
+ * @param[in]     _tags    its tags, its block's and module's with them.
+ */
+static
+void
+d_internal_test_suite_list_name(
+    struct dj_internal_test_suite_lister* _lister,
+    const struct dj_test_module_spec*     _module,
+    const struct dj_test_block_spec*      _block,
+    const struct dj_test_case_spec*       _test,
+    const char*                           _name,
+    const char*                           _tags
+)
+{
+    // only counted
+    if (!_lister->out)
+    {
+        return;
+    }
+
+    // a path a line
+    if (_lister->format != D_TEST_SUITE_LIST_JSON)
+    {
+        d_internal_test_suite_out_printf(
+            _lister->out,
+            "%s/%s/%s\n",
+            (_module->name) ? _module->name : "",
+            (_block->name) ? _block->name : "",
+            _name);
+
+        return;
+    }
+
+    char* const json = d_test_list_json(_module->name,
+                                        _block->name,
+                                        _name,
+                                        _test->descriptor,
+                                        _tags,
+                                        _test->timeout_ms,
+                                        NULL,
+                                        0u);
+
+    // no memory for its object
+    if (!json)
+    {
+        _lister->lost = true;
+
+        return;
+    }
+
+    d_internal_test_suite_out_printf(_lister->out,
+                                     "%s%s",
+                                     (_lister->named != 0u) ? ",\n" : "",
+                                     json);
+    _lister->named++;
+    free(json);
+
+    return;
+}
+
+/**
  * @brief Lists a spec row's tests the filter picks: the row's, or, in a run
  *        of a test a case, each of its cases', name[case]; in a focused run,
- *        only when focus tags the row (section 26).
+ *        only when focus tags the row (section 26); and of them, the ones the
+ *        lister's shard takes (section 27).
  *
- * @param[in] _out     the destination; `NULL` only counts.
- * @param[in] _filter  the filter.
- * @param[in] _rerun   a rerun's state, or `NULL`.
- * @param[in] _each    whether each case is a test of its own.
- * @param[in] _focus   whether only the tests tagged focus count.
- * @param[in] _module  the module's spec.
- * @param[in] _block   the block's spec.
- * @param[in] _test    the row.
- * @return how many it named, or would have.
+ * @param[in,out] _lister  what it does with each: names it, adds it to a
+ *                         plan, or counts it.
+ * @param[in]     _module  the module's spec.
+ * @param[in]     _block   the block's spec.
+ * @param[in]     _test    the row.
+ * @return how many it took.
  */
 static
 size_t
 d_internal_test_suite_list_row(
-    const struct dj_test_suite_out*   _out,
-    const char*                       _filter,
-    const struct dj_test_state*       _rerun,
-    bool                              _each,
-    bool                              _focus,
-    const struct dj_test_module_spec* _module,
-    const struct dj_test_block_spec*  _block,
-    const struct dj_test_case_spec*   _test
+    struct dj_internal_test_suite_lister* _lister,
+    const struct dj_test_module_spec*     _module,
+    const struct dj_test_block_spec*      _block,
+    const struct dj_test_case_spec*       _test
 )
 {
     char* const  tags  = d_internal_test_suite_spec_tags(NULL,
                                                          _module,
                                                          _block,
                                                          _test);
-    const size_t cases = ( (_each) &&
+    const size_t cases = ( (_lister->each) &&
                            (_test->each) ) ? d_test_each_count(_test->each)
                                            : 0u;
     size_t       named = 0u;
 
     // a row focus does not tag, in a focused run, names nothing
-    if ( (_focus) &&
+    if ( (_lister->focus) &&
          (!d_internal_test_suite_focused(tags)) )
     {
         free(tags);
@@ -12546,25 +13007,25 @@ d_internal_test_suite_list_row(
         const char* const name = (made) ? made
                                : (_test->name) ? _test->name : "";
 
-        // a test the filter picks
-        if (d_internal_test_suite_selected(_filter,
-                                           _rerun,
-                                           _module->name,
-                                           _block->name,
-                                           name,
-                                           tags))
+        // a test the filter picks, and the shard takes
+        if ( (d_internal_test_suite_selected(_lister->filter,
+                                             _lister->rerun,
+                                             _module->name,
+                                             _block->name,
+                                             name,
+                                             tags)) &&
+             (d_internal_test_suite_list_takes(_lister,
+                                               _module->name,
+                                               _block->name,
+                                               name)) )
         {
             named++;
-
-            if (_out)
-            {
-                d_internal_test_suite_out_printf(
-                    _out,
-                    "%s/%s/%s\n",
-                    (_module->name) ? _module->name : "",
-                    (_block->name) ? _block->name : "",
-                    name);
-            }
+            d_internal_test_suite_list_name(_lister,
+                                            _module,
+                                            _block,
+                                            _test,
+                                            name,
+                                            tags);
         }
 
         free(made);
@@ -12576,8 +13037,146 @@ d_internal_test_suite_list_row(
 }
 
 /**
- * @brief Names the tests a spec run would run, a path a line, in its order,
- *        and runs none: no hook, listener or test function is called.
+ * @brief Walks a spec's rows in the order they are written, each with a
+ *        lister: what focus counts and a shard's plan is made over.
+ *
+ * @param[in,out] _lister   the lister.
+ * @param[in]     _modules  the module specs; `NULL` holds none.
+ * @param[in]     _count    how many there are.
+ * @return how many tests it took.
+ */
+static
+size_t
+d_internal_test_suite_walk_rows(
+    struct dj_internal_test_suite_lister*    _lister,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+)
+{
+    size_t found = 0u;
+
+    // each module's blocks' rows
+    for (size_t m = 0; ( (_modules) && (m < _count) ); m++)
+    {
+        const struct dj_test_module_spec* const module = _modules[m];
+
+        for (size_t b = 0; ( (module) && (b < module->count) ); b++)
+        {
+            const struct dj_test_block_spec* const block = &module->blocks[b];
+
+            for (size_t t = 0; t < block->count; t++)
+            {
+                found += d_internal_test_suite_list_row(_lister,
+                                                        module,
+                                                        block,
+                                                        &block->tests[t]);
+            }
+        }
+    }
+
+    return found;
+}
+
+/**
+ * @brief Plans a list's shard over the tests the list picks, as they are
+ *        written, and leaves the lister taking the shard's own.
+ *
+ * @param[in,out] _lister   the lister, its filter, rerun and focus set.
+ * @param[in,out] _shard    the shard; `NULL` for the whole run.
+ * @param[in]     _state    the state's times, for a shard by time.
+ * @param[in]     _modules  the module specs.
+ * @param[in]     _count    how many there are.
+ */
+static
+void
+d_internal_test_suite_list_plan(
+    struct dj_internal_test_suite_lister*    _lister,
+    struct dj_test_shard*                    _shard,
+    const struct dj_test_state*              _state,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+)
+{
+    _lister->plan = _shard;
+    (void)d_internal_test_suite_walk_rows(_lister,
+                                          _modules,
+                                          _count);
+    _lister->plan  = NULL;
+    _lister->shard = _shard;
+
+    // no memory for the plan
+    if ( (!_lister->lost) &&
+         (!d_test_shard_plan(_shard,
+                             _state)) )
+    {
+        _lister->lost = true;
+    }
+
+    return;
+}
+
+/**
+ * @brief Lists a module's tests the lister takes, its blocks and their rows
+ *        in the run's order.
+ *
+ * @param[in,out] _lister  the lister.
+ * @param[in]     _module  the module's spec.
+ * @param[in]     _seed    the seed; 0 for as written.
+ * @param[in]     _first   a state whose failures go first, or `NULL`.
+ */
+static
+void
+d_internal_test_suite_list_module(
+    struct dj_internal_test_suite_lister* _lister,
+    const struct dj_test_module_spec*     _module,
+    uint32_t                              _seed,
+    const struct dj_test_state*           _first
+)
+{
+    size_t* const blocks = d_internal_test_suite_arrange(
+                               _module->count,
+                               _seed,
+                               _first,
+                               _module->name,
+                               NULL,
+                               d_internal_test_suite_block_name_at,
+                               _module->blocks);
+
+    // each block's rows, in the run's order
+    for (size_t b = 0; b < _module->count; b++)
+    {
+        const struct dj_test_block_spec* const block =
+            &_module->blocks[(blocks) ? blocks[b] : b];
+        size_t* const tests = d_internal_test_suite_arrange(
+                                  block->count,
+                                  _seed,
+                                  _first,
+                                  _module->name,
+                                  block->name,
+                                  d_internal_test_suite_test_name_at,
+                                  block->tests);
+
+        for (size_t i = 0; i < block->count; i++)
+        {
+            (void)d_internal_test_suite_list_row(
+                _lister,
+                _module,
+                block,
+                &block->tests[(tests) ? tests[i] : i]);
+        }
+
+        free(tests);
+    }
+
+    free(blocks);
+
+    return;
+}
+
+/**
+ * @brief Names the tests a spec run would run, in its order, a path a line
+ *        or as a JSON document, and runs none: no hook, listener or test
+ *        function is called. A shard's list names its own tests only.
  *
  * @param[in] _out      the destination.
  * @param[in] _options  the options: the filter, and what a state file
@@ -12587,11 +13186,14 @@ d_internal_test_suite_list_row(
  * @param[in] _count    how many there are.
  * @param[in] _seed     the seed; 0 for as written.
  *
+ * @return D_TEST_SUITE_EXIT_PASSED, or D_TEST_SUITE_EXIT_ERROR when the
+ *         options' shard was refused or memory ran out.
+ *
  * The destination is closed after. A seed the clock chose goes to stderr,
  * so the list stays paths.
  */
 static
-void
+int
 d_internal_test_suite_list_specs(
     struct dj_test_suite_out*                _out,
     const struct dj_test_suite_options*      _options,
@@ -12616,6 +13218,8 @@ d_internal_test_suite_list_specs(
                                              rerun,
                                              _modules,
                                              count) != 0u) );
+    struct dj_internal_test_suite_lister lister = {0};
+    struct dj_test_shard*                shard  = NULL;
     size_t* const                     modules =
         d_internal_test_suite_arrange(count,
                                       _seed,
@@ -12625,53 +13229,57 @@ d_internal_test_suite_list_specs(
                                       d_internal_test_suite_module_name_at,
                                       _modules);
 
-    // each module, block and test, in the run's order
+    lister.filter = filter;
+    lister.rerun  = rerun;
+    lister.each   = (_options->each == D_TEST_EACH_TESTS);
+    lister.focus  = focus;
+
+    // a shard's share, planned over the tests as they are written
+    if (d_test_shard_begin(&shard,
+                           _options) != 0)
+    {
+        free(modules);
+        d_internal_test_suite_out_close(_out);
+
+        return D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    d_internal_test_suite_list_plan(&lister,
+                                    shard,
+                                    _state,
+                                    _modules,
+                                    count);
+    lister.out    = _out;
+    lister.format = _options->list_format;
+
+    // a JSON list's first line
+    if (lister.format == D_TEST_SUITE_LIST_JSON)
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       D_TEST_SUITE_LIST_JSON_HEAD "\n");
+    }
+
+    // each module, in the run's order
     for (size_t m = 0; m < count; m++)
     {
-        const struct dj_test_module_spec* const module =
-            _modules[(modules) ? modules[m] : m];
-        size_t* const blocks = d_internal_test_suite_arrange(
-                                   module->count,
-                                   _seed,
-                                   first,
-                                   module->name,
-                                   NULL,
-                                   d_internal_test_suite_block_name_at,
-                                   module->blocks);
+        d_internal_test_suite_list_module(&lister,
+                                          _modules[(modules) ? modules[m]
+                                                             : m],
+                                          _seed,
+                                          first);
+    }
 
-        for (size_t b = 0; b < module->count; b++)
-        {
-            const struct dj_test_block_spec* const block =
-                &module->blocks[(blocks) ? blocks[b] : b];
-            size_t* const tests = d_internal_test_suite_arrange(
-                                      block->count,
-                                      _seed,
-                                      first,
-                                      module->name,
-                                      block->name,
-                                      d_internal_test_suite_test_name_at,
-                                      block->tests);
-
-            for (size_t i = 0; i < block->count; i++)
-            {
-                (void)d_internal_test_suite_list_row(
-                    _out,
-                    filter,
-                    rerun,
-                    (_options->each == D_TEST_EACH_TESTS),
-                    focus,
-                    module,
-                    block,
-                    &block->tests[(tests) ? tests[i] : i]);
-            }
-
-            free(tests);
-        }
-
-        free(blocks);
+    // a JSON list's last line
+    if (lister.format == D_TEST_SUITE_LIST_JSON)
+    {
+        d_internal_test_suite_out_puts(
+            _out,
+            (lister.named != 0u) ? "\n" D_TEST_SUITE_LIST_JSON_TAIL "\n"
+                                 : D_TEST_SUITE_LIST_JSON_TAIL "\n");
     }
 
     free(modules);
+    d_test_shard_free(shard);
     d_internal_test_suite_out_close(_out);
 
     // a seed the clock chose, said where the list is not
@@ -12685,7 +13293,7 @@ d_internal_test_suite_list_specs(
                 (unsigned long)_seed);
     }
 
-    return;
+    return (lister.lost) ? D_TEST_SUITE_EXIT_ERROR : D_TEST_SUITE_EXIT_PASSED;
 }
 
 /**
@@ -12937,15 +13545,16 @@ d_internal_test_suite_listed(
     // a list names the tests, in the first run's order, and runs none
     if (_options->list)
     {
-        d_internal_test_suite_list_specs(_out,
-                                         _options,
-                                         _state,
-                                         _modules,
-                                         _count,
-                                         _seed);
+        const int code = d_internal_test_suite_list_specs(_out,
+                                                          _options,
+                                                          _state,
+                                                          _modules,
+                                                          _count,
+                                                          _seed);
+
         d_test_state_free(_state);
 
-        return D_TEST_SUITE_EXIT_PASSED;
+        return code;
     }
 
     return -1;
@@ -15041,6 +15650,21 @@ d_test_suite_take_stop(void)
         { "none", (int64_t)D_TEST_SUITE_PROGRESS_NONE }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_shard_by_names[] =
+    {
+        { "hash",  (int64_t)D_TEST_SUITE_SHARD_BY_HASH },
+        { "order", (int64_t)D_TEST_SUITE_SHARD_BY_ORDER },
+        { "time",  (int64_t)D_TEST_SUITE_SHARD_BY_TIME }
+    };
+
+    static const struct dj_option_env_name
+    dj_internal_list_format_names[] =
+    {
+        { "json", (int64_t)D_TEST_SUITE_LIST_JSON },
+        { "text", (int64_t)D_TEST_SUITE_LIST_TEXT }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -15290,7 +15914,23 @@ d_test_suite_take_stop(void)
                                     10,
                                     60000,
                                     "how often a watch looks, in "
-                                    "milliseconds")
+                                    "milliseconds"),
+        D_OPTION_ENV_TEXT_KNOB("shard",
+                               D_CFG_TEST_SHARD,
+                               "the share of a split run's tests a run "
+                               "takes, K/N, the Kth of N from 1"),
+        D_OPTION_ENV_CHOICE_KNOB("shard_by",
+                                 dj_internal_shard_by_names,
+                                 D_CFG_TEST_SHARD_BY,
+                                 "how a shard takes its tests: hash, order "
+                                 "or time"),
+        D_OPTION_ENV_BOOL_KNOB("shard_env",
+                               D_CFG_TEST_SHARD_ENV,
+                               "a run that names no shard takes Bazel's"),
+        D_OPTION_ENV_CHOICE_KNOB("list_format",
+                                 dj_internal_list_format_names,
+                                 D_CFG_TEST_LIST_FORMAT,
+                                 "how a list is written: text or json")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -15523,6 +16163,45 @@ d_test_suite_take_stop(void)
                                       _scope,
                                       "watch_interval",
                                       (int64_t)_out->watch_interval_ms);
+
+        return;
+    }
+
+    /**
+     * @brief Reads a shard's settings and a list's format (3.18) from a
+     *        frame.
+     *
+     * @param[in]     _env    the frame.
+     * @param[in]     _scope  the scope.
+     * @param[in,out] _out    the options, each kept where the frame does
+     *                        not declare it.
+     */
+    static
+    void
+    d_internal_test_suite_env_shard(
+        const struct dj_option_env*   _env,
+        uint32_t                      _scope,
+        struct dj_test_suite_options* _out
+    )
+    {
+        _out->shard       = d_internal_test_suite_env_text_or(_env,
+                                                              _scope,
+                                                              "shard",
+                                                              _out->shard);
+        _out->shard_by    = (int)d_internal_test_suite_env_int(
+                                _env,
+                                _scope,
+                                "shard_by",
+                                (int64_t)_out->shard_by);
+        _out->shard_env   = d_internal_test_suite_env_bool(_env,
+                                                           _scope,
+                                                           "shard_env",
+                                                           _out->shard_env);
+        _out->list_format = (int)d_internal_test_suite_env_int(
+                                _env,
+                                _scope,
+                                "list_format",
+                                (int64_t)_out->list_format);
 
         return;
     }
@@ -15894,6 +16573,9 @@ d_test_suite_take_stop(void)
         d_internal_test_suite_env_loop(_env,
                                        _scope,
                                        _out);
+        d_internal_test_suite_env_shard(_env,
+                                        _scope,
+                                        _out);
 
         // a width too narrow for a cut's marks is the narrowest that fits
         if ( (_out->value_width != 0u) &&
@@ -17990,10 +18672,19 @@ d_test_selects_tagged(
                                    (strncmp(pattern,
                                             "tag:",
                                             4u) == 0) );
+            const bool is_path = ( (size > 5u) &&
+                                   (strncmp(pattern,
+                                            "path:",
+                                            5u) == 0) );
             const bool matches = (is_tag)
                                      ? d_test_has_tag(_tags,
                                                       pattern + 4,
                                                       size - 4u)
+                                 : (is_path)
+                                     ? ( (strlen(path) == size - 5u) &&
+                                         (strncmp(path,
+                                                  pattern + 5,
+                                                  size - 5u) == 0) )
                                      : d_internal_test_pattern_matches(
                                            pattern,
                                            size,
@@ -28505,6 +29196,8 @@ d_internal_test_suite_worker_suite(
     options.progress     = D_TEST_SUITE_PROGRESS_NONE;
     options.durations    = 0u;
     options.watch        = false;
+    options.shard        = NULL;
+    options.shard_env    = false;
     d_test_suite_set_options(suite,
                              &options);
     suite->jobs_line = _out;
@@ -30558,33 +31251,16 @@ d_internal_test_suite_focus_count(
     size_t                                   _count
 )
 {
-    const bool each  = (_options->each == D_TEST_EACH_TESTS);
-    size_t     found = 0u;
+    struct dj_internal_test_suite_lister lister = {0};
 
-    // each module's blocks' rows
-    for (size_t m = 0; ( (_modules) && (m < _count) ); m++)
-    {
-        const struct dj_test_module_spec* const module = _modules[m];
+    lister.filter = _options->filter;
+    lister.rerun  = _rerun;
+    lister.each   = (_options->each == D_TEST_EACH_TESTS);
+    lister.focus  = true;
 
-        for (size_t b = 0; ( (module) && (b < module->count) ); b++)
-        {
-            const struct dj_test_block_spec* const block = &module->blocks[b];
-
-            for (size_t t = 0; t < block->count; t++)
-            {
-                found += d_internal_test_suite_list_row(NULL,
-                                                        _options->filter,
-                                                        _rerun,
-                                                        each,
-                                                        true,
-                                                        module,
-                                                        block,
-                                                        &block->tests[t]);
-            }
-        }
-    }
-
-    return found;
+    return d_internal_test_suite_walk_rows(&lister,
+                                           _modules,
+                                           _count);
 }
 
 // dj_internal_test_slow
@@ -31979,4 +32655,1307 @@ d_test_watch_end(
     d_test_watch_free(_watch);
 
     return _code;
+}
+
+
+//==============================================================================
+// 27. SHARDS AND LISTS
+//==============================================================================
+
+// D_INTERNAL_TEST_SHARD_ROOM
+//   constant: the paths a shard's plan holds before it first grows.
+#define D_INTERNAL_TEST_SHARD_ROOM  64u
+
+// dj_test_shard
+//   struct: a shard of a run: which of N it is, how it shares the tests out,
+// and its plan: the paths added in the order they are written, then, once
+// planned, its own, sorted, to look a test up in.
+struct dj_test_shard
+{
+    size_t  index;        // which shard, from 0
+    size_t  count;        // of how many, 2 or more
+    int     by;           // D_TEST_SUITE_SHARD_BY_*, as asked
+    int     used;         // as it is: by time falls to hash without times
+    bool    imperative;   // tests the code opens, which no plan holds
+    bool    planned;      // a plan was made over the paths added
+    char**  paths;        // before the plan: every test added; after it, its
+                          // own, sorted
+    size_t  path_count;
+    size_t  path_room;
+    size_t  added;        // the tests added, all shards'
+    size_t  seen;         // an imperative suite's tests, by order
+};
+
+// dj_internal_test_shard_load
+//   struct: a test a shard by time weighs: its time, its path, and where it
+// was added.
+struct dj_internal_test_shard_load
+{
+    double ns;
+    char*  path;
+    size_t at;
+};
+
+/**
+ * @brief A path's hash, as a shard by hash takes it: FNV-1a over its bytes,
+ *        32 bits, then mixed as MurmurHash3 mixes its last, so its low bits
+ *        are as good as its high.
+ *
+ * @param[in] _path  the path.
+ * @return the hash.
+ */
+static
+uint32_t
+d_internal_test_shard_hash(
+    const char* _path
+)
+{
+    uint32_t hash = 2166136261u;
+
+    // FNV-1a, a byte at a time
+    for (const char* c = _path; *c != '\0'; c++)
+    {
+        hash = (hash ^ (uint32_t)(unsigned char)*c) * 16777619u;
+    }
+
+    hash ^= hash >> 16;
+    hash *= 0x85ebca6bu;
+    hash ^= hash >> 13;
+    hash *= 0xc2b2ae35u;
+    hash ^= hash >> 16;
+
+    return hash;
+}
+
+/**
+ * @brief Reads a whole number, at most D_TEST_SUITE_SHARD_MOST.
+ *
+ * @param[in]  _text   the text, at its first digit.
+ * @param[out] _value  receives the number.
+ * @return the text past the number, or `NULL` when it starts with no digit
+ *         or the number is too large.
+ */
+static
+const char*
+d_internal_test_shard_number(
+    const char* _text,
+    size_t*     _value
+)
+{
+    const char* c     = _text;
+    size_t      value = 0u;
+
+    // each digit, no more than the most shards
+    while ( (*c >= '0') &&
+            (*c <= '9') )
+    {
+        value = (value * 10u) + (size_t)(*c - '0');
+
+        if (value > (size_t)D_TEST_SUITE_SHARD_MOST)
+        {
+            return NULL;
+        }
+
+        c++;
+    }
+
+    // no digit
+    if (c == _text)
+    {
+        return NULL;
+    }
+
+    *_value = value;
+
+    return c;
+}
+
+/*
+d_test_shard_parse
+  K/N, digits alone: no sign, space or other character.
+*/
+bool
+d_test_shard_parse(
+    const char* _text,
+    size_t*     _shard,
+    size_t*     _count
+)
+{
+    size_t shard = 0u;
+    size_t count = 0u;
+
+    // parameter validation
+    if (!_text)
+    {
+        return false;
+    }
+
+    const char* const slash = d_internal_test_shard_number(_text,
+                                                           &shard);
+    const char* const end   = ( (slash) &&
+                                (*slash == '/') )
+                                  ? d_internal_test_shard_number(slash + 1,
+                                                                 &count)
+                                  : NULL;
+
+    // K/N, from 1, K no more than N
+    if ( (!end)          ||
+         (*end != '\0')  ||
+         (shard < 1u)    ||
+         (shard > count) )
+    {
+        return false;
+    }
+
+    if (_shard)
+    {
+        *_shard = shard;
+    }
+
+    if (_count)
+    {
+        *_count = count;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Reads Bazel's shard: TEST_TOTAL_SHARDS, and TEST_SHARD_INDEX, from
+ *        0.
+ *
+ * @param[out] _shard  receives the shard, from 1.
+ * @param[out] _count  receives how many.
+ * @return 1 when they name a shard, 0 when neither is set, and -1 when they
+ *         are set and name none, which is said on the console stream.
+ */
+static
+int
+d_internal_test_shard_bazel(
+    size_t* _shard,
+    size_t* _count
+)
+{
+    char         total[32] = {0};
+    char         index[32] = {0};
+    size_t       count     = 0u;
+    size_t       shard     = 0u;
+    const int    has_total = d_getenv_copy("TEST_TOTAL_SHARDS",
+                                           total,
+                                           sizeof(total),
+                                           NULL);
+    const int    has_index = d_getenv_copy("TEST_SHARD_INDEX",
+                                           index,
+                                           sizeof(index),
+                                           NULL);
+
+    // neither set: no shard of Bazel's
+    if ( (has_total == ENOENT) &&
+         (has_index == ENOENT) )
+    {
+        return 0;
+    }
+
+    const char* const total_end = (has_total == 0)
+                                      ? d_internal_test_shard_number(total,
+                                                                     &count)
+                                      : NULL;
+    const char* const index_end = (has_index == 0)
+                                      ? d_internal_test_shard_number(index,
+                                                                     &shard)
+                                      : NULL;
+
+    // both whole numbers, the index below the count
+    if ( (!total_end)          ||
+         (*total_end != '\0')  ||
+         (!index_end)          ||
+         (*index_end != '\0')  ||
+         (count < 1u)          ||
+         (shard >= count) )
+    {
+        fprintf(D_INTERNAL_TEST_SUITE_CONSOLE,
+                "shard:   TEST_TOTAL_SHARDS=%s and TEST_SHARD_INDEX=%s name "
+                "no shard: the run ends\n",
+                total,
+                index);
+
+        return -1;
+    }
+
+    *_shard = shard + 1u;
+    *_count = count;
+
+    return 1;
+}
+
+/**
+ * @brief Touches the file Bazel names (TEST_SHARD_STATUS_FILE), as it asks a
+ *        runner that shards to: made, or written again empty.
+ */
+static
+void
+d_internal_test_shard_touch(void)
+{
+    char* path = NULL;
+
+    // no such file asked for
+    if (d_getenv_dup("TEST_SHARD_STATUS_FILE",
+                     &path) != 0)
+    {
+        return;
+    }
+
+    if (path[0] != '\0')
+    {
+        FILE* const file = d_internal_test_suite_fopen(path,
+                                                       "wb");
+
+        if (file)
+        {
+            (void)fclose(file);
+        }
+    }
+
+    free(path);
+
+    return;
+}
+
+/*
+d_test_shard_begin
+  The options' shard wins over Bazel's; Bazel's file is touched whenever its
+variables count, so a run Bazel shards with --shard of its own still says it
+shards.
+*/
+int
+d_test_shard_begin(
+    struct dj_test_shard**              _shard,
+    const struct dj_test_suite_options* _options
+)
+{
+    size_t shard = 0u;
+    size_t count = 0u;
+
+    // parameter validation
+    if ( (!_shard) ||
+         (!_options) )
+    {
+        return -1;
+    }
+
+    *_shard = NULL;
+
+    // the options' shard, K/N
+    if ( (_options->shard) &&
+         (_options->shard[0] != '\0') )
+    {
+        if (!d_test_shard_parse(_options->shard,
+                                &shard,
+                                &count))
+        {
+            fprintf(D_INTERNAL_TEST_SUITE_CONSOLE,
+                    "shard:   %s is not K/N, the Kth of N from 1, N at most "
+                    "%lu: the run ends\n",
+                    _options->shard,
+                    (unsigned long)D_TEST_SUITE_SHARD_MOST);
+
+            return -1;
+        }
+    }
+    else if ( (_options->shard_env) &&
+              (d_internal_test_shard_bazel(&shard,
+                                           &count) < 0) )
+    {
+        return -1;
+    }
+
+    // Bazel asks a runner that shards to say so
+    if (_options->shard_env)
+    {
+        d_internal_test_shard_touch();
+    }
+
+    // one shard of one, or none: the whole run
+    if (count < 2u)
+    {
+        return 0;
+    }
+
+    struct dj_test_shard* const made =
+        (struct dj_test_shard*)calloc(1u,
+                                      sizeof(struct dj_test_shard));
+
+    // no memory
+    if (!made)
+    {
+        return -1;
+    }
+
+    made->index = shard - 1u;
+    made->count = count;
+    made->by    = ( (_options->shard_by == D_TEST_SUITE_SHARD_BY_ORDER) ||
+                    (_options->shard_by == D_TEST_SUITE_SHARD_BY_TIME) )
+                      ? _options->shard_by
+                      : D_TEST_SUITE_SHARD_BY_HASH;
+    made->used  = made->by;
+    *_shard     = made;
+
+    return 0;
+}
+
+/*
+d_test_shard_add
+  A shard by hash keeps no path: it takes a test by its path's hash alone.
+*/
+bool
+d_test_shard_add(
+    struct dj_test_shard* _shard,
+    const char*           _path
+)
+{
+    // parameter validation; a shard by hash, or one planned, keeps none
+    if ( (!_shard)                                   ||
+         (!_path)                                    ||
+         (_shard->by == D_TEST_SUITE_SHARD_BY_HASH)  ||
+         (_shard->planned) )
+    {
+        return ( (_shard) &&
+                 (_path) );
+    }
+
+    // room for one more
+    if (_shard->path_count == _shard->path_room)
+    {
+        const size_t room  = (_shard->path_room != 0u)
+                                 ? (_shard->path_room * 2u)
+                                 : D_INTERNAL_TEST_SHARD_ROOM;
+        char** const paths = (char**)realloc(_shard->paths,
+                                             room * sizeof(char*));
+
+        if (!paths)
+        {
+            return false;
+        }
+
+        _shard->paths     = paths;
+        _shard->path_room = room;
+    }
+
+    const size_t length = strlen(_path);
+    char* const  copy   = (char*)malloc(length + 1u);
+
+    // no memory for the copy
+    if (!copy)
+    {
+        return false;
+    }
+
+    memcpy(copy,
+           _path,
+           length + 1u);
+    _shard->paths[_shard->path_count++] = copy;
+    _shard->added++;
+
+    return true;
+}
+
+/**
+ * @brief Orders two paths, as qsort and bsearch take them.
+ *
+ * @param[in] _a  a `char* const*`.
+ * @param[in] _b  another.
+ * @return less than, equal to or greater than 0, as strcmp.
+ */
+static
+int
+d_internal_test_shard_path_order(
+    const void* _a,
+    const void* _b
+)
+{
+    return strcmp(*(char* const*)_a,
+                  *(char* const*)_b);
+}
+
+/**
+ * @brief Orders two tests a shard by time weighs: the longer first, and of
+ *        two as long, by path, so every shard orders them alike.
+ *
+ * @param[in] _a  a `struct dj_internal_test_shard_load*`.
+ * @param[in] _b  another.
+ * @return less than 0 when `_a` comes first, 0 for the same, else more.
+ */
+static
+int
+d_internal_test_shard_load_order(
+    const void* _a,
+    const void* _b
+)
+{
+    const struct dj_internal_test_shard_load* const a =
+        (const struct dj_internal_test_shard_load*)_a;
+    const struct dj_internal_test_shard_load* const b =
+        (const struct dj_internal_test_shard_load*)_b;
+
+    // the longer first
+    if (a->ns != b->ns)
+    {
+        return (a->ns > b->ns) ? -1 : 1;
+    }
+
+    return strcmp(a->path,
+                  b->path);
+}
+
+/**
+ * @brief Whether one shard of a heap comes before another: the less time so
+ *        far, and of two with as much, the lower.
+ *
+ * @param[in] _time  each shard's time so far.
+ * @param[in] _a     a shard.
+ * @param[in] _b     another.
+ * @return `true` when `_a` comes first.
+ */
+static
+bool
+d_internal_test_shard_before(
+    const double* _time,
+    size_t        _a,
+    size_t        _b
+)
+{
+    return ( (_time[_a] < _time[_b]) ||
+             ( (_time[_a] == _time[_b]) &&
+               (_a < _b) ) );
+}
+
+/**
+ * @brief Lets a heap's first shard, whose time grew, sink to its place.
+ *
+ * @param[in,out] _heap   the shards, a heap by time so far.
+ * @param[in]     _count  how many.
+ * @param[in]     _time   each shard's time so far.
+ */
+static
+void
+d_internal_test_shard_sink(
+    size_t*       _heap,
+    size_t        _count,
+    const double* _time
+)
+{
+    size_t at = 0u;
+
+    // to the place where neither child comes before it
+    for (;;)
+    {
+        const size_t left  = (at * 2u) + 1u;
+        const size_t right = left + 1u;
+        size_t       first = at;
+
+        if ( (left < _count) &&
+             (d_internal_test_shard_before(_time,
+                                           _heap[left],
+                                           _heap[first])) )
+        {
+            first = left;
+        }
+
+        if ( (right < _count) &&
+             (d_internal_test_shard_before(_time,
+                                           _heap[right],
+                                           _heap[first])) )
+        {
+            first = right;
+        }
+
+        if (first == at)
+        {
+            return;
+        }
+
+        const size_t held = _heap[at];
+
+        _heap[at]    = _heap[first];
+        _heap[first] = held;
+        at           = first;
+    }
+}
+
+/**
+ * @brief Shares the added tests out by the state's times: the longest
+ *        first, each to the shard with the least time so far, a test with
+ *        no time taken as long as the timed ones on average; marks each
+ *        test the shard keeps with its owner in `_owner`.
+ *
+ * @param[in]  _shard  the shard, its tests added.
+ * @param[in]  _state  the state's times.
+ * @param[out] _owner  receives, for each added test, the shard it goes to.
+ * @return `false` when memory ran out, or no test has a time: then by hash.
+ */
+static
+bool
+d_internal_test_shard_weigh(
+    struct dj_test_shard*       _shard,
+    const struct dj_test_state* _state,
+    size_t*                     _owner
+)
+{
+    const size_t                              n     = _shard->path_count;
+    struct dj_internal_test_shard_load* const loads =
+        (struct dj_internal_test_shard_load*)malloc(
+            (n + 1u) * sizeof(struct dj_internal_test_shard_load));
+    double* const                             time  =
+        (double*)calloc(_shard->count,
+                        sizeof(double));
+    size_t* const                             heap  =
+        (size_t*)malloc(_shard->count * sizeof(size_t));
+    double                                    sum   = 0.0;
+    size_t                                    timed = 0u;
+
+    // the tests' times, as the state holds them
+    for (size_t i = 0; ( (loads) && (i < n) ); i++)
+    {
+        loads[i].path = _shard->paths[i];
+        loads[i].at   = i;
+        loads[i].ns   = 0.0;
+        (void)d_test_state_last(_state,
+                                _shard->paths[i],
+                                &loads[i].ns);
+        sum   += (loads[i].ns > 0.0) ? loads[i].ns : 0.0;
+        timed += (loads[i].ns > 0.0) ? 1u : 0u;
+    }
+
+    // no memory, or no time to share them by
+    if ( (!loads)  ||
+         (!time)   ||
+         (!heap)   ||
+         (timed == 0u) )
+    {
+        free(loads);
+        free(time);
+        free(heap);
+
+        return false;
+    }
+
+    // an untimed test as long as the timed ones on average; the longest
+    // first, each to the shard with the least so far
+    for (size_t i = 0; i < n; i++)
+    {
+        loads[i].ns = (loads[i].ns > 0.0) ? loads[i].ns
+                                          : (sum / (double)timed);
+    }
+
+    qsort(loads,
+          n,
+          sizeof(struct dj_internal_test_shard_load),
+          d_internal_test_shard_load_order);
+
+    for (size_t k = 0; k < _shard->count; k++)
+    {
+        heap[k] = k;
+    }
+
+    for (size_t i = 0; i < n; i++)
+    {
+        const size_t to = heap[0];
+
+        time[to]            += loads[i].ns;
+        _owner[loads[i].at]  = to;
+        d_internal_test_shard_sink(heap,
+                                   _shard->count,
+                                   time);
+    }
+
+    free(loads);
+    free(time);
+    free(heap);
+
+    return true;
+}
+
+/*
+d_test_shard_plan
+  The added paths each go to a shard; the shard keeps its own, sorted, and
+frees the rest. Dealt in turn, the Nth added goes to shard N mod the count.
+*/
+bool
+d_test_shard_plan(
+    struct dj_test_shard*       _shard,
+    const struct dj_test_state* _state
+)
+{
+    // parameter validation; a shard by hash, or one planned, has none to make
+    if ( (!_shard)                                   ||
+         (_shard->by == D_TEST_SUITE_SHARD_BY_HASH)  ||
+         (_shard->planned) )
+    {
+        return true;
+    }
+
+    const size_t  n     = _shard->path_count;
+    size_t* const owner = (size_t*)malloc((n + 1u) * sizeof(size_t));
+    size_t        kept  = 0u;
+
+    // no memory
+    if (!owner)
+    {
+        return false;
+    }
+
+    // dealt in turn, or by time; by hash where no test has a time
+    for (size_t i = 0; i < n; i++)
+    {
+        owner[i] = i % _shard->count;
+    }
+
+    if ( (_shard->by == D_TEST_SUITE_SHARD_BY_TIME) &&
+         (!d_internal_test_shard_weigh(_shard,
+                                       _state,
+                                       owner)) )
+    {
+        for (size_t i = 0; i < n; i++)
+        {
+            owner[i] = (size_t)d_internal_test_shard_hash(_shard->paths[i]) %
+                       _shard->count;
+        }
+
+        _shard->used = D_TEST_SUITE_SHARD_BY_HASH;
+    }
+
+    // the shard's own, kept in order; the rest freed
+    for (size_t i = 0; i < n; i++)
+    {
+        if (owner[i] == _shard->index)
+        {
+            _shard->paths[kept++] = _shard->paths[i];
+        }
+        else
+        {
+            free(_shard->paths[i]);
+        }
+    }
+
+    free(owner);
+    _shard->path_count = kept;
+    _shard->planned    = true;
+
+    if (kept > 1u)
+    {
+        qsort(_shard->paths,
+              kept,
+              sizeof(char*),
+              d_internal_test_shard_path_order);
+    }
+
+    return true;
+}
+
+/*
+d_test_shard_takes
+  A planned shard looks its own up; one with no plan, an imperative suite's,
+takes by hash, or by order the next test as the code opens it.
+*/
+bool
+d_test_shard_takes(
+    struct dj_test_shard* _shard,
+    const char*           _path
+)
+{
+    // no shard takes every test
+    if (!_shard)
+    {
+        return true;
+    }
+
+    const char* const path = (_path) ? _path : "";
+
+    // planned: its own, by path
+    if ( (_shard->planned) &&
+         (_shard->by != D_TEST_SUITE_SHARD_BY_HASH) )
+    {
+        return (bsearch(&path,
+                        _shard->paths,
+                        _shard->path_count,
+                        sizeof(char*),
+                        d_internal_test_shard_path_order) != NULL);
+    }
+
+    // with no plan, a test the code opens: dealt in turn, or by hash
+    if (_shard->by != D_TEST_SUITE_SHARD_BY_HASH)
+    {
+        _shard->imperative = true;
+        _shard->used       = D_TEST_SUITE_SHARD_BY_ORDER;
+
+        if (_shard->by == D_TEST_SUITE_SHARD_BY_ORDER)
+        {
+            return ((_shard->seen++ % _shard->count) == _shard->index);
+        }
+
+        _shard->used = D_TEST_SUITE_SHARD_BY_HASH;
+    }
+
+    return (((size_t)d_internal_test_shard_hash(path) % _shard->count) ==
+            _shard->index);
+}
+
+/*
+d_test_shard_describe
+  "2 of 4, by hash"; "by order"; "by time"; and, where a shard by time had no
+time to go by or met tests the code opens, "by hash (no times)" or "by hash
+(tests the code opens)".
+*/
+size_t
+d_test_shard_describe(
+    const struct dj_test_shard* _shard,
+    char*                       _buffer,
+    size_t                      _size
+)
+{
+    const char* how = "";
+    int         length = 0;
+
+    // no shard: the whole run
+    if (!_shard)
+    {
+        length = snprintf(_buffer,
+                          _size,
+                          "whole");
+
+        return (length > 0) ? (size_t)length : 0u;
+    }
+
+    how = (_shard->used == D_TEST_SUITE_SHARD_BY_ORDER) ? "by order"
+        : (_shard->used == D_TEST_SUITE_SHARD_BY_TIME)  ? "by time"
+        : (_shard->by == D_TEST_SUITE_SHARD_BY_TIME)
+            ? ( (_shard->imperative) ? "by hash (tests the code opens)"
+                                     : "by hash (no times)" )
+            : "by hash";
+    length = snprintf(_buffer,
+                      _size,
+                      "%lu of %lu, %s",
+                      (unsigned long)(_shard->index + 1u),
+                      (unsigned long)_shard->count,
+                      how);
+
+    return (length > 0) ? (size_t)length : 0u;
+}
+
+/*
+d_test_shard_free
+  Its paths, then itself.
+*/
+void
+d_test_shard_free(
+    struct dj_test_shard* _shard
+)
+{
+    // parameter validation
+    if (!_shard)
+    {
+        return;
+    }
+
+    for (size_t i = 0; i < _shard->path_count; i++)
+    {
+        free(_shard->paths[i]);
+    }
+
+    free(_shard->paths);
+    free(_shard);
+
+    return;
+}
+
+/**
+ * @brief Whether a suite's shard takes a test, by its path's parts; a suite
+ *        with no shard takes every test.
+ *
+ * @param[in,out] _suite   the suite.
+ * @param[in]     _module  the module's name; may be `NULL`.
+ * @param[in]     _block   the block's name; may be `NULL`.
+ * @param[in]     _name    the test's name.
+ * @return `true` when it does, or memory ran out for its path.
+ */
+static
+bool
+d_internal_test_suite_shard_takes(
+    struct dj_test_suite* _suite,
+    const char*           _module,
+    const char*           _block,
+    const char*           _name
+)
+{
+    // no shard
+    if (!_suite->shard)
+    {
+        return true;
+    }
+
+    char* const path = d_internal_test_suite_path_of(_module,
+                                                     _block,
+                                                     _name);
+
+    // no memory: the test runs rather than vanish
+    if (!path)
+    {
+        _suite->error = true;
+
+        return true;
+    }
+
+    const bool taken = d_test_shard_takes(_suite->shard,
+                                          path);
+
+    free(path);
+
+    return taken;
+}
+
+/**
+ * @brief Readies a spec run's shard: refused with its options, or planned
+ *        over the tests the run picks, by its filter, a rerun and focus, in
+ *        the order they are written, whatever order it runs them in.
+ *
+ * @param[in,out] _suite    the suite, its options and focus set.
+ * @param[in]     _state    the results remembered between runs, or `NULL`.
+ * @param[in]     _modules  the module specs; `NULL` holds none.
+ * @param[in]     _count    how many there are.
+ * @return `true` when the shard was refused, or memory ran out for its plan:
+ *         the run then ends with an error.
+ */
+static
+bool
+d_internal_test_suite_shard_unready(
+    struct dj_test_suite*                    _suite,
+    const struct dj_test_state*              _state,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+)
+{
+    struct dj_internal_test_suite_lister lister = {0};
+
+    // refused, or no shard
+    if ( (_suite->shard_bad) ||
+         (!_suite->shard) )
+    {
+        return _suite->shard_bad;
+    }
+
+    lister.filter = _suite->options.filter;
+    lister.rerun  = d_internal_test_suite_rerun(_suite);
+    lister.each   = (_suite->options.each == D_TEST_EACH_TESTS);
+    lister.focus  = _suite->focus;
+    lister.plan   = _suite->shard;
+    (void)d_internal_test_suite_walk_rows(&lister,
+                                          _modules,
+                                          _count);
+
+    return ( (lister.lost) ||
+             (!d_test_shard_plan(_suite->shard,
+                                 _state)) );
+}
+
+// dj_internal_test_json
+//   struct: a JSON text being written: its bytes, how many, its room, and
+// whether memory ran out.
+struct dj_internal_test_json
+{
+    char*  text;
+    size_t length;
+    size_t room;
+    bool   lost;
+};
+
+/**
+ * @brief Adds bytes to a JSON text, growing it.
+ *
+ * @param[in,out] _json    the text.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  how many.
+ */
+static
+void
+d_internal_test_json_put(
+    struct dj_internal_test_json* _json,
+    const char*                   _bytes,
+    size_t                        _length
+)
+{
+    // room for them and a terminator
+    if ( (!_json->lost) &&
+         (_json->length + _length + 1u > _json->room) )
+    {
+        const size_t room = (_json->length + _length + 1u) * 2u;
+        char* const  text = (char*)realloc(_json->text,
+                                           room);
+
+        _json->lost = (!text);
+        _json->text = (text) ? text : _json->text;
+        _json->room = (text) ? room : _json->room;
+    }
+
+    // no memory: nothing more is written
+    if (_json->lost)
+    {
+        return;
+    }
+
+    memcpy(_json->text + _json->length,
+           _bytes,
+           _length);
+    _json->length                += _length;
+    _json->text[_json->length]    = '\0';
+
+    return;
+}
+
+/**
+ * @brief Adds a JSON string: the text in quotes, a quote, a backslash and
+ *        each control character escaped, each whole character as it is, and
+ *        a byte that begins none as U+FFFD, so the document is JSON whatever
+ *        the text holds.
+ *
+ * @param[in,out] _json  the text.
+ * @param[in]     _text  the string; `NULL` adds null.
+ */
+static
+void
+d_internal_test_json_string(
+    struct dj_internal_test_json* _json,
+    const char*                   _text
+)
+{
+    char escape[8] = {0};
+
+    // no string
+    if (!_text)
+    {
+        d_internal_test_json_put(_json,
+                                 "null",
+                                 4u);
+
+        return;
+    }
+
+    d_internal_test_json_put(_json,
+                             "\"",
+                             1u);
+
+    // each byte, escaped where JSON asks
+    for (const char* c = _text; *c != '\0'; c++)
+    {
+        const unsigned char byte = (unsigned char)*c;
+
+        if ( (byte == '"') ||
+             (byte == '\\') )
+        {
+            escape[0] = '\\';
+            escape[1] = (char)byte;
+            d_internal_test_json_put(_json,
+                                     escape,
+                                     2u);
+        }
+        else if (byte < 0x20u)
+        {
+            (void)snprintf(escape,
+                           sizeof(escape),
+                           "\\u%04x",
+                           (unsigned int)byte);
+            d_internal_test_json_put(_json,
+                                     escape,
+                                     6u);
+        }
+        else
+        {
+            uint32_t     code_point = 0u;
+            const size_t bytes      = d_internal_test_suite_character(
+                                          c,
+                                          &code_point);
+
+            // a whole character, or the mark for a byte that begins none
+            d_internal_test_json_put(_json,
+                                     (bytes != 0u) ? c : "\\ufffd",
+                                     (bytes != 0u) ? bytes : 6u);
+            c += (bytes != 0u) ? (bytes - 1u) : 0u;
+        }
+    }
+
+    d_internal_test_json_put(_json,
+                             "\"",
+                             1u);
+
+    return;
+}
+
+/**
+ * @brief Whether a word of a test's tags is given before a place in them.
+ *
+ * @param[in] _tags    the tags, words separated by spaces or commas.
+ * @param[in] _at      the place: the word's, within `_tags`.
+ * @param[in] _length  the word's length.
+ * @return `true` when an earlier word is the same.
+ */
+static
+bool
+d_internal_test_json_tag_seen(
+    const char* _tags,
+    const char* _at,
+    size_t      _length
+)
+{
+    const char* c = _tags;
+
+    // each earlier word
+    while (c < _at)
+    {
+        size_t length = 0u;
+
+        while ( (c[length] != '\0')  &&
+                (c[length] != ' ')   &&
+                (c[length] != ',') )
+        {
+            length++;
+        }
+
+        if ( (length == _length) &&
+             (memcmp(c,
+                     _at,
+                     _length) == 0) )
+        {
+            return true;
+        }
+
+        c += (length != 0u) ? length : 1u;
+    }
+
+    return false;
+}
+
+/**
+ * @brief Adds a test's tags as a JSON array of strings: each word, separated
+ *        by spaces or commas, once, in the order given.
+ *
+ * @param[in,out] _json  the text.
+ * @param[in]     _tags  the tags; `NULL` is none.
+ */
+static
+void
+d_internal_test_json_tags(
+    struct dj_internal_test_json* _json,
+    const char*                   _tags
+)
+{
+    const char* c     = (_tags) ? _tags : "";
+    size_t      words = 0u;
+
+    d_internal_test_json_put(_json,
+                             "[",
+                             1u);
+
+    // each word
+    while (*c != '\0')
+    {
+        size_t length = 0u;
+
+        while ( (*c == ' ') ||
+                (*c == ',') )
+        {
+            c++;
+        }
+
+        while ( (c[length] != '\0')  &&
+                (c[length] != ' ')   &&
+                (c[length] != ',') )
+        {
+            length++;
+        }
+
+        // a word not given before it
+        if ( (length != 0u) &&
+             (!d_internal_test_json_tag_seen(_tags,
+                                             c,
+                                             length)) )
+        {
+            char* const word = (char*)malloc(length + 1u);
+
+            if (!word)
+            {
+                _json->lost = true;
+
+                return;
+            }
+
+            memcpy(word,
+                   c,
+                   length);
+            word[length] = '\0';
+            d_internal_test_json_put(_json,
+                                     ", ",
+                                     (words != 0u) ? 2u : 0u);
+            d_internal_test_json_string(_json,
+                                        word);
+            free(word);
+            words++;
+        }
+
+        c += length;
+    }
+
+    d_internal_test_json_put(_json,
+                             "]",
+                             1u);
+
+    return;
+}
+
+/**
+ * @brief Adds a key of a JSON object, after a comma unless it is the first.
+ *
+ * @param[in,out] _json  the text.
+ * @param[in]     _key   the key.
+ */
+static
+void
+d_internal_test_json_key(
+    struct dj_internal_test_json* _json,
+    const char*                   _key
+)
+{
+    d_internal_test_json_put(_json,
+                             ", ",
+                             (_json->length > 1u) ? 2u : 0u);
+    d_internal_test_json_string(_json,
+                                _key);
+    d_internal_test_json_put(_json,
+                             ": ",
+                             2u);
+
+    return;
+}
+
+/**
+ * @brief Adds a JSON number, or null for 0 where 0 means not known.
+ *
+ * @param[in,out] _json     the text.
+ * @param[in]     _value    the number.
+ * @param[in]     _or_null  whether 0 is null.
+ */
+static
+void
+d_internal_test_json_number(
+    struct dj_internal_test_json* _json,
+    unsigned long                 _value,
+    bool                          _or_null
+)
+{
+    char number[32] = {0};
+
+    // not known
+    if ( (_or_null) &&
+         (_value == 0u) )
+    {
+        d_internal_test_json_put(_json,
+                                 "null",
+                                 4u);
+
+        return;
+    }
+
+    (void)snprintf(number,
+                   sizeof(number),
+                   "%lu",
+                   _value);
+    d_internal_test_json_put(_json,
+                             number,
+                             strlen(number));
+
+    return;
+}
+
+/*
+d_test_list_json
+  {"path": ..., "module": ..., "block": ..., "name": ..., "descriptor": ...,
+"tags": [...], "timeout_ms": N, "file": ... or null, "line": N or null}.
+*/
+char*
+d_test_list_json(
+    const char*   _module,
+    const char*   _block,
+    const char*   _name,
+    const char*   _descriptor,
+    const char*   _tags,
+    unsigned long _timeout_ms,
+    const char*   _file,
+    unsigned long _line
+)
+{
+    struct dj_internal_test_json json = {0};
+    char* const                  path = d_internal_test_suite_path_of(_module,
+                                                                      _block,
+                                                                      _name);
+    const char* const            keys[5]   = {"path",
+                                              "module",
+                                              "block",
+                                              "name",
+                                              "descriptor"};
+    const char* const            values[5] = {path,
+                                              (_module) ? _module : "",
+                                              (_block) ? _block : "",
+                                              (_name) ? _name : "",
+                                              (_descriptor) ? _descriptor
+                                                            : ""};
+
+    // no memory for the path
+    if (!path)
+    {
+        return NULL;
+    }
+
+    d_internal_test_json_put(&json,
+                             "{",
+                             1u);
+
+    // its names, then its tags, its limit and its place
+    for (size_t i = 0; i < 5u; i++)
+    {
+        d_internal_test_json_key(&json,
+                                 keys[i]);
+        d_internal_test_json_string(&json,
+                                    values[i]);
+    }
+
+    d_internal_test_json_key(&json,
+                             "tags");
+    d_internal_test_json_tags(&json,
+                              _tags);
+    d_internal_test_json_key(&json,
+                             "timeout_ms");
+    d_internal_test_json_number(&json,
+                                _timeout_ms,
+                                false);
+    d_internal_test_json_key(&json,
+                             "file");
+    d_internal_test_json_string(&json,
+                                _file);
+    d_internal_test_json_key(&json,
+                             "line");
+    d_internal_test_json_number(&json,
+                                _line,
+                                true);
+    d_internal_test_json_put(&json,
+                             "}",
+                             1u);
+    free(path);
+
+    // no memory for the object
+    if (json.lost)
+    {
+        free(json.text);
+
+        return NULL;
+    }
+
+    return json.text;
 }

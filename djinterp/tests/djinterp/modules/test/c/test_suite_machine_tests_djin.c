@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./test_suite_machine_tests.h"  // corresponding header
 
@@ -62,7 +62,8 @@
         "assume",       "deny",            "unknown_probe_fails",
         "list_probes",  "jobs",            "jobs_mode",    "jobs_report",
         "jobs_order",   "progress",        "durations",    "focus_fails",
-        "watch",        "watch_paths",     "watch_run",    "watch_interval"
+        "watch",        "watch_paths",     "watch_run",    "watch_interval",
+        "shard",        "shard_by",        "shard_env",    "list_format"
     };
 
     /**
@@ -133,84 +134,90 @@
         const struct dj_test_suite_options* _b
     )
     {
-        return ( (_a->show == _b->show)                        &&
-                 (_a->table == _b->table)                      &&
-                 (_a->color == _b->color)                      &&
-                 (_a->stream == _b->stream)                    &&
-                 (_a->filter == _b->filter)                    &&
-                 (_a->ostream == _b->ostream)                  &&
-                 (_a->output == _b->output)                    &&
-                 (_a->timing == _b->timing)                    &&
-                 (_a->time_unit == _b->time_unit)              &&
-                 (_a->stop_on_failure == _b->stop_on_failure)  &&
-                 (_a->max_failures == _b->max_failures)        &&
-                 (_a->repeat == _b->repeat)                    &&
-                 (_a->repeat_until == _b->repeat_until)        &&
-                 (_a->update == _b->update)                    &&
-                 (_a->timeout_ms == _b->timeout_ms)            &&
-                 (_a->timeout_mode == _b->timeout_mode)        &&
-                 (_a->listeners == _b->listeners)              &&
-                 (_a->hook_failure == _b->hook_failure)        &&
-                 (_a->paused_tests == _b->paused_tests)        &&
-                 (_a->array_diffs == _b->array_diffs)          &&
-                 (_a->report_junit == _b->report_junit)        &&
-                 (_a->break_on == _b->break_on)                &&
-                 (_a->keep_temp == _b->keep_temp)              &&
-                 (_a->leak_check == _b->leak_check)            &&
-                 (_a->list == _b->list)                        &&
-                 (_a->shuffle == _b->shuffle)                  &&
-                 (_a->seed == _b->seed)                        &&
-                 (_a->report_tap == _b->report_tap)            &&
-                 (_a->report_json == _b->report_json)          &&
-                 (_a->state == _b->state)                      &&
-                 (_a->rerun_failed == _b->rerun_failed)        &&
-                 (_a->failed_first == _b->failed_first)        &&
-                 (_a->value_width == _b->value_width)          &&
-                 (_a->xpass_fails == _b->xpass_fails)          &&
-                 (_a->each == _b->each)                        &&
-                 (_a->snapshot == _b->snapshot)                &&
+        return ( (_a->show == _b->show)                            &&
+                 (_a->table == _b->table)                          &&
+                 (_a->color == _b->color)                          &&
+                 (_a->stream == _b->stream)                        &&
+                 (_a->filter == _b->filter)                        &&
+                 (_a->ostream == _b->ostream)                      &&
+                 (_a->output == _b->output)                        &&
+                 (_a->timing == _b->timing)                        &&
+                 (_a->time_unit == _b->time_unit)                  &&
+                 (_a->stop_on_failure == _b->stop_on_failure)      &&
+                 (_a->max_failures == _b->max_failures)            &&
+                 (_a->repeat == _b->repeat)                        &&
+                 (_a->repeat_until == _b->repeat_until)            &&
+                 (_a->update == _b->update)                        &&
+                 (_a->timeout_ms == _b->timeout_ms)                &&
+                 (_a->timeout_mode == _b->timeout_mode)            &&
+                 (_a->listeners == _b->listeners)                  &&
+                 (_a->hook_failure == _b->hook_failure)            &&
+                 (_a->paused_tests == _b->paused_tests)            &&
+                 (_a->array_diffs == _b->array_diffs)              &&
+                 (_a->report_junit == _b->report_junit)            &&
+                 (_a->break_on == _b->break_on)                    &&
+                 (_a->keep_temp == _b->keep_temp)                  &&
+                 (_a->leak_check == _b->leak_check)                &&
+                 (_a->list == _b->list)                            &&
+                 (_a->shuffle == _b->shuffle)                      &&
+                 (_a->seed == _b->seed)                            &&
+                 (_a->report_tap == _b->report_tap)                &&
+                 (_a->report_json == _b->report_json)              &&
+                 (_a->state == _b->state)                          &&
+                 (_a->rerun_failed == _b->rerun_failed)            &&
+                 (_a->failed_first == _b->failed_first)            &&
+                 (_a->value_width == _b->value_width)              &&
+                 (_a->xpass_fails == _b->xpass_fails)              &&
+                 (_a->each == _b->each)                            &&
+                 (_a->snapshot == _b->snapshot)                    &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->snapshot_path,
-                      _b->snapshot_path))                      &&
+                      _b->snapshot_path))                          &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->snapshot_redact,
-                      _b->snapshot_redact))                    &&
-                 (_a->retries == _b->retries)                  &&
-                 (_a->flaky_fails == _b->flaky_fails)          &&
+                      _b->snapshot_redact))                        &&
+                 (_a->retries == _b->retries)                      &&
+                 (_a->flaky_fails == _b->flaky_fails)              &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->quarantine,
-                      _b->quarantine))                         &&
+                      _b->quarantine))                             &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->assume,
-                      _b->assume))                             &&
+                      _b->assume))                                 &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->deny,
-                      _b->deny))                               &&
+                      _b->deny))                                   &&
                  (_a->unknown_probe_fails ==
-                      _b->unknown_probe_fails)                 &&
-                 (_a->list_probes == _b->list_probes)          &&
-                 (_a->jobs == _b->jobs)                        &&
-                 (_a->jobs_mode == _b->jobs_mode)              &&
-                 (_a->jobs_report == _b->jobs_report)          &&
-                 (_a->jobs_order == _b->jobs_order)            &&
-                 (_a->progress == _b->progress)                &&
-                 (_a->durations == _b->durations)              &&
-                 (_a->focus_fails == _b->focus_fails)          &&
-                 (_a->watch == _b->watch)                      &&
+                      _b->unknown_probe_fails)                     &&
+                 (_a->list_probes == _b->list_probes)              &&
+                 (_a->jobs == _b->jobs)                            &&
+                 (_a->jobs_mode == _b->jobs_mode)                  &&
+                 (_a->jobs_report == _b->jobs_report)              &&
+                 (_a->jobs_order == _b->jobs_order)                &&
+                 (_a->progress == _b->progress)                    &&
+                 (_a->durations == _b->durations)                  &&
+                 (_a->focus_fails == _b->focus_fails)              &&
+                 (_a->watch == _b->watch)                          &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->watch_paths,
-                      _b->watch_paths))                        &&
+                      _b->watch_paths))                            &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->watch_run,
-                      _b->watch_run))                          &&
-                 (_a->watch_interval_ms == _b->watch_interval_ms) );
+                      _b->watch_run))                              &&
+                 (_a->watch_interval_ms == _b->watch_interval_ms)  &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->shard,
+                      _b->shard))                                  &&
+                 (_a->shard_by == _b->shard_by)                    &&
+                 (_a->shard_env == _b->shard_env)                  &&
+                 (_a->list_format == _b->list_format) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 47 rows, named as the options' members, in the documented order
+      - 58 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list, rerun_failed and list_probes have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -227,7 +234,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 54u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 58u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -401,7 +408,9 @@
             "jobs_order=run",       "progress=dots",
             "durations=7",          "focus_fails=true",
             "watch=true",           "watch_paths=src,inc",
-            "watch_run=make",       "watch_interval=250"
+            "watch_run=make",       "watch_interval=250",
+            "shard=2/4",            "shard_by=time",
+            "shard_env=false",      "list_format=json"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -487,6 +496,10 @@
         D_TEST_REQUIRE(strcmp(read.watch_paths, "src,inc") == 0);
         D_TEST_REQUIRE(strcmp(read.watch_run, "make") == 0);
         D_TEST_REQUIRE(read.watch_interval_ms == 250u);
+        D_TEST_REQUIRE(strcmp(read.shard, "2/4") == 0);
+        D_TEST_REQUIRE(read.shard_by == D_TEST_SUITE_SHARD_BY_TIME);
+        D_TEST_REQUIRE(!read.shard_env);
+        D_TEST_REQUIRE(read.list_format == D_TEST_SUITE_LIST_JSON);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

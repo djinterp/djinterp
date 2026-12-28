@@ -16,7 +16,8 @@
 * failed last time first, how a test registers itself, and the developer
 * loop: a mark as each test ends, the slowest tests after the report,
 * whether focus is forbidden, and whether a run waits for a change and runs
-* again.
+* again; and a shard of a split run, how it takes its tests, whether Bazel's
+* variables name it, and how a list is written.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -55,7 +56,7 @@
 * paused tests, array diffs, the debugger stop, kept temporary directories,
 * unchecked exception and ending checks, a run's jobs and whether worker
 * processes and threads are built, the developer loop (progress, the slowest
-* tests, focus, watch), and the test djin.
+* tests, focus, watch), shards and lists, and the test djin.
 *
 *
 * requires:  C99   <--> C23, or
@@ -63,7 +64,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -814,6 +815,52 @@
     #error "D_CFG_TEST_WATCH_INTERVAL must be 10 to 60000"
 #endif
 
+// D_CFG_TEST_SHARD
+//   brief: the share of the tests a run takes when it is split across
+// machines, K/N, the Kth of N from 1 (test_suite.h, 3.18). Default "", the
+// whole run.
+#ifndef D_CFG_TEST_SHARD
+    #define D_CFG_TEST_SHARD ""
+#endif  // D_CFG_TEST_SHARD
+
+// D_CFG_TEST_SHARD_BY
+//   brief: how a shard takes its tests: 0 by each path's hash (the default),
+// 1 dealt in turn in the order they are written, 2 by the state file's
+// times.
+#ifndef D_CFG_TEST_SHARD_BY
+    #define D_CFG_TEST_SHARD_BY 0
+#endif  // D_CFG_TEST_SHARD_BY
+
+#if ( (D_CFG_NORM(D_CFG_TEST_SHARD_BY) < 0) ||                                \
+      (D_CFG_NORM(D_CFG_TEST_SHARD_BY) > 2) )
+    #error "D_CFG_TEST_SHARD_BY must be 0 (hash), 1 (order) or 2 (time)"
+#endif
+
+// D_CFG_TEST_SHARD_ENV
+//   brief: a run that names no shard takes Bazel's, TEST_TOTAL_SHARDS and
+// TEST_SHARD_INDEX, and touches TEST_SHARD_STATUS_FILE (1, the default), or
+// leaves them alone (0).
+#ifndef D_CFG_TEST_SHARD_ENV
+    #define D_CFG_TEST_SHARD_ENV 1
+#endif  // D_CFG_TEST_SHARD_ENV
+
+#if ( (D_CFG_NORM(D_CFG_TEST_SHARD_ENV) < 0) ||                               \
+      (D_CFG_NORM(D_CFG_TEST_SHARD_ENV) > 1) )
+    #error "D_CFG_TEST_SHARD_ENV must be 0 or 1"
+#endif
+
+// D_CFG_TEST_LIST_FORMAT
+//   brief: how a list (--list) is written: 0 a path a line (the default), 1
+// one JSON document, a test a line.
+#ifndef D_CFG_TEST_LIST_FORMAT
+    #define D_CFG_TEST_LIST_FORMAT 0
+#endif  // D_CFG_TEST_LIST_FORMAT
+
+#if ( (D_CFG_NORM(D_CFG_TEST_LIST_FORMAT) < 0) ||                             \
+      (D_CFG_NORM(D_CFG_TEST_LIST_FORMAT) > 1) )
+    #error "D_CFG_TEST_LIST_FORMAT must be 0 (text) or 1 (json)"
+#endif
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -1070,6 +1117,19 @@
 //   brief: the resolved wait between a watch's looks.
 #define D_INTERNAL_TEST_SUITE_WATCH_INTERVAL                                   \
     D_CFG_NORM(D_CFG_TEST_WATCH_INTERVAL)
+
+// D_INTERNAL_TEST_SUITE_SHARD_BY
+//   brief: the resolved way a shard takes its tests.
+#define D_INTERNAL_TEST_SUITE_SHARD_BY        D_CFG_NORM(D_CFG_TEST_SHARD_BY)
+
+// D_INTERNAL_TEST_SUITE_SHARD_ENV
+//   brief: the resolved word on Bazel's shard variables.
+#define D_INTERNAL_TEST_SUITE_SHARD_ENV       D_CFG_NORM(D_CFG_TEST_SHARD_ENV)
+
+// D_INTERNAL_TEST_SUITE_LIST_FORMAT
+//   brief: the resolved format of a list.
+#define D_INTERNAL_TEST_SUITE_LIST_FORMAT                                      \
+    D_CFG_NORM(D_CFG_TEST_LIST_FORMAT)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

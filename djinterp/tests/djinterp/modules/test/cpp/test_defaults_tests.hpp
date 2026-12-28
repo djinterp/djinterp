@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_TESTS_
@@ -211,6 +211,7 @@ bool tests_life_memory();
 bool tests_life_registered();
 bool tests_life_parse();
 bool tests_life_loop();
+bool tests_life_shard();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -477,6 +478,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_loop",
                       "marks, the slowest, focus and a watch, as the C "
                       "face's", &tests_life_loop },
+                    { "tests_life_shard",
+                      "shards and lists, as JSON too, as the C face's",
+                      &tests_life_shard },
                 }
             },
         }

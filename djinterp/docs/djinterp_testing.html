@@ -3668,6 +3668,80 @@ the report, and its argv runners watch. Both faces' runners call
 <code>d_test_watch_end</code> and <code>d_test_watch_free</code> for a
 watch (<code>dj_test_watch</code>), which a runner of its own calls too:
 the first before its run, the second with the run's exit code.</p>
+<h3 id="1228-shards-and-lists">12.28 Shards and lists</h3>
+<p>A run split across machines runs one shard of it on each, the Kth of
+N, from 1: each shard takes its share of the tests the run picks, by its
+filter, a rerun and focus, so the N shards together run each such test
+once. A list names a shard's tests, a path a line or as one JSON document,
+for a tool that runs what it names (<code>test_suite.h</code>, 3.18).</p>
+<pre><code>./my_tests --shard=2/4                  # the second of four, by hash
+./my_tests --shard=2/4 --shard-by=order # dealt in turn, as written
+./my_tests --shard=2/4 --shard-by=time --state=ci.state
+./my_tests --list=json                  # one document, a test a line
+./my_tests --filter=path:parse/edges/tests_parse_utf8</code></pre>
+<p><strong>How the tests are shared</strong>
+(<code>--shard-by</code>): by each test's path, hashed (the default),
+so a test keeps its shard as others come and go, and the shards' counts
+are even on average; dealt in turn in the order the tests are written,
+so the counts differ by one at most; or by the times the state file
+holds, the longest first, each to the shard with the least time so far,
+so the shards end together. Every shard must pick the same tests, and a
+shard by time must read the same state file, or a test may run twice or
+not at all. A run shared out by time with a state file times its tests,
+so the file keeps the times the next run shares by; with no state file,
+or no time in it, it shares by hash, and says so. An imperative suite,
+whose code opens its tests, is shared by hash, or dealt in turn as the
+tests open, never by time. A sharded run's summary says which shard it
+was and how many tests were the other shards'; <code>--no-shard</code>
+runs them all.</p>
+<p><strong>A split run's state.</strong> Each shard reads the same state
+file and writes its own tests' results into its copy. The shards' copies
+fold back into one with the script:</p>
+<pre><code>python3 scripts/dtest/dtest_state_merge.py --base=ci.state \
+    --output=ci.state shard1.state shard2.state shard3.state</code></pre>
+<p>With the file the shards started from (<code>--base</code>), a test
+takes the line its shard changed or added, and a test no shard ran keeps
+the base's; with no base, every line of every file is kept, a later
+file's over an earlier one's.</p>
+<p><strong>Bazel.</strong> A run that names no shard takes Bazel's
+(<code>TEST_TOTAL_SHARDS</code>, and <code>TEST_SHARD_INDEX</code> from
+0), and touches the file Bazel names (<code>TEST_SHARD_STATUS_FILE</code>),
+as Bazel asks a runner that shards to. A shard the run names wins over
+Bazel's. <code>--no-shard-env</code>, the environment and
+<code>D_CFG_TEST_SHARD_ENV</code> leave Bazel's variables alone; variables
+that name no shard end the run with an error, as a refused
+<code>--shard</code> does. Elsewhere a CI system's own numbers make the
+flag, or the environment's <code>DJINTERP_TEST_SHARD</code>, a shard
+from 1 as GitLab numbers its parallel jobs:</p>
+<pre><code>./my_tests --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL</code></pre>
+<p><strong>A list as JSON</strong> (<code>--list=json</code>) is one
+document, a test a line:</p>
+<pre><code>{&quot;format&quot;: &quot;djinterp-test-list&quot;, &quot;version&quot;: 1, &quot;tests&quot;: [
+{&quot;path&quot;: &quot;parse/edges/tests_parse_utf8&quot;, &quot;module&quot;: &quot;parse&quot;, &quot;block&quot;: &quot;edges&quot;, &quot;name&quot;: &quot;tests_parse_utf8&quot;, &quot;descriptor&quot;: &quot;...&quot;, &quot;tags&quot;: [&quot;fast&quot;], &quot;timeout_ms&quot;: 0, &quot;file&quot;: null, &quot;line&quot;: null},
+...
+]}</code></pre>
+<p>Each test's object holds its path, module, block and name (a case's,
+<code>name[case]</code>), its descriptor, its tags (its own, its
+block's and its module's, each once), its own time limit (0 for the
+run's), and the file and line it is written at, <code>null</code> where
+they are not known. The filter's pattern <code>path:PATH</code> picks the
+test whose path is <code>PATH</code> exactly, where a plain pattern picks
+every test it is a part of, so a tool runs the one test it listed. A
+shard's list names its own tests only. Each setting is a flag, a knob
+(<code>D_CFG_TEST_SHARD</code>, <code>_SHARD_BY</code>,
+<code>_SHARD_ENV</code>, <code>_LIST_FORMAT</code>), an option and a djin
+row.</p>
+<p><strong>The C++ face.</strong> The same flags fill
+<code>DTestOption::shard</code>, <code>shard_by</code>,
+<code>shard_env</code> and <code>list_format</code>, read by
+<code>run_shard</code> and its kin. Its runs and lists share their tests
+out as the C face's do, through <code>test_suite.h</code>'s functions:
+<code>d_test_shard_parse</code>; <code>d_test_shard_begin</code>, which
+readies a run's shard (<code>dj_test_shard</code>);
+<code>d_test_shard_add</code> and <code>d_test_shard_plan</code>, which
+share the tests out by order or time; <code>d_test_shard_takes</code>,
+<code>d_test_shard_describe</code> and <code>d_test_shard_free</code>;
+and <code>d_test_list_json</code>, a test's line of a JSON list.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4016,7 +4090,26 @@ and <code>--watch-interval</code>, and <code>D_CFG_TEST_PROGRESS</code>,
 <code>_WATCH_PATHS</code>, <code>_WATCH_RUN</code> and
 <code>_WATCH_INTERVAL</code>.
 Added 2027-01-01 (12.27), by the owner's ruling of 2026-12-25:
-<code>scripts/dtest/dtest_watch.py</code> and its options.</p>
+<code>scripts/dtest/dtest_watch.py</code> and its options.
+Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25:
+<code>test_suite.h</code>'s <code>D_TEST_SUITE_SHARD_BY_HASH</code>,
+<code>_ORDER</code> and <code>_TIME</code>,
+<code>D_TEST_SUITE_SHARD_MOST</code>,
+<code>D_TEST_SUITE_LIST_TEXT</code> and <code>_JSON</code>, and
+<code>D_TEST_SUITE_LIST_JSON_HEAD</code> and <code>_TAIL</code>;
+<code>dj_test_shard</code>, <code>d_test_shard_parse</code>,
+<code>_begin</code>, <code>_add</code>, <code>_plan</code>,
+<code>_takes</code>, <code>_describe</code> and <code>_free</code>, and
+<code>d_test_list_json</code>; the summary's
+<code>tests_other_shards</code>; the options' <code>shard</code>,
+<code>shard_by</code>, <code>shard_env</code> and
+<code>list_format</code>, the djin's rows of the same names,
+<code>--shard</code>, <code>--no-shard</code>, <code>--shard-by</code>,
+<code>--shard-env</code>, <code>--no-shard-env</code> and
+<code>--list=FORMAT</code>, the filter's pattern <code>path:PATH</code>,
+and <code>D_CFG_TEST_SHARD</code>, <code>_SHARD_BY</code>,
+<code>_SHARD_ENV</code> and <code>_LIST_FORMAT</code>; and
+<code>scripts/dtest/dtest_state_merge.py</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -4119,7 +4212,12 @@ options <code>progress</code>, <code>durations</code>,
 <code>run_progress</code>, <code>run_durations</code>,
 <code>run_focus_fails</code>, <code>run_watch</code>,
 <code>run_watch_paths</code>, <code>run_watch_run</code> and
-<code>run_watch_interval</code>.</p>
+<code>run_watch_interval</code>.
+Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25: the
+options <code>shard</code>, <code>shard_by</code>, <code>shard_env</code>
+and <code>list_format</code>, and <code>run_shard</code>,
+<code>run_shard_by</code>, <code>run_shard_env</code> and
+<code>run_list_format</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

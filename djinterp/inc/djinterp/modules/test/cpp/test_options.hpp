@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -1124,6 +1124,10 @@ enum class DTestOption
     watch_paths,      // field<std::string>    (what a watch watches)
     watch_run,        // field<std::string>    (a command before it does)
     watch_interval,   // field<unsigned long>  (how often it looks, in ms)
+    shard,            // field<std::string>    (K/N of a split run; "" all)
+    shard_by,         // field<int>            (D_TEST_SUITE_SHARD_BY_*)
+    shard_env,        // field<bool>           (with none, Bazel's shard)
+    list_format,      // field<int>            (D_TEST_SUITE_LIST_*)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1269,6 +1273,10 @@ struct DTestOptionSet
           watch_run(D_CFG_TEST_WATCH_RUN),
           watch_interval(static_cast<unsigned long>(
               D_INTERNAL_TEST_SUITE_WATCH_INTERVAL)),
+          shard(D_CFG_TEST_SHARD),
+          shard_by(D_INTERNAL_TEST_SUITE_SHARD_BY),
+          shard_env(D_INTERNAL_TEST_SUITE_SHARD_ENV != 0),
+          list_format(D_INTERNAL_TEST_SUITE_LIST_FORMAT),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1386,6 +1394,10 @@ struct DTestOptionSet
     std::string             watch_paths;      // watch_paths
     std::string             watch_run;        // watch_run
     unsigned long           watch_interval;   // watch_interval
+    std::string             shard;            // shard
+    int                     shard_by;         // shard_by
+    bool                    shard_env;        // shard_env
+    int                     list_format;      // list_format
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1625,6 +1637,18 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(watch_interval,
                          watch_interval,
                          unsigned long)
+    D_INTERNAL_TEST_SLOT(shard,
+                         shard,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(shard_by,
+                         shard_by,
+                         int)
+    D_INTERNAL_TEST_SLOT(shard_env,
+                         shard_env,
+                         bool)
+    D_INTERNAL_TEST_SLOT(list_format,
+                         list_format,
+                         int)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1938,6 +1962,22 @@ D_INTERNAL_TEST_RO(run_watch_interval,
                    DTestOption::watch_interval,
                    watch_interval,
                    unsigned long)
+D_INTERNAL_TEST_RO(run_shard,
+                   DTestOption::shard,
+                   shard,
+                   std::string)
+D_INTERNAL_TEST_RO(run_shard_by,
+                   DTestOption::shard_by,
+                   shard_by,
+                   int)
+D_INTERNAL_TEST_RO(run_shard_env,
+                   DTestOption::shard_env,
+                   shard_env,
+                   bool)
+D_INTERNAL_TEST_RO(run_list_format,
+                   DTestOption::list_format,
+                   list_format,
+                   int)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

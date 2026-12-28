@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_lifecycle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
@@ -1521,6 +1521,136 @@ bool tests_life_loop()
         ok = D_TD_CHECK(dt::run_watch_paths(o) == "src,inc")           && ok;
         ok = D_TD_CHECK(dt::run_watch_run(o) == "make")                && ok;
         ok = D_TD_CHECK(dt::run_watch_interval(o) == 250u)             && ok;
+    }
+
+    return ok;
+}
+
+// tests_life_shard
+//   shards and lists, as the C face's: three shards run each of nine tests
+// once between them, dealt in turn or by hash, each saying how many were
+// the others'; a refused shard ends the run; a list names a shard's tests,
+// as JSON too; and the flags read into the set.
+bool tests_life_shard()
+{
+    bool                       ok = true;
+    std::vector<dt::DTestSpec> nine{};
+
+    for (int i = 0; i < 9; ++i)
+    {
+        static const char* const names[9] = { "a", "b", "c", "d", "e", "f",
+                                              "g", "h", "i" };
+
+        nine.push_back(spec(names[i], &lf_pass));
+    }
+
+    const dt::DModuleSpec m = of("split", nine);
+
+    // dealt in turn, and by hash: nine tests once between three
+    for (int by = 0; by < 2; ++by)
+    {
+        int ran = 0;
+
+        for (int k = 1; k <= 3; ++k)
+        {
+            held               out;
+            dt::DTestOptionSet o = quiet_options(out);
+
+            o.shard     = std::to_string(k) + "/3";
+            o.shard_by  = (by == 0) ? D_TEST_SUITE_SHARD_BY_ORDER
+                                    : D_TEST_SUITE_SHARD_BY_HASH;
+            o.shard_env = false;
+            g_life.ran  = 0;
+            ok = D_TD_CHECK(dt::run_module(m, "split", nullptr, o) == 0) && ok;
+            ok = D_TD_CHECK( (by != 0) ||
+                             (g_life.ran == 3) )                        && ok;
+            const std::string said =
+                std::to_string(k) + " of 3, by " +
+                ((by == 0) ? "order" : "hash") + ": " +
+                std::to_string(9 - g_life.ran) +
+                ((9 - g_life.ran == 1) ? " test is" : " tests are") +
+                " the other shards'\n";
+
+            ok = D_TD_CHECK(has(out.read(),
+                                said.c_str()))                          && ok;
+            ran += g_life.ran;
+        }
+
+        ok = D_TD_CHECK(ran == 9)                                      && ok;
+    }
+
+    // refused: the run ends with an error, and runs none
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.shard     = "4/3";
+        o.shard_env = false;
+        g_life.ran  = 0;
+        ok = D_TD_CHECK(dt::run_module(m, "split", nullptr, o) ==
+                        D_TEST_SUITE_EXIT_ERROR)                        && ok;
+        ok = D_TD_CHECK(g_life.ran == 0)                               && ok;
+    }
+
+    // a shard's list, as text and as JSON
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.list      = true;
+        o.shard     = "2/3";
+        o.shard_by  = D_TEST_SUITE_SHARD_BY_ORDER;
+        o.shard_env = false;
+        ok = D_TD_CHECK(dt::run_module(m, "split", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(out.read() ==
+                        "split/blk/b\nsplit/blk/e\nsplit/blk/h\n")     && ok;
+
+        held               json;
+        dt::DTestOptionSet j = quiet_options(json);
+
+        j.list        = true;
+        j.list_format = D_TEST_SUITE_LIST_JSON;
+        j.shard       = "3/3";
+        j.shard_by    = D_TEST_SUITE_SHARD_BY_ORDER;
+        j.shard_env   = false;
+        ok = D_TD_CHECK(dt::run_module(m, "split", nullptr, j) == 0)   && ok;
+
+        const std::string text = json.read();
+
+        ok = D_TD_CHECK(text.rfind(D_TEST_SUITE_LIST_JSON_HEAD "\n",
+                                   0) == 0)                             && ok;
+        ok = D_TD_CHECK(has(text,
+                            "{\"path\": \"split/blk/c\", \"module\": "
+                            "\"split\", \"block\": \"blk\", \"name\": "
+                            "\"c\""))                                   && ok;
+        ok = D_TD_CHECK(has(text, "\"split/blk/f\""))                  && ok;
+        ok = D_TD_CHECK(!has(text, "\"split/blk/a\""))                 && ok;
+        ok = D_TD_CHECK(has(text,
+                            "\"line\": null}\n" D_TEST_SUITE_LIST_JSON_TAIL
+                            "\n"))                                     && ok;
+    }
+
+    // the flags, into the set
+    {
+        held               out;
+        dt::DTestOptionSet o    = quiet_options(out);
+        char               a0[] = "tests";
+        char               a1[] = "--shard=2/5";
+        char               a2[] = "--shard-by=time";
+        char               a3[] = "--no-shard-env";
+        char               a4[] = "--list=json";
+        char*              argv[] = { a0, a1, a2, a3, a4 };
+
+        ok = D_TD_CHECK(dt::run_shard(o).empty() ==
+                        (std::string(D_CFG_TEST_SHARD).empty()))        && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(5, argv, o) == 0)       && ok;
+        ok = D_TD_CHECK(dt::run_shard(o) == "2/5")                     && ok;
+        ok = D_TD_CHECK(dt::run_shard_by(o) ==
+                        D_TEST_SUITE_SHARD_BY_TIME)                     && ok;
+        ok = D_TD_CHECK(!dt::run_shard_env(o))                         && ok;
+        ok = D_TD_CHECK(dt::run_list(o))                               && ok;
+        ok = D_TD_CHECK(dt::run_list_format(o) ==
+                        D_TEST_SUITE_LIST_JSON)                         && ok;
     }
 
     return ok;

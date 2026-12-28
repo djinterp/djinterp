@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -182,6 +182,15 @@ TABLE OF CONTENTS
          2.  D_TEST_SUITE_PROGRESS_DOTS
          3.  D_TEST_SUITE_FOCUS_TAG
          4.  D_TEST_SUITE_HAS_WATCH
+    19. Shards and lists
+         1.  D_TEST_SUITE_SHARD_BY_HASH
+         2.  D_TEST_SUITE_SHARD_BY_ORDER
+         3.  D_TEST_SUITE_SHARD_BY_TIME
+         4.  D_TEST_SUITE_SHARD_MOST
+         5.  D_TEST_SUITE_LIST_TEXT
+         6.  D_TEST_SUITE_LIST_JSON
+         7.  D_TEST_SUITE_LIST_JSON_HEAD
+         8.  D_TEST_SUITE_LIST_JSON_TAIL
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -210,6 +219,8 @@ TABLE OF CONTENTS
     7.  The developer loop
          1.  dj_test_progress
          2.  dj_test_watch
+    8.  Shards
+         1.  dj_test_shard
 3.  FUNCTIONS
     ---------
     1.  Lifetime and options
@@ -229,6 +240,7 @@ TABLE OF CONTENTS
     15. Selection and order
     16. Memory between runs
     17. The developer loop
+    18. Shards and lists
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -761,6 +773,54 @@ struct dj_ostream;
     #define D_TEST_SUITE_HAS_WATCH  0
 #endif
 
+// 1.19   Shards and lists
+//------------------------------------------------------------------------------
+// 1.19.1
+// D_TEST_SUITE_SHARD_BY_HASH
+//   constant: a shard takes the tests whose paths hash to it, so a test keeps
+// its shard as others come and go; the shards' counts are even on average.
+// The default (3.18).
+#define D_TEST_SUITE_SHARD_BY_HASH   0
+
+// 1.19.2
+// D_TEST_SUITE_SHARD_BY_ORDER
+//   constant: the tests a run picks are dealt to the shards in turn, in the
+// order they are written, so the shards' counts differ by one at most.
+#define D_TEST_SUITE_SHARD_BY_ORDER  1
+
+// 1.19.3
+// D_TEST_SUITE_SHARD_BY_TIME
+//   constant: the tests a run picks are shared out by the times the state
+// file holds, the longest first, each to the shard with the least time so
+// far, so the shards end together; with no times, by hash.
+#define D_TEST_SUITE_SHARD_BY_TIME   2
+
+// 1.19.4
+// D_TEST_SUITE_SHARD_MOST
+//   constant: the most shards a run is split into.
+#define D_TEST_SUITE_SHARD_MOST      100000u
+
+// 1.19.5
+// D_TEST_SUITE_LIST_TEXT
+//   constant: a list names each test's path, a line each. The default.
+#define D_TEST_SUITE_LIST_TEXT       0
+
+// 1.19.6
+// D_TEST_SUITE_LIST_JSON
+//   constant: a list is one JSON document, a test a line (3.18).
+#define D_TEST_SUITE_LIST_JSON       1
+
+// 1.19.7
+// D_TEST_SUITE_LIST_JSON_HEAD
+//   constant: a JSON list's first line, before its tests.
+#define D_TEST_SUITE_LIST_JSON_HEAD                                            \
+    "{\"format\": \"djinterp-test-list\", \"version\": 1, \"tests\": ["
+
+// 1.19.8
+// D_TEST_SUITE_LIST_JSON_TAIL
+//   constant: a JSON list's last line, after its tests.
+#define D_TEST_SUITE_LIST_JSON_TAIL  "]}"
+
 
 //==============================================================================
 // 2.  TYPES
@@ -797,6 +857,7 @@ struct dj_test_summary
     size_t tests_unresolved;   // tests a fixture could not be up for
     size_t tests_unfocused;    // tests the filter picked that focus left out
     size_t tests_focus_forbidden;  // tests tagged focus in a run forbidding it
+    size_t tests_other_shards;  // tests the filter picked for other shards
 };
 
 // 2.2    Options
@@ -1060,6 +1121,14 @@ struct dj_test_progress
 // made by d_test_watch_begin, and ended by d_test_watch_end or
 // d_test_watch_free.
 struct dj_test_watch;
+
+// 2.8    Shards
+//------------------------------------------------------------------------------
+// 2.8.1
+// dj_test_shard
+//   struct: an opaque shard of a run (--shard=K/N): which of the run's tests
+// it takes. Made by d_test_shard_begin, and freed by d_test_shard_free.
+struct dj_test_shard;
 
 
 //==============================================================================
@@ -1760,10 +1829,11 @@ d_test_suite_take_stop(void);
     // snapshot_path, snapshot_redact, retries, flaky_fails, quarantine,
     // assume, deny, unknown_probe_fails, list_probes, jobs, jobs_mode,
     // jobs_report, jobs_order, progress, durations, focus_fails, watch,
-    // watch_paths, watch_run and watch_interval.
+    // watch_paths, watch_run, watch_interval, shard, shard_by, shard_env and
+    // list_format.
     // A time limit's mode the build has not got is an unbuilt value: binding
     // it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  54u
+    #define D_TEST_SUITE_ENV_VAR_COUNT  58u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -2706,6 +2776,171 @@ d_test_watch_end(
 void
 d_test_watch_free(
     struct dj_test_watch* _watch
+);
+
+// 3.18   Shards and lists
+//------------------------------------------------------------------------------
+// A run split across machines runs a shard of it on each (--shard=K/N, the
+// Kth of N, from 1). Each takes its share of the tests the run picks, by its
+// filter, a rerun and focus, so the N shards together run each such test
+// once, and the summary says how many were the other shards'. How they are
+// shared (--shard-by): by each path's hash (D_TEST_SUITE_SHARD_BY_HASH, the
+// default), dealt in turn in the order the tests are written (_ORDER), or by
+// the times the state file holds (_TIME). Every shard must pick the same
+// tests, and a shard by time must read the same state file, or a test may
+// run twice or not at all; scripts/dtest/dtest_state_merge.py folds the
+// shards' state files into one for the next run. An imperative suite, whose
+// code opens its tests, is shared by hash, or by order as they open; a shard
+// by time with no state, or no time in it, by hash, and the summary says so.
+// A run that names no shard, under Bazel, takes Bazel's (TEST_TOTAL_SHARDS,
+// and TEST_SHARD_INDEX, from 0) and touches the file Bazel names
+// (TEST_SHARD_STATUS_FILE), as Bazel asks a runner that shards to, unless
+// shard_env is off (--no-shard-env, D_CFG_TEST_SHARD_ENV).
+//   A list (--list) names the shard's tests only. As JSON (--list=json) it is
+// one document, D_TEST_SUITE_LIST_JSON_HEAD, then a line a test, each the
+// object d_test_list_json makes and all but the last ending with a comma,
+// then D_TEST_SUITE_LIST_JSON_TAIL. The filter's pattern path:PATH picks the
+// test whose path is PATH exactly, so a tool can run one test it listed.
+// Both faces' runners call the functions below.
+
+/**
+ * @brief Reads a shard: K/N, the Kth of N shards, from 1.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _shard  receives K; may be `NULL`.
+ * @param[out] _count  receives N; may be `NULL`.
+ * @return `true` when the text is K/N, with 1 <= K <= N and N at most
+ *         D_TEST_SUITE_SHARD_MOST.
+ */
+bool
+d_test_shard_parse(
+    const char* _text,
+    size_t*     _shard,
+    size_t*     _count
+);
+
+/**
+ * @brief Readies a run's shard, as its options say: their shard, or, when
+ *        they name none and shard_env is on, Bazel's; with shard_env on, it
+ *        then touches the file Bazel names.
+ *
+ * @warning Allocates: free it with d_test_shard_free.
+ *
+ * @param[out] _shard    receives the shard, or `NULL` when the run is whole:
+ *                       no shard named, or one of one.
+ * @param[in]  _options  the run's options.
+ * @return 0, or -1 when the options' shard is not K/N, Bazel's variables do
+ *         not name a shard (each said on the console stream), or memory ran
+ *         out: the run should end with D_TEST_SUITE_EXIT_ERROR.
+ */
+int
+d_test_shard_begin(
+    struct dj_test_shard**              _shard,
+    const struct dj_test_suite_options* _options
+);
+
+/**
+ * @brief Adds a test the run picks, by its path, in the order the tests are
+ *        written: what a shard by order or by time is planned over, before
+ *        d_test_shard_plan. A shard by hash keeps none.
+ *
+ * @param[in,out] _shard  the shard.
+ * @param[in]     _path   the test's path, module/block/test.
+ * @return `false` when memory ran out.
+ */
+bool
+d_test_shard_add(
+    struct dj_test_shard* _shard,
+    const char*           _path
+);
+
+/**
+ * @brief Shares the tests added out among the shards: dealt in turn, or by
+ *        the state's times; a shard by hash has nothing to plan.
+ *
+ * @param[in,out] _shard  the shard.
+ * @param[in]     _state  the state file's results, for a shard by time; may
+ *                        be `NULL`, and with no time in it, by hash.
+ * @return `false` when memory ran out.
+ */
+bool
+d_test_shard_plan(
+    struct dj_test_shard*       _shard,
+    const struct dj_test_state* _state
+);
+
+/**
+ * @brief Whether a shard takes a test: one its plan gave it, or, with no
+ *        plan, one whose path hashes to it, or, by order, the next test an
+ *        imperative suite opens, dealt in turn.
+ *
+ * @param[in,out] _shard  the shard; `NULL` takes every test.
+ * @param[in]     _path   the test's path.
+ * @return `true` when it does.
+ */
+bool
+d_test_shard_takes(
+    struct dj_test_shard* _shard,
+    const char*           _path
+);
+
+/**
+ * @brief Says which shard it is and how it took its tests, as a report says
+ *        it: "2 of 4, by hash", and why a shard by time could not be.
+ *
+ * @param[in]  _shard   the shard; `NULL` says "whole".
+ * @param[out] _buffer  receives the text, cut to fit; may be `NULL` when
+ *                      `_size` is 0.
+ * @param[in]  _size    its size, the terminator included.
+ * @return the text's whole length, the terminator not counted.
+ */
+size_t
+d_test_shard_describe(
+    const struct dj_test_shard* _shard,
+    char*                       _buffer,
+    size_t                      _size
+);
+
+/**
+ * @brief Frees a shard.
+ *
+ * @param[in] _shard  the shard; `NULL` is ignored.
+ */
+void
+d_test_shard_free(
+    struct dj_test_shard* _shard
+);
+
+/**
+ * @brief One test's line of a JSON list: its object, with no comma and no
+ *        line break: its path, module, block, name, descriptor, tags (the
+ *        test's, its block's and its module's, as words), its own time limit
+ *        (0 for the run's), and the file and line it is written at, null
+ *        where they are not known.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in] _module      the module's name; `NULL` is "".
+ * @param[in] _block       the block's name; `NULL` is "".
+ * @param[in] _name        the test's name, name[case] for a case.
+ * @param[in] _descriptor  what it verifies; `NULL` is "".
+ * @param[in] _tags        its tags, words separated by spaces or commas;
+ *                         may be `NULL`.
+ * @param[in] _timeout_ms  its own time limit.
+ * @param[in] _file        the file it is written in; may be `NULL`.
+ * @param[in] _line        the line; 0 when it is not known.
+ * @return the object, or `NULL` when memory ran out.
+ */
+char*
+d_test_list_json(
+    const char*   _module,
+    const char*   _block,
+    const char*   _name,
+    const char*   _descriptor,
+    const char*   _tags,
+    unsigned long _timeout_ms,
+    const char*   _file,
+    unsigned long _line
 );
 
 
