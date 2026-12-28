@@ -2827,6 +2827,43 @@ lines beneath the check; a check sink with a
 <code>value_format</code> shows a value in place of
 <code>d_test_value_text</code>, as <code>snprintf</code> writes, given
 <code>value_context</code>.</p>
+<h3 id="1215-the-assertion-kit">12.15 The assertion kit</h3>
+<p><code>test_kit.h</code>, which <code>test_suite.h</code> includes,
+gives three checks that look further than one expression, each in the
+three forms (<code>REQUIRE</code> returns false from the test,
+<code>EXPECT</code> goes on, <code>CHECK(suite, ...)</code> records in
+the suite given). Each is a statement: a check that loops, or does an
+action between two readings, has no value to give.</p>
+<pre><code>D_TEST_PLAN(3);
+D_TEST_REQUIRE_CHANGES_BY(queue_length(q), 1, queue_put(q, 7));
+worker_start(q);
+D_TEST_REQUIRE_EVENTUALLY(queue_length(q) == 0, 1000);
+D_TEST_REQUIRE_UNCHANGED(queue_length(q), queue_peek(q));</code></pre>
+<p><strong>Eventually.</strong>
+<code>D_TEST_REQUIRE_EVENTUALLY(expr, ms)</code> looks at
+<code>expr</code>, and again every <code>D_CFG_TEST_POLL_MS</code> (10
+by default) until it holds or <code>ms</code> have passed, one last time
+at the limit, and makes one check, <code>expr, within ms ms</code>. A
+failure says how long it waited and how many times it looked. It is for
+work another thread or process finishes; within one thread a plain check
+says the same, sooner.</p>
+<p><strong>A plan.</strong> <code>D_TEST_PLAN(n)</code> says a test is
+to make <code>n</code> checks, and <code>D_TEST_SUITE_PLAN(suite,
+n)</code> plans the suite's open test. When the test ends, having run
+and not been skipped, another count fails it with a check of its own,
+<code>the test planned n checks - it made m</code>. A plan catches a
+loop that ran fewer times than it should, or a callback that was never
+called. A test that stops early on a failed <code>REQUIRE</code> fails
+already, and the plan says so too. Under the C++ face, and in an
+isolated child, the plan reaches the runner through the check sink's
+<code>plan</code>.</p>
+<p><strong>Changes.</strong>
+<code>D_TEST_REQUIRE_CHANGES_BY(value, by, action)</code> reads
+<code>value</code> as a signed integer, does <code>action</code>, reads
+it again, and holds when it moved by exactly <code>by</code>;
+<code>D_TEST_REQUIRE_UNCHANGED(value, action)</code> holds when it did
+not move. A failure shows the change and both readings, as 12.14's
+checks show their values: <code>change: -1, from 4 to 3</code>.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -2998,7 +3035,17 @@ typed forms, <code>d_test_op_text</code>, <code>d_test_value_text</code>,
 <code>value_context</code>, and the djin's <code>value_width</code>;
 the check sink's <code>check_values</code> and the check event's
 <code>values</code>; <code>--value-width</code>; and
-<code>D_CFG_TEST_VALUE_WIDTH</code>.</p>
+<code>D_CFG_TEST_VALUE_WIDTH</code>.
+Added 2027-01-01 (12.15), by the owner's word of 2026-12-23:
+<code>test_kit.h</code>'s <code>D_TEST_CHECK_</code>,
+<code>D_TEST_EXPECT_</code> and <code>D_TEST_REQUIRE_</code> with
+<code>EVENTUALLY</code>, <code>CHANGES_BY</code> or
+<code>UNCHANGED</code>, <code>D_TEST_PLAN</code> and
+<code>D_TEST_SUITE_PLAN</code>; <code>dj_test_poll</code>,
+<code>d_test_poll_start</code>, <code>_again</code> and
+<code>_check</code>, <code>d_test_suite_plan</code> and
+<code>d_test_changed_by</code>; the check sink's <code>plan</code>; and
+<code>D_CFG_TEST_POLL_MS</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>

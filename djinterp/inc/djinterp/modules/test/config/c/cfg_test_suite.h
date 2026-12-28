@@ -467,6 +467,18 @@
     #error "D_CFG_TEST_VALUE_WIDTH must be 0 (whole) or 12 to 65535"
 #endif
 
+// D_CFG_TEST_POLL_MS
+//   brief: how long D_TEST_*_EVENTUALLY waits between two looks
+// (test_kit.h), in milliseconds. Default 10; 1 to 60000.
+#ifndef D_CFG_TEST_POLL_MS
+    #define D_CFG_TEST_POLL_MS 10
+#endif  // D_CFG_TEST_POLL_MS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_POLL_MS) < 1) ||                                 \
+      (D_CFG_NORM(D_CFG_TEST_POLL_MS) > 60000) )
+    #error "D_CFG_TEST_POLL_MS must be 1 to 60000"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -616,6 +628,10 @@
 //   brief: the resolved value width; 0 for a value whole.
 #define D_INTERNAL_TEST_SUITE_VALUE_WIDTH                                      \
     D_CFG_NORM(D_CFG_TEST_VALUE_WIDTH)
+
+// D_INTERNAL_TEST_SUITE_POLL_MS
+//   brief: the resolved wait between two looks.
+#define D_INTERNAL_TEST_SUITE_POLL_MS         D_CFG_NORM(D_CFG_TEST_POLL_MS)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

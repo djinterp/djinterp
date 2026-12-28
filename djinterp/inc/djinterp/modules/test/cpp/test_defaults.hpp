@@ -1298,7 +1298,8 @@ NS_INTERNAL
     // (kind 0), a skip (1) or a note (2).
     struct DTestRunRecord
     {
-        int         kind;         // 0 a failed check, 1 a skip, 2 a note
+        int         kind;         // 0 a failed check, 1 a skip, 2 a note,
+                                  // 3 a plan, its count the line
         std::string text;         // the check's text, the reason or the note
         std::string message;      // the check's message
         std::string file;         // the check's file
@@ -1336,7 +1337,9 @@ NS_INTERNAL
               said(),
               control(nullptr),
               view(nullptr),
-              records(nullptr)
+              records(nullptr),
+              planned(false),
+              plan(0)
         {
             lock.clear();
         }
@@ -1412,6 +1415,8 @@ NS_INTERNAL
         const DTestRunControl*       control;  // the run, for its listeners
         dj_test_suite_event_node*    view;     // the test's node
         std::vector<DTestRunRecord>* records;  // a child's records, or null
+        bool                         planned;  // whether it has a plan
+        std::size_t                  plan;     // the checks it is to make
     };
 
     /**
@@ -1640,6 +1645,41 @@ NS_INTERNAL
     }
 
     /**
+     * @brief The check sink's plan: the test is to make `_count` checks (a
+     *        record in a child), held to when it finishes.
+     *
+     * @param[in] _context  the test's DTestRunTally.
+     * @param[in] _count    the checks it is to make.
+     */
+    inline
+    void
+    test_run_plan(
+        void*       _context,
+        std::size_t _count
+    )
+    {
+        DTestRunTally* const tally = static_cast<DTestRunTally*>(_context);
+
+        tally->hold();
+        tally->planned = true;
+        tally->plan    = _count;
+
+        // a child keeps it for its parent
+        if (tally->records != nullptr)
+        {
+            DTestRunRecord one{};
+
+            one.kind = 3;
+            one.line = static_cast<int>(_count);
+            tally->records->push_back(static_cast<DTestRunRecord&&>(one));
+        }
+
+        tally->release();
+
+        return;
+    }
+
+    /**
      * @brief The check sink's skip: the test is skipped, its reason kept as a
      *        line (and as a record in a child).
      *
@@ -1817,7 +1857,8 @@ NS_INTERNAL
                                           &test_run_skip,
                                           &test_run_note,
                                           &_tally,
-                                          &test_run_check_values };
+                                          &test_run_check_values,
+                                          &test_run_plan };
 
         return sink;
     }
@@ -1908,8 +1949,9 @@ NS_INTERNAL
      * @param[in]     _returned  what the test returned.
      *
      * Returning false fails the test unless a check already did; a test that
-     * made no check, and was not skipped, is one check of its return; a skip
-     * is neither passed nor failed.
+     * planned its checks (test_kit.h) and made another number fails for it;
+     * a test that made no check, and was not skipped, is one check of its
+     * return; a skip is neither passed nor failed.
      */
     inline
     void
@@ -1918,6 +1960,8 @@ NS_INTERNAL
         bool           _returned
     )
     {
+        const std::size_t made = _tally.checks.load(std::memory_order_relaxed);
+
         // false with no failed check: the return is the failure
         if ( (!_returned) &&
              (_tally.failed.load(std::memory_order_relaxed) == 0) )
@@ -1925,6 +1969,23 @@ NS_INTERNAL
             test_run_fail(_tally,
                           "the test returned false",
                           nullptr,
+                          nullptr,
+                          0);
+        }
+
+        // a plan broken
+        if ( (_tally.planned)   &&
+             (!_tally.skipped)  &&
+             (made != _tally.plan) )
+        {
+            const std::string text = "the test planned " +
+                                     std::to_string(_tally.plan) +
+                                     " checks";
+            const std::string made_text = "it made " + std::to_string(made);
+
+            test_run_fail(_tally,
+                          text.c_str(),
+                          made_text.c_str(),
                           nullptr,
                           0);
         }
@@ -2505,6 +2566,11 @@ NS_INTERNAL
             {
                 test_run_skip(&_tally,
                               one.text.c_str());
+            }
+            else if (one.kind == 3)
+            {
+                test_run_plan(&_tally,
+                              static_cast<std::size_t>(one.line));
             }
             else
             {

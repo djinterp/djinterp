@@ -261,6 +261,7 @@ TABLE OF CONTENTS
                                                    // dj_test_check_values
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
+#include "./test_kit.h"                            // D_TEST_PLAN
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
 #include "./test_suite_options.h"                  // dj_test_suite_options
@@ -791,7 +792,8 @@ struct dj_test_text
 // the thread that made the check.
 //   check_values, after context so a sink of three functions leaves it NULL,
 // takes a check that kept its values (test_compare.h), cut to the default
-// value_width; with none, check takes it without them.
+// value_width; with none, check takes it without them. plan, after it,
+// takes a test's plan (test_kit.h); with none, the plan is dropped.
 struct dj_test_check_sink
 {
     void  (*check)(void*       _context,
@@ -811,6 +813,8 @@ struct dj_test_check_sink
                           const struct dj_test_check_values* _values,
                           const char*                        _file,
                           int                                _line);
+    void  (*plan)(void*  _context,
+                  size_t _count);
 };
 
 // 2.6    Listeners

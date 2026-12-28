@@ -48,6 +48,7 @@
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_setenv
+#include "../../../../../inc/djinterp/c/dtime.h"  // d_sleep_ms
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal, d_file_dup_fd
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create, d_dir_remove_all
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename, d_file_remove
@@ -221,6 +222,8 @@ struct dj_test_suite_node
     bool          scoped;         // a test whose scope is open (test_scope.h)
     size_t        scope;          // that scope's depth
     size_t        leak_mark;      // the leak checker's mark as it started
+    bool          planned;        // a test that said how many checks it makes
+    size_t        plan;           // how many (test_kit.h)
 };
 
 // dj_test_suite_listener
@@ -1230,6 +1233,51 @@ d_internal_test_suite_close_leaks(
 }
 
 /**
+ * @brief Holds a test that ran to its plan (test_kit.h): a count of checks
+ *        that differs is a failed check of its own. A skipped test is not
+ *        held.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _index  the test.
+ */
+static
+void
+d_internal_test_suite_hold_plan(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    const struct dj_test_suite_node* const test = &_suite->nodes[_index];
+    char                                   text[96]    = {0};
+    char                                   message[64] = {0};
+
+    // no plan, a skip, or a plan kept
+    if ( (!test->planned)  ||
+         (test->skipped)   ||
+         (test->checks == test->plan) )
+    {
+        return;
+    }
+
+    (void)snprintf(text,
+                   sizeof(text),
+                   "the test planned %lu checks",
+                   (unsigned long)test->plan);
+    (void)snprintf(message,
+                   sizeof(message),
+                   "it made %lu",
+                   (unsigned long)test->checks);
+    (void)d_internal_test_suite_count(_suite,
+                                      false,
+                                      text,
+                                      message,
+                                      NULL,
+                                      0);
+
+    return;
+}
+
+/**
  * @brief Ends the open test: takes its time, runs the block's after_each,
  *        holds it to its time limit, counts a failure towards the run's
  *        stop, and tells the listeners how it ended.
@@ -1291,11 +1339,13 @@ d_internal_test_suite_close_test(
         free(text);
     }
 
-    // a test that returned past its limit fails
+    // a test that returned past its limit fails, and one that broke its plan
     if (ran)
     {
         d_internal_test_suite_hold_limit(_suite,
                                          index);
+        d_internal_test_suite_hold_plan(_suite,
+                                        index);
     }
 
     test = &_suite->nodes[index];
@@ -5127,13 +5177,14 @@ d_test_suite_set_check_sink(
         }
 
         const struct dj_test_suite_node* const test = &_suite->nodes[index];
-        const int32_t header[5] =
+        const int32_t header[6] =
         {
             0x44545354,                           // "DTST"
             (returned) ? 1 : 0,
             (int32_t)(test->checks - checks),
             (int32_t)(test->checks_failed - failed),
-            (int32_t)(_suite->record_count - _records)
+            (int32_t)(_suite->record_count - _records),
+            (test->planned) ? (int32_t)test->plan : -1
         };
 
         d_internal_test_suite_put(&out,
@@ -5369,14 +5420,14 @@ d_test_suite_set_check_sink(
     {
         const char* at        = _bytes;
         const char* end       = _bytes + _length;
-        int32_t     header[5] = { 0, 0, 0, 0, 0 };
+        int32_t     header[6] = { 0, 0, 0, 0, 0, -1 };
         char*       reason    = NULL;
         const size_t index    = _suite->open_test;
 
         *_ok = false;
 
         // the header and the skip
-        for (size_t i = 0; i < 5; i++)
+        for (size_t i = 0; i < 6; i++)
         {
             if (!d_internal_test_suite_take_int(&at,
                                                 end,
@@ -5397,6 +5448,13 @@ d_test_suite_set_check_sink(
 
         _suite->nodes[index].checks        += (size_t)header[2];
         _suite->nodes[index].checks_failed += (size_t)header[3];
+
+        // the child's plan, held to when the test ends here
+        if (header[5] >= 0)
+        {
+            _suite->nodes[index].planned = true;
+            _suite->nodes[index].plan    = (size_t)header[5];
+        }
 
         if (reason)
         {
@@ -17929,4 +17987,251 @@ d_test_values_lines(
 
     return d_internal_test_values_lines(_values,
                                         (_indent) ? _indent : "");
+}
+
+
+//==============================================================================
+// 16. THE ASSERTION KIT
+//==============================================================================
+
+/*
+d_test_poll_start
+  The clock is the monotonic one the run's times are read from.
+*/
+void
+d_test_poll_start(
+    struct dj_test_poll* _poll,
+    unsigned long        _limit_ms
+)
+{
+    // parameter validation
+    if (!_poll)
+    {
+        return;
+    }
+
+    _poll->started_ns = d_clock_ns();
+    _poll->limit_ms   = _limit_ms;
+    _poll->tries      = 0u;
+
+    return;
+}
+
+/*
+d_test_poll_again
+  The last wait is cut to the time left, so the last look falls at the
+limit, not past it.
+*/
+bool
+d_test_poll_again(
+    struct dj_test_poll* _poll
+)
+{
+    // parameter validation
+    if (!_poll)
+    {
+        return false;
+    }
+
+    _poll->tries++;
+
+    const uint64_t now     = d_clock_ns();
+    const uint64_t elapsed = (now > _poll->started_ns)
+                                 ? (now - _poll->started_ns) / 1000000u
+                                 : 0u;
+
+    // the time is out: no more looks
+    if (elapsed >= (uint64_t)_poll->limit_ms)
+    {
+        return false;
+    }
+
+    const uint64_t left = (uint64_t)_poll->limit_ms - elapsed;
+
+    (void)d_sleep_ms((unsigned long)
+                         ( (left < (uint64_t)D_INTERNAL_TEST_SUITE_POLL_MS)
+                               ? left
+                               : (uint64_t)D_INTERNAL_TEST_SUITE_POLL_MS ));
+
+    return true;
+}
+
+/*
+d_test_poll_check
+  The looks are the tries that failed, and the last one, which held.
+*/
+bool
+d_test_poll_check(
+    struct dj_test_suite*      _suite,
+    const struct dj_test_poll* _poll,
+    bool                       _held,
+    const char*                _expr,
+    const char*                _file,
+    int                        _line
+)
+{
+    char*         text        = NULL;
+    char          message[96] = {0};
+    const char*   expr        = (_expr) ? _expr : "";
+    const size_t  length      = strlen(expr) + 40u;
+    unsigned long limit       = (_poll) ? _poll->limit_ms : 0u;
+
+    text = (char*)malloc(length);
+
+    // the text, "EXPR, within N ms"; no memory, the expression alone
+    if (text)
+    {
+        (void)snprintf(text,
+                       length,
+                       "%s, within %lu ms",
+                       expr,
+                       limit);
+    }
+
+    (void)snprintf(message,
+                   sizeof(message),
+                   "still false after %lu ms, looked %lu times",
+                   limit,
+                   (unsigned long)( (_poll) ? _poll->tries : 0u ));
+
+    (void)d_internal_test_suite_count(d_internal_test_suite_which(_suite),
+                                      _held,
+                                      (text) ? text : expr,
+                                      (_held) ? NULL : message,
+                                      _file,
+                                      _line);
+    free(text);
+
+    return _held;
+}
+
+/*
+d_test_suite_plan
+  A sink that takes plans takes it in place of a suite; one that does not
+drops it, and the plan is not kept.
+*/
+bool
+d_test_suite_plan(
+    struct dj_test_suite* _suite,
+    size_t                _count
+)
+{
+    struct dj_test_suite* const suite = d_internal_test_suite_which(_suite);
+
+    // no suite: the sink's, when it takes plans
+    if (!suite)
+    {
+        if ( (dj_internal_test_suite_sink) &&
+             (dj_internal_test_suite_sink->plan) )
+        {
+            dj_internal_test_suite_sink->plan(
+                dj_internal_test_suite_sink->context,
+                _count);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    // no test open to plan
+    if (suite->open_test == D_INTERNAL_TEST_SUITE_NONE)
+    {
+        return false;
+    }
+
+    suite->nodes[suite->open_test].planned = true;
+    suite->nodes[suite->open_test].plan    = _count;
+
+    return true;
+}
+
+/*
+d_test_changed_by
+  The change is the second reading less the first, computed unsigned, so a
+change past the type's range wraps as two's complement does rather than
+overflowing.
+*/
+bool
+d_test_changed_by(
+    struct dj_test_suite* _suite,
+    D_INTERNAL_TEST_INT   _before,
+    D_INTERNAL_TEST_INT   _after,
+    D_INTERNAL_TEST_INT   _by,
+    const char*           _value_text,
+    const char*           _by_text,
+    const char*           _action_text,
+    const char*           _file,
+    int                   _line
+)
+{
+    struct dj_test_operand      side    = {0};
+    char                        change[160] = {0};
+    char                        by[40]      = {0};
+    char                        start[40]   = {0};
+    char                        end[40]     = {0};
+    const char* const           value   = (_value_text) ? _value_text : "";
+    const char* const           action  = (_action_text) ? _action_text : "";
+    const size_t                length  = strlen(value) + strlen(action) +
+                                          ( (_by_text) ? strlen(_by_text)
+                                                       : 0u ) + 40u;
+    char* const                 text    = (char*)malloc(length);
+    const D_INTERNAL_TEST_INT   moved   = (D_INTERNAL_TEST_INT)(
+                                              (D_INTERNAL_TEST_UINT)_after -
+                                              (D_INTERNAL_TEST_UINT)_before);
+    const bool                  result  = (moved == _by);
+
+    // the text: "VALUE changes by BY over ACTION", or "is unchanged"
+    if (text)
+    {
+        (void)snprintf(text,
+                       length,
+                       (_by_text) ? "%s changes by %s over %s"
+                                  : "%s is unchanged over %s%s",
+                       value,
+                       (_by_text) ? _by_text : action,
+                       (_by_text) ? action : "");
+    }
+
+    // the change, with both readings, and the change asked for
+    side.kind = D_TEST_VALUE_INT;
+    side.as.i = moved;
+    (void)d_test_value_text(&side, change, 40u);
+    side.as.i = _before;
+    (void)d_test_value_text(&side, start, sizeof(start));
+    side.as.i = _after;
+    (void)d_test_value_text(&side, end, sizeof(end));
+    side.as.i = _by;
+    (void)d_test_value_text(&side, by, sizeof(by));
+    (void)snprintf(change + strlen(change),
+                   sizeof(change) - strlen(change),
+                   ", from %s to %s",
+                   start,
+                   end);
+
+    {
+        const struct dj_test_check_values values =
+        {
+            D_TEST_OP_EQ,
+            D_TEST_VALUE_INT,
+            "change",
+            (_by_text) ? _by_text : "0",
+            change,
+            by
+        };
+
+        (void)d_test_suite_check_values(_suite,
+                                        result,
+                                        (text) ? text : value,
+                                        (d_test_suite_wants_values(_suite,
+                                                                   result))
+                                            ? &values
+                                            : NULL,
+                                        _file,
+                                        _line);
+    }
+
+    free(text);
+
+    return result;
 }

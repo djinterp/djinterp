@@ -54,6 +54,7 @@ TABLE OF CONTENTS
     13. Streams
     14. Memory between runs
     15. Checks that keep both values
+    16. The assertion kit
 3.  SPEC
     ----
     1.  The provider
@@ -359,6 +360,14 @@ bool d_tests_test_suite_compare_sink(void);
 bool d_tests_test_suite_compare_untyped(void);
 
 bool d_tests_test_suite_compare_outputs(void);
+
+// 2.16   The assertion kit
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_kit_eventually(void);
+
+bool d_tests_test_suite_kit_plan(void);
+
+bool d_tests_test_suite_kit_changes(void);
 
 
 //==============================================================================
@@ -696,6 +705,19 @@ dj_internal_tests_test_suite_compare_rows[] =
                 "the JSON and TAP streams and JUnit carry the values")
 };
 
+// dj_internal_tests_test_suite_kit_rows
+//   constant: the kit block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_kit_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_kit_eventually,
+                "a check that holds at once, later, or never in time"),
+    D_TEST_CASE(d_tests_test_suite_kit_plan,
+                "a test's plan kept, broken, or not held for a skip"),
+    D_TEST_CASE(d_tests_test_suite_kit_changes,
+                "a value's change over an action, or none")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -794,7 +816,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "checks that keep both values",
       dj_internal_tests_test_suite_compare_rows,
       sizeof(dj_internal_tests_test_suite_compare_rows) /
-          sizeof(dj_internal_tests_test_suite_compare_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_compare_rows[0]) },
+    { "kit",
+      "checks over time, over a test's run, and over an action",
+      dj_internal_tests_test_suite_kit_rows,
+      sizeof(dj_internal_tests_test_suite_kit_rows) /
+          sizeof(dj_internal_tests_test_suite_kit_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

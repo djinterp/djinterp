@@ -36,6 +36,7 @@ TABLE OF CONTENTS
     6.  Exceptions
     7.  Endings
     8.  Values
+    9.  The assertion kit
 3.  SPEC
     ----
     1.  The provider
@@ -238,6 +239,10 @@ bool tests_suite_compare_cpp_run();
 
 bool tests_suite_compare_in_suite();
 
+// 2.9    The assertion kit
+//------------------------------------------------------------------------------
+bool tests_suite_kit_cpp_run();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -356,6 +361,14 @@ suite_spec()
                                 "run_test says each value's line"),
                     D_TEST_CASE(tests_suite_compare_in_suite,
                                 "CHECK records in the suite given")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "kit",
+                "test_kit.h's checks under run_test",
+                {
+                    D_TEST_CASE(tests_suite_kit_cpp_run,
+                                "eventually, a plan and a change, by sink")
                 }
             }
         }
