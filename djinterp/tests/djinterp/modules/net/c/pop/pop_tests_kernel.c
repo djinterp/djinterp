@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_kernel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./pop_tests.h"  // corresponding header
 // std
@@ -130,21 +130,21 @@ d_tests_pop_kernel_commands(
                sizeof(line));
         result = D_TESTS_NET_ASSERT(
                      (d_pop_command_parse(d_tests_pop_span(GOOD[i].line),
-                                          &line) == D_POP_OK)       &&
-                         (line.command == GOOD[i].command)          &&
-                         (line.arg_count == GOOD[i].count)          &&
-                         (d_tests_pop_span_is(line.args[0],
-                                              GOOD[i].args[0]))     &&
-                         (d_tests_pop_span_is(line.args[1],
-                                              GOOD[i].args[1]))     &&
-                         (d_pop_command_format(&line,
-                                               out,
-                                               sizeof(out),
-                                               &size) == D_POP_OK)  &&
-                         (size == strlen(GOOD[i].back))             &&
-                         (memcmp(out,
-                                 GOOD[i].back,
-                                 size) == 0),
+                                          &line) == D_POP_OK)   &&
+                     (line.command == GOOD[i].command)          &&
+                     (line.arg_count == GOOD[i].count)          &&
+                     (d_tests_pop_span_is(line.args[0],
+                                          GOOD[i].args[0]))     &&
+                     (d_tests_pop_span_is(line.args[1],
+                                          GOOD[i].args[1]))     &&
+                     (d_pop_command_format(&line,
+                                           out,
+                                           sizeof(out),
+                                           &size) == D_POP_OK)  &&
+                     (size == strlen(GOOD[i].back))             &&
+                     (memcmp(out,
+                             GOOD[i].back,
+                             size) == 0),
                      "d_pop_command_parse",
                      GOOD[i].line,
                      _suite) && result;
@@ -243,10 +243,10 @@ d_tests_pop_kernel_states(
                      (d_pop_command_is_allowed(ROWS[i].command,
                                                ROWS[i].state) ==
                           ROWS[i].allowed) &&
-                         (d_pop_state_next(ROWS[i].state,
-                                           ROWS[i].command,
-                                           ROWS[i].indicator) ==
-                              ROWS[i].next),
+                     (d_pop_state_next(ROWS[i].state,
+                                       ROWS[i].command,
+                                       ROWS[i].indicator) ==
+                          ROWS[i].next),
                      "d_pop_state_next",
                      ROWS[i].what,
                      _suite) && result;
@@ -334,24 +334,24 @@ d_tests_pop_kernel_replies(
 
         result = D_TESTS_NET_ASSERT(
                      (d_pop_response_parse(d_tests_pop_span(GOOD[i].line),
-                                           &reply) == D_POP_OK)      &&
-                         (reply.indicator == GOOD[i].indicator)      &&
-                         (reply.code == GOOD[i].code)                &&
-                         (d_tests_pop_span_is(reply.code_text,
-                                              GOOD[i].code_text))    &&
-                         (d_tests_pop_span_is(reply.text,
-                                              GOOD[i].text))         &&
-                         (d_pop_response_format(&reply,
-                                                out,
-                                                sizeof(out),
-                                                &size) == D_POP_OK)  &&
-                         (size == length + 2u)                       &&
-                         (memcmp(out,
-                                 GOOD[i].line,
-                                 length) == 0)                       &&
-                         (memcmp(out + length,
-                                 "\r\n",
-                                 2u) == 0),
+                                           &reply) == D_POP_OK)  &&
+                     (reply.indicator == GOOD[i].indicator)      &&
+                     (reply.code == GOOD[i].code)                &&
+                     (d_tests_pop_span_is(reply.code_text,
+                                          GOOD[i].code_text))    &&
+                     (d_tests_pop_span_is(reply.text,
+                                          GOOD[i].text))         &&
+                     (d_pop_response_format(&reply,
+                                            out,
+                                            sizeof(out),
+                                            &size) == D_POP_OK)  &&
+                     (size == length + 2u)                       &&
+                     (memcmp(out,
+                             GOOD[i].line,
+                             length) == 0)                       &&
+                     (memcmp(out + length,
+                             "\r\n",
+                             2u) == 0),
                      "d_pop_response_parse",
                      GOOD[i].line,
                      _suite) && result;

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -607,22 +607,26 @@ d_tests_codec_base64_buffers(
     size_t                     size    = 0;
     bool                       result  = true;
 
-    result =
-        D_TESTS_NET_ASSERT(( (d_net_base64_encode(plain,
-                                                  0u,
-                                                  NULL,
-                                                  0,
-                                                  &length) == D_NET_CODEC_OK) &&
-                             (length == 8)                                    &&
-                             (d_net_base64_decode(text,
-                                                  0u,
-                                                  NULL,
-                                                  0,
-                                                  &size) == D_NET_CODEC_OK)   &&
-                             (size == 6) ),
-                           TEST,
-                           "no buffer measures",
-                           _suite) && result;
+    // a call with no buffer measures, encoding and decoding
+    const enum dj_net_codec_error encoded  = d_net_base64_encode(plain,
+                                                                 0u,
+                                                                 NULL,
+                                                                 0,
+                                                                 &length);
+    const enum dj_net_codec_error decoded  = d_net_base64_decode(text,
+                                                                 0u,
+                                                                 NULL,
+                                                                 0,
+                                                                 &size);
+    const bool                    measured = ( (encoded == D_NET_CODEC_OK)  &&
+                                               (length == 8)                &&
+                                               (decoded == D_NET_CODEC_OK)  &&
+                                               (size == 6) );
+
+    result = D_TESTS_NET_ASSERT(measured,
+                                TEST,
+                                "no buffer measures",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_codec_too_small(out),
                                 TEST,
                                 "too small: the length reported, nothing "

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./tls_tests.hpp"  // corresponding header
 
@@ -886,18 +886,43 @@ NS_INTERNAL
         DUpgrader& _server
     )
     {
-        _server.running =
-            ( (pem().written)                                 &&
-              (_server.context.use_certificate_file(
-                                   pem().certificate) == net::DIoError::none) &&
-              (_server.context.use_private_key_file(pem().key) ==
-               net::DIoError::none)                           &&
-              (_server.acceptor.bind(net::DEndpoint("127.0.0.1",
-                                                    0u)) ==
-               net::DIoError::none)                           &&
-              (::d_thread_create(&_server.thread,
-                                 &upgrade,
-                                 &_server) == 0) );
+        _server.running = false;
+
+        // the PEM files the suite writes, for the certificate and its key
+        if (!pem().written)
+        {
+            return false;
+        }
+
+        const net::DIoError::value certified =
+            _server.context.use_certificate_file(pem().certificate);
+
+        if (certified != net::DIoError::none)
+        {
+            return false;
+        }
+
+        const net::DIoError::value keyed =
+            _server.context.use_private_key_file(pem().key);
+
+        if (keyed != net::DIoError::none)
+        {
+            return false;
+        }
+
+        // loopback, then the upgrader's thread
+        const net::DIoError::value bound =
+            _server.acceptor.bind(net::DEndpoint("127.0.0.1",
+                                                 0u));
+
+        if (bound != net::DIoError::none)
+        {
+            return false;
+        }
+
+        _server.running = (::d_thread_create(&_server.thread,
+                                             &upgrade,
+                                             &_server) == 0);
 
         return _server.running;
     }
@@ -1447,12 +1472,16 @@ tests_tls_untrusted()
     internal::finish(server);
     result = D_TESTS_NET_CHECK( (refused == net::DIoError::access_denied) &&
                                 (client.get() == D_NULLPTR),
-                                "an untrusted certificate is refused") &&
+                                "an untrusted certificate is refused")        &&
              result;
-    result = D_TESTS_NET_CHECK( (started)                                &&
-                                (server.outcome != net::DIoError::none)  &&
-                                (server.received.empty()),
-                                "the server's read fails with the handshake") &&
+
+    // the server's first read fails with the handshake, and reads nothing
+    const bool read_failed = ( started                                  &&
+                               (server.outcome != net::DIoError::none)  &&
+                               server.received.empty() );
+
+    result = D_TESTS_NET_CHECK(read_failed,
+                               "the server's read fails with the handshake")  &&
              result;
 
     return result;

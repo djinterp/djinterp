@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./server_tests.hpp"  // corresponding header
 // std
@@ -703,10 +703,14 @@ tests_server_refusals()
                       : internal::DReply();
 
     internal::finish(live);
-    result = D_TESTS_NET_CHECK( (bad.complete)                                &&
-                                (bad.status.find("400") != std::string::npos) &&
-                                (bad_closed),
-                                "a malformed request is a 400, then closed") &&
+
+    // a malformed request: a 400, then the connection closed
+    const bool refused_bad = ( bad.complete                                   &&
+                               (bad.status.find("400") != std::string::npos)  &&
+                               bad_closed );
+
+    result = D_TESTS_NET_CHECK(refused_bad,
+                               "a malformed request is a 400, then closed") &&
              result;
     result = D_TESTS_NET_CHECK( (long_head.complete)   &&
                                 (long_head.status.find("413") !=

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 // std
@@ -1044,16 +1044,22 @@ d_tests_url_sizes_exactly(void)
     size_t encoded = 0u;
     size_t decoded = 0u;
 
-    return ( (d_net_url_encode(d_tests_url_cstr("a b/c?d#e%f"),
-                               D_NET_URL_PART_QUERY,
-                               NULL,
-                               0u,
-                               &encoded) == D_NET_URL_ERROR_BUFFER_TOO_SMALL) &&
-             (encoded == strlen("a%20b/c?d%23e%25f"))                         &&
-             (d_net_url_decode(d_tests_url_cstr("%41%42"),
-                               NULL,
-                               0u,
-                               &decoded) == D_NET_URL_ERROR_BUFFER_TOO_SMALL) &&
+    // each call with no buffer reports the length it needs
+    const enum dj_net_url_error encode_said =
+        d_net_url_encode(d_tests_url_cstr("a b/c?d#e%f"),
+                         D_NET_URL_PART_QUERY,
+                         NULL,
+                         0u,
+                         &encoded);
+    const enum dj_net_url_error decode_said =
+        d_net_url_decode(d_tests_url_cstr("%41%42"),
+                         NULL,
+                         0u,
+                         &decoded);
+
+    return ( (encode_said == D_NET_URL_ERROR_BUFFER_TOO_SMALL)  &&
+             (encoded == strlen("a%20b/c?d%23e%25f"))           &&
+             (decode_said == D_NET_URL_ERROR_BUFFER_TOO_SMALL)  &&
              (decoded == 2u) );
 }
 
@@ -1074,18 +1080,25 @@ d_tests_net_url_percent(
     const char* const RAW    = "a b/c?d#e%f";
     bool              result = true;
 
-    const bool encoded  = ( (d_tests_url_encodes_to(RAW,
-                                                    D_NET_URL_PART_COMPONENT,
-                                                    "a%20b%2Fc%3Fd%23e%25f")) &&
-                            (d_tests_url_encodes_to(RAW,
-                                                    D_NET_URL_PART_SEGMENT,
-                                                    "a%20b%2Fc%3Fd%23e%25f")) &&
-                            (d_tests_url_encodes_to(RAW,
-                                                    D_NET_URL_PART_PATH,
-                                                    "a%20b/c%3Fd%23e%25f"))   &&
-                            (d_tests_url_encodes_to(RAW,
-                                                    D_NET_URL_PART_QUERY,
-                                                    "a%20b/c?d%23e%25f")) );
+    // each part encodes what it must
+    const bool component = d_tests_url_encodes_to(RAW,
+                                                  D_NET_URL_PART_COMPONENT,
+                                                  "a%20b%2Fc%3Fd%23e%25f");
+    const bool segment   = d_tests_url_encodes_to(RAW,
+                                                  D_NET_URL_PART_SEGMENT,
+                                                  "a%20b%2Fc%3Fd%23e%25f");
+    const bool path      = d_tests_url_encodes_to(RAW,
+                                                  D_NET_URL_PART_PATH,
+                                                  "a%20b/c%3Fd%23e%25f");
+    const bool query     = d_tests_url_encodes_to(RAW,
+                                                  D_NET_URL_PART_QUERY,
+                                                  "a%20b/c?d%23e%25f");
+    const bool encoded   = ( component  &&
+                             segment    &&
+                             path       &&
+                             query );
+
+    // decoding reverses encoding, and refuses a malformed escape
     const bool reversed = ( (d_tests_url_decodes_to("a%20b%2Fc%3Fd%23e%25f",
                                                     RAW))   &&
                             (d_tests_url_decodes_to("%41%42",

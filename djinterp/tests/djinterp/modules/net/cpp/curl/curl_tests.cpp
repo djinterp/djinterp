@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./curl_tests.hpp"  // corresponding header
 // std
@@ -737,12 +737,16 @@ tests_curl_versions()
                                curl::DVersionChoice::libcurl_default,
                                "the default asks for libcurl's choice")       &&
              result;
-    result = D_TESTS_NET_CHECK( (started)                                    &&
-                                (old_one.error == net::DTransportError::none) &&
-                                (old_one.status == 200)                      &&
-                                (old_one.version ==
-                                 net::DHttpVersion::http_1_1),
-                                "HTTP/1.1 asked for, and said") && result;
+
+    // HTTP/1.1, asked for and answered
+    const bool said_one_one =
+        ( started                                        &&
+          (old_one.error == net::DTransportError::none)  &&
+          (old_one.status == 200)                        &&
+          (old_one.version == net::DHttpVersion::http_1_1) );
+
+    result = D_TESTS_NET_CHECK(said_one_one,
+                               "HTTP/1.1 asked for, and said") && result;
     result = D_TESTS_NET_CHECK( (chosen.error == net::DTransportError::none) &&
                                 (chosen.version ==
                                  net::DHttpVersion::http_1_1),

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./sftp_tests.h"  // corresponding header
 // std
@@ -1876,9 +1876,13 @@ t_failing_2(void)
             1000,
             D_NET_OK);
     d_sftp_client_init(&dj_internal_client);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&dj_internal_client,
-                                                       &f.base) == D_SFTP_OK) &&
-                        (dj_internal_client.open)                             &&
+
+    const enum dj_sftp_error opened =
+        d_sftp_client_open_connection(&dj_internal_client,
+                                      &f.base);
+
+    D_TESTS_SFTP_CHECK( (opened == D_SFTP_OK)      &&
+                        (dj_internal_client.open)  &&
                         (dj_internal_client.version == 3) );
     D_TESTS_SFTP_CHECK( (dj_internal_client.connection == &f.base) &&
                         (dj_internal_client.net_error == D_NET_OK) );
@@ -2234,10 +2238,13 @@ fake_transfer_round(
                                             &a) == D_SFTP_OK)  &&
                         (a.size == sizeof dj_internal_blob)    &&
                         (d_sftp_attributes_is_regular(&a)) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
-                                            "missing",
-                                            &a) == D_SFTP_ERROR_NO_SUCH_FILE) &&
-                        (dj_internal_client.status_code == 2)                 &&
+
+    const enum dj_sftp_error missing = d_sftp_client_stat(&dj_internal_client,
+                                                          "missing",
+                                                          &a);
+
+    D_TESTS_SFTP_CHECK( (missing == D_SFTP_ERROR_NO_SUCH_FILE)  &&
+                        (dj_internal_client.status_code == 2)   &&
                         (!strcmp(dj_internal_client.status_message,
                                  "No such file")) );
     D_TESTS_SFTP_CHECK( (d_sftp_client_mkdir(&dj_internal_client,

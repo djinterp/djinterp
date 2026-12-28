@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./client_tests.hpp"  // corresponding header
 // std
@@ -114,17 +114,23 @@ tests_client_retryable()
 {
     bool result = true;
 
-    result = D_TESTS_NET_CHECK( (net::is_retryable(net::DIoError::timed_out)) &&
-                                (net::is_retryable(
-                                     net::DIoError::connection_refused))      &&
-                                (net::is_retryable(net::DIoError::interrupted)),
-                                "transient failures retry") && result;
-    result = D_TESTS_NET_CHECK( (!net::is_retryable(
-                                      net::DIoError::invalid_argument))    &&
-                                (!net::is_retryable(net::DIoError::none))  &&
-                                (!net::is_retryable(
-                                      net::DIoError::access_denied)),
-                                "permanent failures do not") && result;
+    // the transient failures
+    const bool transient = ( (net::is_retryable(net::DIoError::timed_out))  &&
+                             (net::is_retryable(
+                                  net::DIoError::connection_refused))       &&
+                             (net::is_retryable(net::DIoError::interrupted)) );
+
+    // the permanent ones
+    const bool permanent = ( (net::is_retryable(
+                                  net::DIoError::invalid_argument))    ||
+                             (net::is_retryable(net::DIoError::none))  ||
+                             (net::is_retryable(
+                                  net::DIoError::access_denied)) );
+
+    result = D_TESTS_NET_CHECK(transient,
+                               "transient failures retry") && result;
+    result = D_TESTS_NET_CHECK(!permanent,
+                               "permanent failures do not") && result;
 
     return result;
 }
