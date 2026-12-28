@@ -2,8 +2,10 @@
 # djinterp - build/cmake/djinterp/test_sources.cmake
 #
 #   DTest's C face, the one list of its units and of what they call:
-#   DJINTERP_C_TEST_SOURCES: the face, test_suite.c, and its event alphabet,
-# test_event.c, which test.cmake makes djinterp_c_test from.
+#   DJINTERP_C_TEST_SOURCES: the face, test_suite.c; its event alphabet,
+# test_event.c; and the shared test node and its rows, test_object.c and
+# test_metadata.c, which test_object.h and test_metadata.h declare: the
+# units test.cmake makes djinterp_c_test from.
 #   DJINTERP_C_TEST_REACHED_SOURCES: the runtime's units the face calls that
 # the runtime's portable forms do not hold: the stream it writes its report
 # to (ostream.c, ostream_format.c and the memory sources beneath them, and
@@ -36,7 +38,9 @@ endif()
 
 set(DJINTERP_C_TEST_SOURCES
     "${_djinterp_test_src}/djinterp/modules/test/c/test_suite.c"
-    "${_djinterp_test_src}/djinterp/modules/test/c/test_event.c")
+    "${_djinterp_test_src}/djinterp/modules/test/c/test_event.c"
+    "${_djinterp_test_src}/djinterp/modules/test/c/test_object.c"
+    "${_djinterp_test_src}/djinterp/modules/test/c/test_metadata.c")
 
 set(DJINTERP_C_TEST_REACHED_SOURCES
     "${_djinterp_test_src}/djinterp/c/util/ostream/ostream.c"

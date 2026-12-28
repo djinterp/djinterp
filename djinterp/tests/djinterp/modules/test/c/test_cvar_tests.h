@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_cvar_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -287,6 +287,8 @@ bool d_tests_cvar_predicate_metadata_true(struct dj_test_suite* _suite);
 bool d_tests_cvar_predicate_metadata_false(struct dj_test_suite* _suite);
 
 bool d_tests_cvar_predicate_required_false(struct dj_test_suite* _suite);
+
+bool d_tests_cvar_predicate_functions(struct dj_test_suite* _suite);
 
 // the section's tests, in order
 bool d_tests_cvar_predicate_all(struct dj_test_suite* _suite);

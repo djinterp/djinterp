@@ -276,6 +276,8 @@ bool d_tests_test_suite_scope_keep(void);
 
 bool d_tests_test_suite_scope_env(void);
 
+bool d_tests_test_suite_scope_unwind(void);
+
 bool d_tests_test_suite_scope_cwd(void);
 
 bool d_tests_test_suite_scope_setup(void);
@@ -560,6 +562,8 @@ dj_internal_tests_test_suite_scope_rows[] =
                 "--keep-temp keeps a failed test's directory, or all"),
     D_TEST_CASE(d_tests_test_suite_scope_env,
                 "variables set and removed have their values again"),
+    D_TEST_CASE(d_tests_test_suite_scope_unwind,
+                "unwinding undoes the changes after a count, the last first"),
     D_TEST_CASE(d_tests_test_suite_scope_cwd,
                 "the working directory comes back; cleanups run last first"),
     D_TEST_CASE(d_tests_test_suite_scope_setup,

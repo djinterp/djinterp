@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_options_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -271,6 +271,8 @@ bool d_tests_options_get_string(struct dj_test_suite* _suite);
 bool d_tests_options_get_ptr(struct dj_test_suite* _suite);
 
 bool d_tests_options_get_null_config(struct dj_test_suite* _suite);
+
+bool d_tests_options_cross_width(struct dj_test_suite* _suite);
 
 // the section's tests, in order
 bool d_tests_options_getter_all(struct dj_test_suite* _suite);

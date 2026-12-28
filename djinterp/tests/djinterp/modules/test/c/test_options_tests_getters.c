@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/test_options_tests_getters.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_options_tests.h"  // corresponding header
 
@@ -468,6 +468,120 @@ d_tests_options_get_null_config(
 }
 
 /*
+d_tests_options_cross_width
+  The unsigned getters and set_uint32 across the widths the registry's rows
+are kept in: a value is widened, or narrowed, to what the caller asks for.
+  Tests the following:
+  - get_size_t reads the uint32_t message flags, and gives 0 for a bool key
+  - get_uint32 reads the uint16_t indent limit and the size_t timeout
+  - set_uint32 sets a size_t key and a uint16_t key, each read back through
+    either getter
+  - set_uint32 refuses a bool key, a key that is not a config key, and a
+    NULL config
+*/
+bool
+d_tests_options_cross_width(
+    struct dj_test_suite* _suite
+)
+{
+    d_test_suite_test(_suite,
+                      "config_cross_width");
+
+    bool                    result = true;
+    struct dj_test_options* config = d_test_options_new(D_TEST_MODE_NORMAL);
+
+    // allocation failed: the test fails here
+    if (!config)
+    {
+        return D_TEST_CHECK_MSG(_suite,
+                                "cross_width_alloc",
+                                false,
+                                "Failed to allocate config");
+    }
+
+    // test 1: the uint32_t message flags, read as size_t
+    result = D_TEST_CHECK_MSG(_suite,
+                              "cross_width_flags_as_size_t",
+                              d_test_options_get_size_t(
+                                  config, D_TEST_OPTIONS_MESSAGE_FLAGS)
+                                  == (size_t)d_test_options_get_uint32(
+                                         config,
+                                         D_TEST_OPTIONS_MESSAGE_FLAGS),
+                              "the message flags should read as size_t")
+             && result;
+
+    // test 2: a bool key is no width at all
+    result = D_TEST_CHECK_MSG(_suite,
+                              "cross_width_bool_as_size_t",
+                              d_test_options_get_size_t(
+                                  config, D_TEST_OPTIONS_ENABLED) == 0u,
+                              "a bool key should read as 0") && result;
+
+    // test 3: the uint16_t limit and the size_t timeout, read as uint32_t
+    result = D_TEST_CHECK_MSG(_suite,
+                              "cross_width_indent_as_uint32",
+                              d_test_options_get_uint32(
+                                  config, D_TEST_OPTIONS_INDENT_MAX_LEVEL)
+                                  == (uint32_t)D_TEST_DEFAULT_MAX_INDENT,
+                              "the indent limit should widen to uint32_t")
+             && result;
+    result = D_TEST_CHECK_MSG(_suite,
+                              "cross_width_timeout_as_uint32",
+                              d_test_options_get_uint32(
+                                  config, D_TEST_OPTIONS_TIMEOUT_MS)
+                                  == (uint32_t)D_TEST_DEFAULT_TIMEOUT,
+                              "the timeout should narrow to uint32_t")
+             && result;
+
+    // test 4: set_uint32 on a size_t key and a uint16_t key
+    result = D_TEST_CHECK_MSG(_suite,
+                              "cross_width_set_timeout",
+                              ( d_test_options_set_uint32(
+                                    config, D_TEST_OPTIONS_TIMEOUT_MS, 250u)  &&
+                                (d_test_options_get_size_t(
+                                    config, D_TEST_OPTIONS_TIMEOUT_MS)
+                                     == 250u)                                 &&
+                                (d_test_options_get_uint32(
+                                    config, D_TEST_OPTIONS_TIMEOUT_MS)
+                                     == 250u) ),
+                              "set_uint32 should set a size_t key")
+             && result;
+    result = D_TEST_CHECK_MSG(_suite,
+                              "cross_width_set_indent",
+                              ( d_test_options_set_uint32(
+                                    config,
+                                    D_TEST_OPTIONS_INDENT_MAX_LEVEL,
+                                    3u)      &&
+                                (d_test_options_get_uint32(
+                                    config, D_TEST_OPTIONS_INDENT_MAX_LEVEL)
+                                     == 3u)  &&
+                                (d_test_options_get_size_t(
+                                    config, D_TEST_OPTIONS_INDENT_MAX_LEVEL)
+                                     == 3u) ),
+                              "set_uint32 should set a uint16_t key")
+             && result;
+
+    // test 5: what set_uint32 refuses
+    result = D_TEST_CHECK_MSG(_suite,
+                              "cross_width_refused",
+                              ( (!d_test_options_set_uint32(
+                                     config, D_TEST_OPTIONS_ENABLED, 1u))  &&
+                                (!d_test_options_set_uint32(
+                                     config,
+                                     D_TEST_METADATA_DATE_CREATED,
+                                     1u))                                  &&
+                                (!d_test_options_set_uint32(
+                                     NULL, D_TEST_OPTIONS_TIMEOUT_MS, 1u)) ),
+                              "set_uint32 should refuse a bool key, a key "
+                              "that is not a config key, and NULL")
+             && result;
+
+    d_test_options_free(config);
+
+    return result;
+}
+
+/*
 d_tests_options_getter_all
   Aggregation function that runs all getter function tests.
 */
@@ -488,6 +602,7 @@ d_tests_options_getter_all(
     result = d_tests_options_get_string(_suite) && result;
     result = d_tests_options_get_ptr(_suite) && result;
     result = d_tests_options_get_null_config(_suite) && result;
+    result = d_tests_options_cross_width(_suite) && result;
 
     return result;
 }

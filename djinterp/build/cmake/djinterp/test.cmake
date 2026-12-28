@@ -1,8 +1,9 @@
 # =============================================================================
 # djinterp - build/cmake/djinterp/test.cmake
 #
-#   djinterp_c_test: DTest's C face, test_suite.c, and its event alphabet,
-# test_event.c, for the suites to link rather than compile them each. The
+#   djinterp_c_test: DTest's C face, test_suite.c, its event alphabet,
+# test_event.c, and the shared test node and its rows, test_object.c and
+# test_metadata.c, for the suites to link rather than compile them each. The
 # C++ face's event suites link it for the alphabet, which they hold to C's
 # in their parity section. Named for its module, modules/test/c.
 #   It links c/filesys, which tells it whether a report goes to a terminal,
