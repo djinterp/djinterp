@@ -467,6 +467,18 @@
     #error "D_CFG_TEST_VALUE_WIDTH must be 0 (whole) or 12 to 65535"
 #endif
 
+// D_CFG_TEST_XPASS_FAILS
+//   brief: whether a test expected to fail that passes fails the run
+// (test_marks.h). Default 1; 0 lets it pass, with a note.
+#ifndef D_CFG_TEST_XPASS_FAILS
+    #define D_CFG_TEST_XPASS_FAILS 1
+#endif  // D_CFG_TEST_XPASS_FAILS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_XPASS_FAILS) < 0) ||                             \
+      (D_CFG_NORM(D_CFG_TEST_XPASS_FAILS) > 1) )
+    #error "D_CFG_TEST_XPASS_FAILS must be 0 (passes) or 1 (fails)"
+#endif
+
 // D_CFG_TEST_ENABLED
 //   brief: whether registered tests are built (test_register.h). Default
 // 1; 0 makes every D_TEST and D_TEST_BESIDE a function whose body the
@@ -668,6 +680,11 @@
 //   brief: the resolved value width; 0 for a value whole.
 #define D_INTERNAL_TEST_SUITE_VALUE_WIDTH                                      \
     D_CFG_NORM(D_CFG_TEST_VALUE_WIDTH)
+
+// D_INTERNAL_TEST_SUITE_XPASS_FAILS
+//   brief: the resolved verdict on an unexpected pass.
+#define D_INTERNAL_TEST_SUITE_XPASS_FAILS                                      \
+    D_CFG_NORM(D_CFG_TEST_XPASS_FAILS)
 
 // D_INTERNAL_TEST_SUITE_ENABLED
 //   brief: the resolved switch for registered tests.

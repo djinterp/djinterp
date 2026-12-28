@@ -2910,6 +2910,58 @@ D_TEST_BESIDE(twice, doubles, &quot;twice doubles a number&quot;)
 <p>A library's tests run where a test build of the library is linked
 whole into a program of registered tests (12.13): a test in a static
 library that nothing else reaches is left out by the linker.</p>
+<h3 id="1218-marks-and-tags">12.18 Marks and tags</h3>
+<p><code>test_marks.h</code>, which <code>test_suite.h</code> includes,
+lets a test say what its checks cannot: that it is expected to fail,
+that it does not apply here, and the tags a run picks it by.</p>
+<pre><code>static bool
+tests_round_half(void)
+{
+    D_TEST_XFAIL(&quot;issue 41: rounds half down&quot;);
+    D_TEST_REQUIRES(have_rounding_control(), &quot;no rounding control&quot;);
+    D_TEST_REQUIRE_EQ_DBL(round_half(2.5), 3.0);
+
+    return true;
+}
+
+static const struct dj_test_case_spec rows[] =
+{
+    D_TEST_CASE_TAGS(tests_round_half, &quot;half rounds up&quot;, &quot;fast math&quot;)
+};</code></pre>
+<p><strong>Expected failures.</strong> <code>D_TEST_XFAIL(reason)</code>
+marks the test being run as expected to fail
+(<code>d_test_suite_xfail(suite, reason)</code> in an imperative suite).
+When it ends, a failure is what was expected: the test is an expected
+failure, <code>[XFAIL]</code> in the report with its reason, counted as
+neither passed nor failed (as skipped, and apart in the summary), its
+failed checks still shown. A pass is unexpected: by default
+(<code>--xpass=fail</code>, <code>D_CFG_TEST_XPASS_FAILS</code> 1) it
+fails the test with a check that gives the reason, so a fix is noticed
+and the mark taken off; <code>--xpass=pass</code> lets it pass with a
+note. The TAP stream writes an expected failure as TAP's
+<code>TODO</code>, the JSON stream gives a test's <code>outcome</code>
+(<code>xfail</code>, <code>xpass</code> or <code>unsupported</code>),
+and the JUnit report a skip with the reason.</p>
+<p><strong>Unsupported.</strong> <code>D_TEST_REQUIRES(condition,
+why)</code> ends the test when the condition is false, as
+<code>D_TEST_SKIP</code> does, its reason <code>unsupported:</code> and
+the words given, and the summary counts it apart from other skips
+(<code>d_test_suite_unsupported</code> by hand). It is for a platform, a
+device or a build that lacks what the test needs, where a skip would
+hide a test that should have run.</p>
+<p><strong>Tags.</strong> A tag is a word; a test has its own, its
+block's and its module's, separated by spaces or commas. A spec row takes
+them by <code>D_TEST_CASE_TAGS(fn, "what", "fast math")</code> (and
+<code>_TAGS_TIMEOUT</code>), a block or module by its last member,
+<code>tags</code>; a registered test by <code>D_TEST_TAGGED(block, name,
+"what", "tags")</code>; the C++ face's <code>DTestSpec</code>,
+<code>DBlockSpec</code> and <code>DModuleSpec</code> by
+<code>tags</code>; and an imperative suite's node by
+<code>d_test_suite_tags(suite, "tags")</code>, the tests opened after it
+inheriting it. The filter's <code>tag:NAME</code> picks the tests that
+have a tag, whole, and <code>-tag:NAME</code> leaves them out:
+<code>--filter=tag:fast,-tag:net</code>. The JSON stream gives a
+test's tags.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3097,7 +3149,21 @@ Added 2027-01-01 (12.16), by the same word: <code>test_static.h</code>'s
 <code>_CHECK</code>, and <code>D_CFG_TEST_STATIC_DEFER</code>.
 Added 2027-01-01 (12.17), by the owner's ruling of 2026-12-23:
 <code>D_TEST_BESIDE</code> and <code>D_TEST_BESIDE_TIMEOUT</code>,
-<code>D_CFG_TEST_BESIDE</code> and <code>D_CFG_TEST_ENABLED</code>.</p>
+<code>D_CFG_TEST_BESIDE</code> and <code>D_CFG_TEST_ENABLED</code>.
+Added 2027-01-01 (12.18), by the owner's ruling of 2026-12-23:
+<code>test_marks.h</code>'s <code>D_TEST_XFAIL</code>,
+<code>D_TEST_REQUIRES</code>, <code>D_TEST_CASE_TAGS</code> and
+<code>_TAGS_TIMEOUT</code>, <code>D_TEST_MARK_*</code> and
+<code>D_TEST_OUTCOME_*</code>, <code>d_test_suite_xfail</code>,
+<code>_unsupported</code> and <code>_tags</code>,
+<code>d_test_has_tag</code> and <code>d_test_selects_tagged</code>;
+<code>D_TEST_TAGGED</code>; the spec structs' and the registration's
+<code>tags</code>, the summary's <code>tests_xfail</code>,
+<code>tests_xpass</code> and <code>tests_unsup</code>, the event
+node's <code>outcome</code> and <code>tags</code>, and the check
+sink's <code>mark</code>; the options' <code>xpass_fails</code>, the
+djin's <code>xpass_fails</code>, <code>--xpass</code> and
+<code>D_CFG_TEST_XPASS_FAILS</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -3146,7 +3212,10 @@ Added 2027-01-01 (12.14), by the same ruling:
 <code>cpp/test_compare.hpp</code>'s <code>to_test_text</code> and
 <code>DTestText</code>, <code>D_TEST_REQUIRE_THAT</code>,
 <code>D_TEST_EXPECT_THAT</code> and <code>D_TEST_CHECK_THAT</code>; the
-option <code>value_width</code> and <code>run_value_width</code>.</p>
+option <code>value_width</code> and <code>run_value_width</code>.
+Added 2027-01-01 (12.18), by the same ruling: the specs'
+<code>tags</code>, <code>DTestRun</code>'s <code>outcome</code>, the
+option <code>xpass_fails</code> and <code>run_xpass_fails</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

@@ -56,6 +56,7 @@ TABLE OF CONTENTS
     15. Checks that keep both values
     16. The assertion kit
     17. Static checks
+    18. Marks and tags
 3.  SPEC
     ----
     1.  The provider
@@ -373,6 +374,14 @@ bool d_tests_test_suite_kit_changes(void);
 // 2.17   Static checks
 //------------------------------------------------------------------------------
 bool d_tests_test_suite_static_deferred(void);
+
+// 2.18   Marks and tags
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_marks_outcomes(void);
+
+bool d_tests_test_suite_marks_tags(void);
+
+bool d_tests_test_suite_marks_imperative(void);
 
 
 //==============================================================================
@@ -725,6 +734,19 @@ dj_internal_tests_test_suite_kit_rows[] =
                 "static checks, deferred to the run, count and fail there")
 };
 
+// dj_internal_tests_test_suite_marks_rows
+//   constant: the marks block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_marks_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_marks_outcomes,
+                "expected failures, unexpected passes, unsupported tests"),
+    D_TEST_CASE(d_tests_test_suite_marks_tags,
+                "tags picked by the filter, inherited from blocks and modules"),
+    D_TEST_CASE(d_tests_test_suite_marks_imperative,
+                "marks and a block's tags in an imperative suite")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -828,7 +850,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "checks over time, a test's run and an action; static facts",
       dj_internal_tests_test_suite_kit_rows,
       sizeof(dj_internal_tests_test_suite_kit_rows) /
-          sizeof(dj_internal_tests_test_suite_kit_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_kit_rows[0]) },
+    { "marks",
+      "what a test says of itself: expected to fail, unsupported, tags",
+      dj_internal_tests_test_suite_marks_rows,
+      sizeof(dj_internal_tests_test_suite_marks_rows) /
+          sizeof(dj_internal_tests_test_suite_marks_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

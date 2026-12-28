@@ -183,6 +183,7 @@ TABLE OF CONTENTS
 #include <cstddef>     // std::size_t, std::ptrdiff_t
 #include <cstdio>      // std::printf, std::snprintf, std::FILE
 #include <cstdlib>     // std::free
+#include <initializer_list>  // the tags' parts
 #include <cstring>     // std::strcmp
 #include <functional>  // std::function
 #include <memory>      // std::shared_ptr
@@ -919,6 +920,7 @@ struct DTestSpec
     const char*   descriptor = "";       // what it verifies
     DTestFnPtr    fn         = nullptr;  // the test
     unsigned long timeout_ms = 0;        // its own time limit; 0 for the run's
+    const char*   tags       = nullptr;  // its tags (c/test_marks.h)
 };
 
 // DBlockSpec
@@ -934,6 +936,7 @@ struct DBlockSpec
     DTestHook              teardown;         // as it closes
     DTestHook              before_each;      // before each test
     DTestHook              after_each;       // after each test
+    const char*            tags = nullptr;   // its tests' tags
 };
 
 // DModuleSpec
@@ -946,6 +949,7 @@ struct DModuleSpec
     std::vector<DBlockSpec> blocks;           // its blocks, in order
     DTestHook               setup;            // as it opens
     DTestHook               teardown;         // as it closes
+    const char*             tags = nullptr;   // its tests' tags
 };
 
 // 4.2    A run's records
@@ -983,6 +987,7 @@ struct DTestRun
     bool                     selected       = true;   // the filter chose it
     std::size_t              checks_updated = 0;      // texts rewritten
     std::string              skip_reason;             // a skip's reason
+    int                      outcome        = 0;      // D_TEST_OUTCOME_*
 };
 
 // DModuleRun
@@ -1280,6 +1285,8 @@ struct DTestRunControl
     std::size_t           leak_mark = 0;        // and its leak mark
     const DTestListeners* listeners = nullptr;  // whom the run tells
     bool                  quiet     = false;    // the listeners off
+    bool                  xpass_fails = (D_INTERNAL_TEST_SUITE_XPASS_FAILS !=
+                                         0);     // an unexpected pass fails
     const dj_test_state*  rerun     = nullptr;  // a rerun's failures, or
                                                 // none for every test
     std::size_t           next_id   = 0;        // the next node's id
@@ -1299,7 +1306,8 @@ NS_INTERNAL
     struct DTestRunRecord
     {
         int         kind;         // 0 a failed check, 1 a skip, 2 a note,
-                                  // 3 a plan, its count the line
+                                  // 3 a plan, its count the line, 4 a
+                                  // mark, D_TEST_MARK_* the line
         std::string text;         // the check's text, the reason or the note
         std::string message;      // the check's message
         std::string file;         // the check's file
@@ -1339,7 +1347,11 @@ NS_INTERNAL
               view(nullptr),
               records(nullptr),
               planned(false),
-              plan(0)
+              plan(0),
+              xfail(false),
+              xfail_reason(),
+              unsupported(false),
+              outcome(0)
         {
             lock.clear();
         }
@@ -1417,6 +1429,10 @@ NS_INTERNAL
         std::vector<DTestRunRecord>* records;  // a child's records, or null
         bool                         planned;  // whether it has a plan
         std::size_t                  plan;     // the checks it is to make
+        bool                         xfail;    // marked expected to fail
+        std::string                  xfail_reason;  // why
+        bool                         unsupported;   // marked not applying
+        int                          outcome;  // D_TEST_OUTCOME_*, settled
     };
 
     /**
@@ -1680,6 +1696,65 @@ NS_INTERNAL
     }
 
     /**
+     * @brief The check sink's mark (c/test_marks.h): expected to fail,
+     *        settled as the test finishes; or not applying here, a skip whose
+     *        reason says so. A record in a child.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _context  the test's DTestRunTally.
+     * @param[in] _mark     D_TEST_MARK_*.
+     * @param[in] _reason   why, or `nullptr`.
+     */
+    inline
+    void
+    test_run_mark(
+        void*       _context,
+        int         _mark,
+        const char* _reason
+    )
+    {
+        DTestRunTally* const tally  = static_cast<DTestRunTally*>(_context);
+        const std::string    reason = (_reason != nullptr)
+                                          ? _reason
+                                          : "no reason given";
+
+        // a child keeps it for its parent, which marks its own tally
+        if (tally->records != nullptr)
+        {
+            DTestRunRecord one{};
+
+            one.kind = 4;
+            one.line = _mark;
+            one.text = reason;
+            tally->hold();
+            tally->records->push_back(static_cast<DTestRunRecord&&>(one));
+            tally->release();
+        }
+
+        // expected to fail: settled when the test finishes
+        if (_mark == D_TEST_MARK_XFAIL)
+        {
+            tally->hold();
+            tally->xfail        = true;
+            tally->xfail_reason = reason;
+            tally->release();
+
+            return;
+        }
+
+        // not applying here: a skip, counted apart
+        tally->hold();
+        tally->unsupported = true;
+        tally->release();
+        tally->say("skipped: unsupported: " + reason,
+                   true,
+                   "unsupported: " + reason);
+
+        return;
+    }
+
+    /**
      * @brief The check sink's skip: the test is skipped, its reason kept as a
      *        line (and as a record in a child).
      *
@@ -1858,7 +1933,8 @@ NS_INTERNAL
                                           &test_run_note,
                                           &_tally,
                                           &test_run_check_values,
-                                          &test_run_plan };
+                                          &test_run_plan,
+                                          &test_run_mark };
 
         return sink;
     }
@@ -1938,6 +2014,75 @@ NS_INTERNAL
     {
         return std::string(_what) + " of " + _kind + " " +
                ((_name != nullptr) ? _name : "") + " failed";
+    }
+
+    /**
+     * @brief Settles a test's marks once it has ended, as a C suite does: not
+     *        applying here is unsupported; expected to fail and failing, an
+     *        expected failure, told as skipped; expected to fail and
+     *        passing, an unexpected pass, which fails it as the run says.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally  the test's tally, finished (test_run_finish)
+     *                        and held to its limit, as a C suite holds it
+     *                        before it settles the marks.
+     */
+    inline
+    void
+    test_run_settle(
+        DTestRunTally& _tally
+    )
+    {
+        const bool failed =
+            ( (_tally.failed.load(std::memory_order_relaxed) != 0) ||
+              (_tally.checks.load(std::memory_order_relaxed) == 0) );
+
+        // not applying here
+        if (_tally.unsupported)
+        {
+            _tally.outcome = D_TEST_OUTCOME_UNSUPPORTED;
+
+            return;
+        }
+
+        // no mark, or a skip, which the mark does not turn
+        if ( (!_tally.xfail) ||
+             (_tally.skipped) )
+        {
+            return;
+        }
+
+        // a failure, as expected
+        if (failed)
+        {
+            _tally.outcome = D_TEST_OUTCOME_XFAIL;
+            _tally.say("skipped: expected failure: " + _tally.xfail_reason,
+                       true,
+                       "expected failure: " + _tally.xfail_reason);
+
+            return;
+        }
+
+        // a pass, which was not expected
+        _tally.outcome = D_TEST_OUTCOME_XPASS;
+
+        if ( (_tally.control == nullptr) ||
+             (_tally.control->xpass_fails) )
+        {
+            test_run_fail(_tally,
+                          "the test passed, but was expected to fail",
+                          _tally.xfail_reason.c_str(),
+                          nullptr,
+                          0);
+        }
+        else
+        {
+            _tally.say("an unexpected pass: " + _tally.xfail_reason,
+                       false);
+        }
+
+        return;
     }
 
     /**
@@ -2027,9 +2172,10 @@ NS_INTERNAL
             _run.skip_reason = _tally.reason;
         }
 
-        _run.status = (_tally.skipped)          ? DTestStatus::skipped
-                    : (_run.checks_failed != 0) ? DTestStatus::failed
-                                                : DTestStatus::passed;
+        _run.status  = (_tally.skipped)          ? DTestStatus::skipped
+                     : (_run.checks_failed != 0) ? DTestStatus::failed
+                                                 : DTestStatus::passed;
+        _run.outcome = _tally.outcome;
 
         return;
     }
@@ -2572,6 +2718,12 @@ NS_INTERNAL
                 test_run_plan(&_tally,
                               static_cast<std::size_t>(one.line));
             }
+            else if (one.kind == 4)
+            {
+                test_run_mark(&_tally,
+                              one.line,
+                              one.text.c_str());
+            }
             else
             {
                 test_run_note(&_tally,
@@ -2987,6 +3139,8 @@ run_test(
                                 0);
     }
 
+    // a test that ran as its marks say (c/test_marks.h)
+    internal::test_run_settle(tally);
     internal::test_run_take(run,
                             tally);
 
@@ -3010,6 +3164,8 @@ NS_INTERNAL
      * @param[in] _test    its name, or `nullptr`.
      * @param[in] _rerun   a rerun's state, whose failures alone run;
      *                     `nullptr` for no rerun.
+     * @param[in] _tags    the test's tags, its block's and module's with
+     *                     them, for the filter's tag:NAME; may be `nullptr`.
      * @return `true` when the filter picks the path.
      */
     inline
@@ -3019,7 +3175,8 @@ NS_INTERNAL
         const char*          _module,
         const char*          _block,
         const char*          _test,
-        const dj_test_state* _rerun = nullptr
+        const dj_test_state* _rerun = nullptr,
+        const char*          _tags  = nullptr
     )
     {
         // no filter and no rerun selects everything
@@ -3034,11 +3191,45 @@ NS_INTERNAL
                                  "/" + ((_block != nullptr) ? _block : "") +
                                  "/" + ((_test != nullptr) ? _test : "");
 
-        return ( (d_test_selects(_filter.c_str(),
-                                 path.c_str())) &&
+        return ( (d_test_selects_tagged(_filter.c_str(),
+                                        path.c_str(),
+                                        _tags)) &&
                  ( (_rerun == nullptr) ||
                    (d_test_state_failed_at(_rerun,
                                            path.c_str())) ) );
+    }
+
+    /**
+     * @brief A test's tags, its block's and module's with them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _module  the module's tags, or `nullptr`.
+     * @param[in] _block   the block's, or `nullptr`.
+     * @param[in] _test    the test's, or `nullptr`.
+     * @return the tags, a space after each spec's; empty for none.
+     */
+    inline
+    std::string
+    test_tags(
+        const char* _module,
+        const char* _block,
+        const char* _test
+    )
+    {
+        std::string tags;
+
+        // each spec's, a space after it
+        for (const char* part : { _module, _block, _test })
+        {
+            if (part != nullptr)
+            {
+                tags += part;
+                tags += ' ';
+            }
+        }
+
+        return tags;
     }
 
     /**
@@ -3424,6 +3615,7 @@ NS_INTERNAL
                             : _run.skip_reason.c_str();
         _view.elapsed_ns    = static_cast<double>(_elapsed);
         _view.not_run       = _run.not_run;
+        _view.outcome       = _run.outcome;
 
         const int verdict = (_view.skipped)
                                 ? D_TEST_EVENT_TEST_SKIPPED
@@ -3593,6 +3785,9 @@ NS_INTERNAL
                                                        _test.descriptor,
                                                        _scope.module->name,
                                                        _scope.block->name);
+        const std::string        tags = test_tags(_scope.module->tags,
+                                                  _scope.block->tags,
+                                                  _test.tags);
         uint64_t                 elapsed = 0;
         const unsigned long      limit   = (_test.timeout_ms != 0)
                                                ? _test.timeout_ms
@@ -3602,6 +3797,7 @@ NS_INTERNAL
         run.timed     = show_timing(_opts);
         tally.control = &_control;
         tally.view    = &view;
+        view.tags     = (tags.empty()) ? nullptr : tags.c_str();
 
         // the leak mark, then the test's scope, before its hook, so what
         // the hook changes and leaks is the test's (test_scope.h)
@@ -3669,6 +3865,12 @@ NS_INTERNAL
                           nullptr,
                           nullptr,
                           0);
+        }
+
+        // a test that ran as its marks say (c/test_marks.h)
+        if (ran)
+        {
+            test_run_settle(tally);
         }
 
         // its scope ends, the last change first; a directory kept is named
@@ -3868,11 +4070,16 @@ NS_INTERNAL
             // each test, by its path
             for (ti = 0; ti < b.tests.size(); ++ti)
             {
+                const std::string tags = test_tags(_module.tags,
+                                                   b.tags,
+                                                   b.tests[ti].tags);
+
                 _run.blocks[bi][ti].selected = test_selected(run_filter(_opts),
                                                              _module.name,
                                                              b.name,
                                                              b.tests[ti].name,
-                                                             _rerun);
+                                                             _rerun,
+                                                             tags.c_str());
                 any = ( (any) ||
                         (_run.blocks[bi][ti].selected) );
             }
@@ -6974,11 +7181,16 @@ NS_INTERNAL
 
                 for (i = 0; i < block.tests.size(); ++i)
                 {
+                    const std::string tags = test_tags(module.tags,
+                                                       block.tags,
+                                                       block.tests[i].tags);
+
                     if (test_selected(run_filter(_opts),
                                       module.name,
                                       block.name,
                                       block.tests[i].name,
-                                      rerun))
+                                      rerun,
+                                      tags.c_str()))
                     {
                         write_reportf(_opts,
                                       stdout,
@@ -7088,6 +7300,7 @@ NS_INTERNAL
 
         control.listeners = &told;
         control.quiet     = !run_listeners(_opts);
+        control.xpass_fails = run_xpass_fails(_opts);
         control.rerun     = run_rerun_of(_opts,
                                          _state);
 
@@ -7654,6 +7867,7 @@ NS_INTERNAL
         c.value_width     = run_value_width(_opts);
         c.value_format    = nullptr;
         c.value_context   = nullptr;
+        c.xpass_fails     = run_xpass_fails(_opts);
 
         return c;
     }
@@ -7719,6 +7933,7 @@ NS_INTERNAL
         _opts.rerun_failed    = _c.rerun_failed;
         _opts.failed_first    = _c.failed_first;
         _opts.value_width     = _c.value_width;
+        _opts.xpass_fails     = _c.xpass_fails;
 
         // the filter, copied
         if (_c.filter != nullptr)
@@ -8204,6 +8419,7 @@ run_registered(
         test.descriptor = r->descriptor;
         test.fn         = r->fn;
         test.timeout_ms = r->timeout_ms;
+        test.tags       = r->tags;
         modules.back().blocks.back().tests.push_back(test);
     }
 

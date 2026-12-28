@@ -1069,6 +1069,7 @@ enum class DTestOption
     rerun_failed,     // field<bool>           (last time's failures only)
     failed_first,     // field<bool>           (last time's failures first)
     value_width,      // field<std::size_t>    (a value shown; 0 all of it)
+    xpass_fails,      // field<bool>           (an unexpected pass fails)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1186,6 +1187,7 @@ struct DTestOptionSet
           failed_first(D_INTERNAL_TEST_SUITE_FAILED_FIRST != 0),
           value_width(
               static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_VALUE_WIDTH)),
+          xpass_fails(D_INTERNAL_TEST_SUITE_XPASS_FAILS != 0),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1280,6 +1282,7 @@ struct DTestOptionSet
     bool                    rerun_failed;     // rerun_failed
     bool                    failed_first;     // failed_first
     std::size_t             value_width;      // value_width
+    bool                    xpass_fails;      // xpass_fails
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1450,6 +1453,9 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(value_width,
                          value_width,
                          std::size_t)
+    D_INTERNAL_TEST_SLOT(xpass_fails,
+                         xpass_fails,
+                         bool)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1671,6 +1677,10 @@ D_INTERNAL_TEST_RO(run_value_width,
                    DTestOption::value_width,
                    value_width,
                    std::size_t)
+D_INTERNAL_TEST_RO(run_xpass_fails,
+                   DTestOption::xpass_fails,
+                   xpass_fails,
+                   bool)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -151,6 +151,9 @@ struct dj_test_desc_summary_record
     size_t tests_not_run;
     size_t checks_updated;
     double elapsed_ns;
+    size_t tests_xfail;
+    size_t tests_xpass;
+    size_t tests_unsup;
 };
 
 // dj_test_desc_options_record
@@ -196,6 +199,7 @@ struct dj_test_desc_options_record
     size_t        value_width;
     void*         value_format;
     void*         value_context;
+    bool          xpass_fails;
 };
 
 // dj_test_desc_case_record
@@ -207,6 +211,7 @@ struct dj_test_desc_case_record
     const char*   descriptor;
     fn_test_case  fn;
     unsigned long timeout_ms;
+    const char*   tags;
 };
 
 // dj_test_desc_block_record
@@ -222,6 +227,7 @@ struct dj_test_desc_block_record
     fn_test_hook teardown;
     fn_test_hook before_each;
     fn_test_hook after_each;
+    const char*  tags;
 };
 
 // dj_test_desc_module_record
@@ -235,6 +241,7 @@ struct dj_test_desc_module_record
     size_t       count;
     fn_test_hook setup;
     fn_test_hook teardown;
+    const char*  tags;
 };
 
 #endif  // D_INTERNAL_DESC_OF_TEST
@@ -282,6 +289,9 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_summary, summary, tests_not_run),
         D_TEST_DESC_ROW(dj_test_summary, summary, checks_updated),
         D_TEST_DESC_ROW(dj_test_summary, summary, elapsed_ns),
+        D_TEST_DESC_ROW(dj_test_summary, summary, tests_xfail),
+        D_TEST_DESC_ROW(dj_test_summary, summary, tests_xpass),
+        D_TEST_DESC_ROW(dj_test_summary, summary, tests_unsup),
         D_DESC_OF_LAYOUT_SIZE(dj_test_suite_options,
                               dj_test_desc_options_record),
         D_TEST_DESC_ROW(dj_test_suite_options, options, show),
@@ -322,11 +332,13 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, value_width),
         D_TEST_DESC_ROW(dj_test_suite_options, options, value_format),
         D_TEST_DESC_ROW(dj_test_suite_options, options, value_context),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, xpass_fails),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),
         D_TEST_DESC_ROW(dj_test_case_spec, case, fn),
         D_TEST_DESC_ROW(dj_test_case_spec, case, timeout_ms),
+        D_TEST_DESC_ROW(dj_test_case_spec, case, tags),
         D_DESC_OF_LAYOUT_SIZE(dj_test_block_spec, dj_test_desc_block_record),
         D_TEST_DESC_ROW(dj_test_block_spec, block, name),
         D_TEST_DESC_ROW(dj_test_block_spec, block, descriptor),
@@ -336,6 +348,7 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_block_spec, block, teardown),
         D_TEST_DESC_ROW(dj_test_block_spec, block, before_each),
         D_TEST_DESC_ROW(dj_test_block_spec, block, after_each),
+        D_TEST_DESC_ROW(dj_test_block_spec, block, tags),
         D_DESC_OF_LAYOUT_SIZE(dj_test_module_spec,
                               dj_test_desc_module_record),
         D_TEST_DESC_ROW(dj_test_module_spec, module, name),
@@ -343,7 +356,8 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_module_spec, module, blocks),
         D_TEST_DESC_ROW(dj_test_module_spec, module, count),
         D_TEST_DESC_ROW(dj_test_module_spec, module, setup),
-        D_TEST_DESC_ROW(dj_test_module_spec, module, teardown)
+        D_TEST_DESC_ROW(dj_test_module_spec, module, teardown),
+        D_TEST_DESC_ROW(dj_test_module_spec, module, tags)
     };
 
     // the rows, when asked for

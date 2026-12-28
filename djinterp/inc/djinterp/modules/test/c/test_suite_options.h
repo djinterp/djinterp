@@ -134,6 +134,8 @@ struct dj_ostream;
 // longer one is cut around the place the two sides first differ; 0 shows it
 // all. value_format, when set, shows each value in place of
 // d_test_value_text, given value_context (test_compare.h).
+//   xpass_fails says whether a test expected to fail that passes fails the
+// run (--xpass=fail) or passes with a note (--xpass=pass); test_marks.h.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -174,6 +176,7 @@ struct dj_test_suite_options
     size_t             value_width;      // a value shown, at most; 0 all
     dj_test_format_fn  value_format;     // shows a value; may be NULL
     void*              value_context;    // value_format's context
+    bool               xpass_fails;      // an unexpected pass fails the run
 };
 
 

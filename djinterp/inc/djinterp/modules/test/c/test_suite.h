@@ -262,6 +262,7 @@ TABLE OF CONTENTS
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
 #include "./test_kit.h"                            // D_TEST_PLAN
+#include "./test_marks.h"                          // D_TEST_XFAIL
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
 #include "./test_static.h"                         // D_TEST_STATIC_REQUIRE
@@ -679,6 +680,9 @@ struct dj_test_summary
     size_t tests_not_run;   // tests reached after the run stopped
     size_t checks_updated;  // failed checks that rewrote their expected text
     double elapsed_ns;      // the tests' time when the run is timed, else 0
+    size_t tests_xfail;     // of the skipped, failures that were expected
+    size_t tests_xpass;     // tests expected to fail that passed
+    size_t tests_unsup;     // of the skipped, tests that did not apply
 };
 
 // 2.2    Options
@@ -707,12 +711,16 @@ typedef bool (*fn_test_case)(void);
 // on gives every member: D_TEST_CASE and D_TEST_CASE_TIMEOUT write a test's
 // row in full where its name is its function's; a row written by hand gives
 // 0u for the time limit, and a block's or module's row NULL for each hook.
+//   Each takes tags last (test_marks.h): D_TEST_CASE gives NULL, and
+// D_TEST_CASE_TAGS the words given; a row written by hand gives NULL, or
+// its tags.
 struct dj_test_case_spec
 {
     const char*   name;
     const char*   descriptor;
     fn_test_case  fn;
     unsigned long timeout_ms;  // its own time limit; 0 is the run's
+    const char*   tags;        // its tags (test_marks.h); may be NULL
 };
 
 // 2.3.3
@@ -728,6 +736,7 @@ struct dj_test_block_spec
     bool (*teardown)(void);     // after them; may be NULL
     bool (*before_each)(void);  // before each test; may be NULL
     bool (*after_each)(void);   // after each test; may be NULL
+    const char* tags;           // its tests' tags (test_marks.h); may be NULL
 };
 
 // 2.3.4
@@ -742,6 +751,7 @@ struct dj_test_module_spec
     size_t                           count;
     bool (*setup)(void);     // before the module's blocks; may be NULL
     bool (*teardown)(void);  // after them; may be NULL
+    const char* tags;        // its tests' tags (test_marks.h); may be NULL
 };
 
 // 2.3.5
@@ -794,7 +804,9 @@ struct dj_test_text
 //   check_values, after context so a sink of three functions leaves it NULL,
 // takes a check that kept its values (test_compare.h), cut to the default
 // value_width; with none, check takes it without them. plan, after it,
-// takes a test's plan (test_kit.h); with none, the plan is dropped.
+// takes a test's plan (test_kit.h); with none, the plan is dropped. mark,
+// last, takes a test's D_TEST_MARK_* (test_marks.h); with none, the mark is
+// dropped.
 struct dj_test_check_sink
 {
     void  (*check)(void*       _context,
@@ -816,6 +828,9 @@ struct dj_test_check_sink
                           int                                _line);
     void  (*plan)(void*  _context,
                   size_t _count);
+    void  (*mark)(void*       _context,
+                  int         _mark,
+                  const char* _reason);
 };
 
 // 2.6    Listeners
@@ -840,6 +855,9 @@ struct dj_test_suite_event_node
     double      elapsed_ns;     // a timed test's time, at its end
     bool        not_run;        // a test reached after the run stopped,
                                 // told as skipped, "not run"
+    int         outcome;        // D_TEST_OUTCOME_* (test_marks.h), at its end
+    const char* tags;           // a test's tags, its block's and module's
+                                // with them; may be NULL
 };
 
 // 2.6.2
@@ -1581,9 +1599,9 @@ d_test_suite_take_stop(void);
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
     // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
     // report_junit, report_tap, report_json, state, rerun_failed,
-    // failed_first and value_width. A time limit's mode the build has not
-    // got is an unbuilt value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  31u
+    // failed_first, value_width and xpass_fails. A time limit's mode the
+    // build has not got is an unbuilt value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  32u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -2641,19 +2659,19 @@ d_test_suite_remember(
 //------------------------------------------------------------------------------
 // 4.3.1
 // D_TEST_CASE
-//   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0 }, so a
-// row's name is always its function's and its time limit the run's. C's
-// dj_test_case_spec and C++'s DTestSpec (test_defaults.hpp) have the same
-// four fields in the same order, so it writes a row of either; a C++ table
-// reaches it by including this header.
+//   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0, NULL },
+// so a row's name is always its function's, its time limit the run's, and
+// it has no tags. C's dj_test_case_spec and C++'s DTestSpec
+// (test_defaults.hpp) have the same five fields in the same order, so it
+// writes a row of either; a C++ table reaches it by including this header.
 #define D_TEST_CASE(_fn, _descriptor)                                         \
-    { #_fn, (_descriptor), &_fn, 0u }
+    { #_fn, (_descriptor), &_fn, 0u, NULL }
 
 // 4.3.2
 // D_TEST_CASE_TIMEOUT
 //   macro: D_TEST_CASE with the test's own time limit, in milliseconds.
 #define D_TEST_CASE_TIMEOUT(_fn, _descriptor, _timeout_ms)                    \
-    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms) }
+    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms), NULL }
 
 // 4.4    Endings
 //------------------------------------------------------------------------------

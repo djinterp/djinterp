@@ -37,6 +37,7 @@ TABLE OF CONTENTS
     7.  Endings
     8.  Values
     9.  The assertion kit
+    10. Marks and tags
 3.  SPEC
     ----
     1.  The provider
@@ -245,6 +246,12 @@ bool tests_suite_kit_cpp_run();
 
 bool tests_suite_kit_static();
 
+// 2.10   Marks and tags
+//------------------------------------------------------------------------------
+bool tests_suite_marks_cpp_run();
+
+bool tests_suite_marks_cpp_tags();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -373,6 +380,16 @@ suite_spec()
                                 "eventually, a plan and a change, by sink"),
                     D_TEST_CASE(tests_suite_kit_static,
                                 "static checks count, through the sink")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "marks",
+                "test_marks.h's marks and tags under run_test",
+                {
+                    D_TEST_CASE(tests_suite_marks_cpp_run,
+                                "xfail, xpass and unsupported, by sink"),
+                    D_TEST_CASE(tests_suite_marks_cpp_tags,
+                                "a spec's tags, and the filter's tag:")
                 }
             }
         }

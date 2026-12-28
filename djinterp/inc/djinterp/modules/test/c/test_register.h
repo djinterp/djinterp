@@ -106,6 +106,7 @@ TABLE OF CONTENTS
     4.  D_TEST_BESIDE_TIMEOUT
     5.  D_TEST_RUN_REGISTERED
     6.  D_TEST_MAIN
+    7.  D_TEST_TAGGED
 */
 
 #ifndef DJINTERP_C_TEST_REGISTER_H
@@ -233,6 +234,7 @@ struct dj_test_registration
     const char*                  file;
     int                          line;
     struct dj_test_registration* next;        // the handed-over list's link
+    const char*                  tags;        // its tags (test_marks.h)
 };
 
 
@@ -538,7 +540,8 @@ D_EXTERN_C_END
 // D_INTERNAL_TEST_DEFINE
 //   macro: a registered test's declaration, record and entry, then the head
 // of its definition, whose body follows the macro.
-#define D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, _timeout_ms)        \
+#define D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, _timeout_ms,        \
+                               _tags)                                          \
     static bool D_INTERNAL_TEST_ID(case, _block, _name)(void);                 \
     D_INTERNAL_TEST_MAYBE_UNUSED                                               \
     static struct dj_test_registration                                         \
@@ -552,7 +555,8 @@ D_EXTERN_C_END
             (_timeout_ms),                                                     \
             __FILE__,                                                          \
             __LINE__,                                                          \
-            NULL                                                               \
+            NULL,                                                              \
+            (_tags)                                                            \
         };                                                                     \
     D_INTERNAL_TEST_ENTER(_block, _name)                                       \
     static bool D_INTERNAL_TEST_ID(case, _block, _name)(void)
@@ -591,7 +595,7 @@ D_EXTERN_C_END
 // D_CFG_TEST_ENABLED 0 the body is checked and not built.
 #if D_INTERNAL_TEST_SUITE_ENABLED
     #define D_TEST(_block, _name, _descriptor)                                 \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u)
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, NULL)
 #else
     #define D_TEST(_block, _name, _descriptor)                                 \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
@@ -604,7 +608,8 @@ D_EXTERN_C_END
 // D_TEST_CASE_TIMEOUT gives a row's.
 #if D_INTERNAL_TEST_SUITE_ENABLED
     #define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)            \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms))
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms),    \
+                               NULL)
 #else
     #define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)            \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
@@ -619,7 +624,7 @@ D_EXTERN_C_END
 // so a release build needs DTest's headers and not its library.
 #if D_INTERNAL_TEST_BESIDE_ON
     #define D_TEST_BESIDE(_block, _name, _descriptor)                          \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u)
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, NULL)
 #else
     #define D_TEST_BESIDE(_block, _name, _descriptor)                          \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
@@ -631,7 +636,8 @@ D_EXTERN_C_END
 //   macro: D_TEST_BESIDE with the test's own time limit, in milliseconds.
 #if D_INTERNAL_TEST_BESIDE_ON
     #define D_TEST_BESIDE_TIMEOUT(_block, _name, _descriptor, _timeout_ms)     \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms))
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms),    \
+                               NULL)
 #else
     #define D_TEST_BESIDE_TIMEOUT(_block, _name, _descriptor, _timeout_ms)     \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
@@ -662,6 +668,19 @@ D_EXTERN_C_END
         return D_TEST_RUN_REGISTERED(_argc,                                    \
                                      _argv);                                   \
     }
+
+// 4.7    D_TEST_TAGGED
+//------------------------------------------------------------------------------
+// D_TEST_TAGGED
+//   macro: D_TEST with the test's tags, words separated by spaces or commas,
+// which a filter's tag:NAME picks it by (test_marks.h).
+#if D_INTERNAL_TEST_SUITE_ENABLED
+    #define D_TEST_TAGGED(_block, _name, _descriptor, _tags)                   \
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, (_tags))
+#else
+    #define D_TEST_TAGGED(_block, _name, _descriptor, _tags)                   \
+        D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
+#endif  // D_INTERNAL_TEST_SUITE_ENABLED
 
 
 #endif  // DJINTERP_C_TEST_REGISTER_H

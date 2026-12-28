@@ -224,6 +224,11 @@ struct dj_test_suite_node
     size_t        leak_mark;      // the leak checker's mark as it started
     bool          planned;        // a test that said how many checks it makes
     size_t        plan;           // how many (test_kit.h)
+    bool          xfail;          // a test marked expected to fail
+    char*         xfail_reason;   // why; owned; may be NULL
+    bool          unsupported;    // a test marked as not applying here
+    int           outcome;        // D_TEST_OUTCOME_*, once the test has ended
+    char*         tags;           // its tags and those above it; owned
 };
 
 // dj_test_suite_listener
@@ -294,6 +299,7 @@ struct dj_test_suite
     bool                           module_set_up;    // its setup ran and held
     size_t                         module_last;      // its last test, or NONE
     unsigned long                  row_limit;        // the spec row's own limit
+    const char*                    row_tags;         // its node's own tags
     void*                          junit;            // the JUnit report's state
     void*                          watchdog;         // the watchdog's state
     size_t                         scope;            // the run's scope's depth
@@ -492,6 +498,15 @@ d_internal_test_suite_count(
     int                   _line
 );
 
+// two texts as one, defined with the records, which a test's marks use
+static
+char*
+d_internal_test_suite_join(
+    struct dj_test_suite* _suite,
+    const char*           _a,
+    const char*           _b
+);
+
 // a check's values, kept and cut, and their lines, defined in section 15
 static
 struct dj_test_check_values*
@@ -583,6 +598,8 @@ d_internal_test_suite_view(
     _view->skip_reason   = (node->not_run) ? "not run" : node->skip_reason;
     _view->elapsed_ns    = (node->clocked) ? (double)node->elapsed_ns : 0.0;
     _view->not_run       = node->not_run;
+    _view->outcome       = node->outcome;
+    _view->tags          = node->tags;
 
     return;
 }
@@ -1233,6 +1250,81 @@ d_internal_test_suite_close_leaks(
 }
 
 /**
+ * @brief Settles a test that ran as its marks say (test_marks.h): one that
+ *        does not apply here is unsupported; one expected to fail that failed
+ *        is an expected failure, told as skipped; one that passed is an
+ *        unexpected pass, which fails it as the options' xpass_fails says.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _index  the test.
+ */
+static
+void
+d_internal_test_suite_settle_marks(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    struct dj_test_suite_node* test = &_suite->nodes[_index];
+
+    // not applying here: skipped already, and counted apart
+    if (test->unsupported)
+    {
+        test->outcome = D_TEST_OUTCOME_UNSUPPORTED;
+
+        return;
+    }
+
+    // no mark, or a skip, which the mark does not turn
+    if ( (!test->xfail) ||
+         (test->skipped) )
+    {
+        return;
+    }
+
+    // a failure, as expected: neither passed nor failed
+    if ( (test->checks_failed != 0) ||
+         (test->checks == 0) )
+    {
+        char* const reason = d_internal_test_suite_join(
+                                 _suite,
+                                 "expected failure:",
+                                 (test->xfail_reason) ? test->xfail_reason
+                                                      : "no reason given");
+
+        test->skipped = true;
+        test->outcome = D_TEST_OUTCOME_XFAIL;
+        free(test->skip_reason);
+        test->skip_reason = reason;
+
+        return;
+    }
+
+    // a pass, which was not expected
+    test->outcome = D_TEST_OUTCOME_XPASS;
+
+    if (_suite->options.xpass_fails)
+    {
+        (void)d_internal_test_suite_count(
+                  _suite,
+                  false,
+                  "the test passed, but was expected to fail",
+                  test->xfail_reason,
+                  NULL,
+                  0);
+    }
+    else
+    {
+        (void)d_test_suite_note(_suite,
+                                "an unexpected pass: %s",
+                                (test->xfail_reason) ? test->xfail_reason
+                                                     : "no reason given");
+    }
+
+    return;
+}
+
+/**
  * @brief Holds a test that ran to its plan (test_kit.h): a count of checks
  *        that differs is a failed check of its own. A skipped test is not
  *        held.
@@ -1273,6 +1365,30 @@ d_internal_test_suite_hold_plan(
                                       message,
                                       NULL,
                                       0);
+
+    return;
+}
+
+/**
+ * @brief Holds a test that ran to what it was to do: its time limit, its
+ *        plan, and then its marks, which settle what its checks came to.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _index  the test.
+ */
+static
+void
+d_internal_test_suite_hold_test(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    d_internal_test_suite_hold_limit(_suite,
+                                     _index);
+    d_internal_test_suite_hold_plan(_suite,
+                                    _index);
+    d_internal_test_suite_settle_marks(_suite,
+                                       _index);
 
     return;
 }
@@ -1339,12 +1455,11 @@ d_internal_test_suite_close_test(
         free(text);
     }
 
-    // a test that returned past its limit fails, and one that broke its plan
+    // a test that returned past its limit fails, and one that broke its
+    // plan; and its marks are settled
     if (ran)
     {
-        d_internal_test_suite_hold_limit(_suite,
-                                         index);
-        d_internal_test_suite_hold_plan(_suite,
+        d_internal_test_suite_hold_test(_suite,
                                         index);
     }
 
@@ -1672,12 +1787,14 @@ d_internal_test_suite_before_failed(
  * @param[in] _module  the module's name; may be `NULL`.
  * @param[in] _block   the block's name; may be `NULL`.
  * @param[in] _test    the test's name; may be `NULL`.
+ * @param[in] _tags    the test's tags, its block's and module's with them;
+ *                     may be `NULL`.
  * @return `true` if the test runs.
  *
  * The path is module/block/test, so a filter can name a whole module, a block
- * within it, or one test. A path too long for the buffer is put together in
- * memory; when there is none, the test runs, as a filter that cannot be
- * judged leaves nothing out.
+ * within it, or one test, and `tag:NAME` the tests with a tag. A path too
+ * long for the buffer is put together in memory; when there is none, the
+ * test runs, as a filter that cannot be judged leaves nothing out.
  */
 static
 bool
@@ -1686,7 +1803,8 @@ d_internal_test_suite_selected(
     const struct dj_test_state* _rerun,
     const char*                 _module,
     const char*                 _block,
-    const char*                 _test
+    const char*                 _test,
+    const char*                 _tags
 )
 {
     // no filter and no rerun selects everything
@@ -1720,8 +1838,9 @@ d_internal_test_suite_selected(
                    block,
                    test);
 
-    const bool selected = ( (d_test_selects(_filter,
-                                            path)) &&
+    const bool selected = ( (d_test_selects_tagged(_filter,
+                                                   path,
+                                                   _tags)) &&
                             ( (!_rerun) ||
                               (d_test_state_failed_at(_rerun,
                                                       path)) ) );
@@ -1733,6 +1852,78 @@ d_internal_test_suite_selected(
     }
 
     return selected;
+}
+
+/**
+ * @brief A spec test's tags, its block's and module's with them.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in,out] _suite   the suite, whose error flag a failure sets; may be
+ *                         `NULL`.
+ * @param[in]     _module  the module.
+ * @param[in]     _block   its block.
+ * @param[in]     _test    the test.
+ * @return the tags, a space between each spec's, or `NULL` for none or no
+ *         memory.
+ */
+static
+char*
+d_internal_test_suite_spec_tags(
+    struct dj_test_suite*             _suite,
+    const struct dj_test_module_spec* _module,
+    const struct dj_test_block_spec*  _block,
+    const struct dj_test_case_spec*   _test
+)
+{
+    const char* const parts[3] = { _module->tags, _block->tags, _test->tags };
+    size_t            length   = 1u;
+    size_t            at       = 0u;
+    char*             tags     = NULL;
+
+    // the room for each, a space after it
+    for (size_t i = 0u; i < 3u; i++)
+    {
+        length += (parts[i]) ? strlen(parts[i]) + 1u : 0u;
+    }
+
+    // no tags at all
+    if (length == 1u)
+    {
+        return NULL;
+    }
+
+    tags = (char*)malloc(length);
+
+    // no memory: the test is picked by its path alone
+    if (!tags)
+    {
+        if (_suite)
+        {
+            _suite->error = true;
+        }
+
+        return NULL;
+    }
+
+    // each spec's tags, a space after them
+    for (size_t i = 0u; i < 3u; i++)
+    {
+        const size_t part = (parts[i]) ? strlen(parts[i]) : 0u;
+
+        if (parts[i])
+        {
+            memcpy(tags + at,
+                   parts[i],
+                   part);
+            at          += part;
+            tags[at++]   = ' ';
+        }
+    }
+
+    tags[at] = '\0';
+
+    return tags;
 }
 
 /**
@@ -1811,7 +2002,8 @@ d_internal_test_suite_unpicked(
             (_suite->open_block != D_INTERNAL_TEST_SUITE_NONE)
                 ? _suite->nodes[_suite->open_block].name
                 : NULL,
-            test->name))
+            test->name,
+            test->tags))
     {
         return false;
     }
@@ -2067,6 +2259,41 @@ d_internal_test_suite_start_node(
 }
 
 /**
+ * @brief Gives a node's tags: those of the block or module it opens in,
+ *        which a test inherits, joined to its row's own, which are taken.
+ *
+ * @warning Allocates.
+ *
+ * @param[in,out] _suite  the suite; its row's tags are taken.
+ * @param[in]     _kind   the node's kind; its block and module are open.
+ * @return its tags, the suite's to free; or `NULL` for none.
+ */
+static
+char*
+d_internal_test_suite_node_tags(
+    struct dj_test_suite* _suite,
+    int                   _kind
+)
+{
+    const char* const row   = _suite->row_tags;
+    const size_t      above = (_kind == D_INTERNAL_TEST_SUITE_KIND_MODULE)
+                                  ? D_INTERNAL_TEST_SUITE_NONE
+                            : ( (_kind == D_INTERNAL_TEST_SUITE_KIND_TEST) &&
+                                (_suite->open_block !=
+                                 D_INTERNAL_TEST_SUITE_NONE) )
+                                  ? _suite->open_block
+                                  : _suite->open_module;
+
+    _suite->row_tags = NULL;
+
+    return d_internal_test_suite_join(_suite,
+                                      (above != D_INTERNAL_TEST_SUITE_NONE)
+                                          ? _suite->nodes[above].tags
+                                          : NULL,
+                                      row);
+}
+
+/**
  * @brief Appends a node and makes it the open one of its kind.
  *
  * @param[in,out] _suite  the suite.
@@ -2133,6 +2360,9 @@ d_internal_test_suite_open(
                                                     _name ? _name : "");
     node->descriptor = d_internal_test_suite_strdup(_suite,
                                                     _descriptor);
+
+    node->tags       = d_internal_test_suite_node_tags(_suite,
+                                                       _kind);
 
     // the name could not be copied
     if (!node->name)
@@ -2211,6 +2441,54 @@ d_internal_test_suite_append(
     _suite->record_count++;
 
     return record;
+}
+
+/**
+ * @brief Two texts as one, a space between them; either may be `NULL` or
+ *        empty, and is then left out.
+ *
+ * @param[in,out] _suite  the suite, whose error flag a failure sets.
+ * @param[in]     _a      the first.
+ * @param[in]     _b      the second.
+ * @return the text, malloc'd, or `NULL` for both empty or no memory.
+ */
+static
+char*
+d_internal_test_suite_join(
+    struct dj_test_suite* _suite,
+    const char*           _a,
+    const char*           _b
+)
+{
+    const size_t a     = (_a) ? strlen(_a) : 0u;
+    const size_t b     = (_b) ? strlen(_b) : 0u;
+    char*        joined = NULL;
+
+    // nothing to join
+    if ( (a == 0u) &&
+         (b == 0u) )
+    {
+        return NULL;
+    }
+
+    joined = (char*)malloc(a + b + 2u);
+
+    // no memory: the suite records the error
+    if (!joined)
+    {
+        _suite->error = true;
+
+        return NULL;
+    }
+
+    (void)snprintf(joined,
+                   a + b + 2u,
+                   "%s%s%s",
+                   (a) ? _a : "",
+                   ( (a) && (b) ) ? " " : "",
+                   (b) ? _b : "");
+
+    return joined;
 }
 
 /**
@@ -2919,6 +3197,8 @@ d_test_suite_free(
         free(_suite->nodes[i].name);
         free(_suite->nodes[i].descriptor);
         free(_suite->nodes[i].skip_reason);
+        free(_suite->nodes[i].xfail_reason);
+        free(_suite->nodes[i].tags);
     }
 
     // every record's strings
@@ -3012,6 +3292,7 @@ d_test_suite_options_init(
     _options->value_width     = (size_t)D_INTERNAL_TEST_SUITE_VALUE_WIDTH;
     _options->value_format    = NULL;
     _options->value_context   = NULL;
+    _options->xpass_fails     = (D_INTERNAL_TEST_SUITE_XPASS_FAILS != 0);
 
     return;
 }
@@ -3043,7 +3324,7 @@ d_internal_test_suite_usage(
         "          [--split=HOW] [--output-file=PATH] [--list]\n"
         "          [--shuffle] [--seed=N] [--state=PATH]\n"
         "          [--rerun-failed] [--failed-first]\n"
-        "          [--value-width=N] [--help]\n",
+        "          [--value-width=N] [--xpass=WHAT] [--help]\n",
         (_program) ? _program : "tests");
 
     // the flags, in two pieces, each within C99's 4095 characters
@@ -3055,7 +3336,8 @@ d_internal_test_suite_usage(
         "  --no-table          leave out each module's results table\n"
         "  --filter=LIST       run only the tests the patterns pick, each\n"
         "                      a part of a test's module/block/test path\n"
-        "                      or, with * or ?, a glob over all of it;\n"
+        "                      or, with * or ?, a glob over all of it,\n"
+        "                      or tag:NAME for the tests with a tag;\n"
         "                      commas between them, and - before one to\n"
         "                      leave out what it matches\n"
         "  --list              name the tests a run would run, a path a\n"
@@ -3074,6 +3356,8 @@ d_internal_test_suite_usage(
         "                      --no-rerun-failed turn them off\n"
         "  --value-width=N     how much of a check's value is shown, 12\n"
         "                      to 65535 (72 by default), or 0 for all\n"
+        "  --xpass=WHAT        fail (the default) or pass: what a test\n"
+        "                      expected to fail that passes does\n"
         "  --output=WHERE      write the report to stdout (the default),\n"
         "                      stderr, none (no report) or a file's path\n"
         "  --color=WHEN        auto (on a terminal, the default), always\n"
@@ -3548,6 +3832,24 @@ d_internal_test_suite_parse_check_setting(
     const char*                   _arg
 )
 {
+    // what a test expected to fail that passes does
+    if (strncmp(_arg,
+                "--xpass=",
+                8) == 0)
+    {
+        const bool fails  = (strcmp(_arg + 8,
+                                    "fail") == 0);
+        const bool passes = (strcmp(_arg + 8,
+                                    "pass") == 0);
+
+        _options->xpass_fails = (fails) ? true
+                              : (passes) ? false
+                              : _options->xpass_fails;
+
+        return ( (fails) ||
+                 (passes) ) ? 1 : 0;
+    }
+
     // how much of a value is shown; too narrow for a cut's marks, the
     // narrowest that fits
     if (strncmp(_arg,
@@ -5177,14 +5479,15 @@ d_test_suite_set_check_sink(
         }
 
         const struct dj_test_suite_node* const test = &_suite->nodes[index];
-        const int32_t header[6] =
+        const int32_t header[7] =
         {
             0x44545354,                           // "DTST"
             (returned) ? 1 : 0,
             (int32_t)(test->checks - checks),
             (int32_t)(test->checks_failed - failed),
             (int32_t)(_suite->record_count - _records),
-            (test->planned) ? (int32_t)test->plan : -1
+            (test->planned) ? (int32_t)test->plan : -1,
+            ( (test->xfail) ? 1 : 0 ) | ( (test->unsupported) ? 2 : 0 )
         };
 
         d_internal_test_suite_put(&out,
@@ -5196,6 +5499,8 @@ d_test_suite_set_check_sink(
                                                    ? test->skip_reason
                                                    : "" )
                                            : NULL);
+        d_internal_test_suite_put_text(&out,
+                                       test->xfail_reason);
 
         // each record the test made
         for (size_t r = _records; r < _suite->record_count; r++)
@@ -5420,14 +5725,15 @@ d_test_suite_set_check_sink(
     {
         const char* at        = _bytes;
         const char* end       = _bytes + _length;
-        int32_t     header[6] = { 0, 0, 0, 0, 0, -1 };
+        int32_t     header[7] = { 0, 0, 0, 0, 0, -1, 0 };
         char*       reason    = NULL;
+        char*       xfail     = NULL;
         const size_t index    = _suite->open_test;
 
         *_ok = false;
 
-        // the header and the skip
-        for (size_t i = 0; i < 6; i++)
+        // the header, the skip and the expected failure's reason
+        for (size_t i = 0; i < 7; i++)
         {
             if (!d_internal_test_suite_take_int(&at,
                                                 end,
@@ -5445,6 +5751,22 @@ d_test_suite_set_check_sink(
         {
             return false;
         }
+
+        // the child's marks, settled when the test ends here
+        if (!d_internal_test_suite_take_text(_suite,
+                                             &at,
+                                             end,
+                                             &xfail))
+        {
+            free(reason);
+
+            return false;
+        }
+
+        _suite->nodes[index].xfail       = ((header[6] & 1) != 0);
+        _suite->nodes[index].unsupported = ((header[6] & 2) != 0);
+        free(_suite->nodes[index].xfail_reason);
+        _suite->nodes[index].xfail_reason = xfail;
 
         _suite->nodes[index].checks        += (size_t)header[2];
         _suite->nodes[index].checks_failed += (size_t)header[3];
@@ -6135,13 +6457,23 @@ d_internal_test_suite_add_block(
         const struct dj_test_case_spec* const test =
             &_block->tests[(order) ? order[i] : i];
 
+        char* const tags = d_internal_test_suite_spec_tags(_suite,
+                                                           _module,
+                                                           _block,
+                                                           test);
+        const bool  picked =
+            d_internal_test_suite_selected(_suite->options.filter,
+                                           d_internal_test_suite_rerun(
+                                               _suite),
+                                           _module->name,
+                                           _block->name,
+                                           test->name,
+                                           tags);
+
+        free(tags);
+
         // a test the filter leaves out opens nothing
-        if (!d_internal_test_suite_selected(_suite->options.filter,
-                                            d_internal_test_suite_rerun(
-                                                _suite),
-                                            _module->name,
-                                            _block->name,
-                                            test->name))
+        if (!picked)
         {
             continue;
         }
@@ -6151,6 +6483,7 @@ d_internal_test_suite_add_block(
         {
             _suite->next_setup    = _module->setup;
             _suite->next_teardown = _module->teardown;
+            _suite->row_tags      = _module->tags;
             *_module_open = d_internal_test_suite_open(
                                 _suite,
                                 D_INTERNAL_TEST_SUITE_KIND_MODULE,
@@ -6165,6 +6498,7 @@ d_internal_test_suite_add_block(
             _suite->pending.teardown    = _block->teardown;
             _suite->pending.before_each = _block->before_each;
             _suite->pending.after_each  = _block->after_each;
+            _suite->row_tags            = _block->tags;
             block_open =
                 d_internal_test_suite_open(_suite,
                                            D_INTERNAL_TEST_SUITE_KIND_BLOCK,
@@ -6172,8 +6506,9 @@ d_internal_test_suite_add_block(
                                            _block->descriptor);
         }
 
-        // the row's own limit, for the test it opens
+        // the row's own limit and tags, for the test it opens
         _suite->row_limit = test->timeout_ms;
+        _suite->row_tags  = test->tags;
         held              = ( (*_module_open)  &&
                               (block_open)     &&
                               (d_internal_test_suite_open(
@@ -6255,8 +6590,9 @@ d_test_suite_add_module(
  * @brief A test's verdict word, as the report and the table print it.
  *
  * @param[in] _test  a test node.
- * @return "NOT RUN" (reached after the run stopped), "SKIP", "FAIL" (a
- *         failed check, or no check at all) or "PASS".
+ * @return "NOT RUN" (reached after the run stopped), "SKIP" or "XFAIL" (an
+ *         expected failure), "FAIL" (a failed check, or no check at all),
+ *         "XPASS" (an unexpected pass the run lets through) or "PASS".
  */
 static
 const char*
@@ -6270,10 +6606,11 @@ d_internal_test_suite_verdict(
         return "NOT RUN";
     }
 
-    // a skipped test is neither passed nor failed
+    // a skipped test is neither passed nor failed; an expected failure
+    // says so
     if (_test->skipped)
     {
-        return "SKIP";
+        return (_test->outcome == D_TEST_OUTCOME_XFAIL) ? "XFAIL" : "SKIP";
     }
 
     // a failed check, or no check at all, fails the test
@@ -6283,7 +6620,7 @@ d_internal_test_suite_verdict(
         return "FAIL";
     }
 
-    return "PASS";
+    return (_test->outcome == D_TEST_OUTCOME_XPASS) ? "XPASS" : "PASS";
 }
 
 /**
@@ -6467,11 +6804,19 @@ d_internal_test_suite_tally(
             else if (node->skipped)
             {
                 _summary->tests_skipped++;
+                _summary->tests_xfail +=
+                    (node->outcome == D_TEST_OUTCOME_XFAIL) ? 1u : 0u;
+                _summary->tests_unsup +=
+                    (node->outcome == D_TEST_OUTCOME_UNSUPPORTED) ? 1u : 0u;
             }
             else if (d_internal_test_suite_verdict(node)[0] == 'F')
             {
                 _summary->tests_failed++;
             }
+
+            // an unexpected pass, failed or let through
+            _summary->tests_xpass +=
+                (node->outcome == D_TEST_OUTCOME_XPASS) ? 1u : 0u;
         }
     }
 
@@ -6586,10 +6931,11 @@ d_internal_test_suite_beneath(
 
         const char* const word = d_internal_test_suite_verdict(node);
 
-        // a failure, or a skip when skips count
+        // a failure, or a skip or a mark's verdict when skips count
         if ( (word[0] == 'F') ||
              ( (_skips) &&
-               (word[0] == 'S') ) )
+               ( (word[0] == 'S') ||
+                 (word[0] == 'X') ) ) )
         {
             return true;
         }
@@ -6794,11 +7140,14 @@ d_internal_test_suite_print_node(
     const bool        listed =
         ( (_suite->options.show != D_TEST_SUITE_SHOW_FAILURES)  ||
           (word[0] == 'F')                                      ||
-          (word[0] == 'S') );
+          (word[0] == 'S')                                      ||
+          (word[0] == 'X') );
 
+    // a failure's notes, and a marked test's, which say what the mark met
     *_notes = ( (listed) &&
-                ( (every) ||
-                  (word[0] == 'F') ) );
+                ( (every)           ||
+                  (word[0] == 'F')  ||
+                  (word[0] == 'X') ) );
 
     // an unlisted test prints nothing, nor its checks
     if (!listed)
@@ -7356,6 +7705,20 @@ d_internal_test_suite_print_counts(
             _out,
             ", %lu not run",
             (unsigned long)_summary->tests_not_run);
+    }
+
+    // the marked tests (test_marks.h), when there are any
+    if ( (_summary->tests_xfail != 0)  ||
+         (_summary->tests_xpass != 0)  ||
+         (_summary->tests_unsup != 0) )
+    {
+        d_internal_test_suite_out_printf(
+            _out,
+            "; %lu expected to fail, %lu unexpectedly passed, %lu "
+            "unsupported",
+            (unsigned long)_summary->tests_xfail,
+            (unsigned long)_summary->tests_xpass,
+            (unsigned long)_summary->tests_unsup);
     }
 
     d_internal_test_suite_out_printf(_out,
@@ -9060,11 +9423,15 @@ d_internal_test_stream_tap_end(
 {
     const char* const status = d_internal_test_stream_status(_node);
     const bool        failed = (status[0] == 'f');
+    const bool        xfail  = (_node->outcome == D_TEST_OUTCOME_XFAIL);
+    const bool        xpass  = ( (!failed) &&
+                                 (_node->outcome == D_TEST_OUTCOME_XPASS) );
 
     _stream->count++;
     fprintf(_stream->file,
             "%s %lu - ",
-            (failed) ? "not ok" : "ok",
+            ( (failed) ||
+              (xfail) ) ? "not ok" : "ok",
             (unsigned long)_stream->count);
     d_internal_test_stream_tap_text(_stream->file,
                                     _node->module);
@@ -9077,8 +9444,22 @@ d_internal_test_stream_tap_end(
     d_internal_test_stream_tap_text(_stream->file,
                                     _node->name);
 
-    // a skip says why
-    if (status[0] == 's')
+    // an expected failure is TAP's TODO, and an unexpected pass let
+    // through its passing TODO; a skip says why
+    if (xfail)
+    {
+        fputs(" # TODO ",
+              _stream->file);
+        d_internal_test_stream_tap_text(
+            _stream->file,
+            (_node->skip_reason) ? _node->skip_reason : "expected failure");
+    }
+    else if (xpass)
+    {
+        fputs(" # TODO an unexpected pass",
+              _stream->file);
+    }
+    else if (status[0] == 's')
     {
         fputs(" # SKIP ",
               _stream->file);
@@ -9184,6 +9565,26 @@ d_internal_test_stream_json_node(
         d_internal_test_stream_quote(_stream->file,
                                      (_node->skipped) ? _node->skip_reason
                                                       : NULL);
+
+        // a marked test's outcome (test_marks.h), when it has one
+        if (_node->outcome != D_TEST_OUTCOME_NONE)
+        {
+            fprintf(_stream->file,
+                    ",\"outcome\":\"%s\"",
+                    (_node->outcome == D_TEST_OUTCOME_XFAIL) ? "xfail"
+                  : (_node->outcome == D_TEST_OUTCOME_XPASS) ? "xpass"
+                  : "unsupported");
+        }
+    }
+
+    // a test's tags, when it has any
+    if ( (_node->kind == D_TEST_SUITE_NODE_TEST) &&
+         (_node->tags) )
+    {
+        fputs(",\"tags\":",
+              _stream->file);
+        d_internal_test_stream_quote(_stream->file,
+                                     _node->tags);
     }
 
     fputs("}\n",
@@ -9727,6 +10128,9 @@ d_internal_test_suite_add_summary(
     _total->tests_not_run  += _summary->tests_not_run;
     _total->checks_updated += _summary->checks_updated;
     _total->elapsed_ns     += _summary->elapsed_ns;
+    _total->tests_xfail    += _summary->tests_xfail;
+    _total->tests_xpass    += _summary->tests_xpass;
+    _total->tests_unsup    += _summary->tests_unsup;
 
     return;
 }
@@ -10240,12 +10644,23 @@ d_internal_test_suite_list_specs(
                 const struct dj_test_case_spec* const test =
                     &block->tests[(tests) ? tests[i] : i];
 
+                char* const tags   = d_internal_test_suite_spec_tags(
+                                         NULL,
+                                         module,
+                                         block,
+                                         test);
+                const bool  picked = d_internal_test_suite_selected(
+                                         filter,
+                                         rerun,
+                                         module->name,
+                                         block->name,
+                                         test->name,
+                                         tags);
+
+                free(tags);
+
                 // a test the filter picks
-                if (d_internal_test_suite_selected(filter,
-                                                   rerun,
-                                                   module->name,
-                                                   block->name,
-                                                   test->name))
+                if (picked)
                 {
                     d_internal_test_suite_out_printf(
                         _out,
@@ -12623,7 +13038,11 @@ d_test_suite_take_stop(void)
                                     0,
                                     65535,
                                     "how much of a check's value is shown; "
-                                    "0 for all")
+                                    "0 for all"),
+        D_OPTION_ENV_BOOL_KNOB("xpass_fails",
+                               D_CFG_TEST_XPASS_FAILS,
+                               "a test expected to fail that passes fails "
+                               "the run")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -13062,6 +13481,11 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "value_width",
                                     (int64_t)_out->value_width);
+        _out->xpass_fails     = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "xpass_fails",
+                                    _out->xpass_fails);
 
         // a width too narrow for a cut's marks is the narrowest that fits
         if ( (_out->value_width != 0u) &&
@@ -14866,6 +15290,23 @@ d_test_selects(
     const char* _path
 )
 {
+    return d_test_selects_tagged(_filter,
+                                 _path,
+                                 NULL);
+}
+
+/*
+d_test_selects_tagged
+  A pattern `tag:NAME` matches a test with the tag; any other is a part of
+the path, or a glob, as d_test_selects reads it.
+*/
+bool
+d_test_selects_tagged(
+    const char* _filter,
+    const char* _path,
+    const char* _tags
+)
+{
     const char* const path    = (_path) ? _path : "";
     bool              picking = false;  // a pattern that picks
     bool              picked  = false;  // one of them matched
@@ -14891,9 +15332,18 @@ d_test_selects(
         // an empty pattern says nothing
         if (size != 0)
         {
-            const bool matches = d_internal_test_pattern_matches(pattern,
-                                                                 size,
-                                                                 path);
+            const bool is_tag  = ( (size > 4u) &&
+                                   (strncmp(pattern,
+                                            "tag:",
+                                            4u) == 0) );
+            const bool matches = (is_tag)
+                                     ? d_test_has_tag(_tags,
+                                                      pattern + 4,
+                                                      size - 4u)
+                                     : d_internal_test_pattern_matches(
+                                           pattern,
+                                           size,
+                                           path);
 
             // a pattern that leaves out is the last word
             if ( (leaving) &&
@@ -16433,6 +16883,7 @@ d_internal_test_tree_make(
         _tree->cases[i].descriptor = r->descriptor;
         _tree->cases[i].fn         = r->fn;
         _tree->cases[i].timeout_ms = r->timeout_ms;
+        _tree->cases[i].tags       = r->tags;
         _tree->blocks[b - 1u].count++;
     }
 
@@ -18234,4 +18685,211 @@ d_test_changed_by(
     free(text);
 
     return result;
+}
+
+
+//==============================================================================
+// 17. MARKS AND TAGS
+//==============================================================================
+
+/**
+ * @brief Hands a mark to the suite being run's open test, or to the sink.
+ *
+ * @param[in,out] _suite   the suite, or `NULL` for the one being run or the
+ *                         sink installed.
+ * @param[in]     _mark    D_TEST_MARK_*.
+ * @param[in]     _reason  why; copied; may be `NULL`.
+ * @return `true` when a test, or a sink, took it.
+ */
+static
+bool
+d_internal_test_suite_mark(
+    struct dj_test_suite* _suite,
+    int                   _mark,
+    const char*           _reason
+)
+{
+    struct dj_test_suite* const suite = d_internal_test_suite_which(_suite);
+    struct dj_test_suite_node*  test  = NULL;
+    char*                       text  = NULL;
+
+    // no suite: the sink's, when it takes marks
+    if (!suite)
+    {
+        if ( (dj_internal_test_suite_sink) &&
+             (dj_internal_test_suite_sink->mark) )
+        {
+            dj_internal_test_suite_sink->mark(
+                dj_internal_test_suite_sink->context,
+                _mark,
+                _reason);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    // no test open to mark
+    if (suite->open_test == D_INTERNAL_TEST_SUITE_NONE)
+    {
+        return false;
+    }
+
+    test = &suite->nodes[suite->open_test];
+
+    // expected to fail: settled as the test ends
+    if (_mark == D_TEST_MARK_XFAIL)
+    {
+        test->xfail = true;
+        free(test->xfail_reason);
+        test->xfail_reason = d_internal_test_suite_strdup(suite,
+                                                          _reason);
+
+        return true;
+    }
+
+    // not applying here: skipped now, its reason said so
+    text = d_internal_test_suite_join(suite,
+                                      "unsupported:",
+                                      (_reason) ? _reason
+                                                : "no reason given");
+    test->unsupported = true;
+    test->skipped     = true;
+    free(test->skip_reason);
+    test->skip_reason = text;
+
+    return (text != NULL);
+}
+
+/*
+d_test_suite_xfail
+  A second mark replaces the first's reason.
+*/
+bool
+d_test_suite_xfail(
+    struct dj_test_suite* _suite,
+    const char*           _reason
+)
+{
+    return d_internal_test_suite_mark(_suite,
+                                      D_TEST_MARK_XFAIL,
+                                      _reason);
+}
+
+/*
+d_test_suite_unsupported
+  The test is skipped at once; it is counted apart when it ends.
+*/
+bool
+d_test_suite_unsupported(
+    struct dj_test_suite* _suite,
+    const char*           _why
+)
+{
+    return d_internal_test_suite_mark(_suite,
+                                      D_TEST_MARK_UNSUPPORTED,
+                                      _why);
+}
+
+/*
+d_test_suite_tags
+  The node's tags grow; a node opened later inherits them as they then are.
+*/
+bool
+d_test_suite_tags(
+    struct dj_test_suite* _suite,
+    const char*           _tags
+)
+{
+    struct dj_test_suite_node* node   = NULL;
+    char*                      joined = NULL;
+
+    // parameter validation; a node to tag
+    if ( (!_suite)                                          ||
+         (_suite->open_last == D_INTERNAL_TEST_SUITE_NONE)  ||
+         (_suite->open_last >= _suite->node_count) )
+    {
+        return false;
+    }
+
+    // no tags is nothing to add
+    if ( (!_tags) ||
+         (_tags[0] == '\0') )
+    {
+        return true;
+    }
+
+    node   = &_suite->nodes[_suite->open_last];
+    joined = d_internal_test_suite_join(_suite,
+                                        node->tags,
+                                        _tags);
+
+    // no memory: the node keeps the tags it had
+    if (!joined)
+    {
+        return false;
+    }
+
+    free(node->tags);
+    node->tags = joined;
+
+    return true;
+}
+
+/*
+d_test_has_tag
+  Words are separated by spaces, commas and tabs; a word matches only whole.
+*/
+bool
+d_test_has_tag(
+    const char* _tags,
+    const char* _name,
+    size_t      _length
+)
+{
+    const char* at = _tags;
+
+    // parameter validation
+    if ( (!_tags)  ||
+         (!_name)  ||
+         (_length == 0u) )
+    {
+        return false;
+    }
+
+    // each word
+    while (*at != '\0')
+    {
+        size_t length = 0u;
+
+        // the separators before it
+        while ( (*at == ' ')  ||
+                (*at == ',')  ||
+                (*at == '\t') )
+        {
+            at++;
+        }
+
+        // its length, to the next separator
+        while ( (at[length] != '\0')  &&
+                (at[length] != ' ')   &&
+                (at[length] != ',')   &&
+                (at[length] != '\t') )
+        {
+            length++;
+        }
+
+        if ( (length == _length) &&
+             (strncmp(at,
+                      _name,
+                      _length) == 0) )
+        {
+            return true;
+        }
+
+        at += length;
+    }
+
+    return false;
 }
