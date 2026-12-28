@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -1117,6 +1117,13 @@ enum class DTestOption
     jobs_mode,        // field<DTestJobsMode>  (how they run)
     jobs_report,      // field<DTestJobsReport> (how they are told)
     jobs_order,       // field<DTestJobsOrder> (the order handed out)
+    progress,         // field<int>            (D_TEST_SUITE_PROGRESS_*)
+    durations,        // field<std::size_t>    (the slowest listed; 0 none)
+    focus_fails,      // field<bool>           (focus forbidden: it fails)
+    watch,            // field<bool>           (run again after a change)
+    watch_paths,      // field<std::string>    (what a watch watches)
+    watch_run,        // field<std::string>    (a command before it does)
+    watch_interval,   // field<unsigned long>  (how often it looks, in ms)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1253,6 +1260,15 @@ struct DTestOptionSet
               D_INTERNAL_TEST_SUITE_JOBS_REPORT)),
           jobs_order(static_cast<DTestJobsOrder>(
               D_INTERNAL_TEST_SUITE_JOBS_ORDER)),
+          progress(D_INTERNAL_TEST_SUITE_PROGRESS),
+          durations(
+              static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_DURATIONS)),
+          focus_fails(D_INTERNAL_TEST_SUITE_FOCUS_FAILS != 0),
+          watch(D_INTERNAL_TEST_SUITE_WATCH != 0),
+          watch_paths(D_CFG_TEST_WATCH_PATHS),
+          watch_run(D_CFG_TEST_WATCH_RUN),
+          watch_interval(static_cast<unsigned long>(
+              D_INTERNAL_TEST_SUITE_WATCH_INTERVAL)),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1363,6 +1379,13 @@ struct DTestOptionSet
     DTestJobsMode           jobs_mode;        // jobs_mode
     DTestJobsReport         jobs_report;      // jobs_report
     DTestJobsOrder          jobs_order;       // jobs_order
+    int                     progress;         // progress
+    std::size_t             durations;        // durations
+    bool                    focus_fails;      // focus_fails
+    bool                    watch;            // watch
+    std::string             watch_paths;      // watch_paths
+    std::string             watch_run;        // watch_run
+    unsigned long           watch_interval;   // watch_interval
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1581,6 +1604,27 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(jobs_order,
                          jobs_order,
                          DTestJobsOrder)
+    D_INTERNAL_TEST_SLOT(progress,
+                         progress,
+                         int)
+    D_INTERNAL_TEST_SLOT(durations,
+                         durations,
+                         std::size_t)
+    D_INTERNAL_TEST_SLOT(focus_fails,
+                         focus_fails,
+                         bool)
+    D_INTERNAL_TEST_SLOT(watch,
+                         watch,
+                         bool)
+    D_INTERNAL_TEST_SLOT(watch_paths,
+                         watch_paths,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(watch_run,
+                         watch_run,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(watch_interval,
+                         watch_interval,
+                         unsigned long)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1866,6 +1910,34 @@ D_INTERNAL_TEST_RO(run_jobs_order,
                    DTestOption::jobs_order,
                    jobs_order,
                    DTestJobsOrder)
+D_INTERNAL_TEST_RO(run_progress,
+                   DTestOption::progress,
+                   progress,
+                   int)
+D_INTERNAL_TEST_RO(run_durations,
+                   DTestOption::durations,
+                   durations,
+                   std::size_t)
+D_INTERNAL_TEST_RO(run_focus_fails,
+                   DTestOption::focus_fails,
+                   focus_fails,
+                   bool)
+D_INTERNAL_TEST_RO(run_watch,
+                   DTestOption::watch,
+                   watch,
+                   bool)
+D_INTERNAL_TEST_RO(run_watch_paths,
+                   DTestOption::watch_paths,
+                   watch_paths,
+                   std::string)
+D_INTERNAL_TEST_RO(run_watch_run,
+                   DTestOption::watch_run,
+                   watch_run,
+                   std::string)
+D_INTERNAL_TEST_RO(run_watch_interval,
+                   DTestOption::watch_interval,
+                   watch_interval,
+                   unsigned long)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

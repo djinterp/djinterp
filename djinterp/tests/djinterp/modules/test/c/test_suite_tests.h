@@ -70,6 +70,7 @@ TABLE OF CONTENTS
     24. Fixtures
     25. Probes
     26. Jobs
+    27. The developer loop
 3.  SPEC
     ----
     1.  The provider
@@ -476,6 +477,18 @@ bool d_tests_test_suite_jobs_child(void);
 bool d_tests_test_suite_jobs_told(void);
 
 bool d_tests_test_suite_jobs_threads(void);
+
+// 2.27   The developer loop
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_loop_marks(void);
+
+bool d_tests_test_suite_loop_durations(void);
+
+bool d_tests_test_suite_loop_focus(void);
+
+bool d_tests_test_suite_loop_watch(void);
+
+bool d_tests_test_suite_loop_flags(void);
 
 
 //==============================================================================
@@ -978,6 +991,23 @@ dj_internal_tests_test_suite_jobs_rows[] =
                 "worker threads: verdicts, each thread's own, refusals")
 };
 
+// dj_internal_tests_test_suite_loop_rows
+//   constant: the developer loop block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_loop_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_loop_marks,
+                "--progress=dots: a mark a test, 64 a line, the report after"),
+    D_TEST_CASE(d_tests_test_suite_loop_durations,
+                "--durations=N: the slowest tests, slowest first"),
+    D_TEST_CASE(d_tests_test_suite_loop_focus,
+                "a focus tag, the tests it leaves out, and --no-focus"),
+    D_TEST_CASE(d_tests_test_suite_loop_watch,
+                "--watch: never inside a test; a program's own, again"),
+    D_TEST_CASE(d_tests_test_suite_loop_flags,
+                "--progress, --durations, --focus, --watch and their kin")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1136,6 +1166,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       dj_internal_tests_test_suite_jobs_rows,
       sizeof(dj_internal_tests_test_suite_jobs_rows) /
           sizeof(dj_internal_tests_test_suite_jobs_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
+    { "loop",
+      "the developer loop: marks, the slowest, focus and a watch",
+      dj_internal_tests_test_suite_loop_rows,
+      sizeof(dj_internal_tests_test_suite_loop_rows) /
+          sizeof(dj_internal_tests_test_suite_loop_rows[0]),
       D_TESTS_TEST_SUITE_SHARED }
 };
 

@@ -53,6 +53,7 @@
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create, d_dir_remove_all
 #include "../../../../../inc/djinterp/c/filesys/file_link.h"  // d_file_symlink
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename, d_file_remove
+#include "../../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_is_absolute
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"  // d_ostream_vprintf
@@ -294,6 +295,12 @@
     #include <sys/wait.h>  // waitpid, WIFSIGNALED
     #include <unistd.h>    // fork, pipe, read, write, _exit, sysconf
 #endif
+// a watch's own file (section 26), which Apple's systems give by name
+#if ( D_TEST_SUITE_HAS_WATCH &&                                               \
+      defined(__APPLE__) )
+    // apple
+    #include <mach-o/dyld.h>  // _NSGetExecutablePath
+#endif
 
 // D_INTERNAL_TEST_SUITE_NONE
 //   constant: no node of this kind is open.
@@ -448,6 +455,12 @@ struct dj_test_suite
     bool                           probes_set;       // its probes' lists set
                                                      // before its worker
                                                      // threads started
+    struct dj_test_progress        progress;         // its line of marks
+                                                     // (section 26)
+    bool                           focus;            // only its tests tagged
+                                                     // focus run
+    size_t                         unfocused;        // the tests focus left
+                                                     // out
 };
 
 // D_INTERNAL_TEST_SUITE_ANY_JOBS
@@ -878,6 +891,31 @@ struct dj_internal_test_suite_attempt
     char   first[256];     // its first failure, "TEXT at FILE:LINE"
 };
 
+// a test's mark as it ends, and focus, defined in section 26, which a
+// test's end, a spec run's start and its list call
+static
+void
+d_internal_test_suite_progress(
+    struct dj_test_suite* _suite,
+    size_t                _index,
+    bool                  _counted
+);
+
+static
+bool
+d_internal_test_suite_focused(
+    const char* _tags
+);
+
+static
+size_t
+d_internal_test_suite_focus_count(
+    const struct dj_test_suite_options*      _options,
+    const struct dj_test_state*              _rerun,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+);
+
 // a test's retries, defined in section 21, which the spec runner calls
 static
 bool
@@ -916,6 +954,22 @@ static
 void
 d_internal_test_suite_list_probes(
     const struct dj_test_suite_out* _out
+);
+
+// the slowest tests, defined in section 26, which the report lists; and a
+// file of the run's own a watch passes over, which a spec run names
+static
+void
+d_internal_test_suite_print_slowest(
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out
+);
+
+static
+void
+d_internal_test_watch_own_name(
+    struct dj_test_watch* _watch,
+    const char*           _name
 );
 
 // a check's values, kept and cut, and their lines, defined in section 15
@@ -1536,10 +1590,13 @@ d_internal_test_suite_fail_after(
                                       0);
     _suite->open_test = open;
 
-    // a test that had passed is a failure now
+    // a test that had passed is a failure now, with an 'F' of its own
     if (passed)
     {
         d_internal_test_suite_failed_one(_suite);
+        d_internal_test_suite_progress(_suite,
+                                       _index,
+                                       false);
     }
 
     return;
@@ -1895,6 +1952,9 @@ d_internal_test_suite_told_end(
     d_internal_test_suite_fire_node(_suite,
                                     D_TEST_EVENT_TEST_END,
                                     _index);
+    d_internal_test_suite_progress(_suite,
+                                   _index,
+                                   true);
 
     return;
 }
@@ -3442,6 +3502,7 @@ struct dj_test_suite_out
     struct dj_ostream* ostream;    // wins when set
     FILE*              file;       // written when there is no ostream
     FILE*              opened;     // the output file the run opened; or NULL
+    const char*        named;      // the name it opened it by; or NULL
     bool               color;      // verdicts and the result in colour
     bool               timing;     // times printed
     int                time_unit;  // D_TEST_SUITE_TIME_*
@@ -3544,6 +3605,7 @@ d_internal_test_suite_out_open(
     _out->ostream   = NULL;
     _out->file      = NULL;
     _out->opened    = NULL;
+    _out->named     = NULL;
     _out->color     = false;
     _out->timing    = _options->timing;
     _out->time_unit = _options->time_unit;
@@ -3563,6 +3625,7 @@ d_internal_test_suite_out_open(
         _out->opened = d_internal_test_suite_fopen(_options->output,
                                                    "wb");
         _out->file   = _out->opened;
+        _out->named  = _options->output;
         _out->color  = ( (_out->opened) &&
                          (d_test_suite_color_on(_options->color,
                                                 _out->opened,
@@ -3785,6 +3848,8 @@ d_test_suite_new(void)
            0,
            sizeof(*suite));
     d_test_suite_options_init(&suite->options);
+    d_test_progress_begin(&suite->progress,
+                          &suite->options);
 
     suite->open_module = D_INTERNAL_TEST_SUITE_NONE;
     suite->open_block  = D_INTERNAL_TEST_SUITE_NONE;
@@ -3940,6 +4005,16 @@ d_test_suite_options_init(
     _options->jobs_report = D_INTERNAL_TEST_SUITE_JOBS_REPORT;
     _options->jobs_order  = D_INTERNAL_TEST_SUITE_JOBS_ORDER;
 
+    // the developer loop: progress, the slowest tests, focus and a watch
+    _options->progress          = D_INTERNAL_TEST_SUITE_PROGRESS;
+    _options->durations         = (size_t)D_INTERNAL_TEST_SUITE_DURATIONS;
+    _options->focus_fails       = (D_INTERNAL_TEST_SUITE_FOCUS_FAILS != 0);
+    _options->watch             = (D_INTERNAL_TEST_SUITE_WATCH != 0);
+    _options->watch_paths       = D_CFG_TEST_WATCH_PATHS;
+    _options->watch_run         = D_CFG_TEST_WATCH_RUN;
+    _options->watch_interval_ms =
+        (unsigned long)D_INTERNAL_TEST_SUITE_WATCH_INTERVAL;
+
     return;
 }
 
@@ -3976,7 +4051,9 @@ d_internal_test_suite_synopsis(
         "          [--flaky=WHAT] [--quarantine=LIST] [--assume=LIST]\n"
         "          [--deny=LIST] [--unknown-probe=WHAT] [--list-probes]\n"
         "          [--jobs=N] [--jobs-mode=MODE] [--jobs-report=HOW]\n"
-        "          [--jobs-order=HOW] [--help]\n",
+        "          [--jobs-order=HOW] [--progress=HOW] [--durations=N]\n"
+        "          [--focus | --no-focus] [--watch[=PATHS]]\n"
+        "          [--watch-run=CMD] [--watch-interval=MS] [--help]\n",
         (_program) ? _program : "tests");
 
     return;
@@ -4013,6 +4090,38 @@ d_internal_test_suite_usage_probes(
         "                      ended, as each test ends\n"
         "  --jobs-order=HOW    longest (the default) first by --state's\n"
         "                      times, or run, the run's order\n");
+
+    return;
+}
+
+/**
+ * @brief Prints the flags of the developer loop (3.17), after the probes'.
+ *
+ * @param[in] _out  where to print them.
+ */
+static
+void
+d_internal_test_suite_usage_loop(
+    const struct dj_test_suite_out* _out
+)
+{
+    d_internal_test_suite_out_puts(
+        _out,
+        "  --progress=HOW      none (the default) or dots: a mark as each\n"
+        "                      test ends, then the report\n"
+        "  --durations=N       list the N slowest tests after the report,\n"
+        "                      0 (the default) to 1000; it times the run\n"
+        "  --no-focus          forbid focus: a run with a test tagged\n"
+        "                      focus runs every test and fails; --focus\n"
+        "                      runs the focused tests alone (the default)\n"
+        "  --watch[=PATHS]     once reported, wait for a change to the\n"
+        "                      program's own file, or to PATHS, separated\n"
+        "                      by commas, and run again, failures first;\n"
+        "                      --no-watch turns it off\n"
+        "  --watch-run=CMD     run CMD after a change, say the build, and\n"
+        "                      the program again only when it succeeds\n"
+        "  --watch-interval=MS how often a watch looks, 10 to 60000\n"
+        "                      milliseconds; 500 by default\n");
 
     return;
 }
@@ -4122,6 +4231,7 @@ d_internal_test_suite_usage(
         "  --split=HOW         whole-run (the default) or per-module\n"
         "  --output-file=PATH  the document's path, or its container's\n");
     d_internal_test_suite_usage_probes(_out);
+    d_internal_test_suite_usage_loop(_out);
 
     return;
 }
@@ -4540,6 +4650,146 @@ d_internal_test_suite_parse_memory_setting(
 }
 
 /**
+ * @brief Reads a watch's settings (3.17): what it looks at, the command it
+ *        runs first, and how often it looks.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_watch(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // the program's own file, or the paths given; or no watch
+    if ( (strcmp(_arg,
+                 "--watch") == 0) ||
+         (strcmp(_arg,
+                 "--no-watch") == 0) )
+    {
+        _options->watch       = (_arg[2] == 'w');
+        _options->watch_paths = "";
+
+        return 1;
+    }
+
+    if (strncmp(_arg,
+                "--watch=",
+                8) == 0)
+    {
+        _options->watch       = (_arg[8] != '\0');
+        _options->watch_paths = _arg + 8;
+
+        return (_arg[8] != '\0') ? 1 : 0;
+    }
+
+    // the command it runs after a change
+    if (strncmp(_arg,
+                "--watch-run=",
+                12) == 0)
+    {
+        _options->watch_run = _arg + 12;
+
+        return 1;
+    }
+
+    // how often it looks
+    if (strncmp(_arg,
+                "--watch-interval=",
+                17) == 0)
+    {
+        size_t ms = 0;
+
+        if (!d_internal_test_suite_parse_count(_arg + 17,
+                                               10u,
+                                               60000u,
+                                               &ms))
+        {
+            return 0;
+        }
+
+        _options->watch_interval_ms = (unsigned long)ms;
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief Reads one of the developer loop's settings (3.17): the progress
+ *        shown, the slowest tests listed, focus, and a watch's.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_loop(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // what the run shows while it runs
+    if (strncmp(_arg,
+                "--progress=",
+                11) == 0)
+    {
+        const bool none = (strcmp(_arg + 11,
+                                  "none") == 0);
+        const bool dots = (strcmp(_arg + 11,
+                                  "dots") == 0);
+
+        _options->progress = (none) ? D_TEST_SUITE_PROGRESS_NONE
+                           : (dots) ? D_TEST_SUITE_PROGRESS_DOTS
+                           : _options->progress;
+
+        return ( (none) ||
+                 (dots) ) ? 1 : 0;
+    }
+
+    // the slowest tests, listed after the report
+    if (strncmp(_arg,
+                "--durations=",
+                12) == 0)
+    {
+        size_t count = 0;
+
+        if (!d_internal_test_suite_parse_count(_arg + 12,
+                                               0u,
+                                               1000u,
+                                               &count))
+        {
+            return 0;
+        }
+
+        _options->durations = count;
+
+        return 1;
+    }
+
+    // focus forbidden, or honoured
+    if ( (strcmp(_arg,
+                 "--no-focus") == 0) ||
+         (strcmp(_arg,
+                 "--focus") == 0) )
+    {
+        _options->focus_fails = (_arg[2] == 'n');
+
+        return 1;
+    }
+
+    return d_internal_test_suite_parse_watch(_options,
+                                             _arg);
+}
+
+/**
  * @brief Reads one of the run's settings for its jobs (test_jobs.h): how
  *        many, how they run, how they are told, and the order they are
  *        handed out in.
@@ -4639,7 +4889,8 @@ d_internal_test_suite_parse_jobs(
                  (run) ) ? 1 : 0;
     }
 
-    return -1;
+    return d_internal_test_suite_parse_loop(_options,
+                                            _arg);
 }
 
 /**
@@ -5478,8 +5729,14 @@ d_test_suite_set_options(
 
     _suite->options = *_options;
 
-    // a list runs quietly: nothing told, nothing stopped in, no leak judged;
-    // so does a listing of the probes
+    // a run that lists its slowest tests times them (section 26)
+    if (_suite->options.durations != 0u)
+    {
+        _suite->options.timing = true;
+    }
+
+    // a list runs quietly: nothing told, nothing stopped in, no leak judged,
+    // no mark made; so does a listing of the probes
     if ( (_suite->options.list) ||
          (_suite->options.list_probes) )
     {
@@ -5489,7 +5746,14 @@ d_test_suite_set_options(
         _suite->options.report_junit = NULL;
         _suite->options.report_tap   = NULL;
         _suite->options.report_json  = NULL;
+        _suite->options.progress     = D_TEST_SUITE_PROGRESS_NONE;
+        _suite->options.durations    = 0u;
     }
+
+    // marks made already end their line; the next go where these say
+    d_test_progress_end(&_suite->progress);
+    d_test_progress_begin(&_suite->progress,
+                          &_suite->options);
 
     return;
 }
@@ -7706,13 +7970,22 @@ d_internal_test_suite_add_test(
                                                          _module,
                                                          _block,
                                                          _test);
-    const bool  picked =
+    bool        picked =
         d_internal_test_suite_selected(_suite->options.filter,
                                        d_internal_test_suite_rerun(_suite),
                                        _module->name,
                                        _block->name,
                                        _name,
                                        tags);
+
+    // a focused run leaves out the tests focus does not tag, and counts them
+    if ( (picked)         &&
+         (_suite->focus)  &&
+         (!d_internal_test_suite_focused(tags)) )
+    {
+        picked = false;
+        _suite->unfocused++;
+    }
 
 #if D_INTERNAL_TEST_SUITE_ANY_JOBS
     // a jobs run collects the test, to hand it out (section 25)
@@ -8223,8 +8496,15 @@ d_internal_test_suite_tally(
                 (node->outcome == D_TEST_OUTCOME_FLAKY) ? 1u : 0u;
             _summary->tests_unresolved +=
                 (node->outcome == D_TEST_OUTCOME_UNRESOLVED) ? 1u : 0u;
+
+            // a test tagged focus, in a run that forbids it (section 26)
+            _summary->tests_focus_forbidden +=
+                ( (_suite->options.focus_fails) &&
+                  (d_internal_test_suite_focused(node->tags)) ) ? 1u : 0u;
         }
     }
+
+    _summary->tests_unfocused = _suite->unfocused;
 
     // each kept check that rewrote its expected text
     for (size_t r = 0; r < _suite->record_count; r++)
@@ -9190,6 +9470,73 @@ d_internal_test_suite_print_counts(
 }
 
 /**
+ * @brief Prints the summary's notes: an order the code kept, focus (section
+ *        26), and leaks no checker could judge.
+ *
+ * @param[in] _suite    the suite.
+ * @param[in] _out      the destination.
+ * @param[in] _summary  the suite's counts.
+ */
+static
+void
+d_internal_test_suite_print_notes(
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out,
+    const struct dj_test_summary*   _summary
+)
+{
+    // a shuffle asked of tests the code opens in its own order
+    if ( (_suite->options.shuffle) &&
+         (_suite->imperative) )
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       "  order:   as the code opens its "
+                                       "tests: --shuffle reorders spec "
+                                       "tests only\n");
+    }
+    else if ( (d_internal_test_suite_first(_suite)) &&
+              (_suite->imperative) )
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       "  order:   as the code opens its "
+                                       "tests: --failed-first reorders "
+                                       "spec tests only\n");
+    }
+
+    // the tests focus left out, and focus where it is forbidden
+    if (_summary->tests_unfocused != 0u)
+    {
+        d_internal_test_suite_out_printf(
+            _out,
+            "  focus:   %lu %s left out: only the tests tagged focus ran\n",
+            (unsigned long)_summary->tests_unfocused,
+            (_summary->tests_unfocused == 1u) ? "test" : "tests");
+    }
+
+    if (_summary->tests_focus_forbidden != 0u)
+    {
+        d_internal_test_suite_out_printf(
+            _out,
+            "  focus:   %lu %s tagged focus, which this run forbids: it "
+            "fails\n",
+            (unsigned long)_summary->tests_focus_forbidden,
+            (_summary->tests_focus_forbidden == 1u) ? "test" : "tests");
+    }
+
+    // leak checks asked for, with nothing to make them
+    if (_suite->leak_told)
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       "  leaks:   not checked: no leak "
+                                       "checker (run under valgrind, or "
+                                       "build\n           with -fsanitize="
+                                       "address or leak)\n");
+    }
+
+    return;
+}
+
+/**
  * @brief Writes a suite's report, the summary last, and gives its exit code.
  *
  * @param[in] _suite    the suite.
@@ -9218,10 +9565,17 @@ d_internal_test_suite_report(
                                            _out);
     }
 
+    // the slowest tests, when the options ask for them (section 26)
+    if (_suite->options.durations != 0u)
+    {
+        d_internal_test_suite_print_slowest(_suite,
+                                            _out);
+    }
+
     int code = 0;
 
-    // an error proves nothing; a failure, a test not run, or no test at all
-    // fails the run
+    // an error proves nothing; a failure, a test not run, no test at all, or
+    // focus where it is forbidden fails the run
     if ( (_suite->error) ||
          (!_opened) )
     {
@@ -9229,7 +9583,8 @@ d_internal_test_suite_report(
     }
     else if ( (_summary->tests_failed != 0)   ||
               (_summary->tests_not_run != 0)  ||
-              (_summary->tests == 0) )
+              (_summary->tests == 0)          ||
+              (_summary->tests_focus_forbidden != 0) )
     {
         code = D_TEST_SUITE_EXIT_FAILED;
     }
@@ -9240,35 +9595,9 @@ d_internal_test_suite_report(
 
     d_internal_test_suite_print_counts(_out,
                                        _summary);
-
-    // a shuffle asked of tests the code opens in its own order
-    if ( (_suite->options.shuffle) &&
-         (_suite->imperative) )
-    {
-        d_internal_test_suite_out_puts(_out,
-                                       "  order:   as the code opens its "
-                                       "tests: --shuffle reorders spec "
-                                       "tests only\n");
-    }
-    else if ( (d_internal_test_suite_first(_suite)) &&
-              (_suite->imperative) )
-    {
-        d_internal_test_suite_out_puts(_out,
-                                       "  order:   as the code opens its "
-                                       "tests: --failed-first reorders "
-                                       "spec tests only\n");
-    }
-
-    // leak checks asked for, with nothing to make them
-    if (_suite->leak_told)
-    {
-        d_internal_test_suite_out_puts(_out,
-                                       "  leaks:   not checked: no leak "
-                                       "checker (run under valgrind, or "
-                                       "build\n           with -fsanitize="
-                                       "address or leak)\n");
-    }
-
+    d_internal_test_suite_print_notes(_suite,
+                                      _out,
+                                      _summary);
     d_internal_test_suite_out_puts(_out,
                                    "  result:  ");
     d_internal_test_suite_put_verdict(
@@ -9280,7 +9609,11 @@ d_internal_test_suite_report(
         _out,
         (code == D_TEST_SUITE_EXIT_PASSED) ? "\n"
         : (code == D_TEST_SUITE_EXIT_FAILED)
-            ? ( (_summary->tests_not_run != 0) ? " (stopped early)\n" : "\n" )
+            ? ( (_summary->tests_not_run != 0) ? " (stopped early)\n"
+              : ( (_summary->tests_failed == 0) &&
+                  (_summary->tests_focus_forbidden != 0) )
+                  ? " (focus is forbidden in this run)\n"
+              : "\n" )
         : (_suite->error) ? " (a node or check could not be recorded)\n"
         : " (the report's output could not be opened)\n");
 
@@ -9375,6 +9708,9 @@ d_test_suite_run(
     // by d_test_suite_new, so its state may change under a const pointer; what
     // changes is what a listener has heard, not what the report says
     d_internal_test_suite_end((struct dj_test_suite*)_suite);
+
+    // the line of marks ends before the report begins (section 26)
+    d_test_progress_end(&((struct dj_test_suite*)_suite)->progress);
 
     struct dj_test_suite_out out     = {0};
     struct dj_test_summary   summary = {0};
@@ -11628,6 +11964,8 @@ d_internal_test_suite_add_summary(
     _total->tests_flaky    += _summary->tests_flaky;
     _total->tests_quarantined += _summary->tests_quarantined;
     _total->tests_unresolved  += _summary->tests_unresolved;
+    _total->tests_unfocused   += _summary->tests_unfocused;
+    _total->tests_focus_forbidden += _summary->tests_focus_forbidden;
 
     return;
 }
@@ -12061,6 +12399,16 @@ d_internal_test_suite_run_once(
                                    _state,
                                    _report_lost);
 
+    // a run that picks a test tagged focus runs only such tests, unless it
+    // forbids focus (section 26)
+    suite->focus = ( (_modules)                &&
+                     (!_options->focus_fails)  &&
+                     (d_internal_test_suite_focus_count(
+                          _options,
+                          d_internal_test_suite_rerun(suite),
+                          _modules,
+                          _count) != 0u) );
+
     // a repeated run's own heading
     if (runs > 1)
     {
@@ -12142,23 +12490,27 @@ d_internal_test_suite_run_seed(
 
 /**
  * @brief Lists a spec row's tests the filter picks: the row's, or, in a run
- *        of a test a case, each of its cases', name[case].
+ *        of a test a case, each of its cases', name[case]; in a focused run,
+ *        only when focus tags the row (section 26).
  *
- * @param[in] _out     the destination.
+ * @param[in] _out     the destination; `NULL` only counts.
  * @param[in] _filter  the filter.
  * @param[in] _rerun   a rerun's state, or `NULL`.
  * @param[in] _each    whether each case is a test of its own.
+ * @param[in] _focus   whether only the tests tagged focus count.
  * @param[in] _module  the module's spec.
  * @param[in] _block   the block's spec.
  * @param[in] _test    the row.
+ * @return how many it named, or would have.
  */
 static
-void
+size_t
 d_internal_test_suite_list_row(
     const struct dj_test_suite_out*   _out,
     const char*                       _filter,
     const struct dj_test_state*       _rerun,
     bool                              _each,
+    bool                              _focus,
     const struct dj_test_module_spec* _module,
     const struct dj_test_block_spec*  _block,
     const struct dj_test_case_spec*   _test
@@ -12171,6 +12523,16 @@ d_internal_test_suite_list_row(
     const size_t cases = ( (_each) &&
                            (_test->each) ) ? d_test_each_count(_test->each)
                                            : 0u;
+    size_t       named = 0u;
+
+    // a row focus does not tag, in a focused run, names nothing
+    if ( (_focus) &&
+         (!d_internal_test_suite_focused(tags)) )
+    {
+        free(tags);
+
+        return 0u;
+    }
 
     // the row's test, or each case's
     for (size_t i = 0; ( (i < cases) ||
@@ -12192,12 +12554,17 @@ d_internal_test_suite_list_row(
                                            name,
                                            tags))
         {
-            d_internal_test_suite_out_printf(
-                _out,
-                "%s/%s/%s\n",
-                (_module->name) ? _module->name : "",
-                (_block->name) ? _block->name : "",
-                name);
+            named++;
+
+            if (_out)
+            {
+                d_internal_test_suite_out_printf(
+                    _out,
+                    "%s/%s/%s\n",
+                    (_module->name) ? _module->name : "",
+                    (_block->name) ? _block->name : "",
+                    name);
+            }
         }
 
         free(made);
@@ -12205,7 +12572,7 @@ d_internal_test_suite_list_row(
 
     free(tags);
 
-    return;
+    return named;
 }
 
 /**
@@ -12243,6 +12610,12 @@ d_internal_test_suite_list_specs(
         ( (_options->failed_first) &&
           (d_test_state_failures(_state) != 0u) ) ? _state : NULL;
     const size_t                      count   = (_modules) ? _count : 0;
+    const bool                        focus   =
+        ( (!_options->focus_fails) &&
+          (d_internal_test_suite_focus_count(_options,
+                                             rerun,
+                                             _modules,
+                                             count) != 0u) );
     size_t* const                     modules =
         d_internal_test_suite_arrange(count,
                                       _seed,
@@ -12281,11 +12654,12 @@ d_internal_test_suite_list_specs(
 
             for (size_t i = 0; i < block->count; i++)
             {
-                d_internal_test_suite_list_row(
+                (void)d_internal_test_suite_list_row(
                     _out,
                     filter,
                     rerun,
                     (_options->each == D_TEST_EACH_TESTS),
+                    focus,
                     module,
                     block,
                     &block->tests[(tests) ? tests[i] : i]);
@@ -12528,6 +12902,55 @@ d_internal_test_suite_probes_listed(
     return D_TEST_SUITE_EXIT_PASSED;
 }
 
+/**
+ * @brief A spec run that lists in place of running: the probes, or the
+ *        tests the run would run, in its first run's order.
+ *
+ * @param[in]     _options  the run's options.
+ * @param[in,out] _out      the destination, closed when it lists.
+ * @param[in]     _state    the results remembered between runs, or `NULL`;
+ *                          freed when it lists.
+ * @param[in]     _modules  the module specs.
+ * @param[in]     _count    how many there are.
+ * @param[in]     _seed     the first run's seed; 0 for as written.
+ * @return the run's exit code when it is a list; -1 when it is not.
+ */
+static
+int
+d_internal_test_suite_listed(
+    const struct dj_test_suite_options*      _options,
+    struct dj_test_suite_out*                _out,
+    struct dj_test_state*                    _state,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count,
+    uint32_t                                 _seed
+)
+{
+    // a listing of the probes runs no test either (test_probe.h)
+    if (_options->list_probes)
+    {
+        return d_internal_test_suite_probes_listed(_options,
+                                                   _out,
+                                                   _state);
+    }
+
+    // a list names the tests, in the first run's order, and runs none
+    if (_options->list)
+    {
+        d_internal_test_suite_list_specs(_out,
+                                         _options,
+                                         _state,
+                                         _modules,
+                                         _count,
+                                         _seed);
+        d_test_state_free(_state);
+
+        return D_TEST_SUITE_EXIT_PASSED;
+    }
+
+    return -1;
+}
+
 /*
 d_test_run_modules
   Every module is added even after one fails to record, so the report shows
@@ -12568,6 +12991,14 @@ d_test_run_modules(
         return early;
     }
 
+    // a watch sees what it watches as the run starts, and passes over the
+    // report's file, which the run opened by its name (section 26)
+    struct dj_test_watch* const watch = d_test_watch_begin(_argc,
+                                                           _argv,
+                                                           &options);
+
+    d_internal_test_watch_own_name(watch,
+                                   out.named);
     const size_t           runs   = (options.repeat != 0) ? options.repeat : 1;
     const uint32_t         seed   = (options.shuffle)
                                         ? d_test_seed(options.seed)
@@ -12582,30 +13013,22 @@ d_test_run_modules(
                                           &state))
     {
         d_internal_test_suite_out_close(&out);
+        d_test_watch_free(watch);
 
         return D_TEST_SUITE_EXIT_ERROR;
     }
 
-    // a listing of the probes runs no test either (test_probe.h)
-    if (options.list_probes)
-    {
-        return d_internal_test_suite_probes_listed(&options,
-                                                   &out,
-                                                   state);
-    }
+    const int listed = d_internal_test_suite_listed(&options,
+                                                    &out,
+                                                    state,
+                                                    _modules,
+                                                    _count,
+                                                    seed);
 
-    // a list names the tests, in the first run's order, and runs none
-    if (options.list)
+    // a list, of the probes or of the tests, runs no test
+    if (listed >= 0)
     {
-        d_internal_test_suite_list_specs(&out,
-                                         &options,
-                                         state,
-                                         _modules,
-                                         _count,
-                                         seed);
-        d_test_state_free(state);
-
-        return D_TEST_SUITE_EXIT_PASSED;
+        return listed;
     }
 
     // the heading goes where the report goes
@@ -12628,6 +13051,7 @@ d_test_run_modules(
     {
         d_test_state_free(state);
         d_internal_test_suite_out_close(&out);
+        d_test_watch_free(watch);
         fprintf(stderr,
                 "fatal: could not create the test suite\n");
 
@@ -12650,7 +13074,9 @@ d_test_run_modules(
 
     d_internal_test_suite_out_close(&out);
 
-    return code;
+    // a watch waits for a change, then runs the program again
+    return d_test_watch_end(watch,
+                            code);
 }
 
 
@@ -14608,6 +15034,13 @@ d_test_suite_take_stop(void)
         { "run",     (int64_t)D_TEST_JOBS_RUN }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_progress_names[] =
+    {
+        { "dots", (int64_t)D_TEST_SUITE_PROGRESS_DOTS },
+        { "none", (int64_t)D_TEST_SUITE_PROGRESS_NONE }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -14824,7 +15257,40 @@ d_test_suite_take_stop(void)
                                  dj_internal_jobs_order_names,
                                  D_CFG_TEST_JOBS_ORDER,
                                  "the order the jobs are handed out in: "
-                                 "longest first, or the run's")
+                                 "longest first, or the run's"),
+        D_OPTION_ENV_CHOICE_KNOB("progress",
+                                 dj_internal_progress_names,
+                                 D_CFG_TEST_PROGRESS,
+                                 "what the run shows while it runs: none, "
+                                 "or dots, a mark as each test ends"),
+        D_OPTION_ENV_INT_RANGE_KNOB("durations",
+                                    D_CFG_TEST_DURATIONS,
+                                    0,
+                                    1000,
+                                    "how many of the slowest tests are "
+                                    "listed after the report; 0 none"),
+        D_OPTION_ENV_BOOL_KNOB("focus_fails",
+                               D_CFG_TEST_FOCUS_FAILS,
+                               "focus is forbidden: a test tagged focus "
+                               "fails the run"),
+        D_OPTION_ENV_BOOL_KNOB("watch",
+                               D_CFG_TEST_WATCH,
+                               "once reported, wait for a change and run "
+                               "again"),
+        D_OPTION_ENV_TEXT_KNOB("watch_paths",
+                               D_CFG_TEST_WATCH_PATHS,
+                               "what a watch looks at, separated by "
+                               "commas; empty for the program"),
+        D_OPTION_ENV_TEXT_KNOB("watch_run",
+                               D_CFG_TEST_WATCH_RUN,
+                               "a command a watch runs after a change, "
+                               "before the program runs again"),
+        D_OPTION_ENV_INT_RANGE_KNOB("watch_interval",
+                                    D_CFG_TEST_WATCH_INTERVAL,
+                                    10,
+                                    60000,
+                                    "how often a watch looks, in "
+                                    "milliseconds")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -15003,6 +15469,62 @@ d_test_suite_take_stop(void)
                                                                 _name);
 
         return (text) ? text : _default;
+    }
+
+    /**
+     * @brief Reads the developer loop's settings (3.17) from a frame:
+     *        progress, the slowest tests, focus and a watch's four.
+     *
+     * @param[in]     _env    the frame.
+     * @param[in]     _scope  the scope.
+     * @param[in,out] _out    the options, each kept where the frame does
+     *                        not declare it.
+     */
+    static
+    void
+    d_internal_test_suite_env_loop(
+        const struct dj_option_env*   _env,
+        uint32_t                      _scope,
+        struct dj_test_suite_options* _out
+    )
+    {
+        _out->progress          = (int)d_internal_test_suite_env_int(
+                                      _env,
+                                      _scope,
+                                      "progress",
+                                      (int64_t)_out->progress);
+        _out->durations         = (size_t)d_internal_test_suite_env_int(
+                                      _env,
+                                      _scope,
+                                      "durations",
+                                      (int64_t)_out->durations);
+        _out->focus_fails       = d_internal_test_suite_env_bool(
+                                      _env,
+                                      _scope,
+                                      "focus_fails",
+                                      _out->focus_fails);
+        _out->watch             = d_internal_test_suite_env_bool(
+                                      _env,
+                                      _scope,
+                                      "watch",
+                                      _out->watch);
+        _out->watch_paths       = d_internal_test_suite_env_text_or(
+                                      _env,
+                                      _scope,
+                                      "watch_paths",
+                                      _out->watch_paths);
+        _out->watch_run         = d_internal_test_suite_env_text_or(
+                                      _env,
+                                      _scope,
+                                      "watch_run",
+                                      _out->watch_run);
+        _out->watch_interval_ms = (unsigned long)d_internal_test_suite_env_int(
+                                      _env,
+                                      _scope,
+                                      "watch_interval",
+                                      (int64_t)_out->watch_interval_ms);
+
+        return;
     }
 
     /*
@@ -15369,6 +15891,9 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "jobs_order",
                                     (int64_t)_out->jobs_order);
+        d_internal_test_suite_env_loop(_env,
+                                       _scope,
+                                       _out);
 
         // a width too narrow for a cut's marks is the narrowest that fits
         if ( (_out->value_width != 0u) &&
@@ -27977,6 +28502,9 @@ d_internal_test_suite_worker_suite(
     options.report_junit = NULL;
     options.report_tap   = NULL;
     options.report_json  = NULL;
+    options.progress     = D_TEST_SUITE_PROGRESS_NONE;
+    options.durations    = 0u;
+    options.watch        = false;
     d_test_suite_set_options(suite,
                              &options);
     suite->jobs_line = _out;
@@ -29727,5 +30255,1726 @@ d_internal_test_suite_jobs_run(
     return;
 }
 
-
 #endif  // D_INTERNAL_TEST_SUITE_ANY_JOBS
+
+
+//==============================================================================
+// 26. THE DEVELOPER LOOP
+//==============================================================================
+
+// D_INTERNAL_TEST_PROGRESS_LINE
+//   constant: the marks a line of progress holds before it ends with its
+// count.
+#define D_INTERNAL_TEST_PROGRESS_LINE  64u
+
+/**
+ * @brief Writes text to a line of marks, then flushes it, so a mark shows as
+ *        its test ends.
+ *
+ * @param[in] _progress  the line, which has somewhere to go.
+ * @param[in] _text      the text.
+ */
+static
+void
+d_internal_test_progress_put(
+    const struct dj_test_progress* _progress,
+    const char*                    _text
+)
+{
+    const size_t length = strlen(_text);
+
+    // the ostream wins over the file
+    if (_progress->ostream)
+    {
+        (void)d_ostream_write(_progress->ostream,
+                              _text,
+                              length);
+        (void)d_ostream_flush(_progress->ostream);
+    }
+    else if (_progress->file)
+    {
+        (void)fwrite(_text,
+                     1,
+                     length,
+                     _progress->file);
+        (void)fflush(_progress->file);
+    }
+
+    return;
+}
+
+/*
+d_test_progress_begin
+  The marks go before the report, where it goes. A run with no report has
+none, and so has a suite that opens its report's file only as it reports;
+d_test_run_modules opens the file as the run starts, so its marks are there.
+*/
+void
+d_test_progress_begin(
+    struct dj_test_progress*            _progress,
+    const struct dj_test_suite_options* _options
+)
+{
+    // parameter validation
+    if (!_progress)
+    {
+        return;
+    }
+
+    memset(_progress,
+           0,
+           sizeof(*_progress));
+
+    // no marks asked; or an output by name, nowhere or a file opened late
+    if ( (!_options)                                         ||
+         (_options->progress != D_TEST_SUITE_PROGRESS_DOTS)  ||
+         (_options->output) )
+    {
+        return;
+    }
+
+    // where the report goes: the ostream, the stream, or the console
+    if (_options->ostream)
+    {
+        _progress->ostream = _options->ostream;
+    }
+    else
+    {
+        _progress->file = (_options->stream) ? _options->stream
+                                             : D_INTERNAL_TEST_SUITE_CONSOLE;
+    }
+
+    _progress->color = d_test_suite_color_on(_options->color,
+                                             _progress->file,
+                                             _progress->ostream);
+
+    return;
+}
+
+/*
+d_test_progress_mark
+  A line ends as its last mark is made, so a run that stops between tests
+leaves whole lines; a pass is green, a failure red, the rest as a skip.
+*/
+void
+d_test_progress_mark(
+    struct dj_test_progress* _progress,
+    char                     _mark,
+    bool                     _counted
+)
+{
+    char   text[48] = {0};
+    size_t at       = 0u;
+
+    // parameter validation; no mark, or nowhere to make it
+    if ( (!_progress)     ||
+         (_mark == '\0')  ||
+         ( (!_progress->file) &&
+           (!_progress->ostream) ) )
+    {
+        return;
+    }
+
+    const char* const sgr = (!_progress->color) ? ""
+                          : (_mark == '.')      ? D_TEST_SUITE_SGR_PASS
+                          : (_mark == 'F')      ? D_TEST_SUITE_SGR_FAIL
+                                                : D_TEST_SUITE_SGR_SKIP;
+
+    _progress->tests  += (_counted) ? 1u : 0u;
+    _progress->column += 1u;
+    at = (size_t)snprintf(text,
+                          sizeof(text),
+                          "%s%c%s",
+                          sgr,
+                          _mark,
+                          (_progress->color) ? D_TEST_SUITE_SGR_RESET : "");
+
+    // a full line ends with how many tests have ended
+    if ( (_progress->column >= D_INTERNAL_TEST_PROGRESS_LINE) &&
+         (at < sizeof(text)) )
+    {
+        (void)snprintf(text + at,
+                       sizeof(text) - at,
+                       "  %lu\n",
+                       (unsigned long)_progress->tests);
+        _progress->column = 0u;
+    }
+
+    d_internal_test_progress_put(_progress,
+                                 text);
+
+    return;
+}
+
+/*
+d_test_progress_end
+  A line not full is filled out with spaces, so its count stands where a full
+line's does.
+*/
+void
+d_test_progress_end(
+    struct dj_test_progress* _progress
+)
+{
+    char text[96] = {0};
+
+    // parameter validation; a line with no mark on it
+    if ( (!_progress) ||
+         (_progress->column == 0u) )
+    {
+        return;
+    }
+
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%*s  %lu\n",
+                   (int)(D_INTERNAL_TEST_PROGRESS_LINE - _progress->column),
+                   "",
+                   (unsigned long)_progress->tests);
+    _progress->column = 0u;
+    d_internal_test_progress_put(_progress,
+                                 text);
+
+    return;
+}
+
+/*
+d_test_progress_mark_of
+  As the report's verdict goes (d_internal_test_suite_verdict), so both
+faces mark a test as their reports name it.
+*/
+char
+d_test_progress_mark_of(
+    const struct dj_test_suite_event_node* _node
+)
+{
+    // nothing, or a test the run did not reach
+    if ( (!_node) ||
+         (_node->not_run) )
+    {
+        return '\0';
+    }
+
+    // a skip; an expected failure, one in quarantine and an unresolved test
+    // say so
+    if (_node->skipped)
+    {
+        return (_node->outcome == D_TEST_OUTCOME_XFAIL)       ? 'x'
+             : (_node->outcome == D_TEST_OUTCOME_QUARANTINED) ? 'q'
+             : (_node->outcome == D_TEST_OUTCOME_UNRESOLVED)  ? 'u'
+                                                              : 's';
+    }
+
+    // a failed check, or none at all
+    if ( (_node->checks_failed != 0u) ||
+         (_node->checks == 0u) )
+    {
+        return 'F';
+    }
+
+    return (_node->outcome == D_TEST_OUTCOME_XPASS) ? 'X'
+         : (_node->outcome == D_TEST_OUTCOME_FLAKY) ? 'f'
+                                                    : '.';
+}
+
+/**
+ * @brief Marks a test as its end is told (--progress=dots): its verdict's
+ *        mark, none for a test the run did not reach; or, for a teardown that
+ *        fails it after its mark, an 'F' that is not counted.
+ *
+ * @param[in,out] _suite    the suite.
+ * @param[in]     _index    the test.
+ * @param[in]     _counted  `false` for the teardown's 'F'.
+ */
+static
+void
+d_internal_test_suite_progress(
+    struct dj_test_suite* _suite,
+    size_t                _index,
+    bool                  _counted
+)
+{
+    const struct dj_test_suite_node* const node = &_suite->nodes[_index];
+    struct dj_test_suite_event_node        view;
+
+    // no line to mark
+    if ( (!_suite->progress.file) &&
+         (!_suite->progress.ostream) )
+    {
+        return;
+    }
+
+    memset(&view,
+           0,
+           sizeof(view));
+    view.checks        = node->checks;
+    view.checks_failed = node->checks_failed;
+    view.skipped       = ( (node->skipped) ||
+                           (node->not_run) );
+    view.not_run       = node->not_run;
+    view.outcome       = node->outcome;
+    d_test_progress_mark(&_suite->progress,
+                         (_counted) ? d_test_progress_mark_of(&view) : 'F',
+                         _counted);
+
+    return;
+}
+
+/**
+ * @brief Whether tags hold the focus tag (D_TEST_SUITE_FOCUS_TAG).
+ *
+ * @param[in] _tags  the tags; `NULL` holds none.
+ * @return `true` when they do.
+ */
+static
+bool
+d_internal_test_suite_focused(
+    const char* _tags
+)
+{
+    return ( (_tags) &&
+             (d_test_has_tag(_tags,
+                             D_TEST_SUITE_FOCUS_TAG,
+                             sizeof(D_TEST_SUITE_FOCUS_TAG) - 1u)) );
+}
+
+/**
+ * @brief How many of the tests a spec run picks are tagged focus: by its
+ *        filter and a rerun, each case of a row run as tests of their own
+ *        counted apart.
+ *
+ * @param[in] _options  the run's options.
+ * @param[in] _rerun    a rerun's state, or `NULL`.
+ * @param[in] _modules  the module specs.
+ * @param[in] _count    how many there are.
+ * @return how many.
+ */
+static
+size_t
+d_internal_test_suite_focus_count(
+    const struct dj_test_suite_options*      _options,
+    const struct dj_test_state*              _rerun,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+)
+{
+    const bool each  = (_options->each == D_TEST_EACH_TESTS);
+    size_t     found = 0u;
+
+    // each module's blocks' rows
+    for (size_t m = 0; ( (_modules) && (m < _count) ); m++)
+    {
+        const struct dj_test_module_spec* const module = _modules[m];
+
+        for (size_t b = 0; ( (module) && (b < module->count) ); b++)
+        {
+            const struct dj_test_block_spec* const block = &module->blocks[b];
+
+            for (size_t t = 0; t < block->count; t++)
+            {
+                found += d_internal_test_suite_list_row(NULL,
+                                                        _options->filter,
+                                                        _rerun,
+                                                        each,
+                                                        true,
+                                                        module,
+                                                        block,
+                                                        &block->tests[t]);
+            }
+        }
+    }
+
+    return found;
+}
+
+// dj_internal_test_slow
+//   struct: a test the slowest list weighs: its time, its place in the run,
+// and its path's parts.
+struct dj_internal_test_slow
+{
+    double      ns;
+    size_t      order;
+    const char* module;
+    const char* block;
+    const char* name;
+};
+
+/**
+ * @brief Orders tests slowest first, the run's order breaking ties.
+ *
+ * @param[in] _a  a dj_internal_test_slow.
+ * @param[in] _b  another.
+ * @return below 0 when `_a` comes first, above 0 when `_b` does.
+ */
+static
+int
+d_internal_test_suite_slower(
+    const void* _a,
+    const void* _b
+)
+{
+    const struct dj_internal_test_slow* const a =
+        (const struct dj_internal_test_slow*)_a;
+    const struct dj_internal_test_slow* const b =
+        (const struct dj_internal_test_slow*)_b;
+
+    // the slower first
+    if (a->ns != b->ns)
+    {
+        return (a->ns > b->ns) ? -1 : 1;
+    }
+
+    return (a->order < b->order) ? -1
+         : (a->order > b->order) ? 1
+                                 : 0;
+}
+
+/*
+d_internal_test_suite_print_slowest
+  Only the tests the run timed are weighed: one it did not reach, and one it
+left out of its report, has no time to give.
+*/
+static
+void
+d_internal_test_suite_print_slowest(
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out
+)
+{
+    struct dj_internal_test_slow* const slow =
+        (struct dj_internal_test_slow*)malloc(
+            ( (_suite->node_count != 0u) ? _suite->node_count : 1u ) *
+            sizeof(struct dj_internal_test_slow));
+    const char* module = "";
+    const char* block  = "";
+    size_t      count  = 0u;
+
+    // no memory: no list, rather than a wrong one
+    if (!slow)
+    {
+        return;
+    }
+
+    // each timed test, with the headings above it
+    for (size_t i = 0; i < _suite->node_count; i++)
+    {
+        const struct dj_test_suite_node* const node = &_suite->nodes[i];
+        const char* const name = (node->name) ? node->name : "";
+
+        if (node->kind == D_INTERNAL_TEST_SUITE_KIND_MODULE)
+        {
+            module = name;
+            block  = "";
+        }
+        else if (node->kind == D_INTERNAL_TEST_SUITE_KIND_BLOCK)
+        {
+            block = name;
+        }
+        else if ( (node->timed)     &&
+                  (!node->omitted)  &&
+                  (!node->not_run) )
+        {
+            slow[count].ns     = d_internal_test_suite_elapsed(node,
+                                                               _out->now_ns);
+            slow[count].order  = i;
+            slow[count].module = module;
+            slow[count].block  = block;
+            slow[count].name   = name;
+            count++;
+        }
+    }
+
+    qsort(slow,
+          count,
+          sizeof(*slow),
+          d_internal_test_suite_slower);
+
+    const size_t listed = (count < _suite->options.durations)
+                              ? count
+                              : _suite->options.durations;
+
+    d_internal_test_suite_out_printf(_out,
+                                     "\n-- slowest %lu --\n",
+                                     (unsigned long)listed);
+
+    // each, its time in a column
+    for (size_t i = 0; i < listed; i++)
+    {
+        char time[48] = {0};
+
+        (void)d_test_suite_format_time(slow[i].ns,
+                                       _out->time_unit,
+                                       time,
+                                       sizeof(time));
+        d_internal_test_suite_out_printf(_out,
+                                         "  %12s  %s/%s/%s\n",
+                                         time,
+                                         slow[i].module,
+                                         slow[i].block,
+                                         slow[i].name);
+    }
+
+    free(slow);
+
+    return;
+}
+
+// D_INTERNAL_TEST_WATCH_FILES
+//   constant: the most files a watch looks at, under all its paths.
+#define D_INTERNAL_TEST_WATCH_FILES  100000u
+
+// D_INTERNAL_TEST_WATCH_DEPTH
+//   constant: how far beneath a directory it watches a watch looks.
+#define D_INTERNAL_TEST_WATCH_DEPTH  32u
+
+// D_INTERNAL_TEST_WATCH_OWN
+//   constant: the run's own files a watch passes over: its report, its three
+// streams, its state file and the file a state is written to first.
+#define D_INTERNAL_TEST_WATCH_OWN    6u
+
+// D_INTERNAL_TEST_WATCH_NOT_HERE
+//   constant: why a watch cannot be had where D_TEST_SUITE_HAS_WATCH is 0.
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+    #define D_INTERNAL_TEST_WATCH_NOT_HERE                                    \
+        "not on Windows yet: a running program's file cannot be written "     \
+        "there"
+#elif !D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID)
+    #define D_INTERNAL_TEST_WATCH_NOT_HERE                                    \
+        "not here: this system cannot run a program again in its place"
+#else
+    #define D_INTERNAL_TEST_WATCH_NOT_HERE                                    \
+        "not in this build: it names no POSIX level (_XOPEN_SOURCE=700)"
+#endif  // D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
+// dj_internal_test_watch_look
+//   struct: what a watch saw in one look: the sum of each file's own hash,
+// so the order a directory gives its names in does not count, and how many.
+struct dj_internal_test_watch_look
+{
+    uint64_t sum;
+    size_t   files;
+};
+
+// dj_test_watch
+//   struct: a watch (test_suite.h, 3.17), from before a run to after it.
+struct dj_test_watch
+{
+    char**        argv;         // the program's arguments, the watch's after
+                                // them, then NULL; the array owned
+    char*         added[2];     // the arguments it added; owned
+    char*         self;         // the program's own file; owned
+    char**        paths;        // what it watches, made absolute; owned
+    size_t        path_count;
+    bool          watches_self; // whether that is the program's own file
+    char*         own[D_INTERNAL_TEST_WATCH_OWN];  // the run's own; owned
+    size_t        own_count;
+    uint64_t      own_dev[D_INTERNAL_TEST_WATCH_OWN];  // as a look found them
+    uint64_t      own_ino[D_INTERNAL_TEST_WATCH_OWN];
+    bool          own_there[D_INTERNAL_TEST_WATCH_OWN];
+    char*         state;        // the state file it gave the run; owned
+    char*         command;      // run before the program runs again; owned
+    char*         said;         // what it says it watches; owned
+    unsigned long interval_ms;  // how often it looks
+    bool          full;         // a look stopped at its most files
+    struct dj_internal_test_watch_look seen;  // as the run began
+    char          path[D_FILE_PATH_MAX];      // a look's path
+};
+
+/**
+ * @brief Frees a watch and what it owns.
+ *
+ * @param[in] _watch  the watch; `NULL` is ignored.
+ */
+void
+d_test_watch_free(
+    struct dj_test_watch* _watch
+)
+{
+    // parameter validation
+    if (!_watch)
+    {
+        return;
+    }
+
+    free(_watch->argv);
+    free(_watch->added[0]);
+    free(_watch->added[1]);
+    free(_watch->self);
+
+    // each path, then the list
+    for (size_t i = 0; i < _watch->path_count; i++)
+    {
+        free(_watch->paths[i]);
+    }
+
+    free(_watch->paths);
+
+    // each of the run's own files
+    for (size_t i = 0; i < _watch->own_count; i++)
+    {
+        free(_watch->own[i]);
+    }
+
+    free(_watch->state);
+    free(_watch->command);
+    free(_watch->said);
+    free(_watch);
+
+    return;
+}
+
+#if D_TEST_SUITE_HAS_WATCH
+#if !defined(_WIN32)
+/**
+ * @brief Copies part of a string.
+ *
+ * @param[in] _text    the string.
+ * @param[in] _length  how many bytes of it.
+ * @return the copy, the caller's to free; or `NULL` when memory ran out.
+ */
+static
+char*
+d_internal_test_watch_copy(
+    const char* _text,
+    size_t      _length
+)
+{
+    char* const copy = (char*)malloc(_length + 1u);
+
+    // allocation failed
+    if (!copy)
+    {
+        return NULL;
+    }
+
+    memcpy(copy,
+           _text,
+           _length);
+    copy[_length] = '\0';
+
+    return copy;
+}
+
+/**
+ * @brief Makes a path absolute against the current directory, which a test
+ *        may move.
+ *
+ * @param[in] _path  the path.
+ * @return the absolute path, the caller's to free; or `NULL`.
+ */
+static
+char*
+d_internal_test_watch_absolute(
+    const char* _path
+)
+{
+    char here[D_FILE_PATH_MAX];
+    char joined[D_FILE_PATH_MAX];
+
+    // absolute already
+    if (d_path_is_absolute(_path))
+    {
+        return d_internal_test_watch_copy(_path,
+                                          strlen(_path));
+    }
+
+    // the current directory, then the path beneath it
+    if ( (!d_dir_get_current(here,
+                             sizeof(here))) ||
+         (!d_dir_entry_path(joined,
+                            sizeof(joined),
+                            here,
+                            _path)) )
+    {
+        return NULL;
+    }
+
+    return d_internal_test_watch_copy(joined,
+                                      strlen(joined));
+}
+
+/**
+ * @brief Finds a program by its name along PATH, as a shell would.
+ *
+ * @param[in] _name  the name, with no separator in it.
+ * @return its file, made absolute, the caller's to free; or `NULL`.
+ */
+static
+char*
+d_internal_test_watch_on_path(
+    const char* _name
+)
+{
+    char  candidate[D_FILE_PATH_MAX];
+    char* list  = NULL;
+    char* found = NULL;
+
+    // no PATH: nowhere to look
+    if (d_getenv_dup("PATH",
+                     &list) != 0)
+    {
+        return NULL;
+    }
+
+    // each directory on it, in order; an empty one is the current
+    for (char* start = list; ( (start) && (!found) ); )
+    {
+        char* const colon = strchr(start,
+                                   ':');
+        uint32_t    mode  = 0u;
+
+        if (colon)
+        {
+            *colon = '\0';
+        }
+
+        // a regular file that may be run
+        if ( (d_dir_entry_path(candidate,
+                               sizeof(candidate),
+                               (start[0] != '\0') ? start : ".",
+                               _name))  &&
+             (d_file_mode(candidate,
+                          &mode) == 0)  &&
+             (S_ISREG(mode))            &&
+             (d_file_access(candidate,
+                            X_OK) == 0) )
+        {
+            found = d_internal_test_watch_absolute(candidate);
+        }
+
+        start = (colon) ? (colon + 1) : NULL;
+    }
+
+    free(list);
+
+    return found;
+}
+
+/**
+ * @brief Finds the program's own file: the system's own word for it where it
+ *        has one, else its name, a path, or a name along PATH.
+ *
+ * @param[in] _argv0  the program's name as it was run; may be `NULL`.
+ * @return its file, absolute, the caller's to free; or `NULL`.
+ */
+static
+char*
+d_internal_test_watch_self(
+    const char* _argv0
+)
+{
+    char found[D_FILE_PATH_MAX];
+
+#if defined(__linux__)
+    // the link the system keeps to it
+    if (d_path_resolve("/proc/self/exe",
+                       found,
+                       sizeof(found)))
+    {
+        return d_internal_test_watch_copy(found,
+                                          strlen(found));
+    }
+#elif defined(__APPLE__)
+    {
+        char     named[D_FILE_PATH_MAX];
+        uint32_t size = (uint32_t)sizeof(named);
+
+        // the name the system gives, resolved
+        if ( (_NSGetExecutablePath(named,
+                                   &size) == 0)  &&
+             (d_path_resolve(named,
+                             found,
+                             sizeof(found))) )
+        {
+            return d_internal_test_watch_copy(found,
+                                              strlen(found));
+        }
+    }
+#endif  // the system's own word
+
+    (void)found;
+
+    // no name to go by
+    if ( (!_argv0) ||
+         (_argv0[0] == '\0') )
+    {
+        return NULL;
+    }
+
+    return (strchr(_argv0,
+                   '/')) ? d_internal_test_watch_absolute(_argv0)
+                         : d_internal_test_watch_on_path(_argv0);
+}
+
+/**
+ * @brief Takes what a watch watches: each path of a list separated by
+ *        commas, made absolute, its spaces at either end trimmed; or, for an
+ *        empty list, the program's own file.
+ *
+ * @param[in,out] _watch  the watch, its own file found.
+ * @param[in]     _list   the list; `NULL` or "" for the program's file.
+ * @return `false` when memory ran out, or the list named nothing.
+ */
+static
+bool
+d_internal_test_watch_paths(
+    struct dj_test_watch* _watch,
+    const char*           _list
+)
+{
+    size_t room = 1u;
+
+    // none given: the program's own file
+    if ( (!_list) ||
+         (_list[0] == '\0') )
+    {
+        _watch->watches_self = true;
+        _watch->paths        = (char**)calloc(1u,
+                                              sizeof(char*));
+        _watch->said         = d_internal_test_watch_copy(_watch->self,
+                                                          strlen(_watch->self));
+
+        if ( (!_watch->paths) ||
+             (!_watch->said) )
+        {
+            return false;
+        }
+
+        _watch->paths[0]   = d_internal_test_watch_copy(_watch->self,
+                                                        strlen(_watch->self));
+        _watch->path_count = (_watch->paths[0]) ? 1u : 0u;
+
+        return (_watch->path_count == 1u);
+    }
+
+    // a path a comma, at most
+    for (const char* at = _list; *at != '\0'; at++)
+    {
+        room += (*at == ',') ? 1u : 0u;
+    }
+
+    _watch->paths = (char**)calloc(room,
+                                   sizeof(char*));
+    _watch->said  = d_internal_test_watch_copy(_list,
+                                               strlen(_list));
+
+    if ( (!_watch->paths) ||
+         (!_watch->said) )
+    {
+        return false;
+    }
+
+    // each, trimmed; an empty one passed over
+    for (const char* start = _list; start; )
+    {
+        const char* const comma = strchr(start,
+                                         ',');
+        const char*       end   = (comma) ? comma : (start + strlen(start));
+
+        while ( (start < end) &&
+                (*start == ' ') )
+        {
+            start++;
+        }
+
+        while ( (end > start) &&
+                (end[-1] == ' ') )
+        {
+            end--;
+        }
+
+        if (end > start)
+        {
+            char* const one = d_internal_test_watch_copy(start,
+                                                         (size_t)(end - start));
+
+            _watch->paths[_watch->path_count] =
+                (one) ? d_internal_test_watch_absolute(one) : NULL;
+            free(one);
+
+            if (!_watch->paths[_watch->path_count])
+            {
+                return false;
+            }
+
+            _watch->path_count++;
+        }
+
+        start = (comma) ? (comma + 1) : NULL;
+    }
+
+    return (_watch->path_count != 0u);
+}
+
+/**
+ * @brief Takes the files a run writes itself, which a watch passes over: its
+ *        report, its streams, and its state file and the file the state is
+ *        written to first.
+ *
+ * @param[in,out] _watch    the watch.
+ * @param[in]     _options  the run's options, its state file set.
+ * @return `false` when memory ran out.
+ */
+static
+bool
+d_internal_test_watch_own(
+    struct dj_test_watch*               _watch,
+    const struct dj_test_suite_options* _options
+)
+{
+    const char* const named[5] =
+    {
+        _options->output,
+        _options->report_junit,
+        _options->report_tap,
+        _options->report_json,
+        _options->state
+    };
+
+    // each a file by name: not the console, nor nowhere
+    for (size_t i = 0; i < 5u; i++)
+    {
+        const char* const name = named[i];
+
+        if ( (!name)                   ||
+             (name[0] == '\0')         ||
+             (strcmp(name, "-") == 0)  ||
+             (strcmp(name, D_TEST_SUITE_OUTPUT_NONE) == 0) )
+        {
+            continue;
+        }
+
+        _watch->own[_watch->own_count] = d_internal_test_watch_absolute(name);
+
+        if (!_watch->own[_watch->own_count])
+        {
+            return false;
+        }
+
+        _watch->own_count++;
+
+        // the state's first file, beside it (d_test_state_save)
+        if (i == 4u)
+        {
+            const char* const state  = _watch->own[_watch->own_count - 1u];
+            const size_t      length = strlen(state);
+            char* const       first  = (char*)malloc(length + 5u);
+
+            if (!first)
+            {
+                return false;
+            }
+
+            memcpy(first,
+                   state,
+                   length);
+            memcpy(first + length,
+                   ".tmp",
+                   5u);
+            _watch->own[_watch->own_count] = first;
+            _watch->own_count++;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief Gives a run a state file when it names none, the watch's own in the
+ *        temporary directory, and last time's failures first unless its
+ *        arguments say not; then the arguments it runs again with.
+ *
+ * @param[in,out] _watch    the watch.
+ * @param[in]     _argc     the program's argument count.
+ * @param[in]     _argv     its arguments.
+ * @param[in,out] _options  the run's options.
+ * @return `false` when memory ran out, or the temporary directory could not
+ *         be named.
+ */
+static
+bool
+d_internal_test_watch_argv(
+    struct dj_test_watch*         _watch,
+    int                           _argc,
+    char**                        _argv,
+    struct dj_test_suite_options* _options
+)
+{
+    const size_t count = ( (_argc > 0) &&
+                           (_argv) ) ? (size_t)_argc : 0u;
+    bool         first = !_options->failed_first;
+    size_t       at    = 0u;
+
+    // a state file of the watch's own, when the run names none
+    if (!_options->state)
+    {
+        char dir[D_FILE_PATH_MAX];
+        char name[64];
+        char path[D_FILE_PATH_MAX];
+
+        (void)snprintf(name,
+                       sizeof(name),
+                       "dtest-watch-%lu.state",
+                       (unsigned long)getpid());
+
+        if ( (!d_dir_temp(dir,
+                          sizeof(dir)))  ||
+             (!d_dir_entry_path(path,
+                                sizeof(path),
+                                dir,
+                                name)) )
+        {
+            return false;
+        }
+
+        _watch->state    = d_internal_test_watch_copy(path,
+                                                      strlen(path));
+        _watch->added[0] = (char*)malloc(strlen(path) + 9u);
+
+        if ( (!_watch->state) ||
+             (!_watch->added[0]) )
+        {
+            return false;
+        }
+
+        (void)snprintf(_watch->added[0],
+                       strlen(path) + 9u,
+                       "--state=%s",
+                       path);
+        _options->state = _watch->state;
+    }
+
+    // last time's failures first, unless the arguments said not
+    for (size_t i = 1u; ( (first) && (i < count) ); i++)
+    {
+        first = ( (!_argv[i]) ||
+                  (strcmp(_argv[i],
+                          "--no-failed-first") != 0) );
+    }
+
+    if (first)
+    {
+        _watch->added[1] = d_internal_test_watch_copy("--failed-first",
+                                                      14u);
+
+        if (!_watch->added[1])
+        {
+            return false;
+        }
+
+        _options->failed_first = true;
+    }
+
+    _watch->argv = (char**)calloc(count + 3u,
+                                  sizeof(char*));
+
+    if (!_watch->argv)
+    {
+        return false;
+    }
+
+    // its name first, the program's file when it gave none; then the rest
+    _watch->argv[at++] = (count != 0u) ? _argv[0] : _watch->self;
+
+    for (size_t i = 1u; i < count; i++)
+    {
+        _watch->argv[at++] = _argv[i];
+    }
+
+    for (size_t i = 0u; i < 2u; i++)
+    {
+        if (_watch->added[i])
+        {
+            _watch->argv[at++] = _watch->added[i];
+        }
+    }
+
+    _watch->argv[at] = NULL;
+
+    return true;
+}
+
+/**
+ * @brief Folds bytes into a hash (FNV-1a, 64 bits).
+ *
+ * @param[in] _hash    the hash so far.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return the hash.
+ */
+static
+uint64_t
+d_internal_test_watch_fold(
+    uint64_t    _hash,
+    const void* _bytes,
+    size_t      _length
+)
+{
+    const unsigned char* const bytes = (const unsigned char*)_bytes;
+    uint64_t                   hash  = _hash;
+
+    for (size_t i = 0; i < _length; i++)
+    {
+        hash ^= (uint64_t)bytes[i];
+        hash *= (uint64_t)0x100000001b3ULL;
+    }
+
+    return hash;
+}
+
+/**
+ * @brief Folds a number into a hash, a byte at a time, the lowest first, so
+ *        the hash is the same on every byte order.
+ *
+ * @param[in] _hash   the hash so far.
+ * @param[in] _value  the number.
+ * @return the hash.
+ */
+static
+uint64_t
+d_internal_test_watch_fold_number(
+    uint64_t _hash,
+    uint64_t _value
+)
+{
+    unsigned char bytes[8];
+
+    for (size_t i = 0; i < 8u; i++)
+    {
+        bytes[i] = (unsigned char)((_value >> (8u * i)) & 0xffu);
+    }
+
+    return d_internal_test_watch_fold(_hash,
+                                      bytes,
+                                      sizeof(bytes));
+}
+
+/**
+ * @brief Counts one file of a look: its path and what the system says of
+ *        it, or that it is not there; a directory, its path.
+ *
+ * @param[in,out] _look    the look.
+ * @param[in]     _path    the path.
+ * @param[in]     _status  what the system says of it; `NULL` for not there.
+ */
+static
+void
+d_internal_test_watch_count(
+    struct dj_internal_test_watch_look* _look,
+    const char*                         _path,
+    const struct dj_stat_t*             _status
+)
+{
+    uint64_t hash = d_internal_test_watch_fold((uint64_t)0xcbf29ce484222325ULL,
+                                               _path,
+                                               strlen(_path) + 1u);
+
+    // not there, so its coming is a change; a directory by its name alone,
+    // since what is in it is counted itself, and its own times change as
+    // the run's own files come and go
+    if (!_status)
+    {
+        hash = d_internal_test_watch_fold_number(hash,
+                                                 (uint64_t)0xffu);
+    }
+    else if (S_ISDIR(_status->st_mode))
+    {
+        hash = d_internal_test_watch_fold_number(hash,
+                                                 (uint64_t)0xfeu);
+    }
+    else
+    {
+        hash = d_internal_test_watch_fold_number(hash,
+                                                 (uint64_t)_status->st_size);
+        hash = d_internal_test_watch_fold_number(
+                   hash,
+                   (uint64_t)_status->st_modified);
+        hash = d_internal_test_watch_fold_number(
+                   hash,
+                   (uint64_t)_status->st_modified_nsec);
+        hash = d_internal_test_watch_fold_number(
+                   hash,
+                   (uint64_t)_status->st_changed);
+        hash = d_internal_test_watch_fold_number(
+                   hash,
+                   (uint64_t)_status->st_changed_nsec);
+        hash = d_internal_test_watch_fold_number(hash,
+                                                 (uint64_t)_status->st_mode);
+        hash = d_internal_test_watch_fold_number(hash,
+                                                 (uint64_t)_status->st_ino);
+        hash = d_internal_test_watch_fold_number(hash,
+                                                 (uint64_t)_status->st_dev);
+    }
+
+    _look->sum += hash;
+    _look->files++;
+
+    return;
+}
+
+/**
+ * @brief Whether a file is one of the run's own, as the look found them.
+ *
+ * @param[in] _watch   the watch.
+ * @param[in] _status  the file.
+ * @return `true` when it is.
+ */
+static
+bool
+d_internal_test_watch_is_own(
+    const struct dj_test_watch* _watch,
+    const struct dj_stat_t*     _status
+)
+{
+    for (size_t i = 0; i < _watch->own_count; i++)
+    {
+        if ( (_watch->own_there[i])                             &&
+             (_watch->own_dev[i] == (uint64_t)_status->st_dev)  &&
+             (_watch->own_ino[i] == (uint64_t)_status->st_ino) )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Looks at the path in the watch's buffer, and, for a directory,
+ *        beneath it: a name that begins with a dot is passed over, and so is
+ *        a link to a directory, which is not followed.
+ *
+ * @param[in,out] _watch   the watch, its path in its buffer.
+ * @param[in]     _length  the path's length.
+ * @param[in]     _depth   how far beneath a watched path it is.
+ * @param[in,out] _look    the look.
+ */
+static
+void
+d_internal_test_watch_walk(
+    struct dj_test_watch*               _watch,
+    size_t                              _length,
+    size_t                              _depth,
+    struct dj_internal_test_watch_look* _look
+)
+{
+    struct dj_stat_t status;
+
+    memset(&status,
+           0,
+           sizeof(status));
+
+    // a watched path is followed where it is a link; beneath it, nothing is
+    if ( ( (_depth == 0u) ? d_file_stat(_watch->path,
+                                        &status)
+                          : d_file_stat_nofollow(_watch->path,
+                                                 &status) ) != 0 )
+    {
+        d_internal_test_watch_count(_look,
+                                    _watch->path,
+                                    NULL);
+
+        return;
+    }
+
+    // the run's own, which it writes as it runs
+    if (d_internal_test_watch_is_own(_watch,
+                                     &status))
+    {
+        return;
+    }
+
+    d_internal_test_watch_count(_look,
+                                _watch->path,
+                                &status);
+
+    // a file, or as deep as a watch goes
+    if ( (!S_ISDIR(status.st_mode)) ||
+         (_depth >= D_INTERNAL_TEST_WATCH_DEPTH) )
+    {
+        return;
+    }
+
+    struct dj_dir_t* const dir = d_dir_open(_watch->path);
+
+    // a directory that cannot be read counts as it is
+    if (!dir)
+    {
+        return;
+    }
+
+    // each name beneath it, but those beginning with a dot
+    for (;;)
+    {
+        const char* const name = d_dir_read_name(dir,
+                                                 NULL);
+
+        if (!name)
+        {
+            break;
+        }
+
+        // as many files as a watch looks at
+        if (_look->files >= D_INTERNAL_TEST_WATCH_FILES)
+        {
+            _watch->full = true;
+
+            break;
+        }
+
+        if (name[0] == '.')
+        {
+            continue;
+        }
+
+        _watch->path[_length] = '\0';
+
+        if (d_dir_entry_path(_watch->path,
+                             sizeof(_watch->path),
+                             _watch->path,
+                             name))
+        {
+            d_internal_test_watch_walk(_watch,
+                                       strlen(_watch->path),
+                                       _depth + 1u,
+                                       _look);
+        }
+    }
+
+    _watch->path[_length] = '\0';
+    (void)d_dir_close(dir);
+
+    return;
+}
+
+/**
+ * @brief Looks at what a watch watches, the run's own files as they are now
+ *        passed over.
+ *
+ * @param[in,out] _watch  the watch.
+ * @param[out]    _look   the look.
+ */
+static
+void
+d_internal_test_watch_look(
+    struct dj_test_watch*               _watch,
+    struct dj_internal_test_watch_look* _look
+)
+{
+    const bool full = _watch->full;
+
+    _look->sum   = 0u;
+    _look->files = 0u;
+
+    // the run's own files, as they are now
+    for (size_t i = 0; i < _watch->own_count; i++)
+    {
+        struct dj_stat_t status;
+
+        memset(&status,
+               0,
+               sizeof(status));
+        _watch->own_there[i] = (d_file_stat(_watch->own[i],
+                                            &status) == 0);
+        _watch->own_dev[i]   = (uint64_t)status.st_dev;
+        _watch->own_ino[i]   = (uint64_t)status.st_ino;
+    }
+
+    // each path, and what is beneath it
+    for (size_t p = 0; p < _watch->path_count; p++)
+    {
+        const size_t length = strlen(_watch->paths[p]);
+
+        if (length < sizeof(_watch->path))
+        {
+            memcpy(_watch->path,
+                   _watch->paths[p],
+                   length + 1u);
+            d_internal_test_watch_walk(_watch,
+                                       length,
+                                       0u,
+                                       _look);
+        }
+    }
+
+    // said once: the files past the most a watch looks at
+    if ( (_watch->full) &&
+         (!full) )
+    {
+        fprintf(D_INTERNAL_TEST_SUITE_CONSOLE,
+                "watch:   more than %lu files: those past them are not "
+                "watched\n",
+                (unsigned long)D_INTERNAL_TEST_WATCH_FILES);
+    }
+
+    return;
+}
+
+/**
+ * @brief Waits until what a watch watches changes, then until the change has
+ *        stood still for one look, so a build still writing the program is
+ *        not run half written.
+ *
+ * @param[in,out] _watch  the watch; what it saw becomes what it sees now.
+ */
+static
+void
+d_internal_test_watch_wait(
+    struct dj_test_watch* _watch
+)
+{
+    FILE* const                        console = D_INTERNAL_TEST_SUITE_CONSOLE;
+    struct dj_internal_test_watch_look now     = { 0u, 0u };
+    struct dj_internal_test_watch_look next    = { 0u, 0u };
+    bool                               told    = false;
+
+    // a look an interval until something changed
+    for (;;)
+    {
+        d_internal_test_watch_look(_watch,
+                                   &now);
+
+        if ( (now.sum != _watch->seen.sum) ||
+             (now.files != _watch->seen.files) )
+        {
+            break;
+        }
+
+        // said once, as the watch begins to wait
+        if (!told)
+        {
+            fprintf(console,
+                    "\nwatch:   waiting for a change to %s (Ctrl-C ends "
+                    "the watch)\n",
+                    _watch->said);
+            (void)fflush(console);
+            told = true;
+        }
+
+        d_sleep_ms(_watch->interval_ms);
+    }
+
+    // then until it stands still
+    for (;;)
+    {
+        d_sleep_ms(_watch->interval_ms);
+        d_internal_test_watch_look(_watch,
+                                   &next);
+
+        if ( (next.sum == now.sum) &&
+             (next.files == now.files) )
+        {
+            break;
+        }
+
+        now = next;
+    }
+
+    _watch->seen = now;
+
+    return;
+}
+
+/**
+ * @brief Runs a watch's command, when it has one, after a change.
+ *
+ * @param[in] _watch  the watch.
+ * @return `true` when it has none, or it succeeded.
+ */
+static
+bool
+d_internal_test_watch_command(
+    const struct dj_test_watch* _watch
+)
+{
+    FILE* const console = D_INTERNAL_TEST_SUITE_CONSOLE;
+
+    // none to run
+    if (!_watch->command)
+    {
+        return true;
+    }
+
+    fprintf(console,
+            "watch:   a change: running %s\n",
+            _watch->command);
+    (void)fflush(NULL);
+
+    const int status = system(_watch->command);
+
+    // a command that failed: the program waits for the next change
+    if (status != 0)
+    {
+        fprintf(console,
+                "watch:   %s did not succeed (%s %d): waiting for the next "
+                "change\n",
+                _watch->command,
+                (status == -1)         ? "error"
+                : (WIFEXITED(status))  ? "exit"
+                : (WIFSIGNALED(status)) ? "signal"
+                                       : "status",
+                (status == -1)          ? errno
+                : (WIFEXITED(status))   ? WEXITSTATUS(status)
+                : (WIFSIGNALED(status)) ? WTERMSIG(status)
+                                        : status);
+        (void)fflush(console);
+
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Runs the program again in this one's place, with the arguments the
+ *        watch keeps; back here only when it could not.
+ *
+ * @param[in] _watch  the watch.
+ */
+static
+void
+d_internal_test_watch_again(
+    const struct dj_test_watch* _watch
+)
+{
+    FILE* const console     = D_INTERNAL_TEST_SUITE_CONSOLE;
+    char        reason[128] = {0};
+
+    // a program a build left unfinished, or took away
+    if (d_file_access(_watch->self,
+                      X_OK) != 0)
+    {
+        fprintf(console,
+                "watch:   %s cannot be run: waiting for the next change\n",
+                _watch->self);
+        (void)fflush(console);
+
+        return;
+    }
+
+    fprintf(console,
+            "watch:   a change: the run starts again\n\n");
+    (void)fflush(NULL);
+    (void)execv(_watch->self,
+                _watch->argv);
+
+    // here only when it could not
+    fprintf(console,
+            "watch:   could not run %s again: %s; waiting for the next "
+            "change\n",
+            _watch->self,
+            d_internal_test_suite_reason(errno,
+                                         reason,
+                                         sizeof(reason)));
+    (void)fflush(console);
+
+    return;
+}
+
+/**
+ * @brief Makes a watch: the program's own file, what it watches, its
+ *        command, the run's state file and arguments, and the run's own
+ *        files; then its first look.
+ *
+ * @param[in]     _argc     the program's argument count.
+ * @param[in]     _argv     its arguments.
+ * @param[in,out] _options  the run's options.
+ * @return the watch, or `NULL`, said on the console stream.
+ */
+static
+struct dj_test_watch*
+d_internal_test_watch_make(
+    int                           _argc,
+    char**                        _argv,
+    struct dj_test_suite_options* _options
+)
+{
+    FILE* const                 console = D_INTERNAL_TEST_SUITE_CONSOLE;
+    struct dj_test_watch* const watch   =
+        (struct dj_test_watch*)calloc(1u,
+                                      sizeof(struct dj_test_watch));
+    const char* const           argv0   = ( (_argc > 0) &&
+                                            (_argv) ) ? _argv[0] : NULL;
+
+    // allocation failed
+    if (!watch)
+    {
+        fprintf(console,
+                "watch:   no memory for a watch: the run goes on once\n");
+
+        return NULL;
+    }
+
+    watch->interval_ms = (_options->watch_interval_ms != 0u)
+                             ? _options->watch_interval_ms
+                             : 500u;
+    watch->self        = d_internal_test_watch_self(argv0);
+
+    // the program's own file, which it runs again
+    if (!watch->self)
+    {
+        fprintf(console,
+                "watch:   the program's own file could not be found: the "
+                "run goes on once\n");
+        d_test_watch_free(watch);
+
+        return NULL;
+    }
+
+    watch->command = ( (_options->watch_run) &&
+                       (_options->watch_run[0] != '\0') )
+                         ? d_internal_test_watch_copy(
+                               _options->watch_run,
+                               strlen(_options->watch_run))
+                         : NULL;
+
+    // what it watches, the arguments it runs again with, and the files the
+    // run writes itself
+    if ( ( (_options->watch_run)             &&
+           (_options->watch_run[0] != '\0')  &&
+           (!watch->command) )                                  ||
+         (!d_internal_test_watch_paths(watch,
+                                       _options->watch_paths))  ||
+         (!d_internal_test_watch_argv(watch,
+                                      _argc,
+                                      _argv,
+                                      _options))                ||
+         (!d_internal_test_watch_own(watch,
+                                     _options)) )
+    {
+        fprintf(console,
+                "watch:   no memory, or no temporary directory, for a "
+                "watch: the run goes on once\n");
+        d_test_watch_free(watch);
+
+        return NULL;
+    }
+
+    d_internal_test_watch_look(watch,
+                               &watch->seen);
+
+    return watch;
+}
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_WATCH
+
+/**
+ * @brief Gives a watch one more file of the run's own to pass over: the
+ *        report's, which a spec run opened by its name before the watch
+ *        began; then the watch looks again, as without it.
+ *
+ * @param[in,out] _watch  the watch; `NULL` takes nothing.
+ * @param[in]     _name   the file's name; `NULL` names none.
+ */
+static
+void
+d_internal_test_watch_own_name(
+    struct dj_test_watch* _watch,
+    const char*           _name
+)
+{
+    (void)_watch;
+    (void)_name;
+
+#if D_TEST_SUITE_HAS_WATCH
+#if !defined(_WIN32)
+    // a watch, a name, and room for it
+    if ( (_watch)  &&
+         (_name)   &&
+         (_watch->own_count < D_INTERNAL_TEST_WATCH_OWN) )
+    {
+        _watch->own[_watch->own_count] = d_internal_test_watch_absolute(_name);
+
+        if (_watch->own[_watch->own_count])
+        {
+            _watch->own_count++;
+            d_internal_test_watch_look(_watch,
+                                       &_watch->seen);
+        }
+    }
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_WATCH
+
+    return;
+}
+
+/*
+d_test_watch_begin
+  What a watch watches is seen before the run, so a change made while the
+tests run counts; each path is made absolute first, since a test may move
+the process's current directory.
+*/
+struct dj_test_watch*
+d_test_watch_begin(
+    int                           _argc,
+    char**                        _argv,
+    struct dj_test_suite_options* _options
+)
+{
+    // none asked, a list, or a run inside another run's test
+    if ( (!_options)                       ||
+         (!_options->watch)                ||
+         (_options->list)                  ||
+         (_options->list_probes)           ||
+         (dj_internal_test_suite_current)  ||
+         (dj_internal_test_suite_sink) )
+    {
+        return NULL;
+    }
+
+#if D_TEST_SUITE_HAS_WATCH
+#if !defined(_WIN32)
+    return d_internal_test_watch_make(_argc,
+                                      _argv,
+                                      _options);
+#endif  // !defined(_WIN32)
+#else
+    (void)_argc;
+    (void)_argv;
+    fprintf(D_INTERNAL_TEST_SUITE_CONSOLE,
+            "watch:   %s: the run goes on once\n",
+            D_INTERNAL_TEST_WATCH_NOT_HERE);
+
+    return NULL;
+#endif  // D_TEST_SUITE_HAS_WATCH
+}
+
+/*
+d_test_watch_end
+  A command that fails, or a program that cannot be run again, waits for
+the next change: the watch looks again from what it sees then.
+*/
+int
+d_test_watch_end(
+    struct dj_test_watch* _watch,
+    int                   _code
+)
+{
+    // no watch: the run's own code
+    if (!_watch)
+    {
+        return _code;
+    }
+
+#if D_TEST_SUITE_HAS_WATCH
+#if !defined(_WIN32)
+    // each change, until the program runs again
+    for (;;)
+    {
+        d_internal_test_watch_wait(_watch);
+
+        if (d_internal_test_watch_command(_watch))
+        {
+            d_internal_test_watch_again(_watch);
+        }
+
+        d_internal_test_watch_look(_watch,
+                                   &_watch->seen);
+    }
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_WATCH
+
+    d_test_watch_free(_watch);
+
+    return _code;
+}

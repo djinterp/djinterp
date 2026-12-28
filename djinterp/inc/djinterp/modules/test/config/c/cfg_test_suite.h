@@ -13,7 +13,10 @@
 * exceptions, what an ending check does where fork does not exist,
 * whether each test is checked for leaked memory, whether a run
 * shuffles its tests, and with what seed, whether it runs the tests that
-* failed last time first, and how a test registers itself.
+* failed last time first, how a test registers itself, and the developer
+* loop: a mark as each test ends, the slowest tests after the report,
+* whether focus is forbidden, and whether a run waits for a change and runs
+* again.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -51,7 +54,8 @@
 * limits and whether the watchdog and isolation are built, listeners and hooks,
 * paused tests, array diffs, the debugger stop, kept temporary directories,
 * unchecked exception and ending checks, a run's jobs and whether worker
-* processes and threads are built, and the test djin.
+* processes and threads are built, the developer loop (progress, the slowest
+* tests, focus, watch), and the test djin.
 *
 *
 * requires:  C99   <--> C23, or
@@ -59,7 +63,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -734,6 +738,82 @@
     #error "D_CFG_TEST_FAKE_RESET must be 0 or 1"
 #endif
 
+// D_CFG_TEST_PROGRESS
+//   brief: what a run shows while it runs (test_suite.h, the developer
+// loop): 0 nothing until its report (the default); 1 a mark as each test
+// ends, then the report.
+#ifndef D_CFG_TEST_PROGRESS
+    #define D_CFG_TEST_PROGRESS 0
+#endif  // D_CFG_TEST_PROGRESS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_PROGRESS) < 0) ||                                \
+      (D_CFG_NORM(D_CFG_TEST_PROGRESS) > 1) )
+    #error "D_CFG_TEST_PROGRESS must be 0 (none) or 1 (dots)"
+#endif
+
+// D_CFG_TEST_DURATIONS
+//   brief: how many of the slowest tests a run lists after its report; a run
+// that lists any times its tests. Default 0, none; at most 1000.
+#ifndef D_CFG_TEST_DURATIONS
+    #define D_CFG_TEST_DURATIONS 0
+#endif  // D_CFG_TEST_DURATIONS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_DURATIONS) < 0) ||                               \
+      (D_CFG_NORM(D_CFG_TEST_DURATIONS) > 1000) )
+    #error "D_CFG_TEST_DURATIONS must be 0 to 1000"
+#endif
+
+// D_CFG_TEST_FOCUS_FAILS
+//   brief: whether focus is forbidden, as CI would have it: a run with a test
+// tagged focus then runs every test and fails. Default 0, a focused run
+// leaves the rest out and says how many.
+#ifndef D_CFG_TEST_FOCUS_FAILS
+    #define D_CFG_TEST_FOCUS_FAILS 0
+#endif  // D_CFG_TEST_FOCUS_FAILS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_FOCUS_FAILS) < 0) ||                             \
+      (D_CFG_NORM(D_CFG_TEST_FOCUS_FAILS) > 1) )
+    #error "D_CFG_TEST_FOCUS_FAILS must be 0 (honoured) or 1 (forbidden)"
+#endif
+
+// D_CFG_TEST_WATCH
+//   brief: whether a run, once reported, waits for a change and runs again,
+// the tests that failed first. Default 0, it ends.
+#ifndef D_CFG_TEST_WATCH
+    #define D_CFG_TEST_WATCH 0
+#endif  // D_CFG_TEST_WATCH
+
+#if ( (D_CFG_NORM(D_CFG_TEST_WATCH) < 0) ||                                   \
+      (D_CFG_NORM(D_CFG_TEST_WATCH) > 1) )
+    #error "D_CFG_TEST_WATCH must be 0 or 1"
+#endif
+
+// D_CFG_TEST_WATCH_PATHS
+//   brief: the files and directories a watch looks at, separated by commas.
+// Default "", the program's own file.
+#ifndef D_CFG_TEST_WATCH_PATHS
+    #define D_CFG_TEST_WATCH_PATHS ""
+#endif  // D_CFG_TEST_WATCH_PATHS
+
+// D_CFG_TEST_WATCH_RUN
+//   brief: a command a watch runs after a change and before the program runs
+// again, say the build. Default "", none.
+#ifndef D_CFG_TEST_WATCH_RUN
+    #define D_CFG_TEST_WATCH_RUN ""
+#endif  // D_CFG_TEST_WATCH_RUN
+
+// D_CFG_TEST_WATCH_INTERVAL
+//   brief: how often a watch looks, in milliseconds. Default 500; 10 to
+// 60000.
+#ifndef D_CFG_TEST_WATCH_INTERVAL
+    #define D_CFG_TEST_WATCH_INTERVAL 500
+#endif  // D_CFG_TEST_WATCH_INTERVAL
+
+#if ( (D_CFG_NORM(D_CFG_TEST_WATCH_INTERVAL) < 10) ||                         \
+      (D_CFG_NORM(D_CFG_TEST_WATCH_INTERVAL) > 60000) )
+    #error "D_CFG_TEST_WATCH_INTERVAL must be 10 to 60000"
+#endif
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -968,6 +1048,28 @@
 // only where the compiler keeps a variable each thread's own.
 #define D_INTERNAL_TEST_SUITE_JOBS_THREADS                                     \
     D_CFG_NORM(D_CFG_TEST_JOBS_THREADS)
+
+// D_INTERNAL_TEST_SUITE_PROGRESS
+//   brief: the resolved progress a run shows.
+#define D_INTERNAL_TEST_SUITE_PROGRESS        D_CFG_NORM(D_CFG_TEST_PROGRESS)
+
+// D_INTERNAL_TEST_SUITE_DURATIONS
+//   brief: the resolved count of the slowest tests listed.
+#define D_INTERNAL_TEST_SUITE_DURATIONS       D_CFG_NORM(D_CFG_TEST_DURATIONS)
+
+// D_INTERNAL_TEST_SUITE_FOCUS_FAILS
+//   brief: the resolved word on focus: honoured, or forbidden.
+#define D_INTERNAL_TEST_SUITE_FOCUS_FAILS                                      \
+    D_CFG_NORM(D_CFG_TEST_FOCUS_FAILS)
+
+// D_INTERNAL_TEST_SUITE_WATCH
+//   brief: the resolved watch.
+#define D_INTERNAL_TEST_SUITE_WATCH           D_CFG_NORM(D_CFG_TEST_WATCH)
+
+// D_INTERNAL_TEST_SUITE_WATCH_INTERVAL
+//   brief: the resolved wait between a watch's looks.
+#define D_INTERNAL_TEST_SUITE_WATCH_INTERVAL                                   \
+    D_CFG_NORM(D_CFG_TEST_WATCH_INTERVAL)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

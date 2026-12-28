@@ -91,8 +91,10 @@
 * default_test_options(). run_module and run_suite take one, and the console
 * and PDF reports follow it: colour, timing and its unit, stopping early, the
 * filter, the results table, repeating and the update mode run as the C
-* face's do. parse_command_line reads the C face's flags into one, and the
-* argv overloads of run_module and run_suite are whole runners.
+* face's do, and so do a line of marks, the slowest tests and focus
+* (c/test_suite.h, 3.17). parse_command_line reads the C face's flags into
+* one, and the argv overloads of run_module and run_suite are whole runners,
+* which keep a watch where the flags ask for one (--watch).
 *
 * CONFIGURATION
 * -------------
@@ -104,7 +106,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -1295,8 +1297,8 @@ private:
 // module the run holds: the tests failed so far; whether the run has stopped,
 // by the options' stop_on_failure or max_failures, a setup's failure under
 // hook_failure stop, or a test's d_test_suite_stop; the listeners the run
-// tells, and whether the run is quiet; and the nodes' ids, so each node's
-// events share one.
+// tells, and whether the run is quiet; the nodes' ids, so each node's events
+// share one; and its line of marks and focus (c/test_suite.h, 3.17).
 struct DTestRunControl
 {
     std::size_t           failures  = 0;        // tests failed so far
@@ -1318,6 +1320,10 @@ struct DTestRunControl
     void*                 jobs_mail = nullptr;  // a worker thread's mailbox
                                                 // to its parent; none
     std::size_t           jobs_task = 0;        // the task it runs
+    dj_test_progress*     progress  = nullptr;  // its line of marks, or none
+    bool                  focus     = false;    // only its tests tagged focus
+                                                // run
+    std::size_t           unfocused = 0;        // the tests focus left out
 #if D_TEST_SUITE_HAS_WATCHDOG
     std::shared_ptr<dj_test_watchdog> watchdog;  // started at its first test
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
@@ -4143,7 +4149,8 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Tells the run's listeners of an event, when it has any.
+     * @brief Tells the run's listeners of an event, when it has any; a test's
+     *        end makes its mark, when the run keeps a line of them.
      *
      * @param[in] _control  the run's control.
      * @param[in] _kind     the event's kind.
@@ -4163,6 +4170,17 @@ NS_INTERNAL
             _control.listeners->fire(_kind,
                                      _context,
                                      _control.quiet);
+        }
+
+        // a test's end, marked (c/test_suite.h, 3.17)
+        if ( (_kind == D_TEST_EVENT_TEST_END) &&
+             (_control.progress != nullptr) )
+        {
+            d_test_progress_mark(
+                _control.progress,
+                d_test_progress_mark_of(
+                    static_cast<const dj_test_suite_event_node*>(_context)),
+                true);
         }
 
         return;
@@ -5314,11 +5332,18 @@ NS_INTERNAL
         ++_run.checks_failed;
         _run.said.push_back("FAIL " + _text);
 
-        // a test that had passed fails now
+        // a test that had passed fails now, with an 'F' of its own
         if (passed)
         {
             _run.status = DTestStatus::failed;
             ++_control.failures;
+
+            if (_control.progress != nullptr)
+            {
+                d_test_progress_mark(_control.progress,
+                                     'F',
+                                     false);
+            }
 
             // a stop on the first failure, or at the cap
             if ( (stop_on_failure(_opts)) ||
@@ -5460,6 +5485,153 @@ NS_INTERNAL
         }
 
         return any;
+    }
+
+    /**
+     * @brief Whether a test's tags, its block's and module's with them, hold
+     *        the focus tag (c/test_suite.h, 3.17).
+     *
+     * @param[in] _tags  the tags.
+     * @return `true` when they do.
+     */
+    inline
+    bool
+    test_focused(
+        const std::string& _tags
+    )
+    {
+        return d_test_has_tag(_tags.c_str(),
+                              D_TEST_SUITE_FOCUS_TAG,
+                              sizeof(D_TEST_SUITE_FOCUS_TAG) - 1u);
+    }
+
+    /**
+     * @brief How many of the tests a run picks are tagged focus, by its
+     *        filter and a rerun, as the C face counts them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _modules  the run's modules.
+     * @param[in] _opts     the options.
+     * @param[in] _rerun    a rerun's state, or `nullptr`.
+     * @return how many.
+     */
+    inline
+    std::size_t
+    test_focus_count(
+        const std::vector<const DModuleSpec*>& _modules,
+        const DTestOptionSet&                  _opts,
+        const dj_test_state*                   _rerun
+    )
+    {
+        std::size_t found = 0;
+
+        // each module's blocks' tests
+        for (const DModuleSpec* const module : _modules)
+        {
+            for (const DBlockSpec& block : module->blocks)
+            {
+                for (const DTestSpec& test : block.tests)
+                {
+                    const std::string tags = test_tags(module->tags,
+                                                       block.tags,
+                                                       test.tags);
+
+                    found += ( (test_focused(tags)) &&
+                               (test_selected(run_filter(_opts),
+                                              module->name,
+                                              block.name,
+                                              test.name,
+                                              _rerun,
+                                              tags.c_str())) ) ? 1u : 0u;
+                }
+            }
+        }
+
+        return found;
+    }
+
+    /**
+     * @brief Leaves out of a focused run's module the selected tests focus
+     *        does not tag, and counts them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, its tests selected.
+     * @param[in]     _module   the module.
+     * @param[in,out] _control  the run's control.
+     * @return `true` when any test is still selected.
+     */
+    inline
+    bool
+    test_focus(
+        DModuleRun&        _run,
+        const DModuleSpec& _module,
+        DTestRunControl&   _control
+    )
+    {
+        bool        any = false;
+        std::size_t bi  = 0;
+
+        // each block's tests
+        for (bi = 0; bi < _module.blocks.size(); ++bi)
+        {
+            const DBlockSpec& b  = _module.blocks[bi];
+            std::size_t       ti = 0;
+
+            for (ti = 0; ti < b.tests.size(); ++ti)
+            {
+                DTestRun& run = _run.blocks[bi][ti];
+
+                // a test focus does not tag, in a focused run
+                if ( (run.selected)    &&
+                     (_control.focus)  &&
+                     (!test_focused(test_tags(_module.tags,
+                                              b.tags,
+                                              b.tests[ti].tags))) )
+                {
+                    run.selected = false;
+                    ++_control.unfocused;
+                }
+
+                any = ( (any) ||
+                        (run.selected) );
+            }
+        }
+
+        return any;
+    }
+
+    /**
+     * @brief Marks which of a module's tests a run picks: those its filter
+     *        and a rerun select (test_select), and of them, in a focused run,
+     *        those focus tags (test_focus).
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, sized here.
+     * @param[in]     _module   the module.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control: its rerun, focus and the
+     *                          tests focus left out.
+     * @return `true` when any test is picked.
+     */
+    inline
+    bool
+    test_picked(
+        DModuleRun&           _run,
+        const DModuleSpec&    _module,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control
+    )
+    {
+        return ( (test_select(_run,
+                              _module,
+                              _opts,
+                              _control.rerun)) &&
+                 (test_focus(_run,
+                             _module,
+                             _control)) );
     }
 
     /**
@@ -8210,11 +8382,11 @@ run_module_tests(
                                   run_deny(_opts).c_str(),
                                   run_unknown_probe_fails(_opts));
 
-    // which tests the filter selects; with none, nothing to open
-    if (!internal::test_select(run,
+    // which tests the filter selects and focus leaves; none, nothing to open
+    if (!internal::test_picked(run,
                                _module,
                                _opts,
-                               _control.rerun))
+                               _control))
     {
         return run;
     }
@@ -10386,6 +10558,8 @@ NS_INTERNAL
         _total.tests_flaky    += _summary.tests_flaky;
         _total.tests_quarantined += _summary.tests_quarantined;
         _total.tests_unresolved  += _summary.tests_unresolved;
+        _total.tests_unfocused   += _summary.tests_unfocused;
+        _total.tests_focus_forbidden += _summary.tests_focus_forbidden;
 
         return;
     }
@@ -10467,6 +10641,178 @@ NS_INTERNAL
                       static_cast<unsigned long>(_updated),
                       (_updated == 1) ? "text" : "texts",
                       (_updated == 1) ? "it" : "them");
+
+        return;
+    }
+
+    /**
+     * @brief Readies a run's line of marks where its console report goes, as
+     *        the C face readies its own (c/test_suite.h, 3.17).
+     *
+     * @param[out] _progress  the line.
+     * @param[in]  _opts      the options.
+     */
+    inline
+    void
+    progress_begin(
+        dj_test_progress&     _progress,
+        const DTestOptionSet& _opts
+    )
+    {
+        dj_test_suite_options c{};
+        const bool            console =
+            ( (static_cast<unsigned>(_opts.sinks) &
+               static_cast<unsigned>(DTestSink::console)) != 0u );
+
+        d_test_suite_options_init(&c);
+        c.progress = run_progress(_opts);
+        c.color    = static_cast<int>(color(_opts));
+        c.ostream  = report_ostream(_opts);
+        c.stream   = (report_console(_opts) != nullptr) ? report_console(_opts)
+                                                        : stdout;
+        c.output   = (console) ? nullptr : D_TEST_SUITE_OUTPUT_NONE;
+        d_test_progress_begin(&_progress,
+                              &c);
+
+        return;
+    }
+
+    /**
+     * @brief Lists a run's slowest tests, slowest first, the run's order
+     *        breaking ties, as the C face lists them: as many as the options
+     *        ask, of those it timed.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _opts  the options.
+     * @param[in] _each  the run's modules' runs.
+     */
+    inline
+    void
+    note_slowest(
+        const DTestOptionSet&          _opts,
+        const std::vector<DModuleRun>& _each
+    )
+    {
+        // DTestSlow
+        //   struct: a timed test: its time and its path.
+        struct DTestSlow
+        {
+            double      ns;
+            std::string path;
+        };
+
+        std::vector<DTestSlow> slow{};
+
+        // none asked
+        if (run_durations(_opts) == 0u)
+        {
+            return;
+        }
+
+        // each timed test, in the run's order
+        for (const DModuleRun& run : _each)
+        {
+            std::size_t bi = 0;
+
+            for (bi = 0; bi < run.blocks.size(); ++bi)
+            {
+                const DBlockSpec& b  = run.module->blocks[bi];
+                std::size_t       ti = 0;
+
+                for (ti = 0; ti < run.blocks[bi].size(); ++ti)
+                {
+                    const DTestRun& test = run.blocks[bi][ti];
+
+                    if ( (test.selected)  &&
+                         (test.timed)     &&
+                         (!test.not_run) )
+                    {
+                        slow.push_back({ test.elapsed_ns,
+                                         std::string(run.module->name) +
+                                             "/" + b.name + "/" +
+                                             b.tests[ti].name });
+                    }
+                }
+            }
+        }
+
+        std::stable_sort(slow.begin(),
+                         slow.end(),
+                         [](const DTestSlow& _a,
+                            const DTestSlow& _b)
+                         {
+                             return (_a.ns > _b.ns);
+                         });
+
+        const std::size_t listed = (slow.size() < run_durations(_opts))
+                                       ? slow.size()
+                                       : run_durations(_opts);
+        std::size_t       i      = 0;
+
+        write_reportf(_opts,
+                      stdout,
+                      "\n-- slowest %lu --\n",
+                      static_cast<unsigned long>(listed));
+
+        // each, its time in a column
+        for (i = 0; i < listed; ++i)
+        {
+            char time[48] = {0};
+
+            (void)d_test_suite_format_time(slow[i].ns,
+                                           static_cast<int>(time_unit(_opts)),
+                                           time,
+                                           sizeof(time));
+            write_reportf(_opts,
+                          stdout,
+                          "  %12s  %s\n",
+                          time,
+                          slow[i].path.c_str());
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Writes focus's notes, as the C face's summary says them: the
+     *        tests it left out, and the tests tagged focus in a run that
+     *        forbids it.
+     *
+     * @param[in] _opts     the options.
+     * @param[in] _summary  the run's counts.
+     */
+    inline
+    void
+    note_focus(
+        const DTestOptionSet&  _opts,
+        const dj_test_summary& _summary
+    )
+    {
+        // the tests it left out
+        if (_summary.tests_unfocused != 0u)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "  focus:   %lu %s left out: only the tests tagged "
+                          "focus ran\n",
+                          static_cast<unsigned long>(_summary.tests_unfocused),
+                          (_summary.tests_unfocused == 1u) ? "test"
+                                                           : "tests");
+        }
+
+        // focus where it is forbidden
+        if (_summary.tests_focus_forbidden != 0u)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "  focus:   %lu %s tagged focus, which this run "
+                          "forbids: it fails\n",
+                          static_cast<unsigned long>(
+                              _summary.tests_focus_forbidden),
+                          (_summary.tests_focus_forbidden == 1u) ? "test"
+                                                                 : "tests");
+        }
 
         return;
     }
@@ -11145,9 +11491,14 @@ NS_INTERNAL
                                                       first,
                                                       store)
                                    : _modules;
+        const bool                            focus =
+            ( (!run_focus_fails(_opts)) &&
+              (test_focus_count(_modules,
+                                _opts,
+                                rerun) != 0u) );
         std::size_t                           m     = 0;
 
-        // each module, block and test the filter picks
+        // each module, block and test the filter picks, and focus leaves
         for (m = 0; m < order.size(); ++m)
         {
             const DModuleSpec& module = *order[m];
@@ -11164,12 +11515,14 @@ NS_INTERNAL
                                                        block.tags,
                                                        block.tests[i].tags);
 
-                    if (test_selected(run_filter(_opts),
-                                      module.name,
-                                      block.name,
-                                      block.tests[i].name,
-                                      rerun,
-                                      tags.c_str()))
+                    if ( (test_selected(run_filter(_opts),
+                                        module.name,
+                                        block.name,
+                                        block.tests[i].name,
+                                        rerun,
+                                        tags.c_str()))  &&
+                         ( (!focus) ||
+                           (test_focused(tags)) ) )
                     {
                         write_reportf(_opts,
                                       stdout,
@@ -11386,6 +11739,13 @@ NS_INTERNAL
         control.rerun     = run_rerun_of(_opts,
                                          _state);
 
+        // a run that picks a test tagged focus runs only such tests, unless
+        // it forbids focus (c/test_suite.h, 3.17)
+        control.focus     = ( (!run_focus_fails(_opts)) &&
+                              (test_focus_count(_modules,
+                                                _opts,
+                                                control.rerun) != 0u) );
+
         // the state, which keeps each test's result; the caller saves it
         if ( (_state != nullptr) &&
              (told.own(D_TEST_EVENT_TEST_END,
@@ -11444,6 +11804,12 @@ NS_INTERNAL
             }
         }
 
+        // the line of marks, a mark as each test ends
+        dj_test_progress progress{};
+
+        progress_begin(progress,
+                       _opts);
+        control.progress = &progress;
         each.reserve(_modules.size());
         test_tell(control,
                   D_TEST_EVENT_SESSION_START,
@@ -11478,6 +11844,16 @@ NS_INTERNAL
         d_test_stream_free(tap);
         d_test_stream_free(json);
 
+        // the line of marks ends before the report; focus's counts
+        d_test_progress_end(&progress);
+        control.progress                = nullptr;
+        _summary.tests_unfocused        = control.unfocused;
+        _summary.tests_focus_forbidden  =
+            (run_focus_fails(_opts)) ? test_focus_count(_modules,
+                                                        _opts,
+                                                        control.rerun)
+                                     : 0u;
+
         const int code = run_views(each,
                                    _modules,
                                    _one,
@@ -11488,12 +11864,20 @@ NS_INTERNAL
                                    _pdf,
                                    _opts);
 
+        note_slowest(_opts,
+                     each);
         note_updates(_opts,
                      _summary.checks_updated);
         note_leaks(_opts,
                    control.unleaked);
+        note_focus(_opts,
+                   _summary);
 
-        return code;
+        // focus where it is forbidden fails a run that passed
+        return ( (code == 0) &&
+                 (_summary.tests_focus_forbidden != 0u) )
+                   ? D_TEST_SUITE_EXIT_FAILED
+                   : code;
     }
 
     /**
@@ -11555,6 +11939,26 @@ NS_INTERNAL
             (run_state(_opts).empty()) ? nullptr
                                        : d_test_state_load(
                                              run_state(_opts).c_str());
+
+        // a run that lists its slowest tests times them, as the C face's does
+        if ( (run_durations(_opts) != 0u) &&
+             (!show_timing(_opts)) )
+        {
+            DTestOptionSet timed = _opts;
+
+            timed.show_timing = true;
+            d_test_state_free(state);
+
+            return run_specs_made(_modules,
+                                  _one,
+                                  _suite_name,
+                                  _suite_descriptor,
+                                  _title,
+                                  _subtitle,
+                                  _pdf,
+                                  timed,
+                                  _listeners);
+        }
 
         // a state file that cannot be read is left alone, and ends the run
         if ( (!run_state(_opts).empty()) &&
@@ -12201,6 +12605,13 @@ NS_INTERNAL
         c.jobs_mode       = static_cast<int>(run_jobs_mode(_opts));
         c.jobs_report     = static_cast<int>(run_jobs_report(_opts));
         c.jobs_order      = static_cast<int>(run_jobs_order(_opts));
+        c.progress        = run_progress(_opts);
+        c.durations       = run_durations(_opts);
+        c.focus_fails     = run_focus_fails(_opts);
+        c.watch           = run_watch(_opts);
+        c.watch_paths     = run_watch_paths(_opts).c_str();
+        c.watch_run       = run_watch_run(_opts).c_str();
+        c.watch_interval_ms = run_watch_interval(_opts);
 
         return c;
     }
@@ -12309,6 +12720,23 @@ NS_INTERNAL
         _opts.jobs_mode   = static_cast<DTestJobsMode>(_c.jobs_mode);
         _opts.jobs_report = static_cast<DTestJobsReport>(_c.jobs_report);
         _opts.jobs_order  = static_cast<DTestJobsOrder>(_c.jobs_order);
+
+        // the developer loop: marks, the slowest, focus, a watch
+        _opts.progress       = _c.progress;
+        _opts.durations      = _c.durations;
+        _opts.focus_fails    = _c.focus_fails;
+        _opts.watch          = _c.watch;
+        _opts.watch_interval = _c.watch_interval_ms;
+
+        if (_c.watch_paths != nullptr)
+        {
+            _opts.watch_paths = _c.watch_paths;
+        }
+
+        if (_c.watch_run != nullptr)
+        {
+            _opts.watch_run = _c.watch_run;
+        }
 
         // the filter, copied
         if (_c.filter != nullptr)
@@ -12496,6 +12924,12 @@ NS_INTERNAL
                                 : D_TEST_SUITE_EXIT_ERROR;
         }
 
+        // a watch sees what it watches as the run starts, and may give the
+        // run a state file and its failures first (c/test_suite.h, 3.17)
+        dj_test_watch* const watch = d_test_watch_begin(_argc,
+                                                        _argv,
+                                                        &c);
+
         take_c_options(c,
                        opts,
                        &path,
@@ -12526,6 +12960,7 @@ NS_INTERNAL
                              "error: could not open the report's output "
                              "'%s'\n",
                              path.c_str());
+                d_test_watch_free(watch);
 
                 return D_TEST_SUITE_EXIT_ERROR;
             }
@@ -12549,7 +12984,9 @@ NS_INTERNAL
             std::fclose(file);
         }
 
-        return code;
+        // a watch waits for a change, then runs the program again
+        return d_test_watch_end(watch,
+                                code);
     }
 
 NS_END  // internal

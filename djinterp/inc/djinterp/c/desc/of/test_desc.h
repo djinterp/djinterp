@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -157,6 +157,8 @@ struct dj_test_desc_summary_record
     size_t tests_flaky;
     size_t tests_quarantined;
     size_t tests_unresolved;
+    size_t tests_unfocused;
+    size_t tests_focus_forbidden;
 };
 
 // dj_test_desc_options_record
@@ -218,6 +220,13 @@ struct dj_test_desc_options_record
     int           jobs_mode;
     int           jobs_report;
     int           jobs_order;
+    int           progress;
+    size_t        durations;
+    bool          focus_fails;
+    bool          watch;
+    const char*   watch_paths;
+    const char*   watch_run;
+    unsigned long watch_interval_ms;
 };
 
 // dj_test_desc_case_record
@@ -299,7 +308,75 @@ struct dj_test_desc_module_record
     D_TEST_DESC_ROW(dj_test_summary, summary, tests_unsup),                    \
     D_TEST_DESC_ROW(dj_test_summary, summary, tests_flaky),                    \
     D_TEST_DESC_ROW(dj_test_summary, summary, tests_quarantined),              \
-    D_TEST_DESC_ROW(dj_test_summary, summary, tests_unresolved)
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_unresolved),               \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_unfocused),                \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_focus_forbidden)
+
+// D_INTERNAL_TEST_DESC_OPTIONS_ROWS
+//   macro: the options' layout rows, after the summary's.
+#define D_INTERNAL_TEST_DESC_OPTIONS_ROWS                                      \
+    D_DESC_OF_LAYOUT_SIZE(dj_test_suite_options, dj_test_desc_options_record), \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, show),                     \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, table),                    \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, color),                    \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, stream),                   \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, filter),                   \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, ostream),                  \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, output),                   \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, timing),                   \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, time_unit),                \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, stop_on_failure),          \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, max_failures),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, repeat),                   \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, repeat_until),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, update),                   \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, timeout_ms),               \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, timeout_mode),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, listeners),                \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, hook_failure),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, paused_tests),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, array_diffs),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, report_junit),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, document),                 \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, split),                    \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, output_file),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, break_on),                 \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, keep_temp),                \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, leak_check),               \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, list),                     \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, shuffle),                  \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, seed),                     \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, report_tap),               \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, report_json),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, state),                    \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, rerun_failed),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, failed_first),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, value_width),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, value_format),             \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, value_context),            \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, xpass_fails),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, each),                     \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot),                 \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot_path),            \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot_redact),          \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, retries),                  \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, flaky_fails),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, quarantine),               \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, assume),                   \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, deny),                     \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, unknown_probe_fails),      \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, list_probes),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, jobs),                     \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_mode),                \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_report),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_order),               \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, progress),                 \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, durations),                \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, focus_fails),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, watch),                    \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, watch_paths),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, watch_run),                \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, watch_interval_ms)
 
 /**
  * @brief DTest's layout rows as the caller is built: each described type's
@@ -319,62 +396,7 @@ d_desc_of_test_layout_here(
     static const struct dj_desc_of_layout rows[] =
     {
         D_INTERNAL_TEST_DESC_SUMMARY_ROWS,
-        D_DESC_OF_LAYOUT_SIZE(dj_test_suite_options,
-                              dj_test_desc_options_record),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, show),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, table),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, color),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, stream),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, filter),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, ostream),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, output),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, timing),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, time_unit),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, stop_on_failure),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, max_failures),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, repeat),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, repeat_until),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, update),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, timeout_ms),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, timeout_mode),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, listeners),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, hook_failure),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, paused_tests),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, array_diffs),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, report_junit),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, document),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, split),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, output_file),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, break_on),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, keep_temp),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, leak_check),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, list),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, shuffle),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, seed),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, report_tap),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, report_json),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, state),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, rerun_failed),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, failed_first),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, value_width),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, value_format),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, value_context),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, xpass_fails),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, each),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot_path),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot_redact),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, retries),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, flaky_fails),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, quarantine),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, assume),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, deny),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, unknown_probe_fails),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, list_probes),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, jobs),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_mode),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_report),
-        D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_order),
+        D_INTERNAL_TEST_DESC_OPTIONS_ROWS,
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

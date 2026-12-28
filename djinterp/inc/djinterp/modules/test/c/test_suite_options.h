@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -158,6 +158,19 @@ struct dj_ostream;
 // how they are told (in the run's order or as they end, --jobs-report), and
 // jobs_order the order they are handed out in (the longest first or the
 // run's, --jobs-order); test_jobs.h.
+//   progress says what a run shows while it runs: nothing until its report
+// (D_TEST_SUITE_PROGRESS_NONE) or a mark as each test ends
+// (D_TEST_SUITE_PROGRESS_DOTS, --progress=dots). durations is how many of
+// the slowest tests are listed after the report (--durations=N); a run that
+// lists any times its tests. focus_fails forbids focus (--no-focus): a run
+// with a test tagged focus then runs every test and fails, where otherwise
+// it runs the focused tests alone and says how many it left out. watch,
+// once a run is reported, waits for a change and runs again, the tests that
+// failed first (--watch): a change to watch_paths, files and directories
+// separated by commas (--watch=PATHS), or, when it is empty, to the
+// program's own file; watch_run is a command run after the change and
+// before the program runs again (--watch-run=CMD), and watch_interval_ms
+// how often a watch looks (--watch-interval=MS); test_suite.h, 3.17.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -215,6 +228,13 @@ struct dj_test_suite_options
     int                jobs_mode;        // D_TEST_JOBS_AUTO and the rest
     int                jobs_report;      // D_TEST_JOBS_ORDERED or _ENDED
     int                jobs_order;       // D_TEST_JOBS_LONGEST or _RUN
+    int                progress;         // D_TEST_SUITE_PROGRESS_*
+    size_t             durations;        // the slowest tests listed; 0 none
+    bool               focus_fails;      // focus forbidden: it fails the run
+    bool               watch;            // wait for a change, and run again
+    const char*        watch_paths;      // what a watch looks at; "" itself
+    const char*        watch_run;        // a command before the next run
+    unsigned long      watch_interval_ms;  // how often a watch looks
 };
 
 

@@ -69,7 +69,10 @@
 *   A run's tests can be listed without running them, picked by a filter of
 * patterns over their paths, and run in a shuffled order whose seed the run
 * names (3.15). A run can keep each test's last result and time in a state
-* file, then rerun only the tests that failed or run them first (3.16).
+* file, then rerun only the tests that failed or run them first (3.16). And
+* the developer loop (3.17): a mark as each test ends, the slowest tests, a
+* focus tag that leaves the rest out unless the run forbids it, and a watch
+* that runs the tests again after a change.
 * d_test_run_modules reads each from its command-line flag, and a report
 * builder's three more (output/test_report_runner.h); --help lists them.
 *   A run tells its listeners what happens in it, as the event alphabet's
@@ -89,7 +92,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -174,6 +177,11 @@ TABLE OF CONTENTS
          3.  D_TEST_STATE_FAILED
          4.  D_TEST_STATE_SKIPPED
          5.  D_TEST_STATE_FLAKY
+    18. The developer loop
+         1.  D_TEST_SUITE_PROGRESS_NONE
+         2.  D_TEST_SUITE_PROGRESS_DOTS
+         3.  D_TEST_SUITE_FOCUS_TAG
+         4.  D_TEST_SUITE_HAS_WATCH
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -199,6 +207,9 @@ TABLE OF CONTENTS
          5.  dj_test_watchdog
          6.  dj_test_stream
          7.  dj_test_state
+    7.  The developer loop
+         1.  dj_test_progress
+         2.  dj_test_watch
 3.  FUNCTIONS
     ---------
     1.  Lifetime and options
@@ -217,6 +228,7 @@ TABLE OF CONTENTS
     14. Leaks
     15. Selection and order
     16. Memory between runs
+    17. The developer loop
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -714,6 +726,40 @@ struct dj_ostream;
 // again (D_TEST_OUTCOME_FLAKY).
 #define D_TEST_STATE_FLAKY    4
 
+// 1.18   The developer loop
+//------------------------------------------------------------------------------
+// 1.18.1
+// D_TEST_SUITE_PROGRESS_NONE
+//   constant: a run shows nothing until its report.
+#define D_TEST_SUITE_PROGRESS_NONE  0
+
+// 1.18.2
+// D_TEST_SUITE_PROGRESS_DOTS
+//   constant: a run shows a mark as each test ends, its report after: '.' a
+// pass, 'F' a failure, 's' a skip, 'x' an expected failure, 'X' an
+// unexpected pass, 'f' a flaky pass, 'q' a failure in quarantine, 'u' an
+// unresolved test (3.17).
+#define D_TEST_SUITE_PROGRESS_DOTS  1
+
+// 1.18.3
+// D_TEST_SUITE_FOCUS_TAG
+//   constant: the tag that focuses a spec run on the tests that carry it: a
+// test's own, or its block's or module's, which its tests inherit (3.17).
+#define D_TEST_SUITE_FOCUS_TAG  "focus"
+
+// 1.18.4
+// D_TEST_SUITE_HAS_WATCH
+//   constant: 1 when a watch can run the program again in its place
+// (--watch): on a system that does so (the Unix, Apple and BSD systems, and
+// Android), whose headers show their POSIX calls. Elsewhere, and on Windows
+// and WebAssembly, a watch says why, and the run goes on once.
+#if ( (D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID)) &&                     \
+      (D_INTERNAL_TEST_SUITE_SEES_POSIX) )
+    #define D_TEST_SUITE_HAS_WATCH  1
+#else
+    #define D_TEST_SUITE_HAS_WATCH  0
+#endif
+
 
 //==============================================================================
 // 2.  TYPES
@@ -748,6 +794,8 @@ struct dj_test_summary
     size_t tests_flaky;     // tests that failed, then passed when retried
     size_t tests_quarantined;  // of the skipped, failures in quarantine
     size_t tests_unresolved;   // tests a fixture could not be up for
+    size_t tests_unfocused;    // tests the filter picked that focus left out
+    size_t tests_focus_forbidden;  // tests tagged focus in a run forbidding it
 };
 
 // 2.2    Options
@@ -988,6 +1036,29 @@ struct dj_test_stream;
 //   struct: an opaque state, each test's last result and time as a state file
 // keeps them: made by d_test_state_load and freed by d_test_state_free.
 struct dj_test_state;
+
+// 2.7    The developer loop
+//------------------------------------------------------------------------------
+// 2.7.1
+// dj_test_progress
+//   struct: a run's line of marks (--progress=dots): where the marks go and
+// how far the line has come. d_test_progress_begin fills it in; its members
+// are the progress functions' own.
+struct dj_test_progress
+{
+    FILE*              file;     // where the marks go, unless the ostream
+    struct dj_ostream* ostream;  // wins when set; neither, nowhere
+    bool               color;    // marks in colour
+    size_t             tests;    // the tests marked so far
+    size_t             column;   // the marks on the line now
+};
+
+// 2.7.2
+// dj_test_watch
+//   struct: an opaque watch (--watch), kept from before a run to after it:
+// made by d_test_watch_begin, and ended by d_test_watch_end or
+// d_test_watch_free.
+struct dj_test_watch;
 
 
 //==============================================================================
@@ -1687,10 +1758,11 @@ d_test_suite_take_stop(void);
     // failed_first, value_width, xpass_fails, each, snapshot,
     // snapshot_path, snapshot_redact, retries, flaky_fails, quarantine,
     // assume, deny, unknown_probe_fails, list_probes, jobs, jobs_mode,
-    // jobs_report and jobs_order.
+    // jobs_report, jobs_order, progress, durations, focus_fails, watch,
+    // watch_paths, watch_run and watch_interval.
     // A time limit's mode the build has not got is an unbuilt value: binding
     // it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  47u
+    #define D_TEST_SUITE_ENV_VAR_COUNT  54u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -2500,6 +2572,139 @@ bool
 d_test_suite_remember(
     struct dj_test_suite* _suite,
     struct dj_test_state* _state
+);
+
+// 3.17   The developer loop
+//------------------------------------------------------------------------------
+// Four things for a developer who runs the tests again and again. A progress
+// line (--progress=dots): a mark as each test ends, 64 a line, each line
+// ending with how many tests have ended, then the report. The marks go before
+// the report, where it goes, into a file d_test_run_modules opens as the run
+// starts too; a run with no report has none, and so has a suite that opens
+// its report's file only as it reports. A teardown that fails a test after
+// its mark gives it an 'F' of its own. The slowest tests (--durations=N):
+// the N slowest of a run, slowest first, listed before its summary; a run
+// that lists them times its tests. Focus: a spec run that picks a test
+// tagged focus (D_TEST_SUITE_FOCUS_TAG), or one in a block or module tagged
+// so, runs only such tests and says how many others it left out, and a list
+// names only them; where focus is forbidden (--no-focus, the environment, or
+// D_CFG_TEST_FOCUS_FAILS for a build) it runs every test, says how many are
+// tagged, and fails. An imperative suite, which opens its tests as its code
+// reaches them, is never focused, but fails as a spec run does where focus is
+// forbidden. And a watch (--watch): once a run is reported, it waits until
+// what it watches changes, then runs the program again in its place, last
+// time's failures first. It watches the program's own file, which a build
+// writes again (D_TEST_SUITE_HAS_WATCH), or the files and directories it is
+// given (--watch=PATHS), each directory with what is under it but its names
+// that begin with a dot, and passes over the files the run writes itself: its
+// report, its streams and its state file. A change counts once what changed
+// has stood still for one look (--watch-interval=MS); a command
+// (--watch-run=CMD, the build, say) runs first, and one that fails waits for
+// the next change. A run that names no state file keeps one in the temporary
+// directory, dtest-watch-PID.state. A run inside another run's test never
+// watches. Both faces' runners call the functions below.
+
+/**
+ * @brief Readies a run's line of marks, as its options say where it goes.
+ *
+ * @param[out] _progress  the line; nowhere when the options ask for none.
+ * @param[in]  _options   the run's options.
+ */
+void
+d_test_progress_begin(
+    struct dj_test_progress*            _progress,
+    const struct dj_test_suite_options* _options
+);
+
+/**
+ * @brief Writes a test's mark, beginning a line when the one before is full.
+ *
+ * @param[in,out] _progress  the line.
+ * @param[in]     _mark      the mark (D_TEST_SUITE_PROGRESS_DOTS lists
+ *                           them); '\0' writes none.
+ * @param[in]     _counted   `false` for a mark that is not a test's own end,
+ *                           as a teardown's 'F' after it: it takes a column,
+ *                           and is not counted.
+ */
+void
+d_test_progress_mark(
+    struct dj_test_progress* _progress,
+    char                     _mark,
+    bool                     _counted
+);
+
+/**
+ * @brief Ends the line of marks, if it has any, with how many tests have
+ *        ended: what the report then says starts on a line of its own.
+ *
+ * @param[in,out] _progress  the line; the next mark begins another.
+ */
+void
+d_test_progress_end(
+    struct dj_test_progress* _progress
+);
+
+/**
+ * @brief A test's mark as its end is told: what the report's verdict for it
+ *        is (D_TEST_SUITE_PROGRESS_DOTS lists the marks).
+ *
+ * @param[in] _node  the test, as its end is told.
+ * @return the mark; '\0' for a test the run did not reach, or `NULL`.
+ */
+char
+d_test_progress_mark_of(
+    const struct dj_test_suite_event_node* _node
+);
+
+/**
+ * @brief Readies a watch, before a run: what it watches as the run starts,
+ *        and, when the run names none, a state file the run keeps, with its
+ *        failures first.
+ *
+ * @warning Allocates: end it with d_test_watch_end, or free it with
+ *          d_test_watch_free.
+ *
+ * @param[in]     _argc     the program's argument count.
+ * @param[in]     _argv     its arguments, which the program is run again
+ *                          with; they must outlive the watch.
+ * @param[in,out] _options  the run's options; its state file and
+ *                          failed_first may be set, and the watch must
+ *                          outlive the run.
+ * @return the watch; `NULL` when the options ask for none, the run is a list,
+ *         the run is inside another run's test, or a watch cannot be had
+ *         here, which is said on the console stream: the run then goes on
+ *         once.
+ */
+struct dj_test_watch*
+d_test_watch_begin(
+    int                           _argc,
+    char**                        _argv,
+    struct dj_test_suite_options* _options
+);
+
+/**
+ * @brief After a run: waits for a change, runs the watch's command if it has
+ *        one, and runs the program again in this one's place.
+ *
+ * @param[in] _watch  the watch; `NULL` gives back `_code`.
+ * @param[in] _code   the run's exit code.
+ * @return `_code`, for `NULL`; with a watch it does not return: the process
+ *         runs again, until it is stopped (Ctrl-C).
+ */
+int
+d_test_watch_end(
+    struct dj_test_watch* _watch,
+    int                   _code
+);
+
+/**
+ * @brief Frees a watch that does not wait: a run that ended before its tests.
+ *
+ * @param[in] _watch  the watch; `NULL` is ignored.
+ */
+void
+d_test_watch_free(
+    struct dj_test_watch* _watch
 );
 
 

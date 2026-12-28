@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./test_suite_machine_tests.h"  // corresponding header
 
@@ -26,7 +26,7 @@
     //   struct: room for one frame that declares the schema and binds each
     // of its variables a few times over.
     D_OPTION_ENV_DECLARE(dj_tests_test_suite_machine_storage,
-                         48,
+                         64,
                          D_TEST_SUITE_ENV_VAR_COUNT,
                          512);
 
@@ -61,7 +61,8 @@
         "snapshot_redact", "retries",      "flaky_fails",  "quarantine",
         "assume",       "deny",            "unknown_probe_fails",
         "list_probes",  "jobs",            "jobs_mode",    "jobs_report",
-        "jobs_order"
+        "jobs_order",   "progress",        "durations",    "focus_fails",
+        "watch",        "watch_paths",     "watch_run",    "watch_interval"
     };
 
     /**
@@ -191,7 +192,18 @@
                  (_a->jobs == _b->jobs)                        &&
                  (_a->jobs_mode == _b->jobs_mode)              &&
                  (_a->jobs_report == _b->jobs_report)          &&
-                 (_a->jobs_order == _b->jobs_order) );
+                 (_a->jobs_order == _b->jobs_order)            &&
+                 (_a->progress == _b->progress)                &&
+                 (_a->durations == _b->durations)              &&
+                 (_a->focus_fails == _b->focus_fails)          &&
+                 (_a->watch == _b->watch)                      &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->watch_paths,
+                      _b->watch_paths))                        &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->watch_run,
+                      _b->watch_run))                          &&
+                 (_a->watch_interval_ms == _b->watch_interval_ms) );
     }
 
     /*
@@ -215,7 +227,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 47u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 54u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -386,7 +398,10 @@
             "deny=root",            "unknown_probe_fails=true",
             "list_probes=true",     "jobs=0",
             "jobs_mode=child",      "jobs_report=ended",
-            "jobs_order=run"
+            "jobs_order=run",       "progress=dots",
+            "durations=7",          "focus_fails=true",
+            "watch=true",           "watch_paths=src,inc",
+            "watch_run=make",       "watch_interval=250"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -465,6 +480,13 @@
         D_TEST_REQUIRE(read.jobs_mode == D_TEST_JOBS_CHILD);
         D_TEST_REQUIRE(read.jobs_report == D_TEST_JOBS_ENDED);
         D_TEST_REQUIRE(read.jobs_order == D_TEST_JOBS_RUN);
+        D_TEST_REQUIRE(read.progress == D_TEST_SUITE_PROGRESS_DOTS);
+        D_TEST_REQUIRE(read.durations == 7u);
+        D_TEST_REQUIRE(read.focus_fails);
+        D_TEST_REQUIRE(read.watch);
+        D_TEST_REQUIRE(strcmp(read.watch_paths, "src,inc") == 0);
+        D_TEST_REQUIRE(strcmp(read.watch_run, "make") == 0);
+        D_TEST_REQUIRE(read.watch_interval_ms == 250u);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

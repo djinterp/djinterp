@@ -5,16 +5,16 @@
 * the C face's suites do: the listeners and what they are told, the hooks
 * of a module and a block and what their failures do, pausing, a test's time
 * limit after it returns, the arrays-equal check's count, the JUnit report,
-* and the flags that set them.  Each case runs run_module_tests, whose runs
-* it reads, or run_module, with an option set whose ostream is a fixed
-* buffer.
+* the developer loop, and the flags that set them.  Each case runs
+* run_module_tests, whose runs it reads, or run_module, with an option set
+* whose ostream is a fixed buffer.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_lifecycle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
@@ -1400,6 +1400,128 @@ bool tests_life_parse()
         ok = D_TD_CHECK(has(out.read(), "watchdog"))                   && ok;
     }
 #endif  // !D_TEST_SUITE_HAS_WATCHDOG
+
+    return ok;
+}
+
+// tests_life_loop
+//   the developer loop, as the C face's: a line of marks before the report,
+// the slowest tests after it, focus and a run that forbids it, a watch a run
+// inside a test never keeps, and the flags read into the set.
+bool tests_life_loop()
+{
+    bool ok = true;
+
+    // a pass, a failure and a skip: three marks, then the report
+    {
+        held                  out;
+        dt::DTestOptionSet    o = quiet_options(out);
+        const dt::DModuleSpec m = of("marks", { spec("p", &lf_pass),
+                                                spec("f", &lf_fail),
+                                                spec("s", &lf_skip) });
+
+        o.progress = D_TEST_SUITE_PROGRESS_DOTS;
+        ok = D_TD_CHECK(dt::run_module(m, "marks", nullptr, o) != 0)   && ok;
+        ok = D_TD_CHECK(out.read().rfind(".Fs" + std::string(61, ' ') +
+                                         "  3\n",
+                                         0) == 0)                       && ok;
+    }
+
+    // the slowest one, timed though the set left timing off
+    {
+        held                  out;
+        dt::DTestOptionSet    o = quiet_options(out);
+        const dt::DModuleSpec m = of("slow", { spec("quickone", &lf_pass),
+                                               spec("slowone", &lf_slow) });
+
+        o.show_timing = false;
+        o.durations   = 1u;
+        ok = D_TD_CHECK(dt::run_module(m, "slow", nullptr, o) == 0)    && ok;
+
+        const std::string text = out.read();
+
+        ok = D_TD_CHECK(has(text, "\n-- slowest 1 --\n"))             && ok;
+        ok = D_TD_CHECK(has(text, "  slow/blk/slowone\n"))             && ok;
+        ok = D_TD_CHECK(!has(text, "  slow/blk/quickone\n"))           && ok;
+    }
+
+    // focus: one of three tagged; forbidden; and a list
+    {
+        dt::DTestSpec tagged = spec("a", &lf_pass);
+
+        tagged.tags = "focus";
+
+        const dt::DModuleSpec m = of("focus", { tagged,
+                                                spec("b", &lf_pass),
+                                                spec("c", &lf_pass) });
+        held                  out;
+        dt::DTestOptionSet    o = quiet_options(out);
+
+        g_life.ran = 0;
+        ok = D_TD_CHECK(dt::run_module(m, "focus", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(g_life.ran == 1)                               && ok;
+        ok = D_TD_CHECK(has(out.read(),
+                            "  focus:   2 tests left out: only the tests "
+                            "tagged focus ran\n"))                     && ok;
+
+        held               denied;
+        dt::DTestOptionSet d = quiet_options(denied);
+
+        d.focus_fails = true;
+        g_life.ran    = 0;
+        ok = D_TD_CHECK(dt::run_module(m, "focus", nullptr, d) ==
+                        D_TEST_SUITE_EXIT_FAILED)                       && ok;
+        ok = D_TD_CHECK(g_life.ran == 3)                               && ok;
+        ok = D_TD_CHECK(has(denied.read(),
+                            "  focus:   1 test tagged focus, which this "
+                            "run forbids: it fails\n"))                && ok;
+
+        held               listed;
+        dt::DTestOptionSet l = quiet_options(listed);
+
+        l.list = true;
+        ok = D_TD_CHECK(dt::run_module(m, "focus", nullptr, l) == 0)   && ok;
+        ok = D_TD_CHECK(listed.read() == "focus/blk/a\n")              && ok;
+    }
+
+    // a watch, asked inside a test: the run ends as a run does
+    {
+        const dt::DModuleSpec m  = of("watched", { spec("p", &lf_pass) });
+        char                  a0[] = "tests";
+        char                  a1[] = "--watch";
+        char                  a2[] = "--output=none";
+        char*                 argv[] = { a0, a1, a2 };
+
+        ok = D_TD_CHECK(dt::run_module(3, argv, m, "watched") == 0)    && ok;
+    }
+
+    // the flags, into the set
+    {
+        held               out;
+        dt::DTestOptionSet o    = quiet_options(out);
+        char               a0[] = "tests";
+        char               a1[] = "--progress=dots";
+        char               a2[] = "--durations=5";
+        char               a3[] = "--no-focus";
+        char               a4[] = "--watch=src,inc";
+        char               a5[] = "--watch-run=make";
+        char               a6[] = "--watch-interval=250";
+        char*              argv[] = { a0, a1, a2, a3, a4, a5, a6 };
+
+        ok = D_TD_CHECK(dt::run_progress(o) ==
+                        D_INTERNAL_TEST_SUITE_PROGRESS)                 && ok;
+        ok = D_TD_CHECK(!dt::run_watch(o) ==
+                        (D_INTERNAL_TEST_SUITE_WATCH == 0))             && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(7, argv, o) == 0)       && ok;
+        ok = D_TD_CHECK(dt::run_progress(o) ==
+                        D_TEST_SUITE_PROGRESS_DOTS)                     && ok;
+        ok = D_TD_CHECK(dt::run_durations(o) == 5u)                    && ok;
+        ok = D_TD_CHECK(dt::run_focus_fails(o))                        && ok;
+        ok = D_TD_CHECK(dt::run_watch(o))                              && ok;
+        ok = D_TD_CHECK(dt::run_watch_paths(o) == "src,inc")           && ok;
+        ok = D_TD_CHECK(dt::run_watch_run(o) == "make")                && ok;
+        ok = D_TD_CHECK(dt::run_watch_interval(o) == 250u)             && ok;
+    }
 
     return ok;
 }

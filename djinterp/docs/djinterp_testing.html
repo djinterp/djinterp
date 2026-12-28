@@ -3556,6 +3556,97 @@ directory of its own with <code>d_test_scope_run_dir</code>,
 <code>d_test_scope_thread_begin</code> and
 <code>d_test_scope_thread_end</code>; <code>d_test_jobs_refuses</code> is
 the refusal the process's things make.</p>
+<h3 id="1227-the-developer-loop">12.27 The developer loop</h3>
+<p>Four things for a developer who runs the tests again and again: a line
+of marks as they end, the slowest of them, focus, and a watch that runs
+them again after a change. Each is a flag, a knob, an option and a djin
+row (<code>test_suite.h</code>, 3.17).</p>
+<pre><code>./my_tests --progress=dots --durations=10
+./my_tests --watch
+./my_tests --watch=src,inc --watch-run=&quot;cmake --build build&quot;
+
+static const struct dj_test_case_spec rows[] =
+{
+    D_TEST_CASE_TAGS(tests_parse_edge, &quot;the edge case at hand&quot;,
+                     &quot;focus&quot;)
+};</code></pre>
+<p><strong>Marks.</strong> <code>--progress=dots</code>
+(<code>progress</code>, <code>D_CFG_TEST_PROGRESS</code>;
+<code>none</code> by default) shows a mark as each test ends:
+<code>.</code> a pass, <code>F</code> a failure, <code>s</code> a skip,
+<code>x</code> an expected failure, <code>X</code> an unexpected pass,
+<code>f</code> a flaky pass, <code>q</code> a failure in quarantine and
+<code>u</code> an unresolved test, and none for a test the run did not
+reach. A line holds 64 marks and ends with how many tests have ended; the
+last is filled out, so its count stands under the others'; then the
+report. The marks go where the report goes, into its file too, each as it
+is made; a run with no report (<code>--output=none</code>) has none. A
+teardown that fails a test after its mark gives it an <code>F</code> of
+its own. A run of jobs marks each test as it is told, in the run's order
+or as it ends (12.26).</p>
+<p><strong>The slowest.</strong> <code>--durations=N</code>
+(<code>durations</code>, <code>D_CFG_TEST_DURATIONS</code>, 0 to 1000,
+0 by default) lists the run's N slowest tests, slowest first, the run's
+order breaking ties, each with its time and its path: the C face's
+before its summary, the C++ face's after its report. A run that lists
+them times its tests, as <code>--timing</code> does.</p>
+<p><strong>Focus.</strong> A test tagged <code>focus</code>
+(<code>D_TEST_SUITE_FOCUS_TAG</code>), or one in a block or module tagged
+so, focuses a spec run: when a test the run picks, by its filter and a
+rerun, is tagged so, only such tests run; the summary says how many
+others it left out (<code>focus:   2 tests left out: only the tests tagged
+focus ran</code>), and <code>--list</code> names only them. A run whose
+filter picks no focused test runs as it would. Focus is for a developer's
+own runs: a run that forbids it (<code>--no-focus</code>,
+<code>focus_fails</code>; <code>D_CFG_TEST_FOCUS_FAILS</code> for a
+build, or <code>DJINTERP_TEST_FOCUS_FAILS=true</code> where the build has
+<code>D_CFG_TEST_MACHINE</code>) runs every test, says how many are
+tagged (<code>focus:   1 test tagged focus, which this run forbids: it
+fails</code>) and fails, so a tag left in a commit fails CI instead of
+hiding the rest; <code>--focus</code> allows it again. An imperative suite,
+which opens its tests as its code reaches them, is never focused, but
+fails as a spec run does where focus is forbidden.</p>
+<p><strong>A watch.</strong> <code>--watch</code> (<code>watch</code>,
+<code>D_CFG_TEST_WATCH</code>, off by default) reports the run, then waits
+until what it watches changes, and runs the program again in its place,
+last time's failures first (12.12): through the run's state file, or,
+where it names none, one of the watch's own in the temporary directory,
+<code>dtest-watch-PID.state</code>, which outlasts the watch. Ctrl-C ends
+it. It watches the program's own file, so a build that writes the program
+again starts the next run, and that run is the new program's;
+<code>--watch=PATHS</code> (<code>watch_paths</code>,
+<code>D_CFG_TEST_WATCH_PATHS</code>) watches files and directories
+instead, separated by commas, each directory with what is under it, at
+most 32 deep and 100,000 files in all, but for names that begin with a
+dot. <code>--watch-run=CMD</code> (<code>watch_run</code>,
+<code>D_CFG_TEST_WATCH_RUN</code>) runs a command after a change and
+before the program runs again, the build, say; one that fails says so and
+waits for the next change. A watch looks every
+<code>--watch-interval=MS</code> (<code>watch_interval</code>,
+<code>D_CFG_TEST_WATCH_INTERVAL</code>, 10 to 60000, 500 by default) and
+takes a change once what changed has stood still for one look, so a
+program a build is still writing is not run half written. A change made
+while the tests run counts; the files the run writes itself (its report,
+its streams and its state file) do not. A run inside another run's test
+never watches, nor does a list. A watch needs a system that runs a
+program again in a process's place (<code>D_TEST_SUITE_HAS_WATCH</code>:
+the Unix, Apple and BSD systems, and Android); on Windows, where a running
+program's file cannot be written, and on WebAssembly, it says why and the
+run goes on once.</p>
+<p><strong>The C++ face.</strong> The same flags fill
+<code>DTestOption::progress</code>, <code>durations</code>,
+<code>focus_fails</code>, <code>watch</code>, <code>watch_paths</code>,
+<code>watch_run</code> and <code>watch_interval</code>, read by
+<code>run_progress</code> and its kin. Its runs mark their tests, list the
+slowest and focus as the C face's do, saying the slowest and focus after
+the report, and its argv runners watch. Both faces' runners call
+<code>test_suite.h</code>'s functions: <code>d_test_progress_begin</code>,
+<code>d_test_progress_mark</code>, <code>d_test_progress_end</code> and
+<code>d_test_progress_mark_of</code> for a line of marks
+(<code>dj_test_progress</code>), and <code>d_test_watch_begin</code>,
+<code>d_test_watch_end</code> and <code>d_test_watch_free</code> for a
+watch (<code>dj_test_watch</code>), which a runner of its own calls too:
+the first before its run, the second with the run's exit code.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3881,7 +3972,28 @@ threads: <code>test_jobs.h</code>'s <code>D_TEST_JOBS_NO_THREAD</code>,
 <code>d_test_jobs_refuses</code>; <code>test_scope.h</code>'s
 <code>d_test_scope_run_dir</code>, <code>d_test_scope_thread_begin</code>
 and <code>d_test_scope_thread_end</code>; and
-<code>D_CFG_TEST_JOBS_THREADS</code>.</p>
+<code>D_CFG_TEST_JOBS_THREADS</code>.
+Added 2027-01-01 (12.27), by the owner's ruling of 2026-12-24:
+<code>test_suite.h</code>'s <code>D_TEST_SUITE_PROGRESS_NONE</code> and
+<code>_DOTS</code>, <code>D_TEST_SUITE_FOCUS_TAG</code> and
+<code>D_TEST_SUITE_HAS_WATCH</code>; <code>dj_test_progress</code>,
+<code>d_test_progress_begin</code>, <code>_mark</code>,
+<code>_end</code> and <code>_mark_of</code>; <code>dj_test_watch</code>,
+<code>d_test_watch_begin</code>, <code>_end</code> and
+<code>_free</code>; the summary's <code>tests_unfocused</code> and
+<code>tests_focus_forbidden</code>; the options' <code>progress</code>,
+<code>durations</code>, <code>focus_fails</code>, <code>watch</code>,
+<code>watch_paths</code>, <code>watch_run</code> and
+<code>watch_interval_ms</code>, the djin's rows <code>progress</code>,
+<code>durations</code>, <code>focus_fails</code>, <code>watch</code>,
+<code>watch_paths</code>, <code>watch_run</code> and
+<code>watch_interval</code>, <code>--progress</code>,
+<code>--durations</code>, <code>--focus</code>, <code>--no-focus</code>,
+<code>--watch</code>, <code>--no-watch</code>, <code>--watch-run</code>
+and <code>--watch-interval</code>, and <code>D_CFG_TEST_PROGRESS</code>,
+<code>_DURATIONS</code>, <code>_FOCUS_FAILS</code>, <code>_WATCH</code>,
+<code>_WATCH_PATHS</code>, <code>_WATCH_RUN</code> and
+<code>_WATCH_INTERVAL</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -3976,7 +4088,15 @@ Added 2027-01-01 (12.26), by the owner's ruling of 2026-12-24:
 <code>jobs_mode</code>, <code>jobs_report</code> and
 <code>jobs_order</code>, and <code>run_jobs</code>,
 <code>run_jobs_mode</code>, <code>run_jobs_report</code> and
-<code>run_jobs_order</code>.</p>
+<code>run_jobs_order</code>.
+Added 2027-01-01 (12.27), by the owner's ruling of 2026-12-24: the
+options <code>progress</code>, <code>durations</code>,
+<code>focus_fails</code>, <code>watch</code>, <code>watch_paths</code>,
+<code>watch_run</code> and <code>watch_interval</code>, and
+<code>run_progress</code>, <code>run_durations</code>,
+<code>run_focus_fails</code>, <code>run_watch</code>,
+<code>run_watch_paths</code>, <code>run_watch_run</code> and
+<code>run_watch_interval</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values
