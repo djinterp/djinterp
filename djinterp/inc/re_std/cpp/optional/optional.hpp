@@ -53,7 +53,7 @@
 * path:      /inc/re_std/cpp/optional/optional.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -518,7 +518,8 @@ public:
     optional&
     operator=(
         Other&& _value
-    )
+    ) noexcept( (is_nothrow_constructible<Type, Other>::value) &&
+                (is_nothrow_assignable<Type&, Other>::value) )
     {
         this->assign_value(re_std::forward<Other>(_value));
 
@@ -542,7 +543,8 @@ public:
     optional&
     operator=(
         const optional<Other>& _other
-    )
+    ) noexcept( (is_nothrow_constructible<Type, const Other&>::value) &&
+                (is_nothrow_assignable<Type&, const Other&>::value) )
     {
         if (_other.has_value())
         {
@@ -571,7 +573,8 @@ public:
     optional&
     operator=(
         optional<Other>&& _other
-    )
+    ) noexcept( (is_nothrow_constructible<Type, Other>::value) &&
+                (is_nothrow_assignable<Type&, Other>::value) )
     {
         if (_other.has_value())
         {
