@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
          7.  D_SQLITE_OPEN_FULLMUTEX
          8.  D_SQLITE_OPEN_SHAREDCACHE
          9.  D_SQLITE_OPEN_PRIVATECACHE
-        10.  D_SQLITE_OPEN_NOFOLLOW
+         10. D_SQLITE_OPEN_NOFOLLOW
     2.  Opening and closing
     3.  Location and access
     4.  Rows changed

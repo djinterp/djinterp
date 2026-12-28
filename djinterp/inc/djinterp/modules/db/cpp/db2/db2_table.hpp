@@ -62,8 +62,15 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DB2 TABLE
+    ---------
+*/
 
 #ifndef DJINTERP_DB_DB2_TABLE_HPP
 #define DJINTERP_DB_DB2_TABLE_HPP 1
@@ -88,9 +95,10 @@ NS_DJINTERP
 NS_DB
 NS_DB2
 
-    // =========================================================================
-    // I.   DB2 TABLE
-    // =========================================================================
+
+//==============================================================================
+// 1.  DB2 TABLE
+//==============================================================================
 
     // DDb2Table
     //   class: IBM Db2-specific database table. Extends the generic

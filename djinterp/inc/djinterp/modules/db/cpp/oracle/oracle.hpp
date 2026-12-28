@@ -78,8 +78,57 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  OCI SQLT TYPE CODES
+    -------------------
+2.  SQLT-TO-FIELD_TYPE MAPPING
+    --------------------------
+3.  SESSION MODE
+    ------------
+4.  FEATURE SUPPORT (compile-time, version × edition × option gated)
+    ----------------------------------------------------------------
+5.  VERSION INFORMATION
+    -------------------
+6.  ORACLE CONNECTION CONFIGURATION
+    -------------------------------
+7.  ORACLE CONNECTION
+    -----------------
+8.  FORWARD DECLARATIONS
+    --------------------
+9.  EXPRESSION DETECTORS
+    --------------------
+    1.  statement caching
+    2.  batch / array DML
+    3.  LOB operations
+    4.  implicit results
+    5.  session pooling
+    6.  server output
+    7.  flashback query
+    8.  PL/SQL execution
+    9.  edition-based redefinition
+    10. SODA
+    11. connection diagnostics
+    12. schema introspection
+    13. CQN (Continuous Query Notification)
+10. TAGGED CAPABILITY TRAITS (struct-based)
+    ---------------------------------------
+11. TAGLESS CAPABILITY TRAITS (constexpr bool)
+    ------------------------------------------
+    1.  individual capability tags
+    2.  compound capability tags
+12. SFINAE HELPERS
+    --------------
+13. C++20 CONCEPTS
+    --------------
+    1.  Core Oracle Connection Concepts
+    2.  Oracle Capability Concepts
+    3.  Tagless Oracle Capability Concepts
+*/
 
 #ifndef DJINTERP_DB_ORACLE_HPP
 #define DJINTERP_DB_ORACLE_HPP 1
@@ -1321,10 +1370,8 @@ struct DOracleStatementImpl;
 // 9.  EXPRESSION DETECTORS
 //==============================================================================
 
-// -------------------------------------------------------------------------
-// A.  statement caching
-// -------------------------------------------------------------------------
-
+// 9.1    statement caching
+//------------------------------------------------------------------------------
 // oci_enable_statement_cache_t
 //   detector: enable_statement_cache(std::size_t) method.
 template<typename T>
@@ -1338,10 +1385,8 @@ template<typename T>
 using oci_get_statement_cache_size_t =
     decltype(std::declval<const T&>().get_statement_cache_size());
 
-// -------------------------------------------------------------------------
-// B.  batch / array DML
-// -------------------------------------------------------------------------
-
+// 9.2    batch / array DML
+//------------------------------------------------------------------------------
 // oci_execute_batch_t
 //   detector: execute_batch(const std::string&, std::size_t) method.
 template<typename T>
@@ -1349,10 +1394,8 @@ using oci_execute_batch_t = decltype(std::declval<T&>().execute_batch(
     std::declval<const std::string&>(),
     std::declval<std::size_t>()));
 
-// -------------------------------------------------------------------------
-// C.  LOB operations
-// -------------------------------------------------------------------------
-
+// 9.3    LOB operations
+//------------------------------------------------------------------------------
 // oci_read_lob_t
 //   detector: read_lob() method.
 template<typename T>
@@ -1369,20 +1412,16 @@ using oci_write_lob_t = decltype(std::declval<T&>().write_lob(
 template<typename T>
 using oci_lob_length_t = decltype(std::declval<const T&>().lob_length());
 
-// -------------------------------------------------------------------------
-// D.  implicit results
-// -------------------------------------------------------------------------
-
+// 9.4    implicit results
+//------------------------------------------------------------------------------
 // oci_get_implicit_results_t
 //   detector: get_implicit_results() method.
 template<typename T>
 using oci_get_implicit_results_t =
     decltype(std::declval<T&>().get_implicit_results());
 
-// -------------------------------------------------------------------------
-// E.  session pooling
-// -------------------------------------------------------------------------
-
+// 9.5    session pooling
+//------------------------------------------------------------------------------
 // oci_create_session_pool_t
 //   detector: create_session_pool(std::size_t) method.
 template<typename T>
@@ -1395,10 +1434,8 @@ using oci_create_session_pool_t =
 template<typename T>
 using oci_get_session_t = decltype(std::declval<T&>().get_session());
 
-// -------------------------------------------------------------------------
-// F.  server output
-// -------------------------------------------------------------------------
-
+// 9.6    server output
+//------------------------------------------------------------------------------
 // oci_enable_server_output_t
 //   detector: enable_server_output(bool) method.
 template<typename T>
@@ -1412,10 +1449,8 @@ template<typename T>
 using oci_get_server_output_t =
     decltype(std::declval<T&>().get_server_output());
 
-// -------------------------------------------------------------------------
-// G.  flashback query
-// -------------------------------------------------------------------------
-
+// 9.7    flashback query
+//------------------------------------------------------------------------------
 // oci_set_scn_t
 //   detector: set_scn(re_std::uint64_t) method.
 template<typename T>
@@ -1429,30 +1464,24 @@ using oci_set_as_of_timestamp_t =
     decltype(std::declval<T&>().set_as_of_timestamp(
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// H.  PL/SQL execution
-// -------------------------------------------------------------------------
-
+// 9.8    PL/SQL execution
+//------------------------------------------------------------------------------
 // oci_execute_plsql_t
 //   detector: execute_plsql(const std::string&) method.
 template<typename T>
 using oci_execute_plsql_t = decltype(std::declval<T&>().execute_plsql(
     std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// I.  edition-based redefinition
-// -------------------------------------------------------------------------
-
+// 9.9    edition-based redefinition
+//------------------------------------------------------------------------------
 // oci_set_edition_t
 //   detector: set_edition(const std::string&) method.
 template<typename T>
 using oci_set_edition_t = decltype(std::declval<T&>().set_edition(
     std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// J.  SODA
-// -------------------------------------------------------------------------
-
+// 9.10   SODA
+//------------------------------------------------------------------------------
 // oci_soda_create_collection_t
 //   detector: soda_create_collection(const std::string&) method.
 template<typename T>
@@ -1467,10 +1496,8 @@ using oci_soda_get_collection_t =
     decltype(std::declval<T&>().soda_get_collection(
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// K.  connection diagnostics
-// -------------------------------------------------------------------------
-
+// 9.11   connection diagnostics
+//------------------------------------------------------------------------------
 // oci_get_instance_name_t
 //   detector: get_instance_name() const method.
 template<typename T>
@@ -1489,10 +1516,8 @@ template<typename T>
 using oci_get_session_id_t =
     decltype(std::declval<const T&>().get_session_id());
 
-// -------------------------------------------------------------------------
-// L.  schema introspection
-// -------------------------------------------------------------------------
-
+// 9.12   schema introspection
+//------------------------------------------------------------------------------
 // oci_has_table_t
 //   detector: has_table(const std::string&) const method.
 template<typename T>
@@ -1504,10 +1529,8 @@ using oci_has_table_t = decltype(std::declval<const T&>().has_table(
 template<typename T>
 using oci_list_tables_t = decltype(std::declval<const T&>().list_tables());
 
-// -------------------------------------------------------------------------
-// M.  CQN (Continuous Query Notification)
-// -------------------------------------------------------------------------
-
+// 9.13   CQN (Continuous Query Notification)
+//------------------------------------------------------------------------------
 // oci_subscribe_t
 //   detector: subscribe(const std::string&) method.
 template<typename T>
@@ -1718,10 +1741,8 @@ struct is_oci_connection : djinterp::conjunction<
 // 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// -------------------------------------------------------------------------
-// A.  individual capability tags
-// -------------------------------------------------------------------------
-
+// 11.1   individual capability tags
+//------------------------------------------------------------------------------
 // oci_can_execute_batch
 //   tagless trait: true if T has execute_batch().
 template<typename T, typename = void>
@@ -1821,10 +1842,8 @@ template<typename T>
 constexpr bool oci_can_query_schema<T,
     std::void_t<oci_has_table_t<T>>> = true;
 
-// -------------------------------------------------------------------------
-// B.  compound capability tags
-// -------------------------------------------------------------------------
-
+// 11.2   compound capability tags
+//------------------------------------------------------------------------------
 // oci_does_lob
 //   tagless trait: true if T supports full LOB operations.
 template<typename T, typename = void>
@@ -1933,11 +1952,8 @@ using enable_if_has_oci_session_pool =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
-//==============================================================================
-// 1.  Core Oracle Connection Concepts
-//==============================================================================
-
+// 13.1   Core Oracle Connection Concepts
+//------------------------------------------------------------------------------
 // oci_connection
 //   concept: constrains types implementing the Oracle OCI connection
 // interface.
@@ -1970,11 +1986,8 @@ template<typename Type>
 concept oci_schema_query_connection =
     has_oci_schema_query<clean_t<Type>>::value;
 
-
-//==============================================================================
-// 2.  Oracle Capability Concepts
-//==============================================================================
-
+// 13.2   Oracle Capability Concepts
+//------------------------------------------------------------------------------
 // oci_statement_cache_connection
 //   concept: constrains types supporting statement caching.
 template<typename Type>
@@ -2041,11 +2054,8 @@ template<typename Type>
 concept oci_cqn_connection =
     has_oci_cqn<clean_t<Type>>::value;
 
-
-//==============================================================================
-// 3.  Tagless Oracle Capability Concepts
-//==============================================================================
-
+// 13.3   Tagless Oracle Capability Concepts
+//------------------------------------------------------------------------------
 // oci_batch_executable
 //   concept: constrains types satisfying the tagless batch-DML capability.
 template<typename Type>

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -78,8 +78,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"  // framework root
-#include "./postgres_common.h"       // pg_conn, the layer's results
+#include "../../../../c/djinterp.h"         // framework root
+#include "./postgres_common.h"              // pg_conn, the layer's results
 #include "./postgres_connection_options.h"  // dj_postgres_options
 
 

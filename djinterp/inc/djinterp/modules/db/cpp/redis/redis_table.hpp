@@ -59,8 +59,17 @@
 * path:      /inc/djinterp/modules/db/cpp/redis/redis_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  REDIS KEY-PREFIX UTILITIES
+    --------------------------
+2.  REDIS TABLE
+    -----------
+*/
 
 #ifndef DJINTERP_DB_REDIS_TABLE_HPP
 #define DJINTERP_DB_REDIS_TABLE_HPP 1
@@ -91,9 +100,10 @@ NS_DJINTERP
 NS_DB
 NS_REDIS
 
-    // =========================================================================
-    // I.   REDIS KEY-PREFIX UTILITIES
-    // =========================================================================
+
+//==============================================================================
+// 1.  REDIS KEY-PREFIX UTILITIES
+//==============================================================================
 
     // redis_default_separator
     //   constant: default separator between namespace prefix and row ID.
@@ -129,9 +139,10 @@ NS_REDIS
         return result;
     }
 
-    // =========================================================================
-    // II.  REDIS TABLE
-    // =========================================================================
+
+//==============================================================================
+// 2.  REDIS TABLE
+//==============================================================================
 
     // DRedisTable
     //   class: hash-backed "logical table" over Redis. Each row is a

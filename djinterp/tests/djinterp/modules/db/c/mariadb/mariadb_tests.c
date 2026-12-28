@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/db/c/mariadb/mariadb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -90,7 +90,7 @@
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // unit under test
-#include "../../../../../../inc/djinterp/modules/db/env/mariadb/env_mariadb.h" // mysql.h
+#include "../../../../../../inc/djinterp/modules/db/env/mariadb/env_mariadb.h"  // mysql.h
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
 

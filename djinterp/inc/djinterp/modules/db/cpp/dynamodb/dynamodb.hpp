@@ -86,8 +86,60 @@
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DYNAMODB ATTRIBUTE TYPE ENUMERATION
+    -----------------------------------
+2.  ATTRIBUTE-TYPE-TO-FIELD_TYPE MAPPING
+    ------------------------------------
+3.  FEATURE SUPPORT (compile-time, version-gated)
+    ---------------------------------------------
+4.  DYNAMODB API VERSION INFORMATION
+    --------------------------------
+5.  DYNAMODB MODE / CONSISTENCY ENUMERATIONS
+    ----------------------------------------
+6.  DYNAMODB CONNECTION CONFIGURATION
+    ---------------------------------
+7.  DYNAMODB CONNECTION
+    -------------------
+8.  FORWARD DECLARATIONS
+    --------------------
+9.  DYNAMODB ITEM / KEY TYPE ALIASES
+    --------------------------------
+10. EXPRESSION DETECTORS
+    --------------------
+    1.  item operations
+    2.  batch operations
+    3.  query and scan
+    4.  transactions
+    5.  PartiQL
+    6.  conditional writes
+    7.  table management (control plane)
+    8.  secondary indexes
+    9.  DynamoDB Streams
+    10. TTL management
+    11. backup / point-in-time recovery
+    12. diagnostics
+    13. global tables
+    14. resource tagging
+11. TAGGED CAPABILITY TRAITS (struct-based)
+    ---------------------------------------
+12. TAGLESS CAPABILITY TRAITS (constexpr bool)
+    ------------------------------------------
+    1.  individual capability tags
+    2.  compound capability tags
+13. SFINAE HELPERS
+    --------------
+14. C++20 CONCEPTS
+    --------------
+    1.  Core DynamoDB Connection Concepts
+    2.  DynamoDB Capability Concepts
+    3.  Tagless DynamoDB Capability Concepts
+*/
 
 #ifndef DJINTERP_DB_DYNAMODB_HPP
 #define DJINTERP_DB_DYNAMODB_HPP 1
@@ -1773,7 +1825,7 @@ struct DDynamodbResultSetImpl;
 
 
 //==============================================================================
-// 0.  DYNAMODB ITEM / KEY TYPE ALIASES
+// 9.  DYNAMODB ITEM / KEY TYPE ALIASES
 //==============================================================================
 // DynamoDB items are schemaless attribute maps. At this abstraction layer an
 // attribute value is represented by the generic djinterp `value` variant
@@ -1792,13 +1844,11 @@ using DDynamodbKey = std::map<std::string, DValue>;
 
 
 //==============================================================================
-// 9.  EXPRESSION DETECTORS
+// 10. EXPRESSION DETECTORS
 //==============================================================================
 
-// -------------------------------------------------------------------------
-// A.  item operations
-// -------------------------------------------------------------------------
-
+// 10.1   item operations
+//------------------------------------------------------------------------------
 // dynamodb_put_item_t
 //   detector: put_item(table, item) method.
 // wraps PutItem — writes (or replaces) a single item.
@@ -1832,10 +1882,8 @@ using dynamodb_delete_item_t = decltype(std::declval<Type&>().delete_item(
                                    std::declval<const std::string&>(),
                                    std::declval<const DDynamodbKey&>()));
 
-// -------------------------------------------------------------------------
-// B.  batch operations
-// -------------------------------------------------------------------------
-
+// 10.2   batch operations
+//------------------------------------------------------------------------------
 // dynamodb_batch_get_item_t
 //   detector: batch_get_item(table, keys) const method.
 // wraps BatchGetItem — reads up to 100 items in one round-trip.
@@ -1855,10 +1903,8 @@ using dynamodb_batch_write_item_t =
         std::declval<const std::string&>(),
         std::declval<const std::vector<DDynamodbItem>&>()));
 
-// -------------------------------------------------------------------------
-// C.  query and scan
-// -------------------------------------------------------------------------
-
+// 10.3   query and scan
+//------------------------------------------------------------------------------
 // dynamodb_query_t
 //   detector: query(table, key_condition) const method.
 // wraps Query — partition-key-bounded retrieval with an optional
@@ -1875,10 +1921,8 @@ template<typename Type>
 using dynamodb_scan_t = decltype(std::declval<const Type&>().scan(
                             std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// D.  transactions
-// -------------------------------------------------------------------------
-
+// 10.4   transactions
+//------------------------------------------------------------------------------
 // dynamodb_transact_write_items_t
 //   detector: transact_write_items(items) method.
 // wraps TransactWriteItems — all-or-nothing write of up to 100 items.
@@ -1895,10 +1939,8 @@ using dynamodb_transact_get_items_t =
     decltype(std::declval<const Type&>().transact_get_items(
         std::declval<const std::vector<DDynamodbKey>&>()));
 
-// -------------------------------------------------------------------------
-// E.  PartiQL
-// -------------------------------------------------------------------------
-
+// 10.5   PartiQL
+//------------------------------------------------------------------------------
 // dynamodb_execute_statement_t
 //   detector: execute_statement(statement) method.
 // wraps ExecuteStatement — a single PartiQL statement.
@@ -1923,10 +1965,8 @@ using dynamodb_execute_transaction_t =
     decltype(std::declval<Type&>().execute_transaction(
         std::declval<const std::vector<std::string>&>()));
 
-// -------------------------------------------------------------------------
-// F.  conditional writes
-// -------------------------------------------------------------------------
-
+// 10.6   conditional writes
+//------------------------------------------------------------------------------
 // dynamodb_put_item_conditional_t
 //   detector: put_item_conditional(table, item, condition) method.
 // wraps PutItem with a ConditionExpression.
@@ -1947,10 +1987,8 @@ using dynamodb_delete_item_conditional_t =
         std::declval<const DDynamodbKey&>(),
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// G.  table management (control plane)
-// -------------------------------------------------------------------------
-
+// 10.7   table management (control plane)
+//------------------------------------------------------------------------------
 // dynamodb_create_table_t
 //   detector: create_table(table, partition_key, sort_key) method.
 // wraps CreateTable. An empty sort_key denotes a simple (partition-only)
@@ -1991,10 +2029,8 @@ template<typename Type>
 using dynamodb_list_tables_t =
     decltype(std::declval<const Type&>().list_tables());
 
-// -------------------------------------------------------------------------
-// H.  secondary indexes
-// -------------------------------------------------------------------------
-
+// 10.8   secondary indexes
+//------------------------------------------------------------------------------
 // dynamodb_create_gsi_t
 //   detector: create_global_secondary_index(table, index, partition_key)
 // method. wraps UpdateTable with a GSI create action.
@@ -2023,10 +2059,8 @@ using dynamodb_query_index_t = decltype(std::declval<const Type&>().query_index(
                                    std::declval<const std::string&>(),
                                    std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// I.  DynamoDB Streams
-// -------------------------------------------------------------------------
-
+// 10.9   DynamoDB Streams
+//------------------------------------------------------------------------------
 // dynamodb_describe_stream_t
 //   detector: describe_stream(stream_arn) const method.
 // wraps DescribeStream.
@@ -2059,10 +2093,8 @@ using dynamodb_list_streams_t =
     decltype(std::declval<const Type&>().list_streams(
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// J.  TTL management
-// -------------------------------------------------------------------------
-
+// 10.10  TTL management
+//------------------------------------------------------------------------------
 // dynamodb_update_ttl_t
 //   detector: update_time_to_live(table, attribute, enabled) method.
 // wraps UpdateTimeToLive.
@@ -2081,10 +2113,8 @@ using dynamodb_describe_ttl_t =
     decltype(std::declval<const Type&>().describe_time_to_live(
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// K.  backup / point-in-time recovery
-// -------------------------------------------------------------------------
-
+// 10.11  backup / point-in-time recovery
+//------------------------------------------------------------------------------
 // dynamodb_create_backup_t
 //   detector: create_backup(table, backup_name) method.
 // wraps CreateBackup — on-demand backup.
@@ -2110,10 +2140,8 @@ using dynamodb_describe_continuous_backups_t =
     decltype(std::declval<const Type&>().describe_continuous_backups(
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// L.  diagnostics
-// -------------------------------------------------------------------------
-
+// 10.12  diagnostics
+//------------------------------------------------------------------------------
 // dynamodb_describe_limits_t
 //   detector: describe_limits() const method.
 // wraps DescribeLimits — account/table capacity limits.
@@ -2137,10 +2165,8 @@ using dynamodb_table_status_t =
     decltype(std::declval<const Type&>().table_status(
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// M.  global tables
-// -------------------------------------------------------------------------
-
+// 10.13  global tables
+//------------------------------------------------------------------------------
 // dynamodb_create_global_table_t
 //   detector: create_global_table(table, regions) method.
 // wraps CreateGlobalTable — multi-region replication.
@@ -2167,10 +2193,8 @@ using dynamodb_update_global_table_t =
         std::declval<const std::string&>(),
         std::declval<const std::vector<std::string>&>()));
 
-// -------------------------------------------------------------------------
-// N.  resource tagging
-// -------------------------------------------------------------------------
-
+// 10.14  resource tagging
+//------------------------------------------------------------------------------
 // dynamodb_tag_resource_t
 //   detector: tag_resource(arn, tags) method.
 // wraps TagResource.
@@ -2199,7 +2223,7 @@ using dynamodb_list_tags_of_resource_t =
 
 
 //==============================================================================
-// 10. TAGGED CAPABILITY TRAITS (struct-based)
+// 11. TAGGED CAPABILITY TRAITS (struct-based)
 //==============================================================================
 
 // has_dynamodb_item_ops
@@ -2446,13 +2470,11 @@ struct is_dynamodb_connection : djinterp::conjunction<
 
 
 //==============================================================================
-// 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
+// 12. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// -------------------------------------------------------------------------
-// A.  individual capability tags
-// -------------------------------------------------------------------------
-
+// 12.1   individual capability tags
+//------------------------------------------------------------------------------
 // dynamodb_can_put_item
 //   tagless trait: true if Type has put_item().
 template<typename Type,
@@ -2613,10 +2635,8 @@ template<typename Type>
 constexpr bool dynamodb_can_create_global_table<Type,
     std::void_t<dynamodb_create_global_table_t<Type>>> = true;
 
-// -------------------------------------------------------------------------
-// B.  compound capability tags
-// -------------------------------------------------------------------------
-
+// 12.2   compound capability tags
+//------------------------------------------------------------------------------
 // dynamodb_does_item_ops
 //   tagless trait: true if Type supports the full item-operation
 // surface.
@@ -2805,7 +2825,7 @@ constexpr bool dynamodb_is_full_connection =
 
 
 //==============================================================================
-// 12. SFINAE HELPERS
+// 13. SFINAE HELPERS
 //==============================================================================
 
 // enable_if_dynamodb_connection
@@ -2842,7 +2862,7 @@ using enable_if_has_dynamodb_global_tables =
 
 
 //==============================================================================
-// 13. C++20 CONCEPTS
+// 14. C++20 CONCEPTS
 //==============================================================================
 //   The DynamoDB classification concepts, folded in from the former
 // dynamodb_concepts.hpp. Each forwards to a trait / tagless capability declared
@@ -2851,10 +2871,8 @@ using enable_if_has_dynamodb_global_tables =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =============================================================================
-// A.   Core DynamoDB Connection Concepts
-// =============================================================================
-
+// 14.1   Core DynamoDB Connection Concepts
+//------------------------------------------------------------------------------
 // Dynamodb_connection
 //   concept: constrains types implementing the DynamoDB connection
 // interface. Suffixed with `_c` to avoid clashing with the
@@ -2969,10 +2987,8 @@ template<typename Type>
 concept dynamodb_taggable_connection =
     has_dynamodb_tagging<clean_t<Type>>::value;
 
-// =============================================================================
-// B.  DynamoDB Capability Concepts
-// =============================================================================
-
+// 14.2   DynamoDB Capability Concepts
+//------------------------------------------------------------------------------
 // dynamodb_put_capable_connection
 //   concept: constrains types exposing put_item(table, item).
 template<typename Type>
@@ -3069,11 +3085,8 @@ template<typename Type>
 concept dynamodb_global_table_creatable_connection =
     dynamodb_can_create_global_table<clean_t<Type>>;
 
-
-//==============================================================================
-// 100. Tagless DynamoDB Capability Concepts
-//==============================================================================
-
+// 14.3   Tagless DynamoDB Capability Concepts
+//------------------------------------------------------------------------------
 // dynamodb_item_addressable
 //   concept: constrains types satisfying the full tagless item-
 // operation capability set.

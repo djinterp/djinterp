@@ -88,8 +88,58 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CASSANDRA NATIVE CQL TYPE ENUMERATION
+    -------------------------------------
+2.  CASSANDRA-TYPE-TO-FIELD_TYPE MAPPING
+    ------------------------------------
+3.  FEATURE SUPPORT (compile-time, version-gated)
+    ---------------------------------------------
+4.  CASSANDRA VERSION INFORMATION
+    -----------------------------
+5.  CASSANDRA MODE / CONSISTENCY ENUMERATIONS
+    -----------------------------------------
+6.  CASSANDRA CONNECTION CONFIGURATION
+    ----------------------------------
+7.  CASSANDRA CONNECTION
+    --------------------
+8.  FORWARD DECLARATIONS
+    --------------------
+9.  EXPRESSION DETECTORS
+    --------------------
+    1.  CQL execution
+    2.  asynchronous execution
+    3.  batch operations
+    4.  keyspace management
+    5.  table management (schema)
+    6.  data operations (CRUD)
+    7.  lightweight transactions (LWT / Paxos)
+    8.  user-defined types (UDT)
+    9.  materialized views
+    10. secondary indexes
+    11. consistency level and tracing
+    12. cluster topology
+    13. user-defined functions and aggregates (UDF / UDA)
+    14. paging
+10. TAGGED CAPABILITY TRAITS (struct-based)
+    ---------------------------------------
+11. TAGLESS CAPABILITY TRAITS (constexpr bool)
+    ------------------------------------------
+    1.  individual capability tags
+    2.  compound capability tags
+12. SFINAE HELPERS
+    --------------
+13. C++20 CONCEPTS
+    --------------
+    1.  Core Cassandra Connection Concepts
+    2.  Cassandra Capability Concepts
+    3.  Tagless Cassandra Capability Concepts
+*/
 
 #ifndef DJINTERP_DB_CASSANDRA_HPP
 #define DJINTERP_DB_CASSANDRA_HPP 1
@@ -2079,10 +2129,8 @@ struct DCassandraResultSetImpl;
 // 9.  EXPRESSION DETECTORS
 //==============================================================================
 
-// -------------------------------------------------------------------------
-// A.  CQL execution
-// -------------------------------------------------------------------------
-
+// 9.1    CQL execution
+//------------------------------------------------------------------------------
 // cassandra_execute_cql_t
 //   detector: execute_cql(const std::string&) method.
 // wraps cass_session_execute() with a simple statement.
@@ -2113,10 +2161,8 @@ using cassandra_execute_prepared_t =
 template<typename Type>
 using cassandra_ping_t = decltype(std::declval<const Type&>().ping());
 
-// -------------------------------------------------------------------------
-// B.  asynchronous execution
-// -------------------------------------------------------------------------
-
+// 9.2    asynchronous execution
+//------------------------------------------------------------------------------
 // cassandra_async_execute_t
 //   detector: async_execute(const std::string&) method.
 // wraps cass_session_execute() returning a future-like handle.
@@ -2131,10 +2177,8 @@ template<typename Type>
 using cassandra_async_prepare_t = decltype(std::declval<Type&>().async_prepare(
                                       std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// C.  batch operations
-// -------------------------------------------------------------------------
-
+// 9.3    batch operations
+//------------------------------------------------------------------------------
 // cassandra_batch_start_t
 //   detector: batch_start(int) method.
 // begins a batch (LOGGED / UNLOGGED / COUNTER).
@@ -2164,10 +2208,8 @@ template<typename Type>
 using cassandra_batch_discard_t =
     decltype(std::declval<Type&>().batch_discard());
 
-// -------------------------------------------------------------------------
-// D.  keyspace management
-// -------------------------------------------------------------------------
-
+// 9.4    keyspace management
+//------------------------------------------------------------------------------
 // cassandra_create_keyspace_t
 //   detector: create_keyspace(name, replication_spec) method.
 // CREATE KEYSPACE — replication_spec is a CQL fragment such as
@@ -2199,10 +2241,8 @@ template<typename Type>
 using cassandra_list_keyspaces_t =
     decltype(std::declval<const Type&>().list_keyspaces());
 
-// -------------------------------------------------------------------------
-// E.  table management (schema)
-// -------------------------------------------------------------------------
-
+// 9.5    table management (schema)
+//------------------------------------------------------------------------------
 // cassandra_create_table_t
 //   detector: create_table(keyspace, table, schema_spec) method.
 // CREATE TABLE — schema_spec is a CQL column-definition fragment.
@@ -2246,10 +2286,8 @@ using cassandra_list_tables_t =
     decltype(std::declval<const Type&>().list_tables(
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// F.  data operations (CRUD)
-// -------------------------------------------------------------------------
-
+// 9.6    data operations (CRUD)
+//------------------------------------------------------------------------------
 // cassandra_insert_row_t
 //   detector: insert_row(keyspace, table, row) method.
 // builds and executes an INSERT INTO from a row map.
@@ -2295,10 +2333,8 @@ using cassandra_has_row_t = decltype(std::declval<const Type&>().has_row(
                                 std::declval<const std::string&>(),
                                 std::declval<const DRow&>()));
 
-// -------------------------------------------------------------------------
-// G.  lightweight transactions (LWT / Paxos)
-// -------------------------------------------------------------------------
-
+// 9.7    lightweight transactions (LWT / Paxos)
+//------------------------------------------------------------------------------
 // cassandra_insert_if_not_exists_t
 //   detector: insert_if_not_exists(keyspace, table, row) method.
 // INSERT ... IF NOT EXISTS (Paxos-coordinated).
@@ -2330,10 +2366,8 @@ using cassandra_delete_if_t = decltype(std::declval<Type&>().delete_if(
                                   std::declval<const DRow&>(),
                                   std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// H.  user-defined types (UDT)
-// -------------------------------------------------------------------------
-
+// 9.8    user-defined types (UDT)
+//------------------------------------------------------------------------------
 // cassandra_create_type_t
 //   detector: create_type(keyspace, type_def) method.
 // CREATE TYPE.
@@ -2359,10 +2393,8 @@ using cassandra_alter_type_t = decltype(std::declval<Type&>().alter_type(
                                    std::declval<const std::string&>(),
                                    std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// I.  materialized views
-// -------------------------------------------------------------------------
-
+// 9.9    materialized views
+//------------------------------------------------------------------------------
 // cassandra_create_mv_t
 //   detector: create_materialized_view(keyspace, view, base_table,
 // definition) method. CREATE MATERIALIZED VIEW.
@@ -2383,10 +2415,8 @@ using cassandra_drop_mv_t =
         std::declval<const std::string&>(),
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// J.  secondary indexes
-// -------------------------------------------------------------------------
-
+// 9.10   secondary indexes
+//------------------------------------------------------------------------------
 // cassandra_create_index_t
 //   detector: create_index(keyspace, table, index_name, column) method.
 // CREATE INDEX.
@@ -2405,10 +2435,8 @@ using cassandra_drop_index_t = decltype(std::declval<Type&>().drop_index(
                                    std::declval<const std::string&>(),
                                    std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// K.  consistency level and tracing
-// -------------------------------------------------------------------------
-
+// 9.11   consistency level and tracing
+//------------------------------------------------------------------------------
 // cassandra_set_consistency_t
 //   detector: set_consistency(int) method.
 // sets the request consistency level (ANY / ONE / QUORUM /
@@ -2439,10 +2467,8 @@ template<typename Type>
 using cassandra_get_trace_t =
     decltype(std::declval<const Type&>().get_last_trace());
 
-// -------------------------------------------------------------------------
-// L.  cluster topology
-// -------------------------------------------------------------------------
-
+// 9.12   cluster topology
+//------------------------------------------------------------------------------
 // cassandra_cluster_name_t
 //   detector: cluster_name() const method.
 // queries system.local for the cluster name.
@@ -2470,10 +2496,8 @@ using cassandra_local_node_t =
 template<typename Type>
 using cassandra_peers_t = decltype(std::declval<const Type&>().peers());
 
-// -------------------------------------------------------------------------
-// M.  user-defined functions and aggregates (UDF / UDA)
-// -------------------------------------------------------------------------
-
+// 9.13   user-defined functions and aggregates (UDF / UDA)
+//------------------------------------------------------------------------------
 // cassandra_create_function_t
 //   detector: create_function(keyspace, function_def) method.
 // CREATE FUNCTION.
@@ -2509,10 +2533,8 @@ using cassandra_drop_aggregate_t =
         std::declval<const std::string&>(),
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// N.  paging
-// -------------------------------------------------------------------------
-
+// 9.14   paging
+//------------------------------------------------------------------------------
 // cassandra_execute_paged_t
 //   detector: execute_paged(cql, page_size) const method.
 // executes a SELECT with a paging-size hint; returns the first page
@@ -2804,10 +2826,8 @@ struct is_cassandra_connection : djinterp::conjunction<
 // 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// -------------------------------------------------------------------------
-// A.  individual capability tags
-// -------------------------------------------------------------------------
-
+// 11.1   individual capability tags
+//------------------------------------------------------------------------------
 // cassandra_can_execute_cql
 //   tagless trait: true if Type has execute_cql().
 template<typename Type,
@@ -2998,10 +3018,8 @@ template<typename Type>
 constexpr bool cassandra_can_page<Type,
     std::void_t<cassandra_execute_paged_t<Type>>> = true;
 
-// -------------------------------------------------------------------------
-// B.  compound capability tags
-// -------------------------------------------------------------------------
-
+// 11.2   compound capability tags
+//------------------------------------------------------------------------------
 // cassandra_does_cql_execution
 //   tagless trait: true if Type supports the full CQL-execution
 // surface.
@@ -3260,10 +3278,8 @@ using enable_if_has_cassandra_materialized_views =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =============================================================================
-// A.   Core Cassandra Connection Concepts
-// =============================================================================
-
+// 13.1   Core Cassandra Connection Concepts
+//------------------------------------------------------------------------------
 // Cassandra_connection
 //   concept: constrains types implementing the Cassandra connection
 // interface. Suffixed with `_c` to avoid clashing with the
@@ -3384,10 +3400,8 @@ template<typename Type>
 concept cassandra_paged_connection =
     has_cassandra_paging<clean_t<Type>>::value;
 
-// =============================================================================
-// B.  Cassandra Capability Concepts
-// =============================================================================
-
+// 13.2   Cassandra Capability Concepts
+//------------------------------------------------------------------------------
 // cassandra_execute_capable_connection
 //   concept: constrains types exposing execute_cql(cql).
 template<typename Type>
@@ -3502,11 +3516,8 @@ template<typename Type>
 concept cassandra_pageable_connection =
     cassandra_can_page<clean_t<Type>>;
 
-
-//==============================================================================
-// 100. Tagless Cassandra Capability Concepts
-//==============================================================================
-
+// 13.3   Tagless Cassandra Capability Concepts
+//------------------------------------------------------------------------------
 // cassandra_cql_executable
 //   concept: constrains types satisfying the full tagless CQL-execution
 // capability set.

@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -85,8 +85,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"  // framework root
-#include "./mariadb_common.h"        // dj_mariadb, the layer's results
+#include "../../../../c/djinterp.h"        // framework root
+#include "./mariadb_common.h"              // dj_mariadb, the layer's results
 #include "./mariadb_connection_options.h"  // dj_mariadb_options
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;

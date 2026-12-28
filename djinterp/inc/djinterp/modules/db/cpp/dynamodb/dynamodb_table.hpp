@@ -63,8 +63,17 @@
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DYNAMODB COMPOSITE-KEY UTILITIES
+    --------------------------------
+2.  DYNAMODB TABLE
+    --------------
+*/
 
 #ifndef DJINTERP_DB_DYNAMODB_TABLE_HPP
 #define DJINTERP_DB_DYNAMODB_TABLE_HPP 1
@@ -96,9 +105,10 @@ NS_DJINTERP
 NS_DB
 NS_DYNAMODB
 
-    // =========================================================================
-    // I.   DYNAMODB COMPOSITE-KEY UTILITIES
-    // =========================================================================
+
+//==============================================================================
+// 1.  DYNAMODB COMPOSITE-KEY UTILITIES
+//==============================================================================
 
     // dynamodb_default_key_separator
     //   constant: default separator joining partition and sort key
@@ -133,9 +143,10 @@ NS_DYNAMODB
         return result;
     }
 
-    // =========================================================================
-    // II.  DYNAMODB TABLE
-    // =========================================================================
+
+//==============================================================================
+// 2.  DYNAMODB TABLE
+//==============================================================================
 
     // DDynamodbTable
     //   class: typed wrapper over a single native DynamoDB table. Holds

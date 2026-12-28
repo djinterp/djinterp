@@ -79,8 +79,54 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DB2 NATIVE SQL TYPE ENUMERATION
+    -------------------------------
+2.  DB2-TYPE-TO-FIELD_TYPE MAPPING
+    ------------------------------
+3.  FEATURE SUPPORT (compile-time, version-gated)
+    ---------------------------------------------
+4.  DB2 VERSION INFORMATION
+    -----------------------
+5.  DB2 SECURITY / ISOLATION ENUMERATIONS
+    -------------------------------------
+6.  DB2 CONNECTION CONFIGURATION
+    ----------------------------
+7.  DB2 CONNECTION
+    --------------
+8.  FORWARD DECLARATIONS
+    --------------------
+9.  EXPRESSION DETECTORS
+    --------------------
+    1.  parameterized execution
+    2.  server-side named prepare / execute
+    3.  compound SQL
+    4.  catalog / schema introspection
+    5.  escaping
+    6.  diagnostics
+    7.  LOB streaming
+    8.  array / row-set bulk insert
+    9.  XML operations
+    10. MERGE upsert
+10. TAGGED CAPABILITY TRAITS (struct-based)
+    ---------------------------------------
+11. TAGLESS CAPABILITY TRAITS (constexpr bool)
+    ------------------------------------------
+    1.  individual capability tags
+    2.  compound capability tags
+12. SFINAE HELPERS
+    --------------
+13. C++20 CONCEPTS
+    --------------
+    1.  Core Db2 Connection Concepts
+    2.  Db2 Capability Concepts
+    3.  Tagless Db2 Capability Concepts
+*/
 
 #ifndef DJINTERP_DB_DB2_HPP
 #define DJINTERP_DB_DB2_HPP 1
@@ -1340,10 +1386,8 @@ struct DDb2StatementImpl;
 // 9.  EXPRESSION DETECTORS
 //==============================================================================
 
-// -------------------------------------------------------------------------
-// A.  parameterized execution
-// -------------------------------------------------------------------------
-
+// 9.1    parameterized execution
+//------------------------------------------------------------------------------
 // db2_exec_params_t
 //   detector: exec_params(const std::string&,
 // const std::vector<std::string>&) method.
@@ -1353,10 +1397,8 @@ using db2_exec_params_t = decltype(std::declval<T&>().exec_params(
     std::declval<const std::string&>(),
     std::declval<const std::vector<std::string>&>()));
 
-// -------------------------------------------------------------------------
-// B.  server-side named prepare / execute
-// -------------------------------------------------------------------------
-
+// 9.2    server-side named prepare / execute
+//------------------------------------------------------------------------------
 // db2_prepare_named_t
 //   detector: prepare_named(const std::string&, const std::string&)
 // method. associates a name with a prepared statement handle.
@@ -1374,10 +1416,8 @@ using db2_execute_named_t = decltype(std::declval<T&>().execute_named(
     std::declval<const std::string&>(),
     std::declval<const std::vector<std::string>&>()));
 
-// -------------------------------------------------------------------------
-// C.  compound SQL
-// -------------------------------------------------------------------------
-
+// 9.3    compound SQL
+//------------------------------------------------------------------------------
 // db2_begin_compound_t
 //   detector: begin_compound(bool) method.
 // begins a compound SQL block (atomic when the flag is set).
@@ -1398,10 +1438,8 @@ using db2_add_compound_t = decltype(std::declval<T&>().add_compound(
 template<typename T>
 using db2_end_compound_t = decltype(std::declval<T&>().end_compound());
 
-// -------------------------------------------------------------------------
-// D.  catalog / schema introspection
-// -------------------------------------------------------------------------
-
+// 9.4    catalog / schema introspection
+//------------------------------------------------------------------------------
 // db2_has_table_t
 //   detector: has_table(const std::string&) const method.
 // probes SYSCAT.TABLES.
@@ -1421,10 +1459,8 @@ using db2_list_tables_t = decltype(std::declval<const T&>().list_tables());
 template<typename T>
 using db2_list_schemas_t = decltype(std::declval<const T&>().list_schemas());
 
-// -------------------------------------------------------------------------
-// E.  escaping
-// -------------------------------------------------------------------------
-
+// 9.5    escaping
+//------------------------------------------------------------------------------
 // db2_escape_literal_t
 //   detector: escape_literal(const std::string&) const method.
 template<typename T>
@@ -1438,10 +1474,8 @@ using db2_escape_identifier_t =
     decltype(std::declval<const T&>().escape_identifier(
         std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// F.  diagnostics
-// -------------------------------------------------------------------------
-
+// 9.6    diagnostics
+//------------------------------------------------------------------------------
 // db2_sqlcode_t
 //   detector: get_sqlcode() const method.
 // returns the SQLCODE of the most recent statement.
@@ -1460,10 +1494,8 @@ using db2_sqlstate_t = decltype(std::declval<const T&>().get_sqlstate());
 template<typename T>
 using db2_get_warning_t = decltype(std::declval<const T&>().get_warning());
 
-// -------------------------------------------------------------------------
-// G.  LOB streaming
-// -------------------------------------------------------------------------
-
+// 9.7    LOB streaming
+//------------------------------------------------------------------------------
 // db2_lob_read_t
 //   detector: lob_read(const std::string&, std::size_t) method.
 template<typename T>
@@ -1480,10 +1512,8 @@ using db2_lob_write_t = decltype(std::declval<T&>().lob_write(
     std::declval<const char*>(),
     std::declval<std::size_t>()));
 
-// -------------------------------------------------------------------------
-// H.  array / row-set bulk insert
-// -------------------------------------------------------------------------
-
+// 9.8    array / row-set bulk insert
+//------------------------------------------------------------------------------
 // db2_array_insert_t
 //   detector: array_insert(const std::string&,
 // const std::vector<std::vector<std::string>>&) method.
@@ -1493,10 +1523,8 @@ using db2_array_insert_t = decltype(std::declval<T&>().array_insert(
     std::declval<const std::string&>(),
     std::declval<const std::vector<std::vector<std::string>>&>()));
 
-// -------------------------------------------------------------------------
-// I.  XML operations
-// -------------------------------------------------------------------------
-
+// 9.9    XML operations
+//------------------------------------------------------------------------------
 // db2_xml_insert_t
 //   detector: xml_insert(const std::string&, const std::string&)
 // method. inserts an XML document into an XML column.
@@ -1512,10 +1540,8 @@ template<typename T>
 using db2_xquery_t = decltype(std::declval<const T&>().xquery(
     std::declval<const std::string&>()));
 
-// -------------------------------------------------------------------------
-// J.  MERGE upsert
-// -------------------------------------------------------------------------
-
+// 9.10   MERGE upsert
+//------------------------------------------------------------------------------
 // db2_merge_t
 //   detector: merge(const std::string&) method.
 // executes a MERGE INTO ... statement.
@@ -1694,10 +1720,8 @@ struct is_db2_connection : djinterp::conjunction<
 // 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// -------------------------------------------------------------------------
-// A.  individual capability tags
-// -------------------------------------------------------------------------
-
+// 11.1   individual capability tags
+//------------------------------------------------------------------------------
 // db2_can_exec_params
 //   tagless trait: true if T has exec_params().
 template<typename T,
@@ -1798,10 +1822,8 @@ template<typename T>
 constexpr bool db2_can_merge<T,
     std::void_t<db2_merge_t<T>>> = true;
 
-// -------------------------------------------------------------------------
-// B.  compound capability tags
-// -------------------------------------------------------------------------
-
+// 11.2   compound capability tags
+//------------------------------------------------------------------------------
 // db2_does_named_statements
 //   tagless trait: true if T supports server-side named statements.
 template<typename T,
@@ -1929,10 +1951,8 @@ using enable_if_has_db2_merge =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// =============================================================================
-// A.   Core Db2 Connection Concepts
-// =============================================================================
-
+// 13.1   Core Db2 Connection Concepts
+//------------------------------------------------------------------------------
 // Db2_connection
 //   concept: constrains types implementing the IBM Db2 connection
 // interface. Suffixed with `_c` to avoid clashing with the
@@ -2014,10 +2034,8 @@ template<typename Type>
 concept db2_merge_connection =
     has_db2_merge<clean_t<Type>>::value;
 
-// =============================================================================
-// B.  Db2 Capability Concepts
-// =============================================================================
-
+// 13.2   Db2 Capability Concepts
+//------------------------------------------------------------------------------
 // db2_params_capable_connection
 //   concept: constrains types exposing exec_params(query, params).
 template<typename Type>
@@ -2078,11 +2096,8 @@ template<typename Type>
 concept db2_mergeable_connection =
     db2_can_merge<clean_t<Type>>;
 
-
-//==============================================================================
-// 100. Tagless Db2 Capability Concepts
-//==============================================================================
-
+// 13.3   Tagless Db2 Capability Concepts
+//------------------------------------------------------------------------------
 // db2_named_statement_full
 //   concept: constrains types satisfying the full tagless named-
 // statement capability set.

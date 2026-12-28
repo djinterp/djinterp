@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
     34. D_OCI_SQLT_BOL_V
     35. D_OCI_SQLT_XML_V
 2.  DOciSessionMode
-    ----------------
+    ---------------
     1.  D_OCI_SESSION_MODE_DEFAULT_MODE_V
     2.  D_OCI_SESSION_MODE_SYSDBA_V
     3.  D_OCI_SESSION_MODE_SYSOPER_V

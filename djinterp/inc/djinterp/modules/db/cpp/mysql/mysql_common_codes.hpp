@@ -27,14 +27,14 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DMysqlClientFlag
-    -----------------
+    ----------------
     1.  D_MYSQL_CLIENT_FLAG_NONE_V
     2.  D_MYSQL_CLIENT_FLAG_LONG_PASSWORD_V
     3.  D_MYSQL_CLIENT_FLAG_FOUND_ROWS_V

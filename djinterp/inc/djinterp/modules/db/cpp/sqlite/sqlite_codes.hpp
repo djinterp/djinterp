@@ -27,14 +27,14 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DSqliteOpenFlag
-    ----------------
+    ---------------
     1.  D_SQLITE_OPEN_FLAG_READONLY_V
     2.  D_SQLITE_OPEN_FLAG_READWRITE_V
     3.  D_SQLITE_OPEN_FLAG_CREATE_V

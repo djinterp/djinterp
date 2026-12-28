@@ -101,8 +101,17 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CASSANDRA COMPOSITE-KEY UTILITIES
+    ---------------------------------
+2.  CASSANDRA TABLE
+    ---------------
+*/
 
 #ifndef DJINTERP_DB_CASSANDRA_TABLE_HPP
 #define DJINTERP_DB_CASSANDRA_TABLE_HPP 1
@@ -139,7 +148,7 @@ NS_DB
 NS_CASSANDRA
 
     // =========================================================================
-    // I.   CASSANDRA COMPOSITE-KEY UTILITIES
+    // 1.  CASSANDRA COMPOSITE-KEY UTILITIES
     // =========================================================================
 
     // cassandra_value_to_key_string
@@ -226,7 +235,7 @@ NS_CASSANDRA
     }
 
     // =========================================================================
-    // II.  CASSANDRA TABLE
+    // 2.  CASSANDRA TABLE
     // =========================================================================
 
     // DCassandraTable

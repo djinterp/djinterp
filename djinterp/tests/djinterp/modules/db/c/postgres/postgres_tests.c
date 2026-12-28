@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -92,7 +92,7 @@
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // under test
-#include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h" // libpq
+#include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h"  // libpq
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
 

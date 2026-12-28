@@ -61,8 +61,17 @@
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arango_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ARANGODB COLLECTION KIND
+    ------------------------
+2.  ARANGO TABLE
+    ------------
+*/
 
 #ifndef DJINTERP_DB_ARANGODB_ARANGO_TABLE_HPP
 #define DJINTERP_DB_ARANGODB_ARANGO_TABLE_HPP 1
@@ -85,9 +94,10 @@ NS_DJINTERP
 NS_DB
 NS_ARANGODB
 
-    // =========================================================================
-    // I.   ARANGODB COLLECTION KIND
-    // =========================================================================
+
+//==============================================================================
+// 1.  ARANGODB COLLECTION KIND
+//==============================================================================
 
     // DArangoCollectionKind
     //   enumeration: distinguishes document collections (vertices /
@@ -99,9 +109,10 @@ NS_ARANGODB
         edge
     };
 
-    // =========================================================================
-    // II.  ARANGO TABLE
-    // =========================================================================
+
+//==============================================================================
+// 2.  ARANGO TABLE
+//==============================================================================
 
     // DArangoConnection
     //   class: forward declaration of the ArangoDB connection

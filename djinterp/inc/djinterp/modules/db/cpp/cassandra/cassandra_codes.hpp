@@ -27,14 +27,14 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_codes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DCassandraProtocolVersion
-    --------------------------
+    -------------------------
     1.  D_CASSANDRA_PROTOCOL_VERSION_AUTO_NEGOTIATE_V
     2.  D_CASSANDRA_PROTOCOL_VERSION_V3_V
     3.  D_CASSANDRA_PROTOCOL_VERSION_V4_V

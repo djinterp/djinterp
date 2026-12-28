@@ -50,8 +50,17 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ORACLE IDENTIFIER QUOTING
+    -------------------------
+2.  ORACLE TABLE
+    ------------
+*/
 
 #ifndef DJINTERP_DB_ORACLE_TABLE_HPP
 #define DJINTERP_DB_ORACLE_TABLE_HPP 1
@@ -74,9 +83,10 @@ NS_DJINTERP
 NS_DB
 NS_ORACLE
 
-    // =========================================================================
-    // I.   ORACLE IDENTIFIER QUOTING
-    // =========================================================================
+
+//==============================================================================
+// 1.  ORACLE IDENTIFIER QUOTING
+//==============================================================================
 
     // oracle_quote
     //   function: wraps an identifier in double quotes for Oracle SQL.
@@ -108,9 +118,10 @@ NS_ORACLE
         return result;
     }
 
-    // =========================================================================
-    // II.  ORACLE TABLE
-    // =========================================================================
+
+//==============================================================================
+// 2.  ORACLE TABLE
+//==============================================================================
 
     // DOracleConnection
     //   class: forward declaration of the Oracle connection implementation.
