@@ -300,6 +300,8 @@ struct dj_test_suite
     size_t                         module_last;      // its last test, or NONE
     unsigned long                  row_limit;        // the spec row's own limit
     const char*                    row_tags;         // its node's own tags
+    size_t                         row_case;         // the case its test runs,
+                                                     // or NONE for every one
     void*                          junit;            // the JUnit report's state
     void*                          watchdog;         // the watchdog's state
     size_t                         scope;            // the run's scope's depth
@@ -505,6 +507,15 @@ d_internal_test_suite_join(
     struct dj_test_suite* _suite,
     const char*           _a,
     const char*           _b
+);
+
+// a row's function run for its cases, defined in section 18, which the spec
+// runner and a child process call
+static
+bool
+d_internal_test_suite_cases(
+    struct dj_test_suite*           _suite,
+    const struct dj_test_case_spec* _case
 );
 
 // a check's values, kept and cut, and their lines, defined in section 15
@@ -3168,6 +3179,7 @@ d_test_suite_new(void)
     suite->open_last   = D_INTERNAL_TEST_SUITE_NONE;
     suite->block_last  = D_INTERNAL_TEST_SUITE_NONE;
     suite->module_last = D_INTERNAL_TEST_SUITE_NONE;
+    suite->row_case    = D_INTERNAL_TEST_SUITE_NONE;
 
     // the run's scope, which a setup's changes last for (test_scope.h)
     suite->scope       = d_test_scope_open();
@@ -3293,6 +3305,7 @@ d_test_suite_options_init(
     _options->value_format    = NULL;
     _options->value_context   = NULL;
     _options->xpass_fails     = (D_INTERNAL_TEST_SUITE_XPASS_FAILS != 0);
+    _options->each            = D_INTERNAL_TEST_SUITE_EACH;
 
     return;
 }
@@ -3324,7 +3337,8 @@ d_internal_test_suite_usage(
         "          [--split=HOW] [--output-file=PATH] [--list]\n"
         "          [--shuffle] [--seed=N] [--state=PATH]\n"
         "          [--rerun-failed] [--failed-first]\n"
-        "          [--value-width=N] [--xpass=WHAT] [--help]\n",
+        "          [--value-width=N] [--xpass=WHAT] [--each=HOW]\n"
+        "          [--help]\n",
         (_program) ? _program : "tests");
 
     // the flags, in two pieces, each within C99's 4095 characters
@@ -3358,6 +3372,9 @@ d_internal_test_suite_usage(
         "                      to 65535 (72 by default), or 0 for all\n"
         "  --xpass=WHAT        fail (the default) or pass: what a test\n"
         "                      expected to fail that passes does\n"
+        "  --each=HOW          tests (the default), each case of a table\n"
+        "                      a test of its own, or loop, every case in\n"
+        "                      one test, its failed checks labelled\n"
         "  --output=WHERE      write the report to stdout (the default),\n"
         "                      stderr, none (no report) or a file's path\n"
         "  --color=WHEN        auto (on a terminal, the default), always\n"
@@ -3832,6 +3849,24 @@ d_internal_test_suite_parse_check_setting(
     const char*                   _arg
 )
 {
+    // how a table's cases run: a test a case, or in one test
+    if (strncmp(_arg,
+                "--each=",
+                7) == 0)
+    {
+        const bool tests = (strcmp(_arg + 7,
+                                   "tests") == 0);
+        const bool loop  = (strcmp(_arg + 7,
+                                   "loop") == 0);
+
+        _options->each = (tests) ? D_TEST_EACH_TESTS
+                       : (loop) ? D_TEST_EACH_LOOP
+                       : _options->each;
+
+        return ( (tests) ||
+                 (loop) ) ? 1 : 0;
+    }
+
     // what a test expected to fail that passes does
     if (strncmp(_arg,
                 "--xpass=",
@@ -4880,6 +4915,66 @@ d_internal_test_suite_count_outside(
 }
 
 /**
+ * @brief A check's message as made in the labelled cases entered
+ *        (test_each.h): their label, and the message after it.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in,out] _suite    the suite, which counts an error when memory runs
+ *                          out.
+ * @param[in]     _message  the check's message; may be `NULL`.
+ * @return "case NAME" or "case NAME: message"; `NULL` outside every labelled
+ *         case, or with no memory, the message then left as it is.
+ */
+static
+char*
+d_internal_test_suite_labelled(
+    struct dj_test_suite* _suite,
+    const char*           _message
+)
+{
+    char         label[D_TEST_EACH_LABEL_MAX] = {0};
+    const size_t length                       =
+        d_test_each_label(label,
+                          sizeof(label));
+
+    // no labelled case
+    if (length == 0u)
+    {
+        return NULL;
+    }
+
+    const size_t room = length + 3u + ((_message) ? strlen(_message) : 0u);
+    char* const  text = (char*)malloc(room);
+
+    // no memory: the message goes unlabelled
+    if (!text)
+    {
+        _suite->error = true;
+
+        return NULL;
+    }
+
+    // the label, and the message after it
+    if (_message)
+    {
+        (void)snprintf(text,
+                       room,
+                       "%s: %s",
+                       label,
+                       _message);
+    }
+    else
+    {
+        memcpy(text,
+               label,
+               length + 1u);
+    }
+
+    return text;
+}
+
+/**
  * @brief Counts a check against the open test, opening one first if none is,
  *        and keeps its values with it.
  *
@@ -4958,7 +5053,13 @@ d_internal_test_suite_count_values(
         }
     }
 
-    const struct dj_test_suite_record* kept = NULL;
+    const struct dj_test_suite_record* kept     = NULL;
+    char* const                        labelled =
+        d_internal_test_suite_labelled(_suite,
+                                       _message);
+
+    // a check made in a labelled case says which (test_each.h)
+    _message = (labelled) ? labelled : _message;
 
     // a failing check is always kept; a passing one at --checks
     if ( (!_result) ||
@@ -4993,6 +5094,8 @@ d_internal_test_suite_count_values(
                                    D_TEST_EVENT_CHECK_FAILED,
                                    &check);
     }
+
+    free(labelled);
 
     return _result;
 }
@@ -5463,7 +5566,9 @@ d_test_suite_set_check_sink(
         const size_t                failed  =
             _suite->nodes[index].checks_failed;
         const size_t                changes = d_test_scope_changes();
-        const bool                  returned = _case->fn();
+        const bool                  returned =
+            d_internal_test_suite_cases(_suite,
+                                        _case);
 
         // its own changes undone, its cleanups run, and what it leaked
         // judged here, where it was leaked; its directory is left for the
@@ -5989,7 +6094,8 @@ d_test_suite_set_check_sink(
         // no pipe, or no child: the test runs here
         if (pipe(fds) != 0)
         {
-            return _case->fn();
+            return d_internal_test_suite_cases(_suite,
+                                               _case);
         }
 
         const pid_t child = fork();
@@ -6000,7 +6106,8 @@ d_test_suite_set_check_sink(
             close(fds[0]);
             close(fds[1]);
 
-            return _case->fn();
+            return d_internal_test_suite_cases(_suite,
+                                               _case);
         }
 
         // the child runs the test and sends what it recorded
@@ -6118,9 +6225,11 @@ d_internal_test_suite_run_case(
         (_suite->options.timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE)
             ? d_internal_test_suite_isolate(_suite,
                                             _case)
-            : _case->fn();
+            : d_internal_test_suite_cases(_suite,
+                                          _case);
 #else
-        _case->fn();
+        d_internal_test_suite_cases(_suite,
+                                    _case);
 #endif  // D_TEST_SUITE_HAS_ISOLATE
 
     dj_internal_test_suite_current = outer;
@@ -6422,6 +6531,230 @@ d_internal_test_suite_arrange(
 }
 
 /**
+ * @brief A test's name for a case of its row's: the row's name, and the
+ *        case's in brackets, name[case] (test_each.h).
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in] _test   the row.
+ * @param[in] _index  the case.
+ * @return the name, or `NULL` with no memory.
+ */
+static
+char*
+d_internal_test_suite_case_name(
+    const struct dj_test_case_spec* _test,
+    size_t                          _index
+)
+{
+    struct dj_test_each_cursor cursor = d_test_each_cursor(_test->each,
+                                                           false);
+    const char* const          name   = (_test->name) ? _test->name : "";
+
+    // the case's name, or its index where the source has not the case
+    if (!d_test_each_seek(&cursor,
+                          _index))
+    {
+        (void)snprintf(cursor.name,
+                       sizeof(cursor.name),
+                       "%lu",
+                       (unsigned long)_index);
+    }
+
+    d_test_each_close(&cursor);
+
+    const size_t room = strlen(name) + strlen(cursor.name) + 3u;
+    char* const  text = (char*)malloc(room);
+
+    // name[case]
+    if (text)
+    {
+        (void)snprintf(text,
+                       room,
+                       "%s[%s]",
+                       name,
+                       cursor.name);
+    }
+
+    return text;
+}
+
+/**
+ * @brief Runs one test of a spec block, when the filter selects it, opening
+ *        the module and the block first where they are not open.
+ *
+ * @param[in,out] _suite        the suite.
+ * @param[in]     _module       the module's spec.
+ * @param[in]     _block        the block's spec.
+ * @param[in]     _test         the row.
+ * @param[in]     _name         the test's name: the row's, or name[case].
+ * @param[in]     _case         the case it runs, or NONE for every case.
+ * @param[in,out] _block_open   whether the block is open; set when it opens.
+ * @param[in,out] _module_open  whether the module is open; set when it opens.
+ * @return `false` when a node could not be opened, which ends the module.
+ */
+static
+bool
+d_internal_test_suite_add_test(
+    struct dj_test_suite*             _suite,
+    const struct dj_test_module_spec* _module,
+    const struct dj_test_block_spec*  _block,
+    const struct dj_test_case_spec*   _test,
+    const char*                       _name,
+    size_t                            _case,
+    bool*                             _block_open,
+    bool*                             _module_open
+)
+{
+    char* const tags   = d_internal_test_suite_spec_tags(_suite,
+                                                         _module,
+                                                         _block,
+                                                         _test);
+    const bool  picked =
+        d_internal_test_suite_selected(_suite->options.filter,
+                                       d_internal_test_suite_rerun(_suite),
+                                       _module->name,
+                                       _block->name,
+                                       _name,
+                                       tags);
+
+    free(tags);
+
+    // a test the filter leaves out opens nothing
+    if (!picked)
+    {
+        return true;
+    }
+
+    // the module opens with its first selected test, with its hooks
+    if (!*_module_open)
+    {
+        _suite->next_setup    = _module->setup;
+        _suite->next_teardown = _module->teardown;
+        _suite->row_tags      = _module->tags;
+        *_module_open = d_internal_test_suite_open(
+                            _suite,
+                            D_INTERNAL_TEST_SUITE_KIND_MODULE,
+                            _module->name,
+                            _module->descriptor);
+    }
+
+    // the block opens with its first selected test, with its hooks
+    if (!*_block_open)
+    {
+        _suite->pending.setup       = _block->setup;
+        _suite->pending.teardown    = _block->teardown;
+        _suite->pending.before_each = _block->before_each;
+        _suite->pending.after_each  = _block->after_each;
+        _suite->row_tags            = _block->tags;
+        *_block_open =
+            d_internal_test_suite_open(_suite,
+                                       D_INTERNAL_TEST_SUITE_KIND_BLOCK,
+                                       _block->name,
+                                       _block->descriptor);
+    }
+
+    // the row's own limit and tags, for the test it opens
+    _suite->row_limit = _test->timeout_ms;
+    _suite->row_tags  = _test->tags;
+
+    const bool held = ( (*_module_open)  &&
+                        (*_block_open)   &&
+                        (d_internal_test_suite_open(
+                             _suite,
+                             D_INTERNAL_TEST_SUITE_KIND_TEST,
+                             _name,
+                             _test->descriptor)) );
+
+    _suite->row_limit = 0;
+
+    // a node that could not be opened ends the module
+    if (held)
+    {
+        _suite->row_case = _case;
+        d_internal_test_suite_run_case(_suite,
+                                       _test);
+        _suite->row_case = D_INTERNAL_TEST_SUITE_NONE;
+    }
+
+    return held;
+}
+
+/**
+ * @brief Runs a spec row: one test, or, for a row run for each case of a
+ *        table in a run of a test a case, a test for each case, name[case]
+ *        (test_each.h).
+ *
+ * @param[in,out] _suite        the suite.
+ * @param[in]     _module       the module's spec.
+ * @param[in]     _block        the block's spec.
+ * @param[in]     _test         the row.
+ * @param[in,out] _block_open   whether the block is open; set when it opens.
+ * @param[in,out] _module_open  whether the module is open; set when it opens.
+ * @return `false` when a node could not be opened, or a name made, which
+ *         ends the module.
+ *
+ * A table with no case runs as one test, which is skipped.
+ */
+static
+bool
+d_internal_test_suite_add_row(
+    struct dj_test_suite*             _suite,
+    const struct dj_test_module_spec* _module,
+    const struct dj_test_block_spec*  _block,
+    const struct dj_test_case_spec*   _test,
+    bool*                             _block_open,
+    bool*                             _module_open
+)
+{
+    const size_t cases = ( (_test->each) &&
+                           (_suite->options.each == D_TEST_EACH_TESTS) )
+                             ? d_test_each_count(_test->each)
+                             : 0u;
+    bool         held  = true;
+
+    // one test
+    if (cases == 0u)
+    {
+        return d_internal_test_suite_add_test(_suite,
+                                              _module,
+                                              _block,
+                                              _test,
+                                              _test->name,
+                                              D_INTERNAL_TEST_SUITE_NONE,
+                                              _block_open,
+                                              _module_open);
+    }
+
+    // a test a case
+    for (size_t i = 0; ( (held) && (i < cases) ); i++)
+    {
+        char* const name = d_internal_test_suite_case_name(_test,
+                                                           i);
+
+        // no memory for its name
+        if (!name)
+        {
+            _suite->error = true;
+
+            return false;
+        }
+
+        held = d_internal_test_suite_add_test(_suite,
+                                              _module,
+                                              _block,
+                                              _test,
+                                              name,
+                                              i,
+                                              _block_open,
+                                              _module_open);
+        free(name);
+    }
+
+    return held;
+}
+
+/**
  * @brief Runs a spec block's tests the filter selects, in the run's order,
  *        opening the module and the block with the first.
  *
@@ -6451,79 +6784,16 @@ d_internal_test_suite_add_block(
     bool          block_open = false;
     bool          held       = true;
 
-    // each test of the block, in the run's order
+    // each row of the block, in the run's order
     for (size_t i = 0; ( (held) && (i < _block->count) ); i++)
     {
-        const struct dj_test_case_spec* const test =
-            &_block->tests[(order) ? order[i] : i];
-
-        char* const tags = d_internal_test_suite_spec_tags(_suite,
-                                                           _module,
-                                                           _block,
-                                                           test);
-        const bool  picked =
-            d_internal_test_suite_selected(_suite->options.filter,
-                                           d_internal_test_suite_rerun(
-                                               _suite),
-                                           _module->name,
-                                           _block->name,
-                                           test->name,
-                                           tags);
-
-        free(tags);
-
-        // a test the filter leaves out opens nothing
-        if (!picked)
-        {
-            continue;
-        }
-
-        // the module opens with its first selected test, with its hooks
-        if (!*_module_open)
-        {
-            _suite->next_setup    = _module->setup;
-            _suite->next_teardown = _module->teardown;
-            _suite->row_tags      = _module->tags;
-            *_module_open = d_internal_test_suite_open(
-                                _suite,
-                                D_INTERNAL_TEST_SUITE_KIND_MODULE,
-                                _module->name,
-                                _module->descriptor);
-        }
-
-        // the block opens with its first selected test, with its hooks
-        if (!block_open)
-        {
-            _suite->pending.setup       = _block->setup;
-            _suite->pending.teardown    = _block->teardown;
-            _suite->pending.before_each = _block->before_each;
-            _suite->pending.after_each  = _block->after_each;
-            _suite->row_tags            = _block->tags;
-            block_open =
-                d_internal_test_suite_open(_suite,
-                                           D_INTERNAL_TEST_SUITE_KIND_BLOCK,
-                                           _block->name,
-                                           _block->descriptor);
-        }
-
-        // the row's own limit and tags, for the test it opens
-        _suite->row_limit = test->timeout_ms;
-        _suite->row_tags  = test->tags;
-        held              = ( (*_module_open)  &&
-                              (block_open)     &&
-                              (d_internal_test_suite_open(
-                                   _suite,
-                                   D_INTERNAL_TEST_SUITE_KIND_TEST,
-                                   test->name,
-                                   test->descriptor)) );
-        _suite->row_limit = 0;
-
-        // a node that could not be opened ends the module
-        if (held)
-        {
-            d_internal_test_suite_run_case(_suite,
-                                           test);
-        }
+        held = d_internal_test_suite_add_row(
+                   _suite,
+                   _module,
+                   _block,
+                   &_block->tests[(order) ? order[i] : i],
+                   &block_open,
+                   _module_open);
     }
 
     free(order);
@@ -10569,6 +10839,74 @@ d_internal_test_suite_run_seed(
 }
 
 /**
+ * @brief Lists a spec row's tests the filter picks: the row's, or, in a run
+ *        of a test a case, each of its cases', name[case].
+ *
+ * @param[in] _out     the destination.
+ * @param[in] _filter  the filter.
+ * @param[in] _rerun   a rerun's state, or `NULL`.
+ * @param[in] _each    whether each case is a test of its own.
+ * @param[in] _module  the module's spec.
+ * @param[in] _block   the block's spec.
+ * @param[in] _test    the row.
+ */
+static
+void
+d_internal_test_suite_list_row(
+    const struct dj_test_suite_out*   _out,
+    const char*                       _filter,
+    const struct dj_test_state*       _rerun,
+    bool                              _each,
+    const struct dj_test_module_spec* _module,
+    const struct dj_test_block_spec*  _block,
+    const struct dj_test_case_spec*   _test
+)
+{
+    char* const  tags  = d_internal_test_suite_spec_tags(NULL,
+                                                         _module,
+                                                         _block,
+                                                         _test);
+    const size_t cases = ( (_each) &&
+                           (_test->each) ) ? d_test_each_count(_test->each)
+                                           : 0u;
+
+    // the row's test, or each case's
+    for (size_t i = 0; ( (i < cases) ||
+                         ( (cases == 0u) &&
+                           (i == 0u) ) ); i++)
+    {
+        char* const       made = (cases != 0u)
+                                     ? d_internal_test_suite_case_name(_test,
+                                                                       i)
+                                     : NULL;
+        const char* const name = (made) ? made
+                               : (_test->name) ? _test->name : "";
+
+        // a test the filter picks
+        if (d_internal_test_suite_selected(_filter,
+                                           _rerun,
+                                           _module->name,
+                                           _block->name,
+                                           name,
+                                           tags))
+        {
+            d_internal_test_suite_out_printf(
+                _out,
+                "%s/%s/%s\n",
+                (_module->name) ? _module->name : "",
+                (_block->name) ? _block->name : "",
+                name);
+        }
+
+        free(made);
+    }
+
+    free(tags);
+
+    return;
+}
+
+/**
  * @brief Names the tests a spec run would run, a path a line, in its order,
  *        and runs none: no hook, listener or test function is called.
  *
@@ -10641,34 +10979,14 @@ d_internal_test_suite_list_specs(
 
             for (size_t i = 0; i < block->count; i++)
             {
-                const struct dj_test_case_spec* const test =
-                    &block->tests[(tests) ? tests[i] : i];
-
-                char* const tags   = d_internal_test_suite_spec_tags(
-                                         NULL,
-                                         module,
-                                         block,
-                                         test);
-                const bool  picked = d_internal_test_suite_selected(
-                                         filter,
-                                         rerun,
-                                         module->name,
-                                         block->name,
-                                         test->name,
-                                         tags);
-
-                free(tags);
-
-                // a test the filter picks
-                if (picked)
-                {
-                    d_internal_test_suite_out_printf(
-                        _out,
-                        "%s/%s/%s\n",
-                        (module->name) ? module->name : "",
-                        (block->name) ? block->name : "",
-                        (test->name) ? test->name : "");
-                }
+                d_internal_test_suite_list_row(
+                    _out,
+                    filter,
+                    rerun,
+                    (_options->each == D_TEST_EACH_TESTS),
+                    module,
+                    block,
+                    &block->tests[(tests) ? tests[i] : i]);
             }
 
             free(tests);
@@ -12894,6 +13212,13 @@ d_test_suite_take_stop(void)
         { "always", (int64_t)D_TEST_SUITE_KEEP_TEMP_ALWAYS }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_each_names[] =
+    {
+        { "loop",  (int64_t)D_TEST_EACH_LOOP },
+        { "tests", (int64_t)D_TEST_EACH_TESTS }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -13042,7 +13367,12 @@ d_test_suite_take_stop(void)
         D_OPTION_ENV_BOOL_KNOB("xpass_fails",
                                D_CFG_TEST_XPASS_FAILS,
                                "a test expected to fail that passes fails "
-                               "the run")
+                               "the run"),
+        D_OPTION_ENV_CHOICE_KNOB("each",
+                                 dj_internal_each_names,
+                                 D_CFG_TEST_EACH,
+                                 "how a table's cases run: tests, a test a "
+                                 "case, or loop, in one test")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -13486,6 +13816,11 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "xpass_fails",
                                     _out->xpass_fails);
+        _out->each            = (int)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "each",
+                                    (int64_t)_out->each);
 
         // a width too narrow for a cut's marks is the narrowest that fits
         if ( (_out->value_width != 0u) &&
@@ -16884,6 +17219,7 @@ d_internal_test_tree_make(
         _tree->cases[i].fn         = r->fn;
         _tree->cases[i].timeout_ms = r->timeout_ms;
         _tree->cases[i].tags       = r->tags;
+        _tree->cases[i].each       = r->each;
         _tree->blocks[b - 1u].count++;
     }
 
@@ -18892,4 +19228,757 @@ d_test_has_tag(
     }
 
     return false;
+}
+
+
+//==============================================================================
+// 18. CASES FROM A TABLE
+//==============================================================================
+
+// dj_internal_test_each_now
+//   variable: the cursor whose case is entered, the innermost; NULL outside
+// every case. A cursor gives back the one it found when it closes.
+static const struct dj_test_each_cursor* dj_internal_test_each_now = NULL;
+
+// D_INTERNAL_TEST_EACH_PART
+//   constant: the scratch bytes each part of a product keeps for its case.
+#define D_INTERNAL_TEST_EACH_PART  32u
+
+// D_INTERNAL_TEST_EACH_HEAD
+//   constant: the scratch bytes a product's case, its parts' pointers, takes
+// before its parts' own room.
+#define D_INTERNAL_TEST_EACH_HEAD                                              \
+    (D_TEST_EACH_PARTS_MAX * sizeof(const void*))
+
+/*
+d_test_each_count
+  A source counted when the run starts counts itself.
+*/
+size_t
+d_test_each_count(
+    const struct dj_test_each* _each
+)
+{
+    // no source, no case
+    if (!_each)
+    {
+        return 0u;
+    }
+
+    return (_each->count_of) ? _each->count_of(_each->source)
+                             : _each->count;
+}
+
+/*
+d_test_each_at
+  A table's case is its element; any other source's, what its `at` gives.
+*/
+const void*
+d_test_each_at(
+    const struct dj_test_each* _each,
+    size_t                     _index,
+    void*                      _scratch,
+    size_t                     _size
+)
+{
+    // no source, no case
+    if ( (!_each) ||
+         (!_each->source) )
+    {
+        return NULL;
+    }
+
+    // a source that gives its cases
+    if (_each->at)
+    {
+        return _each->at(_each->source,
+                         _index,
+                         _scratch,
+                         _size);
+    }
+
+    // a table's element, within it
+    if (_index >= _each->count)
+    {
+        return NULL;
+    }
+
+    return (const void*)((const unsigned char*)_each->source +
+                         (_index * _each->size));
+}
+
+/*
+d_test_each_case_name
+  A name the source's function cannot give is the case's index.
+*/
+size_t
+d_test_each_case_name(
+    const struct dj_test_each* _each,
+    const void*                _case,
+    size_t                     _index,
+    char*                      _buffer,
+    size_t                     _size
+)
+{
+    // no room
+    if ( (!_buffer) ||
+         (_size == 0u) )
+    {
+        return 0u;
+    }
+
+    _buffer[0] = '\0';
+
+    // the source's own name for it
+    if ( (_each)        &&
+         (_each->name)  &&
+         (_case)        &&
+         (_each->name(_each->source,
+                      _case,
+                      _index,
+                      _buffer,
+                      _size) >= 0) )
+    {
+        _buffer[_size - 1u] = '\0';
+
+        return strlen(_buffer);
+    }
+
+    (void)snprintf(_buffer,
+                   _size,
+                   "%lu",
+                   (unsigned long)_index);
+
+    return strlen(_buffer);
+}
+
+/*
+d_test_each_range_at
+  The value is worked in unsigned arithmetic, so a range that runs past the
+type wraps rather than overflowing.
+*/
+const void*
+d_test_each_range_at(
+    const void* _source,
+    size_t      _index,
+    void*       _scratch,
+    size_t      _size
+)
+{
+    const struct dj_test_range* const range =
+        (const struct dj_test_range*)_source;
+    dj_test_int                       value = 0;
+
+    // no range, or no room
+    if ( (!range)     ||
+         (!_scratch)  ||
+         (_size < sizeof(value)) )
+    {
+        return NULL;
+    }
+
+    value = (dj_test_int)((dj_test_uint)range->first +
+                          ((dj_test_uint)range->step *
+                           (dj_test_uint)_index));
+    memcpy(_scratch,
+           &value,
+           sizeof(value));
+
+    return _scratch;
+}
+
+/*
+d_test_each_range_name
+  A value in decimal.
+*/
+int
+d_test_each_range_name(
+    const void* _source,
+    const void* _case,
+    size_t      _index,
+    char*       _buffer,
+    size_t      _size
+)
+{
+    dj_test_int value = 0;
+
+    (void)_source;
+    (void)_index;
+
+    // nothing to name, or no room
+    if ( (!_case)    ||
+         (!_buffer)  ||
+         (_size == 0u) )
+    {
+        return -1;
+    }
+
+    memcpy(&value,
+           _case,
+           sizeof(value));
+
+    return snprintf(_buffer,
+                    _size,
+                    "%lld",
+                    (long long)value);
+}
+
+/*
+d_test_each_product_count
+  The parts' counts multiplied, checked, so a product too large to count is
+none at all.
+*/
+size_t
+d_test_each_product_count(
+    const void* _source
+)
+{
+    const struct dj_test_product* const product =
+        (const struct dj_test_product*)_source;
+    size_t                              count   = 1u;
+
+    // no product, or too many parts
+    if ( (!product)              ||
+         (!product->parts)       ||
+         (product->count == 0u)  ||
+         (product->count > D_TEST_EACH_PARTS_MAX) )
+    {
+        return 0u;
+    }
+
+    // each part's count, multiplied
+    for (size_t k = 0; k < product->count; k++)
+    {
+        size_t       next = 0;
+        const size_t part = d_test_each_count(product->parts[k]);
+
+        // a part with no case, or a count past size_t
+        if ( (part == 0u) ||
+             (d_ckd_mul(&next,
+                        count,
+                        part)) )
+        {
+            return 0u;
+        }
+
+        count = next;
+    }
+
+    return count;
+}
+
+/*
+d_test_each_product_at
+  The index read as one digit a part, the last part's changing fastest; each
+part's case made in its own slice of the room after the pointers.
+*/
+const void*
+d_test_each_product_at(
+    const void* _source,
+    size_t      _index,
+    void*       _scratch,
+    size_t      _size
+)
+{
+    const struct dj_test_product* const product =
+        (const struct dj_test_product*)_source;
+    size_t                              rest    = _index;
+
+    // no product, too many parts, or too little room
+    if ( (!product)                                ||
+         (!product->parts)                         ||
+         (!_scratch)                               ||
+         (product->count == 0u)                    ||
+         (product->count > D_TEST_EACH_PARTS_MAX)  ||
+         (_size < D_INTERNAL_TEST_EACH_HEAD +
+                  (product->count * D_INTERNAL_TEST_EACH_PART)) )
+    {
+        return NULL;
+    }
+
+    const void** const   tuple = (const void**)_scratch;
+    unsigned char* const room  = (unsigned char*)_scratch +
+                                 D_INTERNAL_TEST_EACH_HEAD;
+
+    // each part's case, the last part first
+    for (size_t k = product->count; k-- > 0u; )
+    {
+        const size_t count = d_test_each_count(product->parts[k]);
+
+        // a part with no case
+        if (count == 0u)
+        {
+            return NULL;
+        }
+
+        tuple[k] = d_test_each_at(product->parts[k],
+                                  rest % count,
+                                  room + (k * D_INTERNAL_TEST_EACH_PART),
+                                  D_INTERNAL_TEST_EACH_PART);
+        rest    /= count;
+
+        // a part without its case
+        if (!tuple[k])
+        {
+            return NULL;
+        }
+    }
+
+    // past the product's last case
+    return (rest == 0u) ? _scratch : NULL;
+}
+
+/*
+d_test_each_product_name
+  Each part's name, as the part names its case, joined with '-'.
+*/
+int
+d_test_each_product_name(
+    const void* _source,
+    const void* _case,
+    size_t      _index,
+    char*       _buffer,
+    size_t      _size
+)
+{
+    const struct dj_test_product* const product =
+        (const struct dj_test_product*)_source;
+    const void* const* const            tuple   = (const void* const*)_case;
+    size_t                              digits[D_TEST_EACH_PARTS_MAX];
+    size_t                              rest    = _index;
+    size_t                              at      = 0;
+
+    // nothing to name, or no room
+    if ( (!product)              ||
+         (!tuple)                ||
+         (!_buffer)              ||
+         (_size == 0u)           ||
+         (product->count == 0u)  ||
+         (product->count > D_TEST_EACH_PARTS_MAX) )
+    {
+        return -1;
+    }
+
+    // each part's index, the last part's changing fastest
+    for (size_t k = product->count; k-- > 0u; )
+    {
+        const size_t count = d_test_each_count(product->parts[k]);
+
+        digits[k] = (count != 0u) ? (rest % count) : 0u;
+        rest      = (count != 0u) ? (rest / count) : 0u;
+    }
+
+    _buffer[0] = '\0';
+
+    // each part's name, joined
+    for (size_t k = 0; k < product->count; k++)
+    {
+        char part[D_TEST_EACH_NAME_MAX] = {0};
+
+        (void)d_test_each_case_name(product->parts[k],
+                                    tuple[k],
+                                    digits[k],
+                                    part,
+                                    sizeof(part));
+
+        at += (size_t)snprintf(_buffer + at,
+                               (at < _size) ? (_size - at) : 0u,
+                               (k == 0u) ? "%s" : "-%s",
+                               part);
+
+        // the rest would not fit
+        if (at >= _size)
+        {
+            _buffer[_size - 1u] = '\0';
+
+            return (int)at;
+        }
+    }
+
+    return (int)at;
+}
+
+/*
+d_test_each_cursor
+  A cursor before its first case; it keeps the case entered now, to give it
+back.
+*/
+struct dj_test_each_cursor
+d_test_each_cursor(
+    const struct dj_test_each* _each,
+    bool                       _labelled
+)
+{
+    struct dj_test_each_cursor cursor;
+
+    memset(&cursor,
+           0,
+           sizeof(cursor));
+    cursor.each     = _each;
+    cursor.count    = d_test_each_count(_each);
+    cursor.labelled = _labelled;
+    cursor.outer    = dj_internal_test_each_now;
+
+    return cursor;
+}
+
+/*
+d_test_each_seek
+  The case is made in the cursor's scratch where the source makes it, named,
+and entered.
+*/
+bool
+d_test_each_seek(
+    struct dj_test_each_cursor* _cursor,
+    size_t                      _index
+)
+{
+    // no cursor, no source, or no such case
+    if ( (!_cursor)        ||
+         (!_cursor->each)  ||
+         (_index >= _cursor->count) )
+    {
+        return false;
+    }
+
+    const void* const item = d_test_each_at(_cursor->each,
+                                            _index,
+                                            _cursor->scratch.bytes,
+                                            sizeof(_cursor->scratch.bytes));
+
+    // a source without the case
+    if (!item)
+    {
+        return false;
+    }
+
+    _cursor->index   = _index;
+    _cursor->item    = item;
+    _cursor->entered = true;
+    (void)d_test_each_case_name(_cursor->each,
+                                item,
+                                _index,
+                                _cursor->name,
+                                sizeof(_cursor->name));
+    dj_internal_test_each_now = _cursor;
+
+    return true;
+}
+
+/*
+d_test_each_next
+  Past the last case, the cursor closes, and the case it found is entered
+again.
+*/
+bool
+d_test_each_next(
+    struct dj_test_each_cursor* _cursor
+)
+{
+    // no cursor
+    if (!_cursor)
+    {
+        return false;
+    }
+
+    // the next case, or the end
+    if (!d_test_each_seek(_cursor,
+                          (_cursor->entered) ? (_cursor->index + 1u) : 0u))
+    {
+        d_test_each_close(_cursor);
+
+        return false;
+    }
+
+    return true;
+}
+
+/*
+d_test_each_resume
+  A test that returns from inside a loop of its own leaves the loop's case
+entered; the runner's cursor takes its place back.
+*/
+void
+d_test_each_resume(
+    const struct dj_test_each_cursor* _cursor
+)
+{
+    // no cursor
+    if (!_cursor)
+    {
+        return;
+    }
+
+    dj_internal_test_each_now = (_cursor->entered) ? _cursor
+                                                   : _cursor->outer;
+
+    return;
+}
+
+/*
+d_test_each_close
+  The case found when the cursor was made is entered again.
+*/
+void
+d_test_each_close(
+    struct dj_test_each_cursor* _cursor
+)
+{
+    // no cursor
+    if (!_cursor)
+    {
+        return;
+    }
+
+    _cursor->entered          = false;
+    _cursor->item             = NULL;
+    dj_internal_test_each_now = _cursor->outer;
+
+    return;
+}
+
+/*
+d_test_each_label
+  The labelled cases entered, from the innermost out, written outermost
+first.
+*/
+size_t
+d_test_each_label(
+    char*  _buffer,
+    size_t _size
+)
+{
+    const struct dj_test_each_cursor* chain[16];
+    size_t                            count = 0;
+    size_t                            at    = 0;
+
+    // no room
+    if ( (!_buffer) ||
+         (_size == 0u) )
+    {
+        return 0u;
+    }
+
+    _buffer[0] = '\0';
+
+    // the labelled cases entered, innermost first
+    for (const struct dj_test_each_cursor* c = dj_internal_test_each_now;
+         ( (c) &&
+           (count < 16u) );
+         c = c->outer)
+    {
+        if ( (c->labelled) &&
+             (c->entered) )
+        {
+            chain[count++] = c;
+        }
+    }
+
+    // none
+    if (count == 0u)
+    {
+        return 0u;
+    }
+
+    at = (size_t)snprintf(_buffer,
+                          _size,
+                          "case ");
+
+    // outermost first, joined with '/'
+    for (size_t k = count; ( (k-- > 0u) &&
+                             (at < _size) ); )
+    {
+        at += (size_t)snprintf(_buffer + at,
+                               _size - at,
+                               ((k + 1u) == count) ? "%s" : "/%s",
+                               chain[k]->name);
+    }
+
+    _buffer[_size - 1u] = '\0';
+
+    return strlen(_buffer);
+}
+
+/*
+d_test_param
+  The case of the cursor entered last.
+*/
+const void*
+d_test_param(void)
+{
+    return (dj_internal_test_each_now) ? dj_internal_test_each_now->item
+                                       : NULL;
+}
+
+/*
+d_test_param_index
+  Its index.
+*/
+size_t
+d_test_param_index(void)
+{
+    return (dj_internal_test_each_now) ? dj_internal_test_each_now->index
+                                       : 0u;
+}
+
+/*
+d_test_param_name
+  Its name.
+*/
+const char*
+d_test_param_name(void)
+{
+    return (dj_internal_test_each_now) ? dj_internal_test_each_now->name
+                                       : "";
+}
+
+/*
+d_test_param_part
+  A part of a product's case: the pointer the product made for it.
+*/
+const void*
+d_test_param_part(
+    size_t _part
+)
+{
+    const struct dj_test_each_cursor* const now = dj_internal_test_each_now;
+
+    // not a product's case
+    if ( (!now)                                      ||
+         (!now->item)                                ||
+         (!now->each)                                ||
+         (now->each->at != &d_test_each_product_at)  ||
+         (_part >= ((const struct dj_test_product*)
+                    now->each->source)->count) )
+    {
+        return NULL;
+    }
+
+    return ((const void* const*)now->item)[_part];
+}
+
+/*
+d_test_param_int
+  A range's case: its value.
+*/
+dj_test_int
+d_test_param_int(void)
+{
+    const struct dj_test_each_cursor* const now   = dj_internal_test_each_now;
+    dj_test_int                             value = 0;
+
+    // a range's case
+    if ( (now)        &&
+         (now->item)  &&
+         (now->each)  &&
+         (now->each->at == &d_test_each_range_at) )
+    {
+        memcpy(&value,
+               now->item,
+               sizeof(value));
+    }
+
+    return value;
+}
+
+/*
+d_test_param_part_int
+  A part of a product's case that is a range's: its value.
+*/
+dj_test_int
+d_test_param_part_int(
+    size_t _part
+)
+{
+    const void* const                   item    = d_test_param_part(_part);
+    const struct dj_test_product* const product =
+        (item) ? (const struct dj_test_product*)
+                     dj_internal_test_each_now->each->source
+               : NULL;
+    dj_test_int                         value   = 0;
+
+    // a range's part
+    if ( (product) &&
+         (product->parts[_part]->at == &d_test_each_range_at) )
+    {
+        memcpy(&value,
+               item,
+               sizeof(value));
+    }
+
+    return value;
+}
+
+/**
+ * @brief Runs a spec row's function for its cases: once, for a row with no
+ *        table; for the one case its test runs, a test a case; for every
+ *        case in turn, each case's checks labelled with it, in a run of one
+ *        test a row.
+ *
+ * @param[in,out] _suite  the suite, its test open; its row_case is the case
+ *                        a test a case runs, or NONE.
+ * @param[in]     _case   the row.
+ * @return what the function returned; for every case in turn, `true`, a case
+ *         that returned false having failed with a check of its own.
+ *
+ * The case found is entered again after, should the test have returned from
+ * inside a loop of its own. A row whose table has no case is skipped.
+ */
+static
+bool
+d_internal_test_suite_cases(
+    struct dj_test_suite*           _suite,
+    const struct dj_test_case_spec* _case
+)
+{
+    struct dj_test_each_cursor cursor =
+        d_test_each_cursor(_case->each,
+                           (_suite->row_case == D_INTERNAL_TEST_SUITE_NONE));
+    bool                       returned = true;
+
+    // a test run once, or one case of the row's
+    if ( (!_case->each) ||
+         (_suite->row_case != D_INTERNAL_TEST_SUITE_NONE) )
+    {
+        returned = ( (!_case->each) ||
+                     (d_test_each_seek(&cursor,
+                                       _suite->row_case)) ) ? _case->fn()
+                                                            : false;
+        d_test_each_close(&cursor);
+
+        return returned;
+    }
+
+    // a table with no case
+    if (cursor.count == 0u)
+    {
+        (void)d_test_suite_skip(_suite,
+                                "no cases");
+
+        return true;
+    }
+
+    // every case in turn, each labelled
+    while (d_test_each_next(&cursor))
+    {
+        const size_t failed  =
+            _suite->nodes[_suite->open_test].checks_failed;
+        const bool   held    = _case->fn();
+
+        d_test_each_resume(&cursor);
+
+        // a case that returned false, with no failed check to say so
+        if ( (!held) &&
+             (_suite->nodes[_suite->open_test].checks_failed == failed) )
+        {
+            (void)d_internal_test_suite_count(_suite,
+                                              false,
+                                              "the case returned false",
+                                              NULL,
+                                              NULL,
+                                              0);
+        }
+    }
+
+    return true;
 }

@@ -57,6 +57,7 @@ TABLE OF CONTENTS
     16. The assertion kit
     17. Static checks
     18. Marks and tags
+    19. Cases from a table
 3.  SPEC
     ----
     1.  The provider
@@ -382,6 +383,16 @@ bool d_tests_test_suite_marks_outcomes(void);
 bool d_tests_test_suite_marks_tags(void);
 
 bool d_tests_test_suite_marks_imperative(void);
+
+// 2.19   Cases from a table
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_each_sources(void);
+
+bool d_tests_test_suite_each_tests(void);
+
+bool d_tests_test_suite_each_loop(void);
+
+bool d_tests_test_suite_each_for(void);
 
 
 //==============================================================================
@@ -747,6 +758,21 @@ dj_internal_tests_test_suite_marks_rows[] =
                 "marks and a block's tags in an imperative suite")
 };
 
+// dj_internal_tests_test_suite_each_rows
+//   constant: the cases block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_each_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_each_sources,
+                "tables, ranges and products, their cases and names"),
+    D_TEST_CASE(d_tests_test_suite_each_tests,
+                "each case a test of its own, name[case], filtered and listed"),
+    D_TEST_CASE(d_tests_test_suite_each_loop,
+                "every case in one test, each failed check labelled"),
+    D_TEST_CASE(d_tests_test_suite_each_for,
+                "a loop inside a test, nested, its checks labelled")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -855,7 +881,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "what a test says of itself: expected to fail, unsupported, tags",
       dj_internal_tests_test_suite_marks_rows,
       sizeof(dj_internal_tests_test_suite_marks_rows) /
-          sizeof(dj_internal_tests_test_suite_marks_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_marks_rows[0]) },
+    { "each",
+      "tests that take their cases from a table",
+      dj_internal_tests_test_suite_each_rows,
+      sizeof(dj_internal_tests_test_suite_each_rows) /
+          sizeof(dj_internal_tests_test_suite_each_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

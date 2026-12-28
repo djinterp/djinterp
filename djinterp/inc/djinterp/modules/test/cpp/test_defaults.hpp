@@ -183,9 +183,10 @@ TABLE OF CONTENTS
 #include <cstddef>     // std::size_t, std::ptrdiff_t
 #include <cstdio>      // std::printf, std::snprintf, std::FILE
 #include <cstdlib>     // std::free
-#include <initializer_list>  // the tags' parts
 #include <cstring>     // std::strcmp
+#include <deque>       // std::deque
 #include <functional>  // std::function
+#include <initializer_list>  // std::initializer_list, the tags' parts
 #include <memory>      // std::shared_ptr
 #include <string>      // std::string, std::to_string
 #include <vector>      // std::vector
@@ -916,11 +917,14 @@ using DTestHook = std::function<bool()>;
 // D_TEST_CASE and D_TEST_CASE_TIMEOUT make its rows too.
 struct DTestSpec
 {
-    const char*   name       = "";       // its name
-    const char*   descriptor = "";       // what it verifies
-    DTestFnPtr    fn         = nullptr;  // the test
-    unsigned long timeout_ms = 0;        // its own time limit; 0 for the run's
-    const char*   tags       = nullptr;  // its tags (c/test_marks.h)
+    const char*         name       = "";       // its name
+    const char*         descriptor = "";       // what it verifies
+    DTestFnPtr          fn         = nullptr;  // the test
+    unsigned long       timeout_ms = 0;        // its own limit; 0 the run's
+    const char*         tags       = nullptr;  // its tags (c/test_marks.h)
+    const dj_test_each* each       = nullptr;  // its cases (c/test_each.h)
+    std::size_t         each_index =           // the case a test a case
+        static_cast<std::size_t>(-1);          // runs; -1 for every case
 };
 
 // DBlockSpec
@@ -1461,10 +1465,24 @@ NS_INTERNAL
         const dj_test_check_values* _values = nullptr
     )
     {
-        char* const shown = (_values != nullptr)
-                                ? d_test_values_lines(_values,
-                                                      "     ")
-                                : nullptr;
+        char              label[D_TEST_EACH_LABEL_MAX] = {0};
+        const std::string labelled =
+            (d_test_each_label(label,
+                               sizeof(label)) == 0u)
+                ? std::string()
+            : (_message != nullptr)
+                ? std::string(label) + ": " + _message
+                : std::string(label);
+        char* const       shown    = (_values != nullptr)
+                                         ? d_test_values_lines(_values,
+                                                               "     ")
+                                         : nullptr;
+
+        // a check made in a labelled case says which (c/test_each.h)
+        if (!labelled.empty())
+        {
+            _message = labelled.c_str();
+        }
 
         std::string line("FAIL ");
 
@@ -2017,6 +2035,93 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Closes a cursor however its scope is left, an exception too, so
+     *        the case found is entered again.
+     */
+    struct DTestEachCloser
+    {
+        dj_test_each_cursor* cursor;
+
+        ~DTestEachCloser()
+        {
+            d_test_each_close(cursor);
+        }
+    };
+
+    /**
+     * @brief Calls a test's function for its cases, as the C face's spec
+     *        runner does (c/test_each.h): once, for a test with no table;
+     *        for its one case, a test a case; for every case in turn, each
+     *        case's checks labelled with it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _test   the test.
+     * @param[in,out] _tally  its tally.
+     * @return what the function returned; for every case in turn, `true`, a
+     *         case that returned false having failed with a check of its own.
+     *
+     * A table with no case skips the test.
+     */
+    inline
+    bool
+    test_call(
+        const DTestSpec& _test,
+        DTestRunTally&   _tally
+    )
+    {
+        const std::size_t   every  = static_cast<std::size_t>(-1);
+        dj_test_each_cursor cursor = d_test_each_cursor(
+                                         _test.each,
+                                         (_test.each_index == every));
+        DTestEachCloser     closer = { &cursor };
+
+        // a test run once, or one case of its table's
+        if ( (_test.each == nullptr) ||
+             (_test.each_index != every) )
+        {
+            return ( (_test.each == nullptr) ||
+                     (d_test_each_seek(&cursor,
+                                       _test.each_index)) ) ? _test.fn()
+                                                            : false;
+        }
+
+        // a table with no case
+        if (cursor.count == 0u)
+        {
+            test_run_skip(&_tally,
+                          "no cases");
+
+            return true;
+        }
+
+        // every case in turn, each labelled
+        while (d_test_each_next(&cursor))
+        {
+            const std::size_t failed =
+                _tally.failed.load(std::memory_order_relaxed);
+            const bool        held   = _test.fn();
+
+            d_test_each_resume(&cursor);
+
+            // a case that returned false, with no failed check to say so
+            if ( (!held) &&
+                 (_tally.failed.load(std::memory_order_relaxed) == failed) )
+            {
+                test_run_fail(_tally,
+                              "the case returned false",
+                              nullptr,
+                              nullptr,
+                              0);
+            }
+        }
+
+        (void)closer;
+
+        return true;
+    }
+
+    /**
      * @brief Settles a test's marks once it has ended, as a C suite does: not
      *        applying here is unsupported; expected to fail and failing, an
      *        expected failure, told as skipped; expected to fail and
@@ -2321,15 +2426,15 @@ NS_INTERNAL
      *
      * @warning Allocates.
      *
-     * @param[in] _fn  the test.
-     * @param[in] _fd  the pipe's end to write to.
+     * @param[in] _test  the test.
+     * @param[in] _fd    the pipe's end to write to.
      *
      * It never returns: it leaves by _exit, without the parent's destructors.
      */
     [[noreturn]] inline
     void
     test_child_run(
-        DTestFnPtr             _fn,
+        const DTestSpec&       _test,
         int                    _fd,
         const DTestRunControl& _control
     )
@@ -2348,7 +2453,8 @@ NS_INTERNAL
             const dj_test_check_sink sink = test_run_sink(tally);
             DTestRunSinkGuard        guard(&sink);
 
-            returned = _fn();
+            returned = test_call(_test,
+                                 tally);
         }
 
         // its own changes undone, its cleanups run, and what it leaked
@@ -2958,7 +3064,7 @@ NS_INTERNAL
      *
      * @warning Allocates.
      *
-     * @param[in]     _fn        the test.
+     * @param[in]     _test      the test.
      * @param[in]     _limit_ms  its limit in milliseconds; 0 for none.
      * @param[in,out] _tally     the test's tally.
      * @param[in,out] _run       the test's run.
@@ -2971,7 +3077,7 @@ NS_INTERNAL
     inline
     bool
     test_isolated(
-        DTestFnPtr       _fn,
+        const DTestSpec& _test,
         unsigned long    _limit_ms,
         DTestRunTally&   _tally,
         DTestRun&        _run,
@@ -3009,7 +3115,7 @@ NS_INTERNAL
         if (child == 0)
         {
             ::close(fds[0]);
-            test_child_run(_fn,
+            test_child_run(_test,
                            fds[1],
                            _control);
         }
@@ -3094,7 +3200,8 @@ run_test(
         const dj_test_check_sink    sink = internal::test_run_sink(tally);
         internal::DTestRunSinkGuard guard(&sink);
 
-        returned = _test.fn();
+        returned = internal::test_call(_test,
+                                       tally);
     }
 
     // its scope ends with it
@@ -3424,7 +3531,8 @@ NS_INTERNAL
             const dj_test_check_sink sink = test_run_sink(_tally);
             DTestRunSinkGuard        guard(&sink);
 
-            returned = _test.fn();
+            returned = test_call(_test,
+                                 _tally);
         }
 
 #if D_TEST_SUITE_HAS_WATCHDOG
@@ -3515,7 +3623,7 @@ NS_INTERNAL
         // a child process of its own, held to its limit
         if (_mode == DTestTimeoutMode::isolate)
         {
-            alone = test_isolated(_test.fn,
+            alone = test_isolated(_test,
                                   _limit,
                                   _tally,
                                   _run,
@@ -7418,10 +7526,12 @@ NS_INTERNAL
      * heading, then writes the runs' totals. A state file is read once,
      * before the first run, and written once, after the last; one that
      * cannot be read ends the run before any test, and is left as it was.
+     * The modules are as run_specs gives them, each case of a table a test
+     * of its own where the run says so.
      */
     inline
     int
-    run_specs(
+    run_specs_made(
         const std::vector<const DModuleSpec*>& _modules,
         bool                                   _one,
         const char*                            _suite_name,
@@ -7543,6 +7653,201 @@ NS_INTERNAL
         // a JUnit report asked for and not made is an error, as in the C
         // face, over a failure
         return (unreported) ? D_TEST_SUITE_EXIT_ERROR : code;
+    }
+
+    /**
+     * @brief The modules a run runs, each case of a table a test of its own
+     *        where the run says so: the copies, their tests' names, and the
+     *        modules, each its copy or itself.
+     */
+    struct DTestMade
+    {
+        std::vector<DModuleSpec>        copies;   // modules with a table
+        std::deque<std::string>         names;    // their cases' tests' names
+        std::vector<const DModuleSpec*> modules;  // the run's modules
+    };
+
+    /**
+     * @brief A test's name for a case of its table's, name[case], as the C
+     *        face names it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _test   the test.
+     * @param[in] _index  the case.
+     * @return the name.
+     */
+    inline
+    std::string
+    test_case_name(
+        const DTestSpec& _test,
+        std::size_t      _index
+    )
+    {
+        dj_test_each_cursor cursor = d_test_each_cursor(_test.each,
+                                                        false);
+        std::string         name   = (_test.name != nullptr) ? _test.name
+                                                             : "";
+
+        // the case's name, or its index where the source has not the case
+        name += '[';
+        name += (d_test_each_seek(&cursor,
+                                  _index)) ? std::string(cursor.name)
+                                           : std::to_string(_index);
+        name += ']';
+        d_test_each_close(&cursor);
+
+        return name;
+    }
+
+    /**
+     * @brief Whether a module has a test that runs for a table's cases.
+     *
+     * @param[in] _module  the module.
+     * @return `true` when one of its tests has a table.
+     */
+    inline
+    bool
+    test_has_each(
+        const DModuleSpec& _module
+    )
+    {
+        // each block's tests
+        for (const DBlockSpec& block : _module.blocks)
+        {
+            for (const DTestSpec& test : block.tests)
+            {
+                if (test.each != nullptr)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @brief Makes a run's modules: in a run of a test a case, each module
+     *        with a table copied, each test with a table a test for each of
+     *        its cases, name[case]; any other module as it is.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]  _modules  the modules.
+     * @param[in]  _each     whether each case is a test of its own.
+     * @param[out] _made     receives them.
+     *
+     * A table with no case stays one test, which is skipped.
+     */
+    inline
+    void
+    test_make_modules(
+        const std::vector<const DModuleSpec*>& _modules,
+        bool                                   _each,
+        DTestMade&                             _made
+    )
+    {
+        _made.copies.reserve(_modules.size());
+
+        // each module: as it is, or copied with its cases made tests
+        for (const DModuleSpec* const module : _modules)
+        {
+            if ( (!_each)             ||
+                 (module == nullptr)  ||
+                 (!test_has_each(*module)) )
+            {
+                _made.modules.push_back(module);
+
+                continue;
+            }
+
+            _made.copies.push_back(*module);
+
+            // each block's tests, a table's a test a case
+            for (DBlockSpec& block : _made.copies.back().blocks)
+            {
+                std::vector<DTestSpec> tests{};
+
+                for (const DTestSpec& test : block.tests)
+                {
+                    const std::size_t cases =
+                        (test.each != nullptr) ? d_test_each_count(test.each)
+                                               : 0u;
+
+                    tests.push_back(test);
+
+                    // each case a test of its own, in the row's place
+                    for (std::size_t i = 0; i < cases; ++i)
+                    {
+                        _made.names.push_back(test_case_name(test,
+                                                             i));
+                        tests.back().name       = _made.names.back().c_str();
+                        tests.back().each_index = i;
+
+                        if ((i + 1u) < cases)
+                        {
+                            tests.push_back(test);
+                        }
+                    }
+                }
+
+                block.tests = static_cast<std::vector<DTestSpec>&&>(tests);
+            }
+
+            _made.modules.push_back(&_made.copies.back());
+        }
+
+        return;
+    }
+
+    /**
+     * @brief The one flow every entry point runs (run_specs_made), with each
+     *        case of a table a test of its own where the run's each says so
+     *        (c/test_each.h).
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _modules           the modules.
+     * @param[in] _one               whether it is one module's run.
+     * @param[in] _suite_name        a suite's name.
+     * @param[in] _suite_descriptor  a suite's descriptor.
+     * @param[in] _title             the report's title.
+     * @param[in] _subtitle          its subtitle, or `nullptr`.
+     * @param[in] _pdf               the PDF's path, or `nullptr`.
+     * @param[in] _opts              the options.
+     * @param[in] _listeners         the caller's listeners, or `nullptr`.
+     * @return as run_specs_made.
+     */
+    inline
+    int
+    run_specs(
+        const std::vector<const DModuleSpec*>& _modules,
+        bool                                   _one,
+        const char*                            _suite_name,
+        const char*                            _suite_descriptor,
+        const char*                            _title,
+        const char*                            _subtitle,
+        const char*                            _pdf,
+        const DTestOptionSet&                  _opts,
+        const DTestListeners*                  _listeners = nullptr
+    )
+    {
+        DTestMade made{};
+
+        test_make_modules(_modules,
+                          (run_each(_opts) == D_TEST_EACH_TESTS),
+                          made);
+
+        return run_specs_made(made.modules,
+                              _one,
+                              _suite_name,
+                              _suite_descriptor,
+                              _title,
+                              _subtitle,
+                              _pdf,
+                              _opts,
+                              _listeners);
     }
 
     /**
@@ -7868,6 +8173,7 @@ NS_INTERNAL
         c.value_format    = nullptr;
         c.value_context   = nullptr;
         c.xpass_fails     = run_xpass_fails(_opts);
+        c.each            = run_each(_opts);
 
         return c;
     }
@@ -7934,6 +8240,7 @@ NS_INTERNAL
         _opts.failed_first    = _c.failed_first;
         _opts.value_width     = _c.value_width;
         _opts.xpass_fails     = _c.xpass_fails;
+        _opts.each            = _c.each;
 
         // the filter, copied
         if (_c.filter != nullptr)
@@ -8420,6 +8727,7 @@ run_registered(
         test.fn         = r->fn;
         test.timeout_ms = r->timeout_ms;
         test.tags       = r->tags;
+        test.each       = r->each;
         modules.back().blocks.back().tests.push_back(test);
     }
 

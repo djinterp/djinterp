@@ -2962,6 +2962,76 @@ inheriting it. The filter's <code>tag:NAME</code> picks the tests that
 have a tag, whole, and <code>-tag:NAME</code> leaves them out:
 <code>--filter=tag:fast,-tag:net</code>. The JSON stream gives a
 test's tags.</p>
+<h3 id="1219-cases-from-a-table">12.19 Cases from a table</h3>
+<p><code>test_each.h</code>, which <code>test_suite.h</code> includes,
+runs one test function for each case of a table. A
+<code>struct dj_test_each</code> says where the cases come from:</p>
+<pre><code>struct add_case { int a; int b; int sum; };
+
+static const struct add_case add_cases[] =
+{
+    { 1, 2, 3 }, { 2, 2, 4 }, { -1, 1, 0 }
+};
+
+D_TEST_TABLE(adds, add_cases);          // each element, named by index
+D_TEST_RANGE(widths, 8, 64, 8);         // 8, 16, ... 64, named by value
+
+static const struct dj_test_each* const both[] = { &amp;adds, &amp;widths };
+D_TEST_PRODUCT(adds_by_width, both);    // every add with every width
+
+D_TEST_EACH(math, add, &quot;adds each pair&quot;, adds)
+{
+    const struct add_case* const c = D_TEST_PARAM(struct add_case);
+
+    D_TEST_REQUIRE_EQ_INT(add(c-&gt;a, c-&gt;b), c-&gt;sum);
+
+    return true;
+}</code></pre>
+<p><strong>Sources.</strong> <code>D_TEST_TABLE(name, array)</code> is a
+table over an array, its cases named by their index;
+<code>D_TEST_TABLE_NAMED</code> takes a function that names each case.
+<code>D_TEST_RANGE(name, first, last, step)</code> is the integers from
+<code>first</code> to <code>last</code>, both counted, by
+<code>step</code> (negative to count down), each a
+<code>dj_test_int</code> named by its value.
+<code>D_TEST_PRODUCT(name, parts)</code> is every case of each part with
+every case of the rest, the last part changing fastest, each case named by
+its parts' names joined with <code>-</code>; a part is a table, a range or
+a container, at most <code>D_TEST_EACH_PARTS_MAX</code> (8) of them. In
+C++11 and later, <code>test_each_of(c)</code> (<code>cpp/test_each.hpp</code>)
+makes a source of any container or array, counted when the run starts, and
+<code>D_TEST_EACH</code> takes the container itself. A source of one's own
+fills <code>dj_test_each</code>'s members: a function that gives case
+<code>i</code>, one that names it, one that counts the cases.</p>
+<p><strong>Reading the case.</strong> <code>D_TEST_PARAM(type)</code> is the
+case being run as a <code>type const*</code>;
+<code>D_TEST_PARAM_PART(i, type)</code> part <code>i</code> of a product's
+case; <code>d_test_param_int()</code> and
+<code>d_test_param_part_int(i)</code> a range's value;
+<code>d_test_param_index()</code> and <code>d_test_param_name()</code> its
+index and name. In C++, <code>test_param&lt;T&gt;()</code> gives a
+<code>const T&amp;</code>.</p>
+<p><strong>Rows and registered tests.</strong> A spec row takes a source by
+<code>D_TEST_CASE_EACH(fn, &quot;what&quot;, source)</code> (and
+<code>_EACH_TAGS</code>); a registered test by <code>D_TEST_EACH(block,
+name, &quot;what&quot;, source)</code>; a C++ <code>DTestSpec</code> by its
+<code>each</code>. By default each case is a test of its own,
+<code>add[2]</code>, listed, filtered, timed and reported alone:
+<code>--filter=add[2]</code> runs one case. A run asks for every case in
+one test instead with <code>--each=loop</code> (the option
+<code>each</code>, <code>D_TEST_EACH_LOOP</code>; the djin's
+<code>each</code>; <code>D_CFG_TEST_EACH 0</code>): the row is one test,
+and each failed check says which case it failed in, <code>FAIL
+file:12: expr - case 2</code>. A case that returns false fails with a
+check of its own. A table with no case is one test, skipped: no
+cases.</p>
+<p><strong>A loop inside a test.</strong> <code>D_TEST_FOR_EACH(type, var,
+source)</code> walks a source inside one test, <code>var</code> a
+<code>type const*</code> to the case, and labels each check made in it
+with the case; loops nest, and a check in an inner loop is labelled with
+every case it is in, <code>case 1/16</code>. A <code>return</code> ends the
+test; <code>break</code> and <code>continue</code> go on to the next
+case.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3163,7 +3233,22 @@ Added 2027-01-01 (12.18), by the owner's ruling of 2026-12-23:
 node's <code>outcome</code> and <code>tags</code>, and the check
 sink's <code>mark</code>; the options' <code>xpass_fails</code>, the
 djin's <code>xpass_fails</code>, <code>--xpass</code> and
-<code>D_CFG_TEST_XPASS_FAILS</code>.</p>
+<code>D_CFG_TEST_XPASS_FAILS</code>.
+Added 2027-01-01 (12.19), by the owner's ruling of 2026-12-23:
+<code>test_each.h</code>'s <code>struct dj_test_each</code>,
+<code>dj_test_range</code>, <code>dj_test_product</code> and
+<code>dj_test_each_cursor</code>, <code>fn_test_each_at</code>,
+<code>_name</code> and <code>_count</code>,
+<code>D_TEST_EACH_*</code>, <code>D_TEST_TABLE</code>,
+<code>_TABLE_NAMED</code>, <code>D_TEST_RANGE</code>,
+<code>D_TEST_PRODUCT</code>, <code>D_TEST_CASE_EACH</code> and
+<code>_EACH_TAGS</code>, <code>D_TEST_PARAM</code> and
+<code>_PARAM_PART</code>, <code>D_TEST_FOR_EACH</code>, the
+<code>d_test_each_*</code> and <code>d_test_param*</code> functions;
+<code>D_TEST_EACH</code>; the case spec's and the registration's
+<code>each</code>; the options' <code>each</code>, the djin's
+<code>each</code>, <code>--each</code> and
+<code>D_CFG_TEST_EACH</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -3215,7 +3300,12 @@ Added 2027-01-01 (12.14), by the same ruling:
 option <code>value_width</code> and <code>run_value_width</code>.
 Added 2027-01-01 (12.18), by the same ruling: the specs'
 <code>tags</code>, <code>DTestRun</code>'s <code>outcome</code>, the
-option <code>xpass_fails</code> and <code>run_xpass_fails</code>.</p>
+option <code>xpass_fails</code> and <code>run_xpass_fails</code>.
+Added 2027-01-01 (12.19), by the same ruling:
+<code>cpp/test_each.hpp</code>'s <code>test_each_of</code>,
+<code>test_param</code> and <code>test_param_part</code>; the specs'
+<code>each</code> and <code>each_index</code>; the option
+<code>each</code> and <code>run_each</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

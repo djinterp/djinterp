@@ -107,6 +107,7 @@ TABLE OF CONTENTS
     5.  D_TEST_RUN_REGISTERED
     6.  D_TEST_MAIN
     7.  D_TEST_TAGGED
+    8.  D_TEST_EACH
 */
 
 #ifndef DJINTERP_C_TEST_REGISTER_H
@@ -116,6 +117,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../../../c/djinterp.h"                // framework root
+#include "../../../env/env.h"                   // D_ENV_LANG_*
 #include "../config/c/cfg_test_suite.h"         // D_CFG_TEST_REGISTER
 
 
@@ -223,6 +225,10 @@ D_EXTERN_C_BEGIN
 // test. module is the stringized D_TEST_MODULE, or "D_TEST_MODULE" itself
 // where the file defines none, which the run reads as the program's name; a
 // module written in quotes loses them.
+//   each, where set, is the source of the cases it runs for (test_each.h),
+// whose struct is test_each.h's, unseen here.
+struct dj_test_each;
+
 struct dj_test_registration
 {
     const char*                  module;
@@ -235,6 +241,7 @@ struct dj_test_registration
     int                          line;
     struct dj_test_registration* next;        // the handed-over list's link
     const char*                  tags;        // its tags (test_marks.h)
+    const struct dj_test_each*   each;        // its cases (test_each.h)
 };
 
 
@@ -541,7 +548,7 @@ D_EXTERN_C_END
 //   macro: a registered test's declaration, record and entry, then the head
 // of its definition, whose body follows the macro.
 #define D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, _timeout_ms,        \
-                               _tags)                                          \
+                               _tags, _each)                                   \
     static bool D_INTERNAL_TEST_ID(case, _block, _name)(void);                 \
     D_INTERNAL_TEST_MAYBE_UNUSED                                               \
     static struct dj_test_registration                                         \
@@ -556,7 +563,8 @@ D_EXTERN_C_END
             __FILE__,                                                          \
             __LINE__,                                                          \
             NULL,                                                              \
-            (_tags)                                                            \
+            (_tags),                                                           \
+            (_each)                                                            \
         };                                                                     \
     D_INTERNAL_TEST_ENTER(_block, _name)                                       \
     static bool D_INTERNAL_TEST_ID(case, _block, _name)(void)
@@ -595,7 +603,7 @@ D_EXTERN_C_END
 // D_CFG_TEST_ENABLED 0 the body is checked and not built.
 #if D_INTERNAL_TEST_SUITE_ENABLED
     #define D_TEST(_block, _name, _descriptor)                                 \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, NULL)
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, NULL, NULL)
 #else
     #define D_TEST(_block, _name, _descriptor)                                 \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
@@ -609,7 +617,7 @@ D_EXTERN_C_END
 #if D_INTERNAL_TEST_SUITE_ENABLED
     #define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)            \
         D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms),    \
-                               NULL)
+                               NULL, NULL)
 #else
     #define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)            \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
@@ -624,7 +632,7 @@ D_EXTERN_C_END
 // so a release build needs DTest's headers and not its library.
 #if D_INTERNAL_TEST_BESIDE_ON
     #define D_TEST_BESIDE(_block, _name, _descriptor)                          \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, NULL)
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, NULL, NULL)
 #else
     #define D_TEST_BESIDE(_block, _name, _descriptor)                          \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
@@ -637,7 +645,7 @@ D_EXTERN_C_END
 #if D_INTERNAL_TEST_BESIDE_ON
     #define D_TEST_BESIDE_TIMEOUT(_block, _name, _descriptor, _timeout_ms)     \
         D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms),    \
-                               NULL)
+                               NULL, NULL)
 #else
     #define D_TEST_BESIDE_TIMEOUT(_block, _name, _descriptor, _timeout_ms)     \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
@@ -676,9 +684,39 @@ D_EXTERN_C_END
 // which a filter's tag:NAME picks it by (test_marks.h).
 #if D_INTERNAL_TEST_SUITE_ENABLED
     #define D_TEST_TAGGED(_block, _name, _descriptor, _tags)                   \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, (_tags))
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, (_tags), NULL)
 #else
     #define D_TEST_TAGGED(_block, _name, _descriptor, _tags)                   \
+        D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
+#endif  // D_INTERNAL_TEST_SUITE_ENABLED
+
+// 4.8    D_TEST_EACH
+//------------------------------------------------------------------------------
+// D_TEST_EACH
+//   macro: D_TEST run for each case of a source (test_each.h): in C, _source
+// is a struct dj_test_each; in C++11 and later, that or any container or
+// array (cpp/test_each.hpp). Each case is a test of its own, name[case], or
+// the cases run in one test, as the run's each says; the body reads its
+// case by D_TEST_PARAM.
+#if D_INTERNAL_TEST_SUITE_ENABLED
+    #if ( defined(__cplusplus) &&                                              \
+          D_ENV_LANG_IS_CPP11_OR_HIGHER )
+        #define D_TEST_EACH(_block, _name, _descriptor, _source)               \
+            static const struct dj_test_each                                   \
+                D_INTERNAL_TEST_ID(each, _block, _name) =                      \
+                    ::djinterp::test::test_each_of(_source);                   \
+            D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, NULL,       \
+                                   &D_INTERNAL_TEST_ID(each, _block, _name))
+    #else
+        #define D_TEST_EACH(_block, _name, _descriptor, _source)               \
+            D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u, NULL,       \
+                                   &(_source))
+    #endif  // C++11
+#else
+    #define D_TEST_EACH(_block, _name, _descriptor, _source)                   \
+        D_INTERNAL_TEST_MAYBE_UNUSED                                           \
+        static const void* const                                               \
+            D_INTERNAL_TEST_ID(each, _block, _name) = &(_source);              \
         D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
 #endif  // D_INTERNAL_TEST_SUITE_ENABLED
 

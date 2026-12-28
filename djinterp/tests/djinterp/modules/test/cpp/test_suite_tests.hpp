@@ -38,6 +38,7 @@ TABLE OF CONTENTS
     8.  Values
     9.  The assertion kit
     10. Marks and tags
+    11. Cases from a table
 3.  SPEC
     ----
     1.  The provider
@@ -252,6 +253,14 @@ bool tests_suite_marks_cpp_run();
 
 bool tests_suite_marks_cpp_tags();
 
+// 2.11   Cases from a table
+//------------------------------------------------------------------------------
+bool tests_suite_each_cpp_of();
+
+bool tests_suite_each_cpp_run();
+
+bool tests_suite_each_cpp_made();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -390,6 +399,18 @@ suite_spec()
                                 "xfail, xpass and unsupported, by sink"),
                     D_TEST_CASE(tests_suite_marks_cpp_tags,
                                 "a spec's tags, and the filter's tag:")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "each",
+                "test_each.hpp's sources under run_test and the run",
+                {
+                    D_TEST_CASE(tests_suite_each_cpp_of,
+                                "containers and arrays as sources"),
+                    D_TEST_CASE(tests_suite_each_cpp_run,
+                                "every case in one test, or one alone"),
+                    D_TEST_CASE(tests_suite_each_cpp_made,
+                                "each case a test of its own, name[case]")
                 }
             }
         }

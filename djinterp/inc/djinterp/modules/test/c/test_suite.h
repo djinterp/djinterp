@@ -259,6 +259,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_compare.h"                        // D_TEST_REQUIRE_EQ,
                                                    // dj_test_check_values
+#include "./test_each.h"                           // D_TEST_CASE_EACH
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
 #include "./test_kit.h"                            // D_TEST_PLAN
@@ -714,13 +715,17 @@ typedef bool (*fn_test_case)(void);
 //   Each takes tags last (test_marks.h): D_TEST_CASE gives NULL, and
 // D_TEST_CASE_TAGS the words given; a row written by hand gives NULL, or
 // its tags.
+//   A test row then takes the table it runs for (test_each.h):
+// D_TEST_CASE gives NULL, a test run once, and D_TEST_CASE_EACH the
+// source's address; a row written by hand gives NULL, or the source's.
 struct dj_test_case_spec
 {
-    const char*   name;
-    const char*   descriptor;
-    fn_test_case  fn;
-    unsigned long timeout_ms;  // its own time limit; 0 is the run's
-    const char*   tags;        // its tags (test_marks.h); may be NULL
+    const char*                name;
+    const char*                descriptor;
+    fn_test_case               fn;
+    unsigned long              timeout_ms;  // its own time limit; 0 the run's
+    const char*                tags;        // its tags (test_marks.h)
+    const struct dj_test_each* each;        // its cases (test_each.h)
 };
 
 // 2.3.3
@@ -1599,9 +1604,10 @@ d_test_suite_take_stop(void);
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
     // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
     // report_junit, report_tap, report_json, state, rerun_failed,
-    // failed_first, value_width and xpass_fails. A time limit's mode the
-    // build has not got is an unbuilt value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  32u
+    // failed_first, value_width, xpass_fails and each. A time limit's mode
+    // the build has not got is an unbuilt value: binding it is refused by
+    // name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  33u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -2659,19 +2665,20 @@ d_test_suite_remember(
 //------------------------------------------------------------------------------
 // 4.3.1
 // D_TEST_CASE
-//   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0, NULL },
-// so a row's name is always its function's, its time limit the run's, and
-// it has no tags. C's dj_test_case_spec and C++'s DTestSpec
-// (test_defaults.hpp) have the same five fields in the same order, so it
-// writes a row of either; a C++ table reaches it by including this header.
+//   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0, NULL,
+// NULL }, so a row's name is always its function's, its time limit the
+// run's, and it has no tags and runs once. C's dj_test_case_spec and C++'s
+// DTestSpec (test_defaults.hpp) have the same six fields in the same order,
+// so it writes a row of either; a C++ table reaches it by including this
+// header.
 #define D_TEST_CASE(_fn, _descriptor)                                         \
-    { #_fn, (_descriptor), &_fn, 0u, NULL }
+    { #_fn, (_descriptor), &_fn, 0u, NULL, NULL }
 
 // 4.3.2
 // D_TEST_CASE_TIMEOUT
 //   macro: D_TEST_CASE with the test's own time limit, in milliseconds.
 #define D_TEST_CASE_TIMEOUT(_fn, _descriptor, _timeout_ms)                    \
-    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms), NULL }
+    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms), NULL, NULL }
 
 // 4.4    Endings
 //------------------------------------------------------------------------------

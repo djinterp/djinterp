@@ -259,7 +259,7 @@ D_EXTERN_C_END
 //   macro: D_TEST_CASE (test_suite.h) with the test's tags, words separated
 // by spaces or commas.
 #define D_TEST_CASE_TAGS(_fn, _descriptor, _tags)                              \
-    { #_fn, (_descriptor), &_fn, 0u, (_tags) }
+    { #_fn, (_descriptor), &_fn, 0u, (_tags), NULL }
 
 // 3.4    D_TEST_CASE_TAGS_TIMEOUT
 //------------------------------------------------------------------------------
@@ -267,7 +267,8 @@ D_EXTERN_C_END
 //   macro: D_TEST_CASE_TAGS with the test's own time limit, in
 // milliseconds.
 #define D_TEST_CASE_TAGS_TIMEOUT(_fn, _descriptor, _tags, _timeout_ms)         \
-    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms), (_tags) }
+    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms), (_tags),        \
+      NULL }
 
 
 #endif  // DJINTERP_C_TEST_MARKS_H

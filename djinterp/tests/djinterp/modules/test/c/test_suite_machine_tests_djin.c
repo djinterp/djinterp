@@ -56,7 +56,8 @@
         "paused_tests", "array_diffs",     "break_on",     "keep_temp",
         "leak_check",   "list",            "shuffle",      "seed",
         "report_junit", "report_tap",      "report_json",  "state",
-        "rerun_failed", "failed_first",    "value_width",  "xpass_fails"
+        "rerun_failed", "failed_first",    "value_width",  "xpass_fails",
+        "each"
     };
 
     /**
@@ -140,14 +141,15 @@
                  (_a->rerun_failed == _b->rerun_failed)        &&
                  (_a->failed_first == _b->failed_first)        &&
                  (_a->value_width == _b->value_width)          &&
-                 (_a->xpass_fails == _b->xpass_fails) );
+                 (_a->xpass_fails == _b->xpass_fails)          &&
+                 (_a->each == _b->each) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 32 rows, named as the options' members, in the documented order
+      - 33 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list and rerun_failed have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -164,7 +166,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 32u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 33u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -305,7 +307,8 @@
             "report_junit=j.xml",   "report_tap=-",
             "report_json=e.jsonl",  "state=s.state",
             "rerun_failed=true",    "failed_first=true",
-            "value_width=40",       "xpass_fails=false"
+            "value_width=40",       "xpass_fails=false",
+            "each=loop"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -369,6 +372,7 @@
         D_TEST_REQUIRE(read.failed_first);
         D_TEST_REQUIRE(read.value_width == 40u);
         D_TEST_REQUIRE(!read.xpass_fails);
+        D_TEST_REQUIRE(read.each == D_TEST_EACH_LOOP);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

@@ -200,6 +200,7 @@ struct dj_test_desc_options_record
     void*         value_format;
     void*         value_context;
     bool          xpass_fails;
+    int           each;
 };
 
 // dj_test_desc_case_record
@@ -212,6 +213,7 @@ struct dj_test_desc_case_record
     fn_test_case  fn;
     unsigned long timeout_ms;
     const char*   tags;
+    const void*   each;
 };
 
 // dj_test_desc_block_record
@@ -333,12 +335,14 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, value_format),
         D_TEST_DESC_ROW(dj_test_suite_options, options, value_context),
         D_TEST_DESC_ROW(dj_test_suite_options, options, xpass_fails),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, each),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),
         D_TEST_DESC_ROW(dj_test_case_spec, case, fn),
         D_TEST_DESC_ROW(dj_test_case_spec, case, timeout_ms),
         D_TEST_DESC_ROW(dj_test_case_spec, case, tags),
+        D_TEST_DESC_ROW(dj_test_case_spec, case, each),
         D_DESC_OF_LAYOUT_SIZE(dj_test_block_spec, dj_test_desc_block_record),
         D_TEST_DESC_ROW(dj_test_block_spec, block, name),
         D_TEST_DESC_ROW(dj_test_block_spec, block, descriptor),

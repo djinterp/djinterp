@@ -136,6 +136,10 @@ struct dj_ostream;
 // d_test_value_text, given value_context (test_compare.h).
 //   xpass_fails says whether a test expected to fail that passes fails the
 // run (--xpass=fail) or passes with a note (--xpass=pass); test_marks.h.
+//   each says how a row run for each case of a table runs them: each case a
+// test of its own (D_TEST_EACH_TESTS, --each=tests) or every case in one
+// test, its failed checks labelled (D_TEST_EACH_LOOP, --each=loop);
+// test_each.h.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -177,6 +181,7 @@ struct dj_test_suite_options
     dj_test_format_fn  value_format;     // shows a value; may be NULL
     void*              value_context;    // value_format's context
     bool               xpass_fails;      // an unexpected pass fails the run
+    int                each;             // D_TEST_EACH_*
 };
 
 

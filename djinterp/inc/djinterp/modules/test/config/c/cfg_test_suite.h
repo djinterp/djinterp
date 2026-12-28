@@ -519,6 +519,19 @@
     #error "D_CFG_TEST_STATIC_DEFER must be 0 (the build) or 1 (the run)"
 #endif
 
+// D_CFG_TEST_EACH
+//   brief: how a row run for each case of a table runs them (test_each.h):
+// 1, the default, each case a test of its own, name[case]; 0 every case in
+// one test, each failed check labelled with its case.
+#ifndef D_CFG_TEST_EACH
+    #define D_CFG_TEST_EACH 1
+#endif  // D_CFG_TEST_EACH
+
+#if ( (D_CFG_NORM(D_CFG_TEST_EACH) < 0) ||                                    \
+      (D_CFG_NORM(D_CFG_TEST_EACH) > 1) )
+    #error "D_CFG_TEST_EACH must be 0 (one test) or 1 (a test a case)"
+#endif
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -698,6 +711,10 @@
 //   brief: the resolved deferral of static checks.
 #define D_INTERNAL_TEST_SUITE_STATIC_DEFER                                     \
     D_CFG_NORM(D_CFG_TEST_STATIC_DEFER)
+
+// D_INTERNAL_TEST_SUITE_EACH
+//   brief: the resolved way a row's cases run.
+#define D_INTERNAL_TEST_SUITE_EACH            D_CFG_NORM(D_CFG_TEST_EACH)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.
