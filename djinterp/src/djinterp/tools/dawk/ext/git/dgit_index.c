@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_index.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -371,7 +371,7 @@ d_internal_index_extensions(
         const uint32_t       length    = d_internal_be32(&signature[4]);
 
         // one that runs past the checksum
-        if ((at + 8u + length) > _index->end)
+        if (length > (_index->end - at - 8u))
         {
             return d_git_repo_fail(_repo,
                                    "index extension runs past the "
@@ -523,6 +523,16 @@ d_internal_index_entries(
     uint32_t                  _count
 )
 {
+    const size_t least = 40u + d_git_repo_hash_size(_repo) + 2u;
+
+    // no more than the file has room for, each its fixed part at least
+    if (_count > ((_index->end - _index->at) / least))
+    {
+        return d_git_repo_fail(_repo,
+                               "bad index entry",
+                               NULL);
+    }
+
     _repo->entries  = calloc((size_t)_count + 1u,
                              sizeof(*_repo->entries));
     _index->name_at = calloc((size_t)_count + 1u,
