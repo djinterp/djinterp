@@ -61,7 +61,7 @@ TABLE OF CONTENTS
     #include <stddef.h>   // size_t, NULL
     #include <string.h>   // memcmp, strcmp, strlen, strstr
     // djinterp
-    #include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"                // the renderer
+    #include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"  // the renderer
     #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // d_source_init
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

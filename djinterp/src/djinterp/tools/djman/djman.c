@@ -32,7 +32,7 @@
 * path:      /src/djinterp/tools/djman/djman.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./djman.h"  // corresponding header
 // std
@@ -43,15 +43,15 @@
 #include <time.h>    // time, time_t, struct tm
 // djinterp
 #include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
-#include "../../../../inc/djinterp/c/dtime.h"    // d_gmtime, d_localtime
+#include "../../../../inc/djinterp/c/dtime.h"  // d_gmtime, d_localtime
 #include "../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
-#include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
+#include "../../../../inc/djinterp/c/util/sink_common.h"         // d_sink_emit
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // operands
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
 #include "../../../../inc/djinterp/modules/parse/c/json/json.h"  // the manifest
 #include "../../../../inc/djinterp/modules/parse/c/json/json_tree.h"  // its tree
-#include "../../../../inc/djinterp/modules/parse/c/man/man.h"  // the renderer
-#include "../../../../inc/djinterp/tools/cli/c/cli_io.h"  // files
+#include "../../../../inc/djinterp/modules/parse/c/man/man.h"    // the renderer
+#include "../../../../inc/djinterp/tools/cli/c/cli_io.h"         // files
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, int32_t
 

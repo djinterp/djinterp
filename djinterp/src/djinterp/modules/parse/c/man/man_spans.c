@@ -25,13 +25,13 @@
 * path:      /src/djinterp/modules/parse/c/man/man_spans.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./man_internal.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // d_parse_json_integer
-#include "./man_internal.h"  // dj_internal_man_build, the lookups
 
 #if (D_INTERNAL_PARSE_MAN == 1)
 

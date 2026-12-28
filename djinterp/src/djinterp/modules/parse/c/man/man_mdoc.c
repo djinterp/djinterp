@@ -33,6 +33,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
 *                                                            revised: 2026.12.25
 *******************************************************************************/
+#include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, memcmp, memmove, strcmp, strlen
 // djinterp

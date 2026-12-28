@@ -27,7 +27,7 @@
 #include <string.h>  // memcmp, memcpy, memset, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // the reader
-#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"    // d_parse_grow
+#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #include "./man_internal.h"  // dj_internal_man_build
 
 #if (D_INTERNAL_PARSE_MAN == 1)
