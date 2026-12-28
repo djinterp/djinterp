@@ -55,6 +55,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_FR_FLAGS
+#include "./number_to_string_fr_codes.h"  // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -80,14 +81,12 @@ extern "C"
 //------------------------------------------------------------------------------
 // 1.1.1
 // dj_nts_fr_flag
-//   enum: what a call's flags may combine; the default is the knob's.
+//   enum: what a call's flags may combine; the default is the knob's. Values:
+// number_to_string_fr_codes.h, 1.
 enum dj_nts_fr_flag
 {
-    // hyphens inside the compounds: "vingt-trois", "quatre-vingt-un"; the "et"
-    // forms stay spaced.
-    D_NTS_FR_FLAG_HYPHENS  = 1u << 0,
-    // ", " between the major groups, and "," in an abbreviated ordinal.
-    D_NTS_FR_FLAG_COMMAS   = 1u << 1,
+    D_NTS_FR_FLAG_HYPHENS  = D_NTS_FR_FLAG_HYPHENS_V,
+    D_NTS_FR_FLAG_COMMAS   = D_NTS_FR_FLAG_COMMAS_V,
     // the knob's, D_CFG_NTS_FR_FLAGS
     D_NTS_FR_FLAGS_DEFAULT = D_CFG_NTS_FR_FLAGS
 };
