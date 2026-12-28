@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -251,7 +251,8 @@ int d_mongodb_begin_transaction_with(
                                          D_DB_UNSUPPORTED,
                                          "a transaction needs a replica set "
                                          "of MongoDB 4.0, a sharded cluster "
-                                         "of 4.2, or a load balancer");
+                                         "of 4.2, or a load balancer, and a "
+                                         "driver built with cryptography");
     }
 
     mongoc_transaction_opt_t* const opts = mongoc_transaction_opts_new();

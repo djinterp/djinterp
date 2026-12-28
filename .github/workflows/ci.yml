@@ -260,13 +260,15 @@ jobs:
           --label-exclude needs-server --output-on-failure --parallel 4
           --timeout 600 ${{ matrix.tests }}
 
+  #   One compiler meets MongoDB's 8.0 and the other its newest release, so
+  # that a new server's changes show here first.
   servers:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: gcc,   cc: gcc,   cxx: g++ }
-          - { name: clang, cc: clang, cxx: clang++ }
+          - { name: gcc,   cc: gcc,   cxx: g++,     mongodb: "8.0" }
+          - { name: clang, cc: clang, cxx: clang++, mongodb: "9.0" }
     name: servers (${{ matrix.name }})
     runs-on: ubuntu-24.04
     services:
@@ -310,7 +312,7 @@ jobs:
                                   zlib1g-dev
 
       - name: MongoDB, a replica set and a standalone server
-        run: bash scripts/ci/mongodb_up.sh 8.0 >> "$GITHUB_ENV"
+        run: bash scripts/ci/mongodb_up.sh ${{ matrix.mongodb }} >> "$GITHUB_ENV"
 
       #   Dovecot's LMTP for LMTP's live tests: on a socket and on TCP, as
       # the runner's user; its six settings are all the script prints

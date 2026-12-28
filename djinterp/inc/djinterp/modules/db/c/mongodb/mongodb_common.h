@@ -54,7 +54,8 @@
 * `has` answer so.
 *   VERSIONS. The driver floor is 1.21, and both of the driver's lines are
 * supported through the calls they share; the servers written and tested
-* for are 4.2 and later. What a server can do is worked out once, when the
+* for are 4.2 and later, or 4.4 and later over a driver from 2.6 on, which
+* connects to none older. What a server can do is worked out once, when the
 * handle is made, from its version and its deployment, and checked before
 * each request that needs it: a transaction needs a replica set, a sharded
 * cluster or a load balancer.
@@ -96,7 +97,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -229,7 +230,8 @@ enum dj_mongodb_feature
     D_MONGODB_FEATURE_TRANSACTIONS = 0,  // multi-document transactions
                                          //   [a replica set from 4.0, a
                                          //   sharded cluster from 4.2, a
-                                         //   load balancer]
+                                         //   load balancer; a driver built
+                                         //   with cryptography]
     D_MONGODB_FEATURE_CHANGE_STREAMS,    // change streams [not standalone]
     D_MONGODB_FEATURE_TIME_SERIES,       // time series collections [5.0]
     D_MONGODB_FEATURE_CLUSTERED,         // clustered collections [5.3]

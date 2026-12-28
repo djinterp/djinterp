@@ -5,16 +5,17 @@
 *   Results are packed so that reading one needs no driver: the functions of
 * section 1 work in both builds, over the driver or as stubs. What a server
 * can do is decided by what the handle learned of it when it was made - its
-* version and its deployment - and, for the one feature that needs a call
-* the driver gained late, by the driver's headers: no request is sent to
-* answer d_mongodb_supports.
+* version and its deployment - and, for a transaction, whose session a
+* driver built without cryptography cannot start, and for the one feature
+* that needs a call the driver gained late, by the driver's headers: no
+* request is sent to answer d_mongodb_supports.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -173,6 +174,16 @@ D_STATIC_ASSERT( (D_MONGODB_DOMAIN_SERVER_SELECTION ==
                   (unsigned)MONGOC_ERROR_SERVER_SELECTION),
                  "D_MONGODB_DOMAIN_SERVER_SELECTION is the driver's server "
                  "selection domain" );
+
+// DRIVER_HAS_SESSIONS
+//   constant: whether the driver can start a session, which a transaction
+// needs. It makes a session's id with its cryptography library, so one built
+// without a library starts none.
+#if defined(MONGOC_ENABLE_CRYPTO)
+    static const bool DRIVER_HAS_SESSIONS = true;
+#else
+    static const bool DRIVER_HAS_SESSIONS = false;
+#endif  // MONGOC_ENABLE_CRYPTO
 
 
 //==============================================================================
@@ -349,8 +360,10 @@ d_mongodb_supports
   A transaction needs a replica set from 4.0, a sharded cluster from 4.2, or
 a load balancer, which only 5.0 and later sit behind; a change stream, a
 snapshot read and pre- and post-images need an oplog, which no standalone
-server keeps. The client's bulkWrite needs the server's 8.0 and the
-driver's 1.28 headers, which declare its calls.
+server keeps. A transaction is a session's, which the driver starts only
+where it was built with cryptography; a snapshot read needs none. The
+client's bulkWrite needs the server's 8.0 and the driver's 1.28 headers,
+which declare its calls.
 */
 bool
 d_mongodb_supports(
@@ -369,11 +382,12 @@ d_mongodb_supports(
     switch (_feature)
     {
         case D_MONGODB_FEATURE_TRANSACTIONS:
-            return ( ( (_db->topology == D_MONGODB_TOPOLOGY_REPLICA_SET) &&
-                       (version >= 40000ul) )  ||
-                     ( (_db->topology == D_MONGODB_TOPOLOGY_SHARDED) &&
-                       (version >= 40200ul) )  ||
-                     (_db->topology == D_MONGODB_TOPOLOGY_LOAD_BALANCED) );
+            return ( (DRIVER_HAS_SESSIONS) &&
+                     ( ( (_db->topology == D_MONGODB_TOPOLOGY_REPLICA_SET) &&
+                         (version >= 40000ul) )  ||
+                       ( (_db->topology == D_MONGODB_TOPOLOGY_SHARDED) &&
+                         (version >= 40200ul) )  ||
+                       (_db->topology == D_MONGODB_TOPOLOGY_LOAD_BALANCED) ) );
 
         case D_MONGODB_FEATURE_CHANGE_STREAMS:
             return d_internal_mongodb_not_standalone(_db);
