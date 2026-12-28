@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_invariant.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_invariant.h"  // corresponding header
@@ -26,11 +26,11 @@
 #include <time.h>    // struct timespec, TIME_UTC
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"                       // framework root
-#include "../../../../../../inc/djinterp/c/dtime.h"                          // d_timespec_get
+#include "../../../../../../inc/djinterp/c/dtime.h"                          // d_timespec_add
 #include "../../../../../../inc/djinterp/c/sync/datomic.h"                   // dj_atomic_int
 #include "../../../../../../inc/djinterp/c/sync/dcoord.h"                    // dj_gate
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"                    // d_mutex_lock
-#include "../../../../../../inc/djinterp/c/util/timer/timer.h"               // d_clock_ns
+#include "../../../../../../inc/djinterp/modules/test/c/test_clock.h"        // d_test_clock_real_ns
 #include "../../../../../../inc/djinterp/env/c/env_long_long.h"              // D_ENV_HAS_LONG_LONG
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"  // dj_test_thread
 // re_std
@@ -61,11 +61,14 @@ d_internal_invariant_poll(
         struct timespec now  = { 0, 0 };
         struct timespec span = { 0, 0 };
         struct timespec due  = { 0, 0 };
+        int64_t         wall = 0;
 
         (void)d_test_invariant_monitor_check_now(m);
 
-        d_timespec_get(&now,
-                       TIME_UTC);
+        // the platform's calendar, past any test's clock
+        wall        = d_test_clock_real_wall_ns();
+        now.tv_sec  = (time_t)(wall / 1000000000);
+        now.tv_nsec = (long)(wall % 1000000000);
         span.tv_sec  = (time_t)(m->poll_interval_ns / 1000000000u);
         span.tv_nsec = (long)(m->poll_interval_ns % 1000000000u);
         d_timespec_add(&now,
@@ -257,7 +260,7 @@ d_test_invariant_monitor_check_now(
     }
 
     held = _monitor->predicate(_monitor->context);
-    when = d_clock_ns();
+    when = (uint64_t)d_test_clock_real_ns();
 
     d_mutex_lock(&_monitor->mutex);
     ++_monitor->report.checks_performed;

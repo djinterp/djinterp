@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_concurrent.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent.h"  // corresponding header
@@ -30,7 +30,7 @@
 #include "../../../../../../inc/djinterp/c/djinterp.h"                   // framework root
 #include "../../../../../../inc/djinterp/c/sync/datomic.h"               // dj_atomic_int
 #include "../../../../../../inc/djinterp/c/sync/dcoord.h"                // dj_start_line
-#include "../../../../../../inc/djinterp/c/util/timer/timer.h"           // d_clock_ns
+#include "../../../../../../inc/djinterp/modules/test/c/test_clock.h"    // d_test_clock_real_ns
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"  // the group
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent_options.h"  // dj_test_concurrent_options
 // re_std
@@ -423,7 +423,7 @@ d_internal_concurrent_go(
         }
     }
 
-    started = d_clock_ns();
+    started = (uint64_t)d_test_clock_real_ns();
 
     if (made)
     {
@@ -452,7 +452,7 @@ d_internal_concurrent_go(
                                                   _timeout_ns);
     d_internal_concurrent_collect(&group,
                                   joined,
-                                  d_clock_ns() - started,
+                                  (uint64_t)d_test_clock_real_ns() - started,
                                   _report);
 
     if (!made)

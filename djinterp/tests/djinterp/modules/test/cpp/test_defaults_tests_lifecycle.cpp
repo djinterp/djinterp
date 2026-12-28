@@ -28,10 +28,12 @@
 #include <fstream>  // std::ifstream, std::ofstream
 #include <iterator> // std::istreambuf_iterator
 #include <string>   // std::string
+#include <thread>   // std::thread
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
 #include "djinterp/c/dstdlib.h"            // d_getenv_dup, d_unsetenv
+#include "djinterp/c/dtime.h"              // d_monotonic_time_ns, d_sleep_ms
 #include "djinterp/c/filesys/file_dir.h"   // d_dir_remove_all
 #include "djinterp/c/filesys/file_stat.h"  // d_dir_exists
 // re_std
@@ -1866,6 +1868,116 @@ bool tests_life_typed()
         ok = D_TD_CHECK(!dt::run_type_names(o))                        && ok;
         ok = D_TD_CHECK(dt::parse_command_line(2, on, o) == 0)         && ok;
         ok = D_TD_CHECK(dt::run_type_names(o))                         && ok;
+    }
+
+    return ok;
+}
+
+// a test's clock, through this face's run
+//------------------------------------------------------------------------------
+static int     g_life_clock_on    = -1;
+static int64_t g_life_clock_moved = 0;
+static int64_t g_life_clock_other = 0;
+static int64_t g_life_clock_mine  = 0;
+
+// a test whose tag turns its clock on: it sleeps an hour at once
+static bool life_clock_tagged()
+{
+    const int64_t before = d_monotonic_time_ns();
+
+    g_life_clock_on = (d_test_clock_on()) ? 1 : 0;
+    (void)d_sleep_ms(3600000u);
+    g_life_clock_moved = d_monotonic_time_ns() - before;
+
+    return true;
+}
+
+// a test whose tag turns the process's clock on: a thread it starts reads
+// it too
+static bool life_clock_shared()
+{
+    g_life_clock_mine = d_monotonic_time_ns();
+
+    std::thread reader([]() { g_life_clock_other = d_monotonic_time_ns(); });
+
+    reader.join();
+
+    return true;
+}
+
+/*
+tests_life_clock
+  A test's clock in this face's run (c/test_clock.h).
+  Tests the following:
+  - a test tagged clock starts with its clock on, and its hour's sleep
+    moves it an hour; the clock is off once the run ends
+  - the options' step reaches the test's clock, a second at each reading
+  - a test tagged clock:process gives the threads it starts its clock
+  - the flags, into the set, and their readers
+*/
+bool tests_life_clock()
+{
+    bool ok = true;
+
+    dt::DTestSpec tagged = spec("life_clock_tagged", &life_clock_tagged);
+    dt::DTestSpec shared = spec("life_clock_shared", &life_clock_shared);
+
+    tagged.tags = D_TEST_CLOCK_TAG;
+    shared.tags = D_TEST_CLOCK_PROCESS_TAG;
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_clock_on    = -1;
+        g_life_clock_moved = 0;
+        ok = D_TD_CHECK(dt::run_module(of("clocked", { tagged }), "clocked",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_clock_on == 1)                          && ok;
+        ok = D_TD_CHECK(g_life_clock_moved ==
+                        static_cast<int64_t>(3600) * 1000000000)       && ok;
+        ok = D_TD_CHECK(!d_test_clock_on())                            && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.clock_step = 1000000u;
+        ok = D_TD_CHECK(dt::run_module(of("stepped", { tagged }), "stepped",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_clock_moved ==
+                        static_cast<int64_t>(3601) * 1000000000)       && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_clock_mine  = 0;
+        g_life_clock_other = 1;
+        ok = D_TD_CHECK(dt::run_module(of("shared", { shared }), "shared",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_clock_mine == g_life_clock_other)       && ok;
+        ok = D_TD_CHECK(!d_test_clock_on())                            && ok;
+    }
+
+    // the flags, into the set
+    {
+        held               out;
+        dt::DTestOptionSet o    = quiet_options(out);
+        char               a0[] = "tests";
+        char               a1[] = "--clock-step=250";
+        char               a2[] = "--clock-rate=0.5";
+        char               a3[] = "--clock-scope=process";
+        char*              all[] = { a0, a1, a2, a3 };
+
+        ok = D_TD_CHECK(dt::run_clock_scope(o) ==
+                        D_INTERNAL_TEST_SUITE_CLOCK_SCOPE)               && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(4, all, o) == 0)        && ok;
+        ok = D_TD_CHECK(dt::run_clock_step(o) == 250u)                 && ok;
+        ok = D_TD_CHECK(dt::run_clock_rate(o) == 500u)                 && ok;
+        ok = D_TD_CHECK(dt::run_clock_scope(o) == D_TEST_CLOCK_PROCESS) && ok;
     }
 
     return ok;

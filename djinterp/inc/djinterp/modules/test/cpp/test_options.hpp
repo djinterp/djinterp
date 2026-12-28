@@ -1129,6 +1129,9 @@ enum class DTestOption
     shard_env,        // field<bool>           (with none, Bazel's shard)
     list_format,      // field<int>            (D_TEST_SUITE_LIST_*)
     type_names,       // field<bool>           (typed cases by their types)
+    clock_step,       // field<unsigned long>  (a test clock's step, in us)
+    clock_rate,       // field<unsigned long>  (its rate, in thousandths)
+    clock_scope,      // field<int>            (D_TEST_CLOCK_THREAD, _PROCESS)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1279,6 +1282,11 @@ struct DTestOptionSet
           shard_env(D_INTERNAL_TEST_SUITE_SHARD_ENV != 0),
           list_format(D_INTERNAL_TEST_SUITE_LIST_FORMAT),
           type_names(D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0),
+          clock_step(static_cast<unsigned long>(
+              D_INTERNAL_TEST_SUITE_CLOCK_STEP_US)),
+          clock_rate(static_cast<unsigned long>(
+              D_INTERNAL_TEST_SUITE_CLOCK_RATE)),
+          clock_scope(D_INTERNAL_TEST_SUITE_CLOCK_SCOPE),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1401,6 +1409,9 @@ struct DTestOptionSet
     bool                    shard_env;        // shard_env
     int                     list_format;      // list_format
     bool                    type_names;       // type_names
+    unsigned long           clock_step;       // clock_step
+    unsigned long           clock_rate;       // clock_rate
+    int                     clock_scope;      // clock_scope
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1655,6 +1666,15 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(type_names,
                          type_names,
                          bool)
+    D_INTERNAL_TEST_SLOT(clock_step,
+                         clock_step,
+                         unsigned long)
+    D_INTERNAL_TEST_SLOT(clock_rate,
+                         clock_rate,
+                         unsigned long)
+    D_INTERNAL_TEST_SLOT(clock_scope,
+                         clock_scope,
+                         int)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1988,6 +2008,18 @@ D_INTERNAL_TEST_RO(run_type_names,
                    DTestOption::type_names,
                    type_names,
                    bool)
+D_INTERNAL_TEST_RO(run_clock_step,
+                   DTestOption::clock_step,
+                   clock_step,
+                   unsigned long)
+D_INTERNAL_TEST_RO(run_clock_rate,
+                   DTestOption::clock_rate,
+                   clock_rate,
+                   unsigned long)
+D_INTERNAL_TEST_RO(run_clock_scope,
+                   DTestOption::clock_scope,
+                   clock_scope,
+                   int)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

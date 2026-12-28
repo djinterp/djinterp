@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_race.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_race.h"  // corresponding header
@@ -26,7 +26,7 @@
 #include "../../../../../../inc/djinterp/c/djinterp.h"                           // framework root
 #include "../../../../../../inc/djinterp/c/sync/datomic.h"                       // dj_atomic_size_t
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"                        // d_mutex_lock
-#include "../../../../../../inc/djinterp/c/util/timer/timer.h"                   // d_clock_ns
+#include "../../../../../../inc/djinterp/modules/test/c/test_clock.h"            // d_test_clock_real_ns
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent.h"  // the run
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_stress.h"      // the probe's runs
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"      // dj_test_predicate_fn
@@ -626,7 +626,7 @@ d_test_lin_log_begin_n(
                                             _args_length,
                                             &ok);
     e.args_length    = (e.args != NULL) ? _args_length : 0u;
-    e.invoked_ns     = d_clock_ns();
+    e.invoked_ns     = (uint64_t)d_test_clock_real_ns();
 
     if (ok)
     {
@@ -660,7 +660,7 @@ d_test_lin_log_end_n(
 {
     bool     ok     = true;
     char*    result = NULL;
-    uint64_t now    = d_clock_ns();
+    uint64_t now    = (uint64_t)d_test_clock_real_ns();
 
     // no log, or no event
     if ( (_log == NULL) ||

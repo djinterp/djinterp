@@ -3533,7 +3533,8 @@ their directories (a worker thread's own is <code>t</code> and its
 number, in the run's), and its stack of fixtures set up. What is the
 whole process's stays shared: fakes, fixtures' values, captured output
 and ending checks, snapshot redactions, the defaults a runner sets for
-checks made with no suite, the environment and the working directory. A
+checks made with no suite, a test's clock made the process's
+(12.30), the environment and the working directory. A
 test that uses them is tagged <code>serial</code>, and runs alone; a test
 beside others is refused them, and fails, saying why (<code>it changes
 the environment, which is the whole process's: in a run of worker
@@ -3926,6 +3927,108 @@ makes an instance's <code>DBlockSpec</code> for a
 <code>D_TEST_CONTRACT_INSTANCE(contract, impl)</code> names the instance
 that <code>D_TEST_CONTRACT_IMPL</code>, <code>_RUN</code> or
 <code>_TYPE</code> made.</p>
+<h3 id="1230-a-tests-clock">12.30 A test's clock</h3>
+<p>A test's clock is a time the test holds, which the code's
+clocks read and its sleeps move, so a test of a timeout takes no time and
+reads the same times in every run (<code>test_clock.h</code>, which
+<code>test_suite.h</code> includes).</p>
+<pre><code>D_TEST(cache, expires, &quot;an entry expires after its lifetime&quot;)
+{
+    D_TEST_REQUIRE(d_test_clock_begin());
+    cache_put(c, &quot;k&quot;, 1, 30000);         // a 30 second lifetime
+    d_test_clock_advance_ms(29999);
+    D_TEST_EXPECT(cache_get(c, &quot;k&quot;) != NULL);
+    d_test_clock_advance_ms(1);
+    D_TEST_EXPECT(cache_get(c, &quot;k&quot;) == NULL);
+
+    return true;
+}</code></pre>
+<p><strong>On and off.</strong> <code>d_test_clock_begin</code> turns the
+test's clock on, or the tag <code>clock</code> starts the test with
+it on, before its <code>before_each</code>; the clock is off again when
+the test ends, after its <code>after_each</code>, and between a retried
+test's attempts. It starts frozen at the moment it is turned on: the
+monotonic clocks at the platform's reading, the calendar at the
+platform's date. <code>d_test_clock_on</code> says whether the
+calling thread reads one; <code>d_test_clock_end</code> turns it off
+early.</p>
+<p><strong>Moving it.</strong> It moves when the test moves it,
+<code>d_test_clock_advance_ns</code> and <code>_ms</code>, forward only,
+the calendar with it, and <code>d_test_clock_set_wall_ns</code>, the
+calendar alone, back too; and when the code sleeps:
+<code>d_nanosleep</code>, <code>d_usleep</code> and
+<code>d_sleep_ms</code> return at once, the clock moved by their length,
+which <code>d_test_clock_sleeps</code> and
+<code>d_test_clock_slept_ns</code> count. Code that polls a clock without
+sleeping sees no time pass under a frozen clock, and spins until its time
+limit, so a clock may also move by itself: by a step at each reading
+(<code>--clock-step=US</code>, the option <code>clock_step_us</code>,
+<code>D_CFG_TEST_CLOCK_STEP_US</code>; <code>d_test_clock_step_us</code>
+for one test), or at a rate of real time (<code>--clock-rate=R</code>, R
+a multiple with at most three places, the option <code>clock_rate</code>
+in thousandths, <code>D_CFG_TEST_CLOCK_RATE</code>;
+<code>d_test_clock_rate</code>). <code>d_test_clock_now_ns</code> reads it
+without stepping it, and <code>d_test_clock_readings</code> counts the
+code's readings.</p>
+<p><strong>Whose clock.</strong> The clock is the thread's
+(<code>D_TEST_CLOCK_THREAD</code>, the default), so tests side by side in
+threads keep apart, and a thread the test starts reads the
+platform's. For code that starts threads of its own, it may be the
+whole process's (<code>D_TEST_CLOCK_PROCESS</code>), by
+<code>--clock-scope=process</code> (the option <code>clock_scope</code>,
+<code>D_CFG_TEST_CLOCK_SCOPE</code>), the tag <code>clock:process</code>
+or <code>d_test_clock_begin_in</code>. A test with the process's
+clock runs alone under jobs: beside others in threads it fails, as a test
+that changes anything else of the process's does (12.26). Where
+DTest is built with worker threads, the process's clock is moved
+and read under a lock; elsewhere, two of the code's threads that
+sleep at the same moment may lose one sleep's move.</p>
+<p><strong>What reaches it.</strong> djinterp's clocks read it through
+dtime's time source (<code>dtime.h</code>, section 10):
+<code>d_clock_gettime</code>, <code>d_timespec_get</code> and the
+<code>d_monotonic_time_</code> functions, and through them
+<code>d_clock_ns</code> and every timer; the CPU-time clocks stay the
+platform's. A program may set a source of its own:
+<code>d_time_source_set</code> for the calling thread,
+<code>d_time_source_set_process</code> for every thread without one, each
+a <code>struct dj_time_source</code> of a <code>gettime</code> and a
+<code>sleep</code>, either of which may hand a call on to the platform
+with <code>D_TIME_SOURCE_PASS</code>; <code>d_clock_gettime_platform</code>,
+<code>d_timespec_get_platform</code> and <code>d_nanosleep_platform</code>
+go past any, and <code>D_CFG_TIME_SOURCE 0</code> builds the sources out.
+DTest's own limits, timings, deadlines and waits read and sleep the
+platform's clock, past any test's:
+<code>d_test_clock_real_ns</code>, <code>d_test_clock_real_wall_ns</code>
+and <code>d_test_clock_real_sleep_ms</code>, which a test may call too.
+Waits whose limit the platform keeps, such as a condition variable's
+timed wait, <code>poll</code> and <code>select</code>, are not
+reached.</p>
+<p><strong>The C library's calls.</strong> Code that calls the C
+library directly is reached where its program's link wraps the
+calls, on an ELF system, with GNU ld or lld:</p>
+<pre><code>dtest_wrap_libc(my_tests TIME)</code></pre>
+<p><code>dtest_wrap_libc</code>, in
+<code>build/cmake/djinterp/dtest_wrap.cmake</code>, which
+<code>test.cmake</code> includes, links <code>djinterp_c_test_wrap</code>
+(<code>test_wrap.c</code>) and wraps <code>clock_gettime</code>,
+<code>gettimeofday</code>, <code>time</code>, <code>timespec_get</code>,
+<code>nanosleep</code>, <code>clock_nanosleep</code>, <code>usleep</code>
+and <code>sleep</code>, each of which then asks the time source first, and
+defines <code>D_TEST_WRAPPED_TIME 1</code> for the program's sources,
+which <code>test_wrap.h</code> makes 0 where the program is not wrapped;
+elsewhere it says so and leaves the program as it is. A wrap reaches the
+calls the program's own objects and static libraries make; the C
+library's calls inside itself, and a shared library's, stay
+the platform's, as do C++'s <code>std::chrono</code>
+clocks.</p>
+<p><strong>The C++ face.</strong> Tags and flags work as in C:
+<code>DTestOption::clock_step</code>, <code>clock_rate</code> and
+<code>clock_scope</code>, read by <code>run_clock_step</code> and its
+kin, make each test's clock. <code>d_test_clock_configure</code>
+sets how a thread's tests make their clocks where no C suite runs to
+say, as the face's runs and worker threads do, and
+<code>d_test_clock_settings</code> reads what the next clock is made
+with (<code>struct dj_test_clock_settings</code>).</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4312,7 +4415,27 @@ Added 2027-01-01 (12.29), by the owner's ruling of 2026-12-26:
 <code>d_test_each_type_names</code>, and <code>D_TEST_CASE_TYPED</code>;
 the options' <code>type_names</code>, the djin's row of the same name,
 <code>--type-names</code> and <code>--no-type-names</code>, and
-<code>D_CFG_TEST_TYPE_NAMES</code>.</p>
+<code>D_CFG_TEST_TYPE_NAMES</code>.
+Added 2027-01-01 (12.30), by the owner's ruling of 2026-12-26:
+<code>test_clock.h</code>'s <code>D_TEST_CLOCK_THREAD</code> and
+<code>_PROCESS</code>, <code>D_TEST_CLOCK_TAG</code> and
+<code>_PROCESS_TAG</code>, <code>dj_test_clock_settings</code>,
+<code>d_test_clock_begin</code>, <code>_begin_in</code>,
+<code>_end</code>, <code>_on</code>, <code>_advance_ns</code>,
+<code>_advance_ms</code>, <code>_set_wall_ns</code>,
+<code>_now_ns</code>, <code>_step_us</code>, <code>_rate</code>,
+<code>_slept_ns</code>, <code>_sleeps</code>, <code>_readings</code>,
+<code>_real_ns</code>, <code>_real_wall_ns</code>,
+<code>_real_sleep_ms</code>, <code>_configure</code> and
+<code>_settings</code>; the options' <code>clock_step_us</code>,
+<code>clock_rate</code> and <code>clock_scope</code>, the djin's rows
+<code>clock_step</code>, <code>clock_rate</code> and
+<code>clock_scope</code>, <code>--clock-step</code>,
+<code>--clock-rate</code> and <code>--clock-scope</code>, and
+<code>D_CFG_TEST_CLOCK_STEP_US</code>, <code>_RATE</code> and
+<code>_SCOPE</code>; and <code>djinterp_c_test_wrap</code>,
+<code>dtest_wrap_libc</code>, <code>test_wrap.h</code> and
+<code>D_TEST_WRAPPED_TIME</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -4428,7 +4551,11 @@ Added 2027-01-01 (12.29), by the owner's ruling of 2026-12-26:
 <code>D_TEST_TYPE_NAME</code>, <code>D_TEST_TYPED</code> and
 <code>D_TEST_TYPED_DEFINE</code>; <code>test_contract.h</code>'s
 <code>D_TEST_CONTRACT_TYPE</code>; <code>contract_block</code>; and the
-option <code>type_names</code> and <code>run_type_names</code>.</p>
+option <code>type_names</code> and <code>run_type_names</code>.
+Added 2027-01-01 (12.30), by the owner's ruling of 2026-12-26: the
+options <code>clock_step</code>, <code>clock_rate</code> and
+<code>clock_scope</code>, and <code>run_clock_step</code>,
+<code>run_clock_rate</code> and <code>run_clock_scope</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

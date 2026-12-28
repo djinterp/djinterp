@@ -4,7 +4,9 @@
 * Definitions for the declarations in `dtime.h`.
 *   Each platform-dependent function is defined once per platform - Windows,
 * POSIX, and a portable fallback - with the implementation selected at the
-* function level rather than by conditionals inside one body.
+* function level rather than by conditionals inside one body. The clocks, the
+* calendar read and the sleep are each the platform's _platform form, behind
+* a public form that asks the time source first.
 *   Build it with -D_XOPEN_SOURCE=700 where the C library hides POSIX in a
 * strict ISO mode (the C guide's rule). timegm, where D_TIME_HAS_TIMEGM
 * selects it, needs _DEFAULT_SOURCE as well on glibc. d_strptime parses for
@@ -15,7 +17,7 @@
 * path:      /src/djinterp/c/dtime.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dtime.h"  // corresponding header
 // std
@@ -25,8 +27,9 @@
 #include <string.h>  // strlen
 #include <time.h>    // localtime_r, strftime, ...
 // djinterp
-#include "../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
-#include "../../../inc/djinterp/c/string_fn.h"       // d_strncasecmp
+#include "../../../inc/djinterp/c/memory/dmemory.h"        // d_memcpy, d_memset
+#include "../../../inc/djinterp/c/string_fn.h"             // d_strncasecmp
+#include "../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 // platform
@@ -442,11 +445,11 @@ d_asctime(
       defined(D_TIME_PLATFORM_POSIX) )
 
 /*
-d_clock_gettime
+d_clock_gettime_platform
   POSIX: delegates to clock_gettime.
 */
 int
-d_clock_gettime(
+d_clock_gettime_platform(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -616,14 +619,14 @@ d_internal_time_cpu(
 }
 
 /*
-d_clock_gettime
+d_clock_gettime_platform
   Windows: each clock reads its own source, in a helper of its own:
 CLOCK_MONOTONIC the performance counter, CLOCK_REALTIME the system FILETIME,
 the CPU-time clocks GetProcessTimes or GetThreadTimes. Any other clock fails
 with EINVAL.
 */
 int
-d_clock_gettime(
+d_clock_gettime_platform(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -664,12 +667,12 @@ d_clock_gettime(
 #else
 
 /*
-d_clock_gettime
+d_clock_gettime_platform
   Fallback: only CLOCK_REALTIME, from time(), at one-second resolution; every
 other clock fails with EINVAL.
 */
 int
-d_clock_gettime(
+d_clock_gettime_platform(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -824,11 +827,11 @@ d_clock_getres(
 #if D_TIME_HAS_TIMESPEC_GET
 
 /*
-d_timespec_get
+d_timespec_get_platform
   Delegates to C11 timespec_get.
 */
 int
-d_timespec_get(
+d_timespec_get_platform(
     struct timespec* _ts,
     int              _base
 )
@@ -847,11 +850,12 @@ d_timespec_get(
 #else
 
 /*
-d_timespec_get
-  Fallback: TIME_UTC only, read through d_clock_gettime(CLOCK_REALTIME).
+d_timespec_get_platform
+  Fallback: TIME_UTC only, read through d_clock_gettime_platform's
+CLOCK_REALTIME.
 */
 int
-d_timespec_get(
+d_timespec_get_platform(
     struct timespec* _ts,
     int              _base
 )
@@ -865,8 +869,8 @@ d_timespec_get(
     // fallback implementation
     if (_base == TIME_UTC)
     {
-        if (d_clock_gettime(CLOCK_REALTIME,
-                            _ts) == 0)
+        if (d_clock_gettime_platform(CLOCK_REALTIME,
+                                     _ts) == 0)
         {
             return _base;
         }
@@ -882,11 +886,11 @@ d_timespec_get(
       defined(D_TIME_PLATFORM_POSIX) )
 
 /*
-d_nanosleep
+d_nanosleep_platform
   POSIX: checks the nanoseconds itself, then delegates to nanosleep.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -916,7 +920,7 @@ d_nanosleep(
 #elif defined(D_TIME_PLATFORM_WINDOWS)
 
 /*
-d_nanosleep
+d_nanosleep_platform
   Windows: Sleep has millisecond resolution, and a request below the system
 clock's can return early, so the performance counter measures the sleep and
 what the request is still owed is slept again, rounded up to a millisecond: a
@@ -926,7 +930,7 @@ left, is never written (the owner's ruling of 2026-11-07). Without a counter
 it sleeps once.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1012,13 +1016,13 @@ d_nanosleep(
 #elif (D_INTERNAL_TIME_SLEEP_FALLBACK == 1)
 
 /*
-d_nanosleep
+d_nanosleep_platform
   Fallback with C11 threads: thrd_sleep, which takes and reports the same
 timespec. It returns 0, -1 when a signal cut the sleep short (the remainder is
 in _rem), or another negative value on an error.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1057,14 +1061,14 @@ d_nanosleep(
 #elif (D_INTERNAL_TIME_SLEEP_FALLBACK == 2)
 
 /*
-d_nanosleep
+d_nanosleep_platform
   Fallback on a POSIX platform without nanosleep: sleep(), with any
 fractional second rounded up to a whole one. sleep() returns the whole
 seconds a signal left unslept: that is EINTR, with the seconds in _rem, which
 a sleep that completes leaves untouched, as nanosleep does.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1122,12 +1126,12 @@ d_nanosleep(
 #else
 
 /*
-d_nanosleep
+d_nanosleep_platform
   Fallback with no way to sleep: the arguments are checked as everywhere,
 then it fails with ENOSYS (EINVAL where <errno.h> has no ENOSYS).
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1194,6 +1198,192 @@ d_sleep_ms(
 
     return d_nanosleep(&ts,
                        NULL);
+}
+
+// time sources
+#if D_TIME_HAS_SOURCE
+    // dj_internal_time_process_source
+    //   variable: the process's time source, which a thread without its own
+    // asks.
+    static const struct dj_time_source* dj_internal_time_process_source =
+        NULL;
+
+    #if D_THREAD_LOCAL_AVAILABLE
+        // dj_internal_time_thread_source
+        //   variable: the calling thread's own time source.
+        static D_THREAD_LOCAL const struct dj_time_source*
+            dj_internal_time_thread_source = NULL;
+    #endif  // D_THREAD_LOCAL_AVAILABLE
+#endif  // D_TIME_HAS_SOURCE
+
+/*
+d_time_source_set
+  The thread's own where the compiler has thread-local storage, else the
+process's.
+*/
+const struct dj_time_source*
+d_time_source_set(
+    const struct dj_time_source* _source
+)
+{
+#if ( (D_TIME_HAS_SOURCE) &&                                                   \
+      (D_THREAD_LOCAL_AVAILABLE) )
+    const struct dj_time_source* const was = dj_internal_time_thread_source;
+
+    dj_internal_time_thread_source = _source;
+
+    return was;
+#else
+    return d_time_source_set_process(_source);
+#endif
+}
+
+/*
+d_time_source_set_process
+  A plain variable: set it while no other thread reads it.
+*/
+const struct dj_time_source*
+d_time_source_set_process(
+    const struct dj_time_source* _source
+)
+{
+#if D_TIME_HAS_SOURCE
+    const struct dj_time_source* const was = dj_internal_time_process_source;
+
+    dj_internal_time_process_source = _source;
+
+    return was;
+#else
+    (void)_source;
+
+    return NULL;
+#endif  // D_TIME_HAS_SOURCE
+}
+
+/*
+d_time_source
+  The thread's own first, then the process's.
+*/
+const struct dj_time_source*
+d_time_source(void)
+{
+#if D_TIME_HAS_SOURCE
+    #if D_THREAD_LOCAL_AVAILABLE
+        if (dj_internal_time_thread_source)
+        {
+            return dj_internal_time_thread_source;
+        }
+    #endif  // D_THREAD_LOCAL_AVAILABLE
+
+    return dj_internal_time_process_source;
+#else
+    return NULL;
+#endif  // D_TIME_HAS_SOURCE
+}
+
+/*
+d_clock_gettime
+  The source's reading where it gives one, else the platform's.
+*/
+int
+d_clock_gettime(
+    clockid_t        _clock_id,
+    struct timespec* _tp
+)
+{
+#if D_TIME_HAS_SOURCE
+    const struct dj_time_source* const source = d_time_source();
+
+    // the source's reading, where it gives one
+    if ( (source)           &&
+         (source->gettime)  &&
+         (_tp) )
+    {
+        const int result = source->gettime(source->context,
+                                           _clock_id,
+                                           _tp);
+
+        if (result != D_TIME_SOURCE_PASS)
+        {
+            return result;
+        }
+    }
+#endif  // D_TIME_HAS_SOURCE
+
+    return d_clock_gettime_platform(_clock_id,
+                                    _tp);
+}
+
+/*
+d_timespec_get
+  The source's CLOCK_REALTIME for TIME_UTC where it gives one, else the
+platform's.
+*/
+int
+d_timespec_get(
+    struct timespec* _ts,
+    int              _base
+)
+{
+#if D_TIME_HAS_SOURCE
+    const struct dj_time_source* const source = d_time_source();
+
+    // the source's calendar time, where it gives one
+    if ( (source)           &&
+         (source->gettime)  &&
+         (_ts)              &&
+         (_base == TIME_UTC) )
+    {
+        const int result = source->gettime(source->context,
+                                           CLOCK_REALTIME,
+                                           _ts);
+
+        if (result != D_TIME_SOURCE_PASS)
+        {
+            return (result == 0) ? _base : 0;
+        }
+    }
+#endif  // D_TIME_HAS_SOURCE
+
+    return d_timespec_get_platform(_ts,
+                                   _base);
+}
+
+/*
+d_nanosleep
+  The source takes a sleep in range where it will, else the platform sleeps,
+and refuses one out of range.
+*/
+int
+d_nanosleep(
+    const struct timespec* _req,
+    struct timespec*       _rem
+)
+{
+#if D_TIME_HAS_SOURCE
+    const struct dj_time_source* const source = d_time_source();
+
+    // the source's sleep, for a request in range
+    if ( (source)              &&
+         (source->sleep)       &&
+         (_req)                &&
+         (_req->tv_sec >= 0)   &&
+         (_req->tv_nsec >= 0)  &&
+         (_req->tv_nsec < D_TIME_NSEC_PER_SEC) )
+    {
+        const int result = source->sleep(source->context,
+                                         _req,
+                                         _rem);
+
+        if (result != D_TIME_SOURCE_PASS)
+        {
+            return result;
+        }
+    }
+#endif  // D_TIME_HAS_SOURCE
+
+    return d_nanosleep_platform(_req,
+                                _rem);
 }
 
 // time zones

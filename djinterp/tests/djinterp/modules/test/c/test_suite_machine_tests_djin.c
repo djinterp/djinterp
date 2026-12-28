@@ -64,7 +64,7 @@
         "jobs_order",   "progress",        "durations",    "focus_fails",
         "watch",        "watch_paths",     "watch_run",    "watch_interval",
         "shard",        "shard_by",        "shard_env",    "list_format",
-        "type_names"
+        "type_names",   "clock_step",      "clock_rate",   "clock_scope"
     };
 
     /**
@@ -212,14 +212,17 @@
                  (_a->shard_by == _b->shard_by)                    &&
                  (_a->shard_env == _b->shard_env)                  &&
                  (_a->list_format == _b->list_format)              &&
-                 (_a->type_names == _b->type_names) );
+                 (_a->type_names == _b->type_names)                &&
+                 (_a->clock_step_us == _b->clock_step_us)          &&
+                 (_a->clock_rate == _b->clock_rate)                &&
+                 (_a->clock_scope == _b->clock_scope) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 59 rows, named as the options' members, in the documented order
+      - 62 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list, rerun_failed and list_probes have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -236,7 +239,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 59u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 62u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -413,7 +416,8 @@
             "watch_run=make",       "watch_interval=250",
             "shard=2/4",            "shard_by=time",
             "shard_env=false",      "list_format=json",
-            "type_names=false"
+            "type_names=false",     "clock_step=250",
+            "clock_rate=1500",      "clock_scope=process"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -504,6 +508,9 @@
         D_TEST_REQUIRE(!read.shard_env);
         D_TEST_REQUIRE(read.list_format == D_TEST_SUITE_LIST_JSON);
         D_TEST_REQUIRE(!read.type_names);
+        D_TEST_REQUIRE(read.clock_step_us == 250u);
+        D_TEST_REQUIRE(read.clock_rate == 1500u);
+        D_TEST_REQUIRE(read.clock_scope == D_TEST_CLOCK_PROCESS);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

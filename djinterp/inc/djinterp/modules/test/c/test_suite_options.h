@@ -183,6 +183,11 @@ struct dj_ostream;
 //   type_names says whether a typed test's cases are named for their types,
 // name[int], or by their index, name[0] (--no-type-names); test_each.h,
 // cpp/test_each.hpp.
+//   clock_step_us, clock_rate and clock_scope make each test's clock as it
+// begins (test_clock.h): how far a reading moves it, in microseconds
+// (--clock-step=US; 0 for none); how fast it runs by itself, in thousandths
+// of real time (--clock-rate=R; 0 frozen); and whose it is,
+// D_TEST_CLOCK_THREAD or D_TEST_CLOCK_PROCESS (--clock-scope).
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -252,6 +257,9 @@ struct dj_test_suite_options
     bool               shard_env;        // with no shard, take Bazel's
     int                list_format;      // D_TEST_SUITE_LIST_*
     bool               type_names;       // typed cases named for their types
+    unsigned long      clock_step_us;    // a test clock's step at a reading
+    unsigned long      clock_rate;       // its rate: real time's thousandths
+    int                clock_scope;      // D_TEST_CLOCK_THREAD or _PROCESS
 };
 
 

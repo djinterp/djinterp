@@ -1340,6 +1340,19 @@ struct DTestRunControl
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
+    /**
+     * @brief The platform's monotonic clock, past any test's clock
+     *        (c/test_clock.h): what this face's limits and timings read.
+     *
+     * @return nanoseconds from a fixed origin.
+     */
+    inline
+    uint64_t
+    test_ns()
+    {
+        return static_cast<uint64_t>(d_test_clock_real_ns());
+    }
+
     // DTestRunRecord
     //   struct: one thing a test said, kept in order by a test run in a child
     // process (isolation), to be told again in the parent: a failed check
@@ -3163,7 +3176,7 @@ NS_INTERNAL
             // a limit bounds the wait
             if (_limit_ms != 0)
             {
-                const uint64_t spent = (d_clock_ns() - _started) / 1000000u;
+                const uint64_t spent = (test_ns() - _started) / 1000000u;
 
                 // its time is up
                 if (spent >= static_cast<uint64_t>(_limit_ms))
@@ -3348,7 +3361,7 @@ NS_INTERNAL
     {
         int            fds[2]  = { -1, -1 };
         std::string    in{};
-        const uint64_t started = d_clock_ns();
+        const uint64_t started = internal::test_ns();
 
         // the run's directory first, so a directory the child makes is one
         // this process finds and removes (test_scope.h)
@@ -3912,7 +3925,7 @@ run_test(
     const size_t   scope    = d_test_scope_open();
     const bool     clocked  = ( (_timed) ||
                                 (_test.timeout_ms != 0) );
-    const uint64_t started  = (clocked) ? d_clock_ns() : 0u;
+    const uint64_t started  = (clocked) ? internal::test_ns() : 0u;
     uint64_t       elapsed  = 0;
 
     {
@@ -3932,7 +3945,7 @@ run_test(
     // the test's time, and the expected texts it rewrote
     if (clocked)
     {
-        const uint64_t ended = d_clock_ns();
+        const uint64_t ended = internal::test_ns();
 
         elapsed = (ended >= started) ? (ended - started) : 0u;
     }
@@ -4323,7 +4336,7 @@ NS_INTERNAL
         const std::size_t updated  = d_test_suite_updated_count();
         const bool        clocked  = ( (_run.timed) ||
                                        (_limit != 0) );
-        const uint64_t    started  = (clocked) ? d_clock_ns() : 0u;
+        const uint64_t    started  = (clocked) ? internal::test_ns() : 0u;
         bool              alone    = false;
         bool              returned = true;
 
@@ -4362,7 +4375,7 @@ NS_INTERNAL
         // its clock stops first, so the hooks after it are not its
         if (clocked)
         {
-            const uint64_t ended = d_clock_ns();
+            const uint64_t ended = internal::test_ns();
 
             _elapsed = (ended >= started) ? (ended - started) : 0u;
         }
@@ -4533,6 +4546,80 @@ NS_INTERNAL
                   &_view);
 
         return;
+    }
+
+    /**
+     * @brief Sets how the calling thread's tests make their clocks
+     *        (c/test_clock.h), as the options say.
+     *
+     * @param[in] _opts  the options.
+     * @return the thread's settings before.
+     */
+    inline
+    dj_test_clock_settings
+    test_clock_configured(
+        const DTestOptionSet& _opts
+    )
+    {
+        const dj_test_clock_settings now = { run_clock_step(_opts),
+                                             run_clock_rate(_opts),
+                                             run_clock_scope(_opts) };
+        dj_test_clock_settings       was = { 0u, 0u, D_TEST_CLOCK_THREAD };
+
+        d_test_clock_configure(&now,
+                               &was);
+
+        return was;
+    }
+
+    /**
+     * @brief Starts a test with its clock on where its tags ask
+     *        (c/test_clock.h): clock:process the process's, clock the run's
+     *        scope.
+     *
+     * @param[in] _tags  the test's tags, its block's and its module's.
+     * @param[in] _opts  the options.
+     * @return `false` where the process's clock was asked for beside other
+     *         tests in threads, which the caller fails the test for.
+     */
+    inline
+    bool
+    test_clock_open(
+        const std::string&    _tags,
+        const DTestOptionSet& _opts
+    )
+    {
+        int scope = -1;
+
+        // the process's, asked by name; or the run's scope
+        if (d_test_has_tag(_tags.c_str(),
+                           D_TEST_CLOCK_PROCESS_TAG,
+                           sizeof(D_TEST_CLOCK_PROCESS_TAG) - 1u))
+        {
+            scope = D_TEST_CLOCK_PROCESS;
+        }
+        else if (d_test_has_tag(_tags.c_str(),
+                                D_TEST_CLOCK_TAG,
+                                sizeof(D_TEST_CLOCK_TAG) - 1u))
+        {
+            scope = run_clock_scope(_opts);
+        }
+
+        // none asked for, or the process's beside others
+        if (scope < 0)
+        {
+            return true;
+        }
+
+        if ( (scope == D_TEST_CLOCK_PROCESS) &&
+             (d_test_jobs_thread() == D_TEST_JOBS_BESIDE) )
+        {
+            return false;
+        }
+
+        (void)d_test_clock_begin_in(scope);
+
+        return true;
     }
 
     /**
@@ -4892,9 +4979,10 @@ NS_INTERNAL
             return false;
         }
 
-        // its fixtures and its scope end, and the next one's opens, with
-        // every fake as new and a new leak mark
+        // its fixtures, its clock and its scope end, and the next one's
+        // open, with every fake as new and a new leak mark
         d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+        d_test_clock_end();
 
         const char* const dir  = d_test_scope_close(
                                      _depth,
@@ -4906,6 +4994,18 @@ NS_INTERNAL
         _leaks             = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
         _control.leak_mark = _leaks;
         _depth             = d_test_scope_open();
+
+        if (!test_clock_open(test_tags(_scope.module->tags,
+                                       _scope.block->tags,
+                                       _test.tags),
+                             _opts))
+        {
+            test_run_fail(_tally,
+                          D_INTERNAL_TEST_CLOCK_REFUSED,
+                          nullptr,
+                          nullptr,
+                          0);
+        }
 
         const std::size_t said   = _tally.said.size();
         const std::size_t checks = _tally.checks.load();
@@ -5156,6 +5256,18 @@ NS_INTERNAL
         std::size_t leaks = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
         std::size_t scope = d_test_scope_open();
 
+        // its clock, where its tags ask, before its hook reads it
+        // (c/test_clock.h); the process's, beside others in threads, fails it
+        if (!test_clock_open(tags,
+                             _opts))
+        {
+            test_run_fail(tally,
+                          D_INTERNAL_TEST_CLOCK_REFUSED,
+                          nullptr,
+                          nullptr,
+                          0);
+        }
+
         _control.leaking      = run_leak_check(_opts);
         _control.leak_mark    = leaks;
         _control.hook_failure = run_hook_failure(_opts);
@@ -5174,6 +5286,7 @@ NS_INTERNAL
         // a paused run left it out
         if (!run.selected)
         {
+            d_test_clock_end();
             (void)d_test_scope_close(scope,
                                      false,
                                      D_TEST_SUITE_KEEP_TEMP_NEVER);
@@ -5232,6 +5345,7 @@ NS_INTERNAL
         }
 
         d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+        d_test_clock_end();
 
         // a test that returned past its limit fails; isolation holds its own
         if ( (ran)                                &&
@@ -6020,8 +6134,9 @@ NS_INTERNAL
     //   class: what a run sets for its length and gives back as it ends: the
     // update mode, the arrays-equal check's count and the debugger stop of the
     // checks made with no suite, as its tests make them, how a typed test's
-    // cases are named (c/test_each.h), and the run's scope (test_scope.h),
-    // which a setup's changes last for.
+    // cases are named (c/test_each.h), how its tests make their clocks
+    // (c/test_clock.h), and the run's scope (test_scope.h), which a setup's
+    // changes last for.
     class DTestRunSettings
     {
     public:
@@ -6047,7 +6162,8 @@ NS_INTERNAL
               m_snapshot(d_test_suite_snapshot_default()),
               m_snapshot_path(d_test_suite_snapshot_path_default()),
               m_snapshot_redact(d_test_suite_snapshot_redact_default()),
-              m_type_names(d_test_each_set_type_names(run_type_names(_opts)))
+              m_type_names(d_test_each_set_type_names(run_type_names(_opts))),
+              m_clock(test_clock_configured(_opts))
         {
             d_test_suite_set_snapshot_default(
                 run_snapshot(_opts),
@@ -6081,6 +6197,8 @@ NS_INTERNAL
                                               m_snapshot_path,
                                               m_snapshot_redact);
             (void)d_test_each_set_type_names(m_type_names);
+            d_test_clock_configure(&m_clock,
+                                   nullptr);
         }
 
     private:
@@ -6094,6 +6212,7 @@ NS_INTERNAL
         const char* m_snapshot_path;    // the template it replaced
         const char* m_snapshot_redact;  // the rules it replaced
         bool        m_type_names;       // the type names it replaced
+        dj_test_clock_settings m_clock;  // the clock's settings it replaced
     };
 
 #if D_INTERNAL_TEST_JOBS_ANY
@@ -7025,6 +7144,7 @@ NS_INTERNAL
         out.up   = true;
         (void)d_test_jobs_thread_set(D_TEST_JOBS_BESIDE);
         (void)d_test_each_set_type_names(run_type_names(*_opts));
+        (void)test_clock_configured(*_opts);
         (void)d_test_scope_thread_begin((_mail->run_dir.empty())
                                             ? nullptr
                                             : _mail->run_dir.c_str(),
@@ -7668,7 +7788,7 @@ NS_INTERNAL
                 DTestJobReader limit{bytes, 0, true};
 
                 _jr.workers[_slot].begun    = true;
-                _jr.workers[_slot].begun_ns = d_clock_ns();
+                _jr.workers[_slot].begun_ns = internal::test_ns();
                 _jr.workers[_slot].limit_ms =
                     static_cast<unsigned long>(limit.number());
             }
@@ -7838,7 +7958,7 @@ NS_INTERNAL
         std::vector<struct pollfd> waits{};
         std::vector<std::size_t>   slots{};
         int                        wait_ms = -1;
-        const uint64_t             now     = d_clock_ns();
+        const uint64_t             now     = internal::test_ns();
         std::size_t                i       = 0;
 
         // each live worker; the nearest limit bounds the wait
@@ -13015,6 +13135,9 @@ NS_INTERNAL
         c.shard_env       = run_shard_env(_opts);
         c.list_format     = run_list_format(_opts);
         c.type_names      = run_type_names(_opts);
+        c.clock_step_us   = run_clock_step(_opts);
+        c.clock_rate      = run_clock_rate(_opts);
+        c.clock_scope     = run_clock_scope(_opts);
 
         return c;
     }
@@ -13147,6 +13270,9 @@ NS_INTERNAL
         _opts.shard_env   = _c.shard_env;
         _opts.list_format = _c.list_format;
         _opts.type_names  = _c.type_names;
+        _opts.clock_step  = _c.clock_step_us;
+        _opts.clock_rate  = _c.clock_rate;
+        _opts.clock_scope = _c.clock_scope;
 
         // the filter, copied
         if (_c.filter != nullptr)

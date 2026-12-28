@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_stress.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_stress.h"  // corresponding header
@@ -30,7 +30,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"                       // framework root
 #include "../../../../../../inc/djinterp/c/sync/datomic.h"                   // dj_atomic_size_t
-#include "../../../../../../inc/djinterp/c/util/timer/timer.h"               // d_clock_ns
+#include "../../../../../../inc/djinterp/modules/test/c/test_clock.h"        // d_test_clock_real_ns
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent.h"  // the run
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"      // dj_test_worker_fn
 #include "../../../../../../inc/djinterp/c/util/dhash.h"                     // d_hash_splitmix64_next
@@ -203,10 +203,11 @@ d_internal_stress_timed(
 )
 {
     struct dj_test_stress_block* b   = (struct dj_test_stress_block*)_block;
-    uint64_t                     end = d_clock_ns() + b->duration_ns;
+    uint64_t                     end =
+        (uint64_t)d_test_clock_real_ns() + b->duration_ns;
     size_t                       i   = 0;
 
-    while (d_clock_ns() < end)
+    while ((uint64_t)d_test_clock_real_ns() < end)
     {
         // this thread is done
         if (!b->operation(_id,
@@ -408,10 +409,10 @@ d_internal_stress_go(
     o.join_timeout_ns = _timeout_ns;
     o.release         = d_internal_stress_release;
 
-    started          = d_clock_ns();
+    started          = (uint64_t)d_test_clock_real_ns();
     ran              = d_test_concurrent_run(&o,
                                              &_report->run);
-    _report->wall_ns = d_clock_ns() - started;
+    _report->wall_ns = (uint64_t)d_test_clock_real_ns() - started;
 
     for (i = 0; i < _block->thread_count; ++i)
     {

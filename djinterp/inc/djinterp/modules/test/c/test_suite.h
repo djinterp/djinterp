@@ -284,6 +284,7 @@ TABLE OF CONTENTS
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../env/env.h"                       // D_ENV_OS_*, D_ENV_PP_*
 #include "../config/c/cfg_test_suite.h"            // the knobs
+#include "./test_clock.h"                          // d_test_clock_begin
 #include "./test_compare.h"                        // D_TEST_REQUIRE_EQ,
                                                    // dj_test_check_values
 #include "./test_contract.h"                       // D_TEST_CONTRACT_RUN
@@ -1839,10 +1840,10 @@ d_test_suite_take_stop(void);
     // assume, deny, unknown_probe_fails, list_probes, jobs, jobs_mode,
     // jobs_report, jobs_order, progress, durations, focus_fails, watch,
     // watch_paths, watch_run, watch_interval, shard, shard_by, shard_env,
-    // list_format and type_names.
+    // list_format, type_names, clock_step, clock_rate and clock_scope.
     // A time limit's mode the build has not got is an unbuilt value: binding
     // it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  59u
+    #define D_TEST_SUITE_ENV_VAR_COUNT  62u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

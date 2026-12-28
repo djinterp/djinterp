@@ -213,6 +213,7 @@ bool tests_life_parse();
 bool tests_life_loop();
 bool tests_life_shard();
 bool tests_life_typed();
+bool tests_life_clock();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -485,6 +486,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_typed",
                       "typed tests' cases and contracts' blocks, as the C "
                       "face's", &tests_life_typed },
+                    { "tests_life_clock",
+                      "a test's clock, by its tag and the options, as the C "
+                      "face's", &tests_life_clock },
                 }
             },
         }

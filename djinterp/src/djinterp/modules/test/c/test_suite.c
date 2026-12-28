@@ -48,7 +48,7 @@
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_setenv
-#include "../../../../../inc/djinterp/c/dtime.h"  // d_sleep_ms
+#include "../../../../../inc/djinterp/c/dtime.h"  // d_clock_gettime_platform
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal, d_file_dup_fd
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create, d_dir_remove_all
 #include "../../../../../inc/djinterp/c/filesys/file_link.h"  // d_file_symlink
@@ -58,7 +58,6 @@
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"  // d_ostream_vprintf
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_write
-#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
 #include "../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_OS_*,
                                                   // D_ENV_COMPILER_*
@@ -1013,6 +1012,29 @@ d_internal_test_values_lines(
     const char*                        _indent
 );
 
+// a tagged test's clock, defined in section 29, which a test's start turns on
+static
+void
+d_internal_test_suite_clock_open(
+    struct dj_test_suite* _suite,
+    size_t                _index
+);
+
+/**
+ * @brief Ends what a test set up to last its length, as it ends or between
+ *        its attempts: its fixtures (test_fixture.h), then its clock
+ *        (test_clock.h).
+ */
+static
+void
+d_internal_test_suite_end_lasting(void)
+{
+    d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+    d_test_clock_end();
+
+    return;
+}
+
 /**
  * @brief The name of the nearest module or block at or above a node.
  *
@@ -1226,7 +1248,7 @@ d_internal_test_suite_fire_node(
                 break;
             }
 
-            const uint64_t now = d_clock_ns();
+            const uint64_t now = (uint64_t)d_test_clock_real_ns();
 
             // a hang: named, and the run ends; nothing else can end it
             if ( (dog->armed)             &&
@@ -1306,7 +1328,7 @@ d_internal_test_suite_fire_node(
                        "%s",
                        (_path) ? _path : "");
         _dog->limit_ms   = _limit_ms;
-        _dog->started_ns = d_clock_ns();
+        _dog->started_ns = (uint64_t)d_test_clock_real_ns();
         _dog->armed      = true;
         (void)d_mutex_unlock(&_dog->lock);
 
@@ -2060,7 +2082,7 @@ d_internal_test_suite_close_test(
     // its clock stops first, so the hooks after it are not its time
     if (test->clocked)
     {
-        const uint64_t now = d_clock_ns();
+        const uint64_t now = (uint64_t)d_test_clock_real_ns();
 
         test->elapsed_ns = (now >= test->started_ns) ? (now - test->started_ns)
                                                      : 0u;
@@ -2078,7 +2100,7 @@ d_internal_test_suite_close_test(
         d_internal_test_suite_after_each(_suite);
     }
 
-    d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+    d_internal_test_suite_end_lasting();
 
     // a test that returned past its limit fails, and one that broke its
     // plan; and its marks are settled
@@ -2876,6 +2898,10 @@ d_internal_test_suite_begin_test(
     test->scope     = d_test_scope_open();
     test->scoped    = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
 
+    // its clock, where its tags ask, before its hook reads it (test_clock.h)
+    d_internal_test_suite_clock_open(_suite,
+                                     _index);
+
     // a failed before_each guards the test, as the options say
     if (!d_internal_test_suite_hook(_suite->block_hooks.before_each))
     {
@@ -2890,7 +2916,7 @@ d_internal_test_suite_begin_test(
 
     if (test->clocked)
     {
-        test->started_ns = d_clock_ns();
+        test->started_ns = (uint64_t)d_test_clock_real_ns();
     }
 
     d_internal_test_suite_watch(_suite,
@@ -4128,6 +4154,12 @@ d_test_suite_options_init(
     // a typed test's cases' names (test_each.h)
     _options->type_names = (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0);
 
+    // a test's clock (test_clock.h)
+    _options->clock_step_us =
+        (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_STEP_US;
+    _options->clock_rate    = (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_RATE;
+    _options->clock_scope   = D_INTERNAL_TEST_SUITE_CLOCK_SCOPE;
+
     return;
 }
 
@@ -4168,7 +4200,8 @@ d_internal_test_suite_synopsis(
         "          [--focus | --no-focus] [--watch[=PATHS]]\n"
         "          [--watch-run=CMD] [--watch-interval=MS]\n"
         "          [--shard=K/N] [--shard-by=HOW] [--no-shard-env]\n"
-        "          [--list=FORMAT] [--no-type-names] [--help]\n",
+        "          [--list=FORMAT] [--no-type-names] [--clock-step=US]\n"
+        "          [--clock-rate=R] [--clock-scope=WHO] [--help]\n",
         (_program) ? _program : "tests");
 
     return;
@@ -4245,7 +4278,15 @@ d_internal_test_suite_usage_loop(
         "  --no-shard-env      leave Bazel's shard variables alone;\n"
         "                      --shard-env takes them (the default)\n"
         "  --list=FORMAT       text (as --list) or json: one document, a\n"
-        "                      test a line, for tools\n");
+        "                      test a line, for tools\n"
+        "  --clock-step=US     how far a reading moves a test's clock, 0\n"
+        "                      (the default, none) to 3600000000\n"
+        "                      microseconds\n"
+        "  --clock-rate=R      how fast a test's clock runs by itself, as\n"
+        "                      real time's multiple, 0 (frozen, the\n"
+        "                      default) to 1000, three places at most\n"
+        "  --clock-scope=WHO   thread (the default) or process: whose\n"
+        "                      clock a test's is\n");
 
     return;
 }
@@ -4866,6 +4907,152 @@ d_internal_test_suite_parse_watch(
 }
 
 /**
+ * @brief Reads a rate of real time, as a multiple with at most three places,
+ *        in thousandths.
+ *
+ * @param[in]  _text  the value: digits, and a point and up to three more.
+ * @param[out] _out   receives the thousandths.
+ * @return `true`, or `false` for no digits, more than three places, any
+ *         other character, or a rate past a thousand.
+ */
+static
+bool
+d_internal_test_suite_parse_rate(
+    const char*    _text,
+    unsigned long* _out
+)
+{
+    unsigned long whole  = 0u;
+    unsigned long part   = 0u;
+    size_t        places = 0u;
+    size_t        digits = 0u;
+    const char*   c      = _text;
+
+    // the whole part
+    for (; ( (*c >= '0') && (*c <= '9') ); c++, digits++)
+    {
+        whole = (whole * 10u) + (unsigned long)(*c - '0');
+
+        if (whole > 1000u)
+        {
+            return false;
+        }
+    }
+
+    // the places after a point, three at most
+    if (*c == '.')
+    {
+        for (c++; ( (*c >= '0') && (*c <= '9') ); c++, places++, digits++)
+        {
+            if (places == 3u)
+            {
+                return false;
+            }
+
+            part = (part * 10u) + (unsigned long)(*c - '0');
+        }
+    }
+
+    // no digit, or something else after them
+    if ( (digits == 0u) ||
+         (*c != '\0') )
+    {
+        return false;
+    }
+
+    // to three places
+    for (; places < 3u; places++)
+    {
+        part *= 10u;
+    }
+
+    // past a thousand times
+    if ( ((whole * 1000u) + part) > 1000000u )
+    {
+        return false;
+    }
+
+    *_out = (whole * 1000u) + part;
+
+    return true;
+}
+
+/**
+ * @brief Reads one of the settings a test's clock is made with
+ *        (test_clock.h): its step, its rate and its scope.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_clock(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // how far a reading moves it
+    if (strncmp(_arg,
+                "--clock-step=",
+                13) == 0)
+    {
+        size_t us = 0u;
+
+        if (!d_internal_test_suite_parse_count(_arg + 13,
+                                               0u,
+                                               (size_t)3600000000UL,
+                                               &us))
+        {
+            return 0;
+        }
+
+        _options->clock_step_us = (unsigned long)us;
+
+        return 1;
+    }
+
+    // how fast it runs by itself
+    if (strncmp(_arg,
+                "--clock-rate=",
+                13) == 0)
+    {
+        return (d_internal_test_suite_parse_rate(_arg + 13,
+                                                 &_options->clock_rate))
+                   ? 1
+                   : 0;
+    }
+
+    // whose it is
+    if (strncmp(_arg,
+                "--clock-scope=",
+                14) == 0)
+    {
+        const char* const who = _arg + 14;
+
+        if (strcmp(who,
+                   "thread") == 0)
+        {
+            _options->clock_scope = D_TEST_CLOCK_THREAD;
+        }
+        else if (strcmp(who,
+                        "process") == 0)
+        {
+            _options->clock_scope = D_TEST_CLOCK_PROCESS;
+        }
+        else
+        {
+            return 0;
+        }
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads a shard's settings (3.18): which shard, how the tests are
  *        shared, and whether Bazel's variables count; and how a typed
  *        test's cases are named (test_each.h).
@@ -4947,7 +5134,9 @@ d_internal_test_suite_parse_shard(
         return 1;
     }
 
-    return -1;
+    // a test's clock's (test_clock.h)
+    return d_internal_test_suite_parse_clock(_options,
+                                             _arg);
 }
 
 /**
@@ -7470,7 +7659,8 @@ d_test_suite_set_check_sink(
      *
      * @param[in]     _fd       the pipe's reading end.
      * @param[in]     _limit    the test's limit in milliseconds; 0 for none.
-     * @param[in]     _started  when the test started, as d_clock_ns gives it.
+     * @param[in]     _started  when the test started, as
+     *                          d_test_clock_real_ns gives it.
      * @param[in,out] _in       the message, as it arrives.
      * @return `true` when the limit was reached first.
      */
@@ -7494,7 +7684,8 @@ d_test_suite_set_check_sink(
             // a limit: what is left of it, or none
             if (_limit != 0)
             {
-                const uint64_t spent = (d_clock_ns() - _started) / 1000000u;
+                const uint64_t spent =
+                    ((uint64_t)d_test_clock_real_ns() - _started) / 1000000u;
 
                 if (spent >= (uint64_t)_limit)
                 {
@@ -7638,7 +7829,7 @@ d_test_suite_set_check_sink(
     {
         const size_t                index   = _suite->open_test;
         const unsigned long         limit   = _suite->nodes[index].limit_ms;
-        const uint64_t              started = d_clock_ns();
+        const uint64_t              started = (uint64_t)d_test_clock_real_ns();
         struct dj_test_suite_writer in      = { NULL, 0, 0, false };
         int                         fds[2]  = { -1, -1 };
 
@@ -10091,7 +10282,7 @@ d_test_suite_run(
     // the report's moment ends a test still open
     if (out.timing)
     {
-        out.now_ns = d_clock_ns();
+        out.now_ns = (uint64_t)d_test_clock_real_ns();
     }
 
     d_internal_test_suite_tally(_suite,
@@ -15715,6 +15906,13 @@ d_test_suite_take_stop(void)
         { "text", (int64_t)D_TEST_SUITE_LIST_TEXT }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_clock_scope_names[] =
+    {
+        { "process", (int64_t)D_TEST_CLOCK_PROCESS },
+        { "thread",  (int64_t)D_TEST_CLOCK_THREAD }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -15984,7 +16182,24 @@ d_test_suite_take_stop(void)
         D_OPTION_ENV_BOOL_KNOB("type_names",
                                D_CFG_TEST_TYPE_NAMES,
                                "a typed test's cases named for their types, "
-                               "not their index")
+                               "not their index"),
+        D_OPTION_ENV_INT_RANGE_KNOB("clock_step",
+                                    D_CFG_TEST_CLOCK_STEP_US,
+                                    0,
+                                    3600000000,
+                                    "how far a reading moves a test's clock, "
+                                    "in microseconds"),
+        D_OPTION_ENV_INT_RANGE_KNOB("clock_rate",
+                                    D_CFG_TEST_CLOCK_RATE,
+                                    0,
+                                    1000000,
+                                    "how fast a test's clock runs by itself, "
+                                    "in thousandths of real time"),
+        D_OPTION_ENV_CHOICE_KNOB("clock_scope",
+                                 dj_internal_clock_scope_names,
+                                 D_CFG_TEST_CLOCK_SCOPE,
+                                 "whose clock a test's is: thread or "
+                                 "process")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -16222,8 +16437,9 @@ d_test_suite_take_stop(void)
     }
 
     /**
-     * @brief Reads a shard's settings and a list's format (3.18), and how a
-     *        typed test's cases are named (test_each.h), from a frame.
+     * @brief Reads a shard's settings and a list's format (3.18), how a
+     *        typed test's cases are named (test_each.h) and a test's clock's
+     *        settings (test_clock.h), from a frame.
      *
      * @param[in]     _env    the frame.
      * @param[in]     _scope  the scope.
@@ -16260,6 +16476,21 @@ d_test_suite_take_stop(void)
                                                            _scope,
                                                            "type_names",
                                                            _out->type_names);
+        _out->clock_step_us = (unsigned long)d_internal_test_suite_env_int(
+                                  _env,
+                                  _scope,
+                                  "clock_step",
+                                  (int64_t)_out->clock_step_us);
+        _out->clock_rate    = (unsigned long)d_internal_test_suite_env_int(
+                                  _env,
+                                  _scope,
+                                  "clock_rate",
+                                  (int64_t)_out->clock_rate);
+        _out->clock_scope   = (int)d_internal_test_suite_env_int(
+                                  _env,
+                                  _scope,
+                                  "clock_scope",
+                                  (int64_t)_out->clock_scope);
 
         return;
     }
@@ -16925,7 +17156,7 @@ d_internal_test_scope_base(void)
     {
         char           name[64]   = {0};
         char           path[1100] = {0};
-        const uint64_t now        = d_clock_ns();
+        const uint64_t now        = (uint64_t)d_test_clock_real_ns();
 
         (void)snprintf(name,
                        sizeof(name),
@@ -18873,7 +19104,7 @@ d_test_seed(
         return _seed;
     }
 
-    now   = d_clock_ns();
+    now   = (uint64_t)d_test_clock_real_ns();
     state = (uint32_t)(now ^ (now >> 32));
 
     return (d_internal_test_order_next(&state) % 99999u) + 1u;
@@ -21970,7 +22201,7 @@ d_test_poll_start(
         return;
     }
 
-    _poll->started_ns = d_clock_ns();
+    _poll->started_ns = (uint64_t)d_test_clock_real_ns();
     _poll->limit_ms   = _limit_ms;
     _poll->tries      = 0u;
 
@@ -21995,7 +22226,7 @@ d_test_poll_again(
 
     _poll->tries++;
 
-    const uint64_t now     = d_clock_ns();
+    const uint64_t now     = (uint64_t)d_test_clock_real_ns();
     const uint64_t elapsed = (now > _poll->started_ns)
                                  ? (now - _poll->started_ns) / 1000000u
                                  : 0u;
@@ -22008,7 +22239,7 @@ d_test_poll_again(
 
     const uint64_t left = (uint64_t)_poll->limit_ms - elapsed;
 
-    (void)d_sleep_ms((unsigned long)
+    (void)d_test_clock_real_sleep_ms((unsigned long)
                          ( (left < (uint64_t)D_INTERNAL_TEST_SUITE_POLL_MS)
                                ? left
                                : (uint64_t)D_INTERNAL_TEST_SUITE_POLL_MS ));
@@ -25221,7 +25452,7 @@ d_internal_test_suite_over_limit(
         return false;
     }
 
-    const uint64_t now = d_clock_ns();
+    const uint64_t now = (uint64_t)d_test_clock_real_ns();
 
     return ( (now >= test->started_ns) &&
              ( (now - test->started_ns) >
@@ -25359,9 +25590,9 @@ d_internal_test_suite_rescope(
     struct dj_test_suite_node* const test = &_suite->nodes[_index];
     char*                            kept = NULL;
 
-    // the failed attempt's fixtures, then its scope, its directory kept as
-    // a failure's is
-    d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+    // the failed attempt's fixtures and clock, then its scope, its directory
+    // kept as a failure's is
+    d_internal_test_suite_end_lasting();
 
     if (test->scoped)
     {
@@ -25378,6 +25609,8 @@ d_internal_test_suite_rescope(
     test->leak_mark = (_suite->options.leak_check) ? d_test_leak_mark() : 0u;
     test->scope     = d_test_scope_open();
     test->scoped    = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
+    d_internal_test_suite_clock_open(_suite,
+                                     _index);
 
     return kept;
 }
@@ -25541,7 +25774,7 @@ d_internal_test_suite_retry(
 
     if (test->clocked)
     {
-        test->started_ns = d_clock_ns();
+        test->started_ns = (uint64_t)d_test_clock_real_ns();
     }
 
     d_internal_test_suite_watch(_suite,
@@ -30137,7 +30370,7 @@ d_internal_test_suite_jobs_take(
                                                  &limit);
             at             -= sizeof(limit);
             slot->begun     = true;
-            slot->begun_ns  = d_clock_ns();
+            slot->begun_ns  = (uint64_t)d_test_clock_real_ns();
             slot->limit_ms  = (limit > 0) ? (unsigned long)limit : 0ul;
         }
         else if (header[0] == D_INTERNAL_TEST_SUITE_JOB_ENDED)
@@ -30788,7 +31021,7 @@ d_internal_test_suite_jobs_wait_processes(
     size_t         slots[D_TEST_JOBS_MAX];
     size_t         count   = 0;
     int            wait_ms = -1;
-    const uint64_t now     = d_clock_ns();
+    const uint64_t now     = (uint64_t)d_test_clock_real_ns();
 
     // each live worker; the nearest limit bounds the wait
     for (size_t i = 0; i < _jobs->count; i++)
@@ -32567,13 +32800,13 @@ d_internal_test_watch_wait(
             told = true;
         }
 
-        d_sleep_ms(_watch->interval_ms);
+        d_test_clock_real_sleep_ms(_watch->interval_ms);
     }
 
     // then until it stands still
     for (;;)
     {
-        d_sleep_ms(_watch->interval_ms);
+        d_test_clock_real_sleep_ms(_watch->interval_ms);
         d_internal_test_watch_look(_watch,
                                    &next);
 
@@ -34312,4 +34545,887 @@ d_test_contract_name(void)
              (dj_internal_test_contract_now->name) )
                ? dj_internal_test_contract_now->name
                : "";
+}
+
+
+//==============================================================================
+// 29. A TEST'S CLOCK
+//==============================================================================
+
+// D_INTERNAL_TEST_CLOCK_PER_THREAD
+//   macro: a test clock's state of the thread's own, where the compiler
+// keeps any; else the process's, so that one thread's clock is every
+// thread's.
+#if D_THREAD_LOCAL_AVAILABLE
+    #define D_INTERNAL_TEST_CLOCK_PER_THREAD  D_THREAD_LOCAL
+#else
+    #define D_INTERNAL_TEST_CLOCK_PER_THREAD
+#endif  // D_THREAD_LOCAL_AVAILABLE
+
+// D_INTERNAL_TEST_CLOCK_NS
+//   constant: nanoseconds in a second, as a 64-bit count.
+#define D_INTERNAL_TEST_CLOCK_NS  ((int64_t)1000000000)
+
+// dj_internal_test_clock
+//   struct: a test's clock: whether it is on and whose it is; its monotonic
+// reading, as of the platform's reading when it was last folded, and the
+// calendar's distance from it; how it moves by itself; what the code did
+// with it; and the time source that gives it to dtime, with the source it
+// stood in front of.
+struct dj_internal_test_clock
+{
+    bool                         on;
+    int                          scope;         // D_TEST_CLOCK_THREAD, _PROCESS
+    int64_t                      mono_ns;       // the reading at real_base_ns
+    int64_t                      wall_ns;       // the calendar less the reading
+    int64_t                      real_base_ns;  // the platform's, for a rate
+    uint64_t                     step_ns;       // a reading moves it by this
+    unsigned long                rate_milli;    // real time's thousandths
+    uint64_t                     slept_ns;      // the code's sleeps, in all
+    size_t                       sleeps;        // and how many
+    size_t                       readings;      // the code's readings
+    struct dj_time_source        source;        // what dtime asks
+    const struct dj_time_source* was;           // the source before it
+};
+
+// dj_internal_test_clock_mine
+//   variable: the calling thread's own test clock.
+static D_INTERNAL_TEST_CLOCK_PER_THREAD struct dj_internal_test_clock
+    dj_internal_test_clock_mine;
+
+// dj_internal_test_clock_shared
+//   variable: the process's test clock, which every thread without one of
+// its own reads; its moves and readings hold the jobs' lock where worker
+// threads are built.
+static struct dj_internal_test_clock dj_internal_test_clock_shared;
+
+// dj_internal_test_clock_began_shared
+//   variable: whether the calling thread turned the process's clock on, so
+// that it is the thread to turn it off.
+static D_INTERNAL_TEST_CLOCK_PER_THREAD bool
+    dj_internal_test_clock_began_shared = false;
+
+// dj_internal_test_clock_past
+//   variable: how many of DTest's own readings and sleeps are under way on
+// the calling thread, which go past every test's clock to the platform's.
+static D_INTERNAL_TEST_CLOCK_PER_THREAD int dj_internal_test_clock_past = 0;
+
+// dj_internal_test_clock_configured
+//   variable: whether the calling thread's settings were set
+// (d_test_clock_configure), and the settings.
+static D_INTERNAL_TEST_CLOCK_PER_THREAD bool
+    dj_internal_test_clock_configured = false;
+
+static D_INTERNAL_TEST_CLOCK_PER_THREAD struct dj_test_clock_settings
+    dj_internal_test_clock_config;
+
+/**
+ * @brief Holds or lets go of a clock: the process's holds the jobs' lock,
+ *        where worker threads are built; a thread's needs none.
+ *
+ * @param[in] _clock  the clock.
+ * @param[in] _hold   `true` to hold it, `false` to let it go.
+ */
+static
+void
+d_internal_test_clock_hold(
+    const struct dj_internal_test_clock* _clock,
+    bool                                 _hold
+)
+{
+    // the process's clock, read and moved from any thread
+    if (_clock == &dj_internal_test_clock_shared)
+    {
+        d_internal_test_jobs_hold(_hold);
+    }
+
+    return;
+}
+
+/**
+ * @brief The clock the calling thread reads: its own, else the process's.
+ *
+ * @return it, or `NULL` with none on.
+ */
+static
+struct dj_internal_test_clock*
+d_internal_test_clock_current(void)
+{
+    if (dj_internal_test_clock_mine.on)
+    {
+        return &dj_internal_test_clock_mine;
+    }
+
+    return (dj_internal_test_clock_shared.on) ? &dj_internal_test_clock_shared
+                                              : NULL;
+}
+
+/**
+ * @brief A clock's monotonic reading: its reading, with the real time a rate
+ *        has run it since it was last folded.
+ *
+ * @param[in] _clock  the clock, held.
+ * @return nanoseconds.
+ */
+static
+int64_t
+d_internal_test_clock_reading(
+    const struct dj_internal_test_clock* _clock
+)
+{
+    int64_t reading = _clock->mono_ns;
+
+    // a rate: the real time since the base, scaled, in two parts so that
+    // no product passes 64 bits
+    if (_clock->rate_milli != 0u)
+    {
+        const int64_t real  = d_test_clock_real_ns();
+        const int64_t spent = (real > _clock->real_base_ns)
+                                  ? (real - _clock->real_base_ns)
+                                  : 0;
+        const int64_t rate  = (int64_t)_clock->rate_milli;
+
+        reading += ((spent / 1000) * rate) + (((spent % 1000) * rate) / 1000);
+    }
+
+    return reading;
+}
+
+/**
+ * @brief Folds the time a clock's rate has run it into its reading, so a
+ *        change to its rate or its calendar starts from now.
+ *
+ * @param[in,out] _clock  the clock, held.
+ */
+static
+void
+d_internal_test_clock_fold(
+    struct dj_internal_test_clock* _clock
+)
+{
+    _clock->mono_ns      = d_internal_test_clock_reading(_clock);
+    _clock->real_base_ns = (_clock->rate_milli != 0u) ? d_test_clock_real_ns()
+                                                      : 0;
+
+    return;
+}
+
+/**
+ * @brief Whether a clock is one a test's clock keeps as its monotonic
+ *        reading: the monotonic clocks, raw, coarse and boot-time included.
+ *
+ * @param[in] _clock_id  the clock.
+ * @return `true` when it is.
+ */
+static
+bool
+d_internal_test_clock_is_monotonic(
+    clockid_t _clock_id
+)
+{
+#if defined(CLOCK_MONOTONIC_RAW)
+    if (_clock_id == CLOCK_MONOTONIC_RAW)
+    {
+        return true;
+    }
+#endif  // CLOCK_MONOTONIC_RAW
+#if defined(CLOCK_MONOTONIC_COARSE)
+    if (_clock_id == CLOCK_MONOTONIC_COARSE)
+    {
+        return true;
+    }
+#endif  // CLOCK_MONOTONIC_COARSE
+#if defined(CLOCK_BOOTTIME)
+    if (_clock_id == CLOCK_BOOTTIME)
+    {
+        return true;
+    }
+#endif  // CLOCK_BOOTTIME
+
+    return (_clock_id == CLOCK_MONOTONIC);
+}
+
+/**
+ * @brief Whether a clock is one a test's clock keeps as its calendar: the
+ *        wall clocks, coarse included.
+ *
+ * @param[in] _clock_id  the clock.
+ * @return `true` when it is.
+ */
+static
+bool
+d_internal_test_clock_is_wall(
+    clockid_t _clock_id
+)
+{
+#if defined(CLOCK_REALTIME_COARSE)
+    if (_clock_id == CLOCK_REALTIME_COARSE)
+    {
+        return true;
+    }
+#endif  // CLOCK_REALTIME_COARSE
+
+    return (_clock_id == CLOCK_REALTIME);
+}
+
+/**
+ * @brief A test clock's time source's reading (dtime.h, section 10): the
+ *        monotonic reading or the calendar, after which a step moves it.
+ *
+ * @param[in]  _context   the clock.
+ * @param[in]  _clock_id  the clock read.
+ * @param[out] _tp        receives the time.
+ * @return 0, or D_TIME_SOURCE_PASS for DTest's own readings, a clock turned
+ *         off, and the clocks it does not keep, the CPU times among them.
+ */
+static
+int
+d_internal_test_clock_gettime(
+    void*            _context,
+    clockid_t        _clock_id,
+    struct timespec* _tp
+)
+{
+    struct dj_internal_test_clock* const clock =
+        (struct dj_internal_test_clock*)_context;
+    const bool                           mono  =
+        d_internal_test_clock_is_monotonic(_clock_id);
+    const bool                           wall  =
+        d_internal_test_clock_is_wall(_clock_id);
+    int64_t                              reading = 0;
+
+    // DTest's own readings, a clock turned off, a clock it does not keep
+    if ( (dj_internal_test_clock_past > 0)  ||
+         (!clock->on)                       ||
+         ( (!mono) &&
+           (!wall) ) )
+    {
+        return D_TIME_SOURCE_PASS;
+    }
+
+    d_internal_test_clock_hold(clock,
+                               true);
+    reading         = d_internal_test_clock_reading(clock);
+    clock->mono_ns += (int64_t)clock->step_ns;
+    clock->readings++;
+
+    if (wall)
+    {
+        reading += clock->wall_ns;
+    }
+
+    d_internal_test_clock_hold(clock,
+                               false);
+
+    // a reading before the origin reads as the origin
+    if (reading < 0)
+    {
+        reading = 0;
+    }
+
+    _tp->tv_sec  = (time_t)(reading / D_INTERNAL_TEST_CLOCK_NS);
+    _tp->tv_nsec = (long)(reading % D_INTERNAL_TEST_CLOCK_NS);
+
+    return 0;
+}
+
+/**
+ * @brief A test clock's time source's sleep (dtime.h, section 10): the clock
+ *        moves by the sleep's length, at once.
+ *
+ * @param[in]  _context  the clock.
+ * @param[in]  _req      the sleep, in range.
+ * @param[out] _rem      untouched: the sleep is never cut short.
+ * @return 0, or D_TIME_SOURCE_PASS for DTest's own sleeps and a clock turned
+ *         off.
+ */
+static
+int
+d_internal_test_clock_sleep(
+    void*                  _context,
+    const struct timespec* _req,
+    struct timespec*       _rem
+)
+{
+    struct dj_internal_test_clock* const clock =
+        (struct dj_internal_test_clock*)_context;
+    const int64_t                        length =
+        ((int64_t)_req->tv_sec * D_INTERNAL_TEST_CLOCK_NS) +
+        (int64_t)_req->tv_nsec;
+
+    (void)_rem;
+
+    // DTest's own sleeps, and a clock turned off
+    if ( (dj_internal_test_clock_past > 0) ||
+         (!clock->on) )
+    {
+        return D_TIME_SOURCE_PASS;
+    }
+
+    d_internal_test_clock_hold(clock,
+                               true);
+    clock->mono_ns  += length;
+    clock->slept_ns += (uint64_t)length;
+    clock->sleeps++;
+    d_internal_test_clock_hold(clock,
+                               false);
+
+    return 0;
+}
+
+/**
+ * @brief Turns a clock on, frozen at the platform's readings, in front of
+ *        the thread's or the process's clocks.
+ *
+ * @param[in] _scope     D_TEST_CLOCK_THREAD or D_TEST_CLOCK_PROCESS.
+ * @param[in] _settings  how it moves by itself.
+ * @return `true` when it is on.
+ */
+static
+bool
+d_internal_test_clock_start(
+    int                                  _scope,
+    const struct dj_test_clock_settings* _settings
+)
+{
+    struct dj_internal_test_clock* const clock =
+        (_scope == D_TEST_CLOCK_PROCESS) ? &dj_internal_test_clock_shared
+                                         : &dj_internal_test_clock_mine;
+    int64_t                              wall  = 0;
+    int64_t                              real  = 0;
+
+    // a scope it does not know
+    if ( (_scope != D_TEST_CLOCK_THREAD) &&
+         (_scope != D_TEST_CLOCK_PROCESS) )
+    {
+        return false;
+    }
+
+    d_test_clock_end();
+
+    // the platform's readings, which it starts frozen at
+    real = d_test_clock_real_ns();
+    wall = d_test_clock_real_wall_ns();
+
+    d_internal_test_clock_hold(clock,
+                               true);
+    clock->scope          = _scope;
+    clock->mono_ns        = real;
+    clock->wall_ns        = wall - real;
+    clock->rate_milli     = _settings->rate_milli;
+    clock->real_base_ns   = (clock->rate_milli != 0u) ? real : 0;
+    clock->step_ns        = (uint64_t)_settings->step_us * 1000u;
+    clock->slept_ns       = 0u;
+    clock->sleeps         = 0u;
+    clock->readings       = 0u;
+    clock->source.gettime = &d_internal_test_clock_gettime;
+    clock->source.sleep   = &d_internal_test_clock_sleep;
+    clock->source.context = clock;
+    clock->on             = true;
+    d_internal_test_clock_hold(clock,
+                               false);
+
+    // in front of the thread's clocks, or the process's
+    if (_scope == D_TEST_CLOCK_PROCESS)
+    {
+        clock->was                          =
+            d_time_source_set_process(&clock->source);
+        dj_internal_test_clock_began_shared = true;
+    }
+    else
+    {
+        clock->was = d_time_source_set(&clock->source);
+    }
+
+    return true;
+}
+
+/*
+d_test_clock_begin
+  The run's scope, from the settings.
+*/
+bool
+d_test_clock_begin(void)
+{
+    struct dj_test_clock_settings settings = {0u, 0u, D_TEST_CLOCK_THREAD};
+
+    d_test_clock_settings(&settings);
+
+    return d_test_clock_begin_in(settings.scope);
+}
+
+/*
+d_test_clock_begin_in
+  The scope given, the rest from the settings; the process's refused beside
+other tests in threads, which fails the test where its checks go.
+*/
+bool
+d_test_clock_begin_in(
+    int _scope
+)
+{
+    struct dj_test_clock_settings settings = {0u, 0u, D_TEST_CLOCK_THREAD};
+
+    // the process's clock, which a test beside others may not take
+    if ( (_scope == D_TEST_CLOCK_PROCESS) &&
+         (d_test_jobs_refuses(D_INTERNAL_TEST_CLOCK_EVERY_THREAD)) )
+    {
+        return false;
+    }
+
+    d_test_clock_settings(&settings);
+
+    return d_internal_test_clock_start(_scope,
+                                       &settings);
+}
+
+/*
+d_test_clock_end
+  The thread's own, and the process's where this thread turned it on; each
+source it stood in front of back in its place.
+*/
+void
+d_test_clock_end(void)
+{
+    struct dj_internal_test_clock* const shared =
+        &dj_internal_test_clock_shared;
+
+    // the thread's own
+    if (dj_internal_test_clock_mine.on)
+    {
+        dj_internal_test_clock_mine.on = false;
+        (void)d_time_source_set(dj_internal_test_clock_mine.was);
+        dj_internal_test_clock_mine.was = NULL;
+    }
+
+    // the process's, where this thread turned it on
+    if (dj_internal_test_clock_began_shared)
+    {
+        d_internal_test_clock_hold(shared,
+                                   true);
+        shared->on = false;
+        d_internal_test_clock_hold(shared,
+                                   false);
+        (void)d_time_source_set_process(shared->was);
+        shared->was                         = NULL;
+        dj_internal_test_clock_began_shared = false;
+    }
+
+    return;
+}
+
+/*
+d_test_clock_on
+  Its own or the process's.
+*/
+bool
+d_test_clock_on(void)
+{
+    return (d_internal_test_clock_current() != NULL);
+}
+
+/*
+d_test_clock_advance_ns
+  Forward only: a monotonic clock never goes back.
+*/
+bool
+d_test_clock_advance_ns(
+    int64_t _ns
+)
+{
+    struct dj_internal_test_clock* const clock =
+        d_internal_test_clock_current();
+
+    // no clock, or a move back
+    if ( (!clock) ||
+         (_ns < 0) )
+    {
+        return false;
+    }
+
+    d_internal_test_clock_hold(clock,
+                               true);
+    clock->mono_ns += _ns;
+    d_internal_test_clock_hold(clock,
+                               false);
+
+    return true;
+}
+
+/*
+d_test_clock_advance_ms
+  In nanoseconds, refusing a move past 64 bits.
+*/
+bool
+d_test_clock_advance_ms(
+    int64_t _ms
+)
+{
+    // a move back, or one too far to count
+    if ( (_ms < 0) ||
+         (_ms > (INT64_MAX / 1000000)) )
+    {
+        return false;
+    }
+
+    return d_test_clock_advance_ns(_ms * 1000000);
+}
+
+/*
+d_test_clock_set_wall_ns
+  The calendar's distance from the reading, as of now.
+*/
+bool
+d_test_clock_set_wall_ns(
+    int64_t _ns
+)
+{
+    struct dj_internal_test_clock* const clock =
+        d_internal_test_clock_current();
+
+    // no clock
+    if (!clock)
+    {
+        return false;
+    }
+
+    d_internal_test_clock_hold(clock,
+                               true);
+    d_internal_test_clock_fold(clock);
+    clock->wall_ns = _ns - clock->mono_ns;
+    d_internal_test_clock_hold(clock,
+                               false);
+
+    return true;
+}
+
+/*
+d_test_clock_now_ns
+  The reading as the code would see it, without its step; the platform's
+with no clock on.
+*/
+int64_t
+d_test_clock_now_ns(void)
+{
+    struct dj_internal_test_clock* const clock =
+        d_internal_test_clock_current();
+    int64_t                              reading = 0;
+
+    // no clock: the platform's
+    if (!clock)
+    {
+        return d_test_clock_real_ns();
+    }
+
+    d_internal_test_clock_hold(clock,
+                               true);
+    reading = d_internal_test_clock_reading(clock);
+    d_internal_test_clock_hold(clock,
+                               false);
+
+    return reading;
+}
+
+/*
+d_test_clock_step_us
+  From the next reading on.
+*/
+bool
+d_test_clock_step_us(
+    unsigned long _us
+)
+{
+    struct dj_internal_test_clock* const clock =
+        d_internal_test_clock_current();
+
+    // no clock
+    if (!clock)
+    {
+        return false;
+    }
+
+    d_internal_test_clock_hold(clock,
+                               true);
+    clock->step_ns = (uint64_t)_us * 1000u;
+    d_internal_test_clock_hold(clock,
+                               false);
+
+    return true;
+}
+
+/*
+d_test_clock_rate
+  The time the old rate ran it folded in first, so the new one runs from
+now.
+*/
+bool
+d_test_clock_rate(
+    unsigned long _milli
+)
+{
+    struct dj_internal_test_clock* const clock =
+        d_internal_test_clock_current();
+
+    // no clock
+    if (!clock)
+    {
+        return false;
+    }
+
+    d_internal_test_clock_hold(clock,
+                               true);
+    d_internal_test_clock_fold(clock);
+    clock->rate_milli   = _milli;
+    clock->real_base_ns = (_milli != 0u) ? d_test_clock_real_ns() : 0;
+    d_internal_test_clock_hold(clock,
+                               false);
+
+    return true;
+}
+
+/*
+d_test_clock_slept_ns
+  The clock the thread reads.
+*/
+uint64_t
+d_test_clock_slept_ns(void)
+{
+    const struct dj_internal_test_clock* const clock =
+        d_internal_test_clock_current();
+
+    return (clock) ? clock->slept_ns : 0u;
+}
+
+/*
+d_test_clock_sleeps
+  The clock the thread reads.
+*/
+size_t
+d_test_clock_sleeps(void)
+{
+    const struct dj_internal_test_clock* const clock =
+        d_internal_test_clock_current();
+
+    return (clock) ? clock->sleeps : 0u;
+}
+
+/*
+d_test_clock_readings
+  The clock the thread reads.
+*/
+size_t
+d_test_clock_readings(void)
+{
+    const struct dj_internal_test_clock* const clock =
+        d_internal_test_clock_current();
+
+    return (clock) ? clock->readings : 0u;
+}
+
+/*
+d_test_clock_real_ns
+  dtime's platform form, marked as DTest's own so a wrapper of the C library
+hands it to the platform too; the calendar where no monotonic clock reads.
+*/
+int64_t
+d_test_clock_real_ns(void)
+{
+    struct timespec ts  = {0};
+    int64_t         out = 0;
+
+    dj_internal_test_clock_past++;
+
+    if ( (d_clock_gettime_platform(CLOCK_MONOTONIC,
+                                   &ts) == 0) ||
+         (d_clock_gettime_platform(CLOCK_REALTIME,
+                                   &ts) == 0) )
+    {
+        out = ((int64_t)ts.tv_sec * D_INTERNAL_TEST_CLOCK_NS) +
+              (int64_t)ts.tv_nsec;
+    }
+
+    dj_internal_test_clock_past--;
+
+    return out;
+}
+
+/*
+d_test_clock_real_wall_ns
+  dtime's platform form of CLOCK_REALTIME, marked as DTest's own.
+*/
+int64_t
+d_test_clock_real_wall_ns(void)
+{
+    struct timespec ts  = {0};
+    int64_t         out = 0;
+
+    dj_internal_test_clock_past++;
+
+    if (d_clock_gettime_platform(CLOCK_REALTIME,
+                                 &ts) == 0)
+    {
+        out = ((int64_t)ts.tv_sec * D_INTERNAL_TEST_CLOCK_NS) +
+              (int64_t)ts.tv_nsec;
+    }
+
+    dj_internal_test_clock_past--;
+
+    return out;
+}
+
+/*
+d_test_clock_real_sleep_ms
+  dtime's platform form, marked as DTest's own.
+*/
+int
+d_test_clock_real_sleep_ms(
+    unsigned long _ms
+)
+{
+    const struct timespec ts =
+    {
+        (time_t)(_ms / 1000u),
+        (long)((_ms % 1000u) * 1000000u)
+    };
+    int                   result = 0;
+
+    dj_internal_test_clock_past++;
+    result = d_nanosleep_platform(&ts,
+                                  NULL);
+    dj_internal_test_clock_past--;
+
+    return result;
+}
+
+/*
+d_test_clock_configure
+  The thread's, for the runs no C suite runs.
+*/
+void
+d_test_clock_configure(
+    const struct dj_test_clock_settings* _settings,
+    struct dj_test_clock_settings*       _was
+)
+{
+    // the settings before
+    if (_was)
+    {
+        d_test_clock_settings(_was);
+    }
+
+    dj_internal_test_clock_configured = (_settings != NULL);
+
+    if (_settings)
+    {
+        dj_internal_test_clock_config = *_settings;
+    }
+
+    return;
+}
+
+/*
+d_test_clock_settings
+  The running suite's options first, as a test's own call finds them; then
+the thread's; then the knobs'.
+*/
+void
+d_test_clock_settings(
+    struct dj_test_clock_settings* _out
+)
+{
+    const struct dj_test_suite* const suite = dj_internal_test_suite_current;
+
+    // no destination
+    if (!_out)
+    {
+        return;
+    }
+
+    // a C suite's test
+    if (suite)
+    {
+        _out->step_us    = suite->options.clock_step_us;
+        _out->rate_milli = suite->options.clock_rate;
+        _out->scope      = suite->options.clock_scope;
+
+        return;
+    }
+
+    // the thread's, or the knobs'
+    if (dj_internal_test_clock_configured)
+    {
+        *_out = dj_internal_test_clock_config;
+
+        return;
+    }
+
+    _out->step_us    = (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_STEP_US;
+    _out->rate_milli = (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_RATE;
+    _out->scope      = D_INTERNAL_TEST_SUITE_CLOCK_SCOPE;
+
+    return;
+}
+
+/**
+ * @brief Starts a test with its clock on where its tags ask, as the run's
+ *        options make it: clock:process the process's, clock the run's
+ *        scope.
+ *
+ * @param[in,out] _suite  the suite, with the test open.
+ * @param[in]     _index  the test.
+ */
+static
+void
+d_internal_test_suite_clock_open(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    const char* const             tags     = _suite->nodes[_index].tags;
+    struct dj_test_clock_settings settings =
+    {
+        _suite->options.clock_step_us,
+        _suite->options.clock_rate,
+        _suite->options.clock_scope
+    };
+    int                           scope    = -1;
+
+    // the process's, asked by name; or the run's scope
+    if (d_test_has_tag(tags,
+                       D_TEST_CLOCK_PROCESS_TAG,
+                       sizeof(D_TEST_CLOCK_PROCESS_TAG) - 1u))
+    {
+        scope = D_TEST_CLOCK_PROCESS;
+    }
+    else if (d_test_has_tag(tags,
+                            D_TEST_CLOCK_TAG,
+                            sizeof(D_TEST_CLOCK_TAG) - 1u))
+    {
+        scope = settings.scope;
+    }
+
+    // no clock asked for
+    if (scope < 0)
+    {
+        return;
+    }
+
+    // the process's, beside other tests in threads: the test fails
+    if ( (scope == D_TEST_CLOCK_PROCESS) &&
+         (d_test_jobs_thread() == D_TEST_JOBS_BESIDE) )
+    {
+        (void)d_internal_test_suite_count(_suite,
+                                          false,
+                                          D_INTERNAL_TEST_CLOCK_REFUSED,
+                                          NULL,
+                                          NULL,
+                                          0);
+
+        return;
+    }
+
+    (void)d_internal_test_clock_start(scope,
+                                      &settings);
+
+    return;
 }

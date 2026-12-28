@@ -873,6 +873,44 @@
     #error "D_CFG_TEST_TYPE_NAMES must be 0 or 1"
 #endif
 
+// D_CFG_TEST_CLOCK_STEP_US
+//   brief: how far a test's clock (test_clock.h) moves at each reading, in
+// microseconds: 0 (the default) for none, so it stays frozen between moves;
+// at most an hour.
+#ifndef D_CFG_TEST_CLOCK_STEP_US
+    #define D_CFG_TEST_CLOCK_STEP_US 0
+#endif  // D_CFG_TEST_CLOCK_STEP_US
+
+#if ( (D_CFG_NORM(D_CFG_TEST_CLOCK_STEP_US) < 0) ||                           \
+      (D_CFG_NORM(D_CFG_TEST_CLOCK_STEP_US) > 3600000000) )
+    #error "D_CFG_TEST_CLOCK_STEP_US must be 0 to 3600000000"
+#endif
+
+// D_CFG_TEST_CLOCK_RATE
+//   brief: how fast a test's clock runs by itself, in thousandths of real
+// time: 0 (the default) frozen, 1000 real time, 2000 twice as fast; at most
+// a thousand times.
+#ifndef D_CFG_TEST_CLOCK_RATE
+    #define D_CFG_TEST_CLOCK_RATE 0
+#endif  // D_CFG_TEST_CLOCK_RATE
+
+#if ( (D_CFG_NORM(D_CFG_TEST_CLOCK_RATE) < 0) ||                              \
+      (D_CFG_NORM(D_CFG_TEST_CLOCK_RATE) > 1000000) )
+    #error "D_CFG_TEST_CLOCK_RATE must be 0 to 1000000"
+#endif
+
+// D_CFG_TEST_CLOCK_SCOPE
+//   brief: whose clock a test's is: 0 (the default) its thread's, 1 the whole
+// process's, which runs the test alone under jobs.
+#ifndef D_CFG_TEST_CLOCK_SCOPE
+    #define D_CFG_TEST_CLOCK_SCOPE 0
+#endif  // D_CFG_TEST_CLOCK_SCOPE
+
+#if ( (D_CFG_NORM(D_CFG_TEST_CLOCK_SCOPE) < 0) ||                             \
+      (D_CFG_NORM(D_CFG_TEST_CLOCK_SCOPE) > 1) )
+    #error "D_CFG_TEST_CLOCK_SCOPE must be 0 (the thread's) or 1 (the process's)"
+#endif
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -1147,6 +1185,21 @@
 //   brief: the resolved word on a typed test's cases' names.
 #define D_INTERNAL_TEST_SUITE_TYPE_NAMES                                       \
     D_CFG_NORM(D_CFG_TEST_TYPE_NAMES)
+
+// D_INTERNAL_TEST_SUITE_CLOCK_STEP_US
+//   brief: the resolved step of a test's clock at each reading.
+#define D_INTERNAL_TEST_SUITE_CLOCK_STEP_US                                    \
+    D_CFG_NORM(D_CFG_TEST_CLOCK_STEP_US)
+
+// D_INTERNAL_TEST_SUITE_CLOCK_RATE
+//   brief: the resolved rate of a test's clock.
+#define D_INTERNAL_TEST_SUITE_CLOCK_RATE                                       \
+    D_CFG_NORM(D_CFG_TEST_CLOCK_RATE)
+
+// D_INTERNAL_TEST_SUITE_CLOCK_SCOPE
+//   brief: the resolved scope of a test's clock.
+#define D_INTERNAL_TEST_SUITE_CLOCK_SCOPE                                      \
+    D_CFG_NORM(D_CFG_TEST_CLOCK_SCOPE)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

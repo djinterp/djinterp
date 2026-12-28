@@ -12,6 +12,10 @@
 # with what the face calls, for the builds that compile the face themselves.
 #   djinterp_c_test_main: the main a program of registered tests links
 # (test_register.h), which runs them all; a library of its one unit.
+#   djinterp_c_test_wrap: the wrappers of the C library's time calls
+# (test_wrap.c), which route them through dtime's time source so a test's
+# clock reaches them; a library of its one unit, which a program links by
+# dtest_wrap_libc (dtest_wrap.cmake), as its link wraps the calls.
 #   djinterp_c_test_sync: test.sync's C face, the managed threads and the
 # runs on them, over c/sync. A library of its own, so a suite that never
 # starts a thread links no thread library through DTest.
@@ -26,6 +30,7 @@
 
 include("${CMAKE_CURRENT_LIST_DIR}/test_sources.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/dtest_discover.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/dtest_wrap.cmake")
 
 djinterp_add_library(djinterp_c_test
     SOURCES
@@ -39,6 +44,12 @@ target_compile_definitions(djinterp_c_test PUBLIC D_TESTING=1)
 djinterp_add_library(djinterp_c_test_main
     SOURCES
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_main.c"
+    LINKS
+        djinterp_c_test)
+
+djinterp_add_library(djinterp_c_test_wrap
+    SOURCES
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_wrap.c"
     LINKS
         djinterp_c_test)
 

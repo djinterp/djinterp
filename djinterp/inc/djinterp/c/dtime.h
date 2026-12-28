@@ -8,13 +8,20 @@
 * timezone utilities, and string parsing/formatting.
 *   Native implementations are used whenever available, with fallback
 * implementations for platforms that lack them.
+*   A program may put a clock and a sleep of its own in front of the
+* platform's, a time source (section 10): a test's clock, which reads a time
+* the test sets and moves, and which a sleep moves rather than waits for, is
+* one. Each thread may have its own, and the process one for every thread
+* without; the _platform forms read and sleep past any.
 *
 * HOW TO USE
 * ----------
 *   Include it and call the d_ form: d_localtime(&now, &parts) in place of
 * localtime, d_clock_gettime(CLOCK_MONOTONIC, &ts) on every platform,
 * d_sleep_ms(10) to wait, d_monotonic_time_ms() for an interval's ends. The
-* D_TIME_*_PER_* constants convert between units.
+* D_TIME_*_PER_* constants convert between units. d_time_source_set(&source)
+* puts a source in front of the calling thread's clocks and sleeps, and
+* d_time_source_set(NULL) takes it away.
 *
 * OPTIONS
 * -------
@@ -22,11 +29,12 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. The platform (D_TIME_PLATFORM_WINDOWS,
-* D_TIME_PLATFORM_POSIX) and the features it finds (D_TIME_HAS_CLOCK_GETTIME,
-* D_TIME_HAS_NANOSLEEP, D_TIME_HAS_TIMESPEC_GET, D_TIME_HAS_STRPTIME,
-* D_TIME_HAS_TIMEGM) are detected here, and a build may define any of them first
-* to override what is found.
+*   D_CFG_TIME_SOURCE (1) builds the time sources in; 0 leaves them out, so
+* every clock and sleep goes straight to the platform. The platform
+* (D_TIME_PLATFORM_WINDOWS, D_TIME_PLATFORM_POSIX) and the features it finds
+* (D_TIME_HAS_CLOCK_GETTIME, D_TIME_HAS_NANOSLEEP, D_TIME_HAS_TIMESPEC_GET,
+* D_TIME_HAS_STRPTIME, D_TIME_HAS_TIMEGM) are detected here, and a build may
+* define any of them first to override what is found.
 *
 *
 * requires:  C99   <--> C23, or
@@ -34,7 +42,7 @@
 * path:      /inc/djinterp/c/dtime.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -51,6 +59,9 @@ TABLE OF CONTENTS
          3.  D_TIME_HAS_TIMESPEC_GET
          4.  D_TIME_HAS_STRPTIME
          5.  D_TIME_HAS_TIMEGM
+    3.  Configuration
+         1.  D_CFG_TIME_SOURCE
+         2.  D_TIME_HAS_SOURCE
 2.  TYPES AND CONSTANTS
     -------------------
     1.  Portable types
@@ -91,6 +102,12 @@ TABLE OF CONTENTS
 9.  MONOTONIC TIME
     --------------
     1.  Monotonic clock
+10. TIME SOURCES
+    ------------
+    1.  dj_time_source
+    2.  D_TIME_SOURCE_PASS
+    3.  Setting a source
+    4.  The platform's own
 */
 
 #ifndef DJINTERP_C_DTIME_H
@@ -234,6 +251,30 @@ TABLE OF CONTENTS
         #define D_TIME_HAS_TIMEGM 0
     #endif
 #endif  // D_TIME_HAS_TIMEGM
+
+// 1.3    Configuration
+//------------------------------------------------------------------------------
+// 1.3.1
+// D_CFG_TIME_SOURCE
+//   knob: 1 (the default) builds in the time sources of section 10, which the
+// clocks and sleeps ask before the platform's; 0 leaves them out, so every
+// clock and sleep goes straight to the platform and a source set is never
+// asked.
+#ifndef D_CFG_TIME_SOURCE
+    #define D_CFG_TIME_SOURCE 1
+#endif  // D_CFG_TIME_SOURCE
+
+// 1.3.2
+// D_TIME_HAS_SOURCE
+//   feature: 1 where the clocks and sleeps ask a time source first, as
+// D_CFG_TIME_SOURCE says.
+#ifndef D_TIME_HAS_SOURCE
+    #if (D_CFG_TIME_SOURCE != 0)
+        #define D_TIME_HAS_SOURCE 1
+    #else
+        #define D_TIME_HAS_SOURCE 0
+    #endif
+#endif  // D_TIME_HAS_SOURCE
 
 
 //==============================================================================
@@ -413,7 +454,8 @@ d_asctime(
 // 4.1    Clocks
 //------------------------------------------------------------------------------
 /**
- * @brief Reads a clock (POSIX clock_gettime equivalent).
+ * @brief Reads a clock (POSIX clock_gettime equivalent): the time source's
+ *        reading where one is set (section 10), else the platform's.
  *
  * @note the portable fallback supports CLOCK_REALTIME only, at one-second
  *       resolution.
@@ -445,7 +487,9 @@ d_clock_getres(
 );
 
 /**
- * @brief Reads the current calendar time (C11 timespec_get equivalent).
+ * @brief Reads the current calendar time (C11 timespec_get equivalent): a
+ *        time source's CLOCK_REALTIME where one is set (section 10), else the
+ *        platform's.
  *
  * @param[out] _ts    receives the time.
  * @param[in]  _base  the time base; TIME_UTC is the only one required.
@@ -465,7 +509,9 @@ d_timespec_get(
 // 5.1    Sleep
 //------------------------------------------------------------------------------
 /**
- * @brief Sleeps for a high-resolution interval (POSIX nanosleep equivalent).
+ * @brief Sleeps for a high-resolution interval (POSIX nanosleep equivalent),
+ *        or has a time source's sleep take it where one is set (section 10):
+ *        a test's clock moves by it and returns at once.
  *
  * @note Windows sleeps at millisecond resolution, rounding a request up to a
  *       whole millisecond, and never sleeps less than asked. Where neither
@@ -824,6 +870,125 @@ d_monotonic_time_us(void);
  */
 int64_t
 d_monotonic_time_ns(void);
+
+
+//==============================================================================
+// 10. TIME SOURCES
+//==============================================================================
+
+// 10.1   dj_time_source
+//------------------------------------------------------------------------------
+// dj_time_source
+//   struct: a clock and a sleep of a program's own, which the clocks and
+// sleeps ask before the platform's: d_clock_gettime, d_timespec_get and the
+// d_monotonic_time_ functions read its gettime, and d_nanosleep, d_usleep and
+// d_sleep_ms call its sleep. Either may be NULL, which hands its calls to the
+// platform, and either may hand one call on by returning D_TIME_SOURCE_PASS.
+// A test's clock (DTest's test_clock.h) is one.
+struct dj_time_source
+{
+    // reads _clock_id into _tp, which is never NULL: 0, or -1 with errno set,
+    // as clock_gettime does; or D_TIME_SOURCE_PASS for the platform's reading
+    int (*gettime)(void* _context, clockid_t _clock_id, struct timespec* _tp);
+    // takes a sleep of _req, in range: 0, or -1 with errno set, as nanosleep
+    // does; or D_TIME_SOURCE_PASS for the platform's sleep
+    int (*sleep)(void* _context, const struct timespec* _req,
+                 struct timespec* _rem);
+    void* context;  // given to both
+};
+
+// 10.2   D_TIME_SOURCE_PASS
+//------------------------------------------------------------------------------
+// D_TIME_SOURCE_PASS
+//   constant: what a time source's gettime or sleep returns to hand a call on
+// to the platform.
+#define D_TIME_SOURCE_PASS 1
+
+// 10.3   Setting a source
+//------------------------------------------------------------------------------
+/**
+ * @brief Puts a time source in front of the calling thread's clocks and
+ *        sleeps, or takes it away.
+ *
+ * @note Where the compiler has no thread-local storage, the calling
+ *       thread's source is the process's (d_time_source_set_process). With
+ *       D_CFG_TIME_SOURCE 0 it sets nothing.
+ *
+ * @param[in] _source  the source, which must outlive its use; `NULL` for
+ *                     none, so the process's or the platform's.
+ * @return the thread's source before, or `NULL`.
+ */
+const struct dj_time_source*
+d_time_source_set(
+    const struct dj_time_source* _source
+);
+
+/**
+ * @brief Puts a time source in front of the clocks and sleeps of every
+ *        thread without one of its own, or takes it away.
+ *
+ * @note Set it while no other thread reads a clock or sleeps, as before the
+ *       threads that use it start.
+ *
+ * @param[in] _source  the source, which must outlive its use; `NULL` for
+ *                     none.
+ * @return the process's source before, or `NULL`.
+ */
+const struct dj_time_source*
+d_time_source_set_process(
+    const struct dj_time_source* _source
+);
+
+/**
+ * @brief The time source the calling thread's clocks and sleeps ask: its
+ *        own, else the process's.
+ *
+ * @return it, or `NULL` for the platform's.
+ */
+const struct dj_time_source*
+d_time_source(void);
+
+// 10.4   The platform's own
+//------------------------------------------------------------------------------
+/**
+ * @brief Reads a clock as the platform does, past any time source: as
+ *        d_clock_gettime() would with none set.
+ *
+ * @param[in]  _clock_id  the clock, as for d_clock_gettime().
+ * @param[out] _tp        receives the time.
+ * @return as d_clock_gettime().
+ */
+int
+d_clock_gettime_platform(
+    clockid_t        _clock_id,
+    struct timespec* _tp
+);
+
+/**
+ * @brief Reads the calendar time as the platform does, past any time source.
+ *
+ * @param[out] _ts    receives the time.
+ * @param[in]  _base  the time base, as for d_timespec_get().
+ * @return as d_timespec_get().
+ */
+int
+d_timespec_get_platform(
+    struct timespec* _ts,
+    int              _base
+);
+
+/**
+ * @brief Sleeps as the platform does, past any time source.
+ *
+ * @param[in]  _req  the interval, as for d_nanosleep().
+ * @param[out] _rem  the unslept time, as for d_nanosleep(); may be `NULL`.
+ * @return as d_nanosleep().
+ */
+int
+d_nanosleep_platform(
+    const struct timespec* _req,
+    struct timespec*       _rem
+);
 
 D_EXTERN_C_END
 

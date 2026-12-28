@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_thread.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"  // corresponding header
@@ -27,11 +27,11 @@
 #include <time.h>    // struct timespec, TIME_UTC
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../../../inc/djinterp/c/dtime.h"                 // d_timespec_get
+#include "../../../../../../inc/djinterp/c/dtime.h"                 // d_timespec_add
 #include "../../../../../../inc/djinterp/c/sync/datomic.h"          // dj_atomic_int
 #include "../../../../../../inc/djinterp/c/sync/dcoord.h"           // dj_gate
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"           // d_thread_create
-#include "../../../../../../inc/djinterp/c/util/timer/timer.h"      // d_clock_ns
+#include "../../../../../../inc/djinterp/modules/test/c/test_clock.h"  // d_test_clock_real_ns
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
 
@@ -93,7 +93,7 @@ d_internal_test_thread_entry(
     bool                          ok = s->worker(s->id,
                                                  s->context);
 
-    s->stopped_ns = d_clock_ns();
+    s->stopped_ns = (uint64_t)d_test_clock_real_ns();
     d_atomic_store_int(&s->state,
                        ok ? (int)D_TEST_THREAD_COMPLETED
                           : (int)D_TEST_THREAD_FAILED);
@@ -118,9 +118,12 @@ d_internal_test_thread_deadline(
 {
     struct timespec now  = { 0, 0 };
     struct timespec span = { 0, 0 };
+    int64_t         wall = 0;
 
-    d_timespec_get(&now,
-                   TIME_UTC);
+    // the platform's calendar, past any test's clock
+    wall        = d_test_clock_real_wall_ns();
+    now.tv_sec  = (time_t)(wall / 1000000000);
+    now.tv_nsec = (long)(wall % 1000000000);
     span.tv_sec  = (time_t)(_timeout_ns / 1000000000u);
     span.tv_nsec = (long)(_timeout_ns % 1000000000u);
     d_timespec_add(&now,
@@ -282,7 +285,7 @@ d_test_thread_start(
     s = _thread->shared;
     (void)d_atomic_fetch_add_int(&s->refs,
                                  1);
-    s->started_ns = d_clock_ns();
+    s->started_ns = (uint64_t)d_test_clock_real_ns();
     d_atomic_store_int(&s->state,
                        (int)D_TEST_THREAD_RUNNING);
 
@@ -489,7 +492,7 @@ d_test_thread_elapsed_ns(
     // still running, or detached
     if (stopped == 0u)
     {
-        stopped = d_clock_ns();
+        stopped = (uint64_t)d_test_clock_real_ns();
     }
 
     return (stopped > started) ? (stopped - started)

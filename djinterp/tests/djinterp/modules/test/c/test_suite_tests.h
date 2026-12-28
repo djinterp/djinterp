@@ -73,6 +73,7 @@ TABLE OF CONTENTS
     27. The developer loop
     28. Shards and lists
     29. Typed tests and contracts
+    30. A test's clock
 3.  SPEC
     ----
     1.  The provider
@@ -521,6 +522,18 @@ bool d_tests_test_suite_contract_list(void);
 bool d_tests_test_suite_contract_types(void);
 
 bool d_tests_test_suite_contract_flags(void);
+
+// 2.30   A test's clock
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_clock_frozen(void);
+
+bool d_tests_test_suite_clock_moving(void);
+
+bool d_tests_test_suite_clock_tagged(void);
+
+bool d_tests_test_suite_clock_sources(void);
+
+bool d_tests_test_suite_clock_flags(void);
 
 
 //==============================================================================
@@ -1082,6 +1095,23 @@ dj_internal_tests_test_suite_contract_rows[] =
                 "--type-names and --no-type-names")
 };
 
+// dj_internal_tests_test_suite_clock_rows
+//   constant: a test's clock's block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_clock_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_clock_frozen,
+                "frozen, moved by the test and by sleeps, which return"),
+    D_TEST_CASE(d_tests_test_suite_clock_moving,
+                "a step at each reading, a rate of real time"),
+    D_TEST_CASE(d_tests_test_suite_clock_tagged,
+                "a tagged test's clock on as it starts, off as it ends"),
+    D_TEST_CASE(d_tests_test_suite_clock_sources,
+                "dtime's time sources, the thread's before the process's"),
+    D_TEST_CASE(d_tests_test_suite_clock_flags,
+                "--clock-step, --clock-rate and --clock-scope")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1258,6 +1288,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       dj_internal_tests_test_suite_contract_rows,
       sizeof(dj_internal_tests_test_suite_contract_rows) /
           sizeof(dj_internal_tests_test_suite_contract_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
+    { "clock",
+      "a test's clock, which the code's clocks read and its sleeps move",
+      dj_internal_tests_test_suite_clock_rows,
+      sizeof(dj_internal_tests_test_suite_clock_rows) /
+          sizeof(dj_internal_tests_test_suite_clock_rows[0]),
       D_TESTS_TEST_SUITE_SHARED }
 };
 
