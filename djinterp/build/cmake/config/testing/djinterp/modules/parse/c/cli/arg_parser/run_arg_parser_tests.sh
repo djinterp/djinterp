@@ -59,7 +59,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/run_arg_parser_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -138,6 +138,11 @@ CXX_STATIC=()
 case "$("${CC}" -dumpmachine 2>/dev/null)" in
     *mingw*|*windows*|*cygwin*|*msys*) CXX_STATIC=( -static ) ;;
 esac
+
+# the math library, for the parser's archive in a C program: float_text.c
+# rounds through floor, which a UNIX keeps in libm apart from C's own
+# library. A C++ compiler links it unasked.
+MATH=( -lm )
 
 # the parser's sources; the core it stands on, as the leaf's CMakeLists.txt
 # lists it: formatting onto the heap, the terminal's width and the
@@ -328,7 +333,8 @@ run_suites()
     fi
 
     if ! "${CC}" ${flag} "${COMMON[@]}" "$@" "${C_SUITES[@]}" \
-            "${out}/arg_parser.a" -o "${binary}" 2>"${binary}.log"; then
+            "${out}/arg_parser.a" "${MATH[@]}" \
+            -o "${binary}" 2>"${binary}.log"; then
         totals="BUILD FAILED"
         details="$(grep -m 5 'error' "${binary}.log" | sed 's/^/      /')"$'\n'
         return 1
@@ -445,6 +451,7 @@ run_sweep()
     if ! "${CC}" ${flag} "${COMMON[@]}" "$@" \
             "${SUITES_DIR}/arg_sweep_tests.c" \
             "${HERE}/arg_parser_c_sweep_runner.c" "${out}/arg_parser.a" \
+            "${MATH[@]}" \
             -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc \
             -Wl,--wrap=free -o "${binary}" 2>"${binary}.log"; then
         totals="BUILD FAILED"

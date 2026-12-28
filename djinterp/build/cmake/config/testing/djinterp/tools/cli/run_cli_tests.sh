@@ -59,7 +59,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/cli/run_cli_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -106,6 +106,11 @@ HIDE=( -fvisibility=hidden )
 KEEP_IN=( -Wl,--exclude-libs,ALL )
 LOADER=()
 CXX_STATIC=()
+
+# the math library, for the kit's archive in a C program or module:
+# float_text.c rounds through floor, which a UNIX keeps in libm apart from
+# C's own library. A C++ compiler links it unasked.
+MATH=( -lm )
 
 # a Windows C++ suite is linked whole - libstdc++, libgcc, winpthreads -
 # so that it runs where those DLLs are not, as under Wine they are not
@@ -376,7 +381,7 @@ build_probes()
         kit=()
 
         if [[ "${name}" == "kit" ]]; then
-            kit=( "${out}/cli.a" )
+            kit=( "${out}/cli.a" "${MATH[@]}" )
         fi
 
         if ! "${CC}" ${floor} "${COMMON[@]}" "${PIC[@]+"${PIC[@]}"}" \
@@ -451,7 +456,7 @@ run_suites()
     fi
 
     if ! "${CC}" ${flag} "${COMMON[@]}" "${C_SUITES[@]}" "${out}/cli.a" \
-            "${LOADER[@]+"${LOADER[@]}"}" -o "${binary}" \
+            "${LOADER[@]+"${LOADER[@]}"}" "${MATH[@]}" -o "${binary}" \
             2>"${binary}.log"; then
         totals="BUILD FAILED"
         fail_build "${binary}.log"
@@ -493,7 +498,7 @@ run_sweep()
     binary="${out}/sweep${EXE_SUFFIX}"
 
     if ! "${CC}" ${flag} "${COMMON[@]}" "${SWEEP[@]}" "${out}/cli.a" \
-            "${LOADER[@]+"${LOADER[@]}"}" \
+            "${LOADER[@]+"${LOADER[@]}"}" "${MATH[@]}" \
             -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc \
             -Wl,--wrap=free -o "${binary}" 2>"${binary}.log"; then
         totals="BUILD FAILED"
