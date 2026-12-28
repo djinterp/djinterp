@@ -135,6 +135,7 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"              // framework root
 #include "../meta/type_traits.hpp"  // is_detected<> (used by the font traits)
 #include "../util/color/color_rgb.hpp"  // native rgb (default font color type)
+#include "./font_codes.hpp"             // its enums' values
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
                                                     // uint16_t, uint32_t
@@ -166,28 +167,29 @@ NS_DJINTERP
 //       opaque native handle - resolution hints for adapters
 
 // DFontFeat
-//   enum: the feature flags, one bit a feature, and the presets that
-// combine them; a DFont<Feat> carries the fields of each flag it is given.
+//   enum: the feature flags, one bit a feature, and the presets that combine
+// them; a DFont<Feat> carries the fields of each flag it is given. Values:
+// font_codes.hpp, 1.
 enum DFontFeat : unsigned
 {
-    ff_none              = 0,
-    ff_underline         = 1u << 0,
-    ff_strikethrough     = 1u << 1,
-    ff_overline          = 1u << 2,
-    ff_small_caps        = 1u << 3,
-    ff_all_caps          = 1u << 4,
-    ff_subscript         = 1u << 5,
-    ff_superscript       = 1u << 6,
-    ff_letter_spacing    = 1u << 7,
-    ff_line_height       = 1u << 8,
-    ff_stretch           = 1u << 9,
-    ff_spacing           = 1u << 10,
-    ff_color             = 1u << 11,
-    ff_background        = 1u << 12,
-    ff_opentype_features = 1u << 13,
-    ff_variable_axes     = 1u << 14,
-    ff_script_hint       = 1u << 15,
-    ff_backend_handles   = 1u << 16,
+    ff_none              = D_FONT_FEAT_FF_NONE_V,
+    ff_underline         = D_FONT_FEAT_FF_UNDERLINE_V,
+    ff_strikethrough     = D_FONT_FEAT_FF_STRIKETHROUGH_V,
+    ff_overline          = D_FONT_FEAT_FF_OVERLINE_V,
+    ff_small_caps        = D_FONT_FEAT_FF_SMALL_CAPS_V,
+    ff_all_caps          = D_FONT_FEAT_FF_ALL_CAPS_V,
+    ff_subscript         = D_FONT_FEAT_FF_SUBSCRIPT_V,
+    ff_superscript       = D_FONT_FEAT_FF_SUPERSCRIPT_V,
+    ff_letter_spacing    = D_FONT_FEAT_FF_LETTER_SPACING_V,
+    ff_line_height       = D_FONT_FEAT_FF_LINE_HEIGHT_V,
+    ff_stretch           = D_FONT_FEAT_FF_STRETCH_V,
+    ff_spacing           = D_FONT_FEAT_FF_SPACING_V,
+    ff_color             = D_FONT_FEAT_FF_COLOR_V,
+    ff_background        = D_FONT_FEAT_FF_BACKGROUND_V,
+    ff_opentype_features = D_FONT_FEAT_FF_OPENTYPE_FEATURES_V,
+    ff_variable_axes     = D_FONT_FEAT_FF_VARIABLE_AXES_V,
+    ff_script_hint       = D_FONT_FEAT_FF_SCRIPT_HINT_V,
+    ff_backend_handles   = D_FONT_FEAT_FF_BACKEND_HANDLES_V,
 
     // useful aggregates
     ff_decorations       = ff_underline | ff_strikethrough | ff_overline,
@@ -256,21 +258,21 @@ has_ff(
 
 // DFontWeight
 //   enum: symbolic weight names with numeric values matching the OS/2
-// usWeightClass scale and the CSS font-weight keywords.  A custom
-// numeric weight is carried in `font::weight_numeric`, which adapters
-// should prefer when nonzero.
+// usWeightClass scale and the CSS font-weight keywords. A custom numeric weight
+// is carried in `font::weight_numeric`, which adapters should prefer when
+// nonzero. Values: font_codes.hpp, 2.
 enum class DFontWeight : re_std::uint16_t
 {
-    thin        = 100,
-    extra_light = 200,
-    light       = 300,
-    normal      = 400,
-    medium      = 500,
-    semi_bold   = 600,
-    bold        = 700,
-    extra_bold  = 800,
-    black       = 900,
-    extra_black = 950
+    thin        = D_FONT_WEIGHT_THIN_V,
+    extra_light = D_FONT_WEIGHT_EXTRA_LIGHT_V,
+    light       = D_FONT_WEIGHT_LIGHT_V,
+    normal      = D_FONT_WEIGHT_NORMAL_V,
+    medium      = D_FONT_WEIGHT_MEDIUM_V,
+    semi_bold   = D_FONT_WEIGHT_SEMI_BOLD_V,
+    bold        = D_FONT_WEIGHT_BOLD_V,
+    extra_bold  = D_FONT_WEIGHT_EXTRA_BOLD_V,
+    black       = D_FONT_WEIGHT_BLACK_V,
+    extra_black = D_FONT_WEIGHT_EXTRA_BLACK_V
 };
 
 // DFontSlant
