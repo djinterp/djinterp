@@ -467,6 +467,18 @@
     #error "D_CFG_TEST_VALUE_WIDTH must be 0 (whole) or 12 to 65535"
 #endif
 
+// D_CFG_TEST_STATIC_DEFER
+//   brief: when a false D_TEST_STATIC_REQUIRE fails (test_static.h): 0, the
+// default, stops the build there; 1 fails the check as the test runs.
+#ifndef D_CFG_TEST_STATIC_DEFER
+    #define D_CFG_TEST_STATIC_DEFER 0
+#endif  // D_CFG_TEST_STATIC_DEFER
+
+#if ( (D_CFG_NORM(D_CFG_TEST_STATIC_DEFER) < 0) ||                            \
+      (D_CFG_NORM(D_CFG_TEST_STATIC_DEFER) > 1) )
+    #error "D_CFG_TEST_STATIC_DEFER must be 0 (the build) or 1 (the run)"
+#endif
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -628,6 +640,11 @@
 //   brief: the resolved value width; 0 for a value whole.
 #define D_INTERNAL_TEST_SUITE_VALUE_WIDTH                                      \
     D_CFG_NORM(D_CFG_TEST_VALUE_WIDTH)
+
+// D_INTERNAL_TEST_SUITE_STATIC_DEFER
+//   brief: the resolved deferral of static checks.
+#define D_INTERNAL_TEST_SUITE_STATIC_DEFER                                     \
+    D_CFG_NORM(D_CFG_TEST_STATIC_DEFER)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

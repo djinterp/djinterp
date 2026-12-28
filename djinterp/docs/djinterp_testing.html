@@ -2864,6 +2864,23 @@ it again, and holds when it moved by exactly <code>by</code>;
 <code>D_TEST_REQUIRE_UNCHANGED(value, action)</code> holds when it did
 not move. A failure shows the change and both readings, as 12.14's
 checks show their values: <code>change: -1, from 4 to 3</code>.</p>
+<h3 id="1216-static-checks">12.16 Static checks</h3>
+<p><code>test_static.h</code>, which <code>test_suite.h</code> includes,
+gives <code>D_TEST_STATIC_REQUIRE(expr)</code>, <code>_EXPECT</code> and
+<code>_CHECK(suite, expr)</code>: a check of an integer constant
+expression that is also recorded at run time, as
+<code>D_TEST_REQUIRE</code> records one, so a static fact counts and
+reports like any other. Its text is <code>static:</code> and the
+expression. <code>D_CFG_TEST_STATIC_DEFER</code> chooses when a false one
+fails: at 0, the default, the build stops there, as
+<code>static_assert</code> does, naming the expression where the language
+has a static assertion; at 1 the build goes on and the check fails when
+the test runs, so one false fact in a kit of them fails one test and the
+rest still run. A value known only at run time is refused at compile
+time in either mode. A comma inside template arguments needs no
+parentheses.</p>
+<pre><code>D_TEST_STATIC_REQUIRE(sizeof(struct header) == 16);
+D_TEST_STATIC_REQUIRE(std::is_trivially_copyable&lt;header&gt;::value);</code></pre>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3045,7 +3062,10 @@ Added 2027-01-01 (12.15), by the owner's word of 2026-12-23:
 <code>d_test_poll_start</code>, <code>_again</code> and
 <code>_check</code>, <code>d_test_suite_plan</code> and
 <code>d_test_changed_by</code>; the check sink's <code>plan</code>; and
-<code>D_CFG_TEST_POLL_MS</code>.</p>
+<code>D_CFG_TEST_POLL_MS</code>.
+Added 2027-01-01 (12.16), by the same word: <code>test_static.h</code>'s
+<code>D_TEST_STATIC_REQUIRE</code>, <code>_EXPECT</code> and
+<code>_CHECK</code>, and <code>D_CFG_TEST_STATIC_DEFER</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>

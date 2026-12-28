@@ -264,6 +264,7 @@ TABLE OF CONTENTS
 #include "./test_kit.h"                            // D_TEST_PLAN
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
+#include "./test_static.h"                         // D_TEST_STATIC_REQUIRE
 #include "./test_suite_options.h"                  // dj_test_suite_options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64

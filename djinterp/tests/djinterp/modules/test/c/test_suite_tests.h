@@ -55,6 +55,7 @@ TABLE OF CONTENTS
     14. Memory between runs
     15. Checks that keep both values
     16. The assertion kit
+    17. Static checks
 3.  SPEC
     ----
     1.  The provider
@@ -368,6 +369,10 @@ bool d_tests_test_suite_kit_eventually(void);
 bool d_tests_test_suite_kit_plan(void);
 
 bool d_tests_test_suite_kit_changes(void);
+
+// 2.17   Static checks
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_static_deferred(void);
 
 
 //==============================================================================
@@ -715,7 +720,9 @@ dj_internal_tests_test_suite_kit_rows[] =
     D_TEST_CASE(d_tests_test_suite_kit_plan,
                 "a test's plan kept, broken, or not held for a skip"),
     D_TEST_CASE(d_tests_test_suite_kit_changes,
-                "a value's change over an action, or none")
+                "a value's change over an action, or none"),
+    D_TEST_CASE(d_tests_test_suite_static_deferred,
+                "static checks, deferred to the run, count and fail there")
 };
 
 // dj_internal_tests_test_suite_life_rows
@@ -818,7 +825,7 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       sizeof(dj_internal_tests_test_suite_compare_rows) /
           sizeof(dj_internal_tests_test_suite_compare_rows[0]) },
     { "kit",
-      "checks over time, over a test's run, and over an action",
+      "checks over time, a test's run and an action; static facts",
       dj_internal_tests_test_suite_kit_rows,
       sizeof(dj_internal_tests_test_suite_kit_rows) /
           sizeof(dj_internal_tests_test_suite_kit_rows[0]) }

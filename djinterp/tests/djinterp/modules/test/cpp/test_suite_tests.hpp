@@ -243,6 +243,8 @@ bool tests_suite_compare_in_suite();
 //------------------------------------------------------------------------------
 bool tests_suite_kit_cpp_run();
 
+bool tests_suite_kit_static();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -368,7 +370,9 @@ suite_spec()
                 "test_kit.h's checks under run_test",
                 {
                     D_TEST_CASE(tests_suite_kit_cpp_run,
-                                "eventually, a plan and a change, by sink")
+                                "eventually, a plan and a change, by sink"),
+                    D_TEST_CASE(tests_suite_kit_static,
+                                "static checks count, through the sink")
                 }
             }
         }

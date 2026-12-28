@@ -3,7 +3,8 @@
 *
 * test_suite.h from C++, section 9: test_kit.h's checks under the C++ face's
 * runner, through its check sink: an eventually check another thread
-* satisfies, a test's plan kept and broken, and a value's change.
+* satisfies, a test's plan kept and broken, a value's change, and
+* test_static.h's static checks, which the build refuses when false.
 *
 *
 * requires:  C++20
@@ -19,6 +20,7 @@
 #include <chrono>   // std::chrono::milliseconds
 #include <string>   // std::string
 #include <thread>   // std::thread, std::this_thread::sleep_for
+#include <type_traits>  // std::is_same
 #include <vector>   // std::vector
 // djinterp
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // run_test
@@ -118,6 +120,43 @@ tests_suite_kit_cpp_run()
                    (bad.checks_failed == 2) );
     D_TEST_EXPECT(plan);
     D_TEST_EXPECT(move);
+
+    return true;
+}
+
+/*
+suite_inner_static
+  An inner test of static checks, the build refusing a false one: template
+arguments' commas need no parentheses.
+*/
+static bool
+suite_inner_static()
+{
+    D_TEST_STATIC_REQUIRE(std::is_same<int, int>::value);
+    D_TEST_STATIC_EXPECT(sizeof(char) == 1);
+
+    return true;
+}
+
+/*
+tests_suite_kit_static
+  Static checks under run_test.
+  Tests the following:
+  - each true one counts one passing check, through the check sink
+*/
+bool
+tests_suite_kit_static()
+{
+    ::djinterp::test::DTestSpec spec;
+
+    spec.name = "static";
+    spec.fn   = &suite_inner_static;
+
+    const ::djinterp::test::DTestRun run = ::djinterp::test::run_test(spec);
+
+    D_TEST_EXPECT(run.status == ::djinterp::test::DTestStatus::passed);
+    D_TEST_EXPECT( (run.checks == 2) &&
+                   (run.checks_failed == 0) );
 
     return true;
 }
