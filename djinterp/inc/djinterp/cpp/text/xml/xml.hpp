@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -122,6 +122,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                      // framework root
 #include "../../container/traits/node_probes.hpp"  // the eight tree probes
+#include "./xml_codes.hpp"                         // its enums' values
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -177,24 +178,24 @@ NS_DJINTERP
 //==============================================================================
 
 // DXmlNodeKind
-//   enum: discriminator for the kind of an XML node. Modelled on the
-// W3C DOM Node.nodeType set, narrowed to the subset most XML
-// libraries agree on. Values are intentionally non-contiguous so new
-// kinds can be inserted without breaking existing serialisation.
+//   enum: discriminator for the kind of an XML node. Modelled on the W3C DOM
+// Node.nodeType set, narrowed to the subset most XML libraries agree on. Values
+// are intentionally non-contiguous so new kinds can be inserted without
+// breaking existing serialisation. Values: xml_codes.hpp, 1.
 enum class DXmlNodeKind : re_std::uint8_t
 {
-    element                = 1,
-    attribute              = 2,
-    text                   = 3,
-    cdata_section          = 4,
-    entity_reference       = 5,
-    processing_instruction = 7,
-    comment                = 8,
-    document               = 9,
-    document_type          = 10,
-    document_fragment      = 11,
-    notation               = 12,
-    unknown                = 0
+    element                = D_XML_NODE_KIND_ELEMENT_V,
+    attribute              = D_XML_NODE_KIND_ATTRIBUTE_V,
+    text                   = D_XML_NODE_KIND_TEXT_V,
+    cdata_section          = D_XML_NODE_KIND_CDATA_SECTION_V,
+    entity_reference       = D_XML_NODE_KIND_ENTITY_REFERENCE_V,
+    processing_instruction = D_XML_NODE_KIND_PROCESSING_INSTRUCTION_V,
+    comment                = D_XML_NODE_KIND_COMMENT_V,
+    document               = D_XML_NODE_KIND_DOCUMENT_V,
+    document_type          = D_XML_NODE_KIND_DOCUMENT_TYPE_V,
+    document_fragment      = D_XML_NODE_KIND_DOCUMENT_FRAGMENT_V,
+    notation               = D_XML_NODE_KIND_NOTATION_V,
+    unknown                = D_XML_NODE_KIND_UNKNOWN_V
 };
 
 // DXmlEncoding
