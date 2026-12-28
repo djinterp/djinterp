@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/config/dconfig.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -204,6 +204,10 @@ TABLE OF CONTENTS
 // D_CFG_ENV_USING_MONGODB off unless set
 #include "djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // layer
 #include "djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h"
+// the Neo4j layer, whose client is djinterp's own: after net's TCP config,
+// which says whether there are sockets to connect with
+#include "djinterp/modules/db/config/c/neo4j/cfg_neo4j_common.h"  // layer
+#include "djinterp/modules/db/config/c/neo4j/cfg_neo4j_connection.h"
 // what db gives the log: a vendor's message, or none
 #include "djinterp/modules/db/config/c/cfg_db_log.h"  // db's records
 // the layers' C++ faces, which read nothing above

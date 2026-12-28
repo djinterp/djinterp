@@ -11,8 +11,8 @@
 # server, with GCC, Clang and MSVC; and, with GCC and Clang, the suites
 # labelled needs-server against real servers: PostgreSQL and MariaDB as
 # service containers, MongoDB's replica set and standalone server started by
-# scripts/ci/mongodb_up.sh, Dovecot's LMTP by scripts/ci/lmtp_up.sh, and
-# OpenSSH's sshd by scripts/ci/sshd_up.sh.
+# scripts/ci/mongodb_up.sh, Neo4j by scripts/ci/neo4j_up.sh, Dovecot's LMTP
+# by scripts/ci/lmtp_up.sh, and OpenSSH's sshd by scripts/ci/sshd_up.sh.
 # And the wasm module's checks: its small C library and the module, built
 # for wasm32 with clang 18 and run in node 22, against the same programs
 # built natively. And filesys's two: its width harnesses run natively and in
@@ -318,6 +318,13 @@ jobs:
       # the runner's user; its six settings are all the script prints
       - name: Dovecot's LMTP
         run: bash scripts/ci/lmtp_up.sh >> "$GITHUB_ENV"
+
+      #   one compiler meets Neo4j's long-term release and the other its
+      # newest, so that a new server's changes show here first
+      - name: Neo4j
+        run: >
+          bash scripts/ci/neo4j_up.sh
+          ${{ matrix.name == 'gcc' && '5.26' || '2026.11' }} >> "$GITHUB_ENV"
 
       #   OpenSSH's sshd for the SSH client's live tests and SFTP's, as the
       # runner's user; its settings are all the script prints
