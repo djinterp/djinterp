@@ -32,7 +32,7 @@ c++26 87
 
 # the C suites: the substrate and parsegen, called from C, and the general
 # products' 29
-c99 51
-c11 51
-c17 51
-c23 51
+c99 52
+c11 52
+c17 52
+c23 52
