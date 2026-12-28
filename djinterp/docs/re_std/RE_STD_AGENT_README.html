@@ -403,21 +403,23 @@ its own.</li>
 <code>reference_wrapper</code> rather than include it, for that
 reason.</li>
 </ul>
-<p>Nineteen includes break the rule today:
-<code>&lt;type_traits&gt;</code> in <code>gcd</code>, <code>lcm</code>,
-<code>midpoint</code> and <code>intcmp</code>, and
-<code>&lt;limits&gt;</code> in the last; <code>&lt;utility&gt;</code> in
-<code>any</code>, <code>expected</code>, <code>variant</code> and
-<code>visit</code>, and, for <code>std::tuple_size</code> and
-<code>std::tuple_element</code>, in two headers each of
-<code>&lt;array&gt;</code> and <code>&lt;tuple&gt;</code> and in
-<code>format_traits</code>; <code>&lt;iterator&gt;</code> in
-<code>iterator_traits</code>, <code>reverse_iterator</code>,
-<code>basic_string_view</code> and <code>format_sink</code>, which read
-the tags of std's iterators, ask its concepts, or know its
-<code>back_insert_iterator</code>, and in
-<code>std_iterator_tags</code>, which has those tags for the iterators
-that re_std's containers and ranges define.
+<p>Fifteen includes break the rule today, each to meet what std has
+itself: <code>&lt;iterator&gt;</code> in <code>iterator_traits</code>,
+<code>incrementable_traits</code>,
+<code>indirectly_readable_traits</code>, <code>format_sink</code> and
+<code>basic_string_view</code>, which read what std's iterators say of
+themselves, ask its concepts, or know its
+<code>back_insert_iterator</code>, in <code>std_iterator_tags</code>,
+which has the tags for the iterators that re_std's containers and ranges
+define, and in <code>construct_at</code>, since a compiler allows
+<code>std::construct_at</code> alone in a constant expression;
+<code>&lt;type_traits&gt;</code> in <code>common_type</code> and
+<code>common_reference</code>, which take what a program told std;
+<code>&lt;typeindex&gt;</code> in <code>hash</code>, which brings
+<code>std::hash</code> and little else; and <code>&lt;utility&gt;</code>,
+for <code>std::tuple_size</code> and <code>std::tuple_element</code>, in
+two headers each of <code>&lt;array&gt;</code> and
+<code>&lt;tuple&gt;</code> and in <code>format_traits</code>.
 Four headers are there to meet a <code>std::locale</code> or a stream,
 and include <code>&lt;locale&gt;</code> and what goes with it:
 <code>format_locale.hpp</code>, <code>print_ostream.hpp</code>,

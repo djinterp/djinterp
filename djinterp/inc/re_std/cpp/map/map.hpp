@@ -23,6 +23,10 @@
 * leaves the map as it was, and one that puts in several leaves those that are
 * in. An assignment leaves the map as it was.
 *
+*   lookup GIVES what a key finds as an optional<Mapped&>, or none, where at
+* would throw and operator[] would make one: m.lookup(k).value_or(other). It is
+* C++29's, and is there from C++11.
+*
 *   ELEMENTS THAT COME IN ORDER take a comparison or two each: a map is made of
 * a sorted range in as many steps as it has elements.
 *
@@ -99,6 +103,7 @@ TABLE OF CONTENTS
     // re_std
     #include "../memory/container_handle.hpp"  // insert_return
     #include "../memory/container_ordered.hpp"  // if_transparent
+    #include "../optional/optional.hpp"       // optional
     #include "../ranges/from_range.hpp"       // from_range_t
     #include "../ranges/range_value_t.hpp"    // range_value_t
     #include "../ranges/ranges_access.hpp"    // begin, end
@@ -453,6 +458,92 @@ public:
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    /**
+     * @brief Finds what a key finds, if there is any (C++29).
+     *
+     * @param[in] _key  the key.
+     * @return an optional that refers to it, or nullopt.
+     */
+    RE_STD_CONSTEXPR_CPP20
+    optional<Mapped&>
+    lookup(
+        const Key& _key
+    )
+    {
+        const iterator found = this->find(_key);
+
+        return (found == this->end())
+                   ? optional<Mapped&>()
+                   : optional<Mapped&>(found->second);
+    }
+
+    /**
+     * @brief Finds what a key finds in a const map, if there is any (C++29).
+     *
+     * @param[in] _key  the key.
+     * @return an optional that refers to it, or nullopt.
+     */
+    RE_STD_CONSTEXPR_CPP20
+    optional<const Mapped&>
+    lookup(
+        const Key& _key
+    ) const
+    {
+        const const_iterator found = this->find(_key);
+
+        return (found == this->end())
+                   ? optional<const Mapped&>()
+                   : optional<const Mapped&>(found->second);
+    }
+
+    /**
+     * @brief Finds what something finds that the order takes for a key, if
+     *        there is any (C++29).
+     *
+     * @param[in] _key  what the order takes.
+     * @return an optional that refers to what the first key finds that is equal
+     *         to it, or nullopt.
+     */
+    template<typename Other>
+    RE_STD_CONSTEXPR_CPP20
+    typename internal::if_transparent<Compare,
+                                      Other,
+                                      optional<Mapped&> >::type
+    lookup(
+        const Other& _key
+    )
+    {
+        const iterator found = this->find(_key);
+
+        return (found == this->end())
+                   ? optional<Mapped&>()
+                   : optional<Mapped&>(found->second);
+    }
+
+    /**
+     * @brief Finds what something finds that the order takes for a key, in a
+     *        const map, if there is any (C++29).
+     *
+     * @param[in] _key  what the order takes.
+     * @return an optional that refers to what the first key finds that is equal
+     *         to it, or nullopt.
+     */
+    template<typename Other>
+    RE_STD_CONSTEXPR_CPP20
+    typename internal::if_transparent<Compare,
+                                      Other,
+                                      optional<const Mapped&> >::type
+    lookup(
+        const Other& _key
+    ) const
+    {
+        const const_iterator found = this->find(_key);
+
+        return (found == this->end())
+                   ? optional<const Mapped&>()
+                   : optional<const Mapped&>(found->second);
+    }
 
     /**
      * @brief Finds what a key finds, and makes it if the key is not there, to

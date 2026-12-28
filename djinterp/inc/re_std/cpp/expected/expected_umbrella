@@ -1,46 +1,45 @@
 /*******************************************************************************
 * djinterp [re_std]                                            expected_umbrella
 *
-* expected umbrella header:
-*   Convenience header that #includes every granular module under
-* re_std/expected/. Matches the project convention: user code may
-* #include "re_std/expected" instead of pulling in each piece directly.
+* <expected>:
+*   All of it, std's as it is in C++26: expected<T, E> and expected<void, E>
+* with and_then, or_else, transform and transform_error; unexpected and
+* unexpect; bad_expected_access; the comparisons and swap. At C++98 expected is
+* a class of its own that copies and has what C++98 can say: expected_cpp98.hpp.
 *
-*   Per-symbol headers:
+* HOW TO USE
+* ----------
+*   Include this umbrella for re_std's <expected>, or one of its headers for the
+* one thing that it has.
 *
-*     unexpect.hpp                - unexpect_t tag + unexpect constant
-*     bad_expected_access.hpp     - exception thrown by expected::value()
-*     unexpected.hpp              - unexpected<E> error-wrapper class
-*     unexpected_compare.hpp      - operator== for unexpected
-*     expected.hpp                - expected<T, E> + expected<void, E>
-*     expected_compare.hpp        - operator== overloads for expected
-*     expected_swap.hpp           - non-member swap
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   PORTABILITY:
-*   C++98 and up, in two tiers. From C++11 the classes use variadic
-* templates, rvalue refs, defaulted/deleted special members, and a
-* union with non-trivial members. Below C++11 a C++98 tier gives the
-* same names and states by copy, over raw aligned storage; it omits
-* what C++98 cannot spell (moves, in_place, the monadic operations,
-* operator bool), so code written to it means the same at every level.
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
 *
 *
-* path:      /inc/re_std/expected/expected_umbrella
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/expected/expected_umbrella
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
-#ifndef RE_STD_EXPECTED_EXPECTED_UMBRELLA
-#define RE_STD_EXPECTED_EXPECTED_UMBRELLA 1
+#ifndef RE_STD_EXPECTED_UMBRELLA
+#define RE_STD_EXPECTED_UMBRELLA 1
 
-#include "./unexpect.hpp"
-#include "./bad_expected_access.hpp"
-#include "./unexpected.hpp"
-#include "./unexpected_compare.hpp"
-#include "./expected.hpp"
-#include "./expected_compare.hpp"
-#include "./expected_swap.hpp"
+// re_std
+#include "./bad_expected_access.hpp"  // bad_expected_access
+#include "./expected.hpp"             // expected
+#include "./expected_compare.hpp"     // == !=
+#include "./expected_swap.hpp"        // swap
+#include "./unexpect.hpp"             // unexpect, unexpect_t
+#include "./unexpected.hpp"           // unexpected
+#include "./unexpected_compare.hpp"   // == != of two unexpecteds
 
 
-#endif  // RE_STD_EXPECTED_EXPECTED_UMBRELLA
+#endif  // RE_STD_EXPECTED_UMBRELLA

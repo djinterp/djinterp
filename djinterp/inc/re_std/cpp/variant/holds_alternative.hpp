@@ -1,14 +1,8 @@
 /*******************************************************************************
 * djinterp [re_std]                                        holds_alternative.hpp
 *
-* holds_alternative<T>(v) header:
-*   Query: does variant v currently hold an alternative of type T?
-* Requires T to appear EXACTLY ONCE in v's alternative list (the
-* trait would be ambiguous otherwise — same rule std uses).
-*
-*     variant<int, string> v(42);
-*     holds_alternative<int>(v)    -> true
-*     holds_alternative<string>(v) -> false
+* holds_alternative:
+*   Whether a variant holds the alternative of a type, which is there once.
 *
 * HOW TO USE
 * ----------
@@ -28,16 +22,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/variant/holds_alternative.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
+*                                                            revised: 2026.12.26
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  HOLDS_ALTERNATIVE
-    -----------------
-*/
 
 #ifndef RE_STD_VARIANT_HOLDS_ALTERNATIVE_HPP
 #define RE_STD_VARIANT_HOLDS_ALTERNATIVE_HPP 1
@@ -47,72 +34,34 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>                     // size_t
-#include "./variant.hpp"               // variant, T, index_of
-#include "../type_traits/is_same.hpp"  // is_same
+// re_std
+#include "./variant.hpp"        // variant
+#include "./variant_match.hpp"  // variant_index_of
 
 
 namespace re_std
 {
 
-namespace internal
-{
-
-    // va_count_of<T, Types...> — number of times T appears in Types.
-    // Used to enforce the "exactly once" rule. Prefixed, as variant's other
-    // helpers are (va_type_at): tuple_get.hpp's internal::count_of is a
-    // different template, and sharing the name redefined it wherever
-    // <tuple> and <variant> met.
-    template<typename T,
-             typename... Types>
-    struct va_count_of;
-
-    // va_count_of<T>
-    //   trait: an empty pack holds T no times.
-    template<typename T>
-    struct va_count_of<T>
-    {
-        static const std::size_t value = 0;
-    };
-
-    // va_count_of<T, Head, Tail...>
-    //   trait: the times T appears in Head and Tail....
-    template<typename T,
-             typename Head,
-             typename... Tail>
-    struct va_count_of<T, Head, Tail...>
-    {
-        static const std::size_t value =
-            (re_std::is_same<T, Head>::value ? 1 : 0)
-            + va_count_of<T, Tail...>::value;
-    };
-
-}  // internal
-
-
-//==============================================================================
-// 1.  HOLDS_ALTERNATIVE
-//==============================================================================
-
 /**
- * @brief Tests whether _v holds the alternative T.
+ * @brief Says whether a variant holds a Type.
  *
- * @param[in] _v  the variant.
- * @pre    T appears exactly once among Types, checked at compile time.
- * @return true when _v.index() is T's index.
+ * @param[in] _variant  the variant.
+ * @return true if it does.
  */
-template<typename T,
+template<typename    Type,
          typename... Types>
+RE_STD_CONSTEXPR
 bool
 holds_alternative(
-    variant<Types...> const& _v
+    const variant<Types...>& _variant
 ) RE_STD_NOEXCEPT
 {
-    static_assert(internal::va_count_of<T, Types...>::value == 1,
-                  "re_std::holds_alternative<T>: T must appear exactly once "
-                  "in the variant's alternative list");
+    static_assert((internal::variant_has_once<Type, Types...>::value),
+        "re_std::holds_alternative: a type names an alternative that is there "
+        "once");
 
-    return _v.index() == internal::index_of<T, Types...>::value;
+    return (_variant.index() ==
+            internal::variant_index_of<Type, Types...>::value);
 }
 
 }  // re_std

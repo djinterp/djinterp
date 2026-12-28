@@ -450,6 +450,16 @@ namespace
         D_TEST_REQUIRE( (zoo.erase(same)->first == "cat") &&
                         (zoo.erase(zoo.find("cat"))->first == "dog") );
 
+    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        // or what is found as an optional that refers to it
+        *zoo.lookup("ant") = 3;
+        D_TEST_REQUIRE(view.at("ant") == 3);
+        D_TEST_REQUIRE(view.lookup("ant").value_or(9) == 3);
+        D_TEST_REQUIRE(view.lookup("owl").value_or(9) == 9);
+        D_TEST_REQUIRE(&*view.lookup('d') == &view.at("dog"));
+        D_TEST_REQUIRE(!zoo.lookup('e').has_value());
+    #endif
+
     #if RE_STD_LANG_IS_CPP23_OR_HIGHER
         D_TEST_REQUIRE(zoo.extract('d').mapped() == 4);
         D_TEST_REQUIRE( (zoo.erase('a') == 2) && (zoo.empty()) );

@@ -198,6 +198,9 @@ template class re_std::bad_expected_access<int>;
 // re_std/cpp/expected/expected.hpp
 template class re_std::expected<int, int>;
 
+// re_std/cpp/expected/expected_void.hpp
+template class re_std::expected<void, int>;
+
 // re_std/cpp/expected/unexpected.hpp
 template class re_std::unexpected<int>;
 
@@ -384,6 +387,9 @@ template class re_std::pmr::polymorphic_allocator<int>;
 
 // re_std/cpp/optional/optional.hpp
 template class re_std::optional<int>;
+
+// re_std/cpp/optional/optional_reference.hpp
+template class re_std::optional<int&>;
 
 // re_std/cpp/queue/priority_queue.hpp
 template class re_std::priority_queue<int>;
@@ -635,6 +641,7 @@ template class re_std::valarray<int>;
 
 // re_std/cpp/variant/variant.hpp
 template class re_std::variant<int>;
+template class re_std::variant<int, long>;
 
 // re_std/cpp/vector/vector.hpp
 template class re_std::vector<int>;

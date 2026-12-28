@@ -1,13 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                             variant_swap.hpp
 *
-* variant swap header:
-*   ADL-friendly non-member swap delegating to the member swap.
+* swap for two variants:
+*   By the member swap; there where every alternative can be moved and
+* swapped.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::swap, part of re_std's <variant>; it needs
-* C++11 or later.
+*   Include this header for re_std::variant's swap, part of re_std's <variant>;
+* it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -22,8 +23,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/variant/variant_swap.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_VARIANT_SWAP_HPP
@@ -34,26 +35,31 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./variant.hpp"  // variant
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_...
+#include "./variant.hpp"                   // variant
 
 
 namespace re_std
 {
 
 /**
- * @brief Exchanges two variants, by the member swap.
+ * @brief Exchanges two variants' values.
  *
- * @param[in,out] _lhs  the first variant.
- * @param[in,out] _rhs  the second variant.
+ * @param[in,out] _a  the one.
+ * @param[in,out] _b  the other.
  */
 template<typename... Types>
-void
+RE_STD_CONSTEXPR_CPP20
+typename enable_if<
+    ( (internal::variant_all<is_move_constructible, Types...>::value) &&
+      (internal::variant_all<is_swappable, Types...>::value) )>::type
 swap(
-    variant<Types...>& _lhs,
-    variant<Types...>& _rhs
-)
+    variant<Types...>& _a,
+    variant<Types...>& _b
+) noexcept(noexcept(_a.swap(_b)))
 {
-    _lhs.swap(_rhs);
+    _a.swap(_b);
 
     return;
 }

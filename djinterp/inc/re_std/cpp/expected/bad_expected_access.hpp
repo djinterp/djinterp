@@ -68,6 +68,9 @@ TABLE OF CONTENTS
 #if RE_STD_HAS_EXCEPTIONS
     // std
     #include <exception>  // exception
+#else
+    // std
+    #include <cstdlib>  // abort
 #endif
 
 
@@ -96,7 +99,7 @@ protected:
      * @brief Makes the base; protected, as only bad_expected_access<E> is
      *        thrown.
      */
-    bad_expected_access()
+    bad_expected_access() RE_STD_NOEXCEPT
     {}
 
     /**
@@ -104,7 +107,7 @@ protected:
      */
     bad_expected_access(
         bad_expected_access const&
-    )
+    ) RE_STD_NOEXCEPT
     {}
 
     /**
@@ -114,7 +117,7 @@ protected:
      */
     bad_expected_access& operator=(
         bad_expected_access const&
-    )
+    ) RE_STD_NOEXCEPT
     {
         return *this;
     }
@@ -164,7 +167,7 @@ protected:
      * @brief Makes the base; protected, as only bad_expected_access<E> is
      *        thrown.
      */
-    bad_expected_access()
+    bad_expected_access() RE_STD_NOEXCEPT
     {}
 
     /**
@@ -172,7 +175,7 @@ protected:
      */
     bad_expected_access(
         bad_expected_access const&
-    )
+    ) RE_STD_NOEXCEPT
     {}
 
     /**
@@ -182,7 +185,7 @@ protected:
      */
     bad_expected_access& operator=(
         bad_expected_access const&
-    )
+    ) RE_STD_NOEXCEPT
     {
         return *this;
     }
@@ -319,6 +322,43 @@ public:
 private:
     E m_error;
 };
+
+
+//==============================================================================
+// 3.  THROWN
+//==============================================================================
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+namespace internal
+{
+
+    /**
+     * @brief Throws bad_expected_access of an Error; aborts where exceptions
+     *        are off.
+     *
+     * @param[in] _error  what the error is made of, forwarded.
+     */
+    template<typename Error,
+             typename Given>
+    [[noreturn]]
+    inline
+    void
+    throw_bad_expected_access(
+        Given&& _error
+    )
+    {
+    #if RE_STD_HAS_EXCEPTIONS
+        throw bad_expected_access<Error>(static_cast<Given&&>(_error));
+    #else
+        (void)_error;
+        std::abort();
+    #endif
+    }
+
+}  // internal
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 }  // re_std

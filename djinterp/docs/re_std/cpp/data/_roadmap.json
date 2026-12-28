@@ -72,7 +72,7 @@
   {
     "priority": 0,
     "header": "<expected>",
-    "summary": "SHIPPED 2026-05-20. All 14 catalogued symbols: expected<T,E> + expected<void,E> partial specialisation (anonymous-union discriminated storage, ten ctor flavours each including the in_place/unexpect/initializer_list family, full assignment + emplace + member swap, every observer overload ref-qualified), unexpected<E> wrapper with C++17 deduction guide, the bad_expected_access<void> base + bad_expected_access<E> payload exception family (three inheritance fallbacks: std::bad_cast / std::exception / standalone), unexpect_t tag, the five operator== overloads (expected/expected, expected/value, expected/unexpected, unexpected/unexpected, void variants), explicit operator!= overloads gated on pre-C++20, non-member swap for expected and unexpected, plus the four monadic operations (and_then, or_else, transform, transform_error) each in three ref-qualified overloads. RE_STD AHEAD OF STD: 12-year back-port — std::expected ships in C++23, re_std::expected ships from C++11. Constexpr from C++20 (3-year lead vs std's C++23). Two language-feature ceilings tracked on the per-symbol sheet's Coverage Failures column: the deduction guide requires C++17 CTAD, and the whole module requires C++11 variadic templates + rvalue refs + union-with-non-trivial-members (no C++98 path exists). Monadic ops use direct call syntax rather than re_std::invoke (blocked on <functional>) — function objects, lambdas, free function pointers all work; pointer-to-member-function does NOT (same limitation std::expected has without invoke). Reference specialisation expected<T&, E> deferred to a dedicated phase. Conditional triviality not implemented — re_std always emits user-defined special members (correctness over optimisation, documented limitation).",
+    "summary": "SHIPPED 2026-05-20, and made anew 2026-12-26 as C++26 has it, from C++11: trivial where its types are, and in constant expressions; at C++98 a class of its own that copies. An expected<T&, E> is in no standard.",
     "blockers": "—",
     "est_min_cpp": "C++11 / C++17 / C++20"
   },
@@ -114,7 +114,7 @@
   {
     "priority": 0,
     "header": "<optional>",
-    "summary": "SHIPPED 2026-08-25. <optional> comparisons/swap/hash/<=>. optional<T> container itself, plus make_optional, comparisons, swap, hash specialisation. Tag types and exception have already shipped. NOTE: the implementation files already existed; what was missing was the module umbrella include, so the symbols were unreachable and catalogued as unimplemented. Found by a corpus-wide orphan sweep -- see the entry at priority 43.",
+    "summary": "SHIPPED 2026-08-25, and made anew 2026-12-26 as C++26 has it, from C++11: trivial where its value is, and_then, transform and or_else, the range of one element or of none that an optional is, and optional<T&>.",
     "blockers": "—",
     "est_min_cpp": "C++11"
   },
@@ -205,7 +205,7 @@
   {
     "priority": 0,
     "header": "<variant>",
-    "summary": "SHIPPED 2026-05-20. 12 granular headers, 12 of 15 catalogued symbols complete. variant<Ts...> with recursive-union storage (libc++/MSVC pattern), all 6 ctor flavours (default, copy, move, forwarding-from-U via two-pass best_match with exact-match preference, in_place_type, in_place_index, all with initializer_list variants where applicable), complete assignment + emplace + member swap + observers (index, valueless_by_exception), monostate, bad_variant_access (three-fallback inheritance chain), variant_npos, variant_size + variant_alternative traits with cv-qualified passthrough, holds_alternative<T> with exactly-once enforcement, get<I>/get<T> (8 ref-qualified overloads each), get_if<I>/get_if<T> (4 each, pointer-style non-throwing), single-variant visit (recursive index dispatch — works for void and non-void return), six legacy relational operators with proper valueless-state semantics per [variant.relops], non-member swap. RE_STD AHEAD OF STD: 6-year back-port to C++11. THREE DEFERRED SYMBOLS tracked on Coverage Failures: operator<=> (interacts with deferred <compare> Phase C6 floating-point work), multi-variant visit + visit<R> (N-ary cartesian-product index dispatch, planned follow-up phase), hash<variant> (blocked on <functional>). DOCUMENTED DIVERGENCES: (1) Forwarding ctor uses simplified two-pass best_match (exact-match-after-decay preferred, falls back to first-constructible) instead of std's full P0608 imaginary-function rule — handles the common narrowing-rejection cases correctly (variant<int,double,string> v=3.14 -> double; variant<int,string> v=\"lit\" -> string); diverges only when multiple alternatives are convertible from the same source with no exact match. (2) Conditional triviality NOT implemented — re_std always emits user-defined SMFs (correctness over optimisation). (3) Full constexpr surface NOT shipped — placement-new lifetime management isn't constexpr-friendly pre-C++20. (4) Allocator-aware ctors and reference alternatives both deferred.",
+    "summary": "SHIPPED 2026-05-20, and made anew 2026-12-26 as C++26 has it, from C++11: trivial where its alternatives are, the alternative of a value by P0608, visit of any number of variants and as a member, and all of it in constant expressions from C++20.",
     "blockers": "—",
     "est_min_cpp": "C++11"
   },
@@ -352,7 +352,7 @@
   {
     "priority": 0,
     "header": "<map>",
-    "summary": "SHIPPED 2026-12-25. map<Key, T, Compare, Allocator> and multimap, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, try_emplace, insert_or_assign, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. <set>'s tree and members, with a pair for an element (memory/container_pairs.hpp). pmr::map came with <memory_resource>. lookup, C++29's, waits for an optional of a reference.",
+    "summary": "SHIPPED 2026-12-25. map<Key, T, Compare, Allocator> and multimap, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, try_emplace, insert_or_assign, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. <set>'s tree and members, with a pair for an element (memory/container_pairs.hpp). pmr::map came with <memory_resource>. lookup, C++29's, since 2026-12-26.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },

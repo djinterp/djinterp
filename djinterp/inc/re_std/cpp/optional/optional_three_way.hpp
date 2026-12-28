@@ -1,29 +1,15 @@
 /*******************************************************************************
 * djinterp [re_std]                                       optional_three_way.hpp
 *
-* optional_three_way support header:
-*   operator<=> for optional<T>, in all three overload families.
-*
-*   THE DISENGAGED ORDERING IS THE SAME RULE THE SIX RELATIONAL OPERATORS USE,
-* stated once in one place: a disengaged optional is EQUAL to nullopt and LESS
-* than every engaged optional and every bare value. Expressing it as
-* `x.has_value() <=> y.has_value()` when engagement differs is not a
-* shortcut - false < true is exactly the required ordering, and routing it
-* through bool's own <=> keeps the two definitions from drifting apart.
-*
-*   THE nullopt OVERLOAD RETURNS strong_ordering UNCONDITIONALLY, even when T
-* has no ordering at all. That is correct and deliberate: comparing against
-* nullopt only ever inspects engagement, never a value, so T's comparison
-* category is irrelevant. optional<T>{} <=> nullopt is well-formed for a T that
-* is not three-way comparable.
-*
-*   STD IS C++20; re_std IS C++20 - hard ceiling, operator<=> is a core
-* language feature.
+* operator<=> for optionals:
+*   Two optionals, an optional and nullopt, an optional and a value; of the
+* same type or of two that compare by <=>. An empty optional equals an empty
+* one, and is less than any other and than any value.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <optional> at once: it
-* includes each header of its folder, optional/.
+*   Include this header for re_std::optional's operator<=>, part of re_std's
+* <optional>; it needs C++20.
 *
 * OPTIONS
 * -------
@@ -38,8 +24,8 @@
 * requires:  C++20 <--> C++26
 * path:      /inc/re_std/cpp/optional/optional_three_way.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_THREE_WAY_HPP
@@ -50,82 +36,87 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // type_traits
-#include "../compare/compare"              // compare
-#include "./optional.hpp"                  // optional
-#include "./nullopt.hpp"                   // nullopt_t
+// re_std
+#include "../compare/compare_three_way_result.hpp"   // compare_three_way_result
+#include "../compare/strong_ordering.hpp"            // strong_ordering
+#include "../compare/three_way_comparable_with.hpp"  // the concept
+#include "./nullopt.hpp"                             // nullopt_t
+#include "./optional.hpp"                            // optional
+#include "./optional_compares.hpp"                   // is_derived_optional
 
 
 namespace re_std
 {
 
 /**
- * @brief Orders two optionals (C++20): a disengaged one below any engaged one.
+ * @brief Orders two optionals, an empty one before any other.
  *
- * @param[in] _a  the left optional.
- * @param[in] _b  the right optional.
- * @return *_a <=> *_b when both are engaged, else _a.has_value() <=>
- *         _b.has_value().
+ * @param[in] _a  the left one.
+ * @param[in] _b  the right one.
+ * @return the order of their values, or of whether they have one.
  */
-template<typename Type,
-         typename Other>
-RE_STD_CONSTEXPR
-typename compare_three_way_result<Type, Other>::type
+template<typename                        Type,
+         three_way_comparable_with<Type> Other>
+constexpr
+compare_three_way_result_t<Type, Other>
 operator<=>(
     const optional<Type>&  _a,
     const optional<Other>& _b
 )
 {
-    return (_a.has_value() && _b.has_value())
-               ? (*_a <=> *_b)
-               : static_cast<
-                     typename compare_three_way_result<Type, Other>::type>(
-                         _a.has_value() <=> _b.has_value());
+    if ( (_a.has_value()) &&
+         (_b.has_value()) )
+    {
+        return (*_a <=> *_b);
+    }
+
+    return (_a.has_value() <=> _b.has_value());
 }
 
 /**
- * @brief Orders an optional against nullopt (C++20); Type need not be
- *        comparable.
+ * @brief Orders an optional and nullopt.
  *
  * @param[in] _a  the optional.
- * @return std::strong_ordering from _a.has_value() <=> false.
+ * @return equal where it is empty, else greater.
  */
 template<typename Type>
-RE_STD_CONSTEXPR
+constexpr
 strong_ordering
 operator<=>(
     const optional<Type>& _a,
     nullopt_t
-) RE_STD_NOEXCEPT
+) noexcept
 {
-    return _a.has_value() <=> false;
+    return (_a.has_value() <=> false);
 }
 
 /**
- * @brief Orders an optional against a value (C++20): a disengaged one below
- *        every value.
+ * @brief Orders an optional and a value.
  *
  * @param[in] _a  the optional.
  * @param[in] _b  the value.
- * @return *_a <=> _b when engaged, else less.
+ * @return the order of the optional's value and _b; less where it is empty.
  */
 template<typename Type,
          typename Other>
-RE_STD_CONSTEXPR
-typename compare_three_way_result<Type, Other>::type
+    requires (    (!internal::is_derived_optional<Other>::value)
+               && three_way_comparable_with<Other, Type> )
+constexpr
+compare_three_way_result_t<Type, Other>
 operator<=>(
     const optional<Type>& _a,
     const Other&          _b
 )
 {
-    return _a.has_value()
-               ? (*_a <=> _b)
-               : static_cast<
-                     typename compare_three_way_result<Type, Other>::type>(
-                         strong_ordering::less);
+    if (_a.has_value())
+    {
+        return (*_a <=> _b);
+    }
+
+    return strong_ordering::less;
 }
 
-}
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 

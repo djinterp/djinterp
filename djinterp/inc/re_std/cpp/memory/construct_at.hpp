@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/memory/construct_at.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_CONSTRUCT_AT_HPP
@@ -63,7 +63,8 @@
 // std
 #include <new>  // placement new
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-    #include <iterator>  // construct_at
+    #include <exception>  // construct_at, with LLVM 18's libc++
+    #include <iterator>   // construct_at
 #endif
 // re_std
 #include "../type_traits/is_constant_evaluated.hpp"  // is_constant_evaluated

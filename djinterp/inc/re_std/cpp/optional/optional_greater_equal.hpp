@@ -1,24 +1,16 @@
 /*******************************************************************************
 * djinterp [re_std]                                   optional_greater_equal.hpp
 *
-* optional_greater_equal support header:
-*   operator>= for optional<T>, in all three overload families.
-*
-*   Three overload families, as std specifies: optional vs optional, optional vs
-* nullopt_t, and optional vs a bare value.  All three are needed - comparing an
-* optional against a plain value is the common case, and without that family it
-* would go through an implicit conversion to optional and allocate a temporary.
-*
-*   THE DISENGAGED ORDERING IS NOT ARBITRARY.
-* A disengaged optional compares LESS than any engaged one, and two disengaged
-* optionals compare equal.  That makes the ordering a total order consistent
-* with nullopt being a value below all others, which is what lets optional<T> be
-* used as a map key or sorted without surprises.
+* operator>= for optionals:
+*   Two optionals, an optional and nullopt, an optional and a value; of the
+* same type or of two that compare. An empty optional equals an empty one, and
+* is less than any other and than any value.
+*   From C++20 on, nullopt's is made of == and <=> by the language.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <optional> at once: it
-* includes each header of its folder, optional/.
+*   Include this header for re_std::optional's operator>=, part of re_std's
+* <optional>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -33,8 +25,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/optional/optional_greater_equal.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_GREATER_EQUAL_HPP
@@ -45,41 +37,47 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // type_traits
-#include "./optional.hpp"                  // optional
+// re_std
+#include "../type_traits/type_traits.hpp"  // conjunction, enable_if
+#include "../utility/as_bool.hpp"          // as_bool
 #include "./nullopt.hpp"                   // nullopt_t
+#include "./optional.hpp"                  // optional
+#include "./optional_compares.hpp"         // optional_is_greater_or_equal
 
 
 namespace re_std
 {
 
 /**
- * @brief Tests whether the left operand is greater than or equal to the right,
- *        for two optionals: a disengaged optional is less than any engaged one.
+ * @brief Says whether an optional is greater than or equal to another.
  *
- * @param[in] _a  the left operand.
- * @param[in] _b  the right operand.
- * @return true when _b is disengaged; else false when _a is, else *_a >= *_b.
+ * @param[in] _a  the left one.
+ * @param[in] _b  the right one.
+ * @return true if _b is empty, or their values are.
  */
-template<typename Type>
+template<typename Type,
+         typename Other>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<
+    internal::optional_is_greater_or_equal<Type, Other>::value,
+    bool>::type
 operator>=(
-    const optional<Type>& _a,
-    const optional<Type>& _b
+    const optional<Type>&  _a,
+    const optional<Other>& _b
 )
 {
-    return (_a.has_value() != _b.has_value())
-               ? (_a.has_value())
-               : (_a.has_value() ? (*_a >= *_b) : (true));
+    return ( _b.has_value()
+             ? ( _a.has_value()
+                 ? internal::as_bool(*_a >= *_b)
+                 : false )
+             : true );
 }
 
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
 /**
- * @brief Tests whether the left operand is greater than or equal to the right,
- *        for an optional and nullopt: a disengaged optional equals nullopt and
- *        is less than anything else.
+ * @brief Says whether an optional is greater than or equal to nullopt.
  *
- * @return true: anything is at least nullopt.
+ * @return true, whatever the optional is.
  */
 template<typename Type>
 RE_STD_CONSTEXPR
@@ -93,12 +91,10 @@ operator>=(
 }
 
 /**
- * @brief Tests whether the left operand is greater than or equal to the right,
- *        for nullopt and an optional: a disengaged optional equals nullopt and
- *        is less than anything else.
+ * @brief Says whether nullopt is greater than or equal to an optional.
  *
- * @param[in] _b  the right operand.
- * @return !_b: true when _b is disengaged.
+ * @param[in] _b  the optional.
+ * @return true if it is empty.
  */
 template<typename Type>
 RE_STD_CONSTEXPR
@@ -108,52 +104,61 @@ operator>=(
     const optional<Type>& _b
 ) RE_STD_NOEXCEPT
 {
-    return !_b.has_value();
+    return (!_b.has_value());
 }
 
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
 /**
- * @brief Tests whether the left operand is greater than or equal to the right,
- *        for an optional and a value: a disengaged optional is below every
- *        value.
+ * @brief Says whether an optional is greater than or equal to a value.
  *
- * @param[in] _a  the left operand.
- * @param[in] _b  the right operand.
- * @return _a ? *_a >= _b : false.
+ * @param[in] _a  the optional.
+ * @param[in] _b  the value.
+ * @return what its own value says; false where it is empty.
  */
 template<typename Type,
          typename Other>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<
+    conjunction<negation<internal::is_optional<Other> >,
+                internal::optional_is_greater_or_equal<Type, Other> >::value,
+    bool>::type
 operator>=(
     const optional<Type>& _a,
     const Other&          _b
 )
 {
-    return _a.has_value() ? (*_a >= _b) : (false);
+    return ( _a.has_value()
+             ? internal::as_bool(*_a >= _b)
+             : false );
 }
 
 /**
- * @brief Tests whether the left operand is greater than or equal to the right,
- *        for a value and an optional: a disengaged optional is below every
- *        value.
+ * @brief Says whether a value is greater than or equal to an optional.
  *
- * @param[in] _a  the left operand.
- * @param[in] _b  the right operand.
- * @return _b ? _a >= *_b : true.
+ * @param[in] _a  the value.
+ * @param[in] _b  the optional.
+ * @return what the optional's value says; true where it is empty.
  */
-template<typename Type,
-         typename Other>
+template<typename Other,
+         typename Type>
 RE_STD_CONSTEXPR
-bool
+typename enable_if<
+    conjunction<negation<internal::is_optional<Other> >,
+                internal::optional_is_greater_or_equal<Other, Type> >::value,
+    bool>::type
 operator>=(
     const Other&          _a,
     const optional<Type>& _b
 )
 {
-    return _b.has_value() ? (_a >= *_b) : (true);
+    return ( _b.has_value()
+             ? internal::as_bool(_a >= *_b)
+             : true );
 }
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

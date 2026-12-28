@@ -1,19 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                            optional_swap.hpp
 *
-* optional_swap swap specialization header:
-*   non-member swap for optional<T>.
-*
-*   Constrained on move_constructible AND swappable, matching std.  Both are
-* needed and for different reasons: the engaged/engaged case swaps the
-* contained values (swappable), while the mixed case moves one across and
-* destroys the other (move_constructible).  A type satisfying only one of the
-* two would compile here and then fail inside the body on the other path.
+* swap for two optionals:
+*   By the member swap; there where what they hold can be moved and swapped, and
+* for two optionals of a reference, which exchange what they refer to.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <optional> at once: it
-* includes each header of its folder, optional/.
+*   Include this header for re_std::optional's swap, part of re_std's
+* <optional>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -28,8 +23,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/optional/optional_swap.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_SWAP_HPP
@@ -40,8 +35,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // enable_if, is_move_constructible,
-                                           // is_swappable
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_...
 #include "./optional.hpp"                  // optional
 
 
@@ -49,25 +44,28 @@ namespace re_std
 {
 
 /**
- * @brief Exchanges the states of two optionals, by the member swap.
+ * @brief Exchanges two optionals.
  *
- * @param[in,out] _a  the first optional.
- * @param[in,out] _b  the second optional.
+ * @param[in,out] _a  the one.
+ * @param[in,out] _b  the other.
  */
 template<typename Type>
-typename enable_if<   is_move_constructible<Type>::value
-                   && is_swappable<Type>::value, void>::type
+RE_STD_CONSTEXPR_CPP20
+typename enable_if<
+    ( (is_reference<Type>::value) ||
+      ( (is_move_constructible<Type>::value) &&
+        (is_swappable<Type>::value) ) )>::type
 swap(
     optional<Type>& _a,
     optional<Type>& _b
-) RE_STD_NOEXCEPT_IF(noexcept(_a.swap(_b)))
+) noexcept(noexcept(_a.swap(_b)))
 {
     _a.swap(_b);
 
     return;
 }
 
-}
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

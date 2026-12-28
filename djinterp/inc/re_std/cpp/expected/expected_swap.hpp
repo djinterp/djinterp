@@ -1,17 +1,13 @@
 /*******************************************************************************
 * djinterp [re_std]                                            expected_swap.hpp
 *
-* expected swap specialization header:
-*   Provides non-member swap overloads for re_std::expected and
-* re_std::unexpected. ADL-friendly; delegate to the member swap on
-* each.
-*
-*   CONSTEXPR:
-*   constexpr from C++20 (matches std).
+* swap for two expecteds, and for two unexpecteds:
+*   By the member swap; there where that is.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::swap, part of re_std's <expected>.
+*   Include this header for re_std::expected's swap, part of re_std's
+* <expected>.
 *
 * OPTIONS
 * -------
@@ -26,18 +22,9 @@
 * requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/expected/expected_swap.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
+*                                                            revised: 2026.12.26
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  swap (expected)
-    ---------------
-2.  swap (unexpected)
-    -----------------
-*/
 
 #ifndef RE_STD_EXPECTED_SWAP_HPP
 #define RE_STD_EXPECTED_SWAP_HPP 1
@@ -45,81 +32,96 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#include "./expected.hpp"    // expected, swap
-#include "./unexpected.hpp"  // unexpected, swap
+// re_std
+#include "./expected.hpp"    // expected
+#include "./unexpected.hpp"  // unexpected
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  swap (expected)
-//==============================================================================
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 /**
- * @brief Exchanges two expecteds, by the member swap.
+ * @brief Exchanges what two expecteds hold.
  *
- * @param[in,out] _lhs  the first.
- * @param[in,out] _rhs  the second.
+ * @param[in,out] _a  the one.
+ * @param[in,out] _b  the other.
  */
-template<typename T,
-         typename E>
+template<typename Type,
+         typename Error>
 RE_STD_CONSTEXPR_CPP20
+auto
+swap(
+    expected<Type, Error>& _a,
+    expected<Type, Error>& _b
+) noexcept(noexcept(_a.swap(_b)))
+    -> decltype(_a.swap(_b))
+{
+    _a.swap(_b);
+
+    return;
+}
+
+/**
+ * @brief Exchanges the errors of two unexpecteds.
+ *
+ * @param[in,out] _a  the one.
+ * @param[in,out] _b  the other.
+ */
+template<typename Error>
+RE_STD_CONSTEXPR_CPP14
+typename enable_if<is_swappable<Error>::value>::type
+swap(
+    unexpected<Error>& _a,
+    unexpected<Error>& _b
+) noexcept(noexcept(_a.swap(_b)))
+{
+    _a.swap(_b);
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Exchanges what two expecteds hold (C++98/03).
+ *
+ * @param[in,out] _a  the one.
+ * @param[in,out] _b  the other.
+ */
+template<typename Type,
+         typename Error>
 void
 swap(
-    expected<T, E>& _lhs,
-    expected<T, E>& _rhs
+    expected<Type, Error>& _a,
+    expected<Type, Error>& _b
 )
 {
-    _lhs.swap(_rhs);
+    _a.swap(_b);
 
     return;
 }
 
 /**
- * @brief Exchanges two expected<void, E>, by the member swap.
+ * @brief Exchanges the errors of two unexpecteds (C++98/03).
  *
- * @param[in,out] _lhs  the first.
- * @param[in,out] _rhs  the second.
+ * @param[in,out] _a  the one.
+ * @param[in,out] _b  the other.
  */
-template<typename E>
-RE_STD_CONSTEXPR_CPP20
+template<typename Error>
 void
 swap(
-    expected<void, E>& _lhs,
-    expected<void, E>& _rhs
+    unexpected<Error>& _a,
+    unexpected<Error>& _b
 )
 {
-    _lhs.swap(_rhs);
+    _a.swap(_b);
 
     return;
 }
 
-
-//==============================================================================
-// 2.  swap (unexpected)
-//==============================================================================
-
-/**
- * @brief Exchanges two unexpecteds, by the member swap.
- *
- * @param[in,out] _lhs  the first.
- * @param[in,out] _rhs  the second.
- */
-template<typename E>
-RE_STD_CONSTEXPR_CPP20
-void
-swap(
-    unexpected<E>& _lhs,
-    unexpected<E>& _rhs
-) RE_STD_NOEXCEPT
-{
-    _lhs.swap(_rhs);
-
-    return;
-}
-
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 }  // re_std
 

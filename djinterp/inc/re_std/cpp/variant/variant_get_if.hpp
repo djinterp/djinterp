@@ -1,17 +1,9 @@
 /*******************************************************************************
 * djinterp [re_std]                                           variant_get_if.hpp
 *
-* variant get_if<I>/get_if<T> header:
-*   Non-throwing access: returns a pointer to the active alternative
-* if the index/type matches, nullptr otherwise. Useful in code paths
-* that prefer pointer-checks to exception-handling.
-*
-*     variant<int, string> v(42);
-*     if (auto* p = get_if<int>(&v)) { ... use *p ... }
-*
-*   Two-overloads each (mutable / const). No rvalue overload — the
-* standard intentionally doesn't provide one (you'd be left with a
-* dangling pointer).
+* get_if:
+*   A pointer to the alternative of a number, or of a type that is there once,
+* where the variant holds it, and null where it holds another.
 *
 * HOW TO USE
 * ----------
@@ -31,18 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/variant/variant_get_if.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
+*                                                            revised: 2026.12.26
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  GET_IF<I> — BY INDEX
-    --------------------
-2.  GET_IF<T> — BY TYPE
-    -------------------
-*/
 
 #ifndef RE_STD_VARIANT_GET_IF_HPP
 #define RE_STD_VARIANT_GET_IF_HPP 1
@@ -52,98 +35,108 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>        // size_t
-#include "./variant.hpp"  // variant, va_type_at, T, index_of
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../memory/addressof.hpp"   // addressof
+#include "./variant.hpp"             // variant
+#include "./variant_match.hpp"       // variant_index_of
+#include "./variant_visitation.hpp"  // variant_access
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  GET_IF<I> — BY INDEX
-//==============================================================================
-
 /**
- * @brief Returns a pointer to alternative I of *_v when it holds it.
+ * @brief Gives a pointer to alternative Index, if the variant holds it.
  *
- * @param[in] _v  the variant, or null.
- * @return a pointer to alternative I; null when _v is null or holds another.
+ * @param[in] _variant  a pointer to the variant, or null.
+ * @return the pointer, or null.
  */
-template<std::size_t I,
+template<std::size_t Index,
          typename... Types>
-typename internal::va_type_at<I, Types...>::type*
+RE_STD_CONSTEXPR
+typename internal::type_at<Index, Types...>::type*
 get_if(
-    variant<Types...>* _v
+    variant<Types...>* _variant
 ) RE_STD_NOEXCEPT
 {
-    if (!_v || _v->index() != I)
-    {
-        return RE_STD_NULLPTR;
-    }
+    static_assert((Index < sizeof...(Types)),
+        "re_std::get_if: the variant has no alternative of that number");
 
-    return &(_v->template _ref<I>());
+    return ( ( (_variant != nullptr) &&
+               (_variant->index() == Index) )
+             ? re_std::addressof(
+                   internal::variant_access::at<Index>(*_variant))
+             : nullptr );
 }
 
 /**
- * @brief Returns a const pointer to alternative I of *_v when it holds it.
+ * @brief Gives a pointer to the Type, if the variant holds it.
  *
- * @param[in] _v  the variant, or null.
- * @return a const pointer to alternative I; null when _v is null or holds
- *         another.
+ * @param[in] _variant  a pointer to the variant, or null.
+ * @return the pointer, or null.
  */
-template<std::size_t I,
+template<typename    Type,
          typename... Types>
-typename internal::va_type_at<I, Types...>::type const*
+RE_STD_CONSTEXPR
+Type*
 get_if(
-    variant<Types...> const* _v
+    variant<Types...>* _variant
 ) RE_STD_NOEXCEPT
 {
-    if (!_v || _v->index() != I)
-    {
-        return RE_STD_NULLPTR;
-    }
+    static_assert((internal::variant_has_once<Type, Types...>::value),
+        "re_std::get_if: a type names an alternative that is there once");
 
-    return &(_v->template _ref<I>());
-}
-
-
-//==============================================================================
-// 2.  GET_IF<T> — BY TYPE
-//==============================================================================
-
-/**
- * @brief Returns a pointer to the alternative T of *_v when it holds it; T must
- *        appear once.
- *
- * @param[in] _v  the variant, or null.
- * @return a pointer to the T; null when _v is null or holds another.
- */
-template<typename T,
-         typename... Types>
-T*
-get_if(
-    variant<Types...>* _v
-) RE_STD_NOEXCEPT
-{
-    return get_if<internal::index_of<T, Types...>::value>(_v);
+    return re_std::get_if<internal::variant_index_of<Type, Types...>::value>(
+        _variant);
 }
 
 /**
- * @brief Returns a const pointer to the alternative T of *_v when it holds it;
- *        T must appear once.
+ * @brief Gives a pointer to alternative Index of a const variant, if the
+ *        variant holds it.
  *
- * @param[in] _v  the variant, or null.
- * @return a const pointer to the T; null when _v is null or holds another.
+ * @param[in] _variant  a pointer to the variant, or null.
+ * @return the pointer, or null.
  */
-template<typename T,
+template<std::size_t Index,
          typename... Types>
-T const*
+RE_STD_CONSTEXPR
+const typename internal::type_at<Index, Types...>::type*
 get_if(
-    variant<Types...> const* _v
+    const variant<Types...>* _variant
 ) RE_STD_NOEXCEPT
 {
-    return get_if<internal::index_of<T, Types...>::value>(_v);
+    static_assert((Index < sizeof...(Types)),
+        "re_std::get_if: the variant has no alternative of that number");
+
+    return ( ( (_variant != nullptr) &&
+               (_variant->index() == Index) )
+             ? re_std::addressof(
+                   internal::variant_access::at<Index>(*_variant))
+             : nullptr );
+}
+
+/**
+ * @brief Gives a pointer to the Type of a const variant, if the variant holds
+ *        it.
+ *
+ * @param[in] _variant  a pointer to the variant, or null.
+ * @return the pointer, or null.
+ */
+template<typename    Type,
+         typename... Types>
+RE_STD_CONSTEXPR
+const Type*
+get_if(
+    const variant<Types...>* _variant
+) RE_STD_NOEXCEPT
+{
+    static_assert((internal::variant_has_once<Type, Types...>::value),
+        "re_std::get_if: a type names an alternative that is there once");
+
+    return re_std::get_if<internal::variant_index_of<Type, Types...>::value>(
+        _variant);
 }
 
 }  // re_std

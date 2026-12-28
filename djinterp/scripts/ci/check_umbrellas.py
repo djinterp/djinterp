@@ -67,8 +67,12 @@ LEFT_OUT = {
                 'range_common_reference.hpp'},
     # span as a view: it brings all of <ranges> in, so it is asked for
     'span':    {'span_range_opt_in.hpp', 'span_range_traits.hpp'},
-    # an older path of intcmp.hpp, which it forwards to
-    'utility': {'cmp.hpp'},
+    # what the holders of a value or an error ask of a type: theirs to include
+    'type_traits': {'binds_temporary.hpp', 'converts_from_any.hpp'},
+    # an older path of intcmp.hpp, which it forwards to; and what those holders
+    # are made of
+    'utility': {'as_bool.hpp', 'cmp.hpp', 'made_by_call.hpp',
+                'special_members.hpp'},
 }
 
 # what std has in a header, and re_std in the folder of another one

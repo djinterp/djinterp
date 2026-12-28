@@ -108,12 +108,14 @@ namespace internal
             ( (!is_void<Result>::value)  &&
               (!is_void<To>::value)      &&
               (!is_never_returned<To>::value) ),
-            decltype(implicit_takes<To>(gives_result<Result>()))>::type>
+            decltype(internal::implicit_takes<To>(
+                gives_result<Result>()))>::type>
         : integral_constant<bool, !result_dangles<Result, To>::value>
     {
         static constexpr bool nothrow =
             ( (!result_dangles<Result, To>::value) &&
-              (noexcept(implicit_takes<To>(gives_result<Result>()))) );
+              (noexcept(internal::implicit_takes<To>(
+                  gives_result<Result>()))) );
     };
 
     // result_converts<Result, To, void>

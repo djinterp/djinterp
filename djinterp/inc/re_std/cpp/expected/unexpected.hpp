@@ -1,33 +1,23 @@
 /*******************************************************************************
 * djinterp [re_std]                                               unexpected.hpp
 *
-* unexpected wrapper header:
-*   Provides unexpected<E> — a typed wrapper around an error value of
-* type E. Two roles:
-*
-*     1. CONSTRUCTOR HINT for expected<T, E>:
-*          expected<int, std::string> e = unexpected<std::string>("nope");
-*        expected has a ctor that takes unexpected<G>; the wrapping is
-*        what disambiguates "construct as an error" from "construct as
-*        a value" when T and E are convertible from the same source.
-*
-*     2. RETURN VEHICLE from functions that produce errors:
-*          expected<int, std::string> parse(...) {
-*              if (bad) return unexpected<std::string>("invalid");
-*              return 42;
-*          }
-*        Lets the function signature stay focused on expected<T, E>
-*        while still being able to construct the error path cleanly.
-*
-*   PORTABILITY:
-*   C++98 and up. From C++11 the class below, with its variadic and
-* rvalue members; below C++11 a C++98 class with the same names that
-* takes and hands back the error by copy.
+* unexpected<E>:
+*   An error, by a name of its own: what an expected<T, E> is made of, or
+* assigned, where it is to hold an error and not a value, whatever types the two
+* are of.
+*   Below C++11 it is a class of its own, at the end of this header, which takes
+* its error and gives it back by copy.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::unexpected, re_std::error_type and
-* re_std::swap, part of re_std's <expected>; it needs C++11 or later.
+*   Include this header for re_std::unexpected, part of re_std's <expected>:
+*
+*     re_std::expected<int, std::string>
+*     parse(const char* _text)
+*     {
+*         ...
+*         return re_std::unexpected<std::string>("no number");
+*     }
 *
 * OPTIONS
 * -------
@@ -42,18 +32,18 @@
 * requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/expected/unexpected.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  UNEXPECTED<E>
-    -------------
-2.  DEDUCTION GUIDE (C++17+)
-    ------------------------
-3.  UNEXPECTED<E>  (C++98)
+1.  UNEXPECTED
+    ----------
+2.  DEDUCTION GUIDE
+    ---------------
+3.  UNEXPECTED BELOW C++11
     ----------------------
 */
 
@@ -63,19 +53,16 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-// two tiers: the class below from C++11; below C++11, the C++98 class at
-// the end of this header, which holds and hands back the error by copy.
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
 #include <initializer_list>  // initializer_list
 // re_std
-#include "../optional/in_place.hpp"             // in_place_t
-#include "../type_traits/enable_if.hpp"         // enable_if
-#include "../type_traits/is_constructible.hpp"  // is_constructible
-#include "../type_traits/is_same.hpp"           // is_same
-#include "../type_traits/decay.hpp"             // decay, U
-#include "../utility/swap.hpp"                  // internal::swap_values
+#include "../optional/in_place.hpp"        // in_place_t
+#include "../type_traits/type_traits.hpp"  // conjunction, is_...
+#include "../utility/forward.hpp"          // forward
+#include "../utility/move.hpp"             // move
+#include "../utility/swap.hpp"             // internal::swap_values
 
 
 namespace re_std
@@ -83,186 +70,213 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  UNEXPECTED<E>
+// 1.  UNEXPECTED
 //==============================================================================
 
-// unexpected<E>
-//   class: wraps an error value of type E. Used by expected<T, E>
-// to disambiguate error construction from value construction.
-template<typename E>
+template<typename Error>
+class unexpected;
+
+namespace internal
+{
+
+    // is_unexpected
+    //   trait: whether a type is an unexpected: not here.
+    template<typename Type>
+    struct is_unexpected
+        : false_type
+    {};
+
+    // is_unexpected<unexpected<Error>>
+    //   trait: true.
+    template<typename Error>
+    struct is_unexpected<unexpected<Error> >
+        : true_type
+    {};
+
+    // is_kept_in_unexpected
+    //   trait: whether an unexpected, and so an expected, may hold an Error.
+    template<typename Error>
+    struct is_kept_in_unexpected
+        : integral_constant<bool,
+              ( (is_object<Error>::value)                             &&
+                (!is_array<Error>::value)                             &&
+                (is_same<Error,
+                         typename remove_cv<Error>::type>::value)     &&
+                (!is_unexpected<Error>::value) )>
+    {};
+
+    // unexpected_takes
+    //   trait: whether an unexpected<Error> is made of a Given as its error:
+    // not of another such, nor of in_place.
+    template<typename Error,
+             typename Given>
+    struct unexpected_takes
+        : conjunction<
+              negation<is_same<typename remove_cvref<Given>::type,
+                               unexpected<Error> > >,
+              negation<is_same<typename remove_cvref<Given>::type,
+                               in_place_t> >,
+              is_constructible<Error, Given> >
+    {};
+
+}  // internal
+
+// unexpected
+//   class: an Error.
+template<typename Error>
 class unexpected
 {
+    static_assert(internal::is_kept_in_unexpected<Error>::value,
+        "re_std::unexpected holds an object that is neither const nor "
+        "volatile: no reference, no array, no void, and no other unexpected");
+
 public:
-    // =================================================================
-    // MEMBER TYPES
-    // =================================================================
-
     // error_type
-    //   type: E, the error type.
-    typedef E error_type;
+    //   type: Error. std's has no such name.
+    typedef Error error_type;
 
-    // =================================================================
-    // CTORS
-    // =================================================================
+    // ---- construction ------------------------------------------------
 
-    /**
-     * @brief Copies an unexpected; defaulted, so as trivial as E's.
-     */
     unexpected(
-        unexpected const&
+        const unexpected&
     ) = default;
 
-    /**
-     * @brief Moves an unexpected; defaulted.
-     */
     unexpected(
         unexpected&&
     ) = default;
 
     /**
-     * @brief Makes an unexpected holding an E built from _err.
+     * @brief Makes one of an error.
      *
-     * @note    Not for an unexpected or in_place_t, and only where E is
-     *          constructible from Err.
-     *
-     * @param[in] _err  the error, forwarded.
+     * @param[in] _error  what the error is made of, forwarded.
      */
-    template<typename Err = E,
-             typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<Err>::type, unexpected>::value &&
-                 !re_std::is_same<typename re_std::decay<Err>::type, in_place_t>::value &&
-                 re_std::is_constructible<E, Err>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit
+    template<typename Given = Error,
+             typename enable_if<
+                 internal::unexpected_takes<Error, Given>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR explicit
     unexpected(
-        Err&& _err
-    )
-        : m_error(static_cast<Err&&>(_err))
+        Given&& _error
+    ) noexcept(is_nothrow_constructible<Error, Given>::value)
+        : m_error(re_std::forward<Given>(_error))
     {}
 
     /**
-     * @brief Makes an unexpected holding an E built in place from _args.
+     * @brief Makes one of an error made of _args.
      *
-     * @param[in] _args  E's constructor's arguments, forwarded.
+     * @param[in] _args  what the error is made of, forwarded.
      */
     template<typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit
+             typename enable_if<is_constructible<Error, Args...>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR explicit
     unexpected(
         in_place_t,
         Args&&... _args
-    )
-        : m_error(static_cast<Args&&>(_args)...)
+    ) noexcept(is_nothrow_constructible<Error, Args...>::value)
+        : m_error(re_std::forward<Args>(_args)...)
     {}
 
     /**
-     * @brief Makes an unexpected holding an E built in place from an
-     *        initializer list and _args, for an E such as std::vector.
+     * @brief Makes one of an error made of a list and _args.
      *
-     * @param[in] _il    the initializer list.
-     * @param[in] _args  the rest, forwarded.
+     * @param[in] _list  the list.
+     * @param[in] _args  what follows it, forwarded.
      */
-    template<typename U,
+    template<typename    Item,
              typename... Args,
-             typename = typename re_std::enable_if<
-                 re_std::is_constructible<E, std::initializer_list<U>&, Args...>::value
-             >::type>
-    RE_STD_CONSTEXPR_CPP20 explicit
+             typename enable_if<
+                 is_constructible<Error,
+                                  std::initializer_list<Item>&,
+                                  Args...>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR explicit
     unexpected(
         in_place_t,
-        std::initializer_list<U> _il,
-        Args&&...                _args
-    )
-        : m_error(_il, static_cast<Args&&>(_args)...)
+        std::initializer_list<Item> _list,
+        Args&&...                   _args
+    ) noexcept(is_nothrow_constructible<Error,
+                                        std::initializer_list<Item>&,
+                                        Args...>::value)
+        : m_error(_list, re_std::forward<Args>(_args)...)
     {}
 
-    // =================================================================
-    // ASSIGNMENT
-    // =================================================================
+    // ---- assignment --------------------------------------------------
 
-    /**
-     * @brief Copy-assigns; defaulted.
-     *
-     * @return *this.
-     */
-    unexpected& operator=(
-        unexpected const&
+    unexpected&
+    operator=(
+        const unexpected&
     ) = default;
 
-    /**
-     * @brief Move-assigns; defaulted.
-     *
-     * @return *this.
-     */
-    unexpected& operator=(
+    unexpected&
+    operator=(
         unexpected&&
     ) = default;
 
-    // =================================================================
-    // ACCESSORS
-    // =================================================================
+    // ---- the error ---------------------------------------------------
 
     /**
-     * @brief Returns the error.
+     * @brief Gives the error.
      *
      * @return a reference to it.
      */
-    RE_STD_CONSTEXPR_CPP20
-    E& error() & RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Error&
+    error() & RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
     /**
-     * @brief Returns the error of a const unexpected.
+     * @brief Gives the error of a const one.
      *
-     * @return a const reference to it.
+     * @return a reference to it.
      */
     RE_STD_CONSTEXPR
-    E const& error() const & RE_STD_NOEXCEPT
+    const Error&
+    error() const& RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
     /**
-     * @brief Returns the error to move out of an rvalue unexpected.
+     * @brief Gives the error, to be moved from.
      *
      * @return an rvalue reference to it.
      */
-    RE_STD_CONSTEXPR_CPP20
-    E&& error() && RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    Error&&
+    error() && RE_STD_NOEXCEPT
     {
-        return static_cast<E&&>(m_error);
+        return re_std::move(m_error);
     }
 
     /**
-     * @brief Returns the error of a const rvalue unexpected.
+     * @brief Gives the error of a const one, as an rvalue.
      *
-     * @return a const rvalue reference to it.
+     * @return an rvalue reference to it.
      */
     RE_STD_CONSTEXPR
-    E const&& error() const && RE_STD_NOEXCEPT
+    const Error&&
+    error() const&& RE_STD_NOEXCEPT
     {
-        return static_cast<E const&&>(m_error);
+        return re_std::move(m_error);
     }
 
-    // =================================================================
-    // SWAP
-    // =================================================================
-
     /**
-     * @brief Exchanges the errors of two unexpecteds, by the swap
-     *        argument-dependent lookup finds, re_std::swap the fallback.
+     * @brief Exchanges the errors of two.
      *
-     * @param[in,out] _other  the unexpected to exchange with.
+     * @param[in,out] _other  the other one.
      */
-    RE_STD_CONSTEXPR_CPP20
-    void swap(
+    RE_STD_CONSTEXPR_CPP14
+    void
+    swap(
         unexpected& _other
-    ) RE_STD_NOEXCEPT_IF(internal::swap_exists<E>::nothrow)
+    ) noexcept(internal::swap_exists<Error>::nothrow)
     {
+        static_assert(is_swappable<Error>::value,
+            "re_std::unexpected: what is swapped must be swappable");
+
         internal::swap_values(m_error,
                               _other.m_error);
 
@@ -270,30 +284,24 @@ public:
     }
 
 private:
-
-    E m_error;
+    Error m_error;
 };
 
 
 //==============================================================================
-// 2.  DEDUCTION GUIDE (C++17+)
+// 2.  DEDUCTION GUIDE
 //==============================================================================
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-/**
- * @brief Deduces unexpected<E> from the argument's type (C++17).
- */
-template<typename E>
+template<typename Error>
 unexpected(
-    E
-) -> unexpected<E>;
+    Error
+) -> unexpected<Error>;
 
 #endif
 
-
 }  // re_std
-
 
 #else  // C++98
 
@@ -306,7 +314,7 @@ namespace re_std
 
 
 //==============================================================================
-// 3.  UNEXPECTED<E>  (C++98)
+// 3.  UNEXPECTED BELOW C++11
 //==============================================================================
 
 // unexpected<E>

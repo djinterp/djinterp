@@ -165,35 +165,8 @@ get(
 // 2.  GET BY TYPE
 //==============================================================================
 // std has it from C++14. The element's number is deduced from the numbered
-// types that tuple_element.hpp has. Where no element is a T, or more than one
+// types that numbered_types.hpp has. Where no element is a T, or more than one
 // is, there is none, and so no get.
-
-namespace internal
-{
-
-    /**
-     * @brief Declared only, for decltype: the number under which a list has a
-     *        type once.
-     *
-     * @return the number, as a type.
-     */
-    template<typename    Type,
-             std::size_t At>
-    integral_constant<std::size_t, At>
-    tuple_number_of(
-        const tuple_numbered<At, Type>*
-    );
-
-    // tuple_number
-    //   type: that number, for the elements of a tuple.
-    template<typename    Type,
-             typename... Types>
-    using tuple_number = decltype(internal::tuple_number_of<Type>(
-        static_cast<
-            const tuple_numbers<make_index_sequence<sizeof...(Types)>,
-                                Types...>*>(nullptr)));
-
-}  // internal
 
 /**
  * @brief Returns the element of tuple whose type is T.
@@ -205,7 +178,7 @@ namespace internal
  */
 template<typename    T,
          typename... Types,
-         std::size_t At = internal::tuple_number<T, Types...>::value>
+         std::size_t At = internal::place_of_type<T, Types...>::value>
 RE_STD_CONSTEXPR
 T&
 get(
@@ -225,7 +198,7 @@ get(
  */
 template<typename    T,
          typename... Types,
-         std::size_t At = internal::tuple_number<T, Types...>::value>
+         std::size_t At = internal::place_of_type<T, Types...>::value>
 RE_STD_CONSTEXPR
 const T&
 get(
@@ -245,7 +218,7 @@ get(
  */
 template<typename    T,
          typename... Types,
-         std::size_t At = internal::tuple_number<T, Types...>::value>
+         std::size_t At = internal::place_of_type<T, Types...>::value>
 RE_STD_CONSTEXPR
 T&&
 get(
@@ -265,7 +238,7 @@ get(
  */
 template<typename    T,
          typename... Types,
-         std::size_t At = internal::tuple_number<T, Types...>::value>
+         std::size_t At = internal::place_of_type<T, Types...>::value>
 RE_STD_CONSTEXPR
 const T&&
 get(

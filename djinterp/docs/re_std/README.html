@@ -236,7 +236,7 @@ standards introduced, with the fixed-width integers for C as well. It
 includes nothing from djinterp and depends on nothing but a
 compiler.</p>
 <blockquote>
-<p><strong>State of 2026-12-25,</strong> measured on the tree at
+<p><strong>State of 2026-12-27,</strong> measured on the tree at
 fa5de1993 with <code>&lt;random&gt;</code>,
 <code>&lt;valarray&gt;</code>, <code>&lt;charconv&gt;</code>,
 <code>&lt;string&gt;</code>, <code>&lt;format&gt;</code>,
@@ -274,18 +274,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>1046 in 58 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>1062 in 58 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>447 declare something at C++98, 520 from C++11, 61 from C++20</td>
+<td>448 declare something at C++98, 534 from C++11, 61 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1408 rows in 56 headers; 1393 work, 644 of them at C++98; 108 of the
-1393 have a noted fault or difference</td>
+<td>1416 rows in 56 headers; 1402 work, 644 of them at C++98; 106 of the
+1402 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -326,7 +326,7 @@ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>895; 882 work at C++23 with GCC and 880 with Clang</td>
+<td>917; 907 work at C++23 with GCC and 905 with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -356,6 +356,15 @@ parts. A program that writes a number to a stream includes the stream's
 header.</li>
 <li>A structured binding takes re_std's <code>tuple</code> and
 <code>array</code> from C++17, and not its <code>complex</code>.</li>
+<li><code>re_std::optional</code>, <code>variant</code> and
+<code>expected</code> are C++26's from C++11 on: an
+<code>optional&lt;T&amp;&gt;</code>, <code>and_then</code>,
+<code>transform</code> and <code>or_else</code>, a <code>visit</code> of
+any number of variants. A variant takes a value by the rule of C++20 at
+every level, so that a <code>variant&lt;bool, string&gt;</code> of
+<code>"text"</code> holds the string. To assign to an
+<code>optional&lt;T&amp;&gt;</code> changes what it refers to, and never
+that itself.</li>
 <li><code>&lt;random&gt;</code>'s engines give std's numbers, bit for
 bit. Its distributions give numbers of their own, the same with every
 compiler and library, where std's differ from one library to the

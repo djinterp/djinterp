@@ -169,7 +169,7 @@
 reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
-<code>scripts/re_std/write_pages.py</code> on 2026-12-26, from the
+<code>scripts/re_std/write_pages.py</code> on 2026-12-27, from the
 catalogue and a measurement of fa5de1993 with fifteen modules added, and
 chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
@@ -3613,21 +3613,35 @@ insert(const_iterator, T&amp;&amp;)</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>-</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
 <td>expected&lt;void,E&gt;</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>-</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>and_then / or_else / transform / transform_error</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>error_or</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
 <td>unexpected&lt;E&gt;</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
 <td>bad_expected_access&lt;void&gt;</td>
@@ -3647,43 +3661,43 @@ insert(const_iterator, T&amp;&amp;)</td>
 <td>unexpect_t / unexpect</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
 <td>operator== (expected, expected)</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
 <td>operator== (expected, T)</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
 <td>operator== (expected, unexpected)</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
 <td>operator== (unexpected, unexpected)</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
 <td>operator!= (all variants)</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>-</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
 <td>swap (expected)</td>
@@ -3697,7 +3711,7 @@ insert(const_iterator, T&amp;&amp;)</td>
 <td>C++23</td>
 <td><strong>C++98</strong></td>
 <td>C++23</td>
-<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>unexpected deduction guide</td>
@@ -5403,9 +5417,9 @@ takes for a key</td>
 <tr class="odd">
 <td>lookup</td>
 <td>C++29</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
+<td>C++29</td>
+<td>C++20</td>
 </tr>
 <tr class="even">
 <td>node_type / extract / insert(node_type&amp;&amp;) /
@@ -6338,8 +6352,36 @@ resource</td>
 <td>optional&lt;T&gt;</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
+<td>C++17</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>optional&lt;T&amp;&gt;</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>and_then / transform / or_else</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
 <td>C++23</td>
 <td>C++11</td>
+</tr>
+<tr class="even">
+<td>begin / end (optional as a range)</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>optional deduction guide</td>
+<td>C++17</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
 </tr>
 <tr class="even">
 <td>nullopt_t</td>
@@ -6388,7 +6430,7 @@ resource</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
-<td>-</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>operator== (optional)</td>
@@ -10520,7 +10562,7 @@ tanh (valarray)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
-<td>-</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
 <td>monostate</td>
@@ -10530,74 +10572,88 @@ tanh (valarray)</td>
 <td>C++11</td>
 </tr>
 <tr class="odd">
+<td>hash&lt;monostate&gt;</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
 <td>bad_variant_access</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>variant_npos</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
 <td>C++11</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>variant_size</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
 <td>C++11</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>variant_alternative</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>holds_alternative&lt;T&gt;(v)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
-<td>-</td>
+<td>C++11</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>get&lt;I&gt;(v) / get&lt;T&gt;(v)</td>
-<td>C++17</td>
-<td><strong>C++11</strong></td>
-<td>C++17</td>
-<td>-</td>
-</tr>
-<tr class="odd">
-<td>get_if&lt;I&gt;(v) / get_if&lt;T&gt;(v)</td>
-<td>C++17</td>
-<td><strong>C++11</strong></td>
-<td>C++17</td>
-<td>-</td>
-</tr>
-<tr class="even">
-<td>visit</td>
-<td>C++17</td>
-<td><strong>C++11</strong></td>
-<td>C++17</td>
-<td>-</td>
-</tr>
-<tr class="odd">
-<td>operator== / != / &lt; / &lt;= / &gt; / &gt;=</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
 <td>C++11</td>
 </tr>
 <tr class="even">
+<td>get_if&lt;I&gt;(v) / get_if&lt;T&gt;(v)</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>C++17</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>visit</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>C++17</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>variant::visit</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>operator== / != / &lt; / &lt;= / &gt; / &gt;=</td>
+<td>C++17</td>
+<td><strong>C++11</strong></td>
+<td>C++17</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
 <td>swap (variant)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
-<td>-</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>operator&lt;=&gt; (variant)</td>
@@ -10611,7 +10667,7 @@ tanh (valarray)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
-<td>-</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>hash&lt;variant&lt;Ts...&gt;&gt;</td>

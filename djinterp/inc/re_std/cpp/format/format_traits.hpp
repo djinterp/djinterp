@@ -58,24 +58,24 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./format_arg.hpp"  // format_argument_of
-#include "./format_fwd.hpp"  // formatter
-#include "../tuple/tuple.hpp"                      // tuple
-#include "../type_traits/conditional.hpp"          // conditional
-#include "../type_traits/integral_constant.hpp"    // integral_constant
-#include "../type_traits/is_array.hpp"             // is_array
-#include "../type_traits/is_const.hpp"             // is_const
-#include "../type_traits/is_convertible.hpp"       // is_convertible
+#include "./format_arg.hpp"                             // format_argument_of
+#include "./format_fwd.hpp"                             // formatter
+#include "../tuple/tuple.hpp"                           // tuple
+#include "../type_traits/conditional.hpp"               // conditional
+#include "../type_traits/integral_constant.hpp"         // integral_constant
+#include "../type_traits/is_array.hpp"                  // is_array
+#include "../type_traits/is_const.hpp"                  // is_const
+#include "../type_traits/is_convertible.hpp"            // is_convertible
 #include "../type_traits/is_default_constructible.hpp"  // the trait
-#include "../type_traits/is_same.hpp"              // is_same
-#include "../type_traits/is_void.hpp"              // is_void
-#include "../type_traits/is_volatile.hpp"          // is_volatile
-#include "../type_traits/remove_cvref.hpp"         // remove_cvref
-#include "../type_traits/remove_extent.hpp"        // remove_extent
-#include "../type_traits/remove_reference.hpp"     // remove_reference
-#include "../type_traits/void_t.hpp"               // void_t
-#include "../utility/declval.hpp"                  // declval
-#include "../utility/integer_sequence.hpp"         // integer_sequence
+#include "../type_traits/is_same.hpp"                   // is_same
+#include "../type_traits/is_void.hpp"                   // is_void
+#include "../type_traits/is_volatile.hpp"               // is_volatile
+#include "../type_traits/remove_cvref.hpp"              // remove_cvref
+#include "../type_traits/remove_extent.hpp"             // remove_extent
+#include "../type_traits/remove_reference.hpp"          // remove_reference
+#include "../type_traits/void_t.hpp"                    // void_t
+#include "../utility/declval.hpp"                       // declval
+#include "../utility/integer_sequence.hpp"              // integer_sequence
 
 // std
 #include <cstddef>  // size_t
@@ -458,6 +458,9 @@ enum class range_format
     #pragma GCC diagnostic pop
 #endif
 
+template<typename Type>
+class optional;  // in <optional>
+
 namespace internal
 {
 
@@ -513,6 +516,15 @@ namespace internal
                   ? range_format::map
                   : range_format::set
           >
+    {
+    };
+
+    // format_kind_of<optional<Type>>
+    //   trait: an optional is a range of the one element that it has, or of
+    // none, but is not written as one, as C++26 says.
+    template<typename Type>
+    struct format_kind_of<optional<Type> >
+        : integral_constant<range_format, range_format::disabled>
     {
     };
 

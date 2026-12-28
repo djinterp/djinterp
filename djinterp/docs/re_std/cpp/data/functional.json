@@ -757,7 +757,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Primary template plus standard specialisations for arithmetic types, pointers, nullptr_t, string-likes, optional, variant, etc. The arithmetic specialisations are trivial; container specialisations require the corresponding container modules. Measured 2026-12-21: works at C++98.",
+      "notes": "Every arithmetic type, pointers, nullptr_t, and what re_std's own types bring with them; for any other type, from C++11, std::hash of it, so that a std::string and a type that a program told std about hash here as there. A type with neither has a hash that cannot be made, as std's has.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false

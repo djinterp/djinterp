@@ -1,34 +1,16 @@
 /*******************************************************************************
 * djinterp [re_std]                                             variant_hash.hpp
 *
-* variant_hash support header:
-*   hash<variant<Ts...>>.
-*
-*   THE INDEX MUST BE MIXED IN, not just the alternative's hash.
-*   variant<int, int> can hold the value 1 in either alternative, and those two
-* variants are NOT equal - operator== compares the index first. Hashing only
-* the contained value would make them collide, which is legal but defeats the
-* hash. Mixing the index in costs one multiply and keeps hash consistent with
-* equality for duplicate alternative types.
-*
-*   A VALUELESS VARIANT HASHES TO A FIXED SENTINEL. std leaves the value
-* unspecified; what it must not do is hash the same as any engaged variant, and
-* it must not try to read an alternative that is not there.
-*
-*   DISPATCH IS AN INDEX IF-CHAIN, NOT visit(). Going through visit would work
-* but would give the alternative's TYPE rather than its index, and with
-* duplicate alternative types that is not enough to pick the right hash<T> -
-* the whole reason the index matters here.
-*
-*   Enabled only when every alternative's hash is; std requires the disabled
-* case to be a disabled specialisation rather than a hard error.
-*
-*   STD IS C++17; re_std IS C++11 - inherits variant's own floor.
+* hash<variant<Types...>>:
+*   The hash of the value, mixed with the number of its alternative, so that
+* variant<int, long> of 1 as the one and as the other differ; and a number of
+* its own for a variant without a value. There where every alternative has a
+* hash.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::hash, part of re_std's <variant>; it needs
-* C++11 or later.
+*   Include this header for re_std::hash of a variant, part of re_std's
+* <variant>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -43,8 +25,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/variant/variant_hash.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_VARIANT_HASH_HPP
@@ -55,121 +37,113 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // apply, remove_cv, remove_reference
-#include "../functional/hash.hpp"          // hash
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../functional/hash.hpp"          // hash, is_hashed
+#include "../type_traits/type_traits.hpp"  // remove_const
+#include "./monostate_hash.hpp"            // hash<monostate>
 #include "./variant.hpp"                   // variant
-#include "./variant_get.hpp"               // get
+#include "./variant_dispatch.hpp"          // variant_switch
+#include "./variant_visitation.hpp"        // variant_access
 
 
 namespace re_std
 {
+
 namespace internal
 {
 
-    // variant_hash_dispatch
-    //   struct: linear index dispatch, so duplicate alternative types are
-    // still hashed by the alternative actually held.
-    template<size_t Index,
-             size_t Size>
-    struct variant_hash_dispatch
+    // variant_step_hashes
+    //   struct: the step that hashes an alternative.
+    template<typename... Types>
+    struct variant_step_hashes
     {
         /**
-         * @brief Hashes the alternative at Index when _index is Index, else
-         *        steps to Index + 1.
+         * @brief Hashes alternative Index of a variant.
          *
-         * @param[in] _value  the variant.
-         * @param[in] _index  the index it holds.
-         * @return the hash of the alternative held.
+         * @param[in] _variant  the variant.
+         * @return the hash.
          */
-        template<typename Variant>
+        template<std::size_t Index>
         static
-        size_t apply(
-            const Variant& _value,
-            size_t         _index
+        std::size_t
+        at(
+            const variant<Types...>& _variant
         )
         {
-            if (_index == Index)
-            {
-                typedef typename remove_cv<
-                    typename remove_reference<
-                        decltype(re_std::get<Index>(_value))>::type>::type
-                    alternative_type;
-
-                return hash<alternative_type>()(re_std::get<Index>(_value));
-            }
-
-            return variant_hash_dispatch<Index + 1, Size>::apply(_value,
-                                                                 _index);
+            return hash<typename remove_const<
+                typename type_at<Index, Types...>::type>::type>()(
+                    variant_access::at<Index>(_variant));
         }
     };
 
-    // variant_hash_dispatch<Size, Size>
-    //   struct: the end of the dispatch: no index matched.
-    template<size_t Size>
-    struct variant_hash_dispatch<Size, Size>
+    // variant_hash
+    //   class: the hash of a variant of which an alternative has none:
+    // disabled, as std's are.
+    template<bool        IsHashed,
+             typename... Types>
+    class variant_hash
+        : public hash_disabled
+    {};
+
+    // variant_hash<true, Types...>
+    //   class: that of one whose alternatives all have one.
+    template<typename... Types>
+    class variant_hash<true, Types...>
     {
+    public:
+        // argument_type
+        //   type: variant<Types...>. std has dropped the name in C++20.
+        typedef variant<Types...> argument_type;
+
+        // result_type
+        //   type: size_t, as argument_type.
+        typedef std::size_t result_type;
+
         /**
-         * @brief Ends the dispatch: no index matched.
+         * @brief Hashes a variant.
          *
-         * @return 0.
+         * @param[in] _variant  the variant.
+         * @return its value's hash, mixed with the alternative's number.
          */
-        template<typename Variant>
-        static
-        size_t apply(
-            const Variant&,
-            size_t
-        )
+        std::size_t
+        operator()(
+            const variant<Types...>& _variant
+        ) const
         {
-            return 0;
+            const std::size_t golden = static_cast<std::size_t>(0x9e3779b9u);
+
+            if (_variant.valueless_by_exception())
+            {
+                return golden;
+            }
+
+            const std::size_t index = _variant.index();
+            const std::size_t value = variant_switch<
+                std::size_t,
+                variant_step_hashes<Types...>,
+                0,
+                sizeof...(Types)>::call(index,
+                                        _variant);
+
+            return (value ^ ((index * golden) + (value << 6) + (value >> 2)));
         }
     };
 
 }  // internal
 
 // hash<variant<Types...>>
-//   struct: hashes the index combined with the held alternative.
+//   struct: the hash of a variant.
 template<typename... Types>
 struct hash<variant<Types...> >
-{
-    // argument_type
-    //   type: variant<Types...>.
-    typedef variant<Types...> argument_type;
+    : internal::variant_hash<
+          conjunction<internal::is_hashed<
+              typename remove_const<Types>::type>...>::value,
+          Types...>
+{};
 
-    // result_type
-    //   type: size_t.
-    typedef size_t result_type;
-
-    //   arbitrary; chosen only to be unlikely to collide with a small hash.
-    static const size_t k_valueless_hash = static_cast<size_t>(0x9E3779B9u);
-
-    /**
-     * @brief Hashes a variant: its alternative's hash mixed with its index, or
-     *        a fixed value when valueless.
-     *
-     * @param[in] _value  the variant.
-     * @return the hash; k_valueless_hash when valueless.
-     */
-    size_t operator()(
-        const variant<Types...>& _value
-    ) const
-    {
-        if (_value.valueless_by_exception())
-        {
-            return k_valueless_hash;
-        }
-
-        const size_t index = _value.index();
-        const size_t inner =
-            internal::variant_hash_dispatch<0, sizeof...(Types)>::apply(
-                _value, index);
-
-        //   mix the index in - see the header note on variant<int,int>.
-        return inner ^ (index * static_cast<size_t>(0x9E3779B9u)
-                        + (inner << 6) + (inner >> 2));
-    }
-};
-
-}
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

@@ -46,7 +46,7 @@
 * path:      /inc/re_std/cpp/optional/nullopt.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_NULLOPT_HPP
@@ -56,6 +56,11 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // std
+    #include <compare>  // strong_ordering
+#endif
 
 
 namespace re_std
@@ -94,6 +99,113 @@ namespace re_std
             construct_tag
         ) RE_STD_NOEXCEPT
         {}
+
+        /**
+         * @brief Says that one nullopt is another.
+         *
+         * @return true.
+         */
+        friend RE_STD_CONSTEXPR
+        bool
+        operator==(
+            nullopt_t,
+            nullopt_t
+        ) RE_STD_NOEXCEPT
+        {
+            return true;
+        }
+
+    #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        /**
+         * @brief Orders two nullopts.
+         *
+         * @return equal.
+         */
+        friend constexpr
+        std::strong_ordering
+        operator<=>(
+            nullopt_t,
+            nullopt_t
+        ) noexcept
+        {
+            return std::strong_ordering::equal;
+        }
+    #else
+        /**
+         * @brief Says that no nullopt differs from another.
+         *
+         * @return false.
+         */
+        friend RE_STD_CONSTEXPR
+        bool
+        operator!=(
+            nullopt_t,
+            nullopt_t
+        ) RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        /**
+         * @brief Compares a nullopt with another by <.
+         *
+         * @return false.
+         */
+        friend RE_STD_CONSTEXPR
+        bool
+        operator<(
+            nullopt_t,
+            nullopt_t
+        ) RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        /**
+         * @brief Compares a nullopt with another by >.
+         *
+         * @return false.
+         */
+        friend RE_STD_CONSTEXPR
+        bool
+        operator>(
+            nullopt_t,
+            nullopt_t
+        ) RE_STD_NOEXCEPT
+        {
+            return false;
+        }
+
+        /**
+         * @brief Compares a nullopt with another by <=.
+         *
+         * @return true.
+         */
+        friend RE_STD_CONSTEXPR
+        bool
+        operator<=(
+            nullopt_t,
+            nullopt_t
+        ) RE_STD_NOEXCEPT
+        {
+            return true;
+        }
+
+        /**
+         * @brief Compares a nullopt with another by >=.
+         *
+         * @return true.
+         */
+        friend RE_STD_CONSTEXPR
+        bool
+        operator>=(
+            nullopt_t,
+            nullopt_t
+        ) RE_STD_NOEXCEPT
+        {
+            return true;
+        }
+    #endif
     };
 
     // nullopt
