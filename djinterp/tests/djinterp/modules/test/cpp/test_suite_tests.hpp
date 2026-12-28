@@ -45,6 +45,7 @@ TABLE OF CONTENTS
     15. Fakes
     16. Fixtures
     17. Probes
+    18. Jobs
 3.  SPEC
     ----
     1.  The provider
@@ -116,11 +117,19 @@ suite_run_row(
     const struct dj_test_block_spec  block  = { "inner_block",
                                                 "the inner block",
                                                 &_row,
-                                                1 };
+                                                1,
+                                                nullptr,
+                                                nullptr,
+                                                nullptr,
+                                                nullptr,
+                                                nullptr };
     const struct dj_test_module_spec module = { "inner",
                                                 "the inner module",
                                                 &block,
-                                                1 };
+                                                1,
+                                                nullptr,
+                                                nullptr,
+                                                nullptr };
     struct dj_test_suite_options     options = {};
     std::FILE* const                 stream  = suite_scratch();
     struct dj_test_suite* const      suite   = d_test_suite_new();
@@ -300,6 +309,14 @@ bool tests_suite_fixture_cpp_scopes();
 // 2.17   Probes
 //------------------------------------------------------------------------------
 bool tests_suite_probe_cpp_tests();
+
+// 2.18   Jobs
+//------------------------------------------------------------------------------
+bool tests_suite_jobs_cpp_options();
+
+bool tests_suite_jobs_cpp_pool();
+
+bool tests_suite_jobs_cpp_child();
 
 
 //==============================================================================
@@ -511,6 +528,19 @@ suite_spec()
                 {
                     D_TEST_CASE(tests_suite_probe_cpp_tests,
                                 "tests a probe keeps from running")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "jobs",
+                "c/test_jobs.h's jobs under the runner",
+                {
+                    D_TEST_CASE(tests_suite_jobs_cpp_options,
+                                "the options, both ways"),
+                    D_TEST_CASE(tests_suite_jobs_cpp_pool,
+                                "a pool: verdicts, crashes, limits, "
+                                "teardowns"),
+                    D_TEST_CASE(tests_suite_jobs_cpp_child,
+                                "a child for each test, and a stop")
                 }
             }
         }

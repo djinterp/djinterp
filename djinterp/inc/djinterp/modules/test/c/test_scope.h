@@ -12,8 +12,10 @@
 *
 *   Both faces' runners open and close the scopes: a C suite's tests, the C++
 * face's run_module and run_test, and a test isolated in a child process,
-* whose directory the parent removes even when the child crashed. Outside a
-* run there is no scope, and the calls do nothing and answer so.
+* whose directory the parent removes even when the child crashed. A jobs
+* run's workers (test_jobs.h) each make their tests' directories in one of
+* their own, inside the run's. Outside a run there is no scope, and the
+* calls do nothing and answer so.
 *
 *   Not thread-safe, as a suite is not: one test runs at a time in a
 * process, and its threads leave these calls to it.
@@ -52,7 +54,7 @@
 * path:      /inc/djinterp/modules/test/c/test_scope.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -228,6 +230,50 @@ d_test_scope_unwind(
  */
 bool
 d_test_scope_before_fork(void);
+
+/**
+ * @brief A jobs run's worker, just forked, takes a directory of its own in
+ *        the run's, named for its process (w and its number), so its
+ *        tests' directories and those of the tests beside it, in other
+ *        workers, keep apart; it has kept nothing yet (test_jobs.h).
+ *
+ * @param[in] _pid  the worker's process.
+ * @return `true` when it has its own directory in the run's; else it makes
+ *         a run's directory of its own when a test first asks for one.
+ */
+bool
+d_test_scope_worker_begin(
+    long _pid
+);
+
+/**
+ * @brief A worker at its end: its directory goes, unless it kept one in it.
+ */
+void
+d_test_scope_worker_end(void);
+
+/**
+ * @brief A worker's directory once the worker is gone, in the parent: where
+ *        the run keeps no directory, removed with whatever a lost worker
+ *        left; else kept, since a worker that ended may have kept a
+ *        failure's in it, and a lost one's holds its lost test's.
+ *
+ * @param[in] _pid   the worker's process.
+ * @param[in] _keep  whether the run keeps any directory (--keep-temp).
+ * @return the kept directory's path, the caller's to free; or `NULL`.
+ */
+char*
+d_test_scope_worker_lost(
+    long _pid,
+    bool _keep
+);
+
+/**
+ * @brief The parent, its workers ended: what they kept stays, and the run's
+ *        directory with it; an empty one goes now.
+ */
+void
+d_test_scope_workers_ended(void);
 
 D_EXTERN_C_END
 

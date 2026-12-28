@@ -3492,11 +3492,33 @@ worker ran under it.</p>
 when its test's function, and each attempt of it, starts and returns, so
 a test past its limit is killed with its worker (<code>timed out: killed
 at its N ms limit</code>), and a crash ends one test (<code>crashed:
-signal N</code>); a new worker takes the next. A stop
+signal N</code>); a new worker takes the next. A worker that cannot be
+started leaves its tests to the others, and a test none could take
+fails (<code>no worker could be started for it</code>). A stop
 (<code>--stop-on-failure</code>, <code>--max-failures</code>, or a test
 that stops the run) hands out no more: the tests already running end and
 are told, and those it did not reach are not run. Imperative suites,
 whose code opens its own tests, take one job.</p>
+<p><strong>The C++ face.</strong> The same flags fill
+<code>DTestOption::jobs</code>, <code>jobs_mode</code>
+(<code>DTestJobsMode</code>: <code>automatic</code>, <code>pool</code>,
+<code>child</code>, <code>thread</code>), <code>jobs_report</code>
+(<code>DTestJobsReport</code>: <code>ordered</code>, <code>ended</code>)
+and <code>jobs_order</code> (<code>DTestJobsOrder</code>:
+<code>longest</code>, <code>run</code>), read by <code>run_jobs</code> and
+its kin. <code>run_module_tests</code> runs a module's tests side by side,
+a module at a time: its workers start with it, take its tests a block at a
+time and run its hooks as the C face's do, and end with it. Each worker's
+tests tell what they tell to listeners of its own, and the run tells the
+caller's listeners the same, in the run's order or as each test ends; the
+<code>DModuleRun</code> it gives back, and every view built from it, is a
+run one at a time's. A crash or a test past its limit ends one test, as in
+the C face. A runner of its own that forks workers keeps their directories
+apart as both faces do: <code>d_test_scope_worker_begin</code> in each
+worker just after the fork and <code>d_test_scope_worker_end</code> at its
+end, <code>d_test_scope_worker_lost</code> in the parent when a worker is
+gone, and <code>d_test_scope_workers_ended</code> once they all are
+(<code>test_scope.h</code>).</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3809,7 +3831,12 @@ Added 2027-01-01 (12.26), by the owner's ruling of 2026-12-24:
 <code>--jobs</code>, <code>--jobs-mode</code>, <code>--jobs-report</code>
 and <code>--jobs-order</code>, and <code>D_CFG_TEST_JOBS</code>,
 <code>_JOBS_MODE</code>, <code>_JOBS_REPORT</code>,
-<code>_JOBS_ORDER</code> and <code>_JOBS_PROCESSES</code>.</p>
+<code>_JOBS_ORDER</code> and <code>_JOBS_PROCESSES</code>.
+Added 2027-01-01 (12.26), with the C++ face's jobs:
+<code>test_scope.h</code>'s <code>d_test_scope_worker_begin</code>,
+<code>d_test_scope_worker_end</code>,
+<code>d_test_scope_worker_lost</code> and
+<code>d_test_scope_workers_ended</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -3897,7 +3924,14 @@ Added 2027-01-01 (10.1), by the owner's ruling of 2026-12-24:
 <code>DTestStatus</code>'s <code>xfail</code>, <code>xpass</code>,
 <code>flaky</code>, <code>quarantined</code> and
 <code>unresolved</code>, and <code>test_status_skips</code> and
-<code>test_status_passes</code>.</p>
+<code>test_status_passes</code>.
+Added 2027-01-01 (12.26), by the owner's ruling of 2026-12-24:
+<code>DTestJobsMode</code>, <code>DTestJobsReport</code> and
+<code>DTestJobsOrder</code>; the options <code>jobs</code>,
+<code>jobs_mode</code>, <code>jobs_report</code> and
+<code>jobs_order</code>, and <code>run_jobs</code>,
+<code>run_jobs_mode</code>, <code>run_jobs_report</code> and
+<code>run_jobs_order</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

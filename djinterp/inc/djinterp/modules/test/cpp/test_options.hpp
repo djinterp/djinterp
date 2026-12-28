@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -424,6 +424,38 @@ enum class DTestKeepTemp
     never  = 0,
     failed = 1,
     always = 2
+};
+
+// DTestJobsMode
+//   enum: how a run's jobs run (test_jobs.h), value for value the C face's
+// D_TEST_JOBS_AUTO and kin: a pool of worker processes where the system
+// forks (`automatic`, the default); worker processes forked once (`pool`);
+// a child process for each test (`child`); or threads (`thread`).
+enum class DTestJobsMode
+{
+    automatic = 0,
+    pool      = 1,
+    child     = 2,
+    thread    = 3
+};
+
+// DTestJobsReport
+//   enum: how a run's jobs are told, value for value the C face's
+// D_TEST_JOBS_ORDERED and _ENDED: in the run's order, or as each ends.
+enum class DTestJobsReport
+{
+    ordered = 0,
+    ended   = 1
+};
+
+// DTestJobsOrder
+//   enum: the order a run's jobs are handed out in within a block, value for
+// value the C face's D_TEST_JOBS_LONGEST and _RUN: the longest first by the
+// state file's last times, or the run's order.
+enum class DTestJobsOrder
+{
+    longest = 0,
+    run     = 1
 };
 
 // DTestOutputPack
@@ -1081,6 +1113,10 @@ enum class DTestOption
     deny,             // field<std::string>    (probes held not to)
     unknown_probe_fails,  // field<bool>       (asking an unknown one fails)
     list_probes,      // field<bool>           (print the probes, run none)
+    jobs,             // field<std::size_t>    (tests at a time; 0 the cores)
+    jobs_mode,        // field<DTestJobsMode>  (how they run)
+    jobs_report,      // field<DTestJobsReport> (how they are told)
+    jobs_order,       // field<DTestJobsOrder> (the order handed out)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1210,6 +1246,13 @@ struct DTestOptionSet
           deny(D_CFG_TEST_DENY),
           unknown_probe_fails(D_INTERNAL_TEST_SUITE_UNKNOWN_PROBE_FAILS != 0),
           list_probes(false),
+          jobs(static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_JOBS)),
+          jobs_mode(static_cast<DTestJobsMode>(
+              D_INTERNAL_TEST_SUITE_JOBS_MODE)),
+          jobs_report(static_cast<DTestJobsReport>(
+              D_INTERNAL_TEST_SUITE_JOBS_REPORT)),
+          jobs_order(static_cast<DTestJobsOrder>(
+              D_INTERNAL_TEST_SUITE_JOBS_ORDER)),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1316,6 +1359,10 @@ struct DTestOptionSet
     std::string             deny;             // deny
     bool                    unknown_probe_fails;  // unknown_probe_fails
     bool                    list_probes;      // list_probes
+    std::size_t             jobs;             // jobs
+    DTestJobsMode           jobs_mode;        // jobs_mode
+    DTestJobsReport         jobs_report;      // jobs_report
+    DTestJobsOrder          jobs_order;       // jobs_order
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1522,6 +1569,18 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(list_probes,
                          list_probes,
                          bool)
+    D_INTERNAL_TEST_SLOT(jobs,
+                         jobs,
+                         std::size_t)
+    D_INTERNAL_TEST_SLOT(jobs_mode,
+                         jobs_mode,
+                         DTestJobsMode)
+    D_INTERNAL_TEST_SLOT(jobs_report,
+                         jobs_report,
+                         DTestJobsReport)
+    D_INTERNAL_TEST_SLOT(jobs_order,
+                         jobs_order,
+                         DTestJobsOrder)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1791,6 +1850,22 @@ D_INTERNAL_TEST_RO(run_list_probes,
                    DTestOption::list_probes,
                    list_probes,
                    bool)
+D_INTERNAL_TEST_RO(run_jobs,
+                   DTestOption::jobs,
+                   jobs,
+                   std::size_t)
+D_INTERNAL_TEST_RO(run_jobs_mode,
+                   DTestOption::jobs_mode,
+                   jobs_mode,
+                   DTestJobsMode)
+D_INTERNAL_TEST_RO(run_jobs_report,
+                   DTestOption::jobs_report,
+                   jobs_report,
+                   DTestJobsReport)
+D_INTERNAL_TEST_RO(run_jobs_order,
+                   DTestOption::jobs_order,
+                   jobs_order,
+                   DTestJobsOrder)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

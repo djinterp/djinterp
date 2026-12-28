@@ -15729,7 +15729,6 @@ d_test_scope_before_fork(void)
     return d_internal_test_scope_base();
 }
 
-#if D_TEST_SUITE_HAS_JOBS
 /**
  * @brief A jobs run's worker's directory in the run's: w, then the number of
  *        its process (section 25).
@@ -15766,18 +15765,13 @@ d_internal_test_scope_worker_dir(
                              name) != NULL);
 }
 
-/**
- * @brief A worker, just forked, takes a directory of its own in the run's,
- *        so its scopes, numbered as its parent's were at the fork, and those
- *        of the other workers keep apart; it has kept nothing yet.
- *
- * @param[in] _pid  the worker's process.
- * @return `true` when it has its own directory in the run's; else it makes a
- *         run's directory of its own when a test first asks for one.
- */
-static
+/*
+d_test_scope_worker_begin
+  Its scopes are numbered as its parent's were at the fork, so only their
+directory keeps them apart from the other workers'.
+*/
 bool
-d_internal_test_scope_worker_begin(
+d_test_scope_worker_begin(
     long _pid
 )
 {
@@ -15804,12 +15798,12 @@ d_internal_test_scope_worker_begin(
     return (own != NULL);
 }
 
-/**
- * @brief A worker at its end: its directory goes, unless it kept one in it.
- */
-static
+/*
+d_test_scope_worker_end
+  Its process ends after, so nothing is freed.
+*/
 void
-d_internal_test_scope_worker_end(void)
+d_test_scope_worker_end(void)
 {
     if (dj_internal_test_scope.base)
     {
@@ -15821,19 +15815,13 @@ d_internal_test_scope_worker_end(void)
     return;
 }
 
-/**
- * @brief A worker's directory once it is gone, in the parent: where the run
- *        keeps none, removed with whatever a lost worker left; else kept,
- *        since a worker that ended may have kept a failure's in it, and a
- *        lost one's holds its lost test's.
- *
- * @param[in] _pid   the worker's process.
- * @param[in] _keep  whether the run keeps any directory (--keep-temp).
- * @return the kept directory's path, the caller's to free; or `NULL`.
- */
-static
+/*
+d_test_scope_worker_lost
+  A kept one marks the run's directory as holding what was kept, so the
+run's end leaves it.
+*/
 char*
-d_internal_test_scope_worker_lost(
+d_test_scope_worker_lost(
     long _pid,
     bool _keep
 )
@@ -15861,13 +15849,12 @@ d_internal_test_scope_worker_lost(
     return d_internal_test_scope_strdup(path);
 }
 
-/**
- * @brief The parent, its workers ended: what they kept stays, and the run's
- *        directory with it; an empty one goes now.
- */
-static
+/*
+d_test_scope_workers_ended
+  An empty run's directory goes now, and a test after it makes another.
+*/
 void
-d_internal_test_scope_workers_ended(void)
+d_test_scope_workers_ended(void)
 {
     if (!dj_internal_test_scope.base)
     {
@@ -15886,7 +15873,6 @@ d_internal_test_scope_workers_ended(void)
 
     return;
 }
-#endif  // D_TEST_SUITE_HAS_JOBS
 
 /*
 d_test_defer
@@ -27470,7 +27456,7 @@ d_internal_test_suite_worker(
     // the run's fixtures this worker set up end with it (test_fixture.h),
     // then its directory, unless it kept one in it (test_scope.h)
     d_test_fixtures_end(D_TEST_FIXTURE_RUN);
-    d_internal_test_scope_worker_end();
+    d_test_scope_worker_end();
     fflush(NULL);
     _exit(0);
 
@@ -27584,7 +27570,7 @@ d_internal_test_suite_worker_start(
 
         close(tasks[1]);
         close(results[0]);
-        (void)d_internal_test_scope_worker_begin((long)getpid());
+        (void)d_test_scope_worker_begin((long)getpid());
         d_internal_test_suite_worker(_jobs->suite,
                                      tasks[0],
                                      results[1]);
@@ -27904,7 +27890,7 @@ d_internal_test_suite_jobs_gone(
                                                                   _timeout);
     const bool          keep   = (_jobs->suite->options.keep_temp !=
                                   D_TEST_SUITE_KEEP_TEMP_NEVER);
-    char* const         kept   = d_internal_test_scope_worker_lost(pid,
+    char* const         kept   = d_test_scope_worker_lost(pid,
                                                                    keep);
 
     // the test it ran fails: past its limit, a crash, or no result
@@ -28535,7 +28521,7 @@ d_internal_test_suite_jobs_run(
                     NULL);
 
     // what the workers kept stays after the run (test_scope.h)
-    d_internal_test_scope_workers_ended();
+    d_test_scope_workers_ended();
     free(jobs.order);
     free(jobs.workers);
 

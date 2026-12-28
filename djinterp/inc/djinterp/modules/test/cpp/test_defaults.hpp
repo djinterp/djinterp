@@ -208,13 +208,13 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"     // the knobs
 #include "./output/test_report.hpp"         // DTestReport
 // posix (where test_suite.h finds fork)
-#if D_TEST_SUITE_HAS_ISOLATE
+#if ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS )
     #include <cerrno>      // errno, EINTR
     #include <poll.h>      // poll
-    #include <signal.h>    // kill, SIGKILL
+    #include <signal.h>    // kill, SIGKILL, sigaction, SIGPIPE
     #include <sys/wait.h>  // waitpid, WIFSIGNALED
     #include <unistd.h>    // fork, pipe, read, write, close, _exit
-#endif  // D_TEST_SUITE_HAS_ISOLATE
+#endif  // D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // the fixed widths
 
@@ -1300,6 +1300,9 @@ struct DTestRunControl
     const dj_test_state*  rerun     = nullptr;  // a rerun's failures, or
                                                 // none for every test
     std::size_t           next_id   = 0;        // the next node's id
+    int                   jobs_fd   = -1;       // a jobs worker's pipe to its
+                                                // parent; -1 for none
+    std::size_t           jobs_task = 0;        // the task it runs
 #if D_TEST_SUITE_HAS_WATCHDOG
     std::shared_ptr<dj_test_watchdog> watchdog;  // started at its first test
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
@@ -2501,9 +2504,9 @@ NS_INTERNAL
         return;
     }
 
-#if D_TEST_SUITE_HAS_ISOLATE
+#if ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS )
 #if !defined(_WIN32)
-    // isolation is fork's, so never Windows': D_TEST_SUITE_HAS_ISOLATE says
+    // isolation and jobs are fork's, so never Windows': test_suite.h says
     // so, and this says it again where check_crt_calls reads it
 
     /**
@@ -3365,7 +3368,318 @@ NS_INTERNAL
         return true;
     }
 #endif  // !defined(_WIN32)
-#endif  // D_TEST_SUITE_HAS_ISOLATE
+#endif  // D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS
+
+    // 4.6.3  A run's jobs (c/test_jobs.h)
+    //--------------------------------------------------------------------------
+
+    /**
+     * @brief How many tests at a time a run's options take, as the C face's
+     *        d_test_jobs says, and why one when they ask for more.
+     *
+     * @warning Allocates, for a reason.
+     *
+     * @param[in]  _opts  the options.
+     * @param[out] _mode  the mode the jobs run in.
+     * @param[out] _why   why one, or empty.
+     * @return how many; 1 for one at a time.
+     */
+    inline
+    std::size_t
+    test_jobs_count(
+        const DTestOptionSet& _opts,
+        DTestJobsMode&        _mode,
+        std::string&          _why
+    )
+    {
+        dj_test_suite_options c{};
+        int                   mode     = 0;
+        char                  why[160] = {0};
+
+        d_test_suite_options_init(&c);
+        c.jobs        = run_jobs(_opts);
+        c.jobs_mode   = static_cast<int>(run_jobs_mode(_opts));
+        c.list        = run_list(_opts);
+        c.list_probes = run_list_probes(_opts);
+        c.break_on    = static_cast<int>(run_break(_opts));
+
+        const std::size_t jobs = d_test_jobs(&c,
+                                             &mode,
+                                             why,
+                                             sizeof(why));
+
+        _mode = static_cast<DTestJobsMode>(mode);
+        _why  = why;
+
+        return jobs;
+    }
+
+#if D_TEST_SUITE_HAS_JOBS
+#if !defined(_WIN32)
+    // workers are fork's, so never Windows': D_TEST_SUITE_HAS_JOBS says so,
+    // and this says it again where check_crt_calls reads it
+
+    // DTestJobKind
+    //   enum: a jobs run's messages: a task handed out, the end of the tasks,
+    // a test's function begun (with its limit) and returned, a test's
+    // result, and what a teardown added to the last test a worker ran.
+    enum class DTestJobKind
+    {
+        task   = 1,
+        end    = 2,
+        begun  = 3,
+        ended  = 4,
+        result = 5,
+        late   = 6
+    };
+
+    // DTestJobState
+    //   enum: where a task is: not handed out, out, its result in (more may
+    // come from a teardown), final, or told.
+    enum class DTestJobState
+    {
+        waiting = 0,
+        out     = 1,
+        ended   = 2,
+        final   = 3,
+        told    = 4
+    };
+
+    // DTestJobTask
+    //   struct: one test of a jobs run: where it is, its node's id as a run
+    // one at a time gives it, and what came of it.
+    struct DTestJobTask
+    {
+        std::size_t   block    = 0;      // its block's place
+        std::size_t   test     = 0;      // its place in the block
+        std::size_t   id       = 0;      // its node's id
+        bool          serial   = false;  // tagged to run alone
+        double        last_ns  = 0.0;    // its last time; 0 for none
+        DTestJobState state    = DTestJobState::waiting;
+        DTestRun      run{};             // its run, from its worker
+        std::string   events;            // what it told there, encoded
+        std::string   lost;              // a failure the run made of it
+        std::string   kept;              // a lost one's directory, kept
+        bool          stopped  = false;  // its worker's run stopped
+    };
+
+    // DTestJobSlot
+    //   struct: a worker as the parent keeps it.
+    struct DTestJobSlot
+    {
+        pid_t         pid      = 0;      // 0 for none
+        int           tasks    = -1;     // the parent's end of its tasks
+        int           results  = -1;     // the parent's end of its results
+        std::size_t   task     = static_cast<std::size_t>(-1);  // its test
+        std::size_t   last     = static_cast<std::size_t>(-1);  // owes late
+        bool          ending   = false;  // told there are no more tasks
+        bool          begun    = false;  // its test's function runs
+        uint64_t      begun_ns = 0;      // since then
+        unsigned long limit_ms = 0;      // that function's limit; 0 none
+        std::string   in;                // what it sent, not yet taken
+    };
+
+    // D_INTERNAL_TEST_JOB_NONE
+    //   constant: no task.
+    #define D_INTERNAL_TEST_JOB_NONE  (static_cast<std::size_t>(-1))
+
+    /**
+     * @brief Writes all of a message to a pipe, again where a signal cut it
+     *        short.
+     *
+     * @param[in] _fd     the pipe.
+     * @param[in] _bytes  the message.
+     * @return `true` when all of it was written.
+     */
+    inline
+    bool
+    test_job_write(
+        int                _fd,
+        const std::string& _bytes
+    )
+    {
+        std::size_t sent = 0;
+
+        // until all of it is written, or the pipe refuses
+        while (sent < _bytes.size())
+        {
+            const ssize_t wrote = ::write(_fd,
+                                          _bytes.data() + sent,
+                                          _bytes.size() - sent);
+
+            if ( (wrote < 0) &&
+                 (errno == EINTR) )
+            {
+                continue;
+            }
+
+            if (wrote <= 0)
+            {
+                return false;
+            }
+
+            sent += static_cast<std::size_t>(wrote);
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief Sends one message of a jobs run: its kind, its task and its
+     *        length, then its bytes.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _fd     the pipe.
+     * @param[in] _kind   its kind.
+     * @param[in] _task   the task it is about.
+     * @param[in] _bytes  its bytes.
+     * @return `true` when it was sent whole.
+     */
+    inline
+    bool
+    test_job_send(
+        int                _fd,
+        DTestJobKind       _kind,
+        std::size_t        _task,
+        const std::string& _bytes
+    )
+    {
+        std::string out{};
+
+        test_child_put(out,
+                       static_cast<uint64_t>(_kind));
+        test_child_put(out,
+                       static_cast<uint64_t>(_task));
+        test_child_put(out,
+                       static_cast<uint64_t>(_bytes.size()));
+        out += _bytes;
+
+        return test_job_write(_fd,
+                              out);
+    }
+
+    /**
+     * @brief Reads all of a buffer from a pipe.
+     *
+     * @param[in]  _fd      the pipe.
+     * @param[out] _bytes   the buffer.
+     * @param[in]  _length  how many.
+     * @return `true` when all were read; `false` at its end or on an error.
+     */
+    inline
+    bool
+    test_job_read(
+        int         _fd,
+        char*       _bytes,
+        std::size_t _length
+    )
+    {
+        // until every byte is read, or the pipe ends or fails
+        while (_length != 0)
+        {
+            const ssize_t got = ::read(_fd,
+                                       _bytes,
+                                       _length);
+
+            if ( (got < 0) &&
+                 (errno == EINTR) )
+            {
+                continue;
+            }
+
+            if (got <= 0)
+            {
+                return false;
+            }
+
+            _bytes  += got;
+            _length -= static_cast<std::size_t>(got);
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief A worker takes its next message: a task, or the end.
+     *
+     * @param[in]  _fd    the pipe from the parent.
+     * @param[out] _kind  its kind.
+     * @param[out] _task  its task.
+     * @return `false` when the parent's end closed.
+     */
+    inline
+    bool
+    test_job_take(
+        int           _fd,
+        DTestJobKind& _kind,
+        std::size_t&  _task
+    )
+    {
+        char        head[24] = {0};
+        std::string in{};
+        std::size_t at       = 0;
+        uint64_t    kind     = 0;
+        uint64_t    task     = 0;
+
+        if (!test_job_read(_fd,
+                           head,
+                           sizeof(head)))
+        {
+            return false;
+        }
+
+        in.assign(head,
+                  sizeof(head));
+        (void)test_child_get(in,
+                             at,
+                             kind);
+        (void)test_child_get(in,
+                             at,
+                             task);
+        _kind = static_cast<DTestJobKind>(kind);
+        _task = static_cast<std::size_t>(task);
+
+        return true;
+    }
+
+    /**
+     * @brief Says, in a worker, that its test's function begins with its
+     *        limit, or has returned, so the parent holds it to its limit.
+     *
+     * @param[in] _control  the worker's control.
+     * @param[in] _begun    `true` as it begins, `false` as it returns.
+     * @param[in] _limit    its limit in milliseconds; 0 for none.
+     */
+    inline
+    void
+    test_job_said(
+        const DTestRunControl& _control,
+        bool                   _begun,
+        unsigned long          _limit
+    )
+    {
+        std::string limit{};
+
+        // only a worker's
+        if (_control.jobs_fd < 0)
+        {
+            return;
+        }
+
+        test_child_put(limit,
+                       static_cast<uint64_t>(_limit));
+        (void)test_job_send(_control.jobs_fd,
+                            (_begun) ? DTestJobKind::begun
+                                     : DTestJobKind::ended,
+                            _control.jobs_task,
+                            limit);
+
+        return;
+    }
+
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_JOBS
 
 NS_END  // internal
 
@@ -3764,6 +4078,15 @@ NS_INTERNAL
         (void)_control;
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
 
+#if D_TEST_SUITE_HAS_JOBS
+#if !defined(_WIN32)
+        // a worker's test tells its parent, which holds it to its limit
+        test_job_said(_control,
+                      true,
+                      _limit);
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_JOBS
+
         {
             const dj_test_check_sink sink = test_run_sink(_tally);
             DTestRunSinkGuard        guard(&sink);
@@ -3771,6 +4094,14 @@ NS_INTERNAL
             returned = test_call(_test,
                                  _tally);
         }
+
+#if D_TEST_SUITE_HAS_JOBS
+#if !defined(_WIN32)
+        test_job_said(_control,
+                      false,
+                      0);
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_JOBS
 
 #if D_TEST_SUITE_HAS_WATCHDOG
         // disarmed as it returns
@@ -5223,6 +5554,2004 @@ NS_INTERNAL
         const char* m_snapshot_redact;  // the rules it replaced
     };
 
+#if D_TEST_SUITE_HAS_JOBS
+#if !defined(_WIN32)
+    // workers are fork's, so never Windows': D_TEST_SUITE_HAS_JOBS says so,
+    // and this says it again where check_crt_calls reads it
+
+    // 4.6.4  A jobs run's messages
+    //--------------------------------------------------------------------------
+
+    /**
+     * @brief Appends a text that may be absent: whether it is there, then
+     *        the text.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _out   the message.
+     * @param[in]     _text  the text, or `nullptr`.
+     */
+    inline
+    void
+    test_job_put_maybe(
+        std::string& _out,
+        const char*  _text
+    )
+    {
+        test_child_put(_out,
+                       (_text != nullptr) ? 1u : 0u);
+        test_child_put_text(_out,
+                            (_text != nullptr) ? std::string(_text)
+                                               : std::string());
+
+        return;
+    }
+
+    /**
+     * @brief Appends a double's bits.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _out    the message.
+     * @param[in]     _value  the number.
+     */
+    inline
+    void
+    test_job_put_double(
+        std::string& _out,
+        double       _value
+    )
+    {
+        uint64_t bits = 0;
+
+        static_assert(sizeof(bits) == sizeof(_value),
+                      "a double is eight bytes");
+        std::memcpy(&bits,
+                    &_value,
+                    sizeof(bits));
+        test_child_put(_out,
+                       bits);
+
+        return;
+    }
+
+    /**
+     * @brief Appends a node, as an event tells it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _out   the message.
+     * @param[in]     _node  the node.
+     */
+    inline
+    void
+    test_job_put_node(
+        std::string&                    _out,
+        const dj_test_suite_event_node& _node
+    )
+    {
+        test_child_put(_out,
+                       static_cast<uint64_t>(
+                           static_cast<int64_t>(_node.kind)));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_node.id));
+        test_job_put_maybe(_out,
+                           _node.name);
+        test_job_put_maybe(_out,
+                           _node.descriptor);
+        test_job_put_maybe(_out,
+                           _node.module);
+        test_job_put_maybe(_out,
+                           _node.block);
+        test_child_put(_out,
+                       static_cast<uint64_t>(_node.checks));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_node.checks_failed));
+        test_child_put(_out,
+                       (_node.skipped) ? 1u : 0u);
+        test_job_put_maybe(_out,
+                           _node.skip_reason);
+        test_job_put_double(_out,
+                            _node.elapsed_ns);
+        test_child_put(_out,
+                       (_node.not_run) ? 1u : 0u);
+        test_child_put(_out,
+                       static_cast<uint64_t>(
+                           static_cast<int64_t>(_node.outcome)));
+        test_job_put_maybe(_out,
+                           _node.tags);
+        test_child_put(_out,
+                       static_cast<uint64_t>(_node.attempts));
+
+        return;
+    }
+
+    /**
+     * @brief Records an event a worker's test told, to be told again in the
+     *        parent: a node's, or a failed check's with its node and values.
+     *
+     * @param[in] _context  the record, a std::string.
+     * @param[in] _payload  the event.
+     * @return D_TEST_VERDICT_PASS.
+     */
+    inline
+    int
+    test_job_record(
+        void*                        _context,
+        const dj_test_event_payload* _payload
+    )
+    {
+        std::string& out = *static_cast<std::string*>(_context);
+
+        // a failed check: its node, its texts, its line and its values
+        if (_payload->kind == D_TEST_EVENT_CHECK_FAILED)
+        {
+            const dj_test_suite_event_check* const check =
+                static_cast<const dj_test_suite_event_check*>(
+                    _payload->context);
+
+            if ( (check == nullptr) ||
+                 (check->node == nullptr) )
+            {
+                return D_TEST_VERDICT_PASS;
+            }
+
+            test_child_put(out,
+                           static_cast<uint64_t>(_payload->kind));
+            test_job_put_node(out,
+                              *check->node);
+            test_job_put_maybe(out,
+                               check->text);
+            test_job_put_maybe(out,
+                               check->message);
+            test_job_put_maybe(out,
+                               check->file);
+            test_child_put(out,
+                           static_cast<uint64_t>(
+                               static_cast<int64_t>(check->line)));
+            test_child_put(out,
+                           (check->values != nullptr) ? 1u : 0u);
+
+            if (check->values != nullptr)
+            {
+                test_child_put(out,
+                               static_cast<uint64_t>(
+                                   static_cast<int64_t>(check->values->op)));
+                test_child_put(out,
+                               static_cast<uint64_t>(
+                                   static_cast<int64_t>(
+                                       check->values->kind)));
+                test_job_put_maybe(out,
+                                   check->values->left_text);
+                test_job_put_maybe(out,
+                                   check->values->right_text);
+                test_job_put_maybe(out,
+                                   check->values->left);
+                test_job_put_maybe(out,
+                                   check->values->right);
+            }
+
+            return D_TEST_VERDICT_PASS;
+        }
+
+        // a node's event
+        if (_payload->context != nullptr)
+        {
+            test_child_put(out,
+                           static_cast<uint64_t>(_payload->kind));
+            test_job_put_node(out,
+                              *static_cast<const dj_test_suite_event_node*>(
+                                  _payload->context));
+        }
+
+        return D_TEST_VERDICT_PASS;
+    }
+
+    // DTestJobText
+    //   struct: a text a message held, and whether it was there.
+    struct DTestJobText
+    {
+        bool        there = false;
+        std::string text;
+
+        const char* get() const
+        {
+            return (there) ? text.c_str() : nullptr;
+        }
+    };
+
+    // DTestJobNode
+    //   struct: a node read back from a message, owning its texts.
+    struct DTestJobNode
+    {
+        dj_test_suite_event_node node{};
+        DTestJobText             name;
+        DTestJobText             descriptor;
+        DTestJobText             module;
+        DTestJobText             block;
+        DTestJobText             skip_reason;
+        DTestJobText             tags;
+
+        /**
+         * @brief Points the node at the texts it owns.
+         */
+        void bind()
+        {
+            node.name        = (name.there) ? name.text.c_str() : "";
+            node.descriptor  = descriptor.get();
+            node.module      = module.get();
+            node.block       = block.get();
+            node.skip_reason = skip_reason.get();
+            node.tags        = tags.get();
+
+            return;
+        }
+    };
+
+    // DTestJobReader
+    //   struct: a message read in order; once a read comes short, every
+    // read after it does too, so a message is judged whole once, at its end.
+    struct DTestJobReader
+    {
+        const std::string& in;          // the message
+        std::size_t        at;          // where the next read starts
+        bool               ok;          // whether every read so far held
+
+        /**
+         * @brief Reads a number.
+         *
+         * @return the number; 0 once a read came short.
+         */
+        uint64_t number()
+        {
+            uint64_t value = 0;
+
+            ok = ( (ok) &&
+                   (test_child_get(in,
+                                   at,
+                                   value)) );
+
+            return value;
+        }
+
+        /**
+         * @brief Reads a signed number.
+         *
+         * @return the number.
+         */
+        int whole()
+        {
+            return static_cast<int>(static_cast<int64_t>(number()));
+        }
+
+        /**
+         * @brief Reads a double's bits.
+         *
+         * @return the number.
+         */
+        double real()
+        {
+            const uint64_t bits  = number();
+            double         value = 0.0;
+
+            std::memcpy(&value,
+                        &bits,
+                        sizeof(value));
+
+            return value;
+        }
+
+        /**
+         * @brief Reads a text.
+         *
+         * @warning Allocates.
+         *
+         * @param[out] _text  the text.
+         */
+        void text(
+            std::string& _text
+        )
+        {
+            ok = ( (ok) &&
+                   (test_child_get_text(in,
+                                        at,
+                                        _text)) );
+
+            return;
+        }
+
+        /**
+         * @brief Reads a text that may be absent.
+         *
+         * @warning Allocates.
+         *
+         * @param[out] _text  the text.
+         */
+        void maybe(
+            DTestJobText& _text
+        )
+        {
+            _text.there = (number() != 0u);
+            text(_text.text);
+
+            return;
+        }
+
+        /**
+         * @brief Reads a node test_job_put_node wrote, its texts bound.
+         *
+         * @warning Allocates.
+         *
+         * @param[out] _node  the node.
+         */
+        void node(
+            DTestJobNode& _node
+        )
+        {
+            _node.node.kind = whole();
+            _node.node.id   = static_cast<std::size_t>(number());
+            maybe(_node.name);
+            maybe(_node.descriptor);
+            maybe(_node.module);
+            maybe(_node.block);
+            _node.node.checks        = static_cast<std::size_t>(number());
+            _node.node.checks_failed = static_cast<std::size_t>(number());
+            _node.node.skipped       = (number() != 0u);
+            maybe(_node.skip_reason);
+            _node.node.elapsed_ns = real();
+            _node.node.not_run    = (number() != 0u);
+            _node.node.outcome    = whole();
+            maybe(_node.tags);
+            _node.node.attempts = static_cast<std::size_t>(number());
+            _node.bind();
+
+            return;
+        }
+    };
+
+    /**
+     * @brief Tells the parent's listeners again what a worker's test told,
+     *        in the order it told it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _events   the events, encoded.
+     * @param[in,out] _control  the parent's control.
+     * @return `false` when the record came cut short.
+     */
+    inline
+    bool
+    test_job_tell_events(
+        const std::string&     _events,
+        const DTestRunControl& _control
+    )
+    {
+        DTestJobReader read{_events, 0, true};
+
+        // each event, read whole before it is told
+        while ( (read.ok) &&
+                (read.at < _events.size()) )
+        {
+            const uint64_t kind = read.number();
+            DTestJobNode   node;
+
+            read.node(node);
+
+            // a node's event
+            if ( (read.ok) &&
+                 (kind != static_cast<uint64_t>(D_TEST_EVENT_CHECK_FAILED)) )
+            {
+                test_tell(_control,
+                          static_cast<int>(kind),
+                          &node.node);
+
+                continue;
+            }
+
+            // a failed check, with its values when it kept them
+            DTestJobText              text;
+            DTestJobText              message;
+            DTestJobText              file;
+            DTestJobText              sides[4];
+            dj_test_suite_event_check check{};
+            dj_test_check_values      values{};
+
+            read.maybe(text);
+            read.maybe(message);
+            read.maybe(file);
+            check.line = read.whole();
+
+            const bool kept = (read.number() != 0u);
+
+            if (kept)
+            {
+                values.op   = read.whole();
+                values.kind = read.whole();
+                read.maybe(sides[0]);
+                read.maybe(sides[1]);
+                read.maybe(sides[2]);
+                read.maybe(sides[3]);
+                values.left_text  = sides[0].get();
+                values.right_text = sides[1].get();
+                values.left       = sides[2].get();
+                values.right      = sides[3].get();
+            }
+
+            if (!read.ok)
+            {
+                break;
+            }
+
+            check.node    = &node.node;
+            check.text    = (text.there) ? text.text.c_str() : "";
+            check.message = message.get();
+            check.file    = file.get();
+            check.values  = (kept) ? &values : nullptr;
+            test_tell(_control,
+                      D_TEST_EVENT_CHECK_FAILED,
+                      &check);
+        }
+
+        return read.ok;
+    }
+
+    /**
+     * @brief Appends a test's run.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _out  the message.
+     * @param[in]     _run  the run.
+     */
+    inline
+    void
+    test_job_put_run(
+        std::string&    _out,
+        const DTestRun& _run
+    )
+    {
+        std::size_t i = 0;
+
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.status));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.checks));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.checks_failed));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.said.size()));
+
+        for (i = 0; i < _run.said.size(); ++i)
+        {
+            test_child_put_text(_out,
+                                _run.said[i]);
+        }
+
+        test_child_put(_out,
+                       (_run.timed) ? 1u : 0u);
+        test_job_put_double(_out,
+                            _run.elapsed_ns);
+        test_child_put(_out,
+                       (_run.not_run) ? 1u : 0u);
+        test_child_put(_out,
+                       (_run.selected) ? 1u : 0u);
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.checks_updated));
+        test_child_put_text(_out,
+                            _run.skip_reason);
+        test_child_put(_out,
+                       static_cast<uint64_t>(
+                           static_cast<int64_t>(_run.outcome)));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.attempts));
+
+        return;
+    }
+
+    /**
+     * @brief Reads a run test_job_put_run wrote.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _read  the message.
+     * @param[out]    _run   the run.
+     */
+    inline
+    void
+    test_job_get_run(
+        DTestJobReader& _read,
+        DTestRun&       _run
+    )
+    {
+        _run.status        = static_cast<DTestStatus>(_read.number());
+        _run.checks        = static_cast<std::size_t>(_read.number());
+        _run.checks_failed = static_cast<std::size_t>(_read.number());
+        _run.said.clear();
+
+        const uint64_t said = _read.number();
+        uint64_t       i    = 0;
+
+        // what it said, a line at a time
+        for (i = 0; ( (_read.ok) && (i < said) ); ++i)
+        {
+            std::string line{};
+
+            _read.text(line);
+            _run.said.push_back(static_cast<std::string&&>(line));
+        }
+
+        _run.timed          = (_read.number() != 0u);
+        _run.elapsed_ns     = _read.real();
+        _run.not_run        = (_read.number() != 0u);
+        _run.selected       = (_read.number() != 0u);
+        _run.checks_updated = static_cast<std::size_t>(_read.number());
+        _read.text(_run.skip_reason);
+        _run.outcome  = _read.whole();
+        _run.attempts = static_cast<std::size_t>(_read.number());
+
+        return;
+    }
+
+    // 4.6.5  A worker
+    //--------------------------------------------------------------------------
+
+    // DTestJobWorker
+    //   struct: a worker's place in its module: the block it is in, its
+    // hooks' state, and the last test it ran there and in the module.
+    struct DTestJobWorker
+    {
+        const DModuleSpec*         module      = nullptr;
+        std::vector<DTestJobTask>* tasks       = nullptr;
+        const DTestOptionSet*      opts        = nullptr;
+        DTestRunControl*           control     = nullptr;
+        std::string*               events      = nullptr;  // the record
+        int                        out         = -1;       // to the parent
+        bool                       module_open = false;
+        bool                       module_owed = false;
+        std::string                module_guard;
+        std::size_t                block       = D_INTERNAL_TEST_JOB_NONE;
+        DTestScope                 scope{};
+        bool                       block_owed  = false;
+        DTestLastRan               block_last  = {};
+        DTestLastRan               module_last = {};
+        std::size_t                last        = D_INTERNAL_TEST_JOB_NONE;
+    };
+
+    /**
+     * @brief A worker leaves its block, and at its end its module too: their
+     *        fixtures end and their teardowns run, a failure put on the last
+     *        test it ran there, which goes to the parent again with what was
+     *        told of it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _w      the worker.
+     * @param[in]     _whole  whether it leaves the module too.
+     */
+    inline
+    void
+    test_job_leave(
+        DTestJobWorker& _w,
+        bool            _whole
+    )
+    {
+        const DBlockSpec& b    = _w.module->blocks[_w.block];
+        DTestRun&         last = (*_w.tasks)[_w.last].run;
+
+        _w.events->clear();
+        d_test_fixtures_end(D_TEST_FIXTURE_BLOCK);
+
+        if ( (_w.block_owed)      &&
+             (_w.block_last.any)  &&
+             (!test_hook_held(b.teardown)) )
+        {
+            test_fail_after(last,
+                            _w.block_last.view,
+                            test_hook_text("teardown",
+                                           "block",
+                                           b.name),
+                            *_w.opts,
+                            *_w.control);
+        }
+
+        if (_whole)
+        {
+            d_test_fixtures_end(D_TEST_FIXTURE_MODULE);
+
+            if ( (_w.module_owed)      &&
+                 (_w.module_last.any)  &&
+                 (!test_hook_held(_w.module->teardown)) )
+            {
+                test_fail_after(last,
+                                _w.module_last.view,
+                                test_hook_text("teardown",
+                                               "module",
+                                               _w.module->name),
+                                *_w.opts,
+                                *_w.control);
+            }
+        }
+
+        std::string out{};
+
+        test_job_put_run(out,
+                         last);
+        test_child_put_text(out,
+                            *_w.events);
+        (void)test_job_send(_w.out,
+                            DTestJobKind::late,
+                            _w.last,
+                            out);
+        _w.block = D_INTERNAL_TEST_JOB_NONE;
+
+        return;
+    }
+
+    /**
+     * @brief A worker runs one task: its module's setup the first time, its
+     *        block's as it enters it, then the test as a run one at a time
+     *        runs it, and sends the parent its run and what it told.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _w     the worker.
+     * @param[in]     _task  the task.
+     */
+    inline
+    void
+    test_job_run(
+        DTestJobWorker& _w,
+        std::size_t     _task
+    )
+    {
+        DTestJobTask&     task = (*_w.tasks)[_task];
+        const DBlockSpec& b    = _w.module->blocks[task.block];
+
+        _w.events->clear();
+
+        // the module's setup, before its first test here
+        if (!_w.module_open)
+        {
+            _w.module_open = true;
+            _w.module_owed = test_setup(_w.module->setup,
+                                        "module",
+                                        _w.module->name,
+                                        *_w.opts,
+                                        *_w.control,
+                                        _w.module_guard);
+        }
+
+        // the block's, as the worker enters it
+        if (_w.block != task.block)
+        {
+            _w.block        = task.block;
+            _w.block_last   = DTestLastRan{};
+            _w.scope.module = _w.module;
+            _w.scope.block  = &b;
+            _w.scope.guard  = _w.module_guard;
+            _w.block_owed   = (_w.module_guard.empty())
+                                  ? test_setup(b.setup,
+                                               "block",
+                                               b.name,
+                                               *_w.opts,
+                                               *_w.control,
+                                               _w.scope.guard)
+                                  : false;
+        }
+
+        _w.control->jobs_task = _task;
+        task.run              = test_run_one(b.tests[task.test],
+                                             _w.scope,
+                                             *_w.opts,
+                                             *_w.control,
+                                             task.id);
+
+        // the last test a teardown answers to: one that was reached
+        if ( (task.run.selected) &&
+             (!task.run.not_run) )
+        {
+            DTestLastRan last = {};
+
+            last.any       = true;
+            last.block     = task.block;
+            last.test      = task.test;
+            last.view      = test_node_view(D_TEST_SUITE_NODE_TEST,
+                                            task.id,
+                                            b.tests[task.test].name,
+                                            b.tests[task.test].descriptor,
+                                            _w.module->name,
+                                            b.name);
+            _w.block_last  = last;
+            _w.module_last = last;
+        }
+
+        _w.last = _task;
+
+        std::string out{};
+
+        test_job_put_run(out,
+                         task.run);
+        test_child_put_text(out,
+                            *_w.events);
+        test_child_put(out,
+                       (_w.control->stopped) ? 1u : 0u);
+        (void)test_job_send(_w.out,
+                            DTestJobKind::result,
+                            _task,
+                            out);
+
+        return;
+    }
+
+    /**
+     * @brief A worker's life: its own directory in the run's, a control
+     *        whose listeners record what its tests tell, each task as the
+     *        parent hands it, and its block's and module's teardowns as it
+     *        leaves them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _module  the module.
+     * @param[in] _tasks   the run's tasks, as the fork copied them.
+     * @param[in] _opts    the options.
+     * @param[in] _parent  the parent's control.
+     * @param[in] _in      the pipe it takes its tasks from.
+     * @param[in] _out     the pipe it sends its results down.
+     *
+     * It never returns: it leaves by _exit, without the parent's destructors.
+     */
+    [[noreturn]] inline
+    void
+    test_job_worker(
+        const DModuleSpec&         _module,
+        std::vector<DTestJobTask>& _tasks,
+        const DTestOptionSet&      _opts,
+        const DTestRunControl&     _parent,
+        int                        _in,
+        int                        _out
+    )
+    {
+        DTestOptionSet  opts = _opts;
+        std::string     events{};
+        DTestListeners  recorder{};
+        DTestRunControl control{};
+        DTestJobWorker  w{};
+        int             kind = D_TEST_EVENT_MODULE_START;
+
+        (void)d_test_scope_worker_begin(static_cast<long>(::getpid()));
+
+        // the parent stops the run and holds each test to its limit
+        opts.stop_on_failure = false;
+        opts.max_failures    = 0;
+        opts.timeout_mode    = DTestTimeoutMode::after;
+
+        // every node's event and failed check's, recorded, a quiet run's
+        // too: the kinds a run tells, each with its node as the context, or
+        // a failed check (c/test_event.h, 2)
+        for (kind = D_TEST_EVENT_MODULE_START;
+             kind < D_TEST_EVENT_KIND_COUNT;
+             ++kind)
+        {
+            if ( (kind <= D_TEST_EVENT_TEST_SKIPPED) ||
+                 (kind == D_TEST_EVENT_CHECK_FAILED) )
+            {
+                (void)recorder.own(kind,
+                                   &test_job_record,
+                                   &events);
+            }
+        }
+
+        control.listeners    = &recorder;
+        control.quiet        = _parent.quiet;
+        control.xpass_fails  = _parent.xpass_fails;
+        control.hook_failure = _parent.hook_failure;
+        control.rerun        = _parent.rerun;
+        control.jobs_fd      = _out;
+        w.module             = &_module;
+        w.tasks              = &_tasks;
+        w.opts               = &opts;
+        w.control            = &control;
+        w.events             = &events;
+        w.out                = _out;
+
+        // each task, until the parent says there are no more
+        for (;;)
+        {
+            DTestJobKind got  = DTestJobKind::end;
+            std::size_t  task = D_INTERNAL_TEST_JOB_NONE;
+            const bool   done = ( (!test_job_take(_in,
+                                                  got,
+                                                  task))       ||
+                                  (got != DTestJobKind::task)  ||
+                                  (task >= _tasks.size()) );
+
+            // a block left, before a test of another, or at the end
+            if ( (w.block != D_INTERNAL_TEST_JOB_NONE) &&
+                 ( (done) ||
+                   (_tasks[task].block != w.block) ) )
+            {
+                test_job_leave(w,
+                               done);
+            }
+
+            if (done)
+            {
+                break;
+            }
+
+            test_job_run(w,
+                         task);
+        }
+
+        // the run's fixtures it set up end with it (c/test_fixture.h), then
+        // its directory, unless it kept one in it (c/test_scope.h)
+        d_test_fixtures_end(D_TEST_FIXTURE_RUN);
+        d_test_scope_worker_end();
+        std::fflush(nullptr);
+        ::_exit(0);
+    }
+
+    // 4.6.6  The parent
+    //--------------------------------------------------------------------------
+
+    // DTestJobRun
+    //   struct: a module's jobs run in the parent: its tasks, its workers, and
+    // how far the hand-out and the telling have come.
+    struct DTestJobRun
+    {
+        DModuleRun*                 run      = nullptr;
+        const DModuleSpec*          module   = nullptr;
+        const DTestOptionSet*       opts     = nullptr;
+        DTestRunControl*            control  = nullptr;
+        DTestJobsMode               mode     = DTestJobsMode::pool;
+        std::vector<DTestJobTask>   tasks;
+        std::vector<std::size_t>    order;     // the hand-out order
+        std::vector<std::size_t>    block_ids; // each block's node id
+        std::vector<DTestJobSlot>   workers;
+        std::size_t                 next     = 0;  // in order
+        std::size_t                 told     = 0;  // in the run's order
+        std::size_t                 serial   = D_INTERNAL_TEST_JOB_NONE;
+        bool                        stopping = false;
+        std::size_t                 block    = D_INTERNAL_TEST_JOB_NONE;
+                                               // the block told open
+    };
+
+    /**
+     * @brief Says whether a test's run failed, for the run's stop.
+     *
+     * @param[in] _run  the run.
+     * @return `true` when it failed.
+     */
+    inline
+    bool
+    test_job_failed(
+        const DTestRun& _run
+    )
+    {
+        return ( (_run.selected)                    &&
+                 (!_run.not_run)                    &&
+                 (!test_status_skips(_run.status))  &&
+                 (!_run.passed()) );
+    }
+
+    /**
+     * @brief Counts a failure toward the run's stop, as a run one at a time
+     *        counts it.
+     *
+     * @param[in,out] _jr  the run.
+     */
+    inline
+    void
+    test_job_count_failure(
+        DTestJobRun& _jr
+    )
+    {
+        const DTestOptionSet& opts = *_jr.opts;
+
+        ++_jr.control->failures;
+        _jr.stopping = ( (_jr.stopping)           ||
+                         (stop_on_failure(opts))  ||
+                         ( (max_failures(opts) != 0u) &&
+                           (_jr.control->failures >=
+                            max_failures(opts)) ) );
+
+        return;
+    }
+
+    /**
+     * @brief Starts a worker in a slot: two pipes and a fork.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _slot  the slot, with no worker.
+     * @return `true` when the worker started.
+     */
+    inline
+    bool
+    test_job_start(
+        DTestJobRun& _jr,
+        std::size_t  _slot
+    )
+    {
+        int tasks[2]   = { -1, -1 };
+        int results[2] = { -1, -1 };
+
+        // the run's directory first, so each worker's own is in it
+        // (c/test_scope.h)
+        (void)d_test_scope_before_fork();
+        std::fflush(nullptr);
+
+        if (::pipe(tasks) != 0)
+        {
+            return false;
+        }
+
+        if (::pipe(results) != 0)
+        {
+            ::close(tasks[0]);
+            ::close(tasks[1]);
+
+            return false;
+        }
+
+        const pid_t pid = ::fork();
+
+        if (pid < 0)
+        {
+            ::close(tasks[0]);
+            ::close(tasks[1]);
+            ::close(results[0]);
+            ::close(results[1]);
+
+            return false;
+        }
+
+        // the worker: none of the other workers' pipes, then its life
+        if (pid == 0)
+        {
+            std::size_t i = 0;
+
+            for (i = 0; i < _jr.workers.size(); ++i)
+            {
+                if (_jr.workers[i].pid != 0)
+                {
+                    ::close(_jr.workers[i].tasks);
+                    ::close(_jr.workers[i].results);
+                }
+            }
+
+            ::close(tasks[1]);
+            ::close(results[0]);
+            test_job_worker(*_jr.module,
+                            _jr.tasks,
+                            *_jr.opts,
+                            *_jr.control,
+                            tasks[0],
+                            results[1]);
+        }
+
+        ::close(tasks[0]);
+        ::close(results[1]);
+        _jr.workers[_slot]         = DTestJobSlot{};
+        _jr.workers[_slot].pid     = pid;
+        _jr.workers[_slot].tasks   = tasks[1];
+        _jr.workers[_slot].results = results[0];
+
+        return true;
+    }
+
+    /**
+     * @brief A worker gone, by a crash, a kill or its end: the test it ran
+     *        fails as lost, the one whose late bytes it owed is final, and
+     *        its directory is kept or removed as the run keeps them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr       the run.
+     * @param[in]     _slot     the worker's slot.
+     * @param[in]     _timeout  whether it is killed at its test's limit.
+     */
+    inline
+    void
+    test_job_gone(
+        DTestJobRun& _jr,
+        std::size_t  _slot,
+        bool         _timeout
+    )
+    {
+        DTestJobSlot&       slot   = _jr.workers[_slot];
+        const std::size_t   task   = slot.task;
+        const std::size_t   last   = slot.last;
+        const unsigned long limit  = slot.limit_ms;
+        const pid_t         pid    = slot.pid;
+        int                 status = 0;
+
+        ::close(slot.tasks);
+        ::close(slot.results);
+
+        if (_timeout)
+        {
+            (void)::kill(pid,
+                         SIGKILL);
+        }
+
+        // reaped, through signals
+        while ( (::waitpid(pid,
+                           &status,
+                           0) < 0) &&
+                (errno == EINTR) )
+        {
+        }
+
+        slot = DTestJobSlot{};
+
+        const bool  keep = (run_keep_temp(*_jr.opts) != DTestKeepTemp::never);
+        char* const kept = d_test_scope_worker_lost(static_cast<long>(pid),
+                                                    keep);
+
+        // the test it ran fails: past its limit, a crash, or no result
+        if (task != D_INTERNAL_TEST_JOB_NONE)
+        {
+            DTestJobTask& one      = _jr.tasks[task];
+            char          text[96] = {0};
+
+            if (_timeout)
+            {
+                (void)std::snprintf(text,
+                                    sizeof(text),
+                                    "timed out: killed at its %lu ms limit",
+                                    limit);
+            }
+            else if (WIFSIGNALED(status))
+            {
+                (void)std::snprintf(text,
+                                    sizeof(text),
+                                    "crashed: signal %d",
+                                    WTERMSIG(status));
+            }
+            else
+            {
+                (void)std::snprintf(text,
+                                    sizeof(text),
+                                    "its worker ended without its result");
+            }
+
+            one.lost  = text;
+            one.state = DTestJobState::final;
+
+            // its worker's directory, kept with it (c/test_scope.h)
+            if (kept != nullptr)
+            {
+                one.kept = kept;
+            }
+
+            test_job_count_failure(_jr);
+
+            if (_jr.serial == task)
+            {
+                _jr.serial = D_INTERNAL_TEST_JOB_NONE;
+            }
+        }
+
+        std::free(kept);
+
+        // a test whose teardowns did not get to say more is final as it is
+        if ( (last != D_INTERNAL_TEST_JOB_NONE) &&
+             (_jr.tasks[last].state != DTestJobState::told) )
+        {
+            _jr.tasks[last].state = DTestJobState::final;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Takes a worker's result for a task: its run and what it told;
+     *        the task it ran before in that block is final now.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr     the run.
+     * @param[in]     _slot   the worker's slot.
+     * @param[in]     _task   the task.
+     * @param[in]     _bytes  the result.
+     */
+    inline
+    void
+    test_job_result(
+        DTestJobRun&       _jr,
+        std::size_t        _slot,
+        std::size_t        _task,
+        const std::string& _bytes
+    )
+    {
+        DTestJobSlot&  slot = _jr.workers[_slot];
+        DTestJobTask&  one  = _jr.tasks[_task];
+        DTestJobReader read{_bytes, 0, true};
+
+        test_job_get_run(read,
+                         one.run);
+        read.text(one.events);
+        one.stopped = (read.number() != 0u);
+
+        // a result cut short is a lost test
+        if (!read.ok)
+        {
+            one.lost   = "its worker's result came cut short";
+            one.events.clear();
+        }
+
+        // the one before it in this block is final; this one owes a
+        // teardown's word when the worker leaves the block
+        if ( (slot.last != D_INTERNAL_TEST_JOB_NONE)                &&
+             (_jr.tasks[slot.last].state == DTestJobState::ended) )
+        {
+            _jr.tasks[slot.last].state = DTestJobState::final;
+        }
+
+        one.state  = DTestJobState::ended;
+        slot.last  = _task;
+        slot.task  = D_INTERNAL_TEST_JOB_NONE;
+        slot.begun = false;
+
+        if ( (test_job_failed(one.run)) ||
+             (!one.lost.empty()) )
+        {
+            test_job_count_failure(_jr);
+        }
+
+        _jr.stopping = ( (_jr.stopping) ||
+                         (one.stopped) );
+
+        if (_jr.serial == _task)
+        {
+            _jr.serial = D_INTERNAL_TEST_JOB_NONE;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Takes what a teardown added to the last test a worker ran: its
+     *        run again, and what was told of it then; it is final now.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr     the run.
+     * @param[in]     _slot   the worker's slot.
+     * @param[in]     _task   the task.
+     * @param[in]     _bytes  the message.
+     */
+    inline
+    void
+    test_job_late(
+        DTestJobRun&       _jr,
+        std::size_t        _slot,
+        std::size_t        _task,
+        const std::string& _bytes
+    )
+    {
+        DTestJobTask&  one    = _jr.tasks[_task];
+        DTestJobReader read{_bytes, 0, true};
+        DTestRun       run{};
+        std::string    events{};
+        const bool     passed = !test_job_failed(one.run);
+
+        test_job_get_run(read,
+                         run);
+        read.text(events);
+
+        // a teardown's failure, whole: the test's run as it now is
+        if ( (read.ok) &&
+             (one.lost.empty()) )
+        {
+            one.run     = run;
+            one.events += events;
+
+            if ( (passed) &&
+                 (test_job_failed(one.run)) )
+            {
+                test_job_count_failure(_jr);
+            }
+        }
+
+        one.state = DTestJobState::final;
+
+        if (_jr.workers[_slot].last == _task)
+        {
+            _jr.workers[_slot].last = D_INTERNAL_TEST_JOB_NONE;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Takes every message a worker sent whose bytes are all in.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _slot  the worker's slot.
+     */
+    inline
+    void
+    test_job_take_all(
+        DTestJobRun& _jr,
+        std::size_t  _slot
+    )
+    {
+        std::size_t taken = 0;
+
+        // each message whose bytes are all in
+        for (;;)
+        {
+            const std::string& in = _jr.workers[_slot].in;
+            DTestJobReader     read{in, taken, true};
+            const uint64_t     kind   = read.number();
+            const uint64_t     task   = read.number();
+            const uint64_t     length = read.number();
+
+            if ( (!read.ok) ||
+                 (in.size() - read.at < length) )
+            {
+                break;
+            }
+
+            const std::string bytes = in.substr(read.at,
+                                                static_cast<std::size_t>(
+                                                    length));
+            const bool        ours  = (task < _jr.tasks.size());
+
+            taken = read.at + static_cast<std::size_t>(length);
+
+            // the test's function began, with its limit, or returned
+            if (kind == static_cast<uint64_t>(DTestJobKind::begun))
+            {
+                DTestJobReader limit{bytes, 0, true};
+
+                _jr.workers[_slot].begun    = true;
+                _jr.workers[_slot].begun_ns = d_clock_ns();
+                _jr.workers[_slot].limit_ms =
+                    static_cast<unsigned long>(limit.number());
+            }
+            else if (kind == static_cast<uint64_t>(DTestJobKind::ended))
+            {
+                _jr.workers[_slot].begun = false;
+            }
+            else if ( (kind == static_cast<uint64_t>(DTestJobKind::result)) &&
+                      (ours) )
+            {
+                test_job_result(_jr,
+                                _slot,
+                                static_cast<std::size_t>(task),
+                                bytes);
+            }
+            else if ( (kind == static_cast<uint64_t>(DTestJobKind::late)) &&
+                      (ours) )
+            {
+                test_job_late(_jr,
+                              _slot,
+                              static_cast<std::size_t>(task),
+                              bytes);
+            }
+        }
+
+        // what was taken leaves the buffer
+        _jr.workers[_slot].in.erase(0,
+                                    taken);
+
+        return;
+    }
+
+    /**
+     * @brief Says whether any worker runs a test.
+     *
+     * @param[in] _jr  the run.
+     * @return `true` when one does.
+     */
+    inline
+    bool
+    test_job_busy(
+        const DTestJobRun& _jr
+    )
+    {
+        std::size_t i = 0;
+
+        for (i = 0; i < _jr.workers.size(); ++i)
+        {
+            if ( (_jr.workers[i].pid != 0) &&
+                 (_jr.workers[i].task != D_INTERNAL_TEST_JOB_NONE) )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @brief Hands out what can go now: to each idle worker the next task,
+     *        a serial one only to a run with nothing else out, and nothing
+     *        beside a serial one; starts a worker where a slot has none; and
+     *        tells the workers when there is no more.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     */
+    inline
+    void
+    test_job_hand(
+        DTestJobRun& _jr
+    )
+    {
+        std::size_t i = 0;
+
+        for (i = 0; i < _jr.workers.size(); ++i)
+        {
+            const bool more = ( (!_jr.stopping) &&
+                                (_jr.next < _jr.order.size()) );
+
+            // a slot with no worker gets one while tasks are left
+            if ( (_jr.workers[i].pid == 0)  &&
+                 (more)                     &&
+                 (!test_job_start(_jr,
+                                  i)) )
+            {
+                continue;
+            }
+
+            DTestJobSlot& slot = _jr.workers[i];
+
+            if ( (slot.pid == 0)  ||
+                 (slot.ending)    ||
+                 (slot.task != D_INTERNAL_TEST_JOB_NONE) )
+            {
+                continue;
+            }
+
+            // no more for this worker: told so, to leave
+            if ( (!more) ||
+                 ( (_jr.mode == DTestJobsMode::child) &&
+                   (slot.last != D_INTERNAL_TEST_JOB_NONE) ) )
+            {
+                slot.ending = true;
+                (void)test_job_send(slot.tasks,
+                                    DTestJobKind::end,
+                                    D_INTERNAL_TEST_JOB_NONE,
+                                    std::string());
+
+                continue;
+            }
+
+            const std::size_t task = _jr.order[_jr.next];
+
+            // a serial task waits for every other to end; nothing goes
+            // beside it
+            if ( (_jr.serial != D_INTERNAL_TEST_JOB_NONE) ||
+                 ( (_jr.tasks[task].serial) &&
+                   (test_job_busy(_jr)) ) )
+            {
+                return;
+            }
+
+            ++_jr.next;
+            _jr.tasks[task].state = DTestJobState::out;
+            slot.task             = task;
+            slot.begun            = false;
+
+            if (_jr.tasks[task].serial)
+            {
+                _jr.serial = task;
+            }
+
+            // a task the pipe would not take is lost with its worker
+            if (!test_job_send(slot.tasks,
+                               DTestJobKind::task,
+                               task,
+                               std::string()))
+            {
+                test_job_gone(_jr,
+                              i,
+                              false);
+            }
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Waits for the workers: what they send, a worker gone, or a test
+     *        at its limit, then takes what came.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     * @return `false` when no worker is left to wait for.
+     */
+    inline
+    bool
+    test_job_wait(
+        DTestJobRun& _jr
+    )
+    {
+        std::vector<struct pollfd> waits{};
+        std::vector<std::size_t>   slots{};
+        int                        wait_ms = -1;
+        const uint64_t             now     = d_clock_ns();
+        std::size_t                i       = 0;
+
+        // each live worker; the nearest limit bounds the wait
+        for (i = 0; i < _jr.workers.size(); ++i)
+        {
+            DTestJobSlot& slot = _jr.workers[i];
+
+            if (slot.pid == 0)
+            {
+                continue;
+            }
+
+            // a test at its limit: killed with its worker
+            if ( (slot.begun) &&
+                 (slot.limit_ms != 0) )
+            {
+                const uint64_t spent = (now - slot.begun_ns) / 1000000u;
+
+                if (spent >= static_cast<uint64_t>(slot.limit_ms))
+                {
+                    test_job_gone(_jr,
+                                  i,
+                                  true);
+
+                    continue;
+                }
+
+                const int left = static_cast<int>(
+                                     static_cast<uint64_t>(slot.limit_ms) -
+                                     spent);
+
+                wait_ms = ( (wait_ms < 0) ||
+                            (left < wait_ms) ) ? left : wait_ms;
+            }
+
+            struct pollfd one{};
+
+            one.fd     = slot.results;
+            one.events = POLLIN;
+            waits.push_back(one);
+            slots.push_back(i);
+        }
+
+        // no worker left
+        if (waits.empty())
+        {
+            return false;
+        }
+
+        const int ready = ::poll(waits.data(),
+                                 static_cast<nfds_t>(waits.size()),
+                                 wait_ms);
+
+        // interrupted, or a limit reached: the next wait sees to it
+        if (ready <= 0)
+        {
+            return true;
+        }
+
+        // what each worker sent, or its end
+        for (i = 0; i < waits.size(); ++i)
+        {
+            if (waits[i].revents == 0)
+            {
+                continue;
+            }
+
+            char          buffer[65536];
+            const ssize_t got = ::read(waits[i].fd,
+                                       buffer,
+                                       sizeof(buffer));
+
+            // interrupted: read again next time
+            if ( (got < 0) &&
+                 (errno == EINTR) )
+            {
+                continue;
+            }
+
+            // its end: gone, or left
+            if (got <= 0)
+            {
+                test_job_gone(_jr,
+                              slots[i],
+                              false);
+
+                continue;
+            }
+
+            _jr.workers[slots[i]].in.append(buffer,
+                                            static_cast<std::size_t>(got));
+            test_job_take_all(_jr,
+                              slots[i]);
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief Tells a block's start or end in the parent, as a run one at a
+     *        time tells it.
+     *
+     * @param[in,out] _jr     the run.
+     * @param[in]     _block  the block.
+     * @param[in]     _kind   D_TEST_EVENT_MODULE_START or _END.
+     */
+    inline
+    void
+    test_job_tell_block(
+        DTestJobRun& _jr,
+        std::size_t  _block,
+        int          _kind
+    )
+    {
+        const DBlockSpec&        b    = _jr.module->blocks[_block];
+        dj_test_suite_event_node view =
+            test_node_view(D_TEST_SUITE_NODE_BLOCK,
+                           _jr.block_ids[_block],
+                           b.name,
+                           b.descriptor,
+                           _jr.module->name,
+                           b.name);
+
+        test_tell(*_jr.control,
+                  _kind,
+                  &view);
+
+        return;
+    }
+
+    /**
+     * @brief Tells one task in the parent: its block's start as it changes,
+     *        then what its worker's test told; a lost test as a failed
+     *        check; a test the run did not reach as not run.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _task  the task.
+     */
+    inline
+    void
+    test_job_tell(
+        DTestJobRun& _jr,
+        std::size_t  _task
+    )
+    {
+        DTestJobTask&     task = _jr.tasks[_task];
+        const DBlockSpec& b    = _jr.module->blocks[task.block];
+
+        // a block opens here as the tests told change to it
+        if (_jr.block != task.block)
+        {
+            if (_jr.block != D_INTERNAL_TEST_JOB_NONE)
+            {
+                test_job_tell_block(_jr,
+                                    _jr.block,
+                                    D_TEST_EVENT_MODULE_END);
+            }
+
+            _jr.block = task.block;
+            test_job_tell_block(_jr,
+                                _jr.block,
+                                D_TEST_EVENT_MODULE_START);
+        }
+
+        // a test the run did not reach: not run, as a stopped run tells it
+        if (task.state == DTestJobState::waiting)
+        {
+            DTestScope  scope{};
+            const bool  stopped = _jr.control->stopped;
+
+            scope.module          = _jr.module;
+            scope.block           = &b;
+            _jr.control->stopped  = true;
+            task.run              = test_run_one(b.tests[task.test],
+                                                 scope,
+                                                 *_jr.opts,
+                                                 *_jr.control,
+                                                 task.id);
+            _jr.control->stopped  = stopped;
+        }
+        else if (!task.lost.empty())
+        {
+            // lost: one failed check, saying how
+            const std::string        tags = test_tags(_jr.module->tags,
+                                                      b.tags,
+                                                      b.tests[task.test].tags);
+            dj_test_suite_event_node view =
+                test_node_view(D_TEST_SUITE_NODE_TEST,
+                               task.id,
+                               b.tests[task.test].name,
+                               b.tests[task.test].descriptor,
+                               _jr.module->name,
+                               b.name);
+            dj_test_suite_event_check check{};
+
+            view.tags = (tags.empty()) ? nullptr : tags.c_str();
+            test_tell(*_jr.control,
+                      D_TEST_EVENT_TEST_START,
+                      &view);
+            view.checks        = 1;
+            view.checks_failed = 1;
+            check.node         = &view;
+            check.text         = task.lost.c_str();
+            test_tell(*_jr.control,
+                      D_TEST_EVENT_CHECK_FAILED,
+                      &check);
+            test_tell(*_jr.control,
+                      D_TEST_EVENT_TEST_FAILED,
+                      &view);
+            test_tell(*_jr.control,
+                      D_TEST_EVENT_TEST_END,
+                      &view);
+            task.run               = DTestRun{};
+            task.run.status        = DTestStatus::failed;
+            task.run.checks        = 1;
+            task.run.checks_failed = 1;
+            task.run.said.push_back("FAIL " + task.lost);
+
+            if (!task.kept.empty())
+            {
+                task.run.said.push_back("kept its temporary directory: " +
+                                        task.kept);
+            }
+        }
+        else if (!test_job_tell_events(task.events,
+                                       *_jr.control))
+        {
+            task.run.said.push_back("what its worker told came cut short");
+        }
+
+        _jr.run->blocks[task.block][task.test] = task.run;
+        task.state                              = DTestJobState::told;
+
+        return;
+    }
+
+    /**
+     * @brief Tells what is ready: in the run's order, each task once those
+     *        before it are told; or each as it becomes final. A task never
+     *        handed out is told once the run will hand out no more.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr   the run.
+     * @param[in]     _all  whether every task is told now, the run being
+     *                      over.
+     */
+    inline
+    void
+    test_job_report(
+        DTestJobRun& _jr,
+        bool         _all
+    )
+    {
+        const bool ended = (run_jobs_report(*_jr.opts) ==
+                            DTestJobsReport::ended);
+
+        // as each ends, apart from the run's order
+        if ( (ended) &&
+             (!_all) )
+        {
+            std::size_t i = 0;
+
+            for (i = 0; i < _jr.tasks.size(); ++i)
+            {
+                if (_jr.tasks[i].state == DTestJobState::final)
+                {
+                    test_job_tell(_jr,
+                                  i);
+                }
+            }
+
+            return;
+        }
+
+        // in the run's order
+        while (_jr.told < _jr.tasks.size())
+        {
+            DTestJobTask& task  = _jr.tasks[_jr.told];
+            const bool    ready = ( (task.state == DTestJobState::final)  ||
+                                    (task.state == DTestJobState::told)   ||
+                                    ( (task.state ==
+                                       DTestJobState::waiting) &&
+                                      (_jr.stopping) )                    ||
+                                    (_all) );
+
+            if (!ready)
+            {
+                return;
+            }
+
+            if (task.state != DTestJobState::told)
+            {
+                test_job_tell(_jr,
+                              _jr.told);
+            }
+
+            ++_jr.told;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief The hand-out order: a block at a time, in the run's order; in
+     *        a block the longest first by the state file's last times, where
+     *        the options ask and the run keeps them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     */
+    inline
+    void
+    test_job_order(
+        DTestJobRun& _jr
+    )
+    {
+        const bool  longest = (run_jobs_order(*_jr.opts) ==
+                               DTestJobsOrder::longest);
+        std::size_t i       = 0;
+
+        _jr.order.resize(_jr.tasks.size());
+
+        for (i = 0; i < _jr.tasks.size(); ++i)
+        {
+            _jr.order[i] = i;
+        }
+
+        if (!longest)
+        {
+            return;
+        }
+
+        // within each block, longest first; one with no time keeps its place
+        // after those with one, a stable insertion sort
+        for (i = 1; i < _jr.order.size(); ++i)
+        {
+            const std::size_t one = _jr.order[i];
+            std::size_t       j   = i;
+
+            while ( (j > 0)                 &&
+                    (_jr.tasks[_jr.order[j - 1]].block ==
+                     _jr.tasks[one].block)  &&
+                    (_jr.tasks[_jr.order[j - 1]].last_ns <
+                     _jr.tasks[one].last_ns) )
+            {
+                _jr.order[j] = _jr.order[j - 1];
+                --j;
+            }
+
+            _jr.order[j] = one;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Plans a module's jobs run: each selected test a task, with the
+     *        id a run one at a time gives it, its block's id before its
+     *        block's tests', and whether it is tagged to run alone.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run, its module's id taken.
+     */
+    inline
+    void
+    test_job_plan(
+        DTestJobRun& _jr
+    )
+    {
+        const DModuleSpec& module = *_jr.module;
+        std::size_t        bi     = 0;
+
+        _jr.block_ids.assign(module.blocks.size(),
+                             D_INTERNAL_TEST_JOB_NONE);
+
+        for (bi = 0; bi < module.blocks.size(); ++bi)
+        {
+            const DBlockSpec& b  = module.blocks[bi];
+            std::size_t       ti = 0;
+
+            if (!block_selected(*_jr.run,
+                                bi))
+            {
+                continue;
+            }
+
+            _jr.block_ids[bi] = _jr.control->next_id++;
+
+            for (ti = 0; ti < b.tests.size(); ++ti)
+            {
+                if (!_jr.run->blocks[bi][ti].selected)
+                {
+                    continue;
+                }
+
+                DTestJobTask      task{};
+                const std::string tags = test_tags(module.tags,
+                                                   b.tags,
+                                                   b.tests[ti].tags);
+
+                task.block  = bi;
+                task.test   = ti;
+                task.id     = _jr.control->next_id++;
+                task.serial = (d_test_has_tag(tags.c_str(),
+                                              D_TEST_JOBS_SERIAL,
+                                              sizeof(D_TEST_JOBS_SERIAL) -
+                                                  1u) != 0);
+                _jr.tasks.push_back(task);
+            }
+        }
+
+        return;
+    }
+
+    /**
+     * @brief A module's tests run side by side (c/test_jobs.h): planned with
+     *        the ids a run one at a time gives, handed to worker processes a
+     *        block at a time, and told in the run's order or as they end;
+     *        the module's start and end told here, its hooks run in the
+     *        workers.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, its selection made.
+     * @param[in]     _module   the module.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control.
+     * @param[in]     _jobs     how many at a time.
+     * @param[in]     _mode     pool or child.
+     */
+    inline
+    void
+    test_jobs_module(
+        DModuleRun&           _run,
+        const DModuleSpec&    _module,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control,
+        std::size_t           _jobs,
+        DTestJobsMode         _mode
+    )
+    {
+        DTestJobRun       jr{};
+        const std::size_t module_id = _control.next_id++;
+
+        jr.run     = &_run;
+        jr.module  = &_module;
+        jr.opts    = &_opts;
+        jr.control = &_control;
+        jr.mode    = _mode;
+        test_job_plan(jr);
+
+        dj_test_suite_event_node module_view =
+            test_node_view(D_TEST_SUITE_NODE_MODULE,
+                           module_id,
+                           _module.name,
+                           _module.descriptor,
+                           _module.name,
+                           nullptr);
+
+        test_tell(_control,
+                  D_TEST_EVENT_MODULE_START,
+                  &module_view);
+        test_job_order(jr);
+        jr.workers.resize((_jobs < jr.tasks.size()) ? _jobs
+                                                    : jr.tasks.size());
+
+        struct sigaction quiet{};
+        struct sigaction before{};
+
+        // a worker's end is read, not a signal that ends the run
+        quiet.sa_handler = SIG_IGN;
+        sigemptyset(&quiet.sa_mask);
+        (void)::sigaction(SIGPIPE,
+                          &quiet,
+                          &before);
+
+        // hand out, wait, tell, until no worker is left
+        do
+        {
+            test_job_hand(jr);
+            test_job_report(jr,
+                            false);
+        }
+        while (test_job_wait(jr));
+
+        // a test no worker could be started for fails as lost
+        for (DTestJobTask& task : jr.tasks)
+        {
+            if ( (task.state == DTestJobState::waiting) &&
+                 (!jr.stopping) )
+            {
+                task.lost  = "no worker could be started for it";
+                task.state = DTestJobState::final;
+                test_job_count_failure(jr);
+            }
+        }
+
+        test_job_report(jr,
+                        true);
+        (void)::sigaction(SIGPIPE,
+                          &before,
+                          nullptr);
+
+        // the last block told ends, then the module
+        if (jr.block != D_INTERNAL_TEST_JOB_NONE)
+        {
+            test_job_tell_block(jr,
+                                jr.block,
+                                D_TEST_EVENT_MODULE_END);
+        }
+
+        test_tell(_control,
+                  D_TEST_EVENT_MODULE_END,
+                  &module_view);
+        _control.stopped = ( (_control.stopped) ||
+                             (jr.stopping) );
+
+        // what the workers kept stays after the run (c/test_scope.h)
+        d_test_scope_workers_ended();
+
+        return;
+    }
+
+    /**
+     * @brief Runs a module's tests side by side, when the options ask for
+     *        more than one job and the run has not stopped.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, its selection made.
+     * @param[in]     _module   the module.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control.
+     * @return `true` when it ran them; `false` for a run one at a time.
+     */
+    inline
+    bool
+    test_jobs_took(
+        DModuleRun&           _run,
+        const DModuleSpec&    _module,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control
+    )
+    {
+        DTestJobsMode     mode = DTestJobsMode::pool;
+        std::string       why{};
+        const std::size_t jobs = test_jobs_count(_opts,
+                                                 mode,
+                                                 why);
+
+        if ( (jobs <= 1u) ||
+             (_control.stopped) )
+        {
+            return false;
+        }
+
+        test_jobs_module(_run,
+                         _module,
+                         _opts,
+                         _control,
+                         jobs,
+                         mode);
+
+        return true;
+    }
+
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_JOBS
+
 NS_END  // internal
 
 /**
@@ -5279,6 +7608,17 @@ run_module_tests(
     {
         return run;
     }
+
+#if D_TEST_SUITE_HAS_JOBS
+    // a jobs run: its tests side by side in workers (c/test_jobs.h)
+    if (internal::test_jobs_took(run,
+                                 _module,
+                                 _opts,
+                                 _control))
+    {
+        return run;
+    }
+#endif  // D_TEST_SUITE_HAS_JOBS
 
     const std::size_t        module_id = _control.next_id++;
     dj_test_suite_event_node module_view =
@@ -8474,6 +10814,25 @@ NS_INTERNAL
                           static_cast<unsigned long>(_seed));
         }
 
+        // a run that asked for jobs and takes one says why, as the C face
+        // says it (c/test_jobs.h)
+        {
+            DTestJobsMode mode = DTestJobsMode::pool;
+            std::string   why{};
+
+            (void)test_jobs_count(_opts,
+                                  mode,
+                                  why);
+
+            if (!why.empty())
+            {
+                write_reportf(_opts,
+                              stdout,
+                              "jobs:    one at a time: %s\n",
+                              why.c_str());
+            }
+        }
+
         each.reserve(_modules.size());
         test_tell(control,
                   D_TEST_EVENT_SESSION_START,
@@ -9227,6 +11586,10 @@ NS_INTERNAL
         c.deny            = run_deny(_opts).c_str();
         c.list_probes     = run_list_probes(_opts);
         c.unknown_probe_fails = run_unknown_probe_fails(_opts);
+        c.jobs            = run_jobs(_opts);
+        c.jobs_mode       = static_cast<int>(run_jobs_mode(_opts));
+        c.jobs_report     = static_cast<int>(run_jobs_report(_opts));
+        c.jobs_order      = static_cast<int>(run_jobs_order(_opts));
 
         return c;
     }
@@ -9329,6 +11692,12 @@ NS_INTERNAL
 
         _opts.unknown_probe_fails = _c.unknown_probe_fails;
         _opts.list_probes         = _c.list_probes;
+
+        // the jobs: how many, how they run, how they are told, the order
+        _opts.jobs        = _c.jobs;
+        _opts.jobs_mode   = static_cast<DTestJobsMode>(_c.jobs_mode);
+        _opts.jobs_report = static_cast<DTestJobsReport>(_c.jobs_report);
+        _opts.jobs_order  = static_cast<DTestJobsOrder>(_c.jobs_order);
 
         // the filter, copied
         if (_c.filter != nullptr)
