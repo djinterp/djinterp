@@ -171,6 +171,7 @@ TABLE OF CONTENTS
          2.  D_TEST_STATE_PASSED
          3.  D_TEST_STATE_FAILED
          4.  D_TEST_STATE_SKIPPED
+         5.  D_TEST_STATE_FLAKY
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -655,6 +656,12 @@ struct dj_ostream;
 //   constant: the test was skipped when it last ran.
 #define D_TEST_STATE_SKIPPED  3
 
+// 1.17.5
+// D_TEST_STATE_FLAKY
+//   constant: the test failed when it last ran, then passed when tried
+// again (D_TEST_OUTCOME_FLAKY).
+#define D_TEST_STATE_FLAKY    4
+
 
 //==============================================================================
 // 2.  TYPES
@@ -686,6 +693,8 @@ struct dj_test_summary
     size_t tests_xfail;     // of the skipped, failures that were expected
     size_t tests_xpass;     // tests expected to fail that passed
     size_t tests_unsup;     // of the skipped, tests that did not apply
+    size_t tests_flaky;     // tests that failed, then passed when retried
+    size_t tests_quarantined;  // of the skipped, failures in quarantine
 };
 
 // 2.2    Options
@@ -873,6 +882,8 @@ struct dj_test_suite_event_node
     int         outcome;        // D_TEST_OUTCOME_* (test_marks.h), at its end
     const char* tags;           // a test's tags, its block's and module's
                                 // with them; may be NULL
+    size_t      attempts;       // the runs a test took past its first
+                                // (--retries), at its end
 };
 
 // 2.6.2
@@ -1615,9 +1626,10 @@ d_test_suite_take_stop(void);
     // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
     // report_junit, report_tap, report_json, state, rerun_failed,
     // failed_first, value_width, xpass_fails, each, snapshot,
-    // snapshot_path and snapshot_redact. A time limit's mode the build has
-    // not got is an unbuilt value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  36u
+    // snapshot_path, snapshot_redact, retries, flaky_fails and quarantine.
+    // A time limit's mode the build has not got is an unbuilt value: binding
+    // it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  39u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -2271,13 +2283,17 @@ d_test_seed(
 // 3.16   Memory between runs
 //------------------------------------------------------------------------------
 // A state file keeps each test's last result and time by its path, as text: a
-// first line, "djinterp-test-state 1", then a line a test, its result
-// (passed, failed or skipped), its time in nanoseconds (0 for none) and its
-// path, a backslash written as two and a line break as \n. With a state file
-// (--state=PATH) a run reads it as it starts and writes it again when it
-// ends: each test the run ended takes its new result, and its new time when
-// it was timed; a test that failed in any run of a repeated run stays failed;
-// every other line stays as it was, a test the run stopped before too. With
+// first line, "djinterp-test-state 2", then a line a test, its result
+// (passed, failed, skipped, or flaky: failed, then passed when run again),
+// its time in nanoseconds (0 for none) and its path, a backslash written as
+// two and a line break as \n. A file whose first line is the first
+// version's, "djinterp-test-state 1", which had no flaky, reads the same.
+// With a state file (--state=PATH) a run reads it as it starts and writes it
+// again when it ends: each test the run ended takes its new result, and its
+// new time when it was timed; a test that failed in any run of a repeated
+// run stays failed, and one flaky in any stays flaky unless another failed;
+// every other line stays as it was, a test the run stopped before too. A
+// flaky test is no failure: rerun_failed leaves it out. With
 // rerun_failed on (--rerun-failed) the run takes only the tests the file
 // says failed, and every test when none did; with failed_first on
 // (--failed-first) it runs them first: at each level, the modules, blocks
@@ -2332,13 +2348,14 @@ d_test_state_free(
  *
  * @param[in,out] _state       the state.
  * @param[in]     _path        the test's path, module/block/test.
- * @param[in]     _result      D_TEST_STATE_PASSED, D_TEST_STATE_FAILED or
- *                             D_TEST_STATE_SKIPPED; anything else is
- *                             ignored.
+ * @param[in]     _result      D_TEST_STATE_PASSED, D_TEST_STATE_FAILED,
+ *                             D_TEST_STATE_SKIPPED or D_TEST_STATE_FLAKY;
+ *                             anything else is ignored.
  * @param[in]     _elapsed_ns  its time; 0 for untimed, which keeps the time
  *                             it had.
  *
- * A failure the state was given stays, whatever the same test does after.
+ * A failure the state was given stays, whatever the same test does after;
+ * flakiness stays, unless a failure follows.
  */
 void
 d_test_state_record(
@@ -2355,7 +2372,8 @@ d_test_state_record(
  * @param[in]  _path        the test's path.
  * @param[out] _elapsed_ns  receives its time, 0 for none; may be `NULL`.
  * @return D_TEST_STATE_PASSED, D_TEST_STATE_FAILED, D_TEST_STATE_SKIPPED,
- *         or D_TEST_STATE_NONE when the file had no line for it.
+ *         D_TEST_STATE_FLAKY, or D_TEST_STATE_NONE when the file had no
+ *         line for it.
  */
 int
 d_test_state_last(

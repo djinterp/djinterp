@@ -41,6 +41,7 @@ TABLE OF CONTENTS
     11. Cases from a table
     12. Snapshots
     13. Tolerances and matchers
+    14. Retries and quarantine
 3.  SPEC
     ----
     1.  The provider
@@ -273,6 +274,12 @@ bool tests_suite_match_cpp_matchers();
 
 bool tests_suite_match_cpp_run();
 
+// 2.14   Retries and quarantine
+//------------------------------------------------------------------------------
+bool tests_suite_flaky_cpp_retries();
+
+bool tests_suite_flaky_cpp_quarantine();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -441,6 +448,16 @@ suite_spec()
                                 "each matcher's verdict and description"),
                     D_TEST_CASE(tests_suite_match_cpp_run,
                                 "a failing match's line and value")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "flaky",
+                "retries, flaky tests and quarantine under the runner",
+                {
+                    D_TEST_CASE(tests_suite_flaky_cpp_retries,
+                                "a failing test run again, its hooks too"),
+                    D_TEST_CASE(tests_suite_flaky_cpp_quarantine,
+                                "a failure in quarantine, told as skipped")
                 }
             }
         }

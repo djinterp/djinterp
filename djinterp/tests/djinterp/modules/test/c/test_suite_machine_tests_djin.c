@@ -58,7 +58,7 @@
         "report_junit", "report_tap",      "report_json",  "state",
         "rerun_failed", "failed_first",    "value_width",  "xpass_fails",
         "each",         "snapshot",        "snapshot_path",
-        "snapshot_redact"
+        "snapshot_redact", "retries",      "flaky_fails",  "quarantine"
     };
 
     /**
@@ -170,14 +170,19 @@
                       _b->snapshot_path))                      &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->snapshot_redact,
-                      _b->snapshot_redact)) );
+                      _b->snapshot_redact))                    &&
+                 (_a->retries == _b->retries)                  &&
+                 (_a->flaky_fails == _b->flaky_fails)          &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->quarantine,
+                      _b->quarantine)) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 36 rows, named as the options' members, in the documented order
+      - 39 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list and rerun_failed have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -194,7 +199,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 36u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 39u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -247,6 +252,12 @@
                         (vars[23].maximum == 4294967295) );
         D_TEST_REQUIRE(vars[23].integer ==
                        (int64_t)D_INTERNAL_TEST_SUITE_SEED);
+        D_TEST_REQUIRE( (vars[36].minimum == 0) &&
+                        (vars[36].maximum == 100) );
+        D_TEST_REQUIRE(vars[36].integer ==
+                       (int64_t)D_INTERNAL_TEST_SUITE_RETRIES);
+        D_TEST_REQUIRE(vars[37].integer ==
+                       (int64_t)D_INTERNAL_TEST_SUITE_FLAKY_FAILS);
 
         D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
                                                                  &storage,
@@ -337,7 +348,9 @@
             "rerun_failed=true",    "failed_first=true",
             "value_width=40",       "xpass_fails=false",
             "each=loop",            "snapshot=pending",
-            "snapshot_path={name}", "snapshot_redact=#=N"
+            "snapshot_path={name}", "snapshot_redact=#=N",
+            "retries=3",            "flaky_fails=true",
+            "quarantine=net/*"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -405,6 +418,9 @@
         D_TEST_REQUIRE(read.snapshot == D_TEST_SNAPSHOT_PENDING);
         D_TEST_REQUIRE(strcmp(read.snapshot_path, "{name}") == 0);
         D_TEST_REQUIRE(strcmp(read.snapshot_redact, "#=N") == 0);
+        D_TEST_REQUIRE(read.retries == 3u);
+        D_TEST_REQUIRE(read.flaky_fails);
+        D_TEST_REQUIRE(strcmp(read.quarantine, "net/*") == 0);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

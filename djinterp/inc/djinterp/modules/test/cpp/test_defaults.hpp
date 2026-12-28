@@ -992,6 +992,7 @@ struct DTestRun
     std::size_t              checks_updated = 0;      // texts rewritten
     std::string              skip_reason;             // a skip's reason
     int                      outcome        = 0;      // D_TEST_OUTCOME_*
+    std::size_t              attempts       = 0;      // runs past its first
 };
 
 // DModuleRun
@@ -1356,7 +1357,10 @@ NS_INTERNAL
               xfail_reason(),
               unsupported(false),
               outcome(0),
-              snapshots(0)
+              snapshots(0),
+              attempts(0),
+              after_each_done(false),
+              first()
         {
             lock.clear();
         }
@@ -1439,6 +1443,10 @@ NS_INTERNAL
         bool                         unsupported;   // marked not applying
         int                          outcome;  // D_TEST_OUTCOME_*, settled
         std::size_t                  snapshots;  // unnamed snapshots checked
+        std::size_t                  attempts;   // runs past its first
+        bool                         after_each_done;  // ran between them
+        std::string                  first;  // the attempt's first failed
+                                             // check, "TEXT at FILE:LINE"
     };
 
     /**
@@ -1512,6 +1520,20 @@ NS_INTERNAL
         _tally.failed.fetch_add(1,
                                 std::memory_order_relaxed);
         _tally.said.push_back(static_cast<std::string&&>(line));
+
+        // the attempt's first failure, for a flaky test's note
+        if (_tally.first.empty())
+        {
+            _tally.first = (_text != nullptr) ? _text : "";
+
+            if (_file != nullptr)
+            {
+                _tally.first += " at ";
+                _tally.first += _file;
+                _tally.first += ':';
+                _tally.first += std::to_string(_line);
+            }
+        }
 
         // its values, a line each beneath it
         if (shown != nullptr)
@@ -2309,10 +2331,11 @@ NS_INTERNAL
             _run.skip_reason = _tally.reason;
         }
 
-        _run.status  = (_tally.skipped)          ? DTestStatus::skipped
-                     : (_run.checks_failed != 0) ? DTestStatus::failed
-                                                 : DTestStatus::passed;
-        _run.outcome = _tally.outcome;
+        _run.status   = (_tally.skipped)          ? DTestStatus::skipped
+                      : (_run.checks_failed != 0) ? DTestStatus::failed
+                                                  : DTestStatus::passed;
+        _run.outcome  = _tally.outcome;
+        _run.attempts = _tally.attempts;
 
         return;
     }
@@ -3592,6 +3615,93 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Runs one attempt of a test past its before_each: the test under
+     *        its time limit (after, the watchdog's, or in a child process),
+     *        its clock, and its checks settled.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _test     the test's row.
+     * @param[in]     _scope    where it runs.
+     * @param[in,out] _control  the run's control.
+     * @param[in]     _limit    its time limit in milliseconds; 0 for none.
+     * @param[in]     _mode     the run's time limit mode.
+     * @param[in,out] _tally    the test's tally.
+     * @param[in,out] _run      the test's run.
+     * @param[out]    _elapsed  its time in nanoseconds, when it was clocked.
+     */
+    inline
+    void
+    test_run_attempt(
+        const DTestSpec&      _test,
+        const DTestScope&     _scope,
+        DTestRunControl&      _control,
+        unsigned long         _limit,
+        DTestTimeoutMode      _mode,
+        DTestRunTally&        _tally,
+        DTestRun&             _run,
+        uint64_t&             _elapsed
+    )
+    {
+        const std::size_t updated  = d_test_suite_updated_count();
+        const bool        clocked  = ( (_run.timed) ||
+                                       (_limit != 0) );
+        const uint64_t    started  = (clocked) ? d_clock_ns() : 0u;
+        bool              alone    = false;
+        bool              returned = true;
+
+#if D_TEST_SUITE_HAS_ISOLATE
+        // a child process of its own, held to its limit
+        if (_mode == DTestTimeoutMode::isolate)
+        {
+            alone = test_isolated(_test,
+                                  _limit,
+                                  _tally,
+                                  _run,
+                                  _control,
+                                  returned);
+        }
+#endif  // D_TEST_SUITE_HAS_ISOLATE
+
+        // here, unless a child ran it
+        if (!alone)
+        {
+            returned = test_run_called(_test,
+                                       _scope,
+                                       _mode,
+                                       _limit,
+                                       _control,
+                                       _tally);
+            _run.checks_updated = d_test_suite_updated_count() - updated;
+        }
+
+        // its clock stops first, so the hooks after it are not its
+        if (clocked)
+        {
+            const uint64_t ended = d_clock_ns();
+
+            _elapsed = (ended >= started) ? (ended - started) : 0u;
+        }
+
+        // a timed run keeps it
+        if (_run.timed)
+        {
+            _run.elapsed_ns = static_cast<double>(_elapsed);
+        }
+
+        test_run_finish(_tally,
+                        returned);
+
+        // a stop the test asked for
+        if (d_test_suite_take_stop())
+        {
+            _control.stopped = true;
+        }
+
+        return;
+    }
+
+    /**
      * @brief Runs a test that is to run: its block's before_each, then the
      *        test under its time limit (after, the watchdog's, or in a child
      *        process), its clock, and its checks settled.
@@ -3657,60 +3767,14 @@ NS_INTERNAL
             return false;
         }
 
-        const std::size_t updated  = d_test_suite_updated_count();
-        const bool        clocked  = ( (_run.timed) ||
-                                       (_limit != 0) );
-        const uint64_t    started  = (clocked) ? d_clock_ns() : 0u;
-        bool              alone    = false;
-        bool              returned = true;
-
-#if D_TEST_SUITE_HAS_ISOLATE
-        // a child process of its own, held to its limit
-        if (_mode == DTestTimeoutMode::isolate)
-        {
-            alone = test_isolated(_test,
-                                  _limit,
-                                  _tally,
-                                  _run,
-                                  _control,
-                                  returned);
-        }
-#endif  // D_TEST_SUITE_HAS_ISOLATE
-
-        // here, unless a child ran it
-        if (!alone)
-        {
-            returned = test_run_called(_test,
-                                       _scope,
-                                       _mode,
-                                       _limit,
-                                       _control,
-                                       _tally);
-            _run.checks_updated = d_test_suite_updated_count() - updated;
-        }
-
-        // its clock stops first, so the hooks after it are not its
-        if (clocked)
-        {
-            const uint64_t ended = d_clock_ns();
-
-            _elapsed = (ended >= started) ? (ended - started) : 0u;
-        }
-
-        // a timed run keeps it
-        if (_run.timed)
-        {
-            _run.elapsed_ns = static_cast<double>(_elapsed);
-        }
-
-        test_run_finish(_tally,
-                        returned);
-
-        // a stop the test asked for
-        if (d_test_suite_take_stop())
-        {
-            _control.stopped = true;
-        }
+        test_run_attempt(_test,
+                         _scope,
+                         _control,
+                         _limit,
+                         _mode,
+                         _tally,
+                         _run,
+                         _elapsed);
 
         return true;
     }
@@ -3769,6 +3833,7 @@ NS_INTERNAL
         _view.elapsed_ns    = static_cast<double>(_elapsed);
         _view.not_run       = _run.not_run;
         _view.outcome       = _run.outcome;
+        _view.attempts      = _run.attempts;
 
         const int verdict = (_view.skipped)
                                 ? D_TEST_EVENT_TEST_SKIPPED
@@ -3904,6 +3969,382 @@ NS_INTERNAL
         return false;
     }
 
+    // DTestAttempt
+    //   struct: where a test stood before its first attempt, so that each
+    // retry starts from there (c/test_marks.h): the lines it had said, which
+    // an attempt's follow; and its first failure, which a flaky test's note
+    // names.
+    struct DTestAttempt
+    {
+        std::size_t said = 0;  // its lines: an attempt's come after them
+        std::string first;     // its first failure, "TEXT at FILE:LINE"
+    };
+
+    /**
+     * @brief Whether a test's attempt failed: a failed check, or a return
+     *        past its time limit; a skip is no failure.
+     *
+     * @param[in] _tally    the test's tally.
+     * @param[in] _limit    its time limit in milliseconds; 0 for none.
+     * @param[in] _mode     the run's time limit mode.
+     * @param[in] _elapsed  the attempt's time in nanoseconds.
+     * @return `true` when the attempt failed.
+     */
+    inline
+    bool
+    test_attempt_failed(
+        const DTestRunTally& _tally,
+        unsigned long        _limit,
+        DTestTimeoutMode     _mode,
+        uint64_t             _elapsed
+    )
+    {
+        return ( (!_tally.skipped) &&
+                 ( (_tally.failed.load(std::memory_order_relaxed) != 0) ||
+                   ( (_limit != 0)                         &&
+                     (_mode != DTestTimeoutMode::isolate)  &&
+                     (_elapsed > static_cast<uint64_t>(_limit) *
+                                 1000000u) ) ) );
+    }
+
+    /**
+     * @brief Notes a hook that failed between a test's attempts: the retries
+     *        end there, and its last attempt's failure stands.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally    the test's tally.
+     * @param[in]     _scope    where it runs.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control.
+     * @param[in]     _what     "after_each" or "before_each".
+     */
+    inline
+    void
+    test_retry_hook_failed(
+        DTestRunTally&        _tally,
+        const DTestScope&     _scope,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control,
+        const char*           _what
+    )
+    {
+        const std::string text = test_hook_text(_what,
+                                                "block",
+                                                _scope.block->name);
+
+        // its after_each has run, and is not run again as the test ends
+        _tally.after_each_done = true;
+
+        // a failed after_each is a failed check of the test's; a failed
+        // before_each, a note, as no attempt followed it
+        if (std::strcmp(_what,
+                        "after_each") == 0)
+        {
+            test_run_fail(_tally,
+                          text.c_str(),
+                          nullptr,
+                          nullptr,
+                          0);
+
+            return;
+        }
+
+        _tally.say(text + " before attempt " +
+                       std::to_string(_tally.attempts + 2u) +
+                       ": the test's failure stands",
+                   false);
+
+        // with stop, the run ends
+        if (run_hook_failure(_opts) == DTestHookFailure::stop)
+        {
+            _control.stopped = true;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief After a test's attempt, whether it runs again, as the C face's
+     *        suite does (c/test_marks.h): a failure with retries left, not a
+     *        skip, an expected failure, or a stopped run; then runs it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _test     the test's row.
+     * @param[in]     _scope    where it runs.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control.
+     * @param[in]     _limit    its time limit in milliseconds; 0 for none.
+     * @param[in]     _mode     the run's time limit mode.
+     * @param[in,out] _tally    the test's tally.
+     * @param[in,out] _run      the test's run.
+     * @param[in,out] _at       where it stood; its first failure is kept.
+     * @param[in,out] _depth    its scope, ended and opened again.
+     * @param[in,out] _leaks    its leak mark, taken again.
+     * @param[in,out] _elapsed  the attempt's time in nanoseconds.
+     * @return `true` when it ran again.
+     *
+     * Between a failed attempt and the next: the failed one's after_each,
+     * its scope ended, its directory kept as a failure's, and the next one's
+     * opened with a new leak mark, the next one's before_each; only then is
+     * the test put back as it stood, the hook's own checks kept, so a hook
+     * that fails leaves the last attempt's failure standing.
+     */
+    inline
+    bool
+    test_run_retry(
+        const DTestSpec&      _test,
+        const DTestScope&     _scope,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control,
+        unsigned long         _limit,
+        DTestTimeoutMode      _mode,
+        DTestRunTally&        _tally,
+        DTestRun&             _run,
+        DTestAttempt&         _at,
+        std::size_t&          _depth,
+        std::size_t&          _leaks,
+        uint64_t&             _elapsed
+    )
+    {
+        // a pass, a skip, an expected failure, no retry left, or a run that
+        // has stopped
+        if ( (!test_attempt_failed(_tally,
+                                   _limit,
+                                   _mode,
+                                   _elapsed))         ||
+             (_tally.xfail)                           ||
+             (_tally.attempts >= run_retries(_opts))  ||
+             (_control.stopped) )
+        {
+            return false;
+        }
+
+        // the first failure, for a flaky test's note
+        if (_at.first.empty())
+        {
+            _at.first = (_tally.first.empty()) ? "its time limit"
+                                               : _tally.first;
+        }
+
+        // the failed attempt's after_each
+        if (!test_hook_held(_scope.block->after_each,
+                            _tally))
+        {
+            test_retry_hook_failed(_tally,
+                                   _scope,
+                                   _opts,
+                                   _control,
+                                   "after_each");
+
+            return false;
+        }
+
+        // its scope ends, and the next one's opens, with a new leak mark
+        const char* const dir  = d_test_scope_close(
+                                     _depth,
+                                     true,
+                                     static_cast<int>(run_keep_temp(_opts)));
+        const std::string kept = (dir != nullptr) ? dir : "";
+
+        _leaks             = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
+        _control.leak_mark = _leaks;
+        _depth             = d_test_scope_open();
+
+        const std::size_t said   = _tally.said.size();
+        const std::size_t checks = _tally.checks.load();
+        const std::size_t failed = _tally.failed.load();
+
+        // the next attempt's before_each
+        if (!test_hook_held(_scope.block->before_each,
+                            _tally))
+        {
+            test_retry_hook_failed(_tally,
+                                   _scope,
+                                   _opts,
+                                   _control,
+                                   "before_each");
+
+            // the directory kept, named
+            if (!kept.empty())
+            {
+                _tally.say("kept its temporary directory: " + kept,
+                           false);
+            }
+
+            return false;
+        }
+
+        // the test as it stood before its first attempt, with what the hook
+        // has said and checked
+        _tally.said.erase(_tally.said.begin() +
+                              static_cast<std::ptrdiff_t>(_at.said),
+                          _tally.said.begin() +
+                              static_cast<std::ptrdiff_t>(said));
+        _tally.checks.store(_tally.checks.load() - checks);
+        _tally.failed.store(_tally.failed.load() - failed);
+        _tally.snapshots = 0;
+        _tally.planned   = false;
+        _tally.plan      = 0;
+        _tally.first.clear();
+        ++_tally.attempts;
+
+        // the failed attempt's directory, named in a line the next retries
+        // keep
+        if (!kept.empty())
+        {
+            _tally.said.insert(_tally.said.begin() +
+                                   static_cast<std::ptrdiff_t>(_at.said),
+                               "attempt " +
+                                   std::to_string(_tally.attempts) +
+                                   " kept its temporary directory: " + kept);
+            ++_at.said;
+        }
+
+        test_run_attempt(_test,
+                         _scope,
+                         _control,
+                         _limit,
+                         _mode,
+                         _tally,
+                         _run,
+                         _elapsed);
+
+        return true;
+    }
+
+    /**
+     * @brief Settles a test that ran more than once, as the C face's suite
+     *        does: one that passes at last is flaky, failed with a check of
+     *        its own as the options' flaky_fails says, or passed with a note
+     *        naming its first failure; one that failed each time says so in
+     *        a note.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally    the test's tally.
+     * @param[in]     _at       where it stood, and its first failure.
+     * @param[in]     _opts     the options.
+     * @param[in]     _limit    its time limit in milliseconds; 0 for none.
+     * @param[in]     _mode     the run's time limit mode.
+     * @param[in]     _elapsed  its last attempt's time in nanoseconds.
+     */
+    inline
+    void
+    test_run_settle_flaky(
+        DTestRunTally&        _tally,
+        const DTestAttempt&   _at,
+        const DTestOptionSet& _opts,
+        unsigned long         _limit,
+        DTestTimeoutMode      _mode,
+        uint64_t              _elapsed
+    )
+    {
+        const std::string first = (_at.first.empty())
+                                      ? std::string("its first attempt")
+                                      : _at.first;
+
+        // run once, or skipped
+        if ( (_tally.attempts == 0) ||
+             (_tally.skipped) )
+        {
+            return;
+        }
+
+        // failing still: each attempt failed
+        if (test_attempt_failed(_tally,
+                                _limit,
+                                _mode,
+                                _elapsed))
+        {
+            _tally.say("failed on each of its " +
+                           std::to_string(_tally.attempts + 1u) +
+                           " attempts; its first failure: " + first,
+                       false);
+
+            return;
+        }
+
+        const std::string text = "the test failed, then passed on attempt " +
+                                 std::to_string(_tally.attempts + 1u) +
+                                 " of " +
+                                 std::to_string(run_retries(_opts) + 1u);
+
+        _tally.outcome = D_TEST_OUTCOME_FLAKY;
+
+        // a flaky test fails the run, when the options say
+        if (run_flaky_fails(_opts))
+        {
+            test_run_fail(_tally,
+                          text.c_str(),
+                          (_at.first.empty()) ? nullptr : _at.first.c_str(),
+                          nullptr,
+                          0);
+
+            return;
+        }
+
+        _tally.say("flaky: " + text + "; its first failure: " + first,
+                   false);
+
+        return;
+    }
+
+    /**
+     * @brief Settles a failure in quarantine, as the C face's suite does
+     *        (c/test_marks.h): told as skipped, "quarantined:" and its first
+     *        failed check, its lines kept.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally  the test's tally.
+     * @param[in]     _test   the test's row.
+     * @param[in]     _scope  where it runs.
+     * @param[in]     _opts   the options.
+     * @param[in]     _tags   its tags, its block's and module's with them.
+     */
+    inline
+    void
+    test_run_quarantine(
+        DTestRunTally&        _tally,
+        const DTestSpec&      _test,
+        const DTestScope&     _scope,
+        const DTestOptionSet& _opts,
+        const std::string&    _tags
+    )
+    {
+        // no quarantine, a skip, a pass, or a test not in it
+        if ( (run_quarantine(_opts).empty())                           ||
+             (_tally.skipped)                                          ||
+             ( (_tally.failed.load(std::memory_order_relaxed) == 0) &&
+               (_tally.checks.load(std::memory_order_relaxed) != 0) )  ||
+             (!test_selected(run_quarantine(_opts),
+                             _scope.module->name,
+                             _scope.block->name,
+                             _test.name,
+                             nullptr,
+                             (_tags.empty()) ? nullptr : _tags.c_str())) )
+        {
+            return;
+        }
+
+        const std::string reason =
+            "quarantined: " +
+            ( (_tally.checks.load(std::memory_order_relaxed) == 0)
+                  ? std::string("the test made no check")
+              : (_tally.first.empty())
+                  ? std::string("its time limit")
+                  : _tally.first );
+
+        _tally.outcome = D_TEST_OUTCOME_QUARANTINED;
+        _tally.say("skipped: " + reason,
+                   true,
+                   reason);
+
+        return;
+    }
+
     /**
      * @brief Runs one test as a run runs it, as the C face's suite does.
      *
@@ -3954,9 +4395,8 @@ NS_INTERNAL
 
         // the leak mark, then the test's scope, before its hook, so what
         // the hook changes and leaks is the test's (test_scope.h)
-        const std::size_t leaks = (run_leak_check(_opts)) ? d_test_leak_mark()
-                                                          : 0u;
-        const std::size_t scope = d_test_scope_open();
+        std::size_t leaks = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
+        std::size_t scope = d_test_scope_open();
 
         _control.leaking   = run_leak_check(_opts);
         _control.leak_mark = leaks;
@@ -3982,8 +4422,41 @@ NS_INTERNAL
             return run;
         }
 
-        // the block's after_each, for a test that ran
-        if ( (ran) &&
+        DTestAttempt at;
+        bool         again = ran;
+
+        // a failing test, run again while retries are left (c/test_marks.h)
+        while (again)
+        {
+            again = test_run_retry(_test,
+                                   _scope,
+                                   _opts,
+                                   _control,
+                                   limit,
+                                   mode,
+                                   tally,
+                                   run,
+                                   at,
+                                   scope,
+                                   leaks,
+                                   elapsed);
+        }
+
+        // a pass after a failure is flaky
+        if (ran)
+        {
+            test_run_settle_flaky(tally,
+                                  at,
+                                  _opts,
+                                  limit,
+                                  mode,
+                                  elapsed);
+        }
+
+        // the block's after_each, for a test that ran, unless it ran between
+        // the test's attempts and failed there
+        if ( (ran)                     &&
+             (!tally.after_each_done)  &&
              (!test_hook_held(_scope.block->after_each,
                               tally)) )
         {
@@ -4049,6 +4522,16 @@ NS_INTERNAL
             test_run_leaks(tally,
                            leaks,
                            _control);
+        }
+
+        // a failure in quarantine is told as skipped, and fails nothing
+        if (ran)
+        {
+            test_run_quarantine(tally,
+                                _test,
+                                _scope,
+                                _opts,
+                                tags);
         }
 
         test_run_take(run,
@@ -8240,6 +8723,9 @@ NS_INTERNAL
                                 ? nullptr
                                 : run_snapshot_path(_opts).c_str();
         c.snapshot_redact = run_snapshot_redact(_opts).c_str();
+        c.retries         = run_retries(_opts);
+        c.flaky_fails     = run_flaky_fails(_opts);
+        c.quarantine      = run_quarantine(_opts).c_str();
 
         return c;
     }
@@ -8318,6 +8804,15 @@ NS_INTERNAL
         if (_c.snapshot_redact != nullptr)
         {
             _opts.snapshot_redact = _c.snapshot_redact;
+        }
+
+        // the retries, a flaky test's verdict, and the quarantine
+        _opts.retries     = _c.retries;
+        _opts.flaky_fails = _c.flaky_fails;
+
+        if (_c.quarantine != nullptr)
+        {
+            _opts.quarantine = _c.quarantine;
         }
 
         // the filter, copied

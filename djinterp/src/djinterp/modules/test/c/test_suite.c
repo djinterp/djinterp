@@ -230,6 +230,8 @@ struct dj_test_suite_node
     int           outcome;        // D_TEST_OUTCOME_*, once the test has ended
     char*         tags;           // its tags and those above it; owned
     size_t        snapshots;      // the snapshots it has checked
+    size_t        attempts;       // the runs it took past its first
+    bool          after_each_done;  // its after_each ran between attempts
 };
 
 // dj_test_suite_listener
@@ -526,6 +528,44 @@ d_internal_test_suite_cases(
     const struct dj_test_case_spec* _case
 );
 
+// dj_internal_test_suite_attempt
+//   struct: where a spec test stood before its first attempt, so that each
+// retry starts from there (section 21); and its first failure, which a
+// flaky test's note names.
+struct dj_internal_test_suite_attempt
+{
+    size_t checks;         // its checks before its first attempt
+    size_t checks_failed;  // and of them, failed
+    size_t records;        // its records: an attempt's come after them
+    size_t snapshots;      // the snapshots it had checked
+    bool   planned;        // its plan, which its function may set
+    size_t plan;
+    char   first[256];     // its first failure, "TEXT at FILE:LINE"
+};
+
+// a test's retries, defined in section 21, which the spec runner calls
+static
+bool
+d_internal_test_suite_retry(
+    struct dj_test_suite*                  _suite,
+    struct dj_internal_test_suite_attempt* _at
+);
+
+static
+void
+d_internal_test_suite_settle_flaky(
+    struct dj_test_suite*                        _suite,
+    const struct dj_internal_test_suite_attempt* _at
+);
+
+// a failure in quarantine, defined in section 21, which a test's end settles
+static
+bool
+d_internal_test_suite_settle_quarantine(
+    struct dj_test_suite* _suite,
+    size_t                _index
+);
+
 // a check's values, kept and cut, and their lines, defined in section 15
 static
 struct dj_test_check_values*
@@ -619,6 +659,7 @@ d_internal_test_suite_view(
     _view->not_run       = node->not_run;
     _view->outcome       = node->outcome;
     _view->tags          = node->tags;
+    _view->attempts      = node->attempts;
 
     return;
 }
@@ -1413,6 +1454,41 @@ d_internal_test_suite_hold_test(
 }
 
 /**
+ * @brief Runs the block's after_each for the open test, its failure a
+ *        failed check of the test's.
+ *
+ * @param[in,out] _suite  the suite, with the test open.
+ */
+static
+void
+d_internal_test_suite_after_each(
+    struct dj_test_suite* _suite
+)
+{
+    // it held, or there is none
+    if (d_internal_test_suite_hook(_suite->block_hooks.after_each))
+    {
+        return;
+    }
+
+    char* const text = d_internal_test_suite_hook_text(
+                           _suite,
+                           "after_each",
+                           "block",
+                           d_internal_test_suite_block_name(_suite));
+
+    (void)d_internal_test_suite_count(_suite,
+                                      false,
+                                      (text) ? text : "after_each failed",
+                                      NULL,
+                                      NULL,
+                                      0);
+    free(text);
+
+    return;
+}
+
+/**
  * @brief Ends the open test: takes its time, runs the block's after_each,
  *        holds it to its time limit, counts a failure towards the run's
  *        stop, and tells the listeners how it ended.
@@ -1455,23 +1531,12 @@ d_internal_test_suite_close_test(
     d_internal_test_suite_watch(_suite,
                                 D_INTERNAL_TEST_SUITE_NONE);
 
-    // the block's after_each, for a test that ran
+    // the block's after_each, for a test that ran, unless it ran between
+    // the test's attempts and failed there
     if ( (ran) &&
-         (!d_internal_test_suite_hook(_suite->block_hooks.after_each)) )
+         (!test->after_each_done) )
     {
-        char* const text = d_internal_test_suite_hook_text(
-                               _suite,
-                               "after_each",
-                               "block",
-                               d_internal_test_suite_block_name(_suite));
-
-        (void)d_internal_test_suite_count(_suite,
-                                          false,
-                                          (text) ? text : "after_each failed",
-                                          NULL,
-                                          NULL,
-                                          0);
-        free(text);
+        d_internal_test_suite_after_each(_suite);
     }
 
     // a test that returned past its limit fails, and one that broke its
@@ -1494,11 +1559,11 @@ d_internal_test_suite_close_test(
     _suite->module_last = index;
 
     // a failed check, or none at all, is a failure; enough of them stop
-    const bool skipped = ( (test->skipped) ||
-                           (test->not_run) );
-    bool       failed  = ( (!skipped) &&
-                           ( (test->checks_failed != 0) ||
-                             (test->checks == 0) ) );
+    bool skipped = ( (test->skipped) ||
+                     (test->not_run) );
+    bool failed  = ( (!skipped) &&
+                     ( (test->checks_failed != 0) ||
+                       (test->checks == 0) ) );
 
     d_internal_test_suite_close_scope(_suite,
                                       index,
@@ -1510,6 +1575,15 @@ d_internal_test_suite_close_test(
     failed = ( (failed) ||
                ( (!skipped) &&
                  (test->checks_failed != 0) ) );
+
+    // a failure in quarantine is told as skipped, and fails nothing
+    if ( (failed) &&
+         (d_internal_test_suite_settle_quarantine(_suite,
+                                                  index)) )
+    {
+        failed  = false;
+        skipped = true;
+    }
 
     if (failed)
     {
@@ -3317,6 +3391,9 @@ d_test_suite_options_init(
     _options->snapshot        = D_INTERNAL_TEST_SUITE_SNAPSHOT;
     _options->snapshot_path   = D_CFG_TEST_SNAPSHOT_PATH;
     _options->snapshot_redact = D_CFG_TEST_SNAPSHOT_REDACT;
+    _options->retries         = (size_t)D_INTERNAL_TEST_SUITE_RETRIES;
+    _options->flaky_fails     = (D_INTERNAL_TEST_SUITE_FLAKY_FAILS != 0);
+    _options->quarantine      = D_CFG_TEST_QUARANTINE;
 
     return;
 }
@@ -3350,7 +3427,8 @@ d_internal_test_suite_synopsis(
         "          [--rerun-failed] [--failed-first]\n"
         "          [--value-width=N] [--xpass=WHAT] [--each=HOW]\n"
         "          [--snapshot=MODE] [--snapshot-path=TEMPLATE]\n"
-        "          [--snapshot-redact=RULES] [--help]\n",
+        "          [--snapshot-redact=RULES] [--retries=N]\n"
+        "          [--flaky=WHAT] [--quarantine=LIST] [--help]\n",
         (_program) ? _program : "tests");
 
     return;
@@ -3413,6 +3491,12 @@ d_internal_test_suite_usage(
         "                      {module}, {block}, {test} and {name}\n"
         "  --snapshot-redact=R rules a snapshot is redacted by,\n"
         "                      PATTERN=REPLACEMENT separated by ';'\n"
+        "  --retries=N         run a failing test again, up to N times\n"
+        "                      (0 to 100); one that then passes is flaky\n"
+        "  --flaky=WHAT        pass (the default) or fail: what a flaky\n"
+        "                      test does to the run\n"
+        "  --quarantine=LIST   the tests whose failures do not fail the\n"
+        "                      run, patterns as --filter's\n"
         "  --output=WHERE      write the report to stdout (the default),\n"
         "                      stderr, none (no report) or a file's path\n"
         "  --color=WHEN        auto (on a terminal, the default), always\n"
@@ -3872,6 +3956,74 @@ d_internal_test_suite_parse_memory_setting(
 }
 
 /**
+ * @brief Reads one of the run's settings for flaky tests (test_marks.h):
+ *        the retries, the flaky verdict, the quarantine.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_flaky(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // how many more runs a failing test has
+    if (strncmp(_arg,
+                "--retries=",
+                10) == 0)
+    {
+        size_t retries = 0;
+
+        // a count in range
+        if (!d_internal_test_suite_parse_count(_arg + 10,
+                                               0,
+                                               (size_t)100,
+                                               &retries))
+        {
+            return 0;
+        }
+
+        _options->retries = retries;
+
+        return 1;
+    }
+
+    // what a flaky test does to the run
+    if (strncmp(_arg,
+                "--flaky=",
+                8) == 0)
+    {
+        const bool fails  = (strcmp(_arg + 8,
+                                    "fail") == 0);
+        const bool passes = (strcmp(_arg + 8,
+                                    "pass") == 0);
+
+        _options->flaky_fails = (fails) ? true
+                              : (passes) ? false
+                              : _options->flaky_fails;
+
+        return ( (fails) ||
+                 (passes) ) ? 1 : 0;
+    }
+
+    // the tests in quarantine
+    if (strncmp(_arg,
+                "--quarantine=",
+                13) == 0)
+    {
+        _options->quarantine = _arg + 13;
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads one of the run's settings for its snapshots
  *        (test_snapshot.h): the mode, the path's template, the rules.
  *
@@ -3919,7 +4071,8 @@ d_internal_test_suite_parse_snapshot(
         return 1;
     }
 
-    return -1;
+    return d_internal_test_suite_parse_flaky(_options,
+                                             _arg);
 }
 
 /**
@@ -3941,7 +4094,7 @@ d_internal_test_suite_parse_check_setting(
     const int snapshot = d_internal_test_suite_parse_snapshot(_options,
                                                               _arg);
 
-    // a snapshot's setting
+    // a snapshot's setting, or a flaky test's
     if (snapshot >= 0)
     {
         return snapshot;
@@ -6262,10 +6415,12 @@ d_test_suite_set_check_sink(
 #endif  // D_TEST_SUITE_HAS_ISOLATE
 
 /**
- * @brief Runs one spec test as the open test.
+ * @brief Runs one attempt of a spec test, the open test: once, or again
+ *        when it failed and the run's retries allow (section 21).
  *
- * @param[in,out] _suite  the suite, with the test just opened.
+ * @param[in,out] _suite  the suite, with the test open.
  * @param[in]     _case   the row.
+ * @param[in]     _at     where the test stood before its first attempt.
  *
  * The function's return is the test's own verdict: false fails it even when
  * every require held, and a test that made no require is counted as one check
@@ -6273,38 +6428,15 @@ d_test_suite_set_check_sink(
  */
 static
 void
-d_internal_test_suite_run_case(
-    struct dj_test_suite*           _suite,
-    const struct dj_test_case_spec* _case
+d_internal_test_suite_attempt(
+    struct dj_test_suite*                        _suite,
+    const struct dj_test_case_spec*              _case,
+    const struct dj_internal_test_suite_attempt* _at
 )
 {
-    struct dj_test_suite_node* test   = &_suite->nodes[_suite->open_test];
-    const size_t               checks = test->checks;
-    const size_t               failed = test->checks_failed;
-
-    // a test the run did not reach, a paused one, and one a failed hook
-    // guards, run nothing
-    if ( (test->not_run)  ||
-         (test->paused)   ||
-         (test->guarded) )
-    {
-        d_internal_test_suite_close_test(_suite);
-
-        return;
-    }
-
-    // a row with no function fails its test
-    if (!_case->fn)
-    {
-        d_internal_test_suite_count(_suite,
-                                    false,
-                                    "no test function",
-                                    NULL,
-                                    NULL,
-                                    0);
-
-        return;
-    }
+    const struct dj_test_suite_node* test   = NULL;
+    const size_t                     checks = _at->checks;
+    const size_t                     failed = _at->checks_failed;
 
     // restored, not cleared: a test may run a suite of its own (DTest's own
     // suite does), and the outer test's requires must still reach the outer;
@@ -6358,6 +6490,75 @@ d_internal_test_suite_run_case(
                                     NULL,
                                     0);
     }
+
+    return;
+}
+
+/**
+ * @brief Runs one spec test as the open test: an attempt, and another while
+ *        it fails and the run's retries allow; then a pass after a failure
+ *        is settled as flaky (section 21), and the test ends.
+ *
+ * @param[in,out] _suite  the suite, with the test just opened.
+ * @param[in]     _case   the row.
+ */
+static
+void
+d_internal_test_suite_run_case(
+    struct dj_test_suite*           _suite,
+    const struct dj_test_case_spec* _case
+)
+{
+    const struct dj_test_suite_node* const test =
+        &_suite->nodes[_suite->open_test];
+    struct dj_internal_test_suite_attempt  at;
+
+    // a test the run did not reach, a paused one, and one a failed hook
+    // guards, run nothing
+    if ( (test->not_run)  ||
+         (test->paused)   ||
+         (test->guarded) )
+    {
+        d_internal_test_suite_close_test(_suite);
+
+        return;
+    }
+
+    // a row with no function fails its test
+    if (!_case->fn)
+    {
+        d_internal_test_suite_count(_suite,
+                                    false,
+                                    "no test function",
+                                    NULL,
+                                    NULL,
+                                    0);
+
+        return;
+    }
+
+    memset(&at,
+           0,
+           sizeof(at));
+    at.checks        = test->checks;
+    at.checks_failed = test->checks_failed;
+    at.records       = _suite->record_count;
+    at.snapshots     = test->snapshots;
+    at.planned       = test->planned;
+    at.plan          = test->plan;
+
+    // the test, and again while it fails and retries are left
+    do
+    {
+        d_internal_test_suite_attempt(_suite,
+                                      _case,
+                                      &at);
+    }
+    while (d_internal_test_suite_retry(_suite,
+                                       &at));
+
+    d_internal_test_suite_settle_flaky(_suite,
+                                       &at);
 
     // the test ends as it returns, so its time leaves out what comes next
     d_internal_test_suite_close_test(_suite);
@@ -6958,9 +7159,11 @@ d_test_suite_add_module(
  * @brief A test's verdict word, as the report and the table print it.
  *
  * @param[in] _test  a test node.
- * @return "NOT RUN" (reached after the run stopped), "SKIP" or "XFAIL" (an
- *         expected failure), "FAIL" (a failed check, or no check at all),
- *         "XPASS" (an unexpected pass the run lets through) or "PASS".
+ * @return "NOT RUN" (reached after the run stopped), "SKIP", "XFAIL" (an
+ *         expected failure) or "QUARANTINED" (a failure in quarantine),
+ *         "FAIL" (a failed check, or no check at all), "XPASS" (an
+ *         unexpected pass the run lets through), "FLAKY" (a pass after a
+ *         failure, which the run lets through) or "PASS".
  */
 static
 const char*
@@ -6974,11 +7177,13 @@ d_internal_test_suite_verdict(
         return "NOT RUN";
     }
 
-    // a skipped test is neither passed nor failed; an expected failure
-    // says so
+    // a skipped test is neither passed nor failed; an expected failure,
+    // and one in quarantine, says so
     if (_test->skipped)
     {
-        return (_test->outcome == D_TEST_OUTCOME_XFAIL) ? "XFAIL" : "SKIP";
+        return (_test->outcome == D_TEST_OUTCOME_XFAIL)       ? "XFAIL"
+             : (_test->outcome == D_TEST_OUTCOME_QUARANTINED) ? "QUARANTINED"
+                                                              : "SKIP";
     }
 
     // a failed check, or no check at all, fails the test
@@ -6988,7 +7193,9 @@ d_internal_test_suite_verdict(
         return "FAIL";
     }
 
-    return (_test->outcome == D_TEST_OUTCOME_XPASS) ? "XPASS" : "PASS";
+    return (_test->outcome == D_TEST_OUTCOME_XPASS) ? "XPASS"
+         : (_test->outcome == D_TEST_OUTCOME_FLAKY) ? "FLAKY"
+                                                    : "PASS";
 }
 
 /**
@@ -7111,8 +7318,13 @@ d_internal_test_suite_put_verdict(
         return;
     }
 
+    // a pass green, a failure or an error red, the rest (a flaky pass
+    // among them) as a skip
     d_internal_test_suite_out_puts(_out,
                                    (_word[0] == 'P') ? D_TEST_SUITE_SGR_PASS
+                                 : (strcmp(_word,
+                                           "FLAKY") == 0)
+                                                     ? D_TEST_SUITE_SGR_SKIP
                                  : (_word[0] == 'F') ? D_TEST_SUITE_SGR_FAIL
                                  : (_word[0] == 'E') ? D_TEST_SUITE_SGR_FAIL
                                  : D_TEST_SUITE_SGR_SKIP);
@@ -7176,15 +7388,20 @@ d_internal_test_suite_tally(
                     (node->outcome == D_TEST_OUTCOME_XFAIL) ? 1u : 0u;
                 _summary->tests_unsup +=
                     (node->outcome == D_TEST_OUTCOME_UNSUPPORTED) ? 1u : 0u;
+                _summary->tests_quarantined +=
+                    (node->outcome == D_TEST_OUTCOME_QUARANTINED) ? 1u : 0u;
             }
-            else if (d_internal_test_suite_verdict(node)[0] == 'F')
+            else if (strcmp(d_internal_test_suite_verdict(node),
+                            "FAIL") == 0)
             {
                 _summary->tests_failed++;
             }
 
-            // an unexpected pass, failed or let through
+            // an unexpected pass, and a flaky test, failed or let through
             _summary->tests_xpass +=
                 (node->outcome == D_TEST_OUTCOME_XPASS) ? 1u : 0u;
+            _summary->tests_flaky +=
+                (node->outcome == D_TEST_OUTCOME_FLAKY) ? 1u : 0u;
         }
     }
 
@@ -7299,11 +7516,13 @@ d_internal_test_suite_beneath(
 
         const char* const word = d_internal_test_suite_verdict(node);
 
-        // a failure, or a skip or a mark's verdict when skips count
+        // a failure or a flaky pass, or a skip or a mark's verdict when
+        // skips count
         if ( (word[0] == 'F') ||
              ( (_skips) &&
-               ( (word[0] == 'S') ||
-                 (word[0] == 'X') ) ) )
+               ( (word[0] == 'S')  ||
+                 (word[0] == 'X')  ||
+                 (word[0] == 'Q') ) ) )
         {
             return true;
         }
@@ -7509,13 +7728,16 @@ d_internal_test_suite_print_node(
         ( (_suite->options.show != D_TEST_SUITE_SHOW_FAILURES)  ||
           (word[0] == 'F')                                      ||
           (word[0] == 'S')                                      ||
-          (word[0] == 'X') );
+          (word[0] == 'X')                                      ||
+          (word[0] == 'Q') );
 
-    // a failure's notes, and a marked test's, which say what the mark met
+    // a failure's notes, a flaky test's, a marked test's, which say what
+    // the mark met, and one in quarantine's
     *_notes = ( (listed) &&
                 ( (every)           ||
                   (word[0] == 'F')  ||
-                  (word[0] == 'X') ) );
+                  (word[0] == 'X')  ||
+                  (word[0] == 'Q') ) );
 
     // an unlisted test prints nothing, nor its checks
     if (!listed)
@@ -8089,6 +8311,17 @@ d_internal_test_suite_print_counts(
             (unsigned long)_summary->tests_unsup);
     }
 
+    // the flaky tests and the failures in quarantine, when there are any
+    if ( (_summary->tests_flaky != 0) ||
+         (_summary->tests_quarantined != 0) )
+    {
+        d_internal_test_suite_out_printf(
+            _out,
+            "; %lu flaky, %lu quarantined",
+            (unsigned long)_summary->tests_flaky,
+            (unsigned long)_summary->tests_quarantined);
+    }
+
     d_internal_test_suite_out_printf(_out,
                                      ")\n  checks:  %lu (%lu failed",
                                      (unsigned long)_summary->checks,
@@ -8612,7 +8845,8 @@ struct dj_test_junit_case
     char*  block;        // owned; may be NULL
     char*  name;         // owned
     double elapsed_ns;
-    int    state;        // 0 passed, 1 failed, 2 skipped
+    int    state;        // 0 passed, 1 failed, 2 skipped, 3 flaky: passed
+                         // after a failure
     char*  reason;       // a skip's; owned; may be NULL
     char*  failures;     // each failure's line, joined by newlines; owned
     char*  first;        // the first failure's text; owned
@@ -8899,7 +9133,9 @@ d_internal_test_suite_junit_text(
 
 /**
  * @brief Writes one testcase element: a pass alone, a failure with its first
- *        check and its lines, a skip with its reason.
+ *        check and its lines, a skip with its reason, and a flaky pass with
+ *        its failed attempts' checks as a flakyFailure, as Maven Surefire
+ *        writes a test that passed when it was run again.
  *
  * @param[in] _file  where the report goes.
  * @param[in] _case  the case.
@@ -8946,8 +9182,24 @@ d_internal_test_suite_junit_case_write(
     fputs(">\n",
           _file);
 
+    // a flaky pass: its failed attempts' checks
+    if (_case->state == 3)
+    {
+        fputs("      <flakyFailure message=\"",
+              _file);
+        d_internal_test_suite_junit_text(_file,
+                                         (_case->first)
+                                             ? _case->first
+                                             : "the test failed");
+        fputs("\"><stackTrace>",
+              _file);
+        d_internal_test_suite_junit_text(_file,
+                                         _case->failures);
+        fputs("</stackTrace></flakyFailure>\n",
+              _file);
+    }
     // a failure, with its first check and its lines; or a skip's reason
-    if (_case->state == 1)
+    else if (_case->state == 1)
     {
         fputs("      <failure message=\"",
               _file);
@@ -9094,6 +9346,7 @@ d_internal_test_suite_junit_end(
     one->state      = (_node->skipped) ? 2
                     : ( (_node->checks_failed != 0) ||
                         (_node->checks == 0) ) ? 1
+                    : (_node->outcome == D_TEST_OUTCOME_FLAKY) ? 3
                     : 0;
 
     // a skip's reason, the first heard
@@ -9794,12 +10047,17 @@ d_internal_test_stream_tap_end(
     const bool        xfail  = (_node->outcome == D_TEST_OUTCOME_XFAIL);
     const bool        xpass  = ( (!failed) &&
                                  (_node->outcome == D_TEST_OUTCOME_XPASS) );
+    const bool        held   =
+        (_node->outcome == D_TEST_OUTCOME_QUARANTINED);
+    const bool        flaky  = ( (!failed) &&
+                                 (_node->outcome == D_TEST_OUTCOME_FLAKY) );
 
     _stream->count++;
     fprintf(_stream->file,
             "%s %lu - ",
-            ( (failed) ||
-              (xfail) ) ? "not ok" : "ok",
+            ( (failed)  ||
+              (xfail)   ||
+              (held) ) ? "not ok" : "ok",
             (unsigned long)_stream->count);
     d_internal_test_stream_tap_text(_stream->file,
                                     _node->module);
@@ -9812,9 +10070,10 @@ d_internal_test_stream_tap_end(
     d_internal_test_stream_tap_text(_stream->file,
                                     _node->name);
 
-    // an expected failure is TAP's TODO, and an unexpected pass let
-    // through its passing TODO; a skip says why
-    if (xfail)
+    // an expected failure is TAP's TODO, as is a failure in quarantine,
+    // and an unexpected pass let through its passing TODO; a skip says why
+    if ( (xfail) ||
+         (held) )
     {
         fputs(" # TODO ",
               _stream->file);
@@ -9839,8 +10098,18 @@ d_internal_test_stream_tap_end(
     fputc('\n',
           _stream->file);
 
-    // a failure's checks, or that it made none
-    if (failed)
+    // a flaky pass, said as a comment: TAP has no word for it
+    if (flaky)
+    {
+        fprintf(_stream->file,
+                "# flaky: passed on attempt %lu\n",
+                (unsigned long)(_node->attempts + 1u));
+    }
+
+    // a failure's checks, or that it made none; and those of a failure in
+    // quarantine
+    if ( (failed) ||
+         (held) )
     {
         fputs("  ---\n",
               _stream->file);
@@ -9941,7 +10210,18 @@ d_internal_test_stream_json_node(
                     ",\"outcome\":\"%s\"",
                     (_node->outcome == D_TEST_OUTCOME_XFAIL) ? "xfail"
                   : (_node->outcome == D_TEST_OUTCOME_XPASS) ? "xpass"
+                  : (_node->outcome == D_TEST_OUTCOME_FLAKY) ? "flaky"
+                  : (_node->outcome == D_TEST_OUTCOME_QUARANTINED)
+                                                             ? "quarantined"
                   : "unsupported");
+        }
+
+        // the runs it took past its first (--retries), when it took any
+        if (_node->attempts != 0u)
+        {
+            fprintf(_stream->file,
+                    ",\"attempts\":%lu",
+                    (unsigned long)(_node->attempts + 1u));
         }
     }
 
@@ -10499,6 +10779,8 @@ d_internal_test_suite_add_summary(
     _total->tests_xfail    += _summary->tests_xfail;
     _total->tests_xpass    += _summary->tests_xpass;
     _total->tests_unsup    += _summary->tests_unsup;
+    _total->tests_flaky    += _summary->tests_flaky;
+    _total->tests_quarantined += _summary->tests_quarantined;
 
     return;
 }
@@ -13491,7 +13773,21 @@ d_test_suite_take_stop(void)
         D_OPTION_ENV_TEXT_KNOB("snapshot_redact",
                                D_CFG_TEST_SNAPSHOT_REDACT,
                                "the rules a snapshot is redacted by, "
-                               "PATTERN=REPLACEMENT separated by ';'")
+                               "PATTERN=REPLACEMENT separated by ';'"),
+        D_OPTION_ENV_INT_RANGE_KNOB("retries",
+                                    D_CFG_TEST_RETRIES,
+                                    0,
+                                    100,
+                                    "how many more times a failing test "
+                                    "runs"),
+        D_OPTION_ENV_BOOL_KNOB("flaky_fails",
+                               D_CFG_TEST_FLAKY_FAILS,
+                               "a test that fails, then passes, fails the "
+                               "run"),
+        D_OPTION_ENV_TEXT_KNOB("quarantine",
+                               D_CFG_TEST_QUARANTINE,
+                               "the tests whose failures do not fail the "
+                               "run, as a filter's patterns")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -13981,6 +14277,21 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "snapshot_redact",
                                     _out->snapshot_redact);
+        _out->retries         = (size_t)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "retries",
+                                    (int64_t)_out->retries);
+        _out->flaky_fails     = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "flaky_fails",
+                                    _out->flaky_fails);
+        _out->quarantine      = d_internal_test_suite_env_text_or(
+                                    _env,
+                                    _scope,
+                                    "quarantine",
+                                    _out->quarantine);
 
         // a width too narrow for a cut's marks is the narrowest that fits
         if ( (_out->value_width != 0u) &&
@@ -15978,7 +16289,12 @@ d_test_seed(
 
 // D_INTERNAL_TEST_STATE_HEADER
 //   constant: a state file's first line, which names its format's version.
-#define D_INTERNAL_TEST_STATE_HEADER  "djinterp-test-state 1"
+#define D_INTERNAL_TEST_STATE_HEADER  "djinterp-test-state 2"
+
+// D_INTERNAL_TEST_STATE_HEADER_1
+//   constant: the first version's line, which a file may still begin with:
+// the same, without the word "flaky".
+#define D_INTERNAL_TEST_STATE_HEADER_1  "djinterp-test-state 1"
 
 // dj_internal_test_state_entry
 //   struct: one test's line: its result and time as the file held them, and
@@ -16106,7 +16422,7 @@ d_internal_test_state_insert(
  * @brief A result's word in a state file.
  *
  * @param[in] _result  D_TEST_STATE_*.
- * @return "passed", "failed" or "skipped"; `NULL` for none.
+ * @return "passed", "failed", "skipped" or "flaky"; `NULL` for none.
  */
 static
 const char*
@@ -16117,6 +16433,7 @@ d_internal_test_state_word(
     return (_result == D_TEST_STATE_PASSED)  ? "passed"
          : (_result == D_TEST_STATE_FAILED)  ? "failed"
          : (_result == D_TEST_STATE_SKIPPED) ? "skipped"
+         : (_result == D_TEST_STATE_FLAKY)   ? "flaky"
                                              : NULL;
 }
 
@@ -16184,14 +16501,20 @@ d_internal_test_state_line(
     size_t                _length
 )
 {
-    static const char* const words[3] = { "passed", "failed", "skipped" };
+    static const char* const words[4] =
+    {
+        "passed",
+        "failed",
+        "skipped",
+        "flaky"
+    };
     const char* const        end      = _line + _length;
     const char*              at       = _line;
     int                      result   = D_TEST_STATE_NONE;
     double                   ns       = 0.0;
 
     // the result's word, and a space
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 4; i++)
     {
         const size_t length = strlen(words[i]);
 
@@ -16375,11 +16698,20 @@ d_internal_test_state_parse(
 
         if (first)
         {
-            // the format's name and version, exactly
-            if ( (length != strlen(D_INTERNAL_TEST_STATE_HEADER)) ||
-                 (memcmp(line,
-                         D_INTERNAL_TEST_STATE_HEADER,
-                         length) != 0) )
+            const bool now  = ( (length ==
+                                    strlen(D_INTERNAL_TEST_STATE_HEADER)) &&
+                                (memcmp(line,
+                                        D_INTERNAL_TEST_STATE_HEADER,
+                                        length) == 0) );
+            const bool once = ( (length ==
+                                    strlen(D_INTERNAL_TEST_STATE_HEADER_1)) &&
+                                (memcmp(line,
+                                        D_INTERNAL_TEST_STATE_HEADER_1,
+                                        length) == 0) );
+
+            // the format's name and version, exactly: this one, or the first
+            if ( (!now) &&
+                 (!once) )
             {
                 return false;
             }
@@ -16671,9 +17003,11 @@ d_test_state_record(
         return;
     }
 
-    // a failure in the run holds
+    // a failure in the run holds, and flakiness against a pass or a skip
     if ( (!entry->told) ||
-         (entry->now != D_TEST_STATE_FAILED) )
+         ( (entry->now != D_TEST_STATE_FAILED) &&
+           ( (entry->now != D_TEST_STATE_FLAKY) ||
+             (_result == D_TEST_STATE_FAILED) ) ) )
     {
         entry->now = _result;
     }
@@ -16843,6 +17177,8 @@ d_test_state_listen(
                         (node->skipped) ? D_TEST_STATE_SKIPPED
                         : ( (node->checks_failed != 0u) ||
                             (node->checks == 0u) ) ? D_TEST_STATE_FAILED
+                        : (node->outcome == D_TEST_OUTCOME_FLAKY)
+                                                   ? D_TEST_STATE_FLAKY
                                                    : D_TEST_STATE_PASSED,
                         node->elapsed_ns);
     free(path);
@@ -21982,4 +22318,519 @@ d_test_str_match(
                                         y,
                                         _file,
                                         _line);
+}
+
+
+//==============================================================================
+// 21. RETRIES AND QUARANTINE
+//==============================================================================
+
+/**
+ * @brief Whether a test's attempt ran past its time limit, as its end would
+ *        hold it: a test held in a child process is held there.
+ *
+ * @param[in] _suite  the suite.
+ * @param[in] _index  the test.
+ * @return `true` when its time since its attempt started is over its limit.
+ */
+static
+bool
+d_internal_test_suite_over_limit(
+    const struct dj_test_suite* _suite,
+    size_t                      _index
+)
+{
+    const struct dj_test_suite_node* const test = &_suite->nodes[_index];
+
+    // unlimited, or held in its child
+    if ( (test->limit_ms == 0)  ||
+         (!test->clocked)       ||
+         (_suite->options.timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE) )
+    {
+        return false;
+    }
+
+    const uint64_t now = d_clock_ns();
+
+    return ( (now >= test->started_ns) &&
+             ( (now - test->started_ns) >
+               ((uint64_t)test->limit_ms * 1000000u) ) );
+}
+
+/**
+ * @brief Whether a test's attempt failed: a failed check of its own, or a
+ *        return past its time limit; a skip is no failure.
+ *
+ * @param[in] _suite  the suite.
+ * @param[in] _index  the test.
+ * @param[in] _at     where the test stood before its first attempt.
+ * @return `true` when the attempt failed.
+ */
+static
+bool
+d_internal_test_suite_attempt_failed(
+    const struct dj_test_suite*                  _suite,
+    size_t                                       _index,
+    const struct dj_internal_test_suite_attempt* _at
+)
+{
+    const struct dj_test_suite_node* const test = &_suite->nodes[_index];
+
+    return ( (!test->skipped) &&
+             ( (test->checks_failed > _at->checks_failed) ||
+               (d_internal_test_suite_over_limit(_suite,
+                                                 _index)) ) );
+}
+
+/**
+ * @brief Keeps a test's first failure, for the note a flaky test gets: its
+ *        attempt's first failed check, "TEXT at FILE:LINE", or its time
+ *        limit.
+ *
+ * @param[in]     _suite  the suite.
+ * @param[in,out] _at     where the test stood; its first failure is kept.
+ */
+static
+void
+d_internal_test_suite_first_failure(
+    const struct dj_test_suite*            _suite,
+    struct dj_internal_test_suite_attempt* _at
+)
+{
+    // each of the attempt's records, to its first failed check
+    for (size_t i = _at->records; i < _suite->record_count; i++)
+    {
+        const struct dj_test_suite_record* const record = &_suite->records[i];
+
+        if ( (record->note) ||
+             (record->result) )
+        {
+            continue;
+        }
+
+        // where it was made, when the macro knew
+        if (record->file)
+        {
+            (void)snprintf(_at->first,
+                           sizeof(_at->first),
+                           "%s at %s:%d",
+                           (record->text) ? record->text : "",
+                           record->file,
+                           record->line);
+        }
+        else
+        {
+            (void)snprintf(_at->first,
+                           sizeof(_at->first),
+                           "%s",
+                           (record->text) ? record->text : "");
+        }
+
+        return;
+    }
+
+    (void)snprintf(_at->first,
+                   sizeof(_at->first),
+                   "%s",
+                   "its time limit");
+
+    return;
+}
+
+/**
+ * @brief Drops the records a failed attempt made, from its first on.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _from   the attempt's first record.
+ */
+static
+void
+d_internal_test_suite_drop_records(
+    struct dj_test_suite* _suite,
+    size_t                _from
+)
+{
+    // each record's own memory
+    for (size_t i = _from; i < _suite->record_count; i++)
+    {
+        free(_suite->records[i].text);
+        free(_suite->records[i].message);
+        free(_suite->records[i].file);
+        free(_suite->records[i].values);
+    }
+
+    _suite->record_count = (_from < _suite->record_count)
+                               ? _from
+                               : _suite->record_count;
+
+    return;
+}
+
+/**
+ * @brief Ends a failed attempt's scope and opens the next one's (test_scope.h),
+ *        with a new leak mark, as the test's start did: what the next attempt
+ *        changes and leaks is its own.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in,out] _suite  the suite, with the test open.
+ * @param[in]     _index  the test.
+ * @return the failed attempt's directory, when the run kept it; `NULL` for
+ *         none.
+ */
+static
+char*
+d_internal_test_suite_rescope(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    struct dj_test_suite_node* const test = &_suite->nodes[_index];
+    char*                            kept = NULL;
+
+    // the failed attempt's scope, its directory kept as a failure's is
+    if (test->scoped)
+    {
+        const char* const dir = d_test_scope_close(test->scope,
+                                                   true,
+                                                   _suite->options.keep_temp);
+
+        kept         = d_internal_test_suite_strdup(_suite,
+                                                    dir);
+        test->scoped = false;
+    }
+
+    test->leak_mark = (_suite->options.leak_check) ? d_test_leak_mark() : 0u;
+    test->scope     = d_test_scope_open();
+    test->scoped    = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
+
+    return kept;
+}
+
+/**
+ * @brief Notes a hook that failed between a test's attempts: the retries
+ *        end there, and its last attempt's failure stands.
+ *
+ * @param[in,out] _suite    the suite, with the test open.
+ * @param[in]     _index    the test.
+ * @param[in]     _what     "after_each" or "before_each".
+ * @param[in]     _attempt  the attempt it came before or after, from 1.
+ */
+static
+void
+d_internal_test_suite_retry_hook_failed(
+    struct dj_test_suite* _suite,
+    size_t                _index,
+    const char*           _what,
+    size_t                _attempt
+)
+{
+    char* const text = d_internal_test_suite_hook_text(
+                           _suite,
+                           _what,
+                           "block",
+                           d_internal_test_suite_block_name(_suite));
+
+    // its after_each has run, and is not run again as the test ends
+    _suite->nodes[_index].after_each_done = true;
+
+    // a failed after_each is a failed check of the test's; a failed
+    // before_each, a note, as no attempt followed it
+    if (strcmp(_what,
+               "after_each") == 0)
+    {
+        (void)d_internal_test_suite_count(_suite,
+                                          false,
+                                          (text) ? text : "after_each failed",
+                                          NULL,
+                                          NULL,
+                                          0);
+    }
+    else
+    {
+        (void)d_test_suite_note(_suite,
+                                "%s before attempt %lu: the test's failure "
+                                "stands",
+                                (text) ? text : "before_each failed",
+                                (unsigned long)(_attempt + 1u));
+
+        // with stop, the run ends
+        if (_suite->options.hook_failure == D_TEST_SUITE_HOOK_STOP)
+        {
+            _suite->stopped = true;
+        }
+    }
+
+    free(text);
+
+    return;
+}
+
+/*
+d_internal_test_suite_retry
+  Between a failed attempt and the next: the failed one's after_each, its
+scope ended and the next one's opened, the next one's before_each; and only
+then is the test put back as it stood, so a hook that fails leaves the last
+attempt's failure standing.
+*/
+static
+bool
+d_internal_test_suite_retry(
+    struct dj_test_suite*                  _suite,
+    struct dj_internal_test_suite_attempt* _at
+)
+{
+    const size_t               index = _suite->open_test;
+    struct dj_test_suite_node* test  = &_suite->nodes[index];
+
+    // a pass, a skip or a guard, an expected failure, no retry left, or a
+    // run that has stopped
+    if ( (!d_internal_test_suite_attempt_failed(_suite,
+                                                index,
+                                                _at))  ||
+         (test->guarded)                               ||
+         (test->xfail)                                 ||
+         (test->attempts >= _suite->options.retries)   ||
+         (_suite->stopped) )
+    {
+        return false;
+    }
+
+    // the first failure, for a flaky test's note
+    if (_at->first[0] == '\0')
+    {
+        d_internal_test_suite_first_failure(_suite,
+                                            _at);
+    }
+
+    // the failed attempt's after_each
+    if (!d_internal_test_suite_hook(_suite->block_hooks.after_each))
+    {
+        d_internal_test_suite_retry_hook_failed(_suite,
+                                                index,
+                                                "after_each",
+                                                test->attempts + 1u);
+
+        return false;
+    }
+
+    char* const kept = d_internal_test_suite_rescope(_suite,
+                                                     index);
+
+    // the next attempt's before_each
+    if (!d_internal_test_suite_hook(_suite->block_hooks.before_each))
+    {
+        test = &_suite->nodes[index];
+        d_internal_test_suite_retry_hook_failed(_suite,
+                                                index,
+                                                "before_each",
+                                                test->attempts + 1u);
+
+        // the directory kept, named
+        if (kept)
+        {
+            (void)d_test_suite_note(_suite,
+                                    "kept its temporary directory: %s",
+                                    kept);
+        }
+
+        free(kept);
+
+        return false;
+    }
+
+    // the test as it stood before its first attempt
+    d_internal_test_suite_drop_records(_suite,
+                                       _at->records);
+    test                = &_suite->nodes[index];
+    test->checks        = _at->checks;
+    test->checks_failed = _at->checks_failed;
+    test->snapshots     = _at->snapshots;
+    test->planned       = _at->planned;
+    test->plan          = _at->plan;
+    test->attempts++;
+
+    // the failed attempt's directory, named in a note the next retries keep
+    if (kept)
+    {
+        (void)d_test_suite_note(_suite,
+                                "attempt %lu kept its temporary directory: %s",
+                                (unsigned long)test->attempts,
+                                kept);
+        _at->records = _suite->record_count;
+        free(kept);
+    }
+
+    // its time, and its watch, start again
+    test = &_suite->nodes[index];
+
+    if (test->clocked)
+    {
+        test->started_ns = d_clock_ns();
+    }
+
+    d_internal_test_suite_watch(_suite,
+                                index);
+
+    return true;
+}
+
+/*
+d_internal_test_suite_settle_flaky
+  A test that ran more than once and passes at last: with flaky_fails, a
+failed check says so, naming its first failure as its message; without, a
+note. One that failed each time says so in a note, as its report shows its
+last attempt alone.
+*/
+static
+void
+d_internal_test_suite_settle_flaky(
+    struct dj_test_suite*                        _suite,
+    const struct dj_internal_test_suite_attempt* _at
+)
+{
+    const size_t               index    = _suite->open_test;
+    struct dj_test_suite_node* test     = &_suite->nodes[index];
+    char                       text[96] = {0};
+
+    // run once, or skipped or guarded
+    if ( (test->attempts == 0u)  ||
+         (test->skipped)         ||
+         (test->guarded) )
+    {
+        return;
+    }
+
+    // failing still: each attempt failed
+    if ( (test->checks_failed != 0u)  ||
+         (d_internal_test_suite_over_limit(_suite,
+                                           index)) )
+    {
+        (void)d_test_suite_note(_suite,
+                                "failed on each of its %lu attempts; its "
+                                "first failure: %s",
+                                (unsigned long)(test->attempts + 1u),
+                                (_at->first[0] != '\0') ? _at->first
+                                                        : "its first attempt");
+
+        return;
+    }
+
+    test->outcome = D_TEST_OUTCOME_FLAKY;
+    (void)snprintf(text,
+                   sizeof(text),
+                   "the test failed, then passed on attempt %lu of %lu",
+                   (unsigned long)(test->attempts + 1u),
+                   (unsigned long)(_suite->options.retries + 1u));
+
+    // a flaky test fails the run, when the options say
+    if (_suite->options.flaky_fails)
+    {
+        (void)d_internal_test_suite_count(_suite,
+                                          false,
+                                          text,
+                                          (_at->first[0] != '\0') ? _at->first
+                                                                  : NULL,
+                                          NULL,
+                                          0);
+
+        return;
+    }
+
+    (void)d_test_suite_note(_suite,
+                            "flaky: %s; its first failure: %s",
+                            text,
+                            (_at->first[0] != '\0') ? _at->first
+                                                    : "its first attempt");
+
+    return;
+}
+
+/**
+ * @brief Whether the options' quarantine names a test: its path,
+ *        module/block/test, as a filter's patterns pick it, tags and all.
+ *
+ * @param[in] _suite  the suite.
+ * @param[in] _index  the test.
+ * @return `true` when the test is in quarantine.
+ */
+static
+bool
+d_internal_test_suite_in_quarantine(
+    const struct dj_test_suite* _suite,
+    size_t                      _index
+)
+{
+    const char* const list = _suite->options.quarantine;
+
+    // no quarantine
+    if ( (!list) ||
+         (list[0] == '\0') )
+    {
+        return false;
+    }
+
+    return d_internal_test_suite_selected(
+               list,
+               NULL,
+               d_internal_test_suite_above(_suite,
+                                           _index,
+                                           D_INTERNAL_TEST_SUITE_KIND_MODULE),
+               d_internal_test_suite_above(_suite,
+                                           _index,
+                                           D_INTERNAL_TEST_SUITE_KIND_BLOCK),
+               _suite->nodes[_index].name,
+               _suite->nodes[_index].tags);
+}
+
+/*
+d_internal_test_suite_settle_quarantine
+  A failure in quarantine is told as skipped, its reason naming its first
+failed check; its checks stay, so the report shows them.
+*/
+static
+bool
+d_internal_test_suite_settle_quarantine(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    // not in quarantine
+    if (!d_internal_test_suite_in_quarantine(_suite,
+                                             _index))
+    {
+        return false;
+    }
+
+    struct dj_internal_test_suite_attempt at;
+
+    memset(&at,
+           0,
+           sizeof(at));
+
+    // the test's records are the last: its first failed check names it, and
+    // a test with none failed for want of a check
+    at.records = _suite->record_count;
+
+    while ( (at.records > 0u) &&
+            (_suite->records[at.records - 1u].node == _index) )
+    {
+        at.records--;
+    }
+
+    d_internal_test_suite_first_failure(_suite,
+                                        &at);
+
+    struct dj_test_suite_node* const test = &_suite->nodes[_index];
+    char* const                      reason = d_internal_test_suite_join(
+        _suite,
+        "quarantined:",
+        (test->checks == 0u) ? "the test made no check" : at.first);
+
+    test->skipped = true;
+    test->outcome = D_TEST_OUTCOME_QUARANTINED;
+    free(test->skip_reason);
+    test->skip_reason = reason;
+
+    return true;
 }

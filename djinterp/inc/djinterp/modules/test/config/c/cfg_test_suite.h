@@ -563,6 +563,37 @@
     #define D_CFG_TEST_SNAPSHOT_REDACT ""
 #endif  // D_CFG_TEST_SNAPSHOT_REDACT
 
+// D_CFG_TEST_RETRIES
+//   brief: how many more times a failing test is run (test_marks.h); one
+// that then passes is flaky. Default 0, none; at most 100.
+#ifndef D_CFG_TEST_RETRIES
+    #define D_CFG_TEST_RETRIES 0
+#endif  // D_CFG_TEST_RETRIES
+
+#if ( (D_CFG_NORM(D_CFG_TEST_RETRIES) < 0) ||                                 \
+      (D_CFG_NORM(D_CFG_TEST_RETRIES) > 100) )
+    #error "D_CFG_TEST_RETRIES must be 0 to 100"
+#endif
+
+// D_CFG_TEST_FLAKY_FAILS
+//   brief: whether a flaky test, failing and then passing, fails the run.
+// Default 0, it passes, said apart.
+#ifndef D_CFG_TEST_FLAKY_FAILS
+    #define D_CFG_TEST_FLAKY_FAILS 0
+#endif  // D_CFG_TEST_FLAKY_FAILS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_FLAKY_FAILS) < 0) ||                             \
+      (D_CFG_NORM(D_CFG_TEST_FLAKY_FAILS) > 1) )
+    #error "D_CFG_TEST_FLAKY_FAILS must be 0 (passes) or 1 (fails)"
+#endif
+
+// D_CFG_TEST_QUARANTINE
+//   brief: the tests whose failures do not fail the run, a string of
+// patterns as a filter's (test_marks.h). Default "", none.
+#ifndef D_CFG_TEST_QUARANTINE
+    #define D_CFG_TEST_QUARANTINE ""
+#endif  // D_CFG_TEST_QUARANTINE
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -750,6 +781,15 @@
 // D_INTERNAL_TEST_SUITE_SNAPSHOT
 //   brief: the resolved snapshot mode.
 #define D_INTERNAL_TEST_SUITE_SNAPSHOT        D_CFG_NORM(D_CFG_TEST_SNAPSHOT)
+
+// D_INTERNAL_TEST_SUITE_RETRIES
+//   brief: the resolved count of retries.
+#define D_INTERNAL_TEST_SUITE_RETRIES         D_CFG_NORM(D_CFG_TEST_RETRIES)
+
+// D_INTERNAL_TEST_SUITE_FLAKY_FAILS
+//   brief: the resolved verdict on a flaky test.
+#define D_INTERNAL_TEST_SUITE_FLAKY_FAILS                                      \
+    D_CFG_NORM(D_CFG_TEST_FLAKY_FAILS)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

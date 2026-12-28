@@ -3142,6 +3142,64 @@ wanted.</p>
 <pre><code>D_TEST_EXPECT_MATCH(message, all_of(contains(&quot;timeout&quot;),
                                     not_(ends_with(&quot;.&quot;))));
 D_TEST_REQUIRE_MATCH(ranks, each(in_range(1, 10)));</code></pre>
+<h3 id="1222-retries-flaky-tests-and-quarantine">12.22 Retries, flaky tests
+and quarantine</h3>
+<p>A run can try a failing test again, and can hold failures it already
+knows of apart, so that a test that fails now and then does not fail a
+build, and is still seen. <code>test_marks.h</code> has the outcomes; both
+faces' runners do the rest.</p>
+<pre><code>tests --retries=2                    # a failing test runs up to 3 times
+tests --retries=2 --flaky=fail       # and a flaky test still fails the run
+tests --quarantine=net/*,tag:known   # these failures do not fail it</code></pre>
+<p><strong>Retries.</strong> With <code>--retries=N</code> (0 to 100,
+<code>retries</code> in the options and the djin,
+<code>D_CFG_TEST_RETRIES</code> its default, 0) a spec test whose attempt
+fails, by a check, by a crash or a kill in a child process, or by
+returning past its time limit, runs again, up to N more times. Each
+attempt is a fresh one: the failed attempt's <code>after_each</code>
+runs and its scope ends (its directory kept as a failure's, and named in
+a note), then the next attempt's scope opens, with a new leak mark, and
+its <code>before_each</code> runs, and its checks, notes, snapshots and
+plan start over; its time is its own, under its own limit. A test that
+was skipped, is expected to fail, or ran in a run that has stopped is
+not run again, nor is one whose <code>after_each</code> or
+<code>before_each</code> fails between attempts: its last failure
+stands, and a note says which hook. A test that fails on every attempt
+fails, its report its last attempt's, with a note: <code>failed on each
+of its 3 attempts; its first failure: ...</code>.</p>
+<p><strong>Flaky.</strong> A test that fails and then passes is
+<code>FLAKY</code> (<code>D_TEST_OUTCOME_FLAKY</code>), and by default
+passes the run, said apart: a note, <code>flaky: the test failed, then
+passed on attempt 2 of 3; its first failure: x &gt; 0 at
+parse.c:41</code>, and the summary's <code>1 flaky, 0
+quarantined</code>. With <code>--flaky=fail</code>
+(<code>flaky_fails</code>, <code>D_CFG_TEST_FLAKY_FAILS</code>) it fails
+the run instead, with a failed check of its own whose message is its
+first failure.</p>
+<p><strong>Quarantine.</strong> <code>--quarantine=LIST</code>
+(<code>quarantine</code>, <code>D_CFG_TEST_QUARANTINE</code>, none by
+default) takes patterns as <code>--filter</code> does, paths and
+<code>tag:NAME</code> alike. A test it names that fails is
+<code>QUARANTINED</code> (<code>D_TEST_OUTCOME_QUARANTINED</code>): told
+as skipped, its reason <code>quarantined:</code> and its first failed
+check, its checks still shown, and counted apart; it fails nothing, nor
+counts toward <code>--max-failures</code>. One that passes, passes.</p>
+<p><strong>Reports.</strong> The JSON stream's <code>test_end</code>
+has <code>&quot;outcome&quot;:&quot;flaky&quot;</code> or
+<code>&quot;quarantined&quot;</code> and, for a test run more than once,
+<code>&quot;attempts&quot;</code>. TAP writes a flaky pass
+<code>ok</code> with a comment, <code># flaky: passed on attempt
+2</code>, and a failure in quarantine <code>not ok ... # TODO
+quarantined: ...</code> with its checks beneath it. JUnit writes a flaky
+pass as Maven Surefire does, a passing <code>testcase</code> holding a
+<code>flakyFailure</code> with the failed attempts' checks. The streams
+and JUnit, which hear each check as it fails, keep every attempt's; the
+text report keeps the last attempt's. The state file (12.12), now
+<code>djinterp-test-state 2</code>, keeps <code>flaky</code> as a
+test's result (<code>D_TEST_STATE_FLAKY</code>); a failure in the run
+holds against it, and it against a pass. A flaky test is no failure:
+<code>--rerun-failed</code> leaves it out. A version 1 file reads as
+before.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3386,7 +3444,17 @@ Added 2027-01-01 (12.21), by the owner's ruling of 2026-12-23:
 <code>d_test_in_range_int</code>, <code>_uint</code>, <code>_dbl</code>,
 <code>d_test_str_match</code>, <code>d_test_is_near</code>,
 <code>d_test_ulps_dbl</code>, <code>_flt</code>,
-<code>d_test_glob</code> and <code>d_test_str_is</code>.</p>
+<code>d_test_glob</code> and <code>d_test_str_is</code>.
+Added 2027-01-01 (12.22), by the owner's ruling of 2026-12-23:
+<code>test_marks.h</code>'s <code>D_TEST_OUTCOME_FLAKY</code> and
+<code>D_TEST_OUTCOME_QUARANTINED</code>; <code>D_TEST_STATE_FLAKY</code>
+and the state file's version 2; the summary's <code>tests_flaky</code>
+and <code>tests_quarantined</code>; the event node's
+<code>attempts</code>; the options' <code>retries</code>,
+<code>flaky_fails</code> and <code>quarantine</code>, the djin's rows of
+those names, <code>--retries</code>, <code>--flaky</code> and
+<code>--quarantine</code>, and <code>D_CFG_TEST_RETRIES</code>,
+<code>_FLAKY_FAILS</code> and <code>_QUARANTINE</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -3458,7 +3526,12 @@ Added 2027-01-01 (12.21), by the same ruling:
 <code>each</code>, <code>elements_are</code>, <code>all_of</code>,
 <code>any_of</code> and <code>not_</code>, their classes, and
 <code>D_TEST_CHECK_MATCH</code>, <code>_EXPECT_MATCH</code> and
-<code>_REQUIRE_MATCH</code>.</p>
+<code>_REQUIRE_MATCH</code>.
+Added 2027-01-01 (12.22), by the same ruling: <code>DTestRun</code>'s
+<code>attempts</code>; the options <code>retries</code>,
+<code>flaky_fails</code> and <code>quarantine</code>, and
+<code>run_retries</code>, <code>run_flaky_fails</code> and
+<code>run_quarantine</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

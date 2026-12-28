@@ -154,6 +154,8 @@ struct dj_test_desc_summary_record
     size_t tests_xfail;
     size_t tests_xpass;
     size_t tests_unsup;
+    size_t tests_flaky;
+    size_t tests_quarantined;
 };
 
 // dj_test_desc_options_record
@@ -204,6 +206,9 @@ struct dj_test_desc_options_record
     int           snapshot;
     const char*   snapshot_path;
     const char*   snapshot_redact;
+    size_t        retries;
+    bool          flaky_fails;
+    const char*   quarantine;
 };
 
 // dj_test_desc_case_record
@@ -297,6 +302,8 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_summary, summary, tests_xfail),
         D_TEST_DESC_ROW(dj_test_summary, summary, tests_xpass),
         D_TEST_DESC_ROW(dj_test_summary, summary, tests_unsup),
+        D_TEST_DESC_ROW(dj_test_summary, summary, tests_flaky),
+        D_TEST_DESC_ROW(dj_test_summary, summary, tests_quarantined),
         D_DESC_OF_LAYOUT_SIZE(dj_test_suite_options,
                               dj_test_desc_options_record),
         D_TEST_DESC_ROW(dj_test_suite_options, options, show),
@@ -342,6 +349,9 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot),
         D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot_path),
         D_TEST_DESC_ROW(dj_test_suite_options, options, snapshot_redact),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, retries),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, flaky_fails),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, quarantine),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

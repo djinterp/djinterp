@@ -1074,6 +1074,9 @@ enum class DTestOption
     snapshot,         // field<int>            (D_TEST_SNAPSHOT_*)
     snapshot_path,    // field<std::string>    (a snapshot's path's template)
     snapshot_redact,  // field<std::string>    (a snapshot's rules)
+    retries,          // field<std::size_t>    (more runs of a failing test)
+    flaky_fails,      // field<bool>           (a flaky test fails the run)
+    quarantine,       // field<std::string>    (failures that count not)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1196,6 +1199,9 @@ struct DTestOptionSet
           snapshot(D_INTERNAL_TEST_SUITE_SNAPSHOT),
           snapshot_path(D_CFG_TEST_SNAPSHOT_PATH),
           snapshot_redact(D_CFG_TEST_SNAPSHOT_REDACT),
+          retries(static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_RETRIES)),
+          flaky_fails(D_INTERNAL_TEST_SUITE_FLAKY_FAILS != 0),
+          quarantine(D_CFG_TEST_QUARANTINE),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1295,6 +1301,9 @@ struct DTestOptionSet
     int                     snapshot;         // snapshot
     std::string             snapshot_path;    // snapshot_path
     std::string             snapshot_redact;  // snapshot_redact
+    std::size_t             retries;          // retries
+    bool                    flaky_fails;      // flaky_fails
+    std::string             quarantine;       // quarantine
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1479,6 +1488,15 @@ NS_INTERNAL
                          std::string)
     D_INTERNAL_TEST_SLOT(snapshot_redact,
                          snapshot_redact,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(retries,
+                         retries,
+                         std::size_t)
+    D_INTERNAL_TEST_SLOT(flaky_fails,
+                         flaky_fails,
+                         bool)
+    D_INTERNAL_TEST_SLOT(quarantine,
+                         quarantine,
                          std::string)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
@@ -1720,6 +1738,18 @@ D_INTERNAL_TEST_RO(run_snapshot_path,
 D_INTERNAL_TEST_RO(run_snapshot_redact,
                    DTestOption::snapshot_redact,
                    snapshot_redact,
+                   std::string)
+D_INTERNAL_TEST_RO(run_retries,
+                   DTestOption::retries,
+                   retries,
+                   std::size_t)
+D_INTERNAL_TEST_RO(run_flaky_fails,
+                   DTestOption::flaky_fails,
+                   flaky_fails,
+                   bool)
+D_INTERNAL_TEST_RO(run_quarantine,
+                   DTestOption::quarantine,
+                   quarantine,
                    std::string)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,

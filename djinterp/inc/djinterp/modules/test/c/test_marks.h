@@ -2,7 +2,8 @@
 * djinterp [test]                                                   test_marks.h
 *
 * What a test says of itself beyond its checks: that it is expected to fail,
-* that it does not apply here, and the tags a run picks it by.
+* that it does not apply here, and the tags a run picks it by; and what a run
+* says of a test: that it is flaky, or in quarantine.
 *   D_TEST_XFAIL("issue 41: rounds the wrong way") marks the test being run
 * as expected to fail. When it ends, a failure is what was expected: the test
 * counts as neither passed nor failed, an expected failure, and its failed
@@ -20,6 +21,22 @@
 * leaves them out (--filter=tag:fast,-tag:net). A spec row takes tags by
 * D_TEST_CASE_TAGS, a block or module by its `tags` member, a registered test
 * by D_TEST_TAGGED, and an imperative suite's node by d_test_suite_tags.
+*
+*   With retries (--retries=N) a spec test that fails, by a check or its time
+* limit, runs again, up to N more times, each attempt afresh: the failed
+* one's after_each runs and its scope ends (its directory kept as a
+* failure's), the next one's scope opens and its before_each runs, and its
+* checks, notes and snapshots start over. A test that passes after a failure
+* is flaky: it passes the run, said apart with a note naming its first
+* failure, or fails it, as the options' flaky_fails says (--flaky=pass, the
+* default, or --flaky=fail). A test expected to fail, or skipped, is not run
+* again, nor is one whose hook fails between attempts: its last failure
+* stands.
+*
+*   A quarantine (--quarantine=LIST), patterns as a filter's, names the tests
+* whose failures do not fail the run: such a failure is told as skipped,
+* "quarantined:" and its first failed check, its checks still shown, and the
+* summary counts it apart.
 *
 * HOW TO USE
 * ----------
@@ -41,12 +58,16 @@
 * OPTIONS
 * -------
 *   dj_test_suite_options' xpass_fails (--xpass=fail|pass): whether a test
-* expected to fail that passes fails the run.
+* expected to fail that passes fails the run. retries (--retries=N, 0 to
+* 100): how many more times a failing test runs. flaky_fails
+* (--flaky=fail|pass): whether a flaky test fails the run. quarantine
+* (--quarantine=LIST): the tests whose failures do not fail it.
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_TEST_XPASS_FAILS, in modules/test/config/c/cfg_test_suite.h: the
-* default xpass_fails, 1.
+*   D_CFG_TEST_XPASS_FAILS, D_CFG_TEST_RETRIES, D_CFG_TEST_FLAKY_FAILS and
+* D_CFG_TEST_QUARANTINE, in modules/test/config/c/cfg_test_suite.h: the
+* options' defaults: 1, 0, 0, and the empty string, none.
 *
 *
 * requires:  C99   <--> C23, or
@@ -117,6 +138,16 @@ TABLE OF CONTENTS
 // D_TEST_OUTCOME_UNSUPPORTED
 //   constant: a test that does not apply here; told as skipped.
 #define D_TEST_OUTCOME_UNSUPPORTED  3
+
+// D_TEST_OUTCOME_FLAKY
+//   constant: a test that failed, then passed when the run tried it again
+// (--retries); told as passed, or as failed where the options say.
+#define D_TEST_OUTCOME_FLAKY        4
+
+// D_TEST_OUTCOME_QUARANTINED
+//   constant: a test that failed in quarantine (--quarantine); told as
+// skipped, so its failure does not fail the run.
+#define D_TEST_OUTCOME_QUARANTINED  5
 
 // dj_test_suite
 //   struct: test_suite.h's suite, opaque here.

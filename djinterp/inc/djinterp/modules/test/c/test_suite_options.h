@@ -144,6 +144,10 @@ struct dj_ostream;
 // (D_TEST_SNAPSHOT_*, --snapshot), snapshot_path the template its path is
 // made from (--snapshot-path), and snapshot_redact the rules it is redacted
 // by (--snapshot-redact); test_snapshot.h.
+//   retries is how many more times a failing test is run (--retries): one
+// that then passes is flaky, and passes the run unless flaky_fails says
+// (--flaky=fail). quarantine, patterns as filter's, names tests whose
+// failures do not fail the run (--quarantine); test_marks.h.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -189,6 +193,10 @@ struct dj_test_suite_options
     int                snapshot;         // D_TEST_SNAPSHOT_*
     const char*        snapshot_path;    // its template; NULL the default
     const char*        snapshot_redact;  // its rules; may be NULL
+    size_t             retries;          // more runs of a failing test
+    bool               flaky_fails;      // a flaky test fails the run
+    const char*        quarantine;       // tests whose failures do not
+                                         // count; may be NULL
 };
 
 
