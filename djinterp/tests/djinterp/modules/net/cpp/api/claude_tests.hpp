@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_API_CLAUDE_TESTS_HPP
@@ -37,6 +37,9 @@ tests_claude_stream();
 
 bool
 tests_claude_batches();
+
+bool
+tests_claude_integers();
 
 /**
  * @brief The suite's module, as DTest's C face runs it: every test of the
