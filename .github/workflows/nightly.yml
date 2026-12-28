@@ -10,6 +10,7 @@
 # tests ran of each module (scripts/ci/coverage.py), kept with each file's
 # lines that nothing ran; and optimized, as a release builds them, with the
 # warnings that build gives listed.
+# And once more on macOS, built with Apple's Clang.
 # A run can also be started by hand.
 
 name: nightly
@@ -190,6 +191,43 @@ jobs:
             cat "$RUNNER_TEMP/warnings.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  #   macOS on arm64, with Apple's Clang and its C and C++ libraries: what
+  # Linux's headers hide shows here (ruled 2026.11.17). It is one script,
+  # which does the same on any Mac by hand.
+  #   It doesn't fail the run until it has passed once, as CI's Windows job.
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 350
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      #   curl and zlib come with the system
+      - name: the outside libraries
+        working-directory: .
+        run: brew install openssl@3 libssh2
+
+      #   the script's last screen is the run's summary too
+      - name: build and test
+        run: |
+          status=0
+          bash scripts/ci/run_local.sh "$RUNNER_TEMP/build" |
+            tee "$RUNNER_TEMP/screen.txt" || status=$?
+          {
+            echo '### macOS'
+            echo '```'
+            cat "$RUNNER_TEMP/screen.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: keep its logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-logs
+          path: ${{ runner.temp }}/build/*.log
 
   coverage:
     runs-on: ubuntu-24.04
