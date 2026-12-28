@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/tools/install/consumer_c.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <stddef.h>  // size_t
@@ -66,11 +66,10 @@ main(void)
     dj_mutex_t                      mutex;
 
     // c_core, over c_runtime
-    D_CONSUMER_CHECK(d_array_new(sizeof(int), 0, &array) ==
-                     D_CONTAINER_STATUS_OK);
+    D_CONSUMER_CHECK(d_container_ok(d_array_new(sizeof(int), 0, &array)));
     D_CONSUMER_CHECK(array != NULL);
-    D_CONSUMER_CHECK(d_array_append_element(array, sizeof(int), &value) ==
-                     D_CONTAINER_STATUS_OK);
+    D_CONSUMER_CHECK(d_container_ok(
+        d_array_append_element(array, sizeof(int), &value)));
     D_CONSUMER_CHECK(array->count == 1u);
     d_array_free(array);
 
