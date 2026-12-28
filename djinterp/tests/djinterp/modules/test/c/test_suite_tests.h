@@ -61,6 +61,7 @@ TABLE OF CONTENTS
     20. Snapshots
     21. Tolerances and matchers
     22. Retries and quarantine
+    23. Fakes
 3.  SPEC
     ----
     1.  The provider
@@ -420,6 +421,14 @@ bool d_tests_test_suite_flaky_retries(void);
 bool d_tests_test_suite_flaky_quarantine(void);
 
 bool d_tests_test_suite_flaky_reports(void);
+
+// 2.23   Fakes
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_fake_calls(void);
+
+bool d_tests_test_suite_fake_resets(void);
+
+bool d_tests_test_suite_fake_runner(void);
 
 
 //==============================================================================
@@ -839,6 +848,19 @@ dj_internal_tests_test_suite_flaky_rows[] =
                 "a flaky test in the streams, JUnit and the state file")
 };
 
+// dj_internal_tests_test_suite_fake_rows
+//   constant: the fakes block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_fake_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_fake_calls,
+                "a fake's calls, arguments, results and order"),
+    D_TEST_CASE(d_tests_test_suite_fake_resets,
+                "one fake reset, and every one"),
+    D_TEST_CASE(d_tests_test_suite_fake_runner,
+                "the runner's resets before each test and attempt")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -967,7 +989,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "retries, flaky tests and quarantine",
       dj_internal_tests_test_suite_flaky_rows,
       sizeof(dj_internal_tests_test_suite_flaky_rows) /
-          sizeof(dj_internal_tests_test_suite_flaky_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_flaky_rows[0]) },
+    { "fake",
+      "fakes of functions, and their resets",
+      dj_internal_tests_test_suite_fake_rows,
+      sizeof(dj_internal_tests_test_suite_fake_rows) /
+          sizeof(dj_internal_tests_test_suite_fake_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

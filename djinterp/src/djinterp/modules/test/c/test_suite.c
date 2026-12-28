@@ -2187,8 +2187,10 @@ d_internal_test_suite_begin_test(
                                     D_TEST_EVENT_TEST_START,
                                     _index);
 
-    // the leak mark, then the test's scope, before its hook, so what the
-    // hook changes and leaks is the test's (test_scope.h)
+    // every fake as new (test_fake.h); then the leak mark, then the test's
+    // scope, before its hook, so what the hook sets, changes and leaks is
+    // the test's (test_scope.h)
+    d_test_fakes_reset_for_test();
     test            = &_suite->nodes[_index];
     test->leak_mark = (_suite->options.leak_check) ? d_test_leak_mark() : 0u;
     test->scope     = d_test_scope_open();
@@ -22468,8 +22470,8 @@ d_internal_test_suite_drop_records(
 
 /**
  * @brief Ends a failed attempt's scope and opens the next one's (test_scope.h),
- *        with a new leak mark, as the test's start did: what the next attempt
- *        changes and leaks is its own.
+ *        with every fake as new and a new leak mark, as the test's start did:
+ *        what the next attempt changes and leaks is its own.
  *
  * @warning Allocates: free the result.
  *
@@ -22500,6 +22502,7 @@ d_internal_test_suite_rescope(
         test->scoped = false;
     }
 
+    d_test_fakes_reset_for_test();
     test->leak_mark = (_suite->options.leak_check) ? d_test_leak_mark() : 0u;
     test->scope     = d_test_scope_open();
     test->scoped    = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
@@ -22833,4 +22836,160 @@ d_internal_test_suite_settle_quarantine(
     test->skip_reason = reason;
 
     return true;
+}
+
+
+//==============================================================================
+// 22. FAKES
+//==============================================================================
+
+// dj_internal_test_fake_first
+//   variable: the fakes the run holds, the last entered first.
+static struct dj_test_fake_entry* dj_internal_test_fake_first = NULL;
+
+// dj_internal_test_fake_order
+//   variable: the fakes that took the calls, in order, while there is room.
+static const struct dj_test_fake_entry*
+dj_internal_test_fake_order[D_CFG_NORM(D_CFG_TEST_FAKE_CALL_HISTORY)];
+
+// dj_internal_test_fake_order_count
+//   variable: the calls the fakes took since the last reset of every fake.
+static size_t dj_internal_test_fake_order_count = 0u;
+
+/*
+d_test_fake_enter
+  A fake is entered at the head of the list, once: a constructor and a
+first call may both ask.
+*/
+void
+d_test_fake_enter(
+    struct dj_test_fake_entry* _entry
+)
+{
+    // parameter validation; or held already
+    if ( (!_entry) ||
+         (_entry->entered) )
+    {
+        return;
+    }
+
+    _entry->next                = dj_internal_test_fake_first;
+    _entry->entered             = true;
+    dj_internal_test_fake_first = _entry;
+
+    return;
+}
+
+/*
+d_test_fake_called
+  The order keeps a call while it has room, and counts every one.
+*/
+void
+d_test_fake_called(
+    struct dj_test_fake_entry* _entry
+)
+{
+    // parameter validation
+    if (!_entry)
+    {
+        return;
+    }
+
+    d_test_fake_enter(_entry);
+
+    // kept, while there is room
+    if (dj_internal_test_fake_order_count <
+        (size_t)D_CFG_NORM(D_CFG_TEST_FAKE_CALL_HISTORY))
+    {
+        dj_internal_test_fake_order[dj_internal_test_fake_order_count] =
+            _entry;
+    }
+
+    dj_internal_test_fake_order_count++;
+
+    return;
+}
+
+/*
+d_test_fake_calls
+  Every call since the last reset of every fake, kept or not.
+*/
+size_t
+d_test_fake_calls(void)
+{
+    return dj_internal_test_fake_order_count;
+}
+
+/*
+d_test_fake_call
+  A call past those taken, or past the order's room, has no fake.
+*/
+const struct dj_test_fake_entry*
+d_test_fake_call(
+    size_t _index
+)
+{
+    return ( (_index < dj_internal_test_fake_order_count) &&
+             (_index < (size_t)D_CFG_NORM(D_CFG_TEST_FAKE_CALL_HISTORY)) )
+               ? dj_internal_test_fake_order[_index]
+               : NULL;
+}
+
+/*
+d_test_fake_reset
+  The record zeroed whole: what the fake returns, and its custom function,
+too.
+*/
+void
+d_test_fake_reset(
+    struct dj_test_fake_entry* _entry
+)
+{
+    // parameter validation
+    if ( (!_entry) ||
+         (!_entry->record) )
+    {
+        return;
+    }
+
+    memset(_entry->record,
+           0,
+           _entry->size);
+
+    return;
+}
+
+/*
+d_test_fakes_reset
+  Each fake held, and the order.
+*/
+void
+d_test_fakes_reset(void)
+{
+    // each fake the run holds
+    for (struct dj_test_fake_entry* at = dj_internal_test_fake_first;
+         at;
+         at = at->next)
+    {
+        d_test_fake_reset(at);
+    }
+
+    dj_internal_test_fake_order_count = 0u;
+
+    return;
+}
+
+/*
+d_test_fakes_reset_for_test
+  Every test, a suite's run inside another test's too: the fakes are the
+program's, and each test is promised them new.
+*/
+void
+d_test_fakes_reset_for_test(void)
+{
+#if (D_INTERNAL_TEST_SUITE_FAKE_RESET != 0)
+    d_test_fakes_reset();
+#endif  // D_INTERNAL_TEST_SUITE_FAKE_RESET
+
+    return;
 }

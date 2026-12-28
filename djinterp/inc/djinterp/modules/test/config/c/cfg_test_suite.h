@@ -594,6 +594,42 @@
     #define D_CFG_TEST_QUARANTINE ""
 #endif  // D_CFG_TEST_QUARANTINE
 
+// D_CFG_TEST_FAKE_HISTORY
+//   brief: the calls a fake's argument and result histories keep
+// (test_fake.h). Default 50; 1 to 65536. Set once for every source.
+#ifndef D_CFG_TEST_FAKE_HISTORY
+    #define D_CFG_TEST_FAKE_HISTORY 50
+#endif  // D_CFG_TEST_FAKE_HISTORY
+
+#if ( (D_CFG_NORM(D_CFG_TEST_FAKE_HISTORY) < 1) ||                            \
+      (D_CFG_NORM(D_CFG_TEST_FAKE_HISTORY) > 65536) )
+    #error "D_CFG_TEST_FAKE_HISTORY must be 1 to 65536"
+#endif
+
+// D_CFG_TEST_FAKE_CALL_HISTORY
+//   brief: the calls the order of calls across the fakes keeps
+// (test_fake.h). Default 50; 1 to 65536.
+#ifndef D_CFG_TEST_FAKE_CALL_HISTORY
+    #define D_CFG_TEST_FAKE_CALL_HISTORY 50
+#endif  // D_CFG_TEST_FAKE_CALL_HISTORY
+
+#if ( (D_CFG_NORM(D_CFG_TEST_FAKE_CALL_HISTORY) < 1) ||                       \
+      (D_CFG_NORM(D_CFG_TEST_FAKE_CALL_HISTORY) > 65536) )
+    #error "D_CFG_TEST_FAKE_CALL_HISTORY must be 1 to 65536"
+#endif
+
+// D_CFG_TEST_FAKE_RESET
+//   brief: whether the runners reset every fake before each test
+// (test_fake.h). Default 1; 0 leaves the resets to the tests.
+#ifndef D_CFG_TEST_FAKE_RESET
+    #define D_CFG_TEST_FAKE_RESET 1
+#endif  // D_CFG_TEST_FAKE_RESET
+
+#if ( (D_CFG_NORM(D_CFG_TEST_FAKE_RESET) < 0) ||                              \
+      (D_CFG_NORM(D_CFG_TEST_FAKE_RESET) > 1) )
+    #error "D_CFG_TEST_FAKE_RESET must be 0 or 1"
+#endif
+
 // D_CFG_TEST_POLL_MS
 //   brief: how long D_TEST_*_EVENTUALLY waits between two looks
 // (test_kit.h), in milliseconds. Default 10; 1 to 60000.
@@ -790,6 +826,10 @@
 //   brief: the resolved verdict on a flaky test.
 #define D_INTERNAL_TEST_SUITE_FLAKY_FAILS                                      \
     D_CFG_NORM(D_CFG_TEST_FLAKY_FAILS)
+
+// D_INTERNAL_TEST_SUITE_FAKE_RESET
+//   brief: the resolved choice of the runners' reset of the fakes.
+#define D_INTERNAL_TEST_SUITE_FAKE_RESET      D_CFG_NORM(D_CFG_TEST_FAKE_RESET)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

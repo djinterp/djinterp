@@ -42,6 +42,7 @@ TABLE OF CONTENTS
     12. Snapshots
     13. Tolerances and matchers
     14. Retries and quarantine
+    15. Fakes
 3.  SPEC
     ----
     1.  The provider
@@ -280,6 +281,12 @@ bool tests_suite_flaky_cpp_retries();
 
 bool tests_suite_flaky_cpp_quarantine();
 
+// 2.15   Fakes
+//------------------------------------------------------------------------------
+bool tests_suite_fake_cpp_calls();
+
+bool tests_suite_fake_cpp_runner();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -458,6 +465,16 @@ suite_spec()
                                 "a failing test run again, its hooks too"),
                     D_TEST_CASE(tests_suite_flaky_cpp_quarantine,
                                 "a failure in quarantine, told as skipped")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "fake",
+                "test_fake.h's fakes from C++, and the runner's resets",
+                {
+                    D_TEST_CASE(tests_suite_fake_cpp_calls,
+                                "the C macros' fakes, from C++"),
+                    D_TEST_CASE(tests_suite_fake_cpp_runner,
+                                "every fake new for each test")
                 }
             }
         }

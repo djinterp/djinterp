@@ -263,6 +263,7 @@ TABLE OF CONTENTS
 #include "./test_each.h"                           // D_TEST_CASE_EACH
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
+#include "./test_fake.h"                           // D_TEST_FAKE_VOID
 #include "./test_kit.h"                            // D_TEST_PLAN
 #include "./test_marks.h"                          // D_TEST_XFAIL
 #include "./test_match.h"                          // D_TEST_EXPECT_NEAR_DBL

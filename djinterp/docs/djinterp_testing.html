@@ -3200,6 +3200,63 @@ test's result (<code>D_TEST_STATE_FLAKY</code>); a failure in the run
 holds against it, and it against a pass. A flaky test is no failure:
 <code>--rerun-failed</code> leaves it out. A version 1 file reads as
 before.</p>
+<h3 id="1223-fakes">12.23 Fakes</h3>
+<p><code>test_fake.h</code>, which <code>test_suite.h</code> includes,
+makes fakes of functions in the manner of fff: a test defines, at file
+scope, a function of the name the code under test calls, and the fake
+counts its calls, keeps their arguments, and returns what the test
+says.</p>
+<pre><code>D_TEST_FAKE_VALUE(int, uart_send, const char*, size_t)
+D_TEST_FAKE_VOID(led_set, int)
+
+D_TEST(report, sends_once, &quot;a report goes out once&quot;)
+{
+    uart_send_fake.return_val = 0;
+
+    D_TEST_REQUIRE(report_flush() == 0);
+    D_TEST_EXPECT_EQ_SIZE(uart_send_fake.call_count, 1u);
+    D_TEST_EXPECT_EQ_SIZE(uart_send_fake.arg1_val, 12u);
+    D_TEST_EXPECT(D_TEST_FAKE_CALLED_AT(0, uart_send));
+
+    return true;
+}</code></pre>
+<p><strong>Making one.</strong> <code>D_TEST_FAKE_VOID(name,
+types...)</code> fakes a void function, <code>D_TEST_FAKE_VALUE(type,
+name, types...)</code> one that returns a value, each of up to ten
+parameters (<code>D_TEST_FAKE_PARAMETERS_MAX</code>). A fake that several
+sources share is declared in a header with
+<code>D_TEST_FAKE_VOID_DECLARE</code> or <code>_VALUE_DECLARE</code> and
+defined in one source with <code>_DEFINE</code>. A type with a comma in
+it takes a typedef first; a variadic function is not faked. The forms are
+variadic macros, absent under ISO C++98.</p>
+<p><strong>Its record.</strong> Each fake has a record,
+<code>name_fake</code>: <code>call_count</code>;
+<code>arg0_val</code> to <code>arg9_val</code>, the last call's
+arguments; <code>arg0_history</code> on, the first
+<code>D_TEST_FAKE_HISTORY</code> calls'
+(<code>D_CFG_TEST_FAKE_HISTORY</code>, 50), with
+<code>arg_history_len</code> kept and
+<code>arg_histories_dropped</code> past the room; and
+<code>custom_fake</code>, a function of the fake's own type that it calls
+with its arguments. A value fake returns <code>custom_fake</code>'s
+result when it is set, else the next of its sequence
+(<code>D_TEST_FAKE_RETURN_SEQ(name, values, count)</code>, the last again
+once they run out), else <code>return_val</code>; and keeps what it
+returned in <code>return_val_history</code>. The order of calls across
+the fakes is kept too (<code>D_CFG_TEST_FAKE_CALL_HISTORY</code>, 50):
+<code>d_test_fake_calls()</code> counts them, and
+<code>D_TEST_FAKE_CALLED_AT(i, name)</code> says whether call
+<code>i</code> was the fake's.</p>
+<p><strong>Resets.</strong> Every fake enters a list as the program
+starts, by a static object in C++ and a constructor in C (on a toolchain
+with neither, at its first call), and the runners of both faces reset
+every fake in it before each test, before the test's
+<code>before_each</code>, so a hook may set them; between attempts of a
+test run again (12.22); and in a suite run inside another test as well.
+<code>D_CFG_TEST_FAKE_RESET</code> 0 leaves the resets to the tests:
+<code>D_TEST_FAKE_RESET(name)</code> resets one,
+<code>d_test_fakes_reset()</code> every one. A reset zeroes the record,
+so the types are C's, in C++ too; and the fakes are not thread-safe.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3454,7 +3511,20 @@ and <code>tests_quarantined</code>; the event node's
 <code>flaky_fails</code> and <code>quarantine</code>, the djin's rows of
 those names, <code>--retries</code>, <code>--flaky</code> and
 <code>--quarantine</code>, and <code>D_CFG_TEST_RETRIES</code>,
-<code>_FLAKY_FAILS</code> and <code>_QUARANTINE</code>.</p>
+<code>_FLAKY_FAILS</code> and <code>_QUARANTINE</code>.
+Added 2027-01-01 (12.23), by the same ruling: <code>test_fake.h</code>'s
+<code>D_TEST_FAKE_VOID</code>, <code>D_TEST_FAKE_VALUE</code> and their
+<code>_DECLARE</code> and <code>_DEFINE</code> forms, the record
+<code>name_fake</code> and its fields of 12.23, the entry
+<code>name_fake_entry</code> and <code>struct
+dj_test_fake_entry</code>, <code>D_TEST_FAKE_HISTORY</code>,
+<code>D_TEST_FAKE_PARAMETERS_MAX</code>,
+<code>D_TEST_FAKE_RESET</code>, <code>D_TEST_FAKE_RETURN_SEQ</code>,
+<code>D_TEST_FAKE_CALLED_AT</code>, <code>d_test_fake_enter</code>,
+<code>_called</code>, <code>_calls</code>, <code>_call</code> and
+<code>_reset</code>, <code>d_test_fakes_reset</code> and
+<code>_reset_for_test</code>; and <code>D_CFG_TEST_FAKE_HISTORY</code>,
+<code>_FAKE_CALL_HISTORY</code> and <code>_FAKE_RESET</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>

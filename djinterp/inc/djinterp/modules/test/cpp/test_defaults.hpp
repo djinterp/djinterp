@@ -3256,7 +3256,11 @@ run_test(
     view.descriptor = _test.descriptor;
     tally.view      = &view;
 
-    bool           returned = false;
+    bool returned = false;
+
+    // every fake as new (c/test_fake.h), before the test's scope opens
+    d_test_fakes_reset_for_test();
+
     const size_t   updated  = d_test_suite_updated_count();
     const size_t   scope    = d_test_scope_open();
     const bool     clocked  = ( (_timed) ||
@@ -4141,13 +4145,15 @@ NS_INTERNAL
             return false;
         }
 
-        // its scope ends, and the next one's opens, with a new leak mark
+        // its scope ends, and the next one's opens, with every fake as new
+        // and a new leak mark
         const char* const dir  = d_test_scope_close(
                                      _depth,
                                      true,
                                      static_cast<int>(run_keep_temp(_opts)));
         const std::string kept = (dir != nullptr) ? dir : "";
 
+        d_test_fakes_reset_for_test();
         _leaks             = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
         _control.leak_mark = _leaks;
         _depth             = d_test_scope_open();
@@ -4393,8 +4399,11 @@ NS_INTERNAL
         tally.view    = &view;
         view.tags     = (tags.empty()) ? nullptr : tags.c_str();
 
-        // the leak mark, then the test's scope, before its hook, so what
-        // the hook changes and leaks is the test's (test_scope.h)
+        // every fake as new (c/test_fake.h); then the leak mark, then the
+        // test's scope, before its hook, so what the hook sets, changes and
+        // leaks is the test's (test_scope.h)
+        d_test_fakes_reset_for_test();
+
         std::size_t leaks = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
         std::size_t scope = d_test_scope_open();
 
