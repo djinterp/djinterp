@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std
@@ -57,10 +57,9 @@ tests_compress_store_verbatim()
 {
     byte_blob in = test::make_pattern(613);
     byte_blob out;
-    DPackStatus s;
 
-    s = try_compress<codecs::store>(in,
-                                    out);
+    DPackStatus s = try_compress<codecs::store>(in,
+                                                out);
 
     D_CP_CHECK(s == status_ok);
     D_CP_CHECK(out == in);
@@ -83,13 +82,11 @@ tests_compress_store_empty()
     byte_blob empty;
     byte_blob packed;
     byte_blob restored;
-    DPackStatus cs;
-    DPackStatus ds;
 
-    cs = try_compress<codecs::store>(empty,
-                                     packed);
-    ds = try_decompress<codecs::store>(packed,
-                                       restored);
+    DPackStatus cs = try_compress<codecs::store>(empty,
+                                                 packed);
+    DPackStatus ds = try_decompress<codecs::store>(packed,
+                                                   restored);
 
     D_CP_CHECK(cs == status_ok);
     D_CP_CHECK(packed.empty());
@@ -177,20 +174,20 @@ tests_compress_store_invalid_argument
 bool
 tests_compress_store_invalid_argument()
 {
-    byte_blob      out;
+    byte_blob        out;
     DCompressOptions opt;
-    DPackStatus      cs;
-    DPackStatus      ds;
 
-    cs = ::djinterp::internal::compress_buffer(codec_id_store,
-                                               static_cast<const char*>(0),
-                                               5u,
-                                               opt,
-                                               out);
-    ds = ::djinterp::internal::decompress_buffer(codec_id_store,
-                                                 static_cast<const char*>(0),
-                                                 5u,
-                                                 out);
+    DPackStatus cs =
+        ::djinterp::internal::compress_buffer(codec_id_store,
+                                              static_cast<const char*>(0),
+                                              5u,
+                                              opt,
+                                              out);
+    DPackStatus ds =
+        ::djinterp::internal::decompress_buffer(codec_id_store,
+                                                static_cast<const char*>(0),
+                                                5u,
+                                                out);
 
     D_CP_CHECK(cs == status_invalid_argument);
     D_CP_CHECK(ds == status_invalid_argument);
@@ -213,22 +210,22 @@ tests_compress_store_null_zero_ok()
 {
     byte_blob      out("prefill");
     DCompressOptions opt;
-    DPackStatus      cs;
-    DPackStatus      ds;
 
-    cs = ::djinterp::internal::compress_buffer(codec_id_store,
-                                               static_cast<const char*>(0),
-                                               0u,
-                                               opt,
-                                               out);
+    DPackStatus cs =
+        ::djinterp::internal::compress_buffer(codec_id_store,
+                                              static_cast<const char*>(0),
+                                              0u,
+                                              opt,
+                                              out);
     D_CP_CHECK(cs == status_ok);
     D_CP_CHECK(out.empty());
 
     out.assign("prefill");
-    ds = ::djinterp::internal::decompress_buffer(codec_id_store,
-                                                 static_cast<const char*>(0),
-                                                 0u,
-                                                 out);
+    DPackStatus ds =
+        ::djinterp::internal::decompress_buffer(codec_id_store,
+                                                static_cast<const char*>(0),
+                                                0u,
+                                                out);
     D_CP_CHECK(ds == status_ok);
     D_CP_CHECK(out.empty());
 

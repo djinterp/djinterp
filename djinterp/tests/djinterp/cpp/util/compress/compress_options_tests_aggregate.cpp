@@ -52,9 +52,8 @@ bool
 tests_compress_options_aggregate_subobjects_defaulted()
 {
     DCompressOptions o;
-    int              k;
 
-    for (k = 0; k < D_COMPRESS_KNOB_COUNT; ++k)
+    for (int k = 0; k < D_COMPRESS_KNOB_COUNT; ++k)
     {
         const enum dj_compress_knob knob =
             static_cast<enum dj_compress_knob>(k);

@@ -44,9 +44,8 @@ namespace
         }
 
         byte_blob in = test::make_text(3000);
-        std::size_t i;
 
-        for (i = 0; i < _n; ++i)
+        for (std::size_t i = 0; i < _n; ++i)
         {
             DCompressOptions opt;
 
@@ -79,9 +78,8 @@ namespace
         }
 
         byte_blob in = test::make_text(300);
-        std::size_t i;
 
-        for (i = 0; i < _n; ++i)
+        for (std::size_t i = 0; i < _n; ++i)
         {
             DCompressOptions opt;
             byte_blob        out;
@@ -274,11 +272,10 @@ tests_compress_options_store_ignores_level()
     D_CP_CHECK(try_compress<codecs::store>(in,
                                            ref) == status_ok);
 
-    const int levels[] = { D_COMPRESS_KNOB_UNSET, 0, 5, 9 };
-    const std::size_t n = (sizeof(levels) / sizeof(levels[0]));
-    std::size_t       i;
+    const int         levels[] = { D_COMPRESS_KNOB_UNSET, 0, 5, 9 };
+    const std::size_t n        = (sizeof(levels) / sizeof(levels[0]));
 
-    for (i = 0; i < n; ++i)
+    for (std::size_t i = 0; i < n; ++i)
     {
         DCompressOptions opt;
         byte_blob      out;

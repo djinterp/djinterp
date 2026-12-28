@@ -82,6 +82,7 @@ tests_compress_options_gzip_fields()
     D_CO_CHECK(!gzip_options_equal(a.gzip,
                                    b.gzip));
 
+    // filled before it is read
     enum dj_compress_knob moved[D_COMPRESS_KNOB_COUNT];
 
     D_CO_CHECK(d_compress_options_diff(&a,

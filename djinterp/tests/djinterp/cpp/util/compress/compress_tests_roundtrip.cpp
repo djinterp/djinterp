@@ -41,13 +41,12 @@ namespace
     sweep_codec()
     {
         std::vector<byte_blob> corpus = test::standard_corpus();
-        std::size_t              i;
 
         if (test::is_available<Codec>())
         {
             // every corpus entry reproduces exactly, both strictly and via the
             // build-agnostic facade check
-            for (i = 0; i < corpus.size(); ++i)
+            for (std::size_t i = 0; i < corpus.size(); ++i)
             {
                 if (!test::roundtrips<Codec>(corpus[i]))
                 {

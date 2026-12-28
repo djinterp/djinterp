@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_api.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 // std
@@ -83,23 +83,21 @@ tests_compress_api_template_dispatch
 bool
 tests_compress_api_template_dispatch()
 {
-    byte_blob      in = test::make_text(400);
-    byte_blob      via_template;
-    byte_blob      via_leaf;
+    byte_blob        in = test::make_text(400);
+    byte_blob        via_template;
+    byte_blob        via_leaf;
     DCompressOptions opt;
-    DPackStatus      ts;
-    DPackStatus      ls;
 
     // compress: template vs. explicit leaf with the mapped id
-    ts = try_compress<codecs::store>(in,
-                                     via_template,
-                                     opt);
-    ls = ::djinterp::internal::compress_buffer(
-                                   codec_traits<codecs::store>::id(),
-                                   in.data(),
-                                   in.size(),
-                                   opt,
-                                   via_leaf);
+    DPackStatus ts = try_compress<codecs::store>(in,
+                                                 via_template,
+                                                 opt);
+    DPackStatus ls =
+        ::djinterp::internal::compress_buffer(codec_traits<codecs::store>::id(),
+                                              in.data(),
+                                              in.size(),
+                                              opt,
+                                              via_leaf);
 
     D_CP_CHECK(ts == ls);
     D_CP_CHECK(via_template == via_leaf);
