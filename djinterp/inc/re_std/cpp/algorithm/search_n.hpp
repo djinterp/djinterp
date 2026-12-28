@@ -35,14 +35,12 @@
 * path:      /inc/re_std/cpp/algorithm/search_n.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  COMPATIBILITY MACROS
-    --------------------
 1.  SEARCH_N (DEFAULT ==)
     ---------------------
 2.  SEARCH_N (CUSTOM PRED)
@@ -53,12 +51,9 @@ TABLE OF CONTENTS
 #define RE_STD_ALGORITHM_SEARCH_N_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"   // RE_STD_* configuration
+#include "./whole_count.hpp"  // whole_count
 
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
 
 namespace re_std
 {
@@ -90,45 +85,43 @@ search_n(
     const Type& _value
 )
 {
-    // LWG 426: count <= 0 -> return first unchanged
-    if (_count <= 0)
+    typedef typename internal::whole_count<Size>::type whole;
+
+    // a run of none is found at once (LWG 426)
+    const whole wanted = static_cast<whole>(_count);
+    if (!(wanted > 0))
     {
         return _first;
     }
 
-    while (_first != _last)
+    for (; _first != _last; ++_first)
     {
         if (!(*_first == _value))
         {
-            ++_first;
             continue;
         }
 
-        // found a candidate run; try to extend to _count
+        // a run begins: it is long enough in the end, or the range ends, or
+        // an element does not match, and none before that one has to be asked
+        // again
         ForwardIt candidate = _first;
-        Size      matched   = 1;
-
-        ++_first;
-
-        while (true)
+        whole     matched   = 1;
+        while (matched != wanted)
         {
-            if (matched >= _count)
-            {
-                return candidate;
-            }
-
+            ++_first;
             if (_first == _last)
             {
                 return _last;
             }
-
             if (!(*_first == _value))
             {
                 break;
             }
-
-            ++_first;
             ++matched;
+        }
+        if (matched == wanted)
+        {
+            return candidate;
         }
     }
 
@@ -165,43 +158,43 @@ search_n(
     BinaryPred  _pred
 )
 {
-    if (_count <= 0)
+    typedef typename internal::whole_count<Size>::type whole;
+
+    // a run of none is found at once (LWG 426)
+    const whole wanted = static_cast<whole>(_count);
+    if (!(wanted > 0))
     {
         return _first;
     }
 
-    while (_first != _last)
+    for (; _first != _last; ++_first)
     {
         if (!_pred(*_first, _value))
         {
-            ++_first;
             continue;
         }
 
+        // a run begins: it is long enough in the end, or the range ends, or
+        // an element does not match, and none before that one has to be asked
+        // again
         ForwardIt candidate = _first;
-        Size      matched   = 1;
-
-        ++_first;
-
-        while (true)
+        whole     matched   = 1;
+        while (matched != wanted)
         {
-            if (matched >= _count)
-            {
-                return candidate;
-            }
-
+            ++_first;
             if (_first == _last)
             {
                 return _last;
             }
-
             if (!_pred(*_first, _value))
             {
                 break;
             }
-
-            ++_first;
             ++matched;
+        }
+        if (matched == wanted)
+        {
+            return candidate;
         }
     }
 

@@ -19,14 +19,12 @@
 *
 *   PORTABILITY:
 *   - std::partial_sort_copy is C++98.
-*   - constexpr in std from C++26; re_std does NOT lift (mirrors std).
-*   - Input may be a forward iterator; output must be random access.
+*   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
+*   - Input may be an input iterator; output must be random access.
 *   - Two overloads: default operator< and custom comparator.
 *
 *   INTERNAL HELPERS:
-*   Duplicates _partial_sort_copy_sift_down_ here. Same cleanup note as
-*   partial_sort.hpp: refactor to call public heap primitives when
-*   those land.
+*   As partial_sort.hpp's: make_heap, sort_heap and _heap_sift_down_.
 *
 * HOW TO USE
 * ----------
@@ -47,16 +45,16 @@
 * path:      /inc/re_std/cpp/algorithm/partial_sort_copy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  INTERNAL
-    --------
-1.  PARTIAL_SORT_COPY
-    -----------------
+1.  PARTIAL_SORT_COPY (COMPARATOR FORM)
+    -----------------------------------
+2.  PARTIAL_SORT_COPY (DEFAULT FORM)
+    --------------------------------
 */
 
 #ifndef RE_STD_ALGORITHM_PARTIAL_SORT_COPY_HPP
@@ -65,7 +63,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"                  // iter_swap
+#include "./heap_sift.hpp"                  // _heap_sift_down_, _heap_sift_up_
+#include "./make_heap.hpp"                  // make_heap
+#include "./sort_heap.hpp"                  // sort_heap
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../functional/less.hpp"           // less
 
@@ -75,80 +75,24 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  INTERNAL
+// 1.  PARTIAL_SORT_COPY (COMPARATOR FORM)
 //==============================================================================
 
 /**
- * @brief Sifts the element at _start down through the heap's first _length
- *        elements by _comp, until neither child is greater.
- *
- * @note    The children of index i are at 2i + 1 and 2i + 2.
- * @note    Repeated from sort.hpp and partial_sort.hpp, so the file stands
- *          alone.
- *
- * @param[in] _first   the heap's first element.
- * @param[in] _start   the index to sift.
- * @param[in] _length  the heap's length.
- * @param[in] _comp    the ordering, a strict weak order.
- */
-template<typename RandomIt,
-         typename Distance,
-         typename Compare>
-void
-_partial_sort_copy_sift_down_(
-    RandomIt _first,
-    Distance _start,
-    Distance _length,
-    Compare  _comp
-)
-{
-    Distance parent = _start;
-    while (true)
-    {
-        Distance child = static_cast<Distance>(2 * parent + 1);
-        if (child >= _length)
-        {
-            break;
-        }
-
-        if ( ((child + 1) < _length) &&
-             _comp(*(_first + child), *(_first + child + 1)) )
-        {
-            ++child;
-        }
-
-        if (!_comp(*(_first + parent), *(_first + child)))
-        {
-            break;
-        }
-
-        re_std::iter_swap(_first + parent,
-                          _first + child);
-        parent = child;
-    }
-
-    return;
-}
-
-
-//==============================================================================
-// 1.  PARTIAL_SORT_COPY
-//==============================================================================
-
-/**
- * @brief Copies the smallest min(N, M) elements of the input, sorted by _comp,
- *        into [_d_first, _d_last).
+ * @brief Copies the first elements that a sort by _comp would give, as many as
+ *        there are places, in order; O(N log M).
  *
  * @param[in] _first    the first element.
  * @param[in] _last     one past the last element.
- * @param[in] _d_first  the output's first element.
- * @param[in] _d_last   one past its last.
- * @param[in] _comp     the ordering, a strict weak order.
- * @return one past the last element written.
+ * @param[in] _d_first  where the first goes.
+ * @param[in] _d_last   the end of the places.
+ * @param[in] _comp     whether one comes before another.
+ * @return one past the last that was written.
  */
 template<typename InputIt,
          typename RandomIt,
          typename Compare>
+RE_STD_CONSTEXPR_CPP14
 RandomIt
 partial_sort_copy(
     InputIt  _first,
@@ -159,76 +103,60 @@ partial_sort_copy(
 )
 {
     typedef typename iterator_traits<RandomIt>::difference_type difference_type;
+    typedef typename iterator_traits<RandomIt>::value_type      value_type;
 
-    if (_d_first == _d_last)
-    {
-        // empty output; consume nothing
-        return _d_first;
-    }
+    difference_type length = 0;
+    RandomIt        out    = _d_first;
 
-    if (_first == _last)
-    {
-        return _d_first;
-    }
-
-    // 1. copy up to M elements into the output
-    RandomIt out = _d_first;
-    while ( (_first != _last) &&
-            (out    != _d_last) )
+    for (; ( (_first != _last) && (out != _d_last) ); ++out)
     {
         *out = *_first;
-        ++out;
         ++_first;
+        ++length;
     }
-    difference_type populated = out - _d_first;
-
-    // 2. heapify what we copied
-    for (difference_type i = populated / 2 - 1; i >= 0; --i)
+    if (length == 0)
     {
-        _partial_sort_copy_sift_down_(_d_first,
-                                      i,
-                                      populated,
-                                      _comp);
+        return out;
     }
 
-    // 3. stream the rest of the input
+    // a heap of the least that were seen, the greatest of them on top
+    re_std::make_heap(_d_first, out, _comp);
     for (; _first != _last; ++_first)
     {
         if (_comp(*_first, *_d_first))
         {
-            *_d_first = *_first;
-            _partial_sort_copy_sift_down_(_d_first,
-                                          static_cast<difference_type>(0),
-                                          populated,
-                                          _comp);
+            value_type value(*_first);
+
+            _heap_sift_down_(_d_first,
+                             static_cast<difference_type>(0),
+                             length,
+                             value,
+                             _comp);
         }
     }
+    re_std::sort_heap(_d_first, out, _comp);
 
-    // 4. sort_heap on the populated prefix
-    for (difference_type i = populated - 1; i > 0; --i)
-    {
-        re_std::iter_swap(_d_first,
-                          _d_first + i);
-        _partial_sort_copy_sift_down_(_d_first, static_cast<difference_type>(0),
-                                      i, _comp);
-    }
-
-    return _d_first + populated;
+    return out;
 }
 
+
+//==============================================================================
+// 2.  PARTIAL_SORT_COPY (DEFAULT FORM)
+//==============================================================================
+
 /**
- * @brief Copies the smallest min(N, M) elements of the input, sorted by
- *        operator<, into [_d_first, _d_last); as above, with
- *        re_std::less<value_type>().
+ * @brief Copies the first elements that a sort by operator< would give, as many
+ *        as there are places, in order.
  *
  * @param[in] _first    the first element.
  * @param[in] _last     one past the last element.
- * @param[in] _d_first  the output's first element.
- * @param[in] _d_last   one past its last.
- * @return one past the last element written.
+ * @param[in] _d_first  where the first goes.
+ * @param[in] _d_last   the end of the places.
+ * @return one past the last that was written.
  */
 template<typename InputIt,
          typename RandomIt>
+RE_STD_CONSTEXPR_CPP14
 RandomIt
 partial_sort_copy(
     InputIt  _first,
@@ -239,7 +167,10 @@ partial_sort_copy(
 {
     typedef typename iterator_traits<RandomIt>::value_type value_type;
 
-    return re_std::partial_sort_copy(_first, _last, _d_first, _d_last,
+    return re_std::partial_sort_copy(_first,
+                                     _last,
+                                     _d_first,
+                                     _d_last,
                                      re_std::less<value_type>());
 }
 

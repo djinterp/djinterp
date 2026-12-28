@@ -1870,10 +1870,10 @@
       "t_alias_in": "C++17",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Result type of INVOKE(F, Args...). Internal invoker dispatcher hosts the five INVOKE forms; reference_wrapper handling deferred until re_std::reference_wrapper lands. BACKFILLED 2026-08-25: INVOKE forms 1b/3b (reference_wrapper receiver) added and the pointer-like forms constrained on !is_reference_wrapper, matching functional/invoke.hpp.",
+      "notes": "What INVOKE(F, Args...) gives, by all of its forms, those through a reference_wrapper among them, as re_std::invoke calls them.",
       "depends_on": [],
       "dep_status": "shipped",
-      "failure_reason": "Requires decltype + variadic templates + trailing return types + enable_if-in-return-position (C++11+). Reference_wrapper invocation form (1.5) pending.",
+      "failure_reason": "Requires decltype and variadic templates, which are C++11's.",
       "reexport": false
     },
     {

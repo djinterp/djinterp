@@ -1,16 +1,11 @@
 /*******************************************************************************
 * djinterp [re_std]                                               destroy_at.hpp
 *
-* explicit destructor call, normalised to look like a function call:
-*   re_std::destroy_at(_p) calls _p->~T(). For arrays (C++20+),
-* destroys each element in turn, in undefined order, then unwinds.
-*
-* portability:
-*   re_std back-ports the function to C++11+. constexpr from C++20+
-* (matches std). The array overload is only meaningful when
-* re_std::is_array is available and the call expression `_p[i]` is
-* well-formed for array element access on a pointer-to-array, which
-* requires the C++20 array-overload semantics.
+* destroy_at:
+*   Ends the object at a place, whose memory stays: _p->~T(). From C++20 on it
+* takes a place of an array too, and ends its elements from the last to the
+* first, as those of any other array end (LWG 3889). constexpr from C++20, as
+* std's.
 *
 * HOW TO USE
 * ----------
@@ -31,7 +26,7 @@
 * path:      /inc/re_std/cpp/memory/destroy_at.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_DESTROY_AT_HPP
@@ -42,9 +37,13 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./addressof.hpp"               // addressof
-    #include "../type_traits/is_array.hpp"   // is_array
-    #include "../type_traits/enable_if.hpp"  // enable_if
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../type_traits/enable_if.hpp"  // enable_if
+#include "../type_traits/extent.hpp"     // extent
+#include "../type_traits/is_array.hpp"   // is_array
+#include "./addressof.hpp"               // addressof
 
 
 namespace re_std
@@ -70,6 +69,8 @@ destroy_at(
 )
 {
     _p->~T();
+
+    return;
 }
 
 // =============================================================================
@@ -77,8 +78,8 @@ destroy_at(
 // =============================================================================
 
 /**
- * @brief Destroys each element of the array at _p, in order, each by destroy_at
- *        in turn, so arrays of arrays work (C++20).
+ * @brief Destroys each element of the array at _p, the last one first, each by
+ *        destroy_at in turn, so arrays of arrays work (C++20).
  *
  * @param[in] _p  the array.
  */
@@ -91,10 +92,16 @@ destroy_at(
         T* _p
     )
     {
-        for (auto& elem : *_p)
+        static_assert(extent<T>::value != 0,
+                      "destroy_at: how many elements the array has must be "
+                      "known");
+
+        for (std::size_t i = extent<T>::value; i > 0; --i)
         {
-            re_std::destroy_at(re_std::addressof(elem));
+            re_std::destroy_at(re_std::addressof((*_p)[i - 1]));
         }
+
+        return;
     }
 
 #endif

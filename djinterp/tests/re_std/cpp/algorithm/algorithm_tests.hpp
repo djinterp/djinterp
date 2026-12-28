@@ -4,16 +4,16 @@
 * The suite of re_std's algorithms, of how it swaps, and of how its tuples
 * compare, in DTest's C face (modules/test/c/test_suite.h), so that it runs at
 * every level from C++98 to C++23. The algorithms run on a vector of random
-* elements beside std's own on a copy, and must leave the same elements and return
-* the same place. An element carries a number of its own besides its key, so that
-* which of two equal elements goes where is compared too.
+* elements beside std's own on a copy, and must leave the same elements and
+* return the same place. An element carries a number of its own besides its key,
+* so that which of two equal elements goes where is compared too.
 *
 *
 * requires:  C++98 <--> C++23
 * path:      /tests/re_std/cpp/algorithm/algorithm_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_TESTS_ALGORITHM_ALGORITHM_TESTS_HPP
@@ -229,6 +229,14 @@ bool tests_algorithm_sort();
 bool tests_algorithm_heap();
 bool tests_algorithm_sets();
 bool tests_algorithm_extremes();
+
+// - block: effort (algorithm_tests_effort.cpp)
+bool tests_algorithm_mixed();
+bool tests_algorithm_effort();
+bool tests_algorithm_counts();
+bool tests_algorithm_forward();
+bool tests_algorithm_copies();
+bool tests_algorithm_constant();
 
 // - block: swap (algorithm_tests_swap.cpp)
 bool tests_swap_values();

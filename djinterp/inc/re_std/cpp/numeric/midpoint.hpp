@@ -42,7 +42,7 @@
 * path:      /inc/re_std/cpp/numeric/midpoint.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_MIDPOINT_HPP
@@ -56,7 +56,8 @@
     // re_std
     #include "../type_traits/enable_if.hpp"      // enable_if
     #include "../type_traits/is_integral.hpp"    // is_integral
-    #include "../type_traits/is_same.hpp"        // is_same
+    #include "../type_traits/is_object.hpp"      // is_object
+#include "../type_traits/is_same.hpp"            // is_same
     #include "../type_traits/make_unsigned.hpp"  // make_unsigned
     #include "../type_traits/remove_cv.hpp"      // remove_cv
 
@@ -104,14 +105,16 @@ midpoint(
 }
 
 /**
- * @brief Returns the pointer half way from _a to _b, rounded toward _a.
+ * @brief Returns the pointer half way from _a to _b, rounded toward _a; to
+ *        objects only, not to functions or void.
  *
  * @param[in] _a  the first pointer.
  * @param[in] _b  the second pointer.
  * @pre    _a and _b point into, or one past, the same array.
  * @return _a + (_b - _a) / 2.
  */
-template<typename T>
+template<typename T,
+         typename enable_if<is_object<T>::value, int>::type = 0>
 constexpr
 T*
 midpoint(

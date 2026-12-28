@@ -44,6 +44,9 @@
 *     uses_allocator_construction_args, make_obj_using_allocator,
 *     uninitialized_construct_using_allocator. Whatever allocates by itself
 *     aligns a type that asks for more than operator new gives.
+*   Phase 8 (the algorithms of raw memory by ranges):
+*     ranges::construct_at, destroy_at, destroy(_n), and ranges:: before each
+*     of phase 5.
 *
 * not yet implemented (later phases):
 *   atomic shared_ptr ops (atomic_load/store/exchange/CAS for shared_ptr,
@@ -69,7 +72,7 @@
 * path:      /inc/re_std/cpp/memory/memory.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_HPP
@@ -122,6 +125,20 @@
 #include "./uninitialized_value_construct_n.hpp"  // the function
 #include "./uninitialized_move.hpp"             // uninitialized_move
 #include "./uninitialized_move_n.hpp"           // uninitialized_move_n
+#include "./ranges_construct_at.hpp"            // ranges::construct_at
+#include "./ranges_destroy.hpp"                 // ranges::destroy
+#include "./ranges_destroy_at.hpp"              // ranges::destroy_at
+#include "./ranges_destroy_n.hpp"               // ranges::destroy_n
+#include "./ranges_uninitialized_copy.hpp"      // ranges::uninitialized_copy
+#include "./ranges_uninitialized_copy_n.hpp"    // the object
+#include "./ranges_uninitialized_default_construct.hpp"  // the object
+#include "./ranges_uninitialized_default_construct_n.hpp"  // the object
+#include "./ranges_uninitialized_fill.hpp"      // ranges::uninitialized_fill
+#include "./ranges_uninitialized_fill_n.hpp"    // the object
+#include "./ranges_uninitialized_move.hpp"      // ranges::uninitialized_move
+#include "./ranges_uninitialized_move_n.hpp"    // the object
+#include "./ranges_uninitialized_value_construct.hpp"  // the object
+#include "./ranges_uninitialized_value_construct_n.hpp"  // the object
 #include "./make_shared_for_overwrite.hpp"      // make_shared_for_overwrite
 #include "./allocate_shared_for_overwrite.hpp"  // allocate_shared_for_overwrite
 #include "./align.hpp"                          // align

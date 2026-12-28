@@ -1,7 +1,7 @@
 {
   "header": "<functional>",
-  "subtitle": "Measured 2026-12-26: 45 of 45 rows work (22 from C++98, 23 from C++11). Per-symbol coverage of the C++ <functional> header. 34 of 44 symbols shipped: the 33-symbol first batch (function objects, reference wrappers, invoke family, bind-support trait primaries, bad_function_call, hash) plus re_std::function. The remaining 10 are deferred — move_only_function / copyable_function / function_ref pending signature-qualifier parsing, the bind family pending re_std::tuple, and the searchers pending re_std::algorithm.",
-  "legend_blurb": "Per-symbol coverage of C++ <functional>. 34/44 shipped (function objects, reference wrappers, the invoke family, hash, and re_std::function); move_only_function / copyable_function / function_ref, the bind family, and the searchers are deferred.",
+  "subtitle": "Measured 2026-12-26: 45 of 45 rows work (22 from C++98, 23 from C++11). Per-symbol coverage of the C++ <functional> header. Function objects, reference wrappers, the invoke family, bind and its placeholders, bind_front and bind_back, function, move_only_function, copyable_function and function_ref, the searchers, and hash.",
+  "legend_blurb": "Per-symbol coverage of the C++ <functional> header. Function objects, reference wrappers, the invoke family, bind and its placeholders, bind_front and bind_back, function, move_only_function, copyable_function and function_ref, the searchers, and hash.",
   "symbols": [
     {
       "name": "plus",

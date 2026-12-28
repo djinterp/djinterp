@@ -28,14 +28,10 @@
 *
 *   PORTABILITY:
 *   - std::inplace_merge is C++98.
-*   - constexpr in std from C++26; re_std does NOT lift (recursion depth
-*     is data-dependent and rotate is a heavy primitive — mirrors std).
+*   - constexpr in std from C++26 (P2562); re_std lifts to C++14.
 *   - Requires BidirectionalIterator.
 *   - Two overloads: default operator< and custom comparator.
-*   - This file IS the source of truth for the in-place merge
-*     algorithm. stable_sort.hpp currently inlines a private copy
-*     (_stable_in_place_merge_); when that file refactors it should
-*     delete the private version and call re_std::inplace_merge.
+*   - stable_sort merges by this one.
 *
 * HOW TO USE
 * ----------
@@ -55,18 +51,18 @@
 * path:      /inc/re_std/cpp/algorithm/inplace_merge.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  INTERNAL DRIVER
-    ---------------
-1.  INPLACE_MERGE (DEFAULT operator<)
-    ---------------------------------
-2.  INPLACE_MERGE (COMPARATOR)
-    --------------------------
+1.  INTERNAL: RECURSIVE BODY
+    ------------------------
+2.  INPLACE_MERGE (COMPARATOR FORM)
+    -------------------------------
+3.  INPLACE_MERGE (DEFAULT FORM)
+    ----------------------------
 */
 
 #ifndef RE_STD_ALGORITHM_INPLACE_MERGE_HPP
@@ -90,23 +86,24 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  INTERNAL DRIVER
+// 1.  INTERNAL: RECURSIVE BODY
 //==============================================================================
 
 /**
- * @brief Merges two sorted runs in place, recursively, by rotation; the lengths
- *        come in so they are not counted again.
+ * @brief Merges the two parts by cutting the longer one in half and the other
+ *        where the half would go, and turning what is between; stable.
  *
- * @param[in] _first   the first run's first element.
- * @param[in] _middle  the second run's first element.
- * @param[in] _last    one past the second run.
- * @param[in] _len1    the first run's length.
- * @param[in] _len2    the second run's length.
- * @param[in] _comp    the ordering, a strict weak order.
+ * @param[in] _first   the first part's first element.
+ * @param[in] _middle  the second part's first element.
+ * @param[in] _last    one past the last element.
+ * @param[in] _len1    how long the first part is.
+ * @param[in] _len2    how long the second is.
+ * @param[in] _comp    whether one comes before another.
  */
 template<typename BidirIt,
          typename Distance,
          typename Compare>
+RE_STD_CONSTEXPR_CPP14
 void
 _inplace_merge_recurse_(
     BidirIt  _first,
@@ -114,135 +111,70 @@ _inplace_merge_recurse_(
     BidirIt  _last,
     Distance _len1,
     Distance _len2,
-    Compare  _comp
+    Compare& _comp
 )
 {
-    // empty half: nothing to merge
-    if ( (_len1 == 0) ||
-         (_len2 == 0) )
+    while ( (_len1 != 0) &&
+            (_len2 != 0) )
     {
-        return;
-    }
-
-    // 1 + 1 base case: at most one swap
-    if ((_len1 + _len2) == 2)
-    {
-        if (_comp(*_middle, *_first))
+        if ( (_len1 == 1) &&
+             (_len2 == 1) )
         {
-            re_std::iter_swap(_first,
-                              _middle);
+            if (_comp(*_middle, *_first))
+            {
+                re_std::iter_swap(_first, _middle);
+            }
+
+            return;
         }
 
-        return;
+        BidirIt  cut1  = _first;
+        BidirIt  cut2  = _middle;
+        Distance len11 = 0;
+        Distance len22 = 0;
+        if (_len1 > _len2)
+        {
+            len11 = static_cast<Distance>(_len1 / 2);
+            re_std::advance(cut1, len11);
+            cut2  = re_std::lower_bound(_middle, _last, *cut1, _comp);
+            len22 = re_std::distance(_middle, cut2);
+        }
+        else
+        {
+            len22 = static_cast<Distance>(_len2 / 2);
+            re_std::advance(cut2, len22);
+            cut1  = re_std::upper_bound(_first, _middle, *cut2, _comp);
+            len11 = re_std::distance(_first, cut1);
+        }
+
+        const BidirIt cut = re_std::rotate(cut1, _middle, cut2);
+        _inplace_merge_recurse_(_first, cut1, cut, len11, len22, _comp);
+        _first  = cut;
+        _middle = cut2;
+        _len1   = static_cast<Distance>(_len1 - len11);
+        _len2   = static_cast<Distance>(_len2 - len22);
     }
-
-    BidirIt  cut1;
-    BidirIt  cut2;
-    Distance len11;
-    Distance len22;
-
-    if (_len1 > _len2)
-    {
-        // split the larger (left) half at its midpoint
-        len11 = _len1 / 2;
-        cut1  = _first;
-        re_std::advance(cut1,
-                        len11);
-        // *_cut1 is a left-side element; lower_bound on right preserves
-        // left-before-right for equivalents
-        cut2 = re_std::lower_bound(_middle,
-                                   _last,
-                                   *cut1,
-                                   _comp);
-        len22 = re_std::distance(_middle,
-                                 cut2);
-    }
-    else
-    {
-        len22 = _len2 / 2;
-        cut2  = _middle;
-        re_std::advance(cut2,
-                        len22);
-        // *_cut2 is a right-side element; upper_bound on left preserves
-        // left-before-right for equivalents
-        cut1 = re_std::upper_bound(_first,
-                                   _middle,
-                                   *cut2,
-                                   _comp);
-        len11 = re_std::distance(_first,
-                                 cut1);
-    }
-
-    // rotate the inner segment to bring matching halves together
-    re_std::rotate(cut1,
-                   _middle,
-                   cut2);
-
-    BidirIt new_middle = _first;
-    re_std::advance(new_middle,
-                    len11 + len22);
-
-    _inplace_merge_recurse_(_first, cut1, new_middle,
-                            len11, len22, _comp);
-    _inplace_merge_recurse_(new_middle, cut2, _last,
-                            _len1 - len11, _len2 - len22, _comp);
 
     return;
 }
 
 
 //==============================================================================
-// 1.  INPLACE_MERGE (DEFAULT operator<)
+// 2.  INPLACE_MERGE (COMPARATOR FORM)
 //==============================================================================
 
 /**
- * @brief Merges the sorted runs [_first, _middle) and [_middle, _last) into one
- *        sorted range, stably, without a buffer.
+ * @brief Merges two parts that follow one another, each sorted by _comp, stably
+ *        and without memory.
  *
- * @param[in] _first   the first run's first element.
- * @param[in] _middle  the second run's first element.
- * @param[in] _last    one past the second run.
- * @pre    Both runs are sorted by operator<.
- */
-template<typename BidirIt>
-void
-inplace_merge(
-    BidirIt _first,
-    BidirIt _middle,
-    BidirIt _last
-)
-{
-    typedef typename iterator_traits<BidirIt>::value_type      value_type;
-    typedef typename iterator_traits<BidirIt>::difference_type difference_type;
-
-    difference_type len1 = re_std::distance(_first,
-                                            _middle);
-    difference_type len2 = re_std::distance(_middle,
-                                            _last);
-
-    _inplace_merge_recurse_(_first, _middle, _last, len1, len2,
-                            re_std::less<value_type>());
-
-    return;
-}
-
-
-//==============================================================================
-// 2.  INPLACE_MERGE (COMPARATOR)
-//==============================================================================
-
-/**
- * @brief Merges the sorted runs [_first, _middle) and [_middle, _last) by
- *        _comp, stably, without a buffer.
- *
- * @param[in] _first   the first run's first element.
- * @param[in] _middle  the second run's first element.
- * @param[in] _last    one past the second run.
- * @param[in] _comp    the ordering, a strict weak order.
- * @pre    Both runs are sorted by _comp.
+ * @param[in] _first   the first element.
+ * @param[in] _middle  the second part's first element.
+ * @param[in] _last    one past the last element.
+ * @param[in] _comp    whether one comes before another.
  */
 template<typename BidirIt,
          typename Compare>
+RE_STD_CONSTEXPR_CPP14
 void
 inplace_merge(
     BidirIt _first,
@@ -253,17 +185,41 @@ inplace_merge(
 {
     typedef typename iterator_traits<BidirIt>::difference_type difference_type;
 
-    difference_type len1 = re_std::distance(_first,
-                                            _middle);
-    difference_type len2 = re_std::distance(_middle,
-                                            _last);
+    const difference_type len1 = re_std::distance(_first, _middle);
+    const difference_type len2 = re_std::distance(_middle, _last);
+    _inplace_merge_recurse_(_first, _middle, _last, len1, len2, _comp);
 
-    _inplace_merge_recurse_(_first,
-                            _middle,
-                            _last,
-                            len1,
-                            len2,
-                            _comp);
+    return;
+}
+
+
+//==============================================================================
+// 3.  INPLACE_MERGE (DEFAULT FORM)
+//==============================================================================
+
+/**
+ * @brief Merges two parts that follow one another, each sorted by operator<,
+ *        stably and without memory.
+ *
+ * @param[in] _first   the first element.
+ * @param[in] _middle  the second part's first element.
+ * @param[in] _last    one past the last element.
+ */
+template<typename BidirIt>
+RE_STD_CONSTEXPR_CPP14
+void
+inplace_merge(
+    BidirIt _first,
+    BidirIt _middle,
+    BidirIt _last
+)
+{
+    typedef typename iterator_traits<BidirIt>::value_type value_type;
+
+    re_std::inplace_merge(_first,
+                          _middle,
+                          _last,
+                          re_std::less<value_type>());
 
     return;
 }

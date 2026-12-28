@@ -10,8 +10,8 @@
 *   ALGORITHM:
 *   Heap-based, O(N log k) where k = _middle - _first:
 *     1. Make a max-heap of [_first, _middle).
-*     2. For each it in [_middle, _last): if *it < heap_top, swap and
-*        sift-down.
+*     2. For each it in [_middle, _last): if *it < heap_top, exchange the
+*        two and sift down.
 *     3. sort_heap on [_first, _middle): O(k log k).
 *   The heap's max stays at *_first throughout; the invariant after the
 *   scan is "the heap contains the k smallest elements seen, with the
@@ -19,15 +19,13 @@
 *
 *   PORTABILITY:
 *   - std::partial_sort is C++98.
-*   - NOT constexpr — std does not lift this through C++26.
+*   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
 *   - Requires RandomAccessIterator.
 *   - Two overloads: default operator< and custom comparator.
 *
 *   INTERNAL HELPERS:
-*   Inlines _partial_sift_down_ here rather than calling the public
-*   heap primitives (which ship in a later batch). Duplicates the same
-*   helper that sort.hpp uses. When make_heap/sort_heap land this file
-*   should refactor.
+*   make_heap and sort_heap, and _heap_sift_down_ of heap_sift.hpp for an
+*   element that takes the place of the greatest.
 *
 * HOW TO USE
 * ----------
@@ -47,16 +45,16 @@
 * path:      /inc/re_std/cpp/algorithm/partial_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  INTERNAL
-    --------
-1.  PARTIAL_SORT
-    ------------
+1.  PARTIAL_SORT (COMPARATOR FORM)
+    ------------------------------
+2.  PARTIAL_SORT (DEFAULT FORM)
+    ---------------------------
 */
 
 #ifndef RE_STD_ALGORITHM_PARTIAL_SORT_HPP
@@ -65,9 +63,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"                  // iter_swap
+#include "./heap_sift.hpp"                  // _heap_sift_down_, _heap_sift_up_
+#include "./make_heap.hpp"                  // make_heap
+#include "./sort_heap.hpp"                  // sort_heap
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../functional/less.hpp"           // less
+#include "../utility/moved.hpp"             // moved
 
 
 namespace re_std
@@ -75,77 +76,22 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  INTERNAL
+// 1.  PARTIAL_SORT (COMPARATOR FORM)
 //==============================================================================
 
 /**
- * @brief Sifts the element at _start down through the heap's first _length
- *        elements by _comp, until neither child is greater.
- *
- * @note    The children of index i are at 2i + 1 and 2i + 2.
- * @note    The same shape as sort.hpp's, repeated so the files stand apart
- *          until heap primitives are public.
- *
- * @param[in] _first   the heap's first element.
- * @param[in] _start   the index to sift.
- * @param[in] _length  the heap's length.
- * @param[in] _comp    the ordering, a strict weak order.
- */
-template<typename RandomIt,
-         typename Distance,
-         typename Compare>
-void
-_partial_sift_down_(
-    RandomIt _first,
-    Distance _start,
-    Distance _length,
-    Compare  _comp
-)
-{
-    Distance parent = _start;
-    while (true)
-    {
-        Distance child = static_cast<Distance>(2 * parent + 1);
-        if (child >= _length)
-        {
-            break;
-        }
-
-        if ( ((child + 1) < _length) &&
-             _comp(*(_first + child), *(_first + child + 1)) )
-        {
-            ++child;
-        }
-
-        if (!_comp(*(_first + parent), *(_first + child)))
-        {
-            break;
-        }
-
-        re_std::iter_swap(_first + parent,
-                          _first + child);
-        parent = child;
-    }
-
-    return;
-}
-
-
-//==============================================================================
-// 1.  PARTIAL_SORT
-//==============================================================================
-
-/**
- * @brief Sorts the smallest _middle - _first elements by _comp into [_first,
- *        _middle); the rest, in no order, after.
+ * @brief Puts the first _middle - _first elements that a sort by _comp would
+ *        give in their places, and the others after them in no order that is
+ *        said; O(N log K).
  *
  * @param[in] _first   the first element.
- * @param[in] _middle  one past the place of the last sorted element.
+ * @param[in] _middle  one past the place of the last that is wanted.
  * @param[in] _last    one past the last element.
- * @param[in] _comp    the ordering, a strict weak order.
+ * @param[in] _comp    whether one comes before another.
  */
 template<typename RandomIt,
          typename Compare>
+RE_STD_CONSTEXPR_CPP14
 void
 partial_sort(
     RandomIt _first,
@@ -155,78 +101,50 @@ partial_sort(
 )
 {
     typedef typename iterator_traits<RandomIt>::difference_type difference_type;
+    typedef typename iterator_traits<RandomIt>::value_type      value_type;
 
-    difference_type k = _middle - _first;
-    if (k < 2)
+    const difference_type length = _middle - _first;
+    if (length == 0)
     {
-        // k == 0: trivial
-        // k == 1: scan for the minimum and place at *_first
-        if ( (k == 1) &&
-             (_first != _last) )
-        {
-            RandomIt min = _first;
-            for (RandomIt it = _first + 1; it != _last; ++it)
-            {
-                if (_comp(*it, *min))
-                {
-                    min = it;
-                }
-            }
-            re_std::iter_swap(_first,
-                              min);
-        }
-
         return;
     }
 
-    // 1. build a max-heap of [_first, _middle)
-    for (difference_type i = k / 2 - 1; i >= 0; --i)
+    // a heap of the least that were seen, the greatest of them on top
+    re_std::make_heap(_first, _middle, _comp);
+    for (RandomIt at = _middle; at != _last; ++at)
     {
-        _partial_sift_down_(_first,
-                            i,
-                            k,
-                            _comp);
-    }
-
-    // 2. for each element of [_middle, _last): if it is smaller than
-    //    the heap's max, evict the max and sift the new value down
-    for (RandomIt it = _middle; it != _last; ++it)
-    {
-        if (_comp(*it, *_first))
+        if (_comp(*at, *_first))
         {
-            re_std::iter_swap(_first,
-                              it);
-            _partial_sift_down_(_first,
-                                static_cast<difference_type>(0),
-                                k,
-                                _comp);
+            value_type value = internal::moved(*at);
+
+            *at = internal::moved(*_first);
+            _heap_sift_down_(_first,
+                             static_cast<difference_type>(0),
+                             length,
+                             value,
+                             _comp);
         }
     }
-
-    // 3. sort_heap on [_first, _middle): repeatedly extract the max
-    //    to the end of the shrinking heap
-    for (difference_type i = k - 1; i > 0; --i)
-    {
-        re_std::iter_swap(_first,
-                          _first + i);
-        _partial_sift_down_(_first,
-                            static_cast<difference_type>(0),
-                            i,
-                            _comp);
-    }
+    re_std::sort_heap(_first, _middle, _comp);
 
     return;
 }
 
+
+//==============================================================================
+// 2.  PARTIAL_SORT (DEFAULT FORM)
+//==============================================================================
+
 /**
- * @brief Sorts the smallest _middle - _first elements by operator< into
- *        [_first, _middle); as above, with re_std::less<value_type>().
+ * @brief Puts the first _middle - _first elements that a sort by operator<
+ *        would give in their places.
  *
  * @param[in] _first   the first element.
- * @param[in] _middle  one past the place of the last sorted element.
+ * @param[in] _middle  one past the place of the last that is wanted.
  * @param[in] _last    one past the last element.
  */
 template<typename RandomIt>
+RE_STD_CONSTEXPR_CPP14
 void
 partial_sort(
     RandomIt _first,
@@ -235,6 +153,7 @@ partial_sort(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type value_type;
+
     re_std::partial_sort(_first,
                          _middle,
                          _last,

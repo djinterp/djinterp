@@ -71,8 +71,8 @@ LEFT_OUT = {
     # what the holders of a value or an error ask of a type: theirs to include
     'type_traits': {'binds_temporary.hpp', 'converts_from_any.hpp'},
     # an older path of intcmp.hpp, which it forwards to; and what those holders
-    # are made of
-    'utility': {'as_bool.hpp', 'cmp.hpp', 'made_by_call.hpp',
+    # are made of, or the algorithms move with
+    'utility': {'as_bool.hpp', 'cmp.hpp', 'made_by_call.hpp', 'moved.hpp',
                 'special_members.hpp'},
 }
 

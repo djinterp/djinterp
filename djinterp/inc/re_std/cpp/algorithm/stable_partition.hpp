@@ -11,8 +11,8 @@
 *   ALGORITHM:
 *   Classical recursive divide-and-rotate, mirroring the in-place
 * stable merge in stable_sort.hpp:
-*     1. Skip leading trues; skip trailing falses (cheap base case).
-*     2. Otherwise split the range at its midpoint.
+*     1. Skip leading trues.
+*     2. Split the range at its midpoint.
 *     3. Recursively stable_partition each half.
 *     4. Rotate the inner segment [boundary_left, middle, boundary_right)
 *        to bring the two trues blocks together.
@@ -29,8 +29,7 @@
 *   - std::stable_partition is C++98 but typically uses get_temporary_buffer
 *     for O(N) when allocation succeeds. re_std is allocator-free and
 *     always runs the O(N log N) rotate-based path.
-*   - constexpr in std from C++26; re_std does NOT add constexpr —
-*     rotate's stack-recursion depth is data-dependent (matches std).
+*   - constexpr in std from C++26 (P2562); re_std lifts to C++14.
 *   - Requires BidirectionalIterator.
 *   - Recursive; stack depth O(log N).
 *
@@ -53,15 +52,15 @@
 * path:      /inc/re_std/cpp/algorithm/stable_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  INTERNAL
-    --------
-1.  STABLE_PARTITION
+1.  INTERNAL: RECURSIVE BODY
+    ------------------------
+2.  STABLE_PARTITION
     ----------------
 */
 
@@ -73,6 +72,8 @@ TABLE OF CONTENTS
 // re_std
 #include "./rotate.hpp"                     // rotate
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../iterator/distance.hpp"         // distance
+#include "../iterator/advance.hpp"          // advance
 
 
 namespace re_std
@@ -80,174 +81,79 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  INTERNAL
+// 1.  INTERNAL: RECURSIVE BODY
 //==============================================================================
 
 /**
- * @brief Partitions a range stably, recursively: each half, then a rotation
- *        joins them.
+ * @brief Does it with the one half and with the other, and turns what is
+ *        between: those of the first half for which _pred is false, and those
+ *        of the second for which it is true.
  *
- * @param[in] _first  the first element.
- * @param[in] _last   one past the last element.
- * @param[in] _pred   the predicate.
- * @param[in] _len    the range's length.
- * @pre    The range is not empty, and trimmed: it starts with an element _pred
- *         fails and ends with one it holds for; the public entry trims it.
- * @return the partition point.
+ * @param[in] _first     the first element.
+ * @param[in] _last      one past the last element.
+ * @param[in] _length    how many there are, one at least.
+ * @param[in] _pred      the predicate.
+ * @param[in] _is_known  whether it is known to be false of the first one.
+ * @return where those begin for which it is false.
  */
 template<typename BidirIt,
-         typename Pred,
-         typename Distance>
+         typename Distance,
+         typename Pred>
+RE_STD_CONSTEXPR_CPP14
 BidirIt
-_stable_partition_impl_(
+_stable_partition_halves_(
     BidirIt  _first,
     BidirIt  _last,
-    Pred     _pred,
-    Distance _len
+    Distance _length,
+    Pred&    _pred,
+    bool     _is_known
 )
 {
-    // single element: it must be a false (the leading-trues trim
-    // already stripped any leading trues); leave in place
-    if (_len == 1)
+    if (_length == 1)
     {
-        return _first;
+        return ( ( (!_is_known) &&
+                   _pred(*_first) )
+                 ? _last
+                 : _first );
     }
 
-    // split at the midpoint
-    Distance half = _len / 2;
-    BidirIt  mid  = _first;
-    for (Distance i = 0; i < half; ++i)
-    {
-        ++mid;
-    }
+    const Distance half   = static_cast<Distance>(_length / 2);
+    BidirIt        middle = _first;
 
-    // recurse on each half — but a half might be all-true or all-false
-    // (no internal mixed elements); handle those without recursion
-    BidirIt left_cut;
-    {
-        // left half: [_first, _mid)
-        // skip leading trues
-        BidirIt  lf = _first;
-        Distance i  = 0;
-        while ( (lf != mid) &&
-                _pred(*lf) )
-        {
-            ++lf;
-            ++i;
-        }
-        if (lf == mid)
-        {
-            // all true
-            left_cut = mid;
-        }
-        else
-        {
-            // skip trailing falses in left half (walk back from _mid)
-            BidirIt  ll     = mid;
-            Distance ll_idx = half;
-            while (true)
-            {
-                BidirIt prev = ll;
-                --prev;
-                if (_pred(*prev))
-                {
-                    break;
-                }
+    re_std::advance(middle, half);
 
-                ll = prev;
-                --ll_idx;
-                if (ll == lf)
-                {
-                    break;
-                }
-            }
-            if (ll == lf)
-            {
-                left_cut = lf;
-            }
-            else
-            {
-                left_cut = _stable_partition_impl_(lf, ll, _pred,
-                                                   ll_idx - i);
-            }
-        }
-    }
+    const BidirIt left  = _stable_partition_halves_(_first,
+                                                    middle,
+                                                    half,
+                                                    _pred,
+                                                    _is_known);
+    const BidirIt right = _stable_partition_halves_(
+        middle,
+        _last,
+        static_cast<Distance>(_length - half),
+        _pred,
+        false);
 
-    BidirIt right_cut;
-    {
-        // right half: [_mid, _last), length _len - _half
-        Distance right_len = _len - half;
-
-        // skip leading trues
-        BidirIt  rf = mid;
-        Distance i  = 0;
-        while ( (rf != _last) &&
-                _pred(*rf) )
-        {
-            ++rf;
-            ++i;
-        }
-        if (rf == _last)
-        {
-            right_cut = _last;
-        }
-        else
-        {
-            // skip trailing falses
-            BidirIt  rl     = _last;
-            Distance rl_idx = right_len;
-            while (true)
-            {
-                BidirIt prev = rl;
-                --prev;
-                if (_pred(*prev))
-                {
-                    break;
-                }
-
-                rl = prev;
-                --rl_idx;
-                if (rl == rf)
-                {
-                    break;
-                }
-            }
-            if (rl == rf)
-            {
-                right_cut = rf;
-            }
-            else
-            {
-                right_cut = _stable_partition_impl_(rf, rl, _pred,
-                                                    rl_idx - i);
-            }
-        }
-    }
-
-    // rotate [_left_cut, _mid, _right_cut): brings the right-half
-    // trues forward, the left-half falses backward. Returns the new
-    // partition point.
-    return re_std::rotate(left_cut,
-                          mid,
-                          right_cut);
+    return re_std::rotate(left, middle, right);
 }
 
 
 //==============================================================================
-// 1.  STABLE_PARTITION
+// 2.  STABLE_PARTITION
 //==============================================================================
 
 /**
- * @brief Moves the elements for which _pred holds before the others, keeping
- *        each group's order, without a buffer.
+ * @brief Puts the elements for which _pred is true before the others, both in
+ *        the order that they had; _pred is called once for each.
  *
  * @param[in] _first  the first element.
  * @param[in] _last   one past the last element.
  * @param[in] _pred   the predicate.
- * @return the first element for which it does not hold.
+ * @return where those begin for which it is false.
  */
 template<typename BidirIt,
          typename Pred>
+RE_STD_CONSTEXPR_CPP14
 BidirIt
 stable_partition(
     BidirIt _first,
@@ -257,7 +163,7 @@ stable_partition(
 {
     typedef typename iterator_traits<BidirIt>::difference_type difference_type;
 
-    // trim leading trues — these stay in place
+    // those that are at the front already stay there
     while ( (_first != _last) &&
             _pred(*_first) )
     {
@@ -268,34 +174,9 @@ stable_partition(
         return _first;
     }
 
-    // trim trailing falses — these also stay in place
-    while (true)
-    {
-        BidirIt prev = _last;
-        --prev;
-        if (_pred(*prev))
-        {
-            break;
-        }
+    const difference_type length = re_std::distance(_first, _last);
 
-        _last = prev;
-        if (_first == _last)
-        {
-            return _first;
-        }
-    }
-
-    // measure the trimmed mid-segment
-    difference_type len = 0;
-    for (BidirIt it = _first; it != _last; ++it)
-    {
-        ++len;
-    }
-
-    return _stable_partition_impl_(_first,
-                                   _last,
-                                   _pred,
-                                   len);
+    return _stable_partition_halves_(_first, _last, length, _pred, true);
 }
 
 }  // re_std

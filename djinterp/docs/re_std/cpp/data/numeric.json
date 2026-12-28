@@ -1,7 +1,7 @@
 {
   "header": "<numeric>",
-  "subtitle": "Measured 2026-12-24: 18 of 19 rows work (5 from C++98, 13 from C++11). Per-symbol coverage of the C++ <numeric> header. Serial folds (accumulate, inner_product), sequence folds (partial_sum, adjacent_difference), iota, gcd/lcm/midpoint, and the C++17 parallel-friendly fold family (reduce, transform_reduce, scans).",
-  "legend_blurb": "Per-symbol coverage of the C++ <numeric> header. Folds, scans, gcd/lcm, integer/pointer midpoint — shipped 2026-05-09 (Phase 8). Floating-point midpoint, parallel exec policies, and C++26 saturation arithmetic deferred.",
+  "subtitle": "Measured 2026-12-27: 19 of 20 rows work (5 from C++98, 14 from C++11). Per-symbol coverage of the C++ <numeric> header. Serial folds (accumulate, inner_product), sequence folds (partial_sum, adjacent_difference), iota, gcd/lcm/midpoint, and the C++17 parallel-friendly fold family (reduce, transform_reduce, scans).",
+  "legend_blurb": "Per-symbol coverage of the C++ <numeric> header. Folds, scans, gcd and lcm, midpoint of integers, pointers and floating-point numbers, C++26's saturation arithmetic, and ranges::iota. The overloads that take an execution policy await <execution>.",
   "symbols": [
     {
       "name": "accumulate",
@@ -94,6 +94,24 @@
       "reexport": false
     },
     {
+      "name": "ranges::iota",
+      "group": "Sequence generation",
+      "primary_in": "C++23",
+      "secondary_min": "C++11",
+      "constexpr_in_primary": "C++23",
+      "constexpr_in_secondary": "C++14",
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "Writes a value, the one after it, and so on; gives where it stopped, and the value that would come next.",
+      "depends_on": [],
+      "failure_reason": "re_std's ranges begin at C++11: they stand on decltype and on alias templates.",
+      "reexport": false
+    },
+    {
       "name": "gcd",
       "group": "Number theory",
       "primary_in": "C++17",
@@ -160,7 +178,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "a + (b - a) / 2; a and b must be into the same array.",
+      "notes": "a + (b - a) / 2, where both point into one array. Of pointers to objects only: not to functions, nor to void.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false

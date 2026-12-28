@@ -170,10 +170,10 @@
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-27, from the
 catalogue and a measurement of fa5de1993 with sixteen modules added, and
-chrono and ranges extended. Do not edit it by hand.</p>
+chrono, ranges and algorithm extended. Do not edit it by hand.</p>
 </blockquote>
-<p>1089 headers in 59 modules, and 53 umbrellas without an extension.
-1419 of 1428 catalogued rows work, 645 of them at C++98.</p>
+<p>1226 headers in 59 modules, and 54 umbrellas without an extension.
+1437 of 1444 catalogued rows work, 645 of them at C++98.</p>
 <p>A row is a facility, or a family of them. It <strong>works</strong>
 when it can be used from its floor up, if not in every way: 103 of the
 rows that work have a note, for a fault or a difference from std, and <a
@@ -202,17 +202,17 @@ C++20.</p>
 <tbody>
 <tr class="odd">
 <td><code>&lt;algorithm&gt;</code></td>
-<td>90 of 93</td>
+<td>103 of 104</td>
 <td></td>
 <td style="text-align: right;">87</td>
-<td style="text-align: right;">2</td>
+<td style="text-align: right;">15</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
-<td>none</td>
-<td></td>
+<td><code>algorithm/algorithm</code></td>
+<td>200 / 208 / 208 of 208</td>
 </tr>
 <tr class="even">
 <td><code>&lt;any&gt;</code></td>
@@ -608,17 +608,17 @@ C++20.</p>
 </tr>
 <tr class="even">
 <td><code>&lt;memory&gt;</code></td>
-<td>52 of 54</td>
+<td>56 of 58</td>
 <td>2</td>
 <td style="text-align: right;">6</td>
-<td style="text-align: right;">46</td>
+<td style="text-align: right;">50</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>memory/memory.hpp</code></td>
-<td>0 / 51 / 51 of 60</td>
+<td>0 / 67 / 67 of 76</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;memory_resource&gt;</code></td>
@@ -664,17 +664,17 @@ C++20.</p>
 </tr>
 <tr class="even">
 <td><code>&lt;numeric&gt;</code></td>
-<td>18 of 19</td>
+<td>19 of 20</td>
 <td></td>
 <td style="text-align: right;">5</td>
-<td style="text-align: right;">13</td>
+<td style="text-align: right;">14</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>numeric/numeric.hpp</code></td>
-<td>16 / 16 / 16 of 16</td>
+<td>17 / 17 / 17 of 17</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;optional&gt;</code></td>
@@ -940,7 +940,7 @@ C++20.</p>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;"></td>
 <td><code>utility/utility.hpp</code></td>
-<td>20 / 23 / 23 of 27</td>
+<td>20 / 23 / 23 of 28</td>
 </tr>
 <tr class="even">
 <td><code>&lt;valarray&gt;</code></td>
@@ -1014,10 +1014,6 @@ in</h2>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>algorithm/</code></td>
-<td>all 89: the module has no umbrella</td>
-</tr>
-<tr class="even">
 <td><code>chrono/</code></td>
 <td><code>ambiguous_local_time.hpp</code>, <code>choose.hpp</code>,
 <code>chrono_fields.hpp</code>, <code>chrono_format.hpp</code>,
@@ -1035,20 +1031,20 @@ in</h2>
 <code>zone_pointer.hpp</code>, <code>zone_rule.hpp</code>,
 <code>zoned_time.hpp</code>, <code>zoned_traits.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>compare/</code></td>
 <td><code>synth_three_way.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>format/</code></td>
 <td><code>adaptor_formatter.hpp</code>,
 <code>format_locale.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>iterator/</code></td>
 <td><code>pointer_iterator.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>memory/</code></td>
 <td><code>atomic_pointer.hpp</code>, <code>container_adaptor.hpp</code>,
 <code>container_elements.hpp</code>, <code>container_handle.hpp</code>,
@@ -1056,38 +1052,39 @@ in</h2>
 <code>container_ordered.hpp</code>, <code>container_pairs.hpp</code>,
 <code>container_tree.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>print/</code></td>
 <td><code>print_ostream.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>queue/</code></td>
 <td><code>queue_format.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ranges/</code></td>
 <td><code>basic_const_iterator.hpp</code>, <code>iter_move.hpp</code>,
 <code>range_common_reference.hpp</code>,
 <code>unreachable_sentinel_t.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>span/</code></td>
 <td><code>span_range_opt_in.hpp</code>,
 <code>span_range_traits.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>stack/</code></td>
 <td><code>stack_format.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>type_traits/</code></td>
 <td><code>binds_temporary.hpp</code>,
 <code>converts_from_any.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>utility/</code></td>
 <td><code>as_bool.hpp</code>, <code>cmp.hpp</code>,
-<code>made_by_call.hpp</code>, <code>special_members.hpp</code></td>
+<code>made_by_call.hpp</code>, <code>moved.hpp</code>,
+<code>special_members.hpp</code></td>
 </tr>
 </tbody>
 </table>

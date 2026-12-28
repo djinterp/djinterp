@@ -2,7 +2,7 @@
   {
     "priority": 0,
     "header": "<algorithm>",
-    "summary": "SHIPPED 2026-05-13 (Phase 10). 89 algorithms across non-modifying / modifying / rearrangement / sort / binary search / partition + stable_partition / heap / set ops / min-max-clamp / comparison / permutation. Three external deferrals tracked in HEADER_SUBTITLES, not here: ranges:: overloads (await <ranges>'s tuple-dependent views), parallel-execution-policy overloads (await <execution>), lexicographical_compare_three_way (awaits <compare> Phase C6's FP total order).",
+    "summary": "SHIPPED 2026-05-13, those of ranges 2026-12-27. Every algorithm that takes two iterators, from C++98 on, and every one of ranges through C++26 with the folds, from C++11 on, as objects, with projections and with std's requirements; those of <numeric>, <memory> and <random> too. The sorts, the partial sorts and nth_element stand on common steps, the heap algorithms on others, and all are constexpr from C++14 on. LEFT: the overloads that take an execution policy, which await <execution>.",
     "blockers": "—",
     "est_min_cpp": "C++98 / C++11 / C++14 / C++17 / C++20"
   },
@@ -79,7 +79,7 @@
   {
     "priority": 0,
     "header": "<functional>",
-    "summary": "SHIPPED 2026-07-25. 34 of 44 symbols. First batch (33): the 19 function objects (arithmetic / comparison / logical plus the C++11 bitwise set, bit_not back-ported from C++14), reference_wrapper / ref / cref / unwrap_reference / unwrap_ref_decay, invoke / invoke_r / mem_fn / not_fn, identity (back-ported from C++20), the is_bind_expression / is_placeholder primaries, bad_function_call, and hash (integer / float / pointer / nullptr_t specialisations). Plus re_std::function: a type-erased R(Args...) wrapper over a heap holder behind an abstract base, dispatching through re_std::invoke so PMF / PMD / reference_wrapper / function-pointer / functor targets work uniformly; RTTI-free target<T>() via an address-based type id, target_type() gated on RE_STD_HAS_RTTI; null function / member-pointer constructs empty; CopyConstructible target required (as std); never constexpr; validated on C++11/14/17/20, -Wall -Wextra -Wpedantic clean, incl. negative SFINAE tests (wrong arity + non-convertible return rejected). Constexpr-maximised: the invoke family and function objects are constexpr from C++11, ahead of std's C++14 / C++20. Ceilings floor the non-function-object surface at C++11 (variadic templates + rvalue references); the bitwise objects and is_bind_expression / is_placeholder are C++98-capable primaries deliberately floored at C++11 to mirror std (optional C++98 back-port tracked). Deferred (10): move_only_function / copyable_function / function_ref (type-erasure infra now exists; blocked on cv/ref/noexcept signature-qualifier parsing and, for function_ref, a non-owning representation), bind / bind_front / bind_back / placeholders::_N (re_std::tuple), and the default / boyer_moore / boyer_moore_horspool searchers (re_std::algorithm). function SBO and a C++98 fixed-arity function are follow-ons.",
+    "summary": "SHIPPED 2026-07-25. 45 of 45 symbols. First batch (33): the 19 function objects (arithmetic / comparison / logical plus the C++11 bitwise set, bit_not back-ported from C++14), reference_wrapper / ref / cref / unwrap_reference / unwrap_ref_decay, invoke / invoke_r / mem_fn / not_fn, identity (back-ported from C++20), the is_bind_expression / is_placeholder primaries, bad_function_call, and hash (integer / float / pointer / nullptr_t specialisations). Plus re_std::function: a type-erased R(Args...) wrapper over a heap holder behind an abstract base, dispatching through re_std::invoke so PMF / PMD / reference_wrapper / function-pointer / functor targets work uniformly; RTTI-free target<T>() via an address-based type id, target_type() gated on RE_STD_HAS_RTTI; null function / member-pointer constructs empty; CopyConstructible target required (as std); never constexpr; validated on C++11/14/17/20, -Wall -Wextra -Wpedantic clean, incl. negative SFINAE tests (wrong arity + non-convertible return rejected). Constexpr-maximised: the invoke family and function objects are constexpr from C++11, ahead of std's C++14 / C++20. Ceilings floor the non-function-object surface at C++11 (variadic templates + rvalue references); the bitwise objects and is_bind_expression / is_placeholder are C++98-capable primaries deliberately floored at C++11 to mirror std (optional C++98 back-port tracked). Since then: move_only_function, copyable_function and function_ref; bind, bind_front, bind_back and the placeholders; and the three searchers.",
     "blockers": "—",
     "est_min_cpp": "C++98 / C++11"
   },
@@ -380,8 +380,8 @@
   {
     "priority": 19,
     "header": "<numeric>",
-    "summary": "Parallel-execution-policy overloads alone. The floating-point midpoint and the saturation arithmetic are shipped, measured 2026-12-21, and missing from the umbrella.",
-    "blockers": "<execution> for parallel; focused phase for sat arith.",
+    "summary": "Parallel-execution-policy overloads alone.",
+    "blockers": "<execution>.",
     "est_min_cpp": "C++20 / C++17 / C++26"
   },
   {
@@ -417,7 +417,7 @@
     "priority": 43,
     "blockers": "—",
     "est_min_cpp": "n/a",
-    "summary": "MEASURED 2026-12-26. scripts/ci/check_umbrellas.py finds no header of a module that its umbrella does not reach, but those that are left out on purpose, with why. <algorithm> alone has no umbrella yet."
+    "summary": "MEASURED 2026-12-27. scripts/ci/check_umbrellas.py finds no header of a module that its umbrella does not reach, but those that are left out on purpose, with why. Each module has an umbrella since 2026-12-27, <algorithm> the last."
   },
   {
     "priority": 0,
@@ -884,7 +884,7 @@
   {
     "priority": 9999,
     "header": "(meta)",
-    "summary": "REMINDER: deferred Master and Index sheets. Add when ~5+ headers are covered. Master concatenates every per-header sheet body with header rows reprinted between sections; Index lists every (symbol, header) pair flattened and sorted alphabetically by symbol. ALSO: in-tree stub status — internal::iter_value (<memory> Phase 5 stub) was retired in 2026-05-09, replaced by re_std::iterator_traits across the 10 uninitialized memory algorithms. lexicographical_compare_three_way.hpp shipped as an empty placeholder pending <compare>. No other stubs currently in tree. SEPARATE: RE_STD_CONSTEXPR_CPP14 macro is now locally redefined in dozens of files across <iterator>, <numeric>, <utility>, <array>, and the bulk of <algorithm> (Phase 10) pending a global qualifier-macro-table entry. Not a stub — these are the canonical implementations — but the duplication is a growing refactor opportunity. ALGORITHM-SPECIFIC: <algorithm> has its own internal duplication tickets — private _sift_down_ helpers appear in 4 files (sort, partial_sort, partial_sort_copy, nth_element); private _median_of_3_/_lomuto_partition_/_insertion_sort_ in 2-3 files (sort, nth_element, stable_sort); private _lower_bound_/_upper_bound_ in stable_sort. Cleanup tickets: (a) refactor sort/partial_sort/partial_sort_copy/nth_element to call re_std::make_heap+sort_heap; (b) refactor stable_sort to call re_std::lower_bound/upper_bound (and ideally re_std::inplace_merge, which is now the public source of truth for the no-buffer merge); (c) optional _detail/ convention for shared sort helpers.",
+    "summary": "REMINDER: deferred Master and Index sheets. Add when ~5+ headers are covered. Master concatenates every per-header sheet body with header rows reprinted between sections; Index lists every (symbol, header) pair flattened and sorted alphabetically by symbol.",
     "blockers": "—",
     "est_min_cpp": "—"
   }

@@ -71,14 +71,12 @@
 * path:      /inc/re_std/cpp/any/any.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  COMPATIBILITY MACROS
-    --------------------
 1.  TYPE IDENTITY
     -------------
 2.  STORAGE CATEGORY
@@ -133,14 +131,6 @@ RE_STD_LONG_LONG_DIAG_PUSH
 #include "../type_traits/is_unsigned.hpp"          // is_unsigned
 #include "../type_traits/remove_pointer.hpp"       // remove_pointer
 #include "../type_traits/underlying_type.hpp"      // underlying_type
-
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
-// null pointer constant for C++98/03 compatibility. On C++11+,
-// resolves to nullptr. On C++98/03, resolves to 0.
-// NOTE: should migrate to the core header in future.
 
 namespace re_std
 {

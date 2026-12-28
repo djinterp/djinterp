@@ -690,6 +690,36 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 <p>Without the builtin the trait is left out, or answers a safe value if
 one exists, and the notes say which. The fallback never stops the
 build.</p>
+<h3 id="an-algorithm">An algorithm</h3>
+<p>One of two iterators is a function template in a header of its own,
+from C++98 on. What several have in common, as the steps of a heap or of
+a sort, is in a header of internals, which each includes; there are no
+copies of it.</p>
+<p>One of ranges is an object, from C++11 on:</p>
+<ul>
+<li><p><code>algorithm/ranges_find.hpp</code> has the class
+<code>internal::ranges_find_fn</code> and the object
+<code>ranges::find</code>. The class has one call for an iterator and an
+end and one for a range, each with std's requirements, and both hand
+their functions by reference to a private <code>run</code>, so that
+these are never copied.</p></li>
+<li><p>The requirements are class templates of the same names at every
+level: <code>is_sortable</code> in
+<code>iterator/algorithm_requirements.hpp</code>, and what the
+algorithms ask of a run of elements, of a predicate or of a relation in
+<code>algorithm/ranges_requirements.hpp</code>. Several are a
+<code>conjunction</code>, never an <code>&amp;&amp;</code> of their
+values: it stops at the first that fails, as a concept does, so that the
+rest is not asked of a type that it was not made for.</p></li>
+<li><p>Move by <code>ranges::iter_move</code>, exchange by
+<code>ranges::iter_swap</code>, and call by <code>re_std::invoke</code>
+with the projection inside: <code>holds</code> and <code>relates</code> of
+<code>algorithm/ranges_asking.hpp</code> do so.</p></li>
+<li><p>In <code>namespace ranges</code> no local may be named as an
+algorithm is, as <code>count</code> or <code>find</code>: it would hide
+the object, and GCC's <code>-Wshadow</code> says so to whoever includes
+the header.</p></li>
+</ul>
 <h3 id="levels">Levels</h3>
 <p>Put the most capable level first and make each branch complete. A
 branch never changes what a type is: two units of one program may see

@@ -275,18 +275,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>1089 in 59 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>1226 in 59 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>446 declare something at C++98, 562 from C++11, 62 from C++20</td>
+<td>449 declare something at C++98, 696 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1428 rows in 57 headers; 1419 work, 645 of them at C++98; 103 of the
-1419 have a noted fault or difference</td>
+<td>1444 rows in 57 headers; 1437 work, 645 of them at C++98; 103 of the
+1437 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -328,7 +328,7 @@ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>981; 973 work at C++23 with GCC and 971 with Clang</td>
+<td>1038; 1031 work at C++23 with GCC and 1029 with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -346,6 +346,13 @@ re_std's take std's: <code>std::ranges::sort(re_std::views::zip(a,
 b))</code> sorts two arrays by the first. Below C++14, where no variable
 is a template, the few adaptors that are asked for by a type or a number
 are functions: <code>range | views::elements&lt;0&gt;()</code>.</li>
+<li>Each algorithm is there twice, as std has them:
+<code>re_std::sort(v.begin(), v.end())</code> from C++98 on, and
+<code>re_std::ranges::sort(v, {}, &amp;person::age)</code> from C++11
+on, which refuses at every level what std's refuses. Those of two
+iterators ask for no memory: <code>re_std::stable_sort</code> takes
+O(N log² N) steps, where <code>re_std::ranges::stable_sort</code> sets
+half of the elements aside, as std's do.</li>
 <li>A range is asked by a class: <code>re_std::range&lt;T&gt;::value</code>
 at every level, and by the concept <code>re_std::ranges::range</code> from
 C++20 on.</li>

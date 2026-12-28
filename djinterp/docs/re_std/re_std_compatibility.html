@@ -171,7 +171,7 @@ reference</h1>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-27, from the
 catalogue and a measurement of fa5de1993 with sixteen modules added, and
-chrono and ranges extended. Do not edit it by hand.</p>
+chrono, ranges and algorithm extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
 re_std has it from, and the same for use in a constant expression. A
@@ -507,15 +507,15 @@ sheet.</p>
 <td>shuffle</td>
 <td>C++11</td>
 <td><strong>C++98</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>sample</td>
 <td>C++17</td>
 <td><strong>C++98</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>unique</td>
@@ -535,29 +535,29 @@ sheet.</p>
 <td>sort</td>
 <td>C++98</td>
 <td>C++98</td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>stable_sort</td>
 <td>C++98</td>
 <td>C++98</td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>partial_sort</td>
 <td>C++98</td>
 <td>C++98</td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>partial_sort_copy</td>
 <td>C++98</td>
 <td>C++98</td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>is_sorted</td>
@@ -577,8 +577,8 @@ sheet.</p>
 <td>nth_element</td>
 <td>C++98</td>
 <td>C++98</td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>lower_bound</td>
@@ -633,8 +633,8 @@ sheet.</p>
 <td>stable_partition</td>
 <td>C++98</td>
 <td>C++98</td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>partition_point</td>
@@ -696,8 +696,8 @@ sheet.</p>
 <td>inplace_merge</td>
 <td>C++98</td>
 <td>C++98</td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>includes</td>
@@ -826,20 +826,115 @@ sheet.</p>
 <td>C++14</td>
 </tr>
 <tr class="odd">
-<td>ranges algorithm overloads</td>
+<td>ranges::in_fun_result / in_in_result / in_out_result /
+in_in_out_result / in_out_out_result / min_max_result / in_found_result
+/ in_value_result / out_value_result</td>
 <td>C++20</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
-<td>ranges fold algorithms</td>
-<td>C++23</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td>ranges::all_of / any_of / none_of / for_each / for_each_n / count /
+count_if / find / find_if / find_if_not / find_first_of / find_end /
+adjacent_find / search / search_n</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
+<td>ranges::contains / contains_subrange / find_last / find_last_if /
+find_last_if_not / starts_with / ends_with</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>ranges::mismatch / equal / lexicographical_compare /
+is_permutation</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>ranges::copy / copy_n / copy_if / copy_backward / move /
+move_backward / swap_ranges / transform / replace / replace_if /
+replace_copy / replace_copy_if / fill / fill_n / generate /
+generate_n</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>ranges::remove / remove_if / remove_copy / remove_copy_if / unique /
+unique_copy / reverse / reverse_copy / rotate / rotate_copy / sample /
+shuffle</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>ranges::shift_left / shift_right</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>ranges::sort / stable_sort / partial_sort / partial_sort_copy /
+is_sorted / is_sorted_until / nth_element</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>ranges::lower_bound / upper_bound / equal_range / binary_search /
+partition / stable_partition / partition_copy / partition_point /
+is_partitioned</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>ranges::merge / inplace_merge / includes / set_union /
+set_intersection / set_difference / set_symmetric_difference</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>ranges::push_heap / pop_heap / make_heap / sort_heap / is_heap /
+is_heap_until</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>ranges::min / max / minmax / min_element / max_element /
+minmax_element / clamp / next_permutation / prev_permutation</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>ranges::fold_left / fold_right / fold_left_first / fold_right_last /
+fold_left_with_iter / fold_left_first_with_iter</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
 <td>parallel-execution-policy overloads</td>
 <td>C++17</td>
 <td>-</td>
@@ -5871,6 +5966,35 @@ insert_return_type</td>
 <td>-</td>
 </tr>
 <tr class="odd">
+<td>ranges::uninitialized_default_construct(_n) /
+uninitialized_value_construct(_n)</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>ranges::uninitialized_copy(_n) / uninitialized_move(_n)</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>ranges::uninitialized_fill(_n)</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>ranges::construct_at / destroy_at / destroy(_n)</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
 <td>align</td>
 <td>C++11</td>
 <td><strong>C++98</strong></td>
@@ -6300,97 +6424,104 @@ resource</td>
 <td>C++14</td>
 </tr>
 <tr class="even">
+<td>ranges::iota</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
 <td>gcd</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
 <td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>lcm</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++17</td>
 <td>C++14</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>midpoint (integer)</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++11</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>midpoint (pointer)</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++11</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>midpoint (floating-point)</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>C++11</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>reduce</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++14</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>transform_reduce</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>inclusive_scan</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++14</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>exclusive_scan</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>transform_inclusive_scan</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++14</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>transform_exclusive_scan</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
 <td>C++20</td>
 <td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>parallel-execution-policy overloads</td>
 <td>C++17</td>
 <td>-</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>add_sat / sub_sat / mul_sat / div_sat</td>
 <td>C++26</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>C++11</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>saturate_cast</td>
 <td>C++26</td>
 <td><strong>C++11</strong></td>

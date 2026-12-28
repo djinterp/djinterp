@@ -29,36 +29,19 @@
 * path:      /inc/re_std/cpp/algorithm/generate_n.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-0.  COMPATIBILITY MACROS
-    --------------------
-1.  GENERATE_N
-    ----------
-*/
 
 #ifndef RE_STD_ALGORITHM_GENERATE_N_HPP
 #define RE_STD_ALGORITHM_GENERATE_N_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"   // RE_STD_* configuration
+#include "./whole_count.hpp"  // whole_count
 
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
 
 namespace re_std
 {
-
-
-//==============================================================================
-// 1.  GENERATE_N
-//==============================================================================
 
 /**
  * @brief Assigns _g() to _n elements from _first, in order.
@@ -79,9 +62,12 @@ generate_n(
     Gen      _g
 )
 {
-    for (; _n > 0; --_n, (void)++_first)
+    typedef typename internal::whole_count<Size>::type whole;
+
+    for (whole left = static_cast<whole>(_n); left > 0; --left)
     {
         *_first = _g();
+        ++_first;
     }
 
     return _first;

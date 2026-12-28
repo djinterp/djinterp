@@ -1,15 +1,15 @@
 /*******************************************************************************
 * djinterp [re_std]                                   algorithm_tests_runner.cpp
 *
-* The runner for re_std's algorithms, swaps and comparisons: the suite's table, and
-* main, which hands it to DTest.
+* The runner for re_std's algorithms, swaps and comparisons: the suite's table,
+* and main, which hands it to DTest.
 *
 *
 * requires:  C++98 <--> C++23
 * path:      /build/cmake/config/testing/re_std/cpp/algorithm/algorithm_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -55,6 +55,21 @@ tests_re_std_algorithm_spec()
         D_TEST_CASE(tests_algorithm_extremes,
                     "min, max, minmax, their elements, and order")
     };
+    static const struct dj_test_case_spec EFFORT_ROWS[] =
+    {
+        D_TEST_CASE(tests_algorithm_mixed,
+                    "shuffle and sample, by generators of few numbers too"),
+        D_TEST_CASE(tests_algorithm_effort,
+                    "how often what sorts, divides and compares asks"),
+        D_TEST_CASE(tests_algorithm_counts,
+                    "counts of any type, and no element too many"),
+        D_TEST_CASE(tests_algorithm_forward,
+                    "iterators that only go forward"),
+        D_TEST_CASE(tests_algorithm_copies,
+                    "no copies of what is there already"),
+        D_TEST_CASE(tests_algorithm_constant,
+                    "what sorts and mixes, in constant expressions")
+    };
     static const struct dj_test_case_spec SWAP_ROWS[] =
     {
         D_TEST_CASE(tests_swap_values,
@@ -95,6 +110,14 @@ tests_re_std_algorithm_spec()
           "what sorts, merges and compares",
           ORDER_ROWS,
           sizeof(ORDER_ROWS) / sizeof(ORDER_ROWS[0]),
+          D_NULLPTR,
+          D_NULLPTR,
+          D_NULLPTR,
+          D_NULLPTR },
+        { "effort",
+          "how much is asked, and how it is mixed",
+          EFFORT_ROWS,
+          sizeof(EFFORT_ROWS) / sizeof(EFFORT_ROWS[0]),
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,

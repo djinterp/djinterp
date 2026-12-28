@@ -286,7 +286,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "C++11+ uses perfect forwarding with re_std::decay; C++98 uses pass-by-value. reference_wrapper unwrap pending re_std::reference_wrapper. BACKFILLED 2026-08-25: reference_wrapper unwrap completed via unwrap_ref_decay; make_pair(ref(n),x) now yields pair<int&,X>.",
+      "notes": "From C++11 on by forwarding, each type decayed and a reference_wrapper<T> a T&; at C++98 by value.",
       "depends_on": [],
       "dep_status": "shipped",
       "failure_reason": null,

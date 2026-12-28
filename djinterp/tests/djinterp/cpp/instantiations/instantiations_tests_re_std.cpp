@@ -18,6 +18,15 @@
 #include <ostream>  // std::ostream, which they write to
 #include "./instantiations_tests.hpp"
 // re_std
+#include "../../../../inc/re_std/cpp/algorithm/in_found_result.hpp"
+#include "../../../../inc/re_std/cpp/algorithm/in_fun_result.hpp"
+#include "../../../../inc/re_std/cpp/algorithm/in_in_out_result.hpp"
+#include "../../../../inc/re_std/cpp/algorithm/in_in_result.hpp"
+#include "../../../../inc/re_std/cpp/algorithm/in_out_out_result.hpp"
+#include "../../../../inc/re_std/cpp/algorithm/in_out_result.hpp"
+#include "../../../../inc/re_std/cpp/algorithm/in_value_result.hpp"
+#include "../../../../inc/re_std/cpp/algorithm/min_max_result.hpp"
+#include "../../../../inc/re_std/cpp/algorithm/out_value_result.hpp"
 #include "../../../../inc/re_std/cpp/array/array.hpp"
 #include "../../../../inc/re_std/cpp/bitset/bitset.hpp"
 #include "../../../../inc/re_std/cpp/chrono/clock_cast.hpp"
@@ -175,6 +184,33 @@
 #include "../../../../inc/re_std/cpp/vector/vector.hpp"
 #include "../../../../inc/re_std/cpp/vector/vector_bool.hpp"
 
+
+// re_std/cpp/algorithm/in_found_result.hpp
+template struct re_std::ranges::in_found_result<int*>;
+
+// re_std/cpp/algorithm/in_fun_result.hpp
+template struct re_std::ranges::in_fun_result<int*, bool (*)(int)>;
+
+// re_std/cpp/algorithm/in_in_out_result.hpp
+template struct re_std::ranges::in_in_out_result<int*, char*, long*>;
+
+// re_std/cpp/algorithm/in_in_result.hpp
+template struct re_std::ranges::in_in_result<int*, char*>;
+
+// re_std/cpp/algorithm/in_out_out_result.hpp
+template struct re_std::ranges::in_out_out_result<int*, char*, long*>;
+
+// re_std/cpp/algorithm/in_out_result.hpp
+template struct re_std::ranges::in_out_result<int*, char*>;
+
+// re_std/cpp/algorithm/in_value_result.hpp
+template struct re_std::ranges::in_value_result<int*, std::string>;
+
+// re_std/cpp/algorithm/min_max_result.hpp
+template struct re_std::ranges::min_max_result<int*>;
+
+// re_std/cpp/algorithm/out_value_result.hpp
+template struct re_std::ranges::out_value_result<int*, int>;
 
 // re_std/cpp/array/array.hpp
 template struct re_std::array<int, 4>;

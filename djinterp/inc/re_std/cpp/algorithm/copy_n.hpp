@@ -28,36 +28,19 @@
 * path:      /inc/re_std/cpp/algorithm/copy_n.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-0.  COMPATIBILITY MACROS
-    --------------------
-1.  COPY_N
-    ------
-*/
 
 #ifndef RE_STD_ALGORITHM_COPY_N_HPP
 #define RE_STD_ALGORITHM_COPY_N_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"   // RE_STD_* configuration
+#include "./whole_count.hpp"  // whole_count
 
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
 
 namespace re_std
 {
-
-
-//==============================================================================
-// 1.  COPY_N
-//==============================================================================
 
 /**
  * @brief Copies _n elements from _first to the range at _d_first.
@@ -78,9 +61,22 @@ copy_n(
     OutputIt _d_first
 )
 {
-    for (; _n > 0; --_n, (void)++_first, (void)++_d_first)
+    typedef typename internal::whole_count<Size>::type whole;
+
+    whole left = static_cast<whole>(_n);
+    if (left > 0)
     {
         *_d_first = *_first;
+        ++_d_first;
+
+        // an iterator that reads when it is moved, as istream_iterator does, is
+        // not moved past the last element asked for
+        for (--left; left > 0; --left)
+        {
+            ++_first;
+            *_d_first = *_first;
+            ++_d_first;
+        }
     }
 
     return _d_first;
