@@ -8,6 +8,8 @@
 # what to send back is that screen.
 #   The checks, in order:
 #     style     scripts/ci/check_style.py, held to style_known.txt
+#     dcheck    scripts/ci/check_dcheck.py: dawk's checker over the library
+#               with the C sheet, held to dcheck_known.txt
 #     stdint    scripts/ci/check_stdint_includes.py, held to stdint_known.txt
 #     version   scripts/ci/check_version.py: the version header agrees
 #     roots     scripts/ci/check_root_growth.py: the framework roots lost
@@ -42,7 +44,7 @@
 # path:      /scripts/ci/run_all.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 set -u
 
@@ -90,6 +92,8 @@ if [[ -n "$python" ]]; then
     step style "$totals" "$python" -I scripts/ci/check_style.py \
         --known scripts/ci/style_known.txt
     step eol "$totals|^check_eol" "$python" -I scripts/ci/check_eol.py
+    step dcheck "$totals|^check_dcheck" "$python" -I \
+        scripts/ci/check_dcheck.py --known scripts/ci/dcheck_known.txt
     step stdint "$totals" "$python" -I scripts/ci/check_stdint_includes.py \
         --known scripts/ci/stdint_known.txt
     step version "$totals|^check_version" "$python" -I \
@@ -107,7 +111,7 @@ if [[ -n "$python" ]]; then
             --extra-flags "${EXTRA_FLAGS:-}"
     fi
 else
-    skip "style, stdint, version, roots, ladder" "no python3"
+    skip "style, dcheck, stdint, version, roots, ladder" "no python3"
 fi
 
 step ckd "^(FAIL|SKIP|NOTE)|^check_ckd" env ALLOW_SKIP=1 \

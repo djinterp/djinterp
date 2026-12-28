@@ -8,16 +8,17 @@
 # state because the tree changed them after the lane's base, the line
 # endings, and the deletions a zip cannot carry. With --gates it then builds
 # the result in a scratch checkout and runs the checks over it: the ladder
-# and the style over what it changed, the fixed-width includes, the C
-# runtime's calls MSVC refuses, the C headers' linkage and definitions, every
-# header in one program, single hyphens in prose, each folder's kinds of file,
-# the nested modules' manifests, the roots' growth, the version, and no lane
-# named in a line the window adds or in a commit message; with --apply it
-# writes the result into the tree, and with --commit it commits each zip as
-# its own commit, with its lane's message. It adds a zip's files with
-# core.autocrlf set, whatever the clone's own setting, so the repository
-# keeps them LF, and it commits nothing whose text files would keep a
-# carriage return in their blobs (check_eol.py).
+# and the style over what it changed, the C sheet's findings, the
+# fixed-width includes, the C runtime's calls MSVC refuses, the C headers'
+# linkage and definitions, every header in one program, single hyphens in
+# prose, each folder's kinds of file, the nested modules' manifests, the
+# roots' growth, the version, and no lane named in a line the window adds
+# or in a commit message; with --apply it writes the result into the tree,
+# and with --commit it commits each zip as its own commit, with its lane's
+# message. It adds a zip's files with core.autocrlf set, whatever the
+# clone's own setting, so the repository keeps them LF, and it commits
+# nothing whose text files would keep a carriage return in their blobs
+# (check_eol.py).
 #   A lane zip holds whole files, at their paths under the tree's root
 # (inc/, src/, tests/, platform/, ...), CRLF throughout, except .sh files,
 # which are LF
@@ -81,6 +82,7 @@ TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 # the punch lists, each with how many of a row's tab-separated fields make
 # its key (0: the whole row)
 LISTS = {'scripts/ci/crt_known.txt': 1,
+         'scripts/ci/dcheck_known.txt': 2,
          'scripts/ci/ladder_known.txt': 2,
          'scripts/ci/stdint_known.txt': 0,
          'scripts/ci/style_known.txt': 2,
@@ -503,11 +505,12 @@ def gates(written, head, messages=()):
                 handle.write(data)
         # the checks beside this script, over the scratch tree, each held to
         # the punch list the window's result has (or, failing that, this
-        # tree's): the ladder and the style over the changed files, the
-        # fixed-width includes, the C runtime's calls MSVC refuses, single
-        # hyphens in prose, each folder's kinds of file, the nested modules'
-        # manifests, the roots' growth, the version, and the lines the window
-        # adds and its messages, which name no lane
+        # tree's): the ladder and the style over the changed files, the C
+        # sheet's findings over the library, the fixed-width includes, the C
+        # runtime's calls MSVC refuses, single hyphens in prose, each
+        # folder's kinds of file, the nested modules' manifests, the roots'
+        # growth, the version, and the lines the window adds and its
+        # messages, which name no lane
         here = os.path.dirname(os.path.abspath(__file__))
 
         def known(name):
@@ -535,6 +538,9 @@ def gates(written, head, messages=()):
             ('the style of the changed files',
              script('check_style.py') + ['--changed', 'HEAD'] +
              known('style_known.txt')),
+            ('the C sheet\'s findings',
+             own('check_dcheck.py') and
+             own('check_dcheck.py') + known('dcheck_known.txt')),
             ('the fixed-width includes',
              script('check_stdint_includes.py') +
              known('stdint_known.txt')),

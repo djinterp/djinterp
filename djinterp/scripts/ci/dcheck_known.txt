@@ -1,0 +1,1541 @@
+# djinterp: the C sheet's warnings and errors still to be swept, file<TAB>finding<TAB>count,
+# written by scripts/ci/check_dcheck.py --write-known; a line comes down as its file is swept
+inc/djinterp/c/container/container_codes.h	a typedef may not hide a struct, union or enum	2
+inc/djinterp/c/container/vector/vector_common.h	a name djinterp declares is not reserved	1
+inc/djinterp/c/container/vector/vector_common.h	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/c/desc/desc_layout.h	a #define carries a // NAME comment above it	13
+inc/djinterp/c/desc/desc_layout.h	a header divided into sections carries a table of contents	1
+inc/djinterp/c/desc/desc_layout.h	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/c/desc/desc_layout.h	djinterp's includes come before re_std's	1
+inc/djinterp/c/desc/of/filesys_desc.h	a macro djinterp defines is D_-prefixed	4
+inc/djinterp/c/desc/of/filesys_desc.h	a name djinterp declares is dj_-prefixed, but a function's	6
+inc/djinterp/c/dio.h	a #define carries a // NAME comment above it	1
+inc/djinterp/c/djinterp_cpp.h	a #define carries a // NAME comment above it	2
+inc/djinterp/c/event/event_common.h	a #define carries a // NAME comment above it	1
+inc/djinterp/c/event/event_common.h	a file-local function is d_internal_	5
+inc/djinterp/c/event/event_common.h	a variable is initialized in its declaration	2
+inc/djinterp/c/event/event_dispatcher_common.h	a file-local function is d_internal_	2
+inc/djinterp/c/event/event_handler_common.h	a file-local function is d_internal_	7
+inc/djinterp/c/event/event_handler_common.h	a variable is initialized in its declaration	1
+inc/djinterp/c/event/event_registry_common.h	a file-local function is d_internal_	5
+inc/djinterp/c/event/event_registry_common.h	a variable is initialized in its declaration	1
+inc/djinterp/c/filesys/file_common.h	a macro djinterp defines is D_-prefixed	4
+inc/djinterp/c/filesys/file_common.h	a name djinterp declares is dj_-prefixed, but a function's	6
+inc/djinterp/c/filesys/file_space.h	a macro djinterp defines is D_-prefixed	2
+inc/djinterp/c/functional/maybe.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/c/functional/result.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/c/meta/type_info_c.h	an object's name does not begin D_, a macro's prefix	5
+inc/djinterp/c/meta/type_info_common.h	a file-local table is dj_internal_, whatever its case	1
+inc/djinterp/c/msg/msg_code.h	a file-local function is d_internal_	2
+inc/djinterp/c/option/option_env.h	a name djinterp declares is dj_-prefixed, but a function's	1
+inc/djinterp/c/option/option_env.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/c/option/option_set_common.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/c/sync/datomic.h	a typedef may not hide a struct, union or enum	3
+inc/djinterp/c/sync/datomic.h	an opening brace is on its own line	2
+inc/djinterp/c/sync/dmutex.h	a typedef may not hide a struct, union or enum	12
+inc/djinterp/c/sync/threadsafe_common.h	a file-local function is d_internal_	4
+inc/djinterp/c/sync/threadsafe_common.h	a typedef may not hide a struct, union or enum	1
+inc/djinterp/c/text/numeric/number_text.h	a file-local function is d_internal_	2
+inc/djinterp/c/util/color/color_mix.h	a file-local function is d_internal_	3
+inc/djinterp/c/util/document/document_renderer.h	no empty line after a subsection delimiter	1
+inc/djinterp/c/util/nest.h	a section is numbered in decimal, never in Roman numerals	9
+inc/djinterp/c/util/nest.h	a variable is initialized in its declaration	5
+inc/djinterp/c/util/nest.h	an include of djinterp.h is summarized // framework root	1
+inc/djinterp/c/util/sort/bubble_sort_common.h	a file-local function is d_internal_	1
+inc/djinterp/c/util/sort/sort_common.h	a file-local function is d_internal_	3
+inc/djinterp/c/util/swap.h	a section is numbered in decimal, never in Roman numerals	1
+inc/djinterp/c/util/swap.h	an include of djinterp.h is summarized // framework root	1
+inc/djinterp/config/c/util/cfg_dmacro.h	a #define carries a // NAME comment above it	7
+inc/djinterp/config/c/util/cfg_dmacro.h	an #endif closing #ifdef or #ifndef names its symbol	27
+inc/djinterp/config/cpp/container/table/cfg_table.h	a #define carries a // NAME comment above it	40
+inc/djinterp/config/cpp/container/table/cfg_table.h	a table of contents numbers its fourth level	1
+inc/djinterp/config/cpp/container/table/cfg_table.h	an #endif closing #ifdef or #ifndef names its symbol	21
+inc/djinterp/config/cpp/container/table/cfg_table.h	no blank line inside a table of contents	1
+inc/djinterp/config/cpp/container/tree/file/cfg_filesys.h	a #define carries a // NAME comment above it	22
+inc/djinterp/config/cpp/container/tree/file/cfg_filesys.h	an #endif closing #ifdef or #ifndef names its symbol	10
+inc/djinterp/config/cpp/option/cfg_option.h	a section is numbered in decimal, never in Roman numerals	2
+inc/djinterp/config/tools/cli/cfg_cli.h	a #define carries a // NAME comment above it	1
+inc/djinterp/cpp/container/array/array.hpp	a static assertion is spelled D_STATIC_ASSERT	7
+inc/djinterp/cpp/container/array/array_iterator.hpp	a #define carries a // NAME comment above it	2
+inc/djinterp/cpp/container/array/array_lock_policy.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/container/array/array_option_view.hpp	a return statement is preceded by an empty line	5
+inc/djinterp/cpp/container/array/atomic_array.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/array/atomic_array.hpp	a return statement is preceded by an empty line	2
+inc/djinterp/cpp/container/array/atomic_array.hpp	a static assertion is spelled D_STATIC_ASSERT	8
+inc/djinterp/cpp/container/array/atomic_array.hpp	an opening brace is on its own line	2
+inc/djinterp/cpp/container/array/cow_array.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/array/cow_array.hpp	a static assertion is spelled D_STATIC_ASSERT	6
+inc/djinterp/cpp/container/array/rcu_array.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/array/rcu_array.hpp	a return statement is preceded by an empty line	3
+inc/djinterp/cpp/container/array/rcu_array.hpp	a static assertion is spelled D_STATIC_ASSERT	6
+inc/djinterp/cpp/container/array/rcu_array.hpp	an opening brace is on its own line	2
+inc/djinterp/cpp/container/array/threadsafe_array.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/container/array/threadsafe_array.hpp	a static assertion is spelled D_STATIC_ASSERT	8
+inc/djinterp/cpp/container/buffer/buffer.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/container/buffer/buffer.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/container/buffer/buffer.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/container/buffer/byte_buffer.hpp	a declaration puts each parameter on its own line	1
+inc/djinterp/cpp/container/buffer/text_buffer.hpp	a declaration puts each parameter on its own line	1
+inc/djinterp/cpp/container/container_decode.hpp	a parameter's name begins with one underscore	3
+inc/djinterp/cpp/container/container_encode.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/container/content_equality.hpp	a return statement is preceded by an empty line	3
+inc/djinterp/cpp/container/content_equality.hpp	an opening brace is on its own line	2
+inc/djinterp/cpp/container/graph/graph.hpp	a definition puts each parameter on its own line	4
+inc/djinterp/cpp/container/graph/graph.hpp	a parameter does not begin under the first	2
+inc/djinterp/cpp/container/iterator/constexpr_iterator.hpp	a #define carries a // NAME comment above it	2
+inc/djinterp/cpp/container/iterator/flat_iterator.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/cpp/container/list/linked/linked_list.hpp	a declaration names its parameters	8
+inc/djinterp/cpp/container/list/linked/linked_list.hpp	a static assertion is spelled D_STATIC_ASSERT	11
+inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp	a parameter's name begins with one underscore	13
+inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp	a return statement is preceded by an empty line	11
+inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp	an if-statement is followed by an empty line	8
+inc/djinterp/cpp/container/list/list.hpp	a return statement is preceded by an empty line	4
+inc/djinterp/cpp/container/list/list.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/cpp/container/map/enum_map.hpp	a declaration names its parameters	7
+inc/djinterp/cpp/container/map/enum_map.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/container/map/map.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/node/linked_node.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/container/node/node_common.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/container/node/node_common.hpp	a return statement is preceded by an empty line	2
+inc/djinterp/cpp/container/node/node_common.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/container/node/node_iterator.hpp	a return statement is preceded by an empty line	6
+inc/djinterp/cpp/container/node/node_iterator.hpp	an if-statement is followed by an empty line	5
+inc/djinterp/cpp/container/node_container.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/container/registry/bounded_registry.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/registry/fixed_registry.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/registry/hierarchical_registry.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/container/registry/hierarchical_registry.hpp	a return statement is preceded by an empty line	24
+inc/djinterp/cpp/container/registry/hierarchical_registry.hpp	an if-statement is followed by an empty line	6
+inc/djinterp/cpp/container/registry/option_registry.hpp	a return statement is preceded by an empty line	2
+inc/djinterp/cpp/container/registry/option_registry.hpp	a static assertion is spelled D_STATIC_ASSERT	7
+inc/djinterp/cpp/container/registry/option_registry.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/cpp/container/registry/registry.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/sequential_container.hpp	a return statement is preceded by an empty line	5
+inc/djinterp/cpp/container/set/set.hpp	a declaration names its parameters	16
+inc/djinterp/cpp/container/set/set.hpp	a return statement is preceded by an empty line	28
+inc/djinterp/cpp/container/stack/min_stack_desc_grammar.hpp	an opening brace is on its own line	2
+inc/djinterp/cpp/container/table/constrained_table.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/table/constrained_table.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/cpp/container/table/fixed_table.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/table/fixed_table.hpp	a static assertion is spelled D_STATIC_ASSERT	11
+inc/djinterp/cpp/container/table/fixed_table.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/cpp/container/table/fixed_table.hpp	an opening brace is on its own line	1
+inc/djinterp/cpp/container/table/keyed_table.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/table/sorted_table.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/table/sorted_table.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/cpp/container/table/static_table.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/table/static_table.hpp	a static assertion is spelled D_STATIC_ASSERT	11
+inc/djinterp/cpp/container/table/static_table.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/cpp/container/table/static_table.hpp	an opening brace is on its own line	1
+inc/djinterp/cpp/container/table/table.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/table/table.hpp	a static assertion is spelled D_STATIC_ASSERT	10
+inc/djinterp/cpp/container/table/table.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/cpp/container/table/table.hpp	an opening brace is on its own line	1
+inc/djinterp/cpp/container/table/table_builder.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/container/table/table_layout.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/container/table/table_metadata.hpp	a parameter's name begins with one underscore	3
+inc/djinterp/cpp/container/table/table_model.hpp	a parameter's name begins with one underscore	4
+inc/djinterp/cpp/container/table/table_model.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/cpp/container/table/table_template.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/container/threadsafe_container.hpp	a declaration names its parameters	21
+inc/djinterp/cpp/container/threadsafe_container.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/cpp/container/threadsafe_container.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/container/threadsafe_container.hpp	a void function ends with an explicit return	1
+inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/container/traits/container_conversion_traits.hpp	an opening brace is on its own line	4
+inc/djinterp/cpp/container/traits/container_filter_traits.hpp	an opening brace is on its own line	4
+inc/djinterp/cpp/container/traits/container_memory_strategy.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/cpp/container/traits/container_memory_strategy.hpp	an opening brace is on its own line	14
+inc/djinterp/cpp/container/traits/container_overlay_traits.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/cpp/container/traits/container_transform_traits.hpp	an opening brace is on its own line	11
+inc/djinterp/cpp/container/traits/element_relation_traits.hpp	an opening brace is on its own line	32
+inc/djinterp/cpp/container/traits/mutable_container_traits.hpp	a return statement is preceded by an empty line	3
+inc/djinterp/cpp/container/tree/file/file_attributes.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/container/tree/file/file_attributes.hpp	an if-statement is followed by an empty line	2
+inc/djinterp/cpp/container/tree/file/file_attributes.hpp	an if-statement's body is braced	7
+inc/djinterp/cpp/container/tree/file/file_attributes.hpp	an opening brace is on its own line	9
+inc/djinterp/cpp/container/tree/file/file_tree.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/container/tree/file/file_tree_apple.hpp	a #define carries a // NAME comment above it	3
+inc/djinterp/cpp/container/tree/file/file_tree_apple.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/cpp/container/tree/file/file_tree_bsd.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/cpp/container/tree/file/file_tree_common.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/cpp/container/tree/file/file_tree_common.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/container/tree/file/file_tree_common.hpp	an opening brace is on its own line	4
+inc/djinterp/cpp/container/tree/file/file_tree_linux.hpp	a #define carries a // NAME comment above it	2
+inc/djinterp/cpp/container/tree/file/file_tree_linux.hpp	an opening brace is on its own line	4
+inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp	a void function ends with an explicit return	1
+inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp	an opening brace is on its own line	1
+inc/djinterp/cpp/container/tree/nary/nary_tree.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/container/tree/nary/nary_tree.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/container/tree/nary/nary_tree.hpp	a void function ends with an explicit return	3
+inc/djinterp/cpp/container/tree/nary/nary_tree_node.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/tree/nary/nary_tree_traits.hpp	an opening brace is on its own line	4
+inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp	a parameter's name begins with one underscore	12
+inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp	a return statement is preceded by an empty line	15
+inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp	an opening brace is on its own line	2
+inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp	a #define carries a // NAME comment above it	2
+inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp	re_std's includes sit in a // re_std group	1
+inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp	a parameter's name begins with one underscore	12
+inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp	a return statement is preceded by an empty line	5
+inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/desc/desc_en_grammar.hpp	a name djinterp declares is dj_-prefixed, but a function's	13
+inc/djinterp/cpp/desc/desc_en_grammar.hpp	an opening brace is on its own line	1
+inc/djinterp/cpp/desc/desc_fr_grammar.hpp	a name djinterp declares is dj_-prefixed, but a function's	9
+inc/djinterp/cpp/desc/desc_fr_grammar.hpp	an opening brace is on its own line	1
+inc/djinterp/cpp/desc/desc_language.hpp	a void function ends with an explicit return	1
+inc/djinterp/cpp/desc/desc_layout.hpp	a header divided into sections carries a table of contents	1
+inc/djinterp/cpp/desc/desc_layout.hpp	an opening brace is on its own line	2
+inc/djinterp/cpp/desc/desc_session.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/cpp/desc/desc_term.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/cpp/event/event_common.hpp	a #define carries a // NAME comment above it	2
+inc/djinterp/cpp/event/event_common.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/event/event_table.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/filesys/file_dir.hpp	no empty line after a subsection delimiter	3
+inc/djinterp/cpp/functional/accumulator.hpp	a definition puts each parameter on its own line	5
+inc/djinterp/cpp/functional/accumulator.hpp	a void function ends with an explicit return	26
+inc/djinterp/cpp/functional/accumulator.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/cpp/functional/accumulator.hpp	an opening brace is on its own line	22
+inc/djinterp/cpp/functional/alternative.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/applicative.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/bifunctor.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/comonad.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/comparator.hpp	a declaration names its parameters	3
+inc/djinterp/cpp/functional/compose.hpp	a void function ends with an explicit return	1
+inc/djinterp/cpp/functional/contravariant.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/curry.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/cpp/functional/curry.hpp	a parameter's name begins with one underscore	4
+inc/djinterp/cpp/functional/extractor.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/filter.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/functional/filter.hpp	an opening brace is on its own line	6
+inc/djinterp/cpp/functional/fn_builder.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/cpp/functional/fn_builder.hpp	an opening brace is on its own line	9
+inc/djinterp/cpp/functional/foldable.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/function_traits.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/functional/function_traits.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/functional/functor.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/interpolate.hpp	a return statement is preceded by an empty line	4
+inc/djinterp/cpp/functional/interpolate.hpp	an opening brace is on its own line	4
+inc/djinterp/cpp/functional/maybe.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/maybe.hpp	an opening brace is on its own line	1
+inc/djinterp/cpp/functional/monad.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/monoid.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/pipeline.hpp	an opening brace is on its own line	4
+inc/djinterp/cpp/functional/polynomial.hpp	a return statement is preceded by an empty line	2
+inc/djinterp/cpp/functional/polynomial.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/functional/predicate.hpp	a return statement is preceded by an empty line	2
+inc/djinterp/cpp/functional/producer.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/functional/profunctor.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/recursion.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/functional/recursion.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/cpp/functional/result.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/result.hpp	a parameter's name begins with one underscore	4
+inc/djinterp/cpp/functional/result.hpp	an opening brace is on its own line	3
+inc/djinterp/cpp/functional/semigroup.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/transducer.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/traversable.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/functional/view.hpp	a declaration names its parameters	5
+inc/djinterp/cpp/memory/mem_common.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/cpp/memory/mem_source.hpp	a contract says what the function returns	5
+inc/djinterp/cpp/memory/mem_source.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/memory/memory_strategy.hpp	a contract says what the function returns	5
+inc/djinterp/cpp/memory/memory_strategy.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/memory/pool.hpp	a contract says what the function returns	7
+inc/djinterp/cpp/memory/pool.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/memory/pool.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/cpp/memory/pool_allocator.hpp	a contract says what the function returns	5
+inc/djinterp/cpp/memory/pool_allocator.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/memory/pool_allocator.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/cpp/meta/byte_size.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/meta/dtuple.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/meta/dtuple.hpp	a static assertion is spelled D_STATIC_ASSERT	8
+inc/djinterp/cpp/meta/dtuple.hpp	a void function ends with an explicit return	2
+inc/djinterp/cpp/meta/dtuple_wrap_partition.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/cpp/meta/fixed_string.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/meta/kv.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/cpp/meta/lookup.hpp	a static assertion is spelled D_STATIC_ASSERT	6
+inc/djinterp/cpp/meta/member_traits.hpp	a #define carries a // NAME comment above it	2
+inc/djinterp/cpp/meta/override.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/meta/stl/cpp_named98.hpp	a declaration names its parameters	8
+inc/djinterp/cpp/meta/trait_detect.hpp	a #define carries a // NAME comment above it	11
+inc/djinterp/cpp/meta/tuple_partition.hpp	a static assertion is spelled D_STATIC_ASSERT	12
+inc/djinterp/cpp/meta/type_traits.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/meta/type_traits.hpp	a macro djinterp defines is D_-prefixed	4
+inc/djinterp/cpp/meta/type_utility.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/cpp/meta/value_list.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/option/option_builder.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/cpp/option/option_override.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/cpp/option/option_set.hpp	a contract says what the function returns	2
+inc/djinterp/cpp/option/option_set.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/cpp/option/optionator.hpp	a contract says what the function returns	2
+inc/djinterp/cpp/paradigm/adapter/adapter.hpp	no empty line after a subsection delimiter	3
+inc/djinterp/cpp/paradigm/match/match.hpp	a contract gives every parameter its @param	2
+inc/djinterp/cpp/paradigm/match/match.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/paradigm/match/match.hpp	a static assertion is spelled D_STATIC_ASSERT	9
+inc/djinterp/cpp/paradigm/mediator/mediator.hpp	a contract says what the function returns	2
+inc/djinterp/cpp/paradigm/mediator/mediator.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/cpp/paradigm/mediator/mediator.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/cpp/paradigm/momento/memento.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/cpp/paradigm/momento/memento.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/cpp/paradigm/observer/observer.hpp	a contract gives every parameter its @param	6
+inc/djinterp/cpp/paradigm/observer/observer.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/paradigm/observer/observer.hpp	a parameter's name begins with one underscore	6
+inc/djinterp/cpp/paradigm/pattern/pattern.hpp	a static assertion is spelled D_STATIC_ASSERT	13
+inc/djinterp/cpp/paradigm/pattern/pattern.hpp	a void function ends with an explicit return	1
+inc/djinterp/cpp/paradigm/publisher/publisher.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/paradigm/sequence/sequence.hpp	a @param names a parameter of the function below it	1
+inc/djinterp/cpp/paradigm/sequence/sequence.hpp	a contract says what the function returns	1
+inc/djinterp/cpp/paradigm/template/template.hpp	a contract gives every parameter its @param	2
+inc/djinterp/cpp/paradigm/template/template.hpp	a contract says what the function returns	11
+inc/djinterp/cpp/paradigm/template/template.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/paradigm/template/template.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/paradigm/visitor/visitor.hpp	a declaration names its parameters	1
+inc/djinterp/cpp/paradigm/visitor/visitor.hpp	a declaration puts each parameter on its own line	1
+inc/djinterp/cpp/paradigm/visitor/visitor.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/cpp/sync/concurrency_strategy_tags.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/cpp/sync/concurrency_strategy_tags.hpp	an opening brace is on its own line	7
+inc/djinterp/cpp/sync/condvar.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/cpp/sync/condvar.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/cpp/sync/cow.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/sync/hazard_pointer.hpp	an #endif closing #ifdef or #ifndef names its symbol	4
+inc/djinterp/cpp/sync/hazard_pointer.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/cpp/sync/lock_guard.hpp	a declaration names its parameters	15
+inc/djinterp/cpp/sync/lock_policy.hpp	a declaration names its parameters	2
+inc/djinterp/cpp/sync/lock_policy.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/cpp/sync/lock_policy_c.hpp	a declaration names its parameters	16
+inc/djinterp/cpp/sync/lock_policy_c.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/cpp/sync/rcu.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/sync/rcu.hpp	an #endif closing #ifdef or #ifndef names its symbol	4
+inc/djinterp/cpp/sync/rcu.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/cpp/sync/sync_common.hpp	a declaration names its parameters	11
+inc/djinterp/cpp/text/font.hpp	a @param names a parameter of the function below it	1
+inc/djinterp/cpp/text/html/html_template.hpp	a contract says what the function returns	1
+inc/djinterp/cpp/text/numeric/number_text.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/text/printer.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/text/writer.hpp	a contract gives every parameter its @param	2
+inc/djinterp/cpp/text/writer.hpp	a declaration names its parameters	4
+inc/djinterp/cpp/text/writer.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/cpp/text/xml/xml_template.hpp	a contract says what the function returns	1
+inc/djinterp/cpp/util/archive/archive.hpp	a typedef may not hide a struct, union or enum	1
+inc/djinterp/cpp/util/archive/archive_options.hpp	a typedef may not hide a struct, union or enum	4
+inc/djinterp/cpp/util/color/color_cie_lab.hpp	a contract says what the function returns	6
+inc/djinterp/cpp/util/color/color_cmyk.hpp	a contract says what the function returns	3
+inc/djinterp/cpp/util/color/color_hsl.hpp	a contract says what the function returns	3
+inc/djinterp/cpp/util/color/color_hsv.hpp	a contract says what the function returns	3
+inc/djinterp/cpp/util/color/color_rgb.hpp	a contract says what the function returns	7
+inc/djinterp/cpp/util/color/color_rgba_u8.hpp	a contract says what the function returns	3
+inc/djinterp/cpp/util/color/color_rgba_u8.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/cpp/util/color/color_ycbcr.hpp	a contract says what the function returns	3
+inc/djinterp/cpp/util/compress/compress.hpp	a typedef may not hide a struct, union or enum	2
+inc/djinterp/cpp/util/compress/compress_options.hpp	a typedef may not hide a struct, union or enum	15
+inc/djinterp/cpp/util/counter/atomic_counter.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/cpp/util/counter/counter.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/cpp/util/counter/mutex_counter.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/cpp/util/document/templates/document_renderer.hpp	a contract gives every parameter its @param	1
+inc/djinterp/cpp/util/document/templates/document_renderer.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/cpp/util/git.hpp	an #endif closing #ifdef or #ifndef names its symbol	2
+inc/djinterp/cpp/util/git.hpp	an include of djinterp.h is summarized // framework root	1
+inc/djinterp/cpp/util/lookup/lookup_traits.hpp	a contract gives every parameter its @param	4
+inc/djinterp/cpp/util/lookup/lookup_traits.hpp	a parameter's name begins with one underscore	4
+inc/djinterp/cpp/util/pdf/pdf_backend.hpp	a contract gives every parameter its @param	8
+inc/djinterp/cpp/util/pdf/pdf_backend.hpp	a parameter's name begins with one underscore	8
+inc/djinterp/cpp/util/pdf/pdf_color.hpp	a contract says what the function returns	1
+inc/djinterp/cpp/util/pdf/pdf_geometry.hpp	a contract says what the function returns	6
+inc/djinterp/cpp/util/pdf/pdf_primitives.hpp	a contract says what the function returns	2
+inc/djinterp/cpp/util/sort/sort_dispatch.hpp	a contract says what the function returns	3
+inc/djinterp/cpp/util/sort/sort_dispatch.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/cpp/util/table_index.hpp	a section is numbered in decimal, never in Roman numerals	5
+inc/djinterp/cpp/util/table_index.hpp	an include of djinterp.h is summarized // framework root	1
+inc/djinterp/cpp/util/timer/atomic_timer.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/cpp/util/timer/mutex_timer.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/cpp/util/timer/timer.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/env/env_compiler.h	a #define carries a // NAME comment above it	24
+inc/djinterp/env/env_lang.h	a #define carries a // NAME comment above it	4
+inc/djinterp/env/env_os.h	a #define carries a // NAME comment above it	15
+inc/djinterp/env/env_pdf.h	a #define carries a // NAME comment above it	7
+inc/djinterp/env/env_posix.h	a #define carries a // NAME comment above it	9
+inc/djinterp/env/env_printer.h	a file-local function is d_internal_	3
+inc/djinterp/env/env_printer.h	a variable is initialized in its declaration	3
+inc/djinterp/env/os/env_apple.h	one empty line between two declarations	6
+inc/djinterp/env/os/env_bsd.h	a #define carries a // NAME comment above it	1
+inc/djinterp/env/os/env_bsd.h	one empty line between two declarations	5
+inc/djinterp/env/os/env_ios.h	one empty line between two declarations	5
+inc/djinterp/env/os/env_linux.h	a #define carries a // NAME comment above it	2
+inc/djinterp/env/os/env_linux.h	one empty line between two declarations	6
+inc/djinterp/env/ui/env_qt.h	one empty line between two declarations	4
+inc/djinterp/env/util/archive/env_archive.h	a #define carries a // NAME comment above it	4
+inc/djinterp/env/util/compress/env_compress.h	a #define carries a // NAME comment above it	15
+inc/djinterp/modules/chart/c/chart_fault.h	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/chart/c/chart_fault.h	a file-local function is d_internal_	1
+inc/djinterp/modules/chart/c/chart_frame.h	a file-local function is d_internal_	5
+inc/djinterp/modules/chart/c/chart_groups.h	a file-local function is d_internal_	3
+inc/djinterp/modules/chart/c/chart_pen.h	a file-local function is d_internal_	4
+inc/djinterp/modules/chart/c/chart_pen.h	a variable is initialized in its declaration	1
+inc/djinterp/modules/chart/c/chart_scale.h	a file-local function is d_internal_	1
+inc/djinterp/modules/chart/c/chart_space.h	a file-local function is d_internal_	1
+inc/djinterp/modules/chart/c/chart_space.h	a variable is initialized in its declaration	1
+inc/djinterp/modules/chart/c/chart_step.h	a file-local function is d_internal_	4
+inc/djinterp/modules/chart/c/chart_step.h	a variable is initialized in its declaration	1
+inc/djinterp/modules/chart/c/chart_time.h	a file-local function is d_internal_	1
+inc/djinterp/modules/chart/c/chart_time.h	a variable is initialized in its declaration	1
+inc/djinterp/modules/chart/cpp/chart.hpp	a declaration names its parameters	4
+inc/djinterp/modules/chart/cpp/chart.hpp	a declaration puts each parameter on its own line	3
+inc/djinterp/modules/chart/cpp/chart.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/modules/chart/cpp/chart_frame.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/modules/chart/cpp/chart_step.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/crypto/c/crypto.h	no empty line after a subsection delimiter	4
+inc/djinterp/modules/crypto/c/crypto_env.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/crypto/c/ed25519.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/crypto/c/sha2.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/db/cpp/arangodb/arango_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/arangodb/arango_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/arangodb/arango_table.hpp	a definition puts each parameter on its own line	9
+inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp	a definition puts each parameter on its own line	33
+inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp	a void function ends with an explicit return	7
+inc/djinterp/modules/db/cpp/database.hpp	a declaration names its parameters	18
+inc/djinterp/modules/db/cpp/database.hpp	a static assertion is spelled D_STATIC_ASSERT	81
+inc/djinterp/modules/db/cpp/database.hpp	one empty line between two declarations	1
+inc/djinterp/modules/db/cpp/database_async.hpp	a declaration names its parameters	2
+inc/djinterp/modules/db/cpp/database_async.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/db/cpp/database_connection.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/database_connection.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/modules/db/cpp/database_connection_template.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/database_statement.hpp	a declaration names its parameters	10
+inc/djinterp/modules/db/cpp/database_table.hpp	a declaration names its parameters	6
+inc/djinterp/modules/db/cpp/database_table.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/db/cpp/database_table.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/db/cpp/database_table.hpp	an opening brace is on its own line	12
+inc/djinterp/modules/db/cpp/database_table_render.hpp	a declaration names its parameters	1
+inc/djinterp/modules/db/cpp/database_table_render.hpp	a static assertion is spelled D_STATIC_ASSERT	6
+inc/djinterp/modules/db/cpp/db2/db2.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/db2/db2.hpp	a definition puts each parameter on its own line	5
+inc/djinterp/modules/db/cpp/db2/db2.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/db/cpp/db2/db2_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/db2/db2_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/db2/db2_table.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/modules/db/cpp/db_face.hpp	a contract says what the function returns	5
+inc/djinterp/modules/db/cpp/db_face.hpp	a declaration names its parameters	6
+inc/djinterp/modules/db/cpp/db_face.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/db_face.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/modules/db/cpp/db_face.hpp	a static assertion is spelled D_STATIC_ASSERT	4
+inc/djinterp/modules/db/cpp/db_face.hpp	a typedef may not hide a struct, union or enum	1
+inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp	a definition puts each parameter on its own line	12
+inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/mariadb/mariadb_face.hpp	a contract says what the function returns	2
+inc/djinterp/modules/db/cpp/mariadb/mariadb_face.hpp	a typedef may not hide a struct, union or enum	1
+inc/djinterp/modules/db/cpp/mariadb/mariadb_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/mariadb/mariadb_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp	a declaration names its parameters	12
+inc/djinterp/modules/db/cpp/mongodb/mongodb_face.hpp	a contract says what the function returns	3
+inc/djinterp/modules/db/cpp/mongodb/mongodb_table.hpp	a declaration names its parameters	2
+inc/djinterp/modules/db/cpp/mongodb/mongodb_table.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/db/cpp/mysql/mysql.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp	a declaration names its parameters	6
+inc/djinterp/modules/db/cpp/mysql/mysql_common_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/mysql/mysql_common_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/mysql/mysql_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/mysql/mysql_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/neo4j/neo4j.hpp	a declaration names its parameters	6
+inc/djinterp/modules/db/cpp/neo4j/neo4j_face.hpp	a contract says what the function returns	3
+inc/djinterp/modules/db/cpp/neo4j/neo4j_table.hpp	a declaration names its parameters	2
+inc/djinterp/modules/db/cpp/oracle/oracle.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/oracle/oracle.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/db/cpp/oracle/oracle.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp	a definition puts each parameter on its own line	5
+inc/djinterp/modules/db/cpp/postgres/postgres.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/postgres/postgres_face.hpp	a @param names a parameter of the function below it	1
+inc/djinterp/modules/db/cpp/postgres/postgres_face.hpp	a contract says what the function returns	2
+inc/djinterp/modules/db/cpp/postgres/postgres_face.hpp	a typedef may not hide a struct, union or enum	1
+inc/djinterp/modules/db/cpp/postgres/postgres_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/postgres/postgres_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/redis/redis.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/redis/redis.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/db/cpp/redis/redis.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/db/cpp/redis/redis_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/redis/redis_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/db/cpp/redis/redis_table.hpp	a definition puts each parameter on its own line	13
+inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/modules/db/cpp/sqlite/sqlite_face.hpp	a contract says what the function returns	2
+inc/djinterp/modules/db/cpp/sqlite/sqlite_face.hpp	a typedef may not hide a struct, union or enum	1
+inc/djinterp/modules/db/cpp/sqlite/sqlite_table.hpp	a declaration names its parameters	4
+inc/djinterp/modules/db/cpp/sqlite/sqlite_table.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/dynload/c/dynload.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/dynload/c/dynload_sig.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/interp/cpp/spine.hpp	an opening brace is on its own line	5
+inc/djinterp/modules/jit/c/jit.h	a typedef may not hide a struct, union or enum	2
+inc/djinterp/modules/jit/c/jit_x86.h	a typedef may not hide a struct, union or enum	5
+inc/djinterp/modules/math/c/complex/complex_functions_dbl.h	a return statement is preceded by an empty line	23
+inc/djinterp/modules/math/c/complex/complex_functions_f.h	a return statement is preceded by an empty line	23
+inc/djinterp/modules/math/c/complex/complex_functions_ldbl.h	a return statement is preceded by an empty line	23
+inc/djinterp/modules/math/c/complex/complex_kernels_lib_dbl.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/complex/complex_kernels_lib_f.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/complex/complex_kernels_lib_ldbl.h	a return statement is preceded by an empty line	27
+inc/djinterp/modules/math/c/complex/complex_kernels_lib_ldbl.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/complex/complex_kernels_pure.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/core/exact_arithmetic.h	no empty line after a subsection delimiter	4
+inc/djinterp/modules/math/c/core/float_order.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/math/c/core/math_common.h	a #define carries a // NAME comment above it	5
+inc/djinterp/modules/math/c/core/math_common.h	re_std's includes sit in a // re_std group	2
+inc/djinterp/modules/math/c/core/nearest_integer.h	a return statement is preceded by an empty line	12
+inc/djinterp/modules/math/c/core/nearest_integer.h	an #endif closing #ifdef or #ifndef names its symbol	6
+inc/djinterp/modules/math/c/core/nearest_integer.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/math/c/core/remainder.h	a return statement is preceded by an empty line	9
+inc/djinterp/modules/math/c/core/remainder.h	an #endif closing #ifdef or #ifndef names its symbol	3
+inc/djinterp/modules/math/c/core/scalar.h	a return statement is preceded by an empty line	15
+inc/djinterp/modules/math/c/core/scalar.h	an #endif closing #ifdef or #ifndef names its symbol	9
+inc/djinterp/modules/math/c/core/scalar.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/math/c/core/sqrt.h	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/c/geometry/coord_cpp.h	a name djinterp declares is dj_-prefixed, but a function's	37
+inc/djinterp/modules/math/c/geometry/coord_dbl.h	a return statement is preceded by an empty line	36
+inc/djinterp/modules/math/c/geometry/coord_f.h	a return statement is preceded by an empty line	36
+inc/djinterp/modules/math/c/geometry/coord_ldbl.h	a return statement is preceded by an empty line	36
+inc/djinterp/modules/math/c/geometry/isect.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/math/c/geometry/plane.h	no empty line after a subsection delimiter	6
+inc/djinterp/modules/math/c/interval/interval.h	no empty line after a subsection delimiter	4
+inc/djinterp/modules/math/c/interval/interval_float_dbl.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/interval/interval_float_f.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/interval/interval_float_ldbl.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_dbl.h	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_dbl_eigensystem.h	a return statement is preceded by an empty line	18
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_f.h	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_f_eigensystem.h	a return statement is preceded by an empty line	18
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_ldbl.h	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_ldbl_eigensystem.h	a return statement is preceded by an empty line	18
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl.h	a return statement is preceded by an empty line	10
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl_eigensystem.h	a return statement is preceded by an empty line	15
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl_hessenberg.h	a return statement is preceded by an empty line	13
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_f.h	a return statement is preceded by an empty line	10
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_f_eigensystem.h	a return statement is preceded by an empty line	15
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_f_hessenberg.h	a return statement is preceded by an empty line	13
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_ldbl.h	a return statement is preceded by an empty line	10
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_ldbl_eigensystem.h	a return statement is preceded by an empty line	15
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_ldbl_hessenberg.h	a return statement is preceded by an empty line	13
+inc/djinterp/modules/math/c/linear_algebra/matrix/matrix_dbl.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/linear_algebra/matrix/matrix_f.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/linear_algebra/matrix/matrix_ldbl.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_dbl.h	a return statement is preceded by an empty line	9
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_dbl.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_f.h	a return statement is preceded by an empty line	9
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_f.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_ldbl.h	a return statement is preceded by an empty line	9
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_ldbl.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/number/decimal.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/number/literal.h	a name djinterp declares is dj_-prefixed, but a function's	2
+inc/djinterp/modules/math/c/number/rational.h	a name djinterp declares is dj_-prefixed, but a function's	1
+inc/djinterp/modules/math/c/number/rational.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/number/value.h	a #define carries a // NAME comment above it	2
+inc/djinterp/modules/math/c/number/value.h	no empty line after a subsection delimiter	7
+inc/djinterp/modules/math/c/number/value_wide.h	a name djinterp declares is dj_-prefixed, but a function's	1
+inc/djinterp/modules/math/c/number/value_wide.h	no empty line after a subsection delimiter	5
+inc/djinterp/modules/math/c/number/wide.h	no empty line after a subsection delimiter	9
+inc/djinterp/modules/math/c/number/wide.h	re_std's includes sit in a // re_std group	1
+inc/djinterp/modules/math/c/precision/big_float.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/math/c/precision/dd.h	no empty line after a subsection delimiter	8
+inc/djinterp/modules/math/c/precision/fixed_point.h	a #define carries a // NAME comment above it	2
+inc/djinterp/modules/math/c/quaternion/quaternion_dbl.h	a return statement is preceded by an empty line	37
+inc/djinterp/modules/math/c/quaternion/quaternion_dbl.h	an if-statement is followed by an empty line	2
+inc/djinterp/modules/math/c/quaternion/quaternion_dbl.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/quaternion/quaternion_f.h	a return statement is preceded by an empty line	37
+inc/djinterp/modules/math/c/quaternion/quaternion_f.h	an if-statement is followed by an empty line	2
+inc/djinterp/modules/math/c/quaternion/quaternion_f.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/quaternion/quaternion_kernels.h	a return statement is preceded by an empty line	14
+inc/djinterp/modules/math/c/quaternion/quaternion_kernels.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/quaternion/quaternion_ldbl.h	a return statement is preceded by an empty line	37
+inc/djinterp/modules/math/c/quaternion/quaternion_ldbl.h	an if-statement is followed by an empty line	2
+inc/djinterp/modules/math/c/quaternion/quaternion_ldbl.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl_log.h	a #define carries a // NAME comment above it	2
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl_log.h	a return statement is preceded by an empty line	4
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl_log.h	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/modules/math/c/real/exponential/exponential_f.h	a return statement is preceded by an empty line	7
+inc/djinterp/modules/math/c/real/exponential/exponential_f.h	an #endif closing #ifdef or #ifndef names its symbol	3
+inc/djinterp/modules/math/c/real/exponential/exponential_f.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/real/exponential/exponential_ldbl.h	a return statement is preceded by an empty line	7
+inc/djinterp/modules/math/c/real/exponential/exponential_ldbl.h	an #endif closing #ifdef or #ifndef names its symbol	3
+inc/djinterp/modules/math/c/real/exponential/exponential_ldbl.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/real/hyperbolic.h	a name djinterp declares is dj_-prefixed, but a function's	2
+inc/djinterp/modules/math/c/real/hyperbolic.h	a return statement is preceded by an empty line	18
+inc/djinterp/modules/math/c/real/hyperbolic.h	an #endif closing #ifdef or #ifndef names its symbol	9
+inc/djinterp/modules/math/c/real/hyperbolic.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/math/c/real/power_dbl.h	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/c/real/power_dbl.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/real/power_f.h	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/c/real/power_f.h	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/modules/math/c/real/power_f.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/real/power_kernels.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/real/power_ldbl.h	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/c/real/power_ldbl.h	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/modules/math/c/real/power_ldbl.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/c/real/self_test.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/c/real/stumpff.h	no empty line after a subsection delimiter	5
+inc/djinterp/modules/math/c/real/trigonometric/asin_acos.h	a return statement is preceded by an empty line	6
+inc/djinterp/modules/math/c/real/trigonometric/asin_acos.h	an #endif closing #ifdef or #ifndef names its symbol	6
+inc/djinterp/modules/math/c/real/trigonometric/sin_cos.h	a return statement is preceded by an empty line	4
+inc/djinterp/modules/math/c/real/trigonometric/sin_cos.h	an #endif closing #ifdef or #ifndef names its symbol	4
+inc/djinterp/modules/math/c/real/trigonometric/sin_cos_dbl.h	a return statement is preceded by an empty line	2
+inc/djinterp/modules/math/c/real/trigonometric/sin_table.h	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/math/c/real/trigonometric/tan_dbl.h	a return statement is preceded by an empty line	1
+inc/djinterp/modules/math/c/real/trigonometric/tangent.h	a return statement is preceded by an empty line	8
+inc/djinterp/modules/math/c/real/trigonometric/tangent.h	an #endif closing #ifdef or #ifndef names its symbol	8
+inc/djinterp/modules/math/cpp/calculus/differentiation.hpp	re_std's includes sit in a // re_std group	2
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	a definition puts each parameter on its own line	11
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	a return statement is preceded by an empty line	3
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	an if-statement is followed by an empty line	5
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	an include of djinterp.h is summarized // framework root	1
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	an opening brace is on its own line	25
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	an include of djinterp.h is summarized // framework root	1
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	an opening brace is on its own line	4
+inc/djinterp/modules/math/cpp/calculus/sequence.hpp	a definition puts each parameter on its own line	16
+inc/djinterp/modules/math/cpp/calculus/sequence.hpp	a return statement is preceded by an empty line	5
+inc/djinterp/modules/math/cpp/calculus/sequence.hpp	an include of djinterp.h is summarized // framework root	1
+inc/djinterp/modules/math/cpp/calculus/sequence.hpp	an opening brace is on its own line	9
+inc/djinterp/modules/math/cpp/calculus/series.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/math/cpp/calculus/series.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/modules/math/cpp/calculus/series.hpp	an include of djinterp.h is summarized // framework root	1
+inc/djinterp/modules/math/cpp/calculus/series.hpp	an opening brace is on its own line	2
+inc/djinterp/modules/math/cpp/complex.hpp	a typedef may not hide a struct, union or enum	3
+inc/djinterp/modules/math/cpp/constants.hpp	a declaration names its parameters	1
+inc/djinterp/modules/math/cpp/constants.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/math/cpp/constants.hpp	a definition puts each parameter on its own line	4
+inc/djinterp/modules/math/cpp/constants.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/constants.hpp	an opening brace is on its own line	4
+inc/djinterp/modules/math/cpp/constants.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/cpp/constants.hpp	one empty line between two declarations	1
+inc/djinterp/modules/math/cpp/constants.hpp	re_std's includes sit in a // re_std group	6
+inc/djinterp/modules/math/cpp/coordinate/cartesian.hpp	a definition puts each parameter on its own line	11
+inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp	a declaration names its parameters	1
+inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp	a definition puts each parameter on its own line	14
+inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp	re_std's includes sit in a // re_std group	2
+inc/djinterp/modules/math/cpp/coordinate/cylindrical.hpp	a definition puts each parameter on its own line	14
+inc/djinterp/modules/math/cpp/coordinate/polar.hpp	a definition puts each parameter on its own line	11
+inc/djinterp/modules/math/cpp/coordinate/spherical.hpp	a definition puts each parameter on its own line	15
+inc/djinterp/modules/math/cpp/expr/evaluate.hpp	a declaration names its parameters	2
+inc/djinterp/modules/math/cpp/expr/evaluate.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/math/cpp/expr/matrix_function.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/modules/math/cpp/expr/quaternion_kind.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/expr/reify.hpp	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/math/cpp/expr/reify.hpp	a contract gives every parameter its @param	1
+inc/djinterp/modules/math/cpp/expr/reify.hpp	a static assertion is spelled D_STATIC_ASSERT	7
+inc/djinterp/modules/math/cpp/expr/reify.hpp	an opening brace is on its own line	20
+inc/djinterp/modules/math/cpp/expression.hpp	a #define carries a // NAME comment above it	2
+inc/djinterp/modules/math/cpp/expression.hpp	a definition puts each parameter on its own line	31
+inc/djinterp/modules/math/cpp/expression.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/expression.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/modules/math/cpp/function/function.hpp	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/math/cpp/function/function.hpp	a definition puts each parameter on its own line	46
+inc/djinterp/modules/math/cpp/function/function.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/modules/math/cpp/function/function.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/function/function.hpp	an opening brace is on its own line	35
+inc/djinterp/modules/math/cpp/function/function.hpp	re_std's includes sit in a // re_std group	2
+inc/djinterp/modules/math/cpp/functional.hpp	a definition puts each parameter on its own line	8
+inc/djinterp/modules/math/cpp/functional.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/modules/math/cpp/geometry/edge.hpp	a definition puts each parameter on its own line	9
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	a declaration names its parameters	6
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	a declaration puts each parameter on its own line	12
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	re_std's includes sit in a // re_std group	1
+inc/djinterp/modules/math/cpp/geometry/measure_2d.hpp	a definition puts each parameter on its own line	10
+inc/djinterp/modules/math/cpp/geometry/measure_2d.hpp	a parameter's name begins with one underscore	1
+inc/djinterp/modules/math/cpp/geometry/measure_3d.hpp	a definition puts each parameter on its own line	13
+inc/djinterp/modules/math/cpp/geometry/measure_3d.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/modules/math/cpp/geometry/platonic.hpp	a definition puts each parameter on its own line	5
+inc/djinterp/modules/math/cpp/geometry/ray.hpp	a definition puts each parameter on its own line	5
+inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp	a definition puts each parameter on its own line	25
+inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp	re_std's includes sit in a // re_std group	2
+inc/djinterp/modules/math/cpp/geometry/solid.hpp	a definition puts each parameter on its own line	8
+inc/djinterp/modules/math/cpp/geometry/solid.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/geometry/solid.hpp	re_std's includes sit in a // re_std group	2
+inc/djinterp/modules/math/cpp/geometry/surface.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/math/cpp/interval/closed_interval.hpp	a definition puts each parameter on its own line	5
+inc/djinterp/modules/math/cpp/interval/closed_interval.hpp	re_std's includes sit in a // re_std group	1
+inc/djinterp/modules/math/cpp/interval/discrete_interval.hpp	re_std's includes sit in a // re_std group	1
+inc/djinterp/modules/math/cpp/interval/interval.hpp	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/math/cpp/interval/interval.hpp	a declaration names its parameters	2
+inc/djinterp/modules/math/cpp/interval/interval.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/modules/math/cpp/interval/interval.hpp	one empty line between two declarations	3
+inc/djinterp/modules/math/cpp/interval/interval.hpp	re_std's includes sit in a // re_std group	3
+inc/djinterp/modules/math/cpp/interval/interval_common.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/math/cpp/interval/interval_common.hpp	a typedef may not hide a struct, union or enum	5
+inc/djinterp/modules/math/cpp/interval/interval_common.hpp	re_std's includes sit in a // re_std group	4
+inc/djinterp/modules/math/cpp/interval/open_interval.hpp	a definition puts each parameter on its own line	5
+inc/djinterp/modules/math/cpp/interval/open_interval.hpp	re_std's includes sit in a // re_std group	1
+inc/djinterp/modules/math/cpp/linear_algebra/decomposition.hpp	a definition puts each parameter on its own line	26
+inc/djinterp/modules/math/cpp/linear_algebra/dynamic_matrix.hpp	a definition puts each parameter on its own line	21
+inc/djinterp/modules/math/cpp/linear_algebra/dynamic_matrix.hpp	re_std's includes sit in a // re_std group	1
+inc/djinterp/modules/math/cpp/linear_algebra/eigen.hpp	a definition puts each parameter on its own line	4
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	a definition puts each parameter on its own line	35
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	a parameter's name begins with one underscore	5
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	a void function ends with an explicit return	10
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	an opening brace is on its own line	24
+inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp	a definition puts each parameter on its own line	231
+inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp	a typedef may not hide a struct, union or enum	3
+inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp	a void function ends with an explicit return	131
+inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp	re_std's includes sit in a // re_std group	3
+inc/djinterp/modules/math/cpp/linear_algebra/matrix.hpp	a definition puts each parameter on its own line	28
+inc/djinterp/modules/math/cpp/linear_algebra/matrix.hpp	re_std's includes sit in a // re_std group	1
+inc/djinterp/modules/math/cpp/linear_algebra/square.hpp	a definition puts each parameter on its own line	6
+inc/djinterp/modules/math/cpp/linear_algebra/svd.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp	a definition puts each parameter on its own line	13
+inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp	re_std's includes sit in a // re_std group	3
+inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp	a definition puts each parameter on its own line	45
+inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp	a parameter's name begins with one underscore	4
+inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp	re_std's includes sit in a // re_std group	1
+inc/djinterp/modules/math/cpp/number_traits.hpp	a declaration names its parameters	9
+inc/djinterp/modules/math/cpp/number_traits.hpp	a declaration puts each parameter on its own line	9
+inc/djinterp/modules/math/cpp/number_traits.hpp	one empty line between two declarations	7
+inc/djinterp/modules/math/cpp/number_traits.hpp	re_std's includes sit in a // re_std group	2
+inc/djinterp/modules/math/cpp/numeric_compare.hpp	a declaration puts each parameter on its own line	23
+inc/djinterp/modules/math/cpp/numeric_compare.hpp	a variable is initialized in its declaration	1
+inc/djinterp/modules/math/cpp/quaternion.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/math/cpp/quaternion.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/math/cpp/values.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/math/cpp/values.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/math/cpp/values.hpp	re_std's includes sit in a // re_std group	2
+inc/djinterp/modules/net/c/net_common.h	a file-local function is d_internal_	6
+inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h	a @param names a parameter of the function below it	3
+inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h	a @param names a parameter of the function below it	2
+inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h	a @param names a parameter of the function below it	1
+inc/djinterp/modules/parse/c/lex/lex_token.h	a #define carries a // NAME comment above it	6
+inc/djinterp/modules/parse/cpp/charset.hpp	a static assertion is spelled D_STATIC_ASSERT	4
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv.hpp	one empty line between two declarations	2
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_command.hpp	a declaration puts each parameter on its own line	3
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_command.hpp	one empty line between two declarations	7
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_common.hpp	a declaration names its parameters	4
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_common.hpp	one empty line between two declarations	10
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion.hpp	one empty line between two declarations	1
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_config.hpp	one empty line between two declarations	2
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter.hpp	one empty line between two declarations	13
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_option.hpp	one empty line between two declarations	1
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_type.hpp	an opening brace is on its own line	54
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_type.hpp	one empty line between two declarations	13
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator.hpp	a declaration names its parameters	1
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator.hpp	one empty line between two declarations	25
+inc/djinterp/modules/parse/cpp/diagnostic.hpp	a declaration names its parameters	2
+inc/djinterp/modules/parse/cpp/diagnostic.hpp	a static assertion is spelled D_STATIC_ASSERT	7
+inc/djinterp/modules/parse/cpp/diagnostic.hpp	a void function ends with an explicit return	4
+inc/djinterp/modules/parse/cpp/digit_prism.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/parse/cpp/digit_prism.hpp	an opening brace is on its own line	2
+inc/djinterp/modules/parse/cpp/expr/scan.hpp	a declaration names its parameters	2
+inc/djinterp/modules/parse/cpp/expr/scan.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/parse/cpp/expr/signature.hpp	a declaration names its parameters	4
+inc/djinterp/modules/parse/cpp/expr/signature.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/parse/cpp/expr/term.hpp	a void function ends with an explicit return	3
+inc/djinterp/modules/parse/cpp/expression/expression.hpp	a section is numbered in decimal, never in Roman numerals	5
+inc/djinterp/modules/parse/cpp/expression/expression.hpp	a table of contents is numbered in decimal, never in Roman numerals	1
+inc/djinterp/modules/parse/cpp/expression/expression.hpp	an opening brace is on its own line	9
+inc/djinterp/modules/parse/cpp/expression/expression.hpp	no blank line inside a table of contents	1
+inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp	a section is numbered in decimal, never in Roman numerals	3
+inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp	a table of contents is numbered in decimal, never in Roman numerals	1
+inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp	no blank line inside a table of contents	1
+inc/djinterp/modules/parse/cpp/expression/expression_parse.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/parse/cpp/expression/expression_render.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/parse/cpp/expression/expression_static.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/parse/cpp/expression/expression_static.hpp	a definition puts each parameter on its own line	3
+inc/djinterp/modules/parse/cpp/expression/expression_static.hpp	a section is numbered in decimal, never in Roman numerals	7
+inc/djinterp/modules/parse/cpp/expression/expression_static.hpp	a table of contents is numbered in decimal, never in Roman numerals	1
+inc/djinterp/modules/parse/cpp/expression/expression_static.hpp	an opening brace is on its own line	7
+inc/djinterp/modules/parse/cpp/expression/expression_static.hpp	no blank line inside a table of contents	1
+inc/djinterp/modules/parse/cpp/machine.hpp	a #define carries a // NAME comment above it	2
+inc/djinterp/modules/parse/cpp/machine.hpp	a declaration names its parameters	2
+inc/djinterp/modules/parse/cpp/machine.hpp	a static assertion is spelled D_STATIC_ASSERT	10
+inc/djinterp/modules/parse/cpp/machine.hpp	a void function ends with an explicit return	3
+inc/djinterp/modules/parse/cpp/parse_context.hpp	a declaration names its parameters	2
+inc/djinterp/modules/parse/cpp/parse_context.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/parse/cpp/parser/combinators.hpp	a header divided into sections carries a table of contents	1
+inc/djinterp/modules/parse/cpp/parser/combinators.hpp	a static assertion is spelled D_STATIC_ASSERT	31
+inc/djinterp/modules/parse/cpp/parser/free.hpp	a static assertion is spelled D_STATIC_ASSERT	6
+inc/djinterp/modules/parse/cpp/parser/parser.hpp	a declaration names its parameters	8
+inc/djinterp/modules/parse/cpp/parser/parser.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/parse/cpp/parser/parser.hpp	a header divided into sections carries a table of contents	1
+inc/djinterp/modules/parse/cpp/parser/parser.hpp	a section is numbered in decimal, never in Roman numerals	8
+inc/djinterp/modules/parse/cpp/parsers/cpp/clang_util.hpp	one empty line between two declarations	10
+inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp	a definition puts each parameter on its own line	18
+inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp	a header divided into sections carries a table of contents	1
+inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp	a section is numbered in decimal, never in Roman numerals	2
+inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp	a definition puts each parameter on its own line	2
+inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp	a header divided into sections carries a table of contents	1
+inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp	a parameter does not begin under the first	3
+inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp	a section is numbered in decimal, never in Roman numerals	1
+inc/djinterp/modules/parse/cpp/parsers/cpp/dom_node.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/parse/cpp/parsers/cpp/dom_node.hpp	a header divided into sections carries a table of contents	1
+inc/djinterp/modules/parse/cpp/parsers/cpp/dom_node.hpp	a section is numbered in decimal, never in Roman numerals	3
+inc/djinterp/modules/parse/cpp/parsers/css/css_engine.hpp	a variable is initialized in its declaration	1
+inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp	a parameter does not begin under the first	1
+inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp	a variable is initialized in its declaration	7
+inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp	a variable is initialized in its declaration	5
+inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp	an if-statement is followed by an empty line	1
+inc/djinterp/modules/parse/cpp/pattern_occurrence.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/parse/cpp/pattern_occurrence.hpp	a return statement is preceded by an empty line	2
+inc/djinterp/modules/parse/cpp/pattern_occurrence.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/parse/cpp/pool.hpp	a declaration names its parameters	2
+inc/djinterp/modules/parse/cpp/pool.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/modules/parse/cpp/pool.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/parse/cpp/primitives.hpp	a return statement is preceded by an empty line	1
+inc/djinterp/modules/parse/cpp/prism.hpp	a header divided into sections carries a table of contents	1
+inc/djinterp/modules/parse/cpp/prism.hpp	a static assertion is spelled D_STATIC_ASSERT	3
+inc/djinterp/modules/parse/cpp/program.hpp	a declaration names its parameters	2
+inc/djinterp/modules/parse/cpp/program.hpp	a static assertion is spelled D_STATIC_ASSERT	8
+inc/djinterp/modules/parse/cpp/selective.hpp	a declaration names its parameters	1
+inc/djinterp/modules/parse/cpp/selective.hpp	a declaration puts each parameter on its own line	1
+inc/djinterp/modules/parse/cpp/selective.hpp	a return statement is preceded by an empty line	2
+inc/djinterp/modules/parse/cpp/selective.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/modules/parse/cpp/symbol_model.hpp	an opening brace is on its own line	7
+inc/djinterp/modules/parsegen/cpp/analysis.hpp	a declaration names its parameters	2
+inc/djinterp/modules/parsegen/cpp/analysis.hpp	a static assertion is spelled D_STATIC_ASSERT	4
+inc/djinterp/modules/parsegen/cpp/grammar.hpp	a declaration names its parameters	4
+inc/djinterp/modules/parsegen/cpp/grammar.hpp	a static assertion is spelled D_STATIC_ASSERT	6
+inc/djinterp/modules/parsegen/cpp/grammar.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/parsegen/cpp/registry.hpp	a declaration names its parameters	2
+inc/djinterp/modules/parsegen/cpp/registry.hpp	a static assertion is spelled D_STATIC_ASSERT	5
+inc/djinterp/modules/parsegen/cpp/vparse/ebnf.hpp	one empty line between two declarations	1
+inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp	an opening brace is on its own line	1
+inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp	one empty line between two declarations	3
+inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp	one empty line between two declarations	1
+inc/djinterp/modules/parsegen/cpp/vparse/machine.hpp	a return statement is preceded by an empty line	3
+inc/djinterp/modules/parsegen/cpp/vparse/machine.hpp	an #endif closing #ifdef or #ifndef names its symbol	2
+inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp	an opening brace is on its own line	2
+inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp	one empty line between two declarations	3
+inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp	an opening brace is on its own line	1
+inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp	one empty line between two declarations	2
+inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp	an opening brace is on its own line	1
+inc/djinterp/modules/render/c/affine2d.h	a file-local function is d_internal_	19
+inc/djinterp/modules/render/c/axes3d.h	a file-local function is d_internal_	2
+inc/djinterp/modules/render/c/bars2d.h	a file-local function is d_internal_	2
+inc/djinterp/modules/render/c/bins2d.h	a file-local function is d_internal_	1
+inc/djinterp/modules/render/c/camera2d.h	a file-local function is d_internal_	3
+inc/djinterp/modules/render/c/cells2d.h	a file-local function is d_internal_	1
+inc/djinterp/modules/render/c/chart2d.h	a file-local function is d_internal_	2
+inc/djinterp/modules/render/c/diagram2d.h	a file-local function is d_internal_	2
+inc/djinterp/modules/render/c/dots2d.h	a file-local function is d_internal_	1
+inc/djinterp/modules/render/c/dots3d.h	a file-local function is d_internal_	1
+inc/djinterp/modules/render/c/heights3d.h	a file-local function is d_internal_	1
+inc/djinterp/modules/render/c/labels2d.h	a file-local function is d_internal_	2
+inc/djinterp/modules/render/c/look2d.h	a file-local function is d_internal_	3
+inc/djinterp/modules/render/c/matrix2d.h	a file-local function is d_internal_	3
+inc/djinterp/modules/render/c/mesh3d.h	a file-local function is d_internal_	4
+inc/djinterp/modules/render/c/nodes2d.h	a file-local function is d_internal_	6
+inc/djinterp/modules/render/c/palette2d.h	a file-local function is d_internal_	1
+inc/djinterp/modules/render/c/parts2d.h	a file-local function is d_internal_	1
+inc/djinterp/modules/render/c/picture2d.h	a file-local function is d_internal_	3
+inc/djinterp/modules/render/c/plot3d.h	a file-local function is d_internal_	2
+inc/djinterp/modules/render/c/scale2d.h	a file-local function is d_internal_	2
+inc/djinterp/modules/render/c/scene2d.h	a file-local function is d_internal_	15
+inc/djinterp/modules/render/c/stage3d.h	a file-local function is d_internal_	5
+inc/djinterp/modules/render/c/surface2d.h	a file-local function is d_internal_	2
+inc/djinterp/modules/render/c/vec3d.h	a file-local function is d_internal_	8
+inc/djinterp/modules/render/cpp/arcs2d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/arcs2d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/arcs2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/arcs2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/axes2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/axes3d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/bars2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/bars2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/bins2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/camera2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/captions2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/cells2d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/cells2d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/cells2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/cells2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/chart2d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/chart2d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/chart2d.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/modules/render/cpp/chart2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/diagram2d.hpp	a declaration names its parameters	4
+inc/djinterp/modules/render/cpp/diagram2d.hpp	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/render/cpp/diagram2d.hpp	a static assertion is spelled D_STATIC_ASSERT	4
+inc/djinterp/modules/render/cpp/diagram2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/dots2d.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/modules/render/cpp/dots2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/dots3d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/heat2d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/heat2d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/heat2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/heat2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/heights3d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/labels2d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/labels2d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/labels2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/lens3d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/lines2d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/lines2d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/lines2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/lines2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/look2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/matrix2d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/matrix2d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/matrix2d.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/modules/render/cpp/matrix2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/mesh3d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/nodes2d.hpp	a static assertion is spelled D_STATIC_ASSERT	6
+inc/djinterp/modules/render/cpp/nodes2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/palette2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/parts2d.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/modules/render/cpp/parts2d_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/path2d.hpp	a @param names a parameter of the function below it	1
+inc/djinterp/modules/render/cpp/picture2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/plot3d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/plot3d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/plot3d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/point2d.hpp	a contract says what the function returns	4
+inc/djinterp/modules/render/cpp/point2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/raster2d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/raster2d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/scale2d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/scene2d.hpp	a declaration names its parameters	3
+inc/djinterp/modules/render/cpp/scene2d.hpp	a declaration puts each parameter on its own line	3
+inc/djinterp/modules/render/cpp/scene2d.hpp	a static assertion is spelled D_STATIC_ASSERT	10
+inc/djinterp/modules/render/cpp/scene2d_draw_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/scene2d_svg_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/render/cpp/stage3d.hpp	a declaration names its parameters	2
+inc/djinterp/modules/render/cpp/stage3d.hpp	a declaration puts each parameter on its own line	2
+inc/djinterp/modules/render/cpp/stage3d.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/modules/render/cpp/surface2d.hpp	a @param names a parameter of the function below it	1
+inc/djinterp/modules/render/cpp/vec3d.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/test/c/archive/test_archive.h	a variable is initialized in its declaration	1
+inc/djinterp/modules/test/c/archive/test_archive.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/compress/test_compress.h	a variable is initialized in its declaration	1
+inc/djinterp/modules/test/c/compress/test_compress.h	no empty line after a subsection delimiter	4
+inc/djinterp/modules/test/c/output/test_report_runner.h	no empty line after a subsection delimiter	4
+inc/djinterp/modules/test/c/sync/test_concurrent.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/sync/test_deadlock.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/c/sync/test_invariant.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/sync/test_stress.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/sync/test_stress_options.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/sync/test_thread.h	no empty line after a subsection delimiter	8
+inc/djinterp/modules/test/c/test_child.h	a #define carries a // NAME comment above it	4
+inc/djinterp/modules/test/c/test_common.h	a file-local function is d_internal_	5
+inc/djinterp/modules/test/c/test_common.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/test_compare.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/test_contract.h	no empty line after a subsection delimiter	1
+inc/djinterp/modules/test/c/test_each.h	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/test/c/test_each.h	a contract gives every parameter its @param	3
+inc/djinterp/modules/test/c/test_each.h	a contract says what the function returns	6
+inc/djinterp/modules/test/c/test_each.h	no empty line after a subsection delimiter	4
+inc/djinterp/modules/test/c/test_fake.h	a #define carries a // NAME comment above it	2
+inc/djinterp/modules/test/c/test_fake.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/modules/test/c/test_fake.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/test_fixture.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/modules/test/c/test_fixture.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/c/test_jobs.h	a declaration puts each parameter on its own line	3
+inc/djinterp/modules/test/c/test_kit.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/test_marks.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/c/test_match.h	a contract gives every parameter its @param	4
+inc/djinterp/modules/test/c/test_match.h	a contract says what the function returns	4
+inc/djinterp/modules/test/c/test_match.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/c/test_probe.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/modules/test/c/test_probe.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/c/test_register.h	a #define carries a // NAME comment above it	12
+inc/djinterp/modules/test/c/test_register.h	a declaration names its parameters	4
+inc/djinterp/modules/test/c/test_register.h	a declaration puts each parameter on its own line	4
+inc/djinterp/modules/test/c/test_register.h	a name djinterp declares is dj_-prefixed, but a function's	2
+inc/djinterp/modules/test/c/test_register.h	a name djinterp declares is not reserved	6
+inc/djinterp/modules/test/c/test_register.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/modules/test/c/test_register.h	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/modules/test/c/test_register.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/c/test_register.h	one empty line between two declarations	2
+inc/djinterp/modules/test/c/test_scope.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/c/test_snapshot.h	a contract says what the function returns	2
+inc/djinterp/modules/test/c/test_snapshot.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/c/test_static.h	a #define carries a // NAME comment above it	3
+inc/djinterp/modules/test/c/test_suite.h	a #define carries a // NAME comment above it	6
+inc/djinterp/modules/test/c/test_suite.h	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/config/c/cfg_test_output.h	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/cpp/archive/test_archive.hpp	no empty line after a subsection delimiter	4
+inc/djinterp/modules/test/cpp/compress/test_compress.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/cpp/output/test_packaging.hpp	no empty line after a subsection delimiter	4
+inc/djinterp/modules/test/cpp/output/test_report_runner.hpp	an #endif closing #ifdef or #ifndef names its symbol	1
+inc/djinterp/modules/test/cpp/output/test_report_runner.hpp	no empty line after a subsection delimiter	6
+inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp	a declaration names its parameters	8
+inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp	a declaration names its parameters	6
+inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/test/cpp/sync/test_invariant.hpp	a declaration names its parameters	8
+inc/djinterp/modules/test/cpp/sync/test_race.hpp	a declaration names its parameters	8
+inc/djinterp/modules/test/cpp/sync/test_race.hpp	a void function ends with an explicit return	1
+inc/djinterp/modules/test/cpp/sync/test_stress.hpp	a declaration names its parameters	12
+inc/djinterp/modules/test/cpp/sync/test_sync.hpp	a declaration names its parameters	10
+inc/djinterp/modules/test/cpp/sync/test_thread.hpp	a declaration names its parameters	6
+inc/djinterp/modules/test/cpp/sync/test_thread.hpp	no empty line after a subsection delimiter	8
+inc/djinterp/modules/test/cpp/test_builder.hpp	a contract gives every parameter its @param	2
+inc/djinterp/modules/test/cpp/test_builder.hpp	a contract says what the function returns	1
+inc/djinterp/modules/test/cpp/test_builder.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/modules/test/cpp/test_builder.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/test/cpp/test_builder.hpp	a void function ends with an explicit return	3
+inc/djinterp/modules/test/cpp/test_builder.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/cpp/test_common.hpp	a contract says what the function returns	1
+inc/djinterp/modules/test/cpp/test_compare.hpp	a @param names a parameter of the function below it	1
+inc/djinterp/modules/test/cpp/test_compare.hpp	a declaration names its parameters	6
+inc/djinterp/modules/test/cpp/test_compare.hpp	a declaration puts each parameter on its own line	5
+inc/djinterp/modules/test/cpp/test_context.hpp	no empty line after a subsection delimiter	4
+inc/djinterp/modules/test/cpp/test_defaults.hpp	a @param names a parameter of the function below it	2
+inc/djinterp/modules/test/cpp/test_defaults.hpp	a contract gives every parameter its @param	2
+inc/djinterp/modules/test/cpp/test_defaults.hpp	a declaration names its parameters	6
+inc/djinterp/modules/test/cpp/test_defaults.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/test/cpp/test_defaults.hpp	a variable is initialized in its declaration	3
+inc/djinterp/modules/test/cpp/test_defaults.hpp	an opening brace is on its own line	5
+inc/djinterp/modules/test/cpp/test_defaults.hpp	no empty line after a subsection delimiter	13
+inc/djinterp/modules/test/cpp/test_each.hpp	a #define carries a // NAME comment above it	3
+inc/djinterp/modules/test/cpp/test_each.hpp	a @param names a parameter of the function below it	1
+inc/djinterp/modules/test/cpp/test_each.hpp	a contract gives every parameter its @param	1
+inc/djinterp/modules/test/cpp/test_each.hpp	a contract says what the function returns	1
+inc/djinterp/modules/test/cpp/test_each.hpp	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/cpp/test_event.hpp	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/test/cpp/test_handler.hpp	a #define carries a // NAME comment above it	1
+inc/djinterp/modules/test/cpp/test_handler.hpp	a contract says what the function returns	1
+inc/djinterp/modules/test/cpp/test_kind.hpp	a contract gives every parameter its @param	2
+inc/djinterp/modules/test/cpp/test_kind.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/modules/test/cpp/test_kind.hpp	a static assertion is spelled D_STATIC_ASSERT	2
+inc/djinterp/modules/test/cpp/test_kind.hpp	no empty line after a subsection delimiter	8
+inc/djinterp/modules/test/cpp/test_match.hpp	a contract gives every parameter its @param	37
+inc/djinterp/modules/test/cpp/test_match.hpp	a contract says what the function returns	47
+inc/djinterp/modules/test/cpp/test_object.hpp	a contract says what the function returns	5
+inc/djinterp/modules/test/cpp/test_object.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/test/cpp/test_object.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/cpp/test_options.hpp	a static assertion is spelled D_STATIC_ASSERT	1
+inc/djinterp/modules/test/cpp/test_options.hpp	no empty line after a subsection delimiter	3
+inc/djinterp/modules/test/cpp/test_pack.hpp	no empty line after a subsection delimiter	7
+inc/djinterp/modules/test/cpp/test_printer.hpp	a definition puts each parameter on its own line	1
+inc/djinterp/modules/test/cpp/test_printer.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/cpp/test_runner.hpp	no empty line after a subsection delimiter	5
+inc/djinterp/modules/test/cpp/test_text.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/modules/test/cpp/test_throws.hpp	a #define carries a // NAME comment above it	8
+inc/djinterp/modules/test/cpp/test_traits.hpp	a #define carries a // NAME comment above it	3
+inc/djinterp/modules/test/cpp/test_traits.hpp	a contract says what the function returns	1
+inc/djinterp/modules/test/cpp/test_traits.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/modules/test/cpp/test_tree.hpp	a contract gives every parameter its @param	2
+inc/djinterp/modules/test/cpp/test_tree.hpp	a parameter's name begins with one underscore	2
+inc/djinterp/modules/test/cpp/test_tree.hpp	a static assertion is spelled D_STATIC_ASSERT	5
+inc/djinterp/modules/test/cpp/util/counter/test_counter.hpp	no empty line after a subsection delimiter	1
+inc/djinterp/modules/test/cpp/util/counter/test_counter_event.hpp	no empty line after a subsection delimiter	2
+inc/djinterp/modules/wasm/c/libc/assert.h	a macro djinterp defines is D_-prefixed	3
+inc/djinterp/modules/wasm/c/libc/errno.h	a macro djinterp defines is D_-prefixed	78
+inc/djinterp/modules/wasm/c/libc/locale.h	a struct djinterp defines is dj_-prefixed	1
+inc/djinterp/modules/wasm/c/libc/math.h	a macro djinterp defines is D_-prefixed	7
+inc/djinterp/modules/wasm/c/libc/stdio.h	a macro djinterp defines is D_-prefixed	6
+inc/djinterp/modules/wasm/c/libc/stdio.h	a typedef may not hide a struct, union or enum	1
+inc/djinterp/modules/wasm/c/libc/time.h	a macro djinterp defines is D_-prefixed	4
+inc/djinterp/modules/wasm/c/libc/time.h	a struct djinterp defines is dj_-prefixed	2
+inc/djinterp/tools/bitwisedom/version.hpp	a macro djinterp defines is D_-prefixed	1
+inc/djinterp/tools/vparse/run.hpp	one empty line between two declarations	2
+inc/djinterp/tools/vparse/store.hpp	one empty line between two declarations	1
+src/djinterp/c/container/array/array.c	a file-local function is d_internal_	1
+src/djinterp/c/container/array/array_filter.c	a file-local function is d_internal_	9
+src/djinterp/c/container/array/circular_array.c	a file-local function is d_internal_	1
+src/djinterp/c/container/array/circular_array_mtx.c	a file-local function is d_internal_	2
+src/djinterp/c/container/graph/graph.c	a file-local function is d_internal_	24
+src/djinterp/c/container/graph/graph_algo.c	a file-local function is d_internal_	7
+src/djinterp/c/container/graph/graph_internal.h	a file-local function is d_internal_	12
+src/djinterp/c/container/graph/graph_layout_rank.c	a void function ends with an explicit return	1
+src/djinterp/c/container/graph/graph_layout_turn.c	a macro djinterp defines is D_-prefixed	2
+src/djinterp/c/container/graph/graph_path.c	a file-local function is d_internal_	13
+src/djinterp/c/container/graph/graph_traverse.c	a file-local function is d_internal_	11
+src/djinterp/c/container/registry/registry.c	a file-local function is d_internal_	9
+src/djinterp/c/container/stack/min_stack_desc.c	a @param names a parameter of the function below it	5
+src/djinterp/c/container/stack/min_stack_desc.c	a contract gives every parameter its @param	5
+src/djinterp/c/container/stack/min_stack_desc.c	a return statement is preceded by an empty line	1
+src/djinterp/c/container/stack/min_stack_desc.c	a variable is initialized in its declaration	4
+src/djinterp/c/container/stack/min_stack_desc_data.h	a #define carries a // NAME comment above it	1
+src/djinterp/c/container/table/table_carrier.c	a file-local function is d_internal_	5
+src/djinterp/c/container/tree/file/file_tree.c	a file-local function is d_internal_	17
+src/djinterp/c/desc/desc_clarify.c	a #define carries a // NAME comment above it	1
+src/djinterp/c/desc/desc_clarify.c	a contract gives every parameter its @param	1
+src/djinterp/c/desc/desc_clarify.c	a variable is initialized in its declaration	15
+src/djinterp/c/desc/desc_clarify.c	a void function ends with an explicit return	6
+src/djinterp/c/desc/desc_elicit.c	a variable is initialized in its declaration	3
+src/djinterp/c/desc/desc_fr.c	a #define carries a // NAME comment above it	1
+src/djinterp/c/desc/desc_fr.c	a variable is initialized in its declaration	2
+src/djinterp/c/desc/desc_glr.c	a variable is initialized in its declaration	3
+src/djinterp/c/desc/desc_lexicon.c	a variable is initialized in its declaration	1
+src/djinterp/c/desc/desc_lr.c	a #define carries a // NAME comment above it	1
+src/djinterp/c/desc/desc_options_give.c	a variable is initialized in its declaration	1
+src/djinterp/c/desc/desc_read.c	a variable is initialized in its declaration	1
+src/djinterp/c/desc/desc_rules.c	a variable is initialized in its declaration	2
+src/djinterp/c/desc/desc_session.c	a #define carries a // NAME comment above it	1
+src/djinterp/c/desc/desc_session.c	a variable is initialized in its declaration	11
+src/djinterp/c/desc/desc_text.c	a variable is initialized in its declaration	1
+src/djinterp/c/dio.c	a file-local function is d_internal_	27
+src/djinterp/c/dio.c	a variable is initialized in its declaration	3
+src/djinterp/c/dstdlib.c	no empty line after a subsection delimiter	2
+src/djinterp/c/dstring.c	a file-local function is d_internal_	2
+src/djinterp/c/dtime.c	a file-local function is d_internal_	17
+src/djinterp/c/dtime.c	a file-local table is dj_internal_, whatever its case	3
+src/djinterp/c/dtime.c	exactly two empty lines follow the last #include	2
+src/djinterp/c/filesys/file_common.c	a variable is initialized in its declaration	1
+src/djinterp/c/filesys/file_desc.c	a variable is initialized in its declaration	1
+src/djinterp/c/filesys/file_dir.c	a variable is initialized in its declaration	4
+src/djinterp/c/filesys/file_stat.c	exactly two empty lines follow the last #include	1
+src/djinterp/c/functional/filter.c	a file-local function is d_internal_	4
+src/djinterp/c/memory/mem_common.c	a variable is initialized in its declaration	1
+src/djinterp/c/memory/mem_source.c	a name djinterp declares is dj_-prefixed, but a function's	3
+src/djinterp/c/memory/mem_source.c	a variable is initialized in its declaration	3
+src/djinterp/c/memory/pool.c	a name djinterp declares is dj_-prefixed, but a function's	1
+src/djinterp/c/memory/pool.c	a section is numbered in decimal, never in Roman numerals	1
+src/djinterp/c/memory/pool.c	a variable is initialized in its declaration	3
+src/djinterp/c/memory/test/t_dmemory.c	a definition carries a comment opening with its name	1
+src/djinterp/c/memory/test/t_dmemory.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/c/memory/test/t_dmemory.c	a variable is initialized in its declaration	1
+src/djinterp/c/memory/test/t_pool.c	a #define carries a // NAME comment above it	1
+src/djinterp/c/memory/test/t_pool.c	a definition carries a comment opening with its name	1
+src/djinterp/c/memory/test/t_pool.c	a file-local definition carries its contract, or a comment opening with its name	6
+src/djinterp/c/memory/test/t_pool.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/c/memory/test/t_pool.c	a variable is initialized in its declaration	37
+src/djinterp/c/option/option_common.c	start-column	39
+src/djinterp/c/option/option_env.c	a #define carries a // NAME comment above it	2
+src/djinterp/c/option/option_env.c	a definition carries a comment opening with its name	1
+src/djinterp/c/option/option_env.c	a name djinterp declares is dj_-prefixed, but a function's	1
+src/djinterp/c/option/option_env.c	a return statement is preceded by an empty line	7
+src/djinterp/c/sync/datomic.c	a #define carries a // NAME comment above it	36
+src/djinterp/c/sync/datomic.c	no empty line after a subsection delimiter	1
+src/djinterp/c/sync/dmutex.c	a contract says what the function returns	1
+src/djinterp/c/sync/dmutex.c	a typedef may not hide a struct, union or enum	2
+src/djinterp/c/sync/dmutex.c	a void function ends with an explicit return	3
+src/djinterp/c/sync/dmutex.c	no empty line after a subsection delimiter	2
+src/djinterp/c/util/document/document_bundle.c	a variable is initialized in its declaration	4
+src/djinterp/c/util/document/document_dialect.c	a variable is initialized in its declaration	1
+src/djinterp/c/util/document/document_printer.c	a file-local definition carries its contract, or a comment opening with its name	1
+src/djinterp/c/util/document/document_renderer.c	a variable is initialized in its declaration	2
+src/djinterp/c/util/document/document_table.c	a variable is initialized in its declaration	5
+src/djinterp/c/util/document/document_template.c	a file-local definition carries its contract, or a comment opening with its name	1
+src/djinterp/c/util/document/document_template.c	a variable is initialized in its declaration	8
+src/djinterp/c/util/document/layout/layout_interpret.c	a file-local definition carries its contract, or a comment opening with its name	1
+src/djinterp/c/util/document/layout/layout_parse.c	a file-local definition carries its contract, or a comment opening with its name	1
+src/djinterp/c/util/document/markdown_document_renderer.c	a variable is initialized in its declaration	2
+src/djinterp/c/util/document/markup_document_renderer.c	a variable is initialized in its declaration	4
+src/djinterp/c/util/document/table_model_dialect.c	a variable is initialized in its declaration	1
+src/djinterp/c/util/document/table_model_render.c	a variable is initialized in its declaration	4
+src/djinterp/c/util/document/table_model_render_options.c	a variable is initialized in its declaration	1
+src/djinterp/c/util/document/title_page.c	a variable is initialized in its declaration	2
+src/djinterp/c/util/output/output_packaging.c	a variable is initialized in its declaration	4
+src/djinterp/c/util/pdf/pdf_canvas.c	a variable is initialized in its declaration	7
+src/djinterp/c/util/pdf/pdf_canvas_document_renderer.c	a variable is initialized in its declaration	4
+src/djinterp/c/util/pdf/pdf_canvas_options.c	a variable is initialized in its declaration	3
+src/djinterp/c/util/pdf/pdf_options.c	a variable is initialized in its declaration	1
+src/djinterp/c/util/pdf/pdf_template.c	a variable is initialized in its declaration	6
+src/djinterp/c/util/swap.c	a variable is initialized in its declaration	3
+src/djinterp/c/util/swap.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/cpp/container/array/array.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/array/array_iterator.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/container_traits.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/list/linked_list.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/list/list.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/map/map.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/set/set.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/table/table.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/tree/avl/AVLtree.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/container/tuple.cpp	no category comment above the corresponding include	1
+src/djinterp/cpp/memory/test/t_cpp.cpp	a #define carries a // NAME comment above it	1
+src/djinterp/cpp/memory/test/t_cpp.cpp	a definition carries a comment opening with its name	1
+src/djinterp/cpp/memory/test/t_cpp.cpp	a definition puts each parameter on its own line	2
+src/djinterp/cpp/memory/test/t_cpp.cpp	a file-local definition carries its contract, or a comment opening with its name	13
+src/djinterp/cpp/memory/test/t_cpp.cpp	a macro djinterp defines is D_-prefixed	1
+src/djinterp/cpp/memory/test/t_cpp.cpp	a variable is initialized in its declaration	1
+src/djinterp/cpp/memory/test/t_strategy.cpp	a #define carries a // NAME comment above it	1
+src/djinterp/cpp/memory/test/t_strategy.cpp	a definition carries a comment opening with its name	1
+src/djinterp/cpp/memory/test/t_strategy.cpp	a definition puts each parameter on its own line	5
+src/djinterp/cpp/memory/test/t_strategy.cpp	a file-local definition carries its contract, or a comment opening with its name	12
+src/djinterp/cpp/memory/test/t_strategy.cpp	a macro djinterp defines is D_-prefixed	1
+src/djinterp/cpp/memory/test/t_strategy.cpp	a parameter's name begins with one underscore	6
+src/djinterp/cpp/memory/test/t_strategy.cpp	a void function ends with an explicit return	6
+src/djinterp/cpp/memory/test/t_strategy.cpp	an opening brace is on its own line	3
+src/djinterp/cpp/util/git.cpp	a definition carries a comment opening with its name	17
+src/djinterp/cpp/util/git.cpp	a source's first include is its corresponding header	1
+src/djinterp/cpp/util/git.cpp	a variable is initialized in its declaration	9
+src/djinterp/cpp/util/git.cpp	the corresponding header is summarized // corresponding header	1
+src/djinterp/env/ui/env_curses.c	a file-local function is d_internal_	2
+src/djinterp/env/ui/env_curses.c	a file-local variable is dj_internal_	2
+src/djinterp/env/util/archive/env_archive.c	a #define carries a // NAME comment above it	1
+src/djinterp/env/util/archive/env_archive.c	a file-local function is d_internal_	3
+src/djinterp/env/util/archive/env_archive.c	a variable is initialized in its declaration	2
+src/djinterp/modules/chart/c/chart.c	a variable is initialized in its declaration	1
+src/djinterp/modules/chart/c/chart.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_draw.c	a macro djinterp defines is D_-prefixed	4
+src/djinterp/modules/chart/c/chart_draw.c	a variable is initialized in its declaration	14
+src/djinterp/modules/chart/c/chart_fault.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_frame.c	a file-local table is dj_internal_, whatever its case	1
+src/djinterp/modules/chart/c/chart_frame.c	a variable is initialized in its declaration	3
+src/djinterp/modules/chart/c/chart_frame.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_groups.c	a variable is initialized in its declaration	1
+src/djinterp/modules/chart/c/chart_groups.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_lay.c	a file-local table is dj_internal_, whatever its case	2
+src/djinterp/modules/chart/c/chart_lay.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/chart/c/chart_lay.c	a variable is initialized in its declaration	9
+src/djinterp/modules/chart/c/chart_mark.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/chart/c/chart_mark.c	a variable is initialized in its declaration	13
+src/djinterp/modules/chart/c/chart_mark.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_options.c	a variable is initialized in its declaration	1
+src/djinterp/modules/chart/c/chart_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_pen.c	a variable is initialized in its declaration	1
+src/djinterp/modules/chart/c/chart_pen.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_scale.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/chart/c/chart_scale.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_space.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/chart/c/chart_space.c	a variable is initialized in its declaration	11
+src/djinterp/modules/chart/c/chart_space.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_step.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/chart/c/chart_step.c	a file-local table is dj_internal_, whatever its case	1
+src/djinterp/modules/chart/c/chart_step.c	a macro djinterp defines is D_-prefixed	2
+src/djinterp/modules/chart/c/chart_step.c	a variable is initialized in its declaration	15
+src/djinterp/modules/chart/c/chart_step.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/chart/c/chart_time.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/chart/c/chart_time.c	a file-local table is dj_internal_, whatever its case	2
+src/djinterp/modules/chart/c/chart_time.c	a macro djinterp defines is D_-prefixed	2
+src/djinterp/modules/chart/c/chart_time.c	a variable is initialized in its declaration	4
+src/djinterp/modules/chart/c/chart_time.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/crypto/c/crypto.c	a variable is initialized in its declaration	12
+src/djinterp/modules/crypto/c/crypto_commoncrypto.c	a variable is initialized in its declaration	1
+src/djinterp/modules/crypto/c/crypto_env.c	a variable is initialized in its declaration	2
+src/djinterp/modules/crypto/c/crypto_internal.h	no empty line after a subsection delimiter	4
+src/djinterp/modules/crypto/c/crypto_library.c	an object's name does not begin D_, a macro's prefix	1
+src/djinterp/modules/crypto/c/crypto_password.c	a variable is initialized in its declaration	9
+src/djinterp/modules/crypto/c/crypto_random.c	a variable is initialized in its declaration	1
+src/djinterp/modules/crypto/c/crypto_selftest.c	a variable is initialized in its declaration	11
+src/djinterp/modules/crypto/c/crypto_selftest.c	an object's name does not begin D_, a macro's prefix	4
+src/djinterp/modules/crypto/c/crypto_sodium.c	a variable is initialized in its declaration	6
+src/djinterp/modules/crypto/c/ed25519.c	a variable is initialized in its declaration	72
+src/djinterp/modules/crypto/c/ed25519.c	an object's name does not begin D_, a macro's prefix	5
+src/djinterp/modules/crypto/c/sha2.c	a variable is initialized in its declaration	8
+src/djinterp/modules/crypto/c/sha2.c	an object's name does not begin D_, a macro's prefix	4
+src/djinterp/modules/db/c/db_internal.c	djinterp's includes come before re_std's	1
+src/djinterp/modules/db/c/mariadb/mariadb_common.c	a file-local variable is dj_internal_	2
+src/djinterp/modules/db/c/mongodb/mongodb_connection.c	a file-local table is dj_internal_, whatever its case	2
+src/djinterp/modules/db/c/mongodb/mongodb_database.c	a file-local table is dj_internal_, whatever its case	1
+src/djinterp/modules/db/c/mongodb/mongodb_internal.c	a file-local table is dj_internal_, whatever its case	3
+src/djinterp/modules/db/c/postgres/postgres_common.c	a file-local variable is dj_internal_	2
+src/djinterp/modules/db/c/sqlite/sqlite_common.c	a file-local variable is dj_internal_	2
+src/djinterp/modules/db/cpp/database.cpp	a definition carries a comment opening with its name	7
+src/djinterp/modules/db/cpp/database.cpp	a file-local definition carries its contract, or a comment opening with its name	3
+src/djinterp/modules/db/cpp/database_statement.cpp	a definition carries a comment opening with its name	46
+src/djinterp/modules/db/cpp/mariadb/mariadb.cpp	a definition carries a comment opening with its name	5
+src/djinterp/modules/db/cpp/mongodb/mongodb.cpp	a declaration names its parameters	2
+src/djinterp/modules/db/cpp/mongodb/mongodb.cpp	a definition carries a comment opening with its name	122
+src/djinterp/modules/db/cpp/mongodb/mongodb.cpp	a file-local definition carries its contract, or a comment opening with its name	11
+src/djinterp/modules/db/cpp/mongodb/mongodb.cpp	no empty line after a subsection delimiter	1
+src/djinterp/modules/db/cpp/mysql/mysql.cpp	a definition carries a comment opening with its name	7
+src/djinterp/modules/db/cpp/mysql/mysql_common.cpp	a definition carries a comment opening with its name	1
+src/djinterp/modules/db/cpp/neo4j/neo4j.cpp	a definition carries a comment opening with its name	99
+src/djinterp/modules/db/cpp/neo4j/neo4j.cpp	a file-local definition carries its contract, or a comment opening with its name	13
+src/djinterp/modules/db/cpp/postgres/postgres.cpp	a declaration names its parameters	2
+src/djinterp/modules/db/cpp/postgres/postgres.cpp	a definition carries a comment opening with its name	58
+src/djinterp/modules/db/cpp/postgres/postgres.cpp	a file-local definition carries its contract, or a comment opening with its name	5
+src/djinterp/modules/db/cpp/sqlite/sqlite.cpp	a definition carries a comment opening with its name	49
+src/djinterp/modules/dynload/c/dynload.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/dynload/c/dynload.c	a variable is initialized in its declaration	6
+src/djinterp/modules/dynload/c/dynload_file.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/dynload/c/dynload_file.c	a variable is initialized in its declaration	19
+src/djinterp/modules/dynload/c/dynload_internal.h	no empty line after a subsection delimiter	4
+src/djinterp/modules/dynload/c/dynload_sig.c	a variable is initialized in its declaration	14
+src/djinterp/modules/dynload/c/dynload_sig.c	an object's name does not begin D_, a macro's prefix	1
+src/djinterp/modules/interp/cpp/language.cpp	a declaration names its parameters	2
+src/djinterp/modules/interp/cpp/language.cpp	a file-local definition carries its contract, or a comment opening with its name	2
+src/djinterp/modules/interp/cpp/language.cpp	a variable is initialized in its declaration	10
+src/djinterp/modules/jit/c/jit.c	a file-local function is d_internal_	2
+src/djinterp/modules/jit/c/jit.c	an if-statement is followed by an empty line	1
+src/djinterp/modules/jit/c/jit_arm.c	a file-local function is d_internal_	5
+src/djinterp/modules/jit/c/jit_arm64.c	a file-local function is d_internal_	6
+src/djinterp/modules/jit/c/jit_mips.c	a file-local function is d_internal_	6
+src/djinterp/modules/jit/c/jit_ppc.c	a file-local function is d_internal_	12
+src/djinterp/modules/jit/c/jit_riscv.c	a file-local function is d_internal_	11
+src/djinterp/modules/jit/c/jit_s390x.c	a file-local function is d_internal_	13
+src/djinterp/modules/jit/c/jit_sparc.c	a file-local function is d_internal_	11
+src/djinterp/modules/jit/c/jit_x64.c	a file-local function is d_internal_	1
+src/djinterp/modules/jit/c/jit_x86.c	a file-local function is d_internal_	8
+src/djinterp/modules/math/cpp/geometry/edge.cpp	a source's first include is its corresponding header	1
+src/djinterp/modules/math/cpp/geometry/edge.cpp	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/math/cpp/interval.cpp	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/math/cpp/numeric_compare.cpp	no category comment above the corresponding include	1
+src/djinterp/modules/math/cpp/numeric_compare.cpp	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/net/c/tcp/tcp.c	a file-local function is d_internal_	41
+src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_option.c	a variable is initialized in its declaration	1
+src/djinterp/modules/parse/c/cli/arg_parser/arg_parser.c	a @param names a parameter of the function below it	2
+src/djinterp/modules/parse/c/commonmark/commonmark_block.c	a file-local definition carries its contract, or a comment opening with its name	1
+src/djinterp/modules/parse/c/commonmark/commonmark_internal.h	a header divided into sections carries a table of contents	1
+src/djinterp/modules/parse/c/expr/parse.c	no empty line after a subsection delimiter	1
+src/djinterp/modules/parse/c/json/json_value.c	a return statement is preceded by an empty line	8
+src/djinterp/modules/parse/c/lex/lex_token.c	a #define carries a // NAME comment above it	3
+src/djinterp/modules/parse/c/lex/lex_unicode.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/parse/c/mdoc/mdoc.c	a #define carries a // NAME comment above it	3
+src/djinterp/modules/parse/c/mdoc/mdoc_internal.h	a header divided into sections carries a table of contents	1
+src/djinterp/modules/parse/c/mdoc/mdoc_roff.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/parse/c/mdoc/mdoc_roff.c	start-column	18
+src/djinterp/modules/parse/c/parse_log.c	a #define carries a // NAME comment above it	2
+src/djinterp/modules/parse/c/source/source_reader.c	djinterp's includes come before re_std's	1
+src/djinterp/modules/parsegen/c/abnf.c	a file-local table is dj_internal_, whatever its case	1
+src/djinterp/modules/parsegen/cpp/vparse/adapter.cpp	no category comment above the corresponding include	1
+src/djinterp/modules/parsegen/cpp/vparse/corpus.cpp	a definition carries a comment opening with its name	2
+src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp	a file-local definition carries its contract, or a comment opening with its name	12
+src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp	a return statement is preceded by an empty line	4
+src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp	an opening brace is on its own line	2
+src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp	no empty line after a subsection delimiter	2
+src/djinterp/modules/parsegen/cpp/vparse/gen.cpp	a definition puts each parameter on its own line	1
+src/djinterp/modules/parsegen/cpp/vparse/gen.cpp	a file-local definition carries its contract, or a comment opening with its name	8
+src/djinterp/modules/parsegen/cpp/vparse/gen.cpp	a return statement is preceded by an empty line	15
+src/djinterp/modules/parsegen/cpp/vparse/gen.cpp	an if-statement is followed by an empty line	1
+src/djinterp/modules/parsegen/cpp/vparse/gen.cpp	an opening brace is on its own line	6
+src/djinterp/modules/parsegen/cpp/vparse/gen.cpp	no category comment above the corresponding include	1
+src/djinterp/modules/parsegen/cpp/vparse/notation.cpp	an opening brace is on its own line	2
+src/djinterp/modules/parsegen/cpp/vparse/notation.cpp	no category comment above the corresponding include	1
+src/djinterp/modules/parsegen/cpp/vparse/peg.cpp	a definition carries a comment opening with its name	3
+src/djinterp/modules/parsegen/cpp/vparse/peg.cpp	an opening brace is on its own line	2
+src/djinterp/modules/parsegen/cpp/vparse/peg.cpp	no category comment above the corresponding include	1
+src/djinterp/modules/render/c/arcs2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/arcs2d.c	a macro djinterp defines is D_-prefixed	3
+src/djinterp/modules/render/c/arcs2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/arcs2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/axes2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/axes2d.c	a macro djinterp defines is D_-prefixed	7
+src/djinterp/modules/render/c/axes2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/axes3d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/bars2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/bars2d.c	a macro djinterp defines is D_-prefixed	4
+src/djinterp/modules/render/c/bars2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/bars2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/bins2d.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/bins2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/camera2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/captions2d.c	a #define carries a // NAME comment above it	2
+src/djinterp/modules/render/c/captions2d.c	a macro djinterp defines is D_-prefixed	4
+src/djinterp/modules/render/c/captions2d.c	a variable is initialized in its declaration	3
+src/djinterp/modules/render/c/captions2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/cells2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/cells2d_glyphs.c	a file-local table is dj_internal_, whatever its case	3
+src/djinterp/modules/render/c/cells2d_glyphs.h	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/cells2d_options.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/cells2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/chart2d.c	a variable is initialized in its declaration	2
+src/djinterp/modules/render/c/chart2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/chart2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/diagram2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/diagram2d.c	a macro djinterp defines is D_-prefixed	9
+src/djinterp/modules/render/c/diagram2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/diagram2d_draw.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/diagram2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/diagram2d_words.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/diagram2d_words.c	a macro djinterp defines is D_-prefixed	3
+src/djinterp/modules/render/c/diagram2d_words.c	a variable is initialized in its declaration	4
+src/djinterp/modules/render/c/diagram2d_words.h	a file-local function is d_internal_	2
+src/djinterp/modules/render/c/dots2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/dots2d.c	a macro djinterp defines is D_-prefixed	4
+src/djinterp/modules/render/c/dots2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/dots2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/dots3d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/font2d_builtin.c	a file-local table is dj_internal_, whatever its case	11
+src/djinterp/modules/render/c/heat2d.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/heat2d.c	a variable is initialized in its declaration	5
+src/djinterp/modules/render/c/heat2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/heat2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/heights3d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/heights3d.c	a macro djinterp defines is D_-prefixed	3
+src/djinterp/modules/render/c/heights3d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/labels2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/lens3d.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/lens3d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/lines2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/lines2d.c	a macro djinterp defines is D_-prefixed	6
+src/djinterp/modules/render/c/lines2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/lines2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/look2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/matrix2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/matrix2d.c	a macro djinterp defines is D_-prefixed	3
+src/djinterp/modules/render/c/matrix2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/matrix2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/mesh3d.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/mesh3d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/nodes2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/nodes2d.c	a macro djinterp defines is D_-prefixed	5
+src/djinterp/modules/render/c/nodes2d.c	a variable is initialized in its declaration	4
+src/djinterp/modules/render/c/nodes2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/nodes2d_draw.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/nodes2d_draw.c	a macro djinterp defines is D_-prefixed	3
+src/djinterp/modules/render/c/nodes2d_draw.c	a variable is initialized in its declaration	6
+src/djinterp/modules/render/c/nodes2d_draw.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/nodes2d_fields.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/nodes2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/nodes2d_tidy.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/palette2d.c	a #define carries a // NAME comment above it	2
+src/djinterp/modules/render/c/palette2d.c	a file-local table is dj_internal_, whatever its case	3
+src/djinterp/modules/render/c/palette2d.c	a macro djinterp defines is D_-prefixed	3
+src/djinterp/modules/render/c/palette2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/parts2d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/parts2d.c	a macro djinterp defines is D_-prefixed	7
+src/djinterp/modules/render/c/parts2d.c	a variable is initialized in its declaration	2
+src/djinterp/modules/render/c/parts2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/parts2d_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/path2d_shapes.c	a file-local table is dj_internal_, whatever its case	5
+src/djinterp/modules/render/c/path2d_shapes.c	a variable is initialized in its declaration	1
+src/djinterp/modules/render/c/path2d_shapes.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/picture2d.c	a variable is initialized in its declaration	1
+src/djinterp/modules/render/c/picture2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/plot3d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/png.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/png_deflate.c	a #define carries a // NAME comment above it	3
+src/djinterp/modules/render/c/png_deflate.c	a macro djinterp defines is D_-prefixed	8
+src/djinterp/modules/render/c/png_deflate.c	a variable is initialized in its declaration	1
+src/djinterp/modules/render/c/raster2d_brush.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/scale2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/scene2d.c	a #define carries a // NAME comment above it	4
+src/djinterp/modules/render/c/scene2d.c	a name djinterp declares is dj_-prefixed, but a function's	1
+src/djinterp/modules/render/c/scene2d.c	a variable is initialized in its declaration	1
+src/djinterp/modules/render/c/scene2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/scene2d_cells.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/scene2d_cells.c	a file-local table is dj_internal_, whatever its case	1
+src/djinterp/modules/render/c/scene2d_cells.c	a macro djinterp defines is D_-prefixed	2
+src/djinterp/modules/render/c/scene2d_cells.c	a variable is initialized in its declaration	1
+src/djinterp/modules/render/c/scene2d_cells.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/scene2d_cells_words.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/scene2d_cells_words.c	a macro djinterp defines is D_-prefixed	3
+src/djinterp/modules/render/c/scene2d_cells_words.h	a file-local function is d_internal_	1
+src/djinterp/modules/render/c/scene2d_draw.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/scene2d_draw.c	a macro djinterp defines is D_-prefixed	2
+src/djinterp/modules/render/c/scene2d_draw.c	a variable is initialized in its declaration	4
+src/djinterp/modules/render/c/scene2d_draw.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/scene2d_draw_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/scene2d_svg.c	a variable is initialized in its declaration	1
+src/djinterp/modules/render/c/scene2d_svg.c	a void function ends with an explicit return	1
+src/djinterp/modules/render/c/scene2d_svg.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/scene2d_svg_options.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/stage3d.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/stage3d.c	a macro djinterp defines is D_-prefixed	2
+src/djinterp/modules/render/c/stage3d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/stage3d_plain.c	a #define carries a // NAME comment above it	1
+src/djinterp/modules/render/c/stage3d_plain.c	a macro djinterp defines is D_-prefixed	2
+src/djinterp/modules/render/c/stage3d_plain.c	a name djinterp declares is dj_-prefixed, but a function's	1
+src/djinterp/modules/render/c/stage3d_plain.c	a variable is initialized in its declaration	3
+src/djinterp/modules/render/c/stage3d_plain.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/render/c/surface2d.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/surface2d_internal.h	a file-local function is d_internal_	2
+src/djinterp/modules/render/c/text2d.c	a file-local table is dj_internal_, whatever its case	1
+src/djinterp/modules/render/c/text2d.c	a macro djinterp defines is D_-prefixed	1
+src/djinterp/modules/render/c/text2d.c	the corresponding header is summarized // corresponding header	1
+src/djinterp/modules/test/c/output/test_report.c	a variable is initialized in its declaration	5
+src/djinterp/modules/test/c/output/test_report_runner.c	no empty line after a subsection delimiter	10
+src/djinterp/modules/test/c/test_event.c	a definition carries a comment opening with its name	1
+src/djinterp/modules/test/c/test_metadata.c	a file-local definition carries its contract, or a comment opening with its name	1
+src/djinterp/modules/test/c/test_object.c	a definition carries a comment opening with its name	1
+src/djinterp/modules/test/c/test_suite.c	a #define carries a // NAME comment above it	32
+src/djinterp/modules/test/c/test_suite.c	a contract gives every parameter its @param	7
+src/djinterp/modules/test/c/test_suite.c	a contract says what the function returns	5
+src/djinterp/modules/test/c/test_suite.c	a declaration names its parameters	49
+src/djinterp/modules/test/c/test_suite.c	a declaration puts each parameter on its own line	14
+src/djinterp/modules/test/c/test_suite.c	a definition carries a comment opening with its name	1
+src/djinterp/modules/test/c/test_suite.c	a definition puts each parameter on its own line	1
+src/djinterp/modules/test/c/test_suite.c	a file-local definition carries its contract, or a comment opening with its name	1
+src/djinterp/modules/test/c/test_suite.c	a macro djinterp defines is D_-prefixed	2
+src/djinterp/modules/test/c/test_suite.c	a name djinterp declares is not reserved	2
+src/djinterp/modules/test/c/test_suite.c	a variable is initialized in its declaration	31
+src/djinterp/modules/test/c/test_suite.c	a void function ends with an explicit return	3
+src/djinterp/modules/test/c/test_suite.c	an if-statement is followed by an empty line	2
+src/djinterp/modules/test/c/test_suite.c	exactly two empty lines follow the last #include	3
+src/djinterp/modules/test/c/test_suite.c	no empty line after a subsection delimiter	5
+src/djinterp/modules/test/c/test_wrap.c	a name djinterp declares is not reserved	24
+src/djinterp/modules/test/c/test_wrap.c	a source's first include is its corresponding header	1
+src/djinterp/modules/test/c/test_wrap.c	exactly two empty lines follow the last #include	1
+src/djinterp/modules/test/c/test_wrap_files.c	a name djinterp declares is not reserved	141
+src/djinterp/modules/test/c/test_wrap_files.c	exactly two empty lines follow the last #include	1
+src/djinterp/modules/test/c/util/counter/test_counter.c	a file-local table is dj_internal_, whatever its case	1
+src/djinterp/modules/test/c/util/timer/test_timer.c	exactly two empty lines follow the last #include	1
+src/djinterp/modules/wasm/c/console.c	a definition carries a comment opening with its name	7
+src/djinterp/modules/wasm/c/console.c	a file-local variable is dj_internal_	2
+src/djinterp/modules/wasm/c/console.c	a name djinterp declares is dj_-prefixed, but a function's	1
+src/djinterp/modules/wasm/c/host.c	a name djinterp declares is dj_-prefixed, but a function's	1
+src/djinterp/modules/wasm/c/libc/assert.c	a definition carries a comment opening with its name	1
+src/djinterp/modules/wasm/c/libc/assert.c	a void function ends with an explicit return	1
+src/djinterp/modules/wasm/c/libc/file.c	a file-local function is d_internal_	5
+src/djinterp/modules/wasm/c/libc/file.c	fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++	1
+src/djinterp/modules/wasm/c/libc/internal.h	a header divided into sections carries a table of contents	1
+src/djinterp/modules/wasm/c/libc/internal.h	fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++	1
+src/djinterp/modules/wasm/c/libc/locale.c	a file-local table is dj_internal_, whatever its case	2
+src/djinterp/modules/wasm/c/libc/locale.c	a file-local variable is dj_internal_	1
+src/djinterp/modules/wasm/c/libc/math.c	a file-local function is d_internal_	3
+src/djinterp/modules/wasm/c/libc/math.c	fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++	1
+src/djinterp/modules/wasm/c/libc/real.c	a declaration puts each parameter on its own line	11
+src/djinterp/modules/wasm/c/libc/real.c	a file-local function is d_internal_	31
+src/djinterp/modules/wasm/c/libc/real.c	a file-local table is dj_internal_, whatever its case	2
+src/djinterp/modules/wasm/c/libc/real.c	a file-local variable is dj_internal_	3
+src/djinterp/modules/wasm/c/libc/real.c	a name djinterp declares is not reserved	22
+src/djinterp/modules/wasm/c/libc/real.c	a variable is initialized in its declaration	3
+src/djinterp/modules/wasm/c/libc/real.c	fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++	1
+src/djinterp/modules/wasm/c/libc/stdio.c	a file-local function is d_internal_	21
+src/djinterp/modules/wasm/c/libc/stdio.c	a file-local variable is dj_internal_	2
+src/djinterp/modules/wasm/c/libc/stdio.c	a variable is initialized in its declaration	2
+src/djinterp/modules/wasm/c/libc/stdio.c	an opening brace is on its own line	6
+src/djinterp/modules/wasm/c/libc/stdio.c	fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++	1
+src/djinterp/modules/wasm/c/libc/stdlib.c	a definition carries a comment opening with its name	2
+src/djinterp/modules/wasm/c/libc/stdlib.c	a file-local function is d_internal_	8
+src/djinterp/modules/wasm/c/libc/stdlib.c	a file-local variable is dj_internal_	2
+src/djinterp/modules/wasm/c/libc/stdlib.c	a name djinterp declares is not reserved	1
+src/djinterp/modules/wasm/c/libc/stdlib.c	a void function ends with an explicit return	2
+src/djinterp/modules/wasm/c/libc/stdlib.c	fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++	1
+src/djinterp/modules/wasm/c/libc/string.c	a file-local table is dj_internal_, whatever its case	1
+src/djinterp/modules/wasm/c/libc/time.c	a file-local function is d_internal_	15
+src/djinterp/modules/wasm/c/libc/time.c	a file-local table is dj_internal_, whatever its case	2
+src/djinterp/modules/wasm/c/libc/time.c	fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++	1
+src/djinterp/tools/bitwisedom/clex.cpp	a variable is initialized in its declaration	2
+src/djinterp/tools/bitwisedom/clex.cpp	exactly two empty lines follow the last #include	2
+src/djinterp/tools/bitwisedom/cli/cli_common.cpp	no empty line after a subsection delimiter	1
+src/djinterp/tools/bitwisedom/cli/cli_edit.cpp	no empty line after a subsection delimiter	10
+src/djinterp/tools/bitwisedom/cli/cli_read.cpp	no empty line after a subsection delimiter	8
+src/djinterp/tools/bitwisedom/cli/cli_rows.cpp	no empty line after a subsection delimiter	7
+src/djinterp/tools/bitwisedom/examples.cpp	a @param names a parameter of the function below it	1
+src/djinterp/tools/bitwisedom/expr.cpp	a return statement is preceded by an empty line	12
+src/djinterp/tools/bitwisedom/sheet.cpp	a definition carries a comment opening with its name	1
+src/djinterp/tools/bitwisedom/tools/bitwisedom_gen.cpp	a definition carries a comment opening with its name	1
+src/djinterp/tools/bitwisedom/tools/bitwisedom_main.cpp	a definition carries a comment opening with its name	1
+src/djinterp/tools/cli/c/cli_internal.h	a #define carries a // NAME comment above it	1
+src/djinterp/tools/cli/c/cli_program.c	a @param names a parameter of the function below it	2
+src/djinterp/tools/cli/c/cli_program.c	a contract says what the function returns	1
+src/djinterp/tools/cli/c/cli_program.c	a definition carries a comment opening with its name	1
+src/djinterp/tools/cli/c/cli_system.c	a #define carries a // NAME comment above it	1
+src/djinterp/tools/cli/c/cli_system.c	exactly two empty lines follow the last #include	1
+src/djinterp/tools/desc_gen/desc_gen_main.c	a variable is initialized in its declaration	1
+src/djinterp/tools/desc_gen/desc_gen_module.c	a variable is initialized in its declaration	2
+src/djinterp/tools/desc_gen/desc_gen_pack.c	a return statement is preceded by an empty line	1
+src/djinterp/tools/desc_gen/desc_gen_read.c	a variable is initialized in its declaration	1
+src/djinterp/tools/dkey/dkey.c	a #define carries a // NAME comment above it	4
+src/djinterp/tools/dkey/dkey.c	a file-local function is d_internal_	49
+src/djinterp/tools/dkey/dkey.c	a name djinterp declares is dj_-prefixed, but a function's	4
+src/djinterp/tools/dkey/dkey.c	a variable is initialized in its declaration	87
+src/djinterp/tools/vparse/cli/commands.cpp	no empty line after a subsection delimiter	4
+src/djinterp/tools/vparse/cli/measures.cpp	no empty line after a subsection delimiter	4
+src/djinterp/tools/vparse/run.cpp	a file-local definition carries its contract, or a comment opening with its name	8
+src/djinterp/tools/vparse/run.cpp	a variable is initialized in its declaration	3
+src/djinterp/tools/vparse/run.cpp	an opening brace is on its own line	6
+src/djinterp/tools/vparse/store.cpp	a variable is initialized in its declaration	2
