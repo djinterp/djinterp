@@ -43,6 +43,7 @@ TABLE OF CONTENTS
     13. Tolerances and matchers
     14. Retries and quarantine
     15. Fakes
+    16. Fixtures
 3.  SPEC
     ----
     1.  The provider
@@ -287,6 +288,10 @@ bool tests_suite_fake_cpp_calls();
 
 bool tests_suite_fake_cpp_runner();
 
+// 2.16   Fixtures
+//------------------------------------------------------------------------------
+bool tests_suite_fixture_cpp_scopes();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -475,6 +480,14 @@ suite_spec()
                                 "the C macros' fakes, from C++"),
                     D_TEST_CASE(tests_suite_fake_cpp_runner,
                                 "every fake new for each test")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "fixture",
+                "test_fixture.h's fixtures under the runner",
+                {
+                    D_TEST_CASE(tests_suite_fixture_cpp_scopes,
+                                "fixtures in their scopes, and unresolved")
                 }
             }
         }

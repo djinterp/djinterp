@@ -232,6 +232,7 @@ struct dj_test_suite_node
     size_t        snapshots;      // the snapshots it has checked
     size_t        attempts;       // the runs it took past its first
     bool          after_each_done;  // its after_each ran between attempts
+    bool          unresolved;     // a fixture it asked for could not be up
 };
 
 // dj_test_suite_listener
@@ -1327,6 +1328,14 @@ d_internal_test_suite_settle_marks(
 {
     struct dj_test_suite_node* test = &_suite->nodes[_index];
 
+    // unresolved: skipped or failed already, and counted apart
+    if (test->unresolved)
+    {
+        test->outcome = D_TEST_OUTCOME_UNRESOLVED;
+
+        return;
+    }
+
     // not applying here: skipped already, and counted apart
     if (test->unsupported)
     {
@@ -1532,12 +1541,15 @@ d_internal_test_suite_close_test(
                                 D_INTERNAL_TEST_SUITE_NONE);
 
     // the block's after_each, for a test that ran, unless it ran between
-    // the test's attempts and failed there
+    // the test's attempts and failed there; then its fixtures, before its
+    // scope and leaks are judged (test_fixture.h)
     if ( (ran) &&
          (!test->after_each_done) )
     {
         d_internal_test_suite_after_each(_suite);
     }
+
+    d_test_fixtures_end(D_TEST_FIXTURE_TEST);
 
     // a test that returned past its limit fails, and one that broke its
     // plan; and its marks are settled
@@ -1623,7 +1635,10 @@ d_internal_test_suite_close_block(
 
     const size_t index = _suite->open_block;
 
-    // its teardown, when its setup ran and held and a test of it ended
+    // its fixtures, then its teardown, when its setup ran and held and a
+    // test of it ended
+    d_test_fixtures_end(D_TEST_FIXTURE_BLOCK);
+
     if ( (_suite->block_set_up)                              &&
          (!_suite->block_guard)                              &&
          (!_suite->module_guard)                             &&
@@ -1680,7 +1695,10 @@ d_internal_test_suite_close_module(
 
     const size_t index = _suite->open_module;
 
-    // its teardown, when its setup ran and held and a test of it ended
+    // its fixtures, then its teardown, when its setup ran and held and a
+    // test of it ended
+    d_test_fixtures_end(D_TEST_FIXTURE_MODULE);
+
     if ( (_suite->module_set_up)                              &&
          (!_suite->module_guard)                              &&
          (_suite->module_last != D_INTERNAL_TEST_SUITE_NONE)  &&
@@ -1734,6 +1752,7 @@ d_internal_test_suite_end(
     d_internal_test_suite_close_test(_suite);
     d_internal_test_suite_close_module(_suite);
     d_internal_test_suite_close_block(_suite);
+    d_test_fixtures_end(D_TEST_FIXTURE_RUN);
     _suite->ended = true;
 
     // a session that never started is not ended either
@@ -5819,13 +5838,15 @@ d_test_suite_set_check_sink(
         const size_t                failed  =
             _suite->nodes[index].checks_failed;
         const size_t                changes = d_test_scope_changes();
+        struct dj_test_fixture* const top   = d_test_fixtures_top();
         const bool                  returned =
             d_internal_test_suite_cases(_suite,
                                         _case);
 
-        // its own changes undone, its cleanups run, and what it leaked
-        // judged here, where it was leaked; its directory is left for the
-        // parent
+        // the fixtures it set up, as nothing outlives it; its own changes
+        // undone, its cleanups run, and what it leaked judged here, where it
+        // was leaked; its directory is left for the parent
+        d_test_fixtures_unwind(top);
         d_test_scope_unwind(changes);
 
         // the parent notes a run with no checker, once
@@ -5845,7 +5866,8 @@ d_test_suite_set_check_sink(
             (int32_t)(test->checks_failed - failed),
             (int32_t)(_suite->record_count - _records),
             (test->planned) ? (int32_t)test->plan : -1,
-            ( (test->xfail) ? 1 : 0 ) | ( (test->unsupported) ? 2 : 0 )
+            ( (test->xfail) ? 1 : 0 ) | ( (test->unsupported) ? 2 : 0 ) |
+                ( (test->unresolved) ? 4 : 0 )
         };
 
         d_internal_test_suite_put(&out,
@@ -6123,6 +6145,14 @@ d_test_suite_set_check_sink(
 
         _suite->nodes[index].xfail       = ((header[6] & 1) != 0);
         _suite->nodes[index].unsupported = ((header[6] & 2) != 0);
+        _suite->nodes[index].unresolved  = ((header[6] & 4) != 0);
+
+        // the child's unresolved test stops the run here, with stop
+        if ( (_suite->nodes[index].unresolved) &&
+             (_suite->options.hook_failure == D_TEST_SUITE_HOOK_STOP) )
+        {
+            _suite->stopped = true;
+        }
         free(_suite->nodes[index].xfail_reason);
         _suite->nodes[index].xfail_reason = xfail;
 
@@ -7162,7 +7192,8 @@ d_test_suite_add_module(
  *
  * @param[in] _test  a test node.
  * @return "NOT RUN" (reached after the run stopped), "SKIP", "XFAIL" (an
- *         expected failure) or "QUARANTINED" (a failure in quarantine),
+ *         expected failure), "QUARANTINED" (a failure in quarantine) or
+ *         "UNRESOLVED" (a fixture it asked for could not be up),
  *         "FAIL" (a failed check, or no check at all), "XPASS" (an
  *         unexpected pass the run lets through), "FLAKY" (a pass after a
  *         failure, which the run lets through) or "PASS".
@@ -7185,6 +7216,7 @@ d_internal_test_suite_verdict(
     {
         return (_test->outcome == D_TEST_OUTCOME_XFAIL)       ? "XFAIL"
              : (_test->outcome == D_TEST_OUTCOME_QUARANTINED) ? "QUARANTINED"
+             : (_test->outcome == D_TEST_OUTCOME_UNRESOLVED)  ? "UNRESOLVED"
                                                               : "SKIP";
     }
 
@@ -7399,11 +7431,14 @@ d_internal_test_suite_tally(
                 _summary->tests_failed++;
             }
 
-            // an unexpected pass, and a flaky test, failed or let through
+            // an unexpected pass, a flaky test, failed or let through, and
+            // an unresolved one, skipped or failed
             _summary->tests_xpass +=
                 (node->outcome == D_TEST_OUTCOME_XPASS) ? 1u : 0u;
             _summary->tests_flaky +=
                 (node->outcome == D_TEST_OUTCOME_FLAKY) ? 1u : 0u;
+            _summary->tests_unresolved +=
+                (node->outcome == D_TEST_OUTCOME_UNRESOLVED) ? 1u : 0u;
         }
     }
 
@@ -7524,7 +7559,8 @@ d_internal_test_suite_beneath(
              ( (_skips) &&
                ( (word[0] == 'S')  ||
                  (word[0] == 'X')  ||
-                 (word[0] == 'Q') ) ) )
+                 (word[0] == 'Q')  ||
+                 (word[0] == 'U') ) ) )
         {
             return true;
         }
@@ -7731,15 +7767,17 @@ d_internal_test_suite_print_node(
           (word[0] == 'F')                                      ||
           (word[0] == 'S')                                      ||
           (word[0] == 'X')                                      ||
-          (word[0] == 'Q') );
+          (word[0] == 'Q')                                      ||
+          (word[0] == 'U') );
 
     // a failure's notes, a flaky test's, a marked test's, which say what
-    // the mark met, and one in quarantine's
+    // the mark met, one in quarantine's, and an unresolved one's
     *_notes = ( (listed) &&
                 ( (every)           ||
                   (word[0] == 'F')  ||
                   (word[0] == 'X')  ||
-                  (word[0] == 'Q') ) );
+                  (word[0] == 'Q')  ||
+                  (word[0] == 'U') ) );
 
     // an unlisted test prints nothing, nor its checks
     if (!listed)
@@ -8322,6 +8360,15 @@ d_internal_test_suite_print_counts(
             "; %lu flaky, %lu quarantined",
             (unsigned long)_summary->tests_flaky,
             (unsigned long)_summary->tests_quarantined);
+    }
+
+    // the tests a fixture could not be up for, when there are any
+    if (_summary->tests_unresolved != 0)
+    {
+        d_internal_test_suite_out_printf(
+            _out,
+            "; %lu unresolved",
+            (unsigned long)_summary->tests_unresolved);
     }
 
     d_internal_test_suite_out_printf(_out,
@@ -10215,6 +10262,8 @@ d_internal_test_stream_json_node(
                   : (_node->outcome == D_TEST_OUTCOME_FLAKY) ? "flaky"
                   : (_node->outcome == D_TEST_OUTCOME_QUARANTINED)
                                                              ? "quarantined"
+                  : (_node->outcome == D_TEST_OUTCOME_UNRESOLVED)
+                                                             ? "unresolved"
                   : "unsupported");
         }
 
@@ -10783,6 +10832,7 @@ d_internal_test_suite_add_summary(
     _total->tests_unsup    += _summary->tests_unsup;
     _total->tests_flaky    += _summary->tests_flaky;
     _total->tests_quarantined += _summary->tests_quarantined;
+    _total->tests_unresolved  += _summary->tests_unresolved;
 
     return;
 }
@@ -19527,6 +19577,65 @@ d_test_changed_by(
 //==============================================================================
 
 /**
+ * @brief Marks the open test unresolved (test_fixture.h): skipped, its
+ *        reason the fixture's, or failed, stopping the run with stop, as the
+ *        options' hook_failure says of a hook; the first reason holds.
+ *
+ * @param[in,out] _suite   the suite, with a test open.
+ * @param[in]     _reason  why; copied; may be `NULL`.
+ * @return `true` when marked.
+ */
+static
+bool
+d_internal_test_suite_unresolve(
+    struct dj_test_suite* _suite,
+    const char*           _reason
+)
+{
+    struct dj_test_suite_node* const test = &_suite->nodes[_suite->open_test];
+
+    // the first reason holds
+    if (test->unresolved)
+    {
+        return true;
+    }
+
+    char* const text = d_internal_test_suite_join(_suite,
+                                                  "unresolved:",
+                                                  (_reason)
+                                                      ? _reason
+                                                      : "a fixture");
+
+    test->unresolved = true;
+
+    // skipped, naming the fixture
+    if (_suite->options.hook_failure == D_TEST_SUITE_HOOK_SKIP)
+    {
+        test->skipped = true;
+        free(test->skip_reason);
+        test->skip_reason = text;
+
+        return (text != NULL);
+    }
+
+    // failed with it, and with stop, the run ends
+    (void)d_internal_test_suite_count(_suite,
+                                      false,
+                                      (text) ? text : "unresolved",
+                                      NULL,
+                                      NULL,
+                                      0);
+    free(text);
+
+    if (_suite->options.hook_failure == D_TEST_SUITE_HOOK_STOP)
+    {
+        _suite->stopped = true;
+    }
+
+    return true;
+}
+
+/**
  * @brief Hands a mark to the suite being run's open test, or to the sink.
  *
  * @param[in,out] _suite   the suite, or `NULL` for the one being run or the
@@ -19571,6 +19680,13 @@ d_internal_test_suite_mark(
     }
 
     test = &suite->nodes[suite->open_test];
+
+    // unresolved: a fixture it asked for could not be up (test_fixture.h)
+    if (_mark == D_TEST_MARK_UNRESOLVED)
+    {
+        return d_internal_test_suite_unresolve(suite,
+                                               _reason);
+    }
 
     // expected to fail: settled as the test ends
     if (_mark == D_TEST_MARK_XFAIL)
@@ -22490,7 +22606,10 @@ d_internal_test_suite_rescope(
     struct dj_test_suite_node* const test = &_suite->nodes[_index];
     char*                            kept = NULL;
 
-    // the failed attempt's scope, its directory kept as a failure's is
+    // the failed attempt's fixtures, then its scope, its directory kept as
+    // a failure's is
+    d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+
     if (test->scoped)
     {
         const char* const dir = d_test_scope_close(test->scope,
@@ -22990,6 +23109,355 @@ d_test_fakes_reset_for_test(void)
 #if (D_INTERNAL_TEST_SUITE_FAKE_RESET != 0)
     d_test_fakes_reset();
 #endif  // D_INTERNAL_TEST_SUITE_FAKE_RESET
+
+    return;
+}
+
+
+//==============================================================================
+// 23. FIXTURES
+//==============================================================================
+
+// D_INTERNAL_TEST_FIXTURE_*
+//   constants: a fixture's state in its scope: down, setting up (its setup
+// running), up, or failed (its setup did not hold).
+#define D_INTERNAL_TEST_FIXTURE_DOWN     0
+#define D_INTERNAL_TEST_FIXTURE_SETTING  1
+#define D_INTERNAL_TEST_FIXTURE_UP       2
+#define D_INTERNAL_TEST_FIXTURE_FAILED   3
+
+// dj_internal_test_fixture_first
+//   variable: the fixtures the run holds, the last entered first.
+static struct dj_test_fixture* dj_internal_test_fixture_first = NULL;
+
+// dj_internal_test_fixture_top
+//   variable: the fixtures up or failed in their scopes, the last set up
+// first, each `below` the next.
+static struct dj_test_fixture* dj_internal_test_fixture_top = NULL;
+
+// dj_internal_test_fixture_setting
+//   variable: the fixture whose setup is running, the innermost; or none.
+static struct dj_test_fixture* dj_internal_test_fixture_setting = NULL;
+
+/**
+ * @brief A scope's word.
+ *
+ * @param[in] _scope  D_TEST_FIXTURE_*.
+ * @return "test", "block", "module" or "run".
+ */
+static
+const char*
+d_internal_test_fixture_scope_word(
+    int _scope
+)
+{
+    return (_scope == D_TEST_FIXTURE_TEST)   ? "test"
+         : (_scope == D_TEST_FIXTURE_BLOCK)  ? "block"
+         : (_scope == D_TEST_FIXTURE_MODULE) ? "module"
+                                             : "run";
+}
+
+/**
+ * @brief Marks the test being run unresolved, for a fixture that could not
+ *        be up, and says so.
+ *
+ * @param[in] _why  why, the fixture named.
+ * @return `false`, always: what an ask that failed returns.
+ */
+static
+bool
+d_internal_test_fixture_unresolved(
+    const char* _why
+)
+{
+    (void)d_internal_test_suite_mark(NULL,
+                                     D_TEST_MARK_UNRESOLVED,
+                                     _why);
+
+    return false;
+}
+
+/**
+ * @brief Tears a fixture down when it is up, and leaves it down.
+ *
+ * @param[in,out] _fixture  the fixture, out of the stack of those up.
+ */
+static
+void
+d_internal_test_fixture_down(
+    struct dj_test_fixture* _fixture
+)
+{
+    // its value back, when it was up
+    if ( (_fixture->state == D_INTERNAL_TEST_FIXTURE_UP) &&
+         (_fixture->teardown) )
+    {
+        _fixture->teardown(_fixture->value,
+                           _fixture->context);
+    }
+
+    _fixture->state = D_INTERNAL_TEST_FIXTURE_DOWN;
+    _fixture->value = NULL;
+    _fixture->below = NULL;
+
+    return;
+}
+
+/*
+d_test_fixture_add
+  A fixture entered twice, by its constructor and its maker, is held once;
+another of the same name is refused.
+*/
+bool
+d_test_fixture_add(
+    struct dj_test_fixture* _fixture
+)
+{
+    // parameter validation
+    if ( (!_fixture)                              ||
+         (!_fixture->name)                        ||
+         (_fixture->name[0] == '\0')              ||
+         (_fixture->scope < D_TEST_FIXTURE_TEST)  ||
+         (_fixture->scope > D_TEST_FIXTURE_RUN) )
+    {
+        return false;
+    }
+
+    // held already, or its name another's
+    if (_fixture->entered)
+    {
+        return true;
+    }
+
+    if (d_test_fixture_find(_fixture->name))
+    {
+        return false;
+    }
+
+    _fixture->next                 = dj_internal_test_fixture_first;
+    _fixture->below                = NULL;
+    _fixture->value                = NULL;
+    _fixture->state                = D_INTERNAL_TEST_FIXTURE_DOWN;
+    _fixture->entered              = true;
+    dj_internal_test_fixture_first = _fixture;
+
+    return true;
+}
+
+/*
+d_test_fixture_find
+  By the whole name.
+*/
+struct dj_test_fixture*
+d_test_fixture_find(
+    const char* _name
+)
+{
+    // parameter validation
+    if (!_name)
+    {
+        return NULL;
+    }
+
+    // each fixture the run holds
+    for (struct dj_test_fixture* at = dj_internal_test_fixture_first;
+         at;
+         at = at->next)
+    {
+        if (strcmp(at->name,
+                   _name) == 0)
+        {
+            return at;
+        }
+    }
+
+    return NULL;
+}
+
+/*
+d_test_fixture_use
+  The scope rule comes first, so a fixture up already is still refused to
+a wider one's setup; a failure is remembered on the stack, as a fixture up
+is, until its scope ends.
+*/
+bool
+d_test_fixture_use(
+    const char* _name,
+    void**      _value
+)
+{
+    struct dj_test_fixture* const fixture = d_test_fixture_find(_name);
+    struct dj_test_fixture* const asker   = dj_internal_test_fixture_setting;
+    char                          why[192] = {0};
+
+    if (_value)
+    {
+        *_value = NULL;
+    }
+
+    // no fixture of the name
+    if (!fixture)
+    {
+        (void)snprintf(why,
+                       sizeof(why),
+                       "no fixture named %s",
+                       (_name) ? _name : "(none)");
+
+        return d_internal_test_fixture_unresolved(why);
+    }
+
+    // a narrower fixture, for a wider one's setup
+    if ( (asker) &&
+         (fixture->scope < asker->scope) )
+    {
+        (void)snprintf(why,
+                       sizeof(why),
+                       "the %s fixture %s cannot use the %s fixture %s",
+                       d_internal_test_fixture_scope_word(asker->scope),
+                       asker->name,
+                       d_internal_test_fixture_scope_word(fixture->scope),
+                       fixture->name);
+
+        return d_internal_test_fixture_unresolved(why);
+    }
+
+    // up already in its scope
+    if (fixture->state == D_INTERNAL_TEST_FIXTURE_UP)
+    {
+        if (_value)
+        {
+            *_value = fixture->value;
+        }
+
+        return true;
+    }
+
+    // failed already in its scope, or asked for by its own setup
+    if (fixture->state != D_INTERNAL_TEST_FIXTURE_DOWN)
+    {
+        (void)snprintf(why,
+                       sizeof(why),
+                       (fixture->state == D_INTERNAL_TEST_FIXTURE_SETTING)
+                           ? "fixture %s needs itself"
+                           : "fixture %s's setup failed",
+                       fixture->name);
+
+        return d_internal_test_fixture_unresolved(why);
+    }
+
+    // set up now, its setup the innermost
+    fixture->state                   = D_INTERNAL_TEST_FIXTURE_SETTING;
+    fixture->value                   = NULL;
+    dj_internal_test_fixture_setting = fixture;
+
+    const bool held = (fixture->setup)
+                          ? fixture->setup(&fixture->value,
+                                           fixture->context)
+                          : true;
+
+    dj_internal_test_fixture_setting = asker;
+    fixture->state                   = (held) ? D_INTERNAL_TEST_FIXTURE_UP
+                                              : D_INTERNAL_TEST_FIXTURE_FAILED;
+    fixture->value                   = (held) ? fixture->value : NULL;
+    fixture->below                   = dj_internal_test_fixture_top;
+    dj_internal_test_fixture_top     = fixture;
+
+    // a setup that did not hold
+    if (!held)
+    {
+        (void)snprintf(why,
+                       sizeof(why),
+                       "fixture %s's setup failed",
+                       fixture->name);
+
+        return d_internal_test_fixture_unresolved(why);
+    }
+
+    if (_value)
+    {
+        *_value = fixture->value;
+    }
+
+    return true;
+}
+
+/*
+d_test_fixture_value
+  Only an up fixture has a value.
+*/
+void*
+d_test_fixture_value(
+    const char* _name
+)
+{
+    const struct dj_test_fixture* const fixture = d_test_fixture_find(_name);
+
+    return ( (fixture) &&
+             (fixture->state == D_INTERNAL_TEST_FIXTURE_UP) )
+               ? fixture->value
+               : NULL;
+}
+
+/*
+d_test_fixtures_end
+  The stack holds fixtures of every scope in the order they were set up, so
+a scope's are taken from anywhere in it, the last first, and the rest kept.
+*/
+void
+d_test_fixtures_end(
+    int _scope
+)
+{
+    struct dj_test_fixture** at = &dj_internal_test_fixture_top;
+
+    // each fixture up or failed, the last set up first
+    while (*at)
+    {
+        struct dj_test_fixture* const one = *at;
+
+        // of a wider scope: kept
+        if (one->scope > _scope)
+        {
+            at = &one->below;
+
+            continue;
+        }
+
+        *at = one->below;
+        d_internal_test_fixture_down(one);
+    }
+
+    return;
+}
+
+/*
+d_test_fixtures_top
+  The stack's top, a mark to unwind to.
+*/
+struct dj_test_fixture*
+d_test_fixtures_top(void)
+{
+    return dj_internal_test_fixture_top;
+}
+
+/*
+d_test_fixtures_unwind
+  What a child set up sits above the mark taken before it ran.
+*/
+void
+d_test_fixtures_unwind(
+    struct dj_test_fixture* _top
+)
+{
+    // each fixture set up since the mark, the last first
+    while ( (dj_internal_test_fixture_top) &&
+            (dj_internal_test_fixture_top != _top) )
+    {
+        struct dj_test_fixture* const one = dj_internal_test_fixture_top;
+
+        dj_internal_test_fixture_top = one->below;
+        d_internal_test_fixture_down(one);
+    }
 
     return;
 }

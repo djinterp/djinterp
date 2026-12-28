@@ -3257,6 +3257,75 @@ test run again (12.22); and in a suite run inside another test as well.
 <code>D_TEST_FAKE_RESET(name)</code> resets one,
 <code>d_test_fakes_reset()</code> every one. A reset zeroes the record,
 so the types are C's, in C++ too; and the fakes are not thread-safe.</p>
+<h3 id="1224-fixtures">12.24 Fixtures</h3>
+<p><code>test_fixture.h</code>, which <code>test_suite.h</code> includes,
+gives tests named fixtures: a value a test asks for by name, set up the
+first time it is asked for in its scope and torn down as the scope
+ends.</p>
+<pre><code>static bool
+db_open(void** _value, void* _context)
+{
+    *_value = db_connect((const char*)_context);
+
+    return (*_value != NULL);
+}
+
+static void
+db_close(void* _value, void* _context)
+{
+    (void)_context;
+    db_disconnect((struct db*)_value);
+}
+
+D_TEST_FIXTURE(db, D_TEST_FIXTURE_MODULE, db_open, db_close,
+               (void*)&quot;test.sqlite&quot;)
+
+D_TEST(query, counts, &quot;the users table holds three&quot;)
+{
+    D_TEST_USE(db);
+
+    struct db* const db = (struct db*)D_TEST_FIXTURE_VALUE(db);
+
+    D_TEST_REQUIRE(db_count(db, &quot;users&quot;) == 3);
+
+    return true;
+}</code></pre>
+<p><strong>Defining one.</strong> <code>D_TEST_FIXTURE(name, scope, setup,
+teardown, context)</code> defines one at file scope,
+<code>name_fixture</code>, entered as the program starts; one made at run
+time, or on a toolchain with no constructor form, is entered with
+<code>d_test_fixture_add</code>, which refuses a name another fixture
+has. Its setup makes its value and says whether it held; its teardown
+takes the value back; either may be <code>NULL</code>. The scopes are
+<code>D_TEST_FIXTURE_TEST</code>, <code>_BLOCK</code>,
+<code>_MODULE</code> and <code>_RUN</code>.</p>
+<p><strong>Asking for one.</strong> <code>D_TEST_USE(name)</code> sets it
+up when it is not yet up in its scope, and
+<code>D_TEST_FIXTURE_VALUE(name)</code> reads its value; in plain code,
+<code>d_test_fixture_use(name, &amp;value)</code> does both. A scope's
+later asks share the value. The scope's end tears it down, the fixtures
+set up last first: a test's after its <code>after_each</code>, before its
+scope and leaks are judged; a block's and a module's before their
+<code>teardown</code> hooks; the run's as it ends; and a test's between
+attempts of a test run again (12.22). A fixture's setup may ask for
+another of its own scope or a wider one, which is then set up first and
+torn down after it.</p>
+<p><strong>Unresolved.</strong> When a setup fails, the test that asked
+is unresolved (<code>D_TEST_OUTCOME_UNRESOLVED</code>,
+<code>[UNRESOLVED]</code>, counted apart in the summary): its
+<code>D_TEST_USE</code> ends it, skipped with the fixture's reason, or
+failed, or stopping the run, as <code>--hook-failure</code> says of a
+hook. The rest of the scope finds the failure without a second setup, so
+every test that depends on the fixture is unresolved too, as is a fixture
+whose setup asks for it; the scope's end forgets it. A name no fixture
+has, a fixture that needs itself, and a fixture whose setup asks for a
+narrower one are failures too. A failed setup cleans up after itself:
+its teardown is not called.</p>
+<p><strong>Isolation.</strong> In a test run in a child process
+(<code>--timeout-mode=isolate</code>), the fixtures the child sets up are
+torn down as its test ends, since nothing outlives the child; a wider
+fixture is then set up in each child that asks. The fixtures are not
+thread-safe: a test's threads leave the asking to it.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3524,7 +3593,21 @@ dj_test_fake_entry</code>, <code>D_TEST_FAKE_HISTORY</code>,
 <code>_called</code>, <code>_calls</code>, <code>_call</code> and
 <code>_reset</code>, <code>d_test_fakes_reset</code> and
 <code>_reset_for_test</code>; and <code>D_CFG_TEST_FAKE_HISTORY</code>,
-<code>_FAKE_CALL_HISTORY</code> and <code>_FAKE_RESET</code>.</p>
+<code>_FAKE_CALL_HISTORY</code> and <code>_FAKE_RESET</code>.
+Added 2027-01-01 (12.24), by the same ruling: <code>test_fixture.h</code>'s
+<code>D_TEST_FIXTURE_TEST</code>, <code>_BLOCK</code>,
+<code>_MODULE</code> and <code>_RUN</code>,
+<code>fn_test_fixture_setup</code>,
+<code>fn_test_fixture_teardown</code>, <code>struct
+dj_test_fixture</code> and <code>name_fixture</code>,
+<code>D_TEST_FIXTURE</code>, <code>D_TEST_USE</code>,
+<code>D_TEST_FIXTURE_VALUE</code>, <code>d_test_fixture_add</code>,
+<code>_find</code>, <code>_use</code> and <code>_value</code>, and
+<code>d_test_fixtures_end</code>, <code>_top</code> and
+<code>_unwind</code>; <code>test_marks.h</code>'s
+<code>D_TEST_MARK_UNRESOLVED</code> and
+<code>D_TEST_OUTCOME_UNRESOLVED</code>; and the summary's
+<code>tests_unresolved</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>

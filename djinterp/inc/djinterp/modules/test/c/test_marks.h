@@ -38,6 +38,10 @@
 * "quarantined:" and its first failed check, its checks still shown, and the
 * summary counts it apart.
 *
+*   A test a fixture it asked for could not be up for (test_fixture.h) is
+* unresolved: skipped, failed or stopping the run, as the options'
+* hook_failure says of a hook, and counted apart.
+*
 * HOW TO USE
 * ----------
 *     static bool
@@ -120,6 +124,12 @@ TABLE OF CONTENTS
 //   constant: a check sink's mark: the test does not apply here.
 #define D_TEST_MARK_UNSUPPORTED  2
 
+// D_TEST_MARK_UNRESOLVED
+//   constant: a check sink's mark: a fixture the test asked for could not
+// be up (test_fixture.h); skipped, failed or stopping the run, as the
+// options' hook_failure says of a hook.
+#define D_TEST_MARK_UNRESOLVED   3
+
 // 1.2    D_TEST_OUTCOME_*
 //------------------------------------------------------------------------------
 // D_TEST_OUTCOME_NONE
@@ -148,6 +158,11 @@ TABLE OF CONTENTS
 //   constant: a test that failed in quarantine (--quarantine); told as
 // skipped, so its failure does not fail the run.
 #define D_TEST_OUTCOME_QUARANTINED  5
+
+// D_TEST_OUTCOME_UNRESOLVED
+//   constant: a test a fixture it asked for could not be up for
+// (test_fixture.h); told as skipped, or as failed, as hook_failure says.
+#define D_TEST_OUTCOME_UNRESOLVED   6
 
 // dj_test_suite
 //   struct: test_suite.h's suite, opaque here.

@@ -156,6 +156,7 @@ struct dj_test_desc_summary_record
     size_t tests_unsup;
     size_t tests_flaky;
     size_t tests_quarantined;
+    size_t tests_unresolved;
 };
 
 // dj_test_desc_options_record
@@ -272,6 +273,26 @@ struct dj_test_desc_module_record
 
 #if D_INTERNAL_DESC_OF_TEST
 
+// D_INTERNAL_TEST_DESC_SUMMARY_ROWS
+//   macro: the summary's layout rows, the first of the table's.
+#define D_INTERNAL_TEST_DESC_SUMMARY_ROWS                                      \
+    D_DESC_OF_LAYOUT_SIZE(dj_test_summary, dj_test_desc_summary_record),       \
+    D_TEST_DESC_ROW(dj_test_summary, summary, modules),                        \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests),                          \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_failed),                   \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_skipped),                  \
+    D_TEST_DESC_ROW(dj_test_summary, summary, checks),                         \
+    D_TEST_DESC_ROW(dj_test_summary, summary, checks_failed),                  \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_not_run),                  \
+    D_TEST_DESC_ROW(dj_test_summary, summary, checks_updated),                 \
+    D_TEST_DESC_ROW(dj_test_summary, summary, elapsed_ns),                     \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_xfail),                    \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_xpass),                    \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_unsup),                    \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_flaky),                    \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_quarantined),              \
+    D_TEST_DESC_ROW(dj_test_summary, summary, tests_unresolved)
+
 /**
  * @brief DTest's layout rows as the caller is built: each described type's
  *        size, and the offset and width of each field its describer reads,
@@ -289,21 +310,7 @@ d_desc_of_test_layout_here(
 {
     static const struct dj_desc_of_layout rows[] =
     {
-        D_DESC_OF_LAYOUT_SIZE(dj_test_summary, dj_test_desc_summary_record),
-        D_TEST_DESC_ROW(dj_test_summary, summary, modules),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests_failed),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests_skipped),
-        D_TEST_DESC_ROW(dj_test_summary, summary, checks),
-        D_TEST_DESC_ROW(dj_test_summary, summary, checks_failed),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests_not_run),
-        D_TEST_DESC_ROW(dj_test_summary, summary, checks_updated),
-        D_TEST_DESC_ROW(dj_test_summary, summary, elapsed_ns),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests_xfail),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests_xpass),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests_unsup),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests_flaky),
-        D_TEST_DESC_ROW(dj_test_summary, summary, tests_quarantined),
+        D_INTERNAL_TEST_DESC_SUMMARY_ROWS,
         D_DESC_OF_LAYOUT_SIZE(dj_test_suite_options,
                               dj_test_desc_options_record),
         D_TEST_DESC_ROW(dj_test_suite_options, options, show),

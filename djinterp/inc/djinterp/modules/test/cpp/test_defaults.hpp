@@ -1292,6 +1292,8 @@ struct DTestRunControl
     bool                  quiet     = false;    // the listeners off
     bool                  xpass_fails = (D_INTERNAL_TEST_SUITE_XPASS_FAILS !=
                                          0);     // an unexpected pass fails
+    DTestHookFailure      hook_failure = DTestHookFailure::skip;  // what an
+                                                 // unresolved test is
     const dj_test_state*  rerun     = nullptr;  // a rerun's failures, or
                                                 // none for every test
     std::size_t           next_id   = 0;        // the next node's id
@@ -1360,7 +1362,8 @@ NS_INTERNAL
               snapshots(0),
               attempts(0),
               after_each_done(false),
-              first()
+              first(),
+              unresolved(false)
         {
             lock.clear();
         }
@@ -1447,6 +1450,8 @@ NS_INTERNAL
         bool                         after_each_done;  // ran between them
         std::string                  first;  // the attempt's first failed
                                              // check, "TEXT at FILE:LINE"
+        bool                         unresolved;  // a fixture could not be
+                                                  // up (c/test_fixture.h)
     };
 
     /**
@@ -1738,9 +1743,67 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Marks a test unresolved (c/test_fixture.h), as the C face's
+     *        suite does: skipped, its reason the fixture's, or failed,
+     *        stopping the run with stop, as the run's hook_failure says; the
+     *        first reason holds. In a child, nothing: its parent marks it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally  the test's tally.
+     * @param[in]     _text   "unresolved: " and why.
+     */
+    inline
+    void
+    test_run_unresolve(
+        DTestRunTally&     _tally,
+        const std::string& _text
+    )
+    {
+        const DTestHookFailure how = (_tally.control != nullptr)
+                                         ? _tally.control->hook_failure
+                                         : DTestHookFailure::skip;
+
+        // the first reason holds; a child's parent marks its own tally
+        if ( (_tally.unresolved) ||
+             (_tally.records != nullptr) )
+        {
+            return;
+        }
+
+        _tally.hold();
+        _tally.unresolved = true;
+        _tally.release();
+
+        // skipped, naming the fixture
+        if (how == DTestHookFailure::skip)
+        {
+            _tally.say("skipped: " + _text,
+                       true,
+                       _text);
+
+            return;
+        }
+
+        test_run_fail(_tally,
+                      _text.c_str(),
+                      nullptr,
+                      nullptr,
+                      0);
+
+        // with stop, the run ends, as a test that asks for it does
+        if (how == DTestHookFailure::stop)
+        {
+            d_test_suite_stop(nullptr);
+        }
+
+        return;
+    }
+
+    /**
      * @brief The check sink's mark (c/test_marks.h): expected to fail,
-     *        settled as the test finishes; or not applying here, a skip whose
-     *        reason says so. A record in a child.
+     *        settled as the test finishes; not applying here, a skip whose
+     *        reason says so; or unresolved. A record in a child.
      *
      * @warning Allocates.
      *
@@ -1772,6 +1835,17 @@ NS_INTERNAL
             tally->hold();
             tally->records->push_back(static_cast<DTestRunRecord&&>(one));
             tally->release();
+        }
+
+        // unresolved: a fixture could not be up (c/test_fixture.h); a
+        // child's parent marks it, from the record, so the child's checks
+        // carry no second failure
+        if (_mark == D_TEST_MARK_UNRESOLVED)
+        {
+            test_run_unresolve(*tally,
+                               "unresolved: " + reason);
+
+            return;
         }
 
         // expected to fail: settled when the test finishes
@@ -2197,6 +2271,14 @@ NS_INTERNAL
             ( (_tally.failed.load(std::memory_order_relaxed) != 0) ||
               (_tally.checks.load(std::memory_order_relaxed) == 0) );
 
+        // unresolved: skipped or failed already
+        if (_tally.unresolved)
+        {
+            _tally.outcome = D_TEST_OUTCOME_UNRESOLVED;
+
+            return;
+        }
+
         // not applying here
         if (_tally.unsupported)
         {
@@ -2505,6 +2587,7 @@ NS_INTERNAL
         const std::size_t           updated  = d_test_suite_updated_count();
         const bool                  paused   = d_test_suite_paused(nullptr);
         const std::size_t           changes  = d_test_scope_changes();
+        dj_test_fixture* const      top      = d_test_fixtures_top();
 
         tally.records = &records;
         tally.view    = _view;
@@ -2517,9 +2600,11 @@ NS_INTERNAL
                                  tally);
         }
 
-        // its own changes undone, its cleanups run, and what it leaked
-        // judged here, where it was leaked; its directory is left for the
-        // parent, which notes a run with no checker
+        // the fixtures it set up, as nothing outlives it; its own changes
+        // undone, its cleanups run, and what it leaked judged here, where it
+        // was leaked; its directory is left for the parent, which notes a
+        // run with no checker
+        d_test_fixtures_unwind(top);
         d_test_scope_unwind(changes);
 
         if ( (_control.leaking) &&
@@ -3276,7 +3361,8 @@ run_test(
                                        tally);
     }
 
-    // its scope ends with it
+    // its fixtures and its scope end with it (c/test_fixture.h)
+    d_test_fixtures_end(D_TEST_FIXTURE_TEST);
     (void)d_test_scope_close(scope,
                              false,
                              D_TEST_SUITE_KEEP_TEMP_NEVER);
@@ -3664,6 +3750,13 @@ NS_INTERNAL
                                   _run,
                                   _control,
                                   returned);
+
+            // a child's unresolved test, marked here, stops the run with stop
+            if ( (_tally.unresolved) &&
+                 (_control.hook_failure == DTestHookFailure::stop) )
+            {
+                _control.stopped = true;
+            }
         }
 #endif  // D_TEST_SUITE_HAS_ISOLATE
 
@@ -4145,8 +4238,10 @@ NS_INTERNAL
             return false;
         }
 
-        // its scope ends, and the next one's opens, with every fake as new
-        // and a new leak mark
+        // its fixtures and its scope end, and the next one's opens, with
+        // every fake as new and a new leak mark
+        d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+
         const char* const dir  = d_test_scope_close(
                                      _depth,
                                      true,
@@ -4407,8 +4502,9 @@ NS_INTERNAL
         std::size_t leaks = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
         std::size_t scope = d_test_scope_open();
 
-        _control.leaking   = run_leak_check(_opts);
-        _control.leak_mark = leaks;
+        _control.leaking      = run_leak_check(_opts);
+        _control.leak_mark    = leaks;
+        _control.hook_failure = run_hook_failure(_opts);
 
         const bool        ran   = test_run_started(_test,
                                                    _scope,
@@ -4463,7 +4559,8 @@ NS_INTERNAL
         }
 
         // the block's after_each, for a test that ran, unless it ran between
-        // the test's attempts and failed there
+        // the test's attempts and failed there; then its fixtures, before
+        // its scope and leaks are judged (c/test_fixture.h)
         if ( (ran)                     &&
              (!tally.after_each_done)  &&
              (!test_hook_held(_scope.block->after_each,
@@ -4479,6 +4576,8 @@ NS_INTERNAL
                           nullptr,
                           0);
         }
+
+        d_test_fixtures_end(D_TEST_FIXTURE_TEST);
 
         // a test that returned past its limit fails; isolation holds its own
         if ( (ran)                                &&
@@ -4877,7 +4976,10 @@ NS_INTERNAL
                              block_last,
                              _module_last);
 
-        // its teardown, when its setup ran and held and a test of it ended
+        // its fixtures, then its teardown, when its setup ran and held and a
+        // test of it ended
+        d_test_fixtures_end(D_TEST_FIXTURE_BLOCK);
+
         if ( (block_owed)      &&
              (block_last.any)  &&
              (!test_hook_held(b.teardown)) )
@@ -5066,7 +5168,9 @@ run_module_tests(
                                  module_last);
     }
 
-    // the module's teardown, likewise
+    // its fixtures, then the module's teardown, likewise
+    d_test_fixtures_end(D_TEST_FIXTURE_MODULE);
+
     if ( (module_owed)      &&
          (module_last.any)  &&
          (!internal::test_hook_held(_module.teardown)) )
@@ -8020,7 +8124,10 @@ NS_INTERNAL
                       _summary);
         }
 
-        // the session's end, and the JUnit report written with it
+        // the run's fixtures end (c/test_fixture.h); then the session's,
+        // and the JUnit report written with it
+        d_test_fixtures_end(D_TEST_FIXTURE_RUN);
+
         {
             const dj_test_suite_event_session counts = session_counts(each);
 

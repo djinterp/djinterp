@@ -62,6 +62,7 @@ TABLE OF CONTENTS
     21. Tolerances and matchers
     22. Retries and quarantine
     23. Fakes
+    24. Fixtures
 3.  SPEC
     ----
     1.  The provider
@@ -429,6 +430,12 @@ bool d_tests_test_suite_fake_calls(void);
 bool d_tests_test_suite_fake_resets(void);
 
 bool d_tests_test_suite_fake_runner(void);
+
+// 2.24   Fixtures
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_fixture_scopes(void);
+
+bool d_tests_test_suite_fixture_unresolved(void);
 
 
 //==============================================================================
@@ -861,6 +868,17 @@ dj_internal_tests_test_suite_fake_rows[] =
                 "the runner's resets before each test and attempt")
 };
 
+// dj_internal_tests_test_suite_fixture_rows
+//   constant: the fixtures block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_fixture_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_fixture_scopes,
+                "fixtures set up and torn down in their scopes"),
+    D_TEST_CASE(d_tests_test_suite_fixture_unresolved,
+                "tests a fixture could not be up for")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -994,7 +1012,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "fakes of functions, and their resets",
       dj_internal_tests_test_suite_fake_rows,
       sizeof(dj_internal_tests_test_suite_fake_rows) /
-          sizeof(dj_internal_tests_test_suite_fake_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_fake_rows[0]) },
+    { "fixture",
+      "named fixtures in their scopes, and unresolved tests",
+      dj_internal_tests_test_suite_fixture_rows,
+      sizeof(dj_internal_tests_test_suite_fixture_rows) /
+          sizeof(dj_internal_tests_test_suite_fixture_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module
