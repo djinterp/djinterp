@@ -44,6 +44,20 @@ if (BUILD_TESTING)
     endif()
 endif()
 
+#   The same suite in jobs whose workers are the program run again
+# (c/test_child.h, --child=exec), as Windows' always are: each worker runs
+# the suite again and takes its tests by where they were written.
+if (BUILD_TESTING AND (NOT WIN32))
+    add_test(NAME              test_suite_tests_jobs_exec
+             COMMAND           test_suite_tests --jobs=4 --child=exec
+             WORKING_DIRECTORY "$<TARGET_FILE_DIR:test_suite_tests>")
+    get_test_property(test_suite_tests LABELS _labels)
+    if (_labels)
+        set_tests_properties(test_suite_tests_jobs_exec PROPERTIES
+                             LABELS "${_labels}")
+    endif()
+endif()
+
 #   The same suite built with worker threads (c/test_jobs.h), which need
 # c/sync's threads: its jobs block runs inner modules in them.
 djinterp_add_test_executable(test_suite_threads_tests

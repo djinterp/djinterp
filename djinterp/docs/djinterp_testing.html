@@ -3451,21 +3451,37 @@ the default, so a run is as it was until it asks; a build that wants more
 by default sets the knob. <code>d_test_jobs</code> says how many a run's
 options take, in which mode, and why one when they ask for more: a
 listing (<code>--list</code>, <code>--list-probes</code>),
-<code>--break</code>, or a mode the build leaves out. Such a run says so
-first and runs one test at a time.</p>
+<code>--break</code>, a mode the build leaves out, or on Windows a run
+inside a test that asks for processes. Such a run says so first and runs
+one test at a time.</p>
 <p><strong>How they run.</strong> <code>--jobs-mode=</code>
 (<code>jobs_mode</code>, <code>D_CFG_TEST_JOBS_MODE</code>):
-<code>pool</code> (<code>D_TEST_JOBS_POOL</code>), worker processes forked
+<code>pool</code> (<code>D_TEST_JOBS_POOL</code>), worker processes started
 once, each handed a test at a time; <code>child</code>
 (<code>D_TEST_JOBS_CHILD</code>), a process for each test, N at a time,
-which costs a fork and its module's and block's hooks for every test;
+which costs a process and its module's and block's hooks for every test;
 <code>thread</code> (<code>D_TEST_JOBS_THREAD</code>), threads of the one
 process, where the build has them (below); and <code>auto</code>, the
-default, a pool where the platform can fork.
+default, a pool.
 Worker processes are built on a system that forks: the Unix, Apple and
-BSD systems, and Android (<code>D_TEST_SUITE_HAS_JOBS</code>;
-<code>D_CFG_TEST_JOBS_PROCESSES</code> 0 leaves them out). On Windows and
-WebAssembly a run takes one job.</p>
+BSD systems, and Android; and on Windows (<code>D_TEST_SUITE_HAS_JOBS</code>;
+<code>D_CFG_TEST_JOBS_PROCESSES</code> 0 leaves them out). On WebAssembly
+a run takes one job.</p>
+<p><strong>Workers run again.</strong> A worker process is a fork of the
+run, or the program run again as a worker for it (12.32): always on
+Windows, and elsewhere where the run asks it (<code>--child=exec</code>).
+The program run again, the same program with the same arguments, plans
+nothing of its own: it passes by the runs before its own, and takes each
+test its parent hands it by where the test was written, its module's,
+block's and row's places, so a shuffled or failures-first run hands it the
+same tests a fork's worker would take. It makes its directory in the
+run's, as a fork's worker does. On Windows a worker is ended with its
+job, so what its tests started ends with it; a crash fails its test by
+its exception's name, and an abort, which the worker tells its parent
+first, as POSIX's signal (<code>crashed: signal 22 (abort)</code>). A
+run inside a test does not take such workers, as the program run again
+would find the program's own run, not the test's: it forks them where it
+can, and on Windows takes one job.</p>
 <p><strong>Hooks.</strong> Any test goes to any worker. A worker runs a
 module's and a block's setup before the first test it takes from them,
 and their teardown when it is done with them, so each runs once in each
@@ -3503,8 +3519,10 @@ worker ran under it.</p>
 <p><strong>Limits, crashes and stops.</strong> A worker tells the run
 when its test's function, and each attempt of it, starts and returns, so
 a test past its limit is killed with its worker process (<code>timed out:
-killed at its N ms limit</code>), and a crash ends one test
-(<code>crashed: signal N</code>); a new worker takes the next. A worker
+killed at its N ms limit</code>), on Windows with its job, its own
+children with it; and a crash ends one test (<code>crashed: signal
+N</code>, on Windows by its exception's name); a new worker takes the
+next. A worker
 thread's are below. A worker that cannot be
 started leaves its tests to the others, and a test none could take
 fails (<code>no worker could be started for it</code>). A stop
@@ -3531,7 +3549,18 @@ apart as both faces do: <code>d_test_scope_worker_begin</code> in each
 worker just after the fork and <code>d_test_scope_worker_end</code> at its
 end, <code>d_test_scope_worker_lost</code> in the parent when a worker is
 gone, and <code>d_test_scope_workers_ended</code> once they all are
-(<code>test_scope.h</code>).</p>
+(<code>test_scope.h</code>). Its workers run again as the C face's do: a
+run counts itself with <code>d_test_child_run_begins</code>, starts a
+worker with <code>d_test_child_worker_start</code> and ends it with
+<code>d_test_child_worker_end</code>; in the program run again,
+<code>d_test_child_worker_for</code> names the run and the module it works
+for, and <code>d_test_child_worker</code> gives its lines and makes its
+directory (<code>test_child.h</code>). A task names its test by where it
+was written, which a run's arranged copies remember
+(<code>DTestArranged</code>), so only a run the face's runners make has
+workers run again: a module run of the caller's own,
+<code>run_module_tests</code> called itself, forks its workers, and on
+Windows runs one at a time unless its workers are threads.</p>
 <p><strong>Threads.</strong> A build that sets
 <code>D_CFG_TEST_JOBS_THREADS</code> to 1 (0 by default) links c/sync's
 threads, as the watchdog's build does, and has worker threads where its
@@ -4175,7 +4204,8 @@ the system has fork, or the program run again for the test
 Windows has no fork, so its child is always the program run again;
 elsewhere fork is the default, and <code>--child=exec</code> (the option
 <code>child</code>, <code>D_CFG_TEST_CHILD</code> 1) runs the program
-again there too, a child with none of the run's threads or state.</p>
+again there too, a child with none of the run's threads or state. The
+same choice makes <code>--jobs</code>' worker processes (12.26).</p>
 <p><strong>The program run again.</strong> It is the same program with
 the same arguments, which a runner keeps
 (<code>d_test_run_modules</code>, <code>run_argv</code>, or
@@ -4794,7 +4824,11 @@ Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27:
 <code>_isolate_start</code>,
 <code>d_test_child_tell</code> and <code>_send</code>, and on Windows
 <code>d_test_child_collect</code>, <code>_kill</code> and
-<code>_wait</code>; <code>d_test_exception_name</code> and
+<code>_wait</code>; <code>d_test_child_run_begins</code>,
+<code>d_test_child_worker_start</code>, <code>_worker_for</code>,
+<code>_worker</code>, <code>_worker_end</code> and
+<code>_worker_ended</code>, and on Windows <code>d_test_child_held</code>
+and <code>_nap</code>; <code>d_test_exception_name</code> and
 <code>_signal</code>, and
 <code>D_TEST_EXPECT_EXCEPTION_CODE</code>, <code>_REQUIRE_</code> and
 <code>_CHECK_</code>; <code>D_TEST_LEAK_CRT</code>; and the options'
@@ -4813,7 +4847,9 @@ options <code>clock_step</code>, <code>clock_rate</code> and
 Added 2027-01-01 (12.31), by the same ruling: a test's faults, the C
 face's functions, ended by the face's runner as a test's body ends.
 Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27: the
-option <code>child</code> and <code>run_child</code>.</p>
+option <code>child</code> and <code>run_child</code>; and
+<code>DTestArranged</code>, which a run's arranged copies keep for its
+workers run again (12.26).</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

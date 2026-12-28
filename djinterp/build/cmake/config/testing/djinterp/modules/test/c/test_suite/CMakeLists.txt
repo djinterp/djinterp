@@ -23,10 +23,10 @@ djinterp_add_test_executable(c_test_suite_tests
     INCLUDES
         "${_tests_dir}")
 
-#   The same suite in jobs, four tests at a time (test_jobs.h), where the
-# platform forks workers; elsewhere it runs one at a time and says why. Its
-# tests keep their files and directories apart, so its verdicts are those of
-# the run one at a time.
+#   The same suite in jobs, four tests at a time (test_jobs.h), in worker
+# processes: forks, or on Windows the program run again; where none are
+# built it runs one at a time and says why. Its tests keep their files and
+# directories apart, so its verdicts are those of the run one at a time.
 if (BUILD_TESTING)
     add_test(NAME              c_test_suite_tests_jobs
              COMMAND           c_test_suite_tests --jobs=4
@@ -48,6 +48,20 @@ if (BUILD_TESTING)
     get_test_property(c_test_suite_tests LABELS _labels)
     if (_labels)
         set_tests_properties(c_test_suite_tests_exec PROPERTIES
+                             LABELS "${_labels}")
+    endif()
+endif()
+
+#   The same suite in jobs whose workers are the program run again
+# (test_child.h, --child=exec), as Windows' always are: each worker runs the
+# suite again and takes its tests by their places in the run's modules.
+if (BUILD_TESTING AND (NOT WIN32))
+    add_test(NAME              c_test_suite_tests_jobs_exec
+             COMMAND           c_test_suite_tests --jobs=4 --child=exec
+             WORKING_DIRECTORY "$<TARGET_FILE_DIR:c_test_suite_tests>")
+    get_test_property(c_test_suite_tests LABELS _labels)
+    if (_labels)
+        set_tests_properties(c_test_suite_tests_jobs_exec PROPERTIES
                              LABELS "${_labels}")
     endif()
 endif()

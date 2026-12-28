@@ -526,12 +526,14 @@ struct dj_ostream;
 //   constant: 1 when worker processes are built for a run's jobs
 // (test_jobs.h): asked for (D_CFG_TEST_JOBS_PROCESSES, the default), on a
 // system that forks (the Unix, Apple and BSD systems, and Android), whose
-// headers show their POSIX calls. A strict ISO build on Linux names its
+// headers show their POSIX calls, or on Windows, where a worker is the
+// program run again (test_child.h). A strict ISO build on Linux names its
 // level, as djinterp's own build does (_XOPEN_SOURCE=700). Elsewhere, and on
-// Windows and WebAssembly, a run takes one job and says why.
-#if ( (D_INTERNAL_TEST_SUITE_JOBS_PROCESSES != 0)       &&                    \
-      (D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID))  &&                    \
-      (D_INTERNAL_TEST_SUITE_SEES_POSIX) )
+// WebAssembly, a run takes one job and says why.
+#if ( (D_INTERNAL_TEST_SUITE_JOBS_PROCESSES != 0)           &&                \
+      ( ( (D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID)) &&                \
+          (D_INTERNAL_TEST_SUITE_SEES_POSIX) )              ||                \
+        defined(_WIN32) ) )
     #define D_TEST_SUITE_HAS_JOBS  1
 #else
     #define D_TEST_SUITE_HAS_JOBS  0

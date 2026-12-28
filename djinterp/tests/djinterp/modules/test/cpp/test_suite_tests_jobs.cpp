@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests_jobs.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./test_suite_tests.hpp"  // corresponding header
 
@@ -26,9 +26,20 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // run_module_tests
 
 
+// D_INTERNAL_TESTS_JOBS_INSIDE
+//   constant: 1 where a run inside a test takes worker processes: forks,
+// which Windows has none of; its workers are the program run again, which a
+// run inside a test cannot take. 0 elsewhere.
+#if ( D_TEST_SUITE_HAS_JOBS &&                                                \
+      !defined(_WIN32) )
+    #define D_INTERNAL_TESTS_JOBS_INSIDE 1
+#else
+    #define D_INTERNAL_TESTS_JOBS_INSIDE 0
+#endif  // the platform forks
+
 // D_INTERNAL_TESTS_JOBS_PID
 //   macro: the process's id, for the notes that say which process ran a
-// test; where worker processes are built, which is never on Windows.
+// test; where a run inside a test takes worker processes, never on Windows.
 #if D_TEST_SUITE_HAS_JOBS
     #if !defined(_WIN32)
         // std
@@ -107,7 +118,8 @@ tests_suite_jobs_cpp_options()
     return true;
 }
 
-#if D_INTERNAL_TEST_JOBS_ANY
+#if ( D_INTERNAL_TESTS_JOBS_INSIDE ||                                         \
+      D_TEST_SUITE_HAS_JOB_THREADS )
 
 // the inner runs' helpers, for worker processes and worker threads
 //------------------------------------------------------------------------------
@@ -269,7 +281,7 @@ suite_inner_jobs_said(
     return false;
 }
 
-#endif  // D_INTERNAL_TEST_JOBS_ANY
+#endif  // a run inside a test takes workers
 
 #if D_TEST_SUITE_HAS_JOBS
 #if !defined(_WIN32)
@@ -634,10 +646,12 @@ tests_suite_jobs_cpp_child()
 
 #else
 
+// Windows' worker processes are the program run again, which a run inside
+// a test cannot take
 bool
 tests_suite_jobs_cpp_pool()
 {
-    D_TEST_SKIP("worker processes are not built here");
+    D_TEST_SKIP("a run inside a test takes no worker processes on Windows");
 
     return true;
 }
@@ -645,7 +659,7 @@ tests_suite_jobs_cpp_pool()
 bool
 tests_suite_jobs_cpp_child()
 {
-    D_TEST_SKIP("worker processes are not built here");
+    D_TEST_SKIP("a run inside a test takes no worker processes on Windows");
 
     return true;
 }
@@ -779,9 +793,9 @@ suite_inner_jobs_moved(
     D_TEST_EXPECT(::djinterp::test::internal::test_jobs_count(_opts,
                                                               mode,
                                                               why) ==
-                  ( (D_TEST_SUITE_HAS_JOBS) ? _jobs : 1u ));
+                  ( (D_INTERNAL_TESTS_JOBS_INSIDE) ? _jobs : 1u ));
     D_TEST_EXPECT(why.find(_why) != std::string::npos);
-    D_TEST_EXPECT( (!D_TEST_SUITE_HAS_JOBS) ||
+    D_TEST_EXPECT( (!D_INTERNAL_TESTS_JOBS_INSIDE) ||
                    (mode == ::djinterp::test::DTestJobsMode::pool) );
 
     return;

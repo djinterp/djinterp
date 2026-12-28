@@ -563,6 +563,8 @@ bool d_tests_test_suite_child_option(void);
 
 bool d_tests_test_suite_child_strays(void);
 
+bool d_tests_test_suite_child_workers(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -1173,7 +1175,9 @@ dj_internal_tests_test_suite_child_rows[] =
     D_TEST_CASE(d_tests_test_suite_child_option,
                 "--child's names, its default, and who can run again"),
     D_TEST_CASE(d_tests_test_suite_child_strays,
-                "run again, a check its test does not reach fails")
+                "run again, a check its test does not reach fails"),
+    D_TEST_CASE(d_tests_test_suite_child_workers,
+                "a runner's workers' calls, and how a lost one ended")
 };
 
 // dj_internal_tests_test_suite_life_rows

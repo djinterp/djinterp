@@ -6,13 +6,16 @@
 *   --jobs=N runs N tests at a time, and --jobs=auto as many as the machine
 * has cores (d_test_cores). One is the default, so a run is as it was until
 * it asks. How they run is the run's to choose (--jobs-mode): a pool of
-* worker processes forked once, each handed a test at a time
+* worker processes started once, each handed a test at a time
 * (D_TEST_JOBS_POOL); a child process for each test, N at a time
 * (D_TEST_JOBS_CHILD); or threads of the one process (D_TEST_JOBS_THREAD),
 * where every test must be safe to run beside the others. D_TEST_JOBS_AUTO,
-* the default, takes the pool where the platform can fork; where it cannot,
-* the run takes one job and says so, since threads change what a test may
-* share, and are for a run that asks for them.
+* the default, takes the pool where worker processes are built; where they
+* are not, the run takes one job and says so, since threads change what a
+* test may share, and are for a run that asks for them. A worker process is
+* a fork of the run, or the program run again as a worker for it, always on
+* Windows and elsewhere by --child=exec (test_child.h), which takes its
+* tests by where they were written.
 *   In threads, DTest's own state is each thread's own: its suite, the test it
 * runs, where that test's checks go, its scopes and their directories, and
 * its stack of fixtures set up. What is the whole process's stays shared:
@@ -80,7 +83,7 @@
 * path:      /inc/djinterp/modules/test/c/test_jobs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -129,12 +132,12 @@ TABLE OF CONTENTS
 // 1.2    How they run
 //------------------------------------------------------------------------------
 // D_TEST_JOBS_AUTO
-//   constant: a pool of worker processes where the platform can fork;
-// elsewhere one job.
+//   constant: a pool of worker processes where they are built; elsewhere one
+// job.
 #define D_TEST_JOBS_AUTO    0
 
 // D_TEST_JOBS_POOL
-//   constant: worker processes forked once, each handed a test at a time.
+//   constant: worker processes started once, each handed a test at a time.
 #define D_TEST_JOBS_POOL    1
 
 // D_TEST_JOBS_CHILD

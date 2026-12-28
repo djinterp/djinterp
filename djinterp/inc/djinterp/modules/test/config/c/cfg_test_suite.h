@@ -680,8 +680,8 @@
 
 // D_CFG_TEST_JOBS_PROCESSES
 //   brief: build worker processes for a run's jobs (1, the default), or
-// leave them out (0). Only where fork exists: on Windows they are never
-// built.
+// leave them out (0). Built where fork exists, and on Windows, where a
+// worker is the program run again.
 #ifndef D_CFG_TEST_JOBS_PROCESSES
     #define D_CFG_TEST_JOBS_PROCESSES 1
 #endif  // D_CFG_TEST_JOBS_PROCESSES
@@ -1162,7 +1162,7 @@
 
 // D_INTERNAL_TEST_SUITE_JOBS_PROCESSES
 //   brief: whether worker processes are asked for; test_suite.h builds them
-// only where fork exists.
+// where fork exists, and on Windows.
 #define D_INTERNAL_TEST_SUITE_JOBS_PROCESSES                                   \
     D_CFG_NORM(D_CFG_TEST_JOBS_PROCESSES)
 

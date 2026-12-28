@@ -4,9 +4,11 @@
 * test_child.h, through test_suite.h's suite: a test's child process, a fork
 * or the program run again. Windows' structured exceptions named, and the
 * signals they stand for; --child's names; an ending checked by its exception
-* code; and the program run again for an ending that goes another way in its
-* test, which fails the check, saying so. The suite's other ending checks run
-* in the program run again where it is run with --child=exec, and on Windows.
+* code; the program run again for an ending that goes another way in its
+* test, which fails the check, saying so; and a runner's workers' calls. The
+* suite's other ending checks run in the program run again where it is run
+* with --child=exec, and on Windows, as its tests do in workers run again
+* when it is run in jobs so.
 *
 *
 * requires:  C17
@@ -25,7 +27,10 @@
 #if defined(_WIN32)
     // windows
     #include <windows.h>  // RaiseException, EXCEPTION_NONCONTINUABLE
-#endif  // _WIN32
+#elif D_TEST_SUITE_HAS_JOBS
+    // posix
+    #include <unistd.h>  // fork, _exit, pause
+#endif  // the platform
 
 
 // the inner tests' helpers
@@ -272,6 +277,130 @@ d_tests_test_suite_child_strays(void)
                         report,
                         "the program run again did not reach this check")) );
     free(report);
+
+    return true;
+}
+
+/*
+d_tests_test_suite_child_workers
+  A runner's workers' calls, from inside a test.
+  Tests the following:
+  - inside a test, a run's ordinal is the run's, the same each time
+  - this process is no worker run again: d_test_child_worker_for and
+    d_test_child_worker say so
+  - a run inside a test starts no worker run again
+  - how a worker that ended without its result ended: on Windows by its
+    exception's name, or in words of its own; elsewhere a worker ended,
+    crashed by its signal, killed by SIGKILL, or left without its result
+*/
+bool
+d_tests_test_suite_child_workers(void)
+{
+    const unsigned run      = d_test_child_run_begins();
+    unsigned       ran      = 0u;
+    unsigned       part     = 0u;
+    int            in       = -1;
+    int            out      = -1;
+    intptr_t       process  = -1;
+    intptr_t       job      = -1;
+    long           pid      = 0;
+    char           how[96]  = {0};
+    char           want[96] = {0};
+
+    D_TEST_EXPECT(run != 0u);
+    D_TEST_EXPECT(d_test_child_run_begins() == run);
+    D_TEST_EXPECT(!d_test_child_worker_for(&ran,
+                                           &part));
+    D_TEST_EXPECT(!d_test_child_worker(&ran,
+                                       &part,
+                                       &in,
+                                       &out));
+    D_TEST_EXPECT(!d_test_child_worker_start(0u,
+                                             &process,
+                                             &job,
+                                             &pid,
+                                             &in,
+                                             &out));
+
+#if defined(_WIN32)
+    d_test_child_worker_ended((int)0xC0000005u,
+                              how,
+                              sizeof(how));
+    D_TEST_EXPECT(strcmp(how,
+                         "crashed: an access violation (exception "
+                         "0xC0000005)") == 0);
+    d_test_child_worker_ended(3,
+                              how,
+                              sizeof(how));
+    D_TEST_EXPECT(strcmp(how,
+                         "its worker ended without its result") == 0);
+    (void)want;
+#elif D_TEST_SUITE_HAS_JOBS
+    {
+        // a worker that crashes, one that leaves, and one killed
+        const pid_t crashed = fork();
+
+        if (crashed == 0)
+        {
+            abort();
+        }
+
+        D_TEST_REQUIRE(crashed > 0);
+        d_test_child_worker_ended(d_test_child_worker_end((intptr_t)crashed,
+                                                          -1,
+                                                          false),
+                                  how,
+                                  sizeof(how));
+        (void)snprintf(want,
+                       sizeof(want),
+                       "crashed: signal %d",
+                       SIGABRT);
+        D_TEST_EXPECT(strcmp(how,
+                             want) == 0);
+
+        const pid_t left = fork();
+
+        if (left == 0)
+        {
+            _exit(3);
+        }
+
+        D_TEST_REQUIRE(left > 0);
+        d_test_child_worker_ended(d_test_child_worker_end((intptr_t)left,
+                                                          -1,
+                                                          false),
+                                  how,
+                                  sizeof(how));
+        D_TEST_EXPECT(strcmp(how,
+                             "its worker ended without its result") == 0);
+
+        const pid_t hung = fork();
+
+        if (hung == 0)
+        {
+            for (;;)
+            {
+                (void)pause();
+            }
+        }
+
+        D_TEST_REQUIRE(hung > 0);
+        d_test_child_worker_ended(d_test_child_worker_end((intptr_t)hung,
+                                                          -1,
+                                                          true),
+                                  how,
+                                  sizeof(how));
+        (void)snprintf(want,
+                       sizeof(want),
+                       "crashed: signal %d",
+                       SIGKILL);
+        D_TEST_EXPECT(strcmp(how,
+                             want) == 0);
+    }
+#else
+    (void)how;
+    (void)want;
+#endif  // the platform
 
     return true;
 }

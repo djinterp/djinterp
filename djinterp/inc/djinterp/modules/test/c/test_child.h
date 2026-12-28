@@ -85,6 +85,7 @@ TABLE OF CONTENTS
     2.  Exceptions
     3.  A runner's tests
     4.  A runner's isolated tests
+    5.  A runner's workers
 3.  MACROS
     ------
     1.  D_TEST_EXPECT_EXCEPTION_CODE
@@ -456,6 +457,144 @@ d_test_child_wait(
     intptr_t _process,
     intptr_t _job
 );
+#endif  // _WIN32
+
+// 2.5    A runner's workers
+//------------------------------------------------------------------------------
+// A jobs run's worker process (test_jobs.h) is a fork, or the program run
+// again as a worker for the run (--child=exec, and always on Windows): the
+// same program with the same arguments, which plans nothing of its own and
+// runs the tests its parent hands it by their places in the run's modules.
+// Only the program's own runs take such workers: a run inside a test forks
+// them, and on Windows takes one job.
+// A runner of another's, as the C++ face is, counts its runs and starts and
+// ends its workers through these.
+
+/**
+ * @brief A runner's run begins: outside every test, the next ordinal, which
+ *        names the run to a worker run again for it; inside one, the run
+ *        it is in.
+ *
+ * @return the run's ordinal, from 1.
+ */
+unsigned
+d_test_child_run_begins(void);
+
+/**
+ * @brief Starts the program again as a worker for the run under way (its
+ *        ordinal, d_test_child_run_begins): its input the null device, its
+ *        output the run's, two pipes between it and its parent. Refused for
+ *        a run inside a test, which the program run again would not find.
+ *
+ * @param[in]  _part     the part of the run it works on: the C++ face's
+ *                       module's place; 0 for the C face's.
+ * @param[out] _process  receives the worker: a pid, or a HANDLE.
+ * @param[out] _job      receives its job (Windows), or -1.
+ * @param[out] _pid      receives its process's id, which names its
+ *                       directory in the run's (test_scope.h).
+ * @param[out] _to       receives the tasks' pipe's writing end, a
+ *                       descriptor.
+ * @param[out] _from     receives the results' pipe's reading end, a
+ *                       descriptor.
+ * @return `true` when it started.
+ */
+bool
+d_test_child_worker_start(
+    unsigned  _part,
+    intptr_t* _process,
+    intptr_t* _job,
+    long*     _pid,
+    int*      _to,
+    int*      _from
+);
+
+/**
+ * @brief Whether this process is the program run again as a jobs run's
+ *        worker, and for which run and part, asked at a run outside its
+ *        tests, before it works; it takes nothing.
+ *
+ * @param[out] _run   receives the run's ordinal.
+ * @param[out] _part  receives the part.
+ * @return `true` in such a worker, there.
+ */
+bool
+d_test_child_worker_for(
+    unsigned* _run,
+    unsigned* _part
+);
+
+/**
+ * @brief In the program run again as a worker, the first call: the run it
+ *        works for, the part it works on and its lines to the parent; its
+ *        own directory in the run's is begun (test_scope.h).
+ *
+ * @param[out] _run   receives the run's ordinal.
+ * @param[out] _part  receives the part.
+ * @param[out] _in    receives the tasks' pipe's reading end, a descriptor.
+ * @param[out] _out   receives the results' pipe's writing end, a
+ *                    descriptor.
+ * @return `true` in such a worker; `false` elsewhere, and at a second call.
+ */
+bool
+d_test_child_worker(
+    unsigned* _run,
+    unsigned* _part,
+    int*      _in,
+    int*      _out
+);
+
+/**
+ * @brief Ends a worker process, a fork or the program run again: killed
+ *        first where asked, waited for, and freed. Its pipes are the
+ *        caller's to close.
+ *
+ * @param[in] _process  the worker: a pid, or a HANDLE.
+ * @param[in] _job      its job, or -1.
+ * @param[in] _kill     whether it is killed first.
+ * @return how it ended: a status as waitpid gives it, or on Windows its
+ *         exit code.
+ */
+int
+d_test_child_worker_end(
+    intptr_t _process,
+    intptr_t _job,
+    bool     _kill
+);
+
+/**
+ * @brief How a worker process that ended without its test's result ended,
+ *        in the words a lost test's failure says.
+ *
+ * @param[in]  _status  as d_test_child_worker_end gave it.
+ * @param[out] _how     receives the words.
+ * @param[in]  _size    their room.
+ */
+void
+d_test_child_worker_ended(
+    int    _status,
+    char*  _how,
+    size_t _size
+);
+
+#if defined(_WIN32)
+/**
+ * @brief The bytes a worker's pipe holds now, without waiting: Windows waits
+ *        on no anonymous pipe, so its parent looks every few milliseconds.
+ *
+ * @param[in] _fd  the pipe's reading end, a descriptor.
+ * @return how many; -1 when the pipe is broken, its worker gone.
+ */
+long
+d_test_child_held(
+    int _fd
+);
+
+/**
+ * @brief Waits the few milliseconds between looks at the workers' pipes,
+ *        past any test's clock.
+ */
+void
+d_test_child_nap(void);
 #endif  // _WIN32
 
 D_EXTERN_C_END

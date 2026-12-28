@@ -316,7 +316,9 @@
 // handles, or POSIX's descriptors and environment
 #if defined(_WIN32)
     // windows
-    #include <io.h>  // _open_osfhandle, _get_osfhandle, _dup2, _fileno
+    #include <fcntl.h>  // _O_BINARY, _O_RDONLY, _O_WRONLY
+    #include <io.h>     // _open_osfhandle, _get_osfhandle, _dup2, _fileno,
+                        // _read, _write, _close
 #elif D_TEST_SUITE_HAS_WATCH
     // posix
     #include <fcntl.h>  // open, fcntl, O_CLOEXEC, FD_CLOEXEC
@@ -657,7 +659,22 @@ struct dj_internal_test_suite_plan
     struct dj_internal_test_suite_task* tasks;
     size_t                              count;
     size_t                              capacity;
+    const struct dj_test_module_spec* const*
+                                        modules;       // the run's, by
+    size_t                              module_count;  // which a worker run
+                                                       // again finds a task
 };
+
+#if D_TEST_SUITE_HAS_JOBS
+// whether a test of the run's own is under way, section 31's
+static bool d_internal_test_child_in_test(void);
+// a worker run again's run, section 25's, which the runner asks first
+static bool d_internal_test_suite_worker_run(
+                unsigned,
+                const struct dj_test_suite_options*,
+                const struct dj_test_module_spec* const*,
+                size_t);
+#endif  // D_TEST_SUITE_HAS_JOBS
 
 // the jobs run's own, section 25's, which the spec walk and the run call
 static bool d_internal_test_suite_jobs_plan(struct dj_test_suite*,
@@ -7746,9 +7763,54 @@ d_test_suite_set_check_sink(
 #endif  // D_TEST_SUITE_HAS_ISOLATE || D_INTERNAL_TEST_SUITE_ANY_JOBS
 
 #if ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS )
-#if !defined(_WIN32)
-    // a run's workers are fork's, and isolation's forks; this says
-    // so where check_crt_calls reads it
+#if defined(_WIN32)
+#if D_TEST_SUITE_HAS_JOBS
+    // a run's workers on Windows are the program run again, their pipes
+    // the runtime's descriptors over the handles
+
+    /**
+     * @brief Writes all of a buffer to a descriptor.
+     *
+     * @param[in] _fd      the descriptor.
+     * @param[in] _bytes   the bytes.
+     * @param[in] _length  how many.
+     * @return `true` when all were written.
+     */
+    static
+    bool
+    d_internal_test_suite_write_all(
+        int         _fd,
+        const void* _bytes,
+        size_t      _length
+    )
+    {
+        const char* at = (const char*)_bytes;
+
+        // until every byte is written, or the descriptor fails
+        while (_length != 0u)
+        {
+            const unsigned int chunk = (_length > 0x10000000u)
+                                           ? 0x10000000u
+                                           : (unsigned int)_length;
+            const int          wrote = _write(_fd,
+                                              at,
+                                              chunk);
+
+            if (wrote <= 0)
+            {
+                return false;
+            }
+
+            at      += wrote;
+            _length -= (size_t)wrote;
+        }
+
+        return true;
+    }
+#endif  // D_TEST_SUITE_HAS_JOBS
+#else
+    // a run's workers are fork's, or the program run again, and
+    // isolation's forks; this says so where check_crt_calls reads it
 
     /**
      * @brief Writes all of a buffer to a descriptor.
@@ -7792,7 +7854,7 @@ d_test_suite_set_check_sink(
         return true;
     }
 
-#endif  // !defined(_WIN32)
+#endif  // _WIN32
 #endif  // D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS
 
 #if D_TEST_SUITE_HAS_ISOLATE
@@ -13589,7 +13651,8 @@ d_internal_test_suite_add_modules(
 
 #if D_INTERNAL_TEST_SUITE_ANY_JOBS
     // a jobs run collects its tests as the modules are walked
-    struct dj_internal_test_suite_plan plan = { NULL, 0, 0 };
+    struct dj_internal_test_suite_plan plan = { NULL, 0, 0, _modules,
+                                                _count };
 
     _suite->jobs_plan = (jobs > 1u) ? &plan : NULL;
 #else
@@ -14498,6 +14561,122 @@ d_internal_test_suite_listed(
     return -1;
 }
 
+/**
+ * @brief A runner's run once its options are had and its report's output
+ *        open: a watch begun, the state file read, a list or the runs, the
+ *        state written, a repeated run's totals, and a watch's wait.
+ *
+ * @param[in]     _argc     the program's argument count.
+ * @param[in]     _argv     its arguments.
+ * @param[in]     _title    the report's heading, or `NULL`.
+ * @param[in]     _modules  the modules.
+ * @param[in]     _count    how many.
+ * @param[in,out] _options  the run's options.
+ * @param[in,out] _out      the report's output, closed here.
+ * @return the exit code, as d_test_run_modules gives it.
+ */
+static
+int
+d_internal_test_suite_run_prepared(
+    int                                      _argc,
+    char**                                   _argv,
+    const char*                              _title,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count,
+    struct dj_test_suite_options*            _options,
+    struct dj_test_suite_out*                _out
+)
+{
+    // a watch sees what it watches as the run starts, and passes over the
+    // report's file, which the run opened by its name (section 26)
+    struct dj_test_watch* const watch = d_test_watch_begin(_argc,
+                                                           _argv,
+                                                           _options);
+
+    d_internal_test_watch_own_name(watch,
+                                   _out->named);
+    const size_t           runs   = (_options->repeat != 0)
+                                        ? _options->repeat
+                                        : 1;
+    const uint32_t         seed   = (_options->shuffle)
+                                        ? d_test_seed(_options->seed)
+                                        : 0u;
+    struct dj_test_summary total  = {0};
+    size_t                 ran    = 0;
+    size_t                 failed = 0;
+    struct dj_test_state*  state  = NULL;
+
+    // a state file that cannot be read is left alone, and ends the run
+    if (!d_internal_test_suite_load_state(_options,
+                                          &state))
+    {
+        d_internal_test_suite_out_close(_out);
+        d_test_watch_free(watch);
+
+        return D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    const int listed = d_internal_test_suite_listed(_options,
+                                                    _out,
+                                                    state,
+                                                    _modules,
+                                                    _count,
+                                                    seed);
+
+    // a list, of the probes or of the tests, runs no test
+    if (listed >= 0)
+    {
+        return listed;
+    }
+
+    // the heading goes where the report goes
+    d_internal_test_suite_out_printf(_out,
+                                     "== %s ==\n",
+                                     (_title) ? _title : "tests");
+
+    const int ran_code = d_internal_test_suite_runs(_options,
+                                                    _out,
+                                                    _modules,
+                                                    _count,
+                                                    seed,
+                                                    state,
+                                                    &total,
+                                                    &ran,
+                                                    &failed);
+
+    // allocation failed
+    if (ran_code < 0)
+    {
+        d_test_state_free(state);
+        d_internal_test_suite_out_close(_out);
+        d_test_watch_free(watch);
+        fprintf(stderr,
+                "fatal: could not create the test suite\n");
+
+        return D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    const int code = d_internal_test_suite_save_state(state,
+                                                      _options->state,
+                                                      ran_code);
+
+    // a repeated run's totals
+    if (runs > 1)
+    {
+        d_internal_test_suite_print_runs(_out,
+                                         &total,
+                                         ran,
+                                         failed,
+                                         code);
+    }
+
+    d_internal_test_suite_out_close(_out);
+
+    // a watch waits for a change, then runs the program again
+    return d_test_watch_end(watch,
+                            code);
+}
+
 /*
 d_test_run_modules
   Every module is added even after one fails to record, so the report shows
@@ -14524,6 +14703,8 @@ d_test_run_modules(
     size_t                                   _count
 )
 {
+    // its ordinal, by which a worker run again knows its run (test_child.h)
+    const unsigned               ordinal = d_test_child_run_begins();
     struct dj_test_suite_options options = {0};
     struct dj_test_suite_out     out     = {0};
     const int                    early   =
@@ -14538,92 +14719,29 @@ d_test_run_modules(
         return early;
     }
 
-    // a watch sees what it watches as the run starts, and passes over the
-    // report's file, which the run opened by its name (section 26)
-    struct dj_test_watch* const watch = d_test_watch_begin(_argc,
-                                                           _argv,
-                                                           &options);
-
-    d_internal_test_watch_own_name(watch,
-                                   out.named);
-    const size_t           runs   = (options.repeat != 0) ? options.repeat : 1;
-    const uint32_t         seed   = (options.shuffle)
-                                        ? d_test_seed(options.seed)
-                                        : 0u;
-    struct dj_test_summary total  = {0};
-    size_t                 ran    = 0;
-    size_t                 failed = 0;
-    struct dj_test_state*  state  = NULL;
-
-    // a state file that cannot be read is left alone, and ends the run
-    if (!d_internal_test_suite_load_state(&options,
-                                          &state))
+#if D_TEST_SUITE_HAS_JOBS
+    // a jobs run's worker run again: a run before its own passes by; its
+    // own it works for, and ends there (section 25)
+    if (d_internal_test_suite_worker_run(ordinal,
+                                         &options,
+                                         _modules,
+                                         _count))
     {
         d_internal_test_suite_out_close(&out);
-        d_test_watch_free(watch);
 
-        return D_TEST_SUITE_EXIT_ERROR;
+        return D_TEST_SUITE_EXIT_PASSED;
     }
+#else
+    (void)ordinal;
+#endif  // D_TEST_SUITE_HAS_JOBS
 
-    const int listed = d_internal_test_suite_listed(&options,
-                                                    &out,
-                                                    state,
-                                                    _modules,
-                                                    _count,
-                                                    seed);
-
-    // a list, of the probes or of the tests, runs no test
-    if (listed >= 0)
-    {
-        return listed;
-    }
-
-    // the heading goes where the report goes
-    d_internal_test_suite_out_printf(&out,
-                                     "== %s ==\n",
-                                     (_title) ? _title : "tests");
-
-    const int ran_code = d_internal_test_suite_runs(&options,
-                                                    &out,
-                                                    _modules,
-                                                    _count,
-                                                    seed,
-                                                    state,
-                                                    &total,
-                                                    &ran,
-                                                    &failed);
-
-    // allocation failed
-    if (ran_code < 0)
-    {
-        d_test_state_free(state);
-        d_internal_test_suite_out_close(&out);
-        d_test_watch_free(watch);
-        fprintf(stderr,
-                "fatal: could not create the test suite\n");
-
-        return D_TEST_SUITE_EXIT_ERROR;
-    }
-
-    const int code = d_internal_test_suite_save_state(state,
-                                                      options.state,
-                                                      ran_code);
-
-    // a repeated run's totals
-    if (runs > 1)
-    {
-        d_internal_test_suite_print_runs(&out,
-                                         &total,
-                                         ran,
-                                         failed,
-                                         code);
-    }
-
-    d_internal_test_suite_out_close(&out);
-
-    // a watch waits for a change, then runs the program again
-    return d_test_watch_end(watch,
-                            code);
+    return d_internal_test_suite_run_prepared(_argc,
+                                              _argv,
+                                              _title,
+                                              _modules,
+                                              _count,
+                                              &options,
+                                              &out);
 }
 
 
@@ -18124,6 +18242,28 @@ d_test_scope_open(void)
     frame->made   = false;
 
     return dj_internal_test_scope.depth++;
+}
+
+/**
+ * @brief A worker run again takes its parent's run directory, a copy, before
+ *        it begins its own in it (d_test_scope_worker_begin); it never
+ *        removes it, its own taking its place as its base.
+ *
+ * @param[in] _base  the parent's run directory; may be `NULL`.
+ */
+static
+void
+d_internal_test_scope_take_base(
+    const char* _base
+)
+{
+    if ( (_base) &&
+         (!dj_internal_test_scope.base) )
+    {
+        dj_internal_test_scope.base = d_internal_test_scope_strdup(_base);
+    }
+
+    return;
 }
 
 #if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
@@ -29743,7 +29883,7 @@ d_internal_test_suite_jobs_threads(
         (_options->leak_check)
             ? "leak checks count the whole process"
         : (_options->timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE)
-            ? "isolation forks each test"
+            ? "isolation runs each test in a process of its own"
         : (d_test_leak_checker() == D_TEST_LEAK_LSAN)
             ? "LeakSanitizer checks the whole process"
             : NULL;
@@ -29757,6 +29897,26 @@ d_internal_test_suite_jobs_threads(
     (void)d_internal_test_suite_one_job(_why,
                                         _size,
                                         whole);
+
+#if ( D_TEST_SUITE_HAS_JOBS &&                                                \
+      defined(_WIN32) )
+    // Windows' worker processes are the program run again, which a run
+    // inside a test cannot take
+    if (d_internal_test_child_in_test())
+    {
+        if ( (_why) &&
+             (_size != 0u) )
+        {
+            (void)snprintf(_why,
+                           _size,
+                           "%s, and a run inside a test takes no worker "
+                           "processes on Windows",
+                           whole);
+        }
+
+        return 1u;
+    }
+#endif  // D_TEST_SUITE_HAS_JOBS and _WIN32
 
     // worker processes where they are built, else one job
     if (D_TEST_SUITE_HAS_JOBS)
@@ -29853,13 +30013,31 @@ d_test_jobs(
                                              D_INTERNAL_TEST_SUITE_NO_JOBS);
     }
 
+#if ( D_TEST_SUITE_HAS_JOBS &&                                                \
+      defined(_WIN32) )
+    // Windows' workers are the program run again, which would find the
+    // program's own run, not a test's
+    if ( ( (mode == D_TEST_JOBS_POOL) ||
+           (mode == D_TEST_JOBS_CHILD) ) &&
+         (d_internal_test_child_in_test()) )
+    {
+        return d_internal_test_suite_one_job(_why,
+                                             _size,
+                                             "a run inside a test takes no "
+                                             "worker processes on Windows, "
+                                             "where they are the program "
+                                             "run again");
+    }
+#endif  // D_TEST_SUITE_HAS_JOBS and _WIN32
+
     return jobs;
 }
 
 #if D_INTERNAL_TEST_SUITE_ANY_JOBS
-    // worker processes are fork's, so never Windows': their calls sit in
-    // branches of their own, which say so again where check_crt_calls reads
-    // it; worker threads are c/sync's, on every system
+    // worker processes are fork's, or the program run again (always so on
+    // Windows); POSIX's calls sit in branches of their own, which say so
+    // again where check_crt_calls reads it; worker threads are c/sync's, on
+    // every system
 
 // 25.2   A run's tasks
 //------------------------------------------------------------------------------
@@ -29905,6 +30083,11 @@ d_test_jobs(
 //   constant: a worker's message: what the teardowns after a test added to
 // it, once the worker left its block.
 #define D_INTERNAL_TEST_SUITE_JOB_LATE      6
+
+// D_INTERNAL_TEST_SUITE_JOB_ABORTED
+//   constant: a worker's message, run again on Windows: its test aborts,
+// whose exit code an exit's could be.
+#define D_INTERNAL_TEST_SUITE_JOB_ABORTED   7
 
 /**
  * @brief Collects a test of a jobs run, in place of opening and running it.
@@ -30115,11 +30298,19 @@ d_internal_test_suite_hand_order(
 // run's lock guards.
 struct dj_internal_test_suite_line
 {
-    int                                 fd;    // a pipe's end; -1 for a
-                                               // thread's
-    struct dj_internal_test_suite_mail* mail;  // a thread's; NULL for a pipe
-    bool                                up;    // the worker's way to its
-                                               // parent
+    int                                 fd;       // a pipe's end; -1 for a
+                                                  // thread's
+    struct dj_internal_test_suite_mail* mail;     // a thread's; NULL for a
+                                                  // pipe
+    bool                                up;       // the worker's way to its
+                                                  // parent
+    const struct dj_test_module_spec* const*
+                                        modules;  // a worker run again's
+                                                  // tasks' line: the
+                                                  // program's modules, which
+                                                  // the tasks name by their
+                                                  // places; NULL elsewhere
+    size_t                              count;    // how many
 };
 
 #if D_TEST_SUITE_HAS_JOB_THREADS
@@ -30151,7 +30342,50 @@ struct dj_internal_test_suite_mail
 #endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
+#if defined(_WIN32)
+/**
+ * @brief Reads all of a buffer from a descriptor, the runtime's over a
+ *        pipe's handle.
+ *
+ * @param[in]  _fd      the descriptor.
+ * @param[out] _bytes   the buffer.
+ * @param[in]  _length  how many.
+ * @return `true` when all were read; `false` at the end of the stream or on
+ *         an error.
+ */
+static
+bool
+d_internal_test_suite_read_all(
+    int    _fd,
+    void*  _bytes,
+    size_t _length
+)
+{
+    char* at = (char*)_bytes;
+
+    // until every byte is read, or the descriptor ends or fails
+    while (_length != 0u)
+    {
+        const unsigned int chunk = (_length > 0x10000000u)
+                                       ? 0x10000000u
+                                       : (unsigned int)_length;
+        const int          got   = _read(_fd,
+                                         at,
+                                         chunk);
+
+        // the other end closed, or a failure
+        if (got <= 0)
+        {
+            return false;
+        }
+
+        at      += got;
+        _length -= (size_t)got;
+    }
+
+    return true;
+}
+#else
 /**
  * @brief Reads all of a buffer from a descriptor.
  *
@@ -30200,7 +30434,7 @@ d_internal_test_suite_read_all(
 
     return true;
 }
-#endif  // !defined(_WIN32)
+#endif  // _WIN32
 #endif  // D_TEST_SUITE_HAS_JOBS
 
 /**
@@ -30242,11 +30476,9 @@ d_internal_test_suite_line_write(
 #endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
     return d_internal_test_suite_write_all(_line->fd,
                                            _bytes,
                                            _length);
-#endif  // !defined(_WIN32)
 #else
     (void)_bytes;
     (void)_length;
@@ -30316,11 +30548,9 @@ d_internal_test_suite_line_read(
 #endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
     return d_internal_test_suite_read_all(_line->fd,
                                           _bytes,
                                           _length);
-#endif  // !defined(_WIN32)
 #else
     (void)_bytes;
     (void)_length;
@@ -30646,9 +30876,63 @@ struct dj_internal_test_suite_job
 };
 
 /**
+ * @brief Puts a task's places in the run's modules: its module's among
+ *        them, its block's in the module, its row's in the block, -1 where
+ *        it has none there; by these a worker run again finds the test in
+ *        its own modules, the same program's.
+ *
+ * @param[in]     _plan  the plan, which knows the run's modules.
+ * @param[in]     _task  the task.
+ * @param[in,out] _out   the message.
+ */
+static
+void
+d_internal_test_suite_task_places(
+    const struct dj_internal_test_suite_plan* _plan,
+    const struct dj_internal_test_suite_task* _task,
+    struct dj_test_suite_writer*              _out
+)
+{
+    int32_t places[3] = { -1, -1, -1 };
+
+    for (size_t i = 0u; i < _plan->module_count; i++)
+    {
+        if (_plan->modules[i] == _task->module)
+        {
+            places[0] = (int32_t)i;
+
+            break;
+        }
+    }
+
+    // the block and the row inside their arrays, as the walk found them
+    if ( (places[0] >= 0)                         &&
+         (_task->block >= _task->module->blocks)  &&
+         (_task->block < (_task->module->blocks +
+                          _task->module->count)) )
+    {
+        places[1] = (int32_t)(_task->block - _task->module->blocks);
+
+        if ( (_task->row >= _task->block->tests)                &&
+             (_task->row < (_task->block->tests +
+                            _task->block->count)) )
+        {
+            places[2] = (int32_t)(_task->row - _task->block->tests);
+        }
+    }
+
+    d_internal_test_suite_put(_out,
+                              (const char*)places,
+                              sizeof(places));
+
+    return;
+}
+
+/**
  * @brief Sends a task to a worker: where its test is, as the parent's
- *        pointers, which a fork copies and a thread shares, whether it runs
- *        alone, and its name.
+ *        pointers, which a fork copies and a thread shares, and as its
+ *        places in the run's modules, which a worker run again takes;
+ *        whether it runs alone, and its name.
  *
  * @param[in] _line  the line to the worker.
  * @param[in] _plan  the plan.
@@ -30686,6 +30970,9 @@ d_internal_test_suite_job_hand(
     d_internal_test_suite_put(&out,
                               (const char*)&task->row,
                               sizeof(task->row));
+    d_internal_test_suite_task_places(_plan,
+                                      task,
+                                      &out);
     d_internal_test_suite_put_text(&out,
                                    task->name);
 
@@ -30700,6 +30987,52 @@ d_internal_test_suite_job_hand(
     free(out.text);
 
     return sent;
+}
+
+/**
+ * @brief A worker run again finds a task's test in its own modules, by the
+ *        places its parent sent: the same program's modules, in the same
+ *        order, which its tasks' line carries.
+ *
+ * @param[in]     _line    the worker run again's tasks' line.
+ * @param[in]     _places  the module's, the block's and the row's.
+ * @param[in,out] _job     the task, its parent's pointers replaced.
+ * @return `true` when each place is there.
+ */
+static
+bool
+d_internal_test_suite_job_place(
+    const struct dj_internal_test_suite_line* _line,
+    const int32_t                             _places[3],
+    struct dj_internal_test_suite_job*        _job
+)
+{
+    const struct dj_test_module_spec* module = NULL;
+
+    // the program's modules are not the parent's
+    if ( (_places[0] < 0) ||
+         ((size_t)_places[0] >= _line->count) )
+    {
+        return false;
+    }
+
+    module = _line->modules[_places[0]];
+
+    if ( (!module)                              ||
+         (_places[1] < 0)                       ||
+         ((size_t)_places[1] >= module->count)  ||
+         (_places[2] < 0)                       ||
+         ((size_t)_places[2] >=
+          module->blocks[_places[1]].count) )
+    {
+        return false;
+    }
+
+    _job->module = module;
+    _job->block  = &module->blocks[_places[1]];
+    _job->row    = &_job->block->tests[_places[2]];
+
+    return true;
 }
 
 /**
@@ -30751,7 +31084,8 @@ d_internal_test_suite_job_take(
     const char* at    = bytes;
     const char* end   = (bytes) ? bytes + header[2] : NULL;
     const size_t room = sizeof(_job->module) + sizeof(_job->block) +
-                        sizeof(_job->row);
+                        sizeof(_job->row) + (3u * sizeof(int32_t));
+    int32_t     places[3] = { -1, -1, -1 };
 
     // its case, whether it runs alone, the three places, its name
     whole = ( (whole)                                          &&
@@ -30777,10 +31111,20 @@ d_internal_test_suite_job_take(
                at,
                sizeof(_job->row));
         at += sizeof(_job->row);
-        whole = d_internal_test_suite_take_text(_suite,
-                                                &at,
-                                                end,
-                                                &_job->name);
+        memcpy(places,
+               at,
+               sizeof(places));
+        at += sizeof(places);
+
+        // a worker run again, on its own line: the test in its own modules
+        whole = ( ( (!_line->modules) ||
+                    (d_internal_test_suite_job_place(_line,
+                                                     places,
+                                                     _job)) ) &&
+                  (d_internal_test_suite_take_text(_suite,
+                                                   &at,
+                                                   end,
+                                                   &_job->name)) );
     }
 
     free(bytes);
@@ -31065,26 +31409,34 @@ d_internal_test_suite_worker_loop(
 }
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
 /**
  * @brief A worker process's life: the worker's work, then its directory,
  *        unless it kept one in it (test_scope.h), and its end. Its suite is
  *        the process's to the end.
  *
- * @param[in] _parent  the parent's suite, as the fork copied it.
- * @param[in] _in      the pipe it takes its tasks from.
- * @param[in] _out     the pipe it sends its results down.
+ * @param[in] _parent   the parent's suite, as the fork copied it, or the
+ *                      worker run again's own, made as the parent's was.
+ * @param[in] _in       the pipe it takes its tasks from.
+ * @param[in] _out      the pipe it sends its results down.
+ * @param[in] _modules  a worker run again's modules, which its tasks name by
+ *                      their places; `NULL` for a fork's, which takes the
+ *                      parent's pointers.
+ * @param[in] _count    how many.
  */
 static
 void
 d_internal_test_suite_worker(
-    const struct dj_test_suite* _parent,
-    int                         _in,
-    int                         _out
+    const struct dj_test_suite*              _parent,
+    int                                      _in,
+    int                                      _out,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
 )
 {
-    const struct dj_internal_test_suite_line in  = { _in, NULL, false };
-    const struct dj_internal_test_suite_line out = { _out, NULL, true };
+    const struct dj_internal_test_suite_line in  =
+        { _in, NULL, false, _modules, _count };
+    const struct dj_internal_test_suite_line out =
+        { _out, NULL, true, NULL, 0u };
 
     // no suite: the parent fails the task it hands
     if (!d_internal_test_suite_worker_loop(_parent,
@@ -31100,7 +31452,109 @@ d_internal_test_suite_worker(
 
     return;
 }
-#endif  // !defined(_WIN32)
+
+#if defined(_WIN32)
+// dj_internal_test_suite_worker_told
+//   variable: a worker run again's results' pipe, which an abort is told on.
+static int dj_internal_test_suite_worker_told = -1;
+
+/**
+ * @brief An abort in a worker run again on Windows: told to the parent on
+ *        its pipe, since abort's exit code an exit's could be; abort then
+ *        ends the process.
+ *
+ * @param[in] _signal  SIGABRT.
+ */
+static
+void
+d_internal_test_suite_worker_aborted(
+    int _signal
+)
+{
+    const int32_t frame[3] = { D_INTERNAL_TEST_SUITE_JOB_ABORTED, -1, 0 };
+
+    (void)_signal;
+    (void)d_internal_test_suite_write_all(dj_internal_test_suite_worker_told,
+                                          frame,
+                                          sizeof(frame));
+
+    return;
+}
+#endif  // _WIN32
+
+/**
+ * @brief A runner's run in the program run again as a jobs run's worker: an
+ *        earlier run than its own is passed by, running nothing; its own it
+ *        works for, taking its parent's tasks by their places in the run's
+ *        modules, and ends there (test_child.h).
+ *
+ * @param[in] _run      this run's ordinal.
+ * @param[in] _options  its options, a worker's (d_test_child_prepare).
+ * @param[in] _modules  its modules, the parent's own.
+ * @param[in] _count    how many.
+ * @return `false` where this process is no worker; `true` for a run passed
+ *         by. Its own run does not return.
+ */
+static
+bool
+d_internal_test_suite_worker_run(
+    unsigned                                 _run,
+    const struct dj_test_suite_options*      _options,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+)
+{
+    struct dj_test_suite* parent = NULL;
+    unsigned              run    = 0u;
+    unsigned              part   = 0u;
+    int                   in     = -1;
+    int                   out    = -1;
+
+    // not a worker
+    if (!d_test_child_worker_for(&run,
+                                 &part))
+    {
+        return false;
+    }
+
+    // not its run yet: passed by
+    if (run != _run)
+    {
+        return true;
+    }
+
+    // its lines and its own directory in the run's; the parent's suite as
+    // the parent made it, from the same arguments
+    if (!d_test_child_worker(&run,
+                             &part,
+                             &in,
+                             &out))
+    {
+        _exit(3);
+    }
+
+    parent = d_test_suite_new();
+
+    if (!parent)
+    {
+        _exit(3);
+    }
+
+    d_test_suite_set_options(parent,
+                             _options);
+#if defined(_WIN32)
+    dj_internal_test_suite_worker_told = out;
+    (void)signal(SIGABRT,
+                 d_internal_test_suite_worker_aborted);
+#endif  // _WIN32
+    d_internal_test_suite_worker(parent,
+                                 in,
+                                 out,
+                                 _modules,
+                                 _count);
+
+    return true;
+}
 #endif  // D_TEST_SUITE_HAS_JOBS
 
 #if D_TEST_SUITE_HAS_JOB_THREADS
@@ -31121,8 +31575,10 @@ d_internal_test_suite_thread(
 {
     struct dj_internal_test_suite_mail* const mail =
         (struct dj_internal_test_suite_mail*)_arg;
-    const struct dj_internal_test_suite_line  in   = { -1, mail, false };
-    const struct dj_internal_test_suite_line  out  = { -1, mail, true };
+    const struct dj_internal_test_suite_line  in   =
+        { -1, mail, false, NULL, 0u };
+    const struct dj_internal_test_suite_line  out  =
+        { -1, mail, true, NULL, 0u };
 
     (void)d_test_jobs_thread_set(D_TEST_JOBS_BESIDE);
     (void)d_test_scope_thread_begin(mail->run_dir,
@@ -31152,6 +31608,9 @@ struct dj_internal_test_suite_worker_slot
 {
     bool                        alive;     // a worker is in the slot
     long                        pid;       // a process's; 0 for a thread's
+    intptr_t                    process;   // a process: its pid, or its
+                                           // HANDLE; -1 for a thread's
+    intptr_t                    job;       // its job (Windows), or -1
     struct dj_internal_test_suite_line
                                 to;        // its tasks' line
     int                         results;   // a process's results' pipe end
@@ -31162,6 +31621,7 @@ struct dj_internal_test_suite_worker_slot
     size_t                      last;      // a task whose late bytes it owes,
                                            // or NONE
     bool                        ending;    // told there are no more tasks
+    bool                        aborted;   // told its test aborts
     bool                        begun;     // its test's function runs
     uint64_t                    begun_ns;  // since then
     unsigned long               limit_ms;  // that function's limit; 0 none
@@ -31196,9 +31656,56 @@ struct dj_internal_test_suite_jobs
 };
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
 /**
- * @brief Starts a worker process in a slot: two pipes and a fork.
+ * @brief Starts a worker process in a slot as the program run again
+ *        (test_child.h): two pipes, the run's ordinal and its directory.
+ *
+ * @param[in,out] _slot  the slot, with no worker.
+ * @return `true` when the worker started.
+ */
+static
+bool
+d_internal_test_suite_worker_exec(
+    struct dj_internal_test_suite_worker_slot* _slot
+)
+{
+    intptr_t process = -1;
+    intptr_t job     = -1;
+    long     pid     = 0;
+    int      to      = -1;
+    int      from    = -1;
+
+    if (!d_test_child_worker_start(0u,
+                                   &process,
+                                   &job,
+                                   &pid,
+                                   &to,
+                                   &from))
+    {
+        return false;
+    }
+
+    memset(_slot,
+           0,
+           sizeof(*_slot));
+    _slot->alive   = true;
+    _slot->pid     = pid;
+    _slot->process = process;
+    _slot->job     = job;
+    _slot->to.fd   = to;
+    _slot->to.mail = NULL;
+    _slot->to.up   = false;
+    _slot->results = from;
+    _slot->task    = D_INTERNAL_TEST_SUITE_NONE;
+    _slot->last    = D_INTERNAL_TEST_SUITE_NONE;
+
+    return true;
+}
+
+/**
+ * @brief Starts a worker process in a slot: the program run again where
+ *        the run asks it, and always on Windows; elsewhere two pipes and a
+ *        fork.
  *
  * @param[in,out] _jobs  the run.
  * @param[in]     _slot  the slot, with no worker.
@@ -31213,13 +31720,25 @@ d_internal_test_suite_worker_start(
 {
     struct dj_internal_test_suite_worker_slot* const slot =
         &_jobs->workers[_slot];
-    int tasks[2]   = { -1, -1 };
-    int results[2] = { -1, -1 };
 
     // the run's directory first, so each worker's own is in it, where this
     // process finds what a lost worker left (test_scope.h)
     (void)d_test_scope_before_fork();
     fflush(NULL);
+
+    // the program run again for the program's own run; a run inside a test
+    // forks, as the program run again would find the program's own run
+    if ( (d_test_child_how() == D_TEST_CHILD_EXEC) &&
+         (!d_internal_test_child_in_test()) )
+    {
+        return d_internal_test_suite_worker_exec(slot);
+    }
+
+#if defined(_WIN32)
+    return false;
+#else
+    int tasks[2]   = { -1, -1 };
+    int results[2] = { -1, -1 };
 
     if (pipe(tasks) != 0)
     {
@@ -31264,7 +31783,9 @@ d_internal_test_suite_worker_start(
         (void)d_test_scope_worker_begin((long)getpid());
         d_internal_test_suite_worker(_jobs->suite,
                                      tasks[0],
-                                     results[1]);
+                                     results[1],
+                                     NULL,
+                                     0u);
     }
 
     close(tasks[0]);
@@ -31274,6 +31795,8 @@ d_internal_test_suite_worker_start(
            sizeof(*slot));
     slot->alive   = true;
     slot->pid     = (long)pid;
+    slot->process = (intptr_t)pid;
+    slot->job     = -1;
     slot->to.fd   = tasks[1];
     slot->to.mail = NULL;
     slot->to.up   = false;
@@ -31282,14 +31805,16 @@ d_internal_test_suite_worker_start(
     slot->last    = D_INTERNAL_TEST_SUITE_NONE;
 
     return true;
+#endif  // _WIN32
 }
 
 /**
- * @brief Ends a worker's slot: its pipes closed and its process reaped.
+ * @brief Ends a worker's slot: its pipes closed and its process reaped,
+ *        killed first where asked (test_child.h).
  *
  * @param[in,out] _slot  the slot.
  * @param[in]     _kill  whether the worker is killed first.
- * @return the worker's status, as waitpid gives it.
+ * @return the worker's status, as d_test_child_worker_end gives it.
  */
 static
 int
@@ -31298,24 +31823,17 @@ d_internal_test_suite_worker_end(
     bool                                       _kill
 )
 {
-    int status = 0;
-
+#if defined(_WIN32)
+    (void)_close(_slot->to.fd);
+    (void)_close(_slot->results);
+#else
     close(_slot->to.fd);
     close(_slot->results);
+#endif  // _WIN32
 
-    if (_kill)
-    {
-        (void)kill((pid_t)_slot->pid,
-                   SIGKILL);
-    }
-
-    // the worker, waiting again when interrupted
-    while ( (waitpid((pid_t)_slot->pid,
-                     &status,
-                     0) < 0) &&
-            (errno == EINTR) )
-    {
-    }
+    const int status = d_test_child_worker_end(_slot->process,
+                                               _slot->job,
+                                               _kill);
 
     free(_slot->in.text);
     memset(_slot,
@@ -31326,7 +31844,6 @@ d_internal_test_suite_worker_end(
 
     return status;
 }
-#endif  // !defined(_WIN32)
 #endif  // D_TEST_SUITE_HAS_JOBS
 
 #if D_TEST_SUITE_HAS_JOB_THREADS
@@ -31454,10 +31971,8 @@ d_internal_test_suite_slot_start(
 #endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
     return d_internal_test_suite_worker_start(_jobs,
                                               _slot);
-#endif  // !defined(_WIN32)
 #else
     (void)_jobs;
     (void)_slot;
@@ -31649,6 +32164,10 @@ d_internal_test_suite_jobs_take(
         {
             slot->begun = false;
         }
+        else if (header[0] == D_INTERNAL_TEST_SUITE_JOB_ABORTED)
+        {
+            slot->aborted = true;
+        }
         else if ( (header[0] == D_INTERNAL_TEST_SUITE_JOB_RESULT) &&
                   (ours) )
         {
@@ -31696,42 +32215,6 @@ d_internal_test_suite_jobs_take(
 
     return;
 }
-
-#if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
-/**
- * @brief Says how a worker process ended, as a lost test's failure says it.
- *
- * @param[in]  _status  how it ended, as waitpid gave it.
- * @param[out] _how     receives the words.
- * @param[in]  _size    their room.
- */
-static
-void
-d_internal_test_suite_jobs_ended(
-    int    _status,
-    char*  _how,
-    size_t _size
-)
-{
-    if (WIFSIGNALED(_status))
-    {
-        (void)snprintf(_how,
-                       _size,
-                       "crashed: signal %d",
-                       WTERMSIG(_status));
-    }
-    else
-    {
-        (void)snprintf(_how,
-                       _size,
-                       "its worker ended without its result");
-    }
-
-    return;
-}
-#endif  // !defined(_WIN32)
-#endif  // D_TEST_SUITE_HAS_JOBS
 
 /**
  * @brief A worker's tests when it is gone: the one it ran fails as lost,
@@ -31831,9 +32314,9 @@ d_internal_test_suite_jobs_gone(
 #endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
     const unsigned long limit  = slot->limit_ms;
     const long          pid    = slot->pid;
+    const bool          abort  = slot->aborted;
     const int           status = d_internal_test_suite_worker_end(slot,
                                                                   _timeout);
     const bool          keep   = (_jobs->suite->options.keep_temp !=
@@ -31847,11 +32330,18 @@ d_internal_test_suite_jobs_gone(
                        "timed out: killed at its %lu ms limit",
                        limit);
     }
+    else if (abort)
+    {
+        (void)snprintf(how,
+                       sizeof(how),
+                       "crashed: signal %d (abort)",
+                       SIGABRT);
+    }
     else
     {
-        d_internal_test_suite_jobs_ended(status,
-                                         how,
-                                         sizeof(how));
+        d_test_child_worker_ended(status,
+                                  how,
+                                  sizeof(how));
     }
 
     d_internal_test_suite_jobs_lose(_jobs,
@@ -31860,7 +32350,6 @@ d_internal_test_suite_jobs_gone(
                                     how,
                                     d_test_scope_worker_lost(pid,
                                                              keep));
-#endif  // !defined(_WIN32)
 #else
     (void)_timeout;
     d_internal_test_suite_jobs_lose(_jobs,
@@ -32217,7 +32706,120 @@ d_internal_test_suite_jobs_report(
 }
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
+#if defined(_WIN32)
+/**
+ * @brief Reads what one worker sent, as much as its pipe holds, or its end.
+ *
+ * @param[in,out] _jobs  the run.
+ * @param[in]     _slot  the worker's slot.
+ * @param[in]     _held  the bytes its pipe holds; 0 when it has ended.
+ */
+static
+void
+d_internal_test_suite_jobs_read_one(
+    struct dj_internal_test_suite_jobs* _jobs,
+    size_t                              _slot,
+    unsigned long                       _held
+)
+{
+    char      buffer[65536];
+    const int got = (_held == 0ul)
+                        ? 0
+                        : _read(_jobs->workers[_slot].results,
+                                buffer,
+                                (unsigned int)((_held < sizeof(buffer))
+                                                   ? _held
+                                                   : sizeof(buffer)));
+
+    // its end: gone, or left
+    if (got <= 0)
+    {
+        d_internal_test_suite_jobs_gone(_jobs,
+                                        _slot,
+                                        false);
+
+        return;
+    }
+
+    d_internal_test_suite_put(&_jobs->workers[_slot].in,
+                              buffer,
+                              (size_t)got);
+    d_internal_test_suite_jobs_take(_jobs,
+                                    _slot);
+
+    return;
+}
+
+/**
+ * @brief Waits for the worker processes on Windows, which waits on no
+ *        anonymous pipe: each pipe is looked at every few milliseconds for
+ *        what it holds, a broken one being its worker's end; a test at its
+ *        limit is killed with its worker, its job and all.
+ *
+ * @param[in,out] _jobs  the run.
+ * @return `false` when no worker is left to wait for.
+ */
+static
+bool
+d_internal_test_suite_jobs_wait_pipes(
+    struct dj_internal_test_suite_jobs* _jobs
+)
+{
+    const uint64_t now   = (uint64_t)d_test_clock_real_ns();
+    size_t         live  = 0u;
+    bool           moved = false;
+
+    for (size_t i = 0; i < _jobs->count; i++)
+    {
+        struct dj_internal_test_suite_worker_slot* const slot =
+            &_jobs->workers[i];
+        long                                             held = 0;
+
+        if (!slot->alive)
+        {
+            continue;
+        }
+
+        // a test at its limit: killed with its worker
+        if ( (slot->begun)          &&
+             (slot->limit_ms != 0)  &&
+             ( ((now - slot->begun_ns) / 1000000u) >=
+               (uint64_t)slot->limit_ms ) )
+        {
+            d_internal_test_suite_jobs_gone(_jobs,
+                                            i,
+                                            true);
+            moved = true;
+
+            continue;
+        }
+
+        live++;
+
+        // what it holds; a pipe that fails has lost its worker
+        held = d_test_child_held(slot->results);
+
+        if (held != 0)
+        {
+            d_internal_test_suite_jobs_read_one(_jobs,
+                                                i,
+                                                (held < 0)
+                                                    ? 0ul
+                                                    : (unsigned long)held);
+            moved = true;
+        }
+    }
+
+    // nothing came: a short sleep before the next look
+    if ( (live != 0u) &&
+         (!moved) )
+    {
+        d_test_child_nap();
+    }
+
+    return (live != 0u);
+}
+#else
 /**
  * @brief Reads what the workers sent, or their ends, once poll says.
  *
@@ -32358,7 +32960,7 @@ d_internal_test_suite_jobs_wait_processes(
 
     return true;
 }
-#endif  // !defined(_WIN32)
+#endif  // _WIN32
 #endif  // D_TEST_SUITE_HAS_JOBS
 
 #if D_TEST_SUITE_HAS_JOB_THREADS
@@ -32480,9 +33082,11 @@ d_internal_test_suite_jobs_wait(
 #endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
+#if defined(_WIN32)
+    return d_internal_test_suite_jobs_wait_pipes(_jobs);
+#else
     return d_internal_test_suite_jobs_wait_processes(_jobs);
-#endif  // !defined(_WIN32)
+#endif  // _WIN32
 #else
     (void)_jobs;
 
@@ -32576,6 +33180,45 @@ d_internal_test_suite_jobs_loop(
     return;
 }
 
+#if D_TEST_SUITE_HAS_JOBS
+/**
+ * @brief A jobs run's worker processes, waited on to the run's end: a
+ *        worker's end is read, not a signal that ends the run, so POSIX's
+ *        SIGPIPE is ignored the while; on Windows, where the workers are the
+ *        program run again, a broken pipe is a failed write, not a signal.
+ *
+ * @param[in,out] _jobs  the run.
+ */
+static
+void
+d_internal_test_suite_jobs_processes(
+    struct dj_internal_test_suite_jobs* _jobs
+)
+{
+#if !defined(_WIN32)
+    struct sigaction quiet;
+    struct sigaction before;
+
+    memset(&quiet,
+           0,
+           sizeof(quiet));
+    quiet.sa_handler = SIG_IGN;
+    sigemptyset(&quiet.sa_mask);
+    (void)sigaction(SIGPIPE,
+                    &quiet,
+                    &before);
+    d_internal_test_suite_jobs_loop(_jobs);
+    (void)sigaction(SIGPIPE,
+                    &before,
+                    NULL);
+#else
+    d_internal_test_suite_jobs_loop(_jobs);
+#endif  // !defined(_WIN32)
+
+    return;
+}
+#endif  // D_TEST_SUITE_HAS_JOBS
+
 /*
 d_internal_test_suite_jobs_run
   A jobs run: its tasks handed out a block at a time, its workers waited on,
@@ -32660,28 +33303,11 @@ d_internal_test_suite_jobs_run(
 #endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 #if D_TEST_SUITE_HAS_JOBS
-#if !defined(_WIN32)
-    // worker processes: a worker's end is read, not a signal that ends the
-    // run
+    // worker processes
     if (_mode != D_TEST_JOBS_THREAD)
     {
-        struct sigaction quiet;
-        struct sigaction before;
-
-        memset(&quiet,
-               0,
-               sizeof(quiet));
-        quiet.sa_handler = SIG_IGN;
-        sigemptyset(&quiet.sa_mask);
-        (void)sigaction(SIGPIPE,
-                        &quiet,
-                        &before);
-        d_internal_test_suite_jobs_loop(&jobs);
-        (void)sigaction(SIGPIPE,
-                        &before,
-                        NULL);
+        d_internal_test_suite_jobs_processes(&jobs);
     }
-#endif  // !defined(_WIN32)
 #endif  // D_TEST_SUITE_HAS_JOBS
 
     // what the workers kept stays after the run (test_scope.h)
@@ -38134,6 +38760,7 @@ d_test_exception_signal(
 // variable's value: an ending check's expression, or an isolated test.
 #define D_INTERNAL_TEST_CHILD_ENDING  'E'
 #define D_INTERNAL_TEST_CHILD_ISOLATE 'I'
+#define D_INTERNAL_TEST_CHILD_WORKER  'W'
 
 // dj_internal_test_child_argc, dj_internal_test_child_argv
 //   variables: the program's arguments, as a runner was given them, which a
@@ -38208,8 +38835,21 @@ static struct
                        // under its path
     char*    path;     // the test the run began with, module/block/name
     bool     reached;  // what it was run for was reached
+    bool     worker;   // this process is a jobs run's worker, run again
+    bool     working;  // and has taken its lines
+    unsigned run;      // the run it works for, a runner's ordinal
+    unsigned part;     // the part of the run it works on
+    intptr_t tasks;    // its tasks' pipe's reading end
+    intptr_t results;  // its results' pipe's writing end
+    char*    base;     // the parent's run directory
 } dj_internal_test_child_self =
-    { false, false, 0, -1, -1, -1, -1, 0u, NULL, false };
+    { false, false, 0, -1, -1, -1, -1, 0u, NULL, false, false, false, 0u,
+      0u, -1, -1, NULL };
+
+// dj_internal_test_child_runs
+//   variable: the runs a runner began outside every test, in this process;
+// the last is the one under way.
+static unsigned dj_internal_test_child_runs = 0u;
 
 // dj_internal_test_child_top
 //   variable: the thread's test the run itself began, under which its
@@ -38935,6 +39575,104 @@ d_test_child_again(void)
 }
 
 /*
+d_test_child_worker_for
+  It reads the variable, once, as every child's question does. A worker that
+works already, or a run inside one of its tests, is no worker's run.
+*/
+bool
+d_test_child_worker_for(
+    unsigned* _run,
+    unsigned* _part
+)
+{
+    d_internal_test_child_read();
+    *_run  = dj_internal_test_child_self.run;
+    *_part = dj_internal_test_child_self.part;
+
+    return ( (dj_internal_test_child_self.worker)    &&
+             (!dj_internal_test_child_self.working)  &&
+             (!dj_internal_test_child_top.on) );
+}
+
+#if D_TEST_SUITE_HAS_JOBS
+/*
+d_internal_test_child_in_test
+  A test of the run's own is under way on this thread.
+*/
+static
+bool
+d_internal_test_child_in_test(void)
+{
+    return dj_internal_test_child_top.on;
+}
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+/*
+d_test_child_run_begins
+  Inside a test, a run is the test's, and names nothing new.
+*/
+unsigned
+d_test_child_run_begins(void)
+{
+    d_internal_test_child_read();
+
+    if (!dj_internal_test_child_top.on)
+    {
+        dj_internal_test_child_runs++;
+    }
+
+    return dj_internal_test_child_runs;
+}
+
+/*
+d_test_child_worker
+  Its lines, Windows' handles made the runtime's descriptors; then its own
+directory in the parent's run's, by its process's id, as a fork's worker
+takes it.
+*/
+bool
+d_test_child_worker(
+    unsigned* _run,
+    unsigned* _part,
+    int*      _in,
+    int*      _out
+)
+{
+    d_internal_test_child_read();
+
+    // not a worker, or one that has its lines
+    if ( (!dj_internal_test_child_self.worker) ||
+         (dj_internal_test_child_self.working) )
+    {
+        return false;
+    }
+
+    dj_internal_test_child_self.working = true;
+#if defined(_WIN32)
+    *_in  = _open_osfhandle(dj_internal_test_child_self.tasks,
+                            _O_RDONLY | _O_BINARY);
+    *_out = _open_osfhandle(dj_internal_test_child_self.results,
+                            _O_WRONLY | _O_BINARY);
+#else
+    *_in  = (int)dj_internal_test_child_self.tasks;
+    *_out = (int)dj_internal_test_child_self.results;
+#endif  // _WIN32
+    *_run  = dj_internal_test_child_self.run;
+    *_part = dj_internal_test_child_self.part;
+
+    // the parent's run directory, then this worker's own in it
+    d_internal_test_scope_take_base(dj_internal_test_child_self.base);
+#if defined(_WIN32)
+    (void)d_test_scope_worker_begin((long)GetCurrentProcessId());
+#else
+    (void)d_test_scope_worker_begin((long)getpid());
+#endif  // _WIN32
+
+    return ( (*_in >= 0) &&
+             (*_out >= 0) );
+}
+
+/*
 d_test_child_isolates
   A child run again passes the events before its own by as the parent had
 them; from its own on, as a parent does.
@@ -39077,11 +39815,61 @@ d_internal_test_child_keep(
 }
 
 /**
+ * @brief Reads, in a worker run again, the rest of its variable:
+ *        "TASKS;RESULTS;RUN;PART;BASE", its two pipes, the run it works
+ *        for, the part it works on and the run's directory.
+ *
+ * @param[in] _at  the variable past its kind.
+ */
+static
+void
+d_internal_test_child_read_worker(
+    const char* _at
+)
+{
+    intptr_t run  = 0;
+    intptr_t part = 0;
+
+    if ( (d_internal_test_child_number(&_at,
+                                       &dj_internal_test_child_self.tasks))  &&
+         (d_internal_test_child_number(
+              &_at,
+              &dj_internal_test_child_self.results))                         &&
+         (d_internal_test_child_number(&_at,
+                                       &run))                                &&
+         (run > 0)                                                           &&
+         (d_internal_test_child_number(&_at,
+                                       &part))                               &&
+         (part >= 0)                                                         &&
+         (*_at != '\0') )
+    {
+        dj_internal_test_child_self.worker = true;
+        dj_internal_test_child_self.run    = (unsigned)run;
+        dj_internal_test_child_self.part   = (unsigned)part;
+        dj_internal_test_child_self.base   = d_internal_test_child_copy(_at);
+        d_internal_test_child_keep(dj_internal_test_child_self.tasks);
+        d_internal_test_child_keep(dj_internal_test_child_self.results);
+#if defined(_WIN32)
+        // a crash ends it with its code, and no dialog waits for anyone
+        (void)SetErrorMode(SEM_FAILCRITICALERRORS |
+                           SEM_NOGPFAULTERRORBOX);
+    #if defined(_MSC_VER)
+        (void)_set_abort_behavior(0,
+                                  _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+    #endif  // _MSC_VER
+#endif  // _WIN32
+    }
+
+    return;
+}
+
+/**
  * @brief Reads the variable that makes this process a test's child run
  *        again, once, and takes it away, so the test's own children do not
  *        read it: "E;TELL;OUT;ERR;GIVEN;N;PATH" when the Nth event under
  *        PATH is an ending check, "I;TELL;GIVEN;N;PATH" when it is an
- *        isolated test.
+ *        isolated test, "W;TASKS;RESULTS;RUN;PART;BASE" when it is a jobs
+ *        run's worker.
  */
 static
 void
@@ -39108,6 +39896,16 @@ d_internal_test_child_read(void)
 
     (void)d_unsetenv(D_INTERNAL_TEST_CHILD_ENV);
     at = value + 2;
+
+    // a jobs run's worker
+    if ( (value[0] == D_INTERNAL_TEST_CHILD_WORKER) &&
+         (value[1] == ';') )
+    {
+        d_internal_test_child_read_worker(at);
+        free(value);
+
+        return;
+    }
 
     // its kind, its pipe, an ending's files, its record, its number, its
     // path
@@ -39363,6 +40161,24 @@ d_test_child_prepare(
     {
         d_internal_test_child_env_keep();
         d_internal_test_child_home_keep();
+    }
+
+    // a worker run again: quiet, its parent reporting; it plans nothing
+    if ( (dj_internal_test_child_self.worker) &&
+         (!dj_internal_test_child_top.on) )
+    {
+        _options->output       = D_TEST_SUITE_OUTPUT_NONE;
+        _options->report_junit = NULL;
+        _options->report_tap   = NULL;
+        _options->report_json  = NULL;
+        _options->output_file  = NULL;
+        _options->state        = NULL;
+        _options->list         = false;
+        _options->list_probes  = false;
+        _options->watch        = false;
+        _options->repeat       = 1u;
+
+        return true;
     }
 
     // a child's runs outside its test only
@@ -40507,6 +41323,232 @@ d_internal_test_child_reap(
     return (unsigned long)code;
 }
 
+#if D_TEST_SUITE_HAS_JOBS
+/**
+ * @brief A Windows worker's two pipes, the worker's ends inherited and the
+ *        parent's not, and the handles the worker inherits: the null device
+ *        for its input, copies of the run's output and error, its tasks'
+ *        reading end and its results' writing end.
+ *
+ * @param[out] _list     receives the five, the caller's to close.
+ * @param[out] _tasks    receives the tasks' writing end, the parent's.
+ * @param[out] _results  receives the results' reading end, the parent's.
+ * @return `true` when both pipes were made; where not, none is left open.
+ */
+static
+bool
+d_internal_test_child_worker_pipes(
+    HANDLE* _list,
+    HANDLE* _tasks,
+    HANDLE* _results
+)
+{
+    for (size_t i = 0u; i < 5u; i++)
+    {
+        _list[i] = INVALID_HANDLE_VALUE;
+    }
+
+    if (!CreatePipe(&_list[3],
+                    _tasks,
+                    NULL,
+                    0))
+    {
+        return false;
+    }
+
+    if (!CreatePipe(_results,
+                    &_list[4],
+                    NULL,
+                    0))
+    {
+        (void)CloseHandle(_list[3]);
+        (void)CloseHandle(*_tasks);
+        _list[3] = INVALID_HANDLE_VALUE;
+
+        return false;
+    }
+
+    (void)SetHandleInformation(_list[3],
+                               HANDLE_FLAG_INHERIT,
+                               HANDLE_FLAG_INHERIT);
+    (void)SetHandleInformation(_list[4],
+                               HANDLE_FLAG_INHERIT,
+                               HANDLE_FLAG_INHERIT);
+    _list[0] = d_internal_test_child_inherit(NULL);
+    _list[1] = d_internal_test_child_inherit(GetStdHandle(STD_OUTPUT_HANDLE));
+    _list[2] = d_internal_test_child_inherit(GetStdHandle(STD_ERROR_HANDLE));
+
+    return true;
+}
+
+/**
+ * @brief The parent's ends of a Windows worker's pipes, as the runtime's
+ *        descriptors once it started; where it did not, or a descriptor
+ *        could not be made, every end is closed.
+ *
+ * @param[in]  _started  whether the worker started.
+ * @param[in]  _tasks    the tasks' writing end.
+ * @param[in]  _results  the results' reading end.
+ * @param[out] _to       receives the tasks' descriptor, or -1.
+ * @param[out] _from     receives the results' descriptor, or -1.
+ * @return `true` when both descriptors were made.
+ */
+static
+bool
+d_internal_test_child_worker_ends(
+    bool   _started,
+    HANDLE _tasks,
+    HANDLE _results,
+    int*   _to,
+    int*   _from
+)
+{
+    *_to   = (_started) ? _open_osfhandle((intptr_t)_tasks,
+                                          _O_WRONLY | _O_BINARY)
+                        : -1;
+    *_from = (_started) ? _open_osfhandle((intptr_t)_results,
+                                          _O_RDONLY | _O_BINARY)
+                        : -1;
+
+    if ( (*_to >= 0) &&
+         (*_from >= 0) )
+    {
+        return true;
+    }
+
+    // a descriptor owns its handle; a handle with none is closed itself
+    if (*_to >= 0)
+    {
+        (void)_close(*_to);
+    }
+    else
+    {
+        (void)CloseHandle(_tasks);
+    }
+
+    if (*_from >= 0)
+    {
+        (void)_close(*_from);
+    }
+    else
+    {
+        (void)CloseHandle(_results);
+    }
+
+    *_to   = -1;
+    *_from = -1;
+
+    return false;
+}
+
+/**
+ * @brief Starts the program again as a jobs run's worker on Windows: its
+ *        input the null device, its output the run's, its tasks' pipe's
+ *        reading end and its results' writing end the other handles it
+ *        inherits; in its job, so a kill ends what it started too.
+ *
+ * @param[in]  _part     the part of the run it works on.
+ * @param[out] _process  receives the worker.
+ * @param[out] _job      receives its job, or -1.
+ * @param[out] _pid      receives its process's id.
+ * @param[out] _to       receives the tasks' writing end, a descriptor.
+ * @param[out] _from     receives the results' reading end, a descriptor.
+ * @return `true` when it started.
+ */
+static
+bool
+d_internal_test_child_worker_start(
+    unsigned  _part,
+    intptr_t* _process,
+    intptr_t* _job,
+    long*     _pid,
+    int*      _to,
+    int*      _from
+)
+{
+    const char* const base    = d_test_scope_run_dir();
+    HANDLE            tasks   = NULL;  // the parent's writing end
+    HANDLE            results = NULL;  // the parent's reading end
+    HANDLE            list[5];
+    HANDLE            process = NULL;
+    HANDLE            job     = NULL;
+    char*             value   = NULL;
+    wchar_t*          block   = NULL;
+    size_t            room    = 0u;
+    bool              started = false;
+
+    // the pipes, and what the worker inherits
+    if ( (!base) ||
+         (!d_internal_test_child_worker_pipes(list,
+                                              &tasks,
+                                              &results)) )
+    {
+        return false;
+    }
+
+    // "W;TASKS;RESULTS;RUN;PART;BASE"
+    room  = strlen(base) + 96u;
+    value = (char*)malloc(room);
+
+    if (value)
+    {
+        (void)snprintf(value,
+                       room,
+                       "%c;%lld;%lld;%u;%u;%s",
+                       D_INTERNAL_TEST_CHILD_WORKER,
+                       (long long)(intptr_t)list[3],
+                       (long long)(intptr_t)list[4],
+                       dj_internal_test_child_runs,
+                       _part,
+                       base);
+        block = d_internal_test_child_block(value);
+    }
+
+    started = (block != NULL);
+
+    for (size_t i = 0u; i < 5u; i++)
+    {
+        started = ( (started) &&
+                    (list[i] != INVALID_HANDLE_VALUE) );
+    }
+
+    started = ( (started) &&
+                (d_internal_test_child_create(block,
+                                              list,
+                                              5u,
+                                              &process,
+                                              &job)) );
+    d_internal_test_child_close(list,
+                                5u);
+    free(block);
+    free(value);
+
+    // the parent's ends, as the runtime's descriptors
+    if (!d_internal_test_child_worker_ends(started,
+                                           tasks,
+                                           results,
+                                           _to,
+                                           _from))
+    {
+        if (started)
+        {
+            (void)TerminateProcess(process,
+                                   1u);
+            (void)d_internal_test_child_reap((intptr_t)process,
+                                             (intptr_t)job);
+        }
+
+        return false;
+    }
+
+    *_process = (intptr_t)process;
+    *_job     = (job) ? (intptr_t)job : -1;
+    *_pid     = (long)GetProcessId(process);
+
+    return true;
+}
+#endif  // D_TEST_SUITE_HAS_JOBS
+
 #if D_TEST_SUITE_HAS_ISOLATE
 /**
  * @brief Reads an isolated child's message on Windows until it closes its
@@ -40862,6 +41904,132 @@ d_internal_test_child_start(
 
     return true;
 }
+
+#if D_TEST_SUITE_HAS_JOBS
+/**
+ * @brief Starts the program again as a jobs run's worker: its input the null
+ *        device, its output the run's, its tasks' pipe's reading end and its
+ *        results' writing end the descriptors it keeps across execve.
+ *
+ * @param[in]  _part     the part of the run it works on.
+ * @param[out] _process  receives the worker's pid.
+ * @param[out] _job      receives -1.
+ * @param[out] _pid      receives its pid.
+ * @param[out] _to       receives the tasks' writing end.
+ * @param[out] _from     receives the results' reading end.
+ * @return `true` when it started.
+ */
+static
+bool
+d_internal_test_child_worker_start(
+    unsigned  _part,
+    intptr_t* _process,
+    intptr_t* _job,
+    long*     _pid,
+    int*      _to,
+    int*      _from
+)
+{
+    const char* const base       = d_test_scope_run_dir();
+    const char*       exe        = dj_internal_test_child_exe;
+    int               tasks[2]   = { -1, -1 };
+    int               results[2] = { -1, -1 };
+    char*             value      = NULL;
+    char**            envp       = NULL;
+    size_t            room       = 0u;
+    int               nul        = -1;
+    pid_t             pid        = -1;
+
+    if ( (!base)                         ||
+         (!exe)                          ||
+         (!dj_internal_test_child_argv)  ||
+         (pipe(tasks) != 0) )
+    {
+        return false;
+    }
+
+    if (pipe(results) != 0)
+    {
+        (void)close(tasks[0]);
+        (void)close(tasks[1]);
+
+        return false;
+    }
+
+    // no end to a child another thread starts meanwhile
+    for (size_t i = 0u; i < 2u; i++)
+    {
+        (void)fcntl(tasks[i],
+                    F_SETFD,
+                    FD_CLOEXEC);
+        (void)fcntl(results[i],
+                    F_SETFD,
+                    FD_CLOEXEC);
+    }
+
+    // "W;TASKS;RESULTS;RUN;PART;BASE"
+    room  = strlen(base) + 96u;
+    value = (char*)malloc(room);
+
+    if (value)
+    {
+        (void)snprintf(value,
+                       room,
+                       "%c;%d;%d;%u;%u;%s",
+                       D_INTERNAL_TEST_CHILD_WORKER,
+                       tasks[0],
+                       results[1],
+                       dj_internal_test_child_runs,
+                       _part,
+                       base);
+    }
+
+    envp = (value) ? d_internal_test_child_envp(value) : NULL;
+    nul  = open("/dev/null",
+                O_RDWR | O_CLOEXEC);
+    pid  = ( (envp) &&
+             (nul >= 0) ) ? fork() : -1;
+
+    // the worker: what it keeps across execve, then the program
+    if (pid == 0)
+    {
+        const int kept[4] = { tasks[0], results[1], -1, -1 };
+
+        d_internal_test_child_exec(exe,
+                                   envp,
+                                   kept,
+                                   nul,
+                                   false);
+    }
+
+    (void)close(tasks[0]);
+    (void)close(results[1]);
+
+    if (nul >= 0)
+    {
+        (void)close(nul);
+    }
+
+    d_internal_test_child_envp_free(envp);
+    free(value);
+
+    if (pid < 0)
+    {
+        (void)close(tasks[1]);
+        (void)close(results[0]);
+
+        return false;
+    }
+
+    *_process = (intptr_t)pid;
+    *_job     = -1;
+    *_pid     = (long)pid;
+    *_to      = tasks[1];
+    *_from    = results[0];
+
+    return true;
+}
+#endif  // D_TEST_SUITE_HAS_JOBS
 #endif  // the platform
 
 #if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
@@ -41147,5 +42315,204 @@ d_test_child_wait(
 }
 #endif  // _WIN32
 
-
 #endif  // D_TEST_SUITE_HAS_ISOLATE
+
+/*
+d_test_child_worker_start
+  Where the program can be run again and workers are built, for a run outside
+every test; elsewhere none starts.
+*/
+bool
+d_test_child_worker_start(
+    unsigned  _part,
+    intptr_t* _process,
+    intptr_t* _job,
+    long*     _pid,
+    int*      _to,
+    int*      _from
+)
+{
+#if ( ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH ) &&                       \
+      D_TEST_SUITE_HAS_JOBS )
+    d_internal_test_child_read();
+
+    // a run inside a test: the program run again would find the program's
+    // own run, not the test's
+    if (dj_internal_test_child_top.on)
+    {
+        return false;
+    }
+
+    return d_internal_test_child_worker_start(_part,
+                                              _process,
+                                              _job,
+                                              _pid,
+                                              _to,
+                                              _from);
+#else
+    (void)_part;
+    (void)_process;
+    (void)_job;
+    (void)_pid;
+    (void)_to;
+    (void)_from;
+
+    return false;
+#endif  // the program can be run again, and workers are built
+}
+
+/*
+d_test_child_worker_end
+  A fork's worker and one run again end alike on POSIX; on Windows a kill is
+its job's, or its own where it has none.
+*/
+int
+d_test_child_worker_end(
+    intptr_t _process,
+    intptr_t _job,
+    bool     _kill
+)
+{
+#if defined(_WIN32)
+    if (_kill)
+    {
+        if ( (_job != -1) &&
+             (_job != 0) )
+        {
+            (void)TerminateJobObject((HANDLE)_job,
+                                     1u);
+        }
+        else
+        {
+            (void)TerminateProcess((HANDLE)_process,
+                                   1u);
+        }
+    }
+
+    return (int)d_internal_test_child_reap(_process,
+                                           _job);
+#elif D_TEST_SUITE_HAS_JOBS
+    int status = 0;
+
+    (void)_job;
+
+    if (_kill)
+    {
+        (void)kill((pid_t)_process,
+                   SIGKILL);
+    }
+
+    // the worker, waiting again when interrupted
+    while ( (waitpid((pid_t)_process,
+                     &status,
+                     0) < 0) &&
+            (errno == EINTR) )
+    {
+    }
+
+    return status;
+#else
+    (void)_process;
+    (void)_job;
+    (void)_kill;
+
+    return 0;
+#endif  // the platform
+}
+
+/*
+d_test_child_worker_ended
+  A crash by its signal, or on Windows by its exception's name; any other end
+lost the test's result.
+*/
+void
+d_test_child_worker_ended(
+    int    _status,
+    char*  _how,
+    size_t _size
+)
+{
+#if defined(_WIN32)
+    const unsigned long code = (unsigned long)(unsigned int)_status;
+    const char* const   name = d_test_exception_name(code);
+
+    if (name)
+    {
+        (void)snprintf(_how,
+                       _size,
+                       "crashed: %s (exception 0x%08lX)",
+                       name,
+                       code);
+
+        return;
+    }
+
+    if (code >= 0xC0000000ul)
+    {
+        (void)snprintf(_how,
+                       _size,
+                       "crashed: exception 0x%08lX",
+                       code);
+
+        return;
+    }
+#elif D_TEST_SUITE_HAS_JOBS
+    if (WIFSIGNALED(_status))
+    {
+        (void)snprintf(_how,
+                       _size,
+                       "crashed: signal %d",
+                       WTERMSIG(_status));
+
+        return;
+    }
+#else
+    (void)_status;
+#endif  // the platform
+
+    (void)snprintf(_how,
+                   _size,
+                   "its worker ended without its result");
+
+    return;
+}
+
+#if defined(_WIN32)
+/*
+d_test_child_held
+  PeekNamedPipe on the descriptor's handle; a failure is the pipe's end.
+*/
+long
+d_test_child_held(
+    int _fd
+)
+{
+    DWORD held = 0;
+
+    if (!PeekNamedPipe((HANDLE)_get_osfhandle(_fd),
+                       NULL,
+                       0,
+                       NULL,
+                       &held,
+                       NULL))
+    {
+        return -1L;
+    }
+
+    return (held > 0x7FFFFFFFul) ? 0x7FFFFFFFL : (long)held;
+}
+
+/*
+d_test_child_nap
+  Two milliseconds, the platform's own sleep.
+*/
+void
+d_test_child_nap(void)
+{
+    Sleep(2);
+
+    return;
+}
+
+
+#endif  // _WIN32

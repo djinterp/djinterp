@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/test/c/test_scope.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -236,10 +236,10 @@ bool
 d_test_scope_before_fork(void);
 
 /**
- * @brief A jobs run's worker, just forked, takes a directory of its own in
- *        the run's, named for its process (w and its number), so its
- *        tests' directories and those of the tests beside it, in other
- *        workers, keep apart; it has kept nothing yet (test_jobs.h).
+ * @brief A jobs run's worker, just forked or run again, takes a directory
+ *        of its own in the run's, named for its process (w and its number),
+ *        so its tests' directories and those of the tests beside it, in
+ *        other workers, keep apart; it has kept nothing yet (test_jobs.h).
  *
  * @param[in] _pid  the worker's process.
  * @return `true` when it has its own directory in the run's; else it makes

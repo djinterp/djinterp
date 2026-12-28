@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -20,15 +20,21 @@
 
 
 // D_TESTS_TEST_SUITE_PID
-//   macro: the process's id where a run's tests can run in workers
-// (test_jobs.h), which are never Windows'; 0 elsewhere.
+//   macro: the process's id where a run's tests can run in worker processes
+// (test_jobs.h): forks, or the program run again, as on Windows; 0
+// elsewhere.
 #if D_TEST_SUITE_HAS_JOBS
-    #if !defined(_WIN32)
+    #if defined(_WIN32)
+        // windows
+        #include <process.h>  // _getpid
+
+        #define D_TESTS_TEST_SUITE_PID() ((long)_getpid())
+    #else
         // posix
         #include <unistd.h>  // getpid
 
         #define D_TESTS_TEST_SUITE_PID() ((long)getpid())
-    #endif  // !_WIN32
+    #endif  // _WIN32
 #endif  // D_TEST_SUITE_HAS_JOBS
 
 #ifndef D_TESTS_TEST_SUITE_PID

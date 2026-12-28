@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_jobs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -26,9 +26,29 @@
 #include <string.h>  // strcmp, strstr
 
 
+// D_INTERNAL_TESTS_JOBS_INSIDE
+//   constant: 1 where a run inside a test takes worker processes: forks,
+// which Windows has none of; its workers are the program run again, which a
+// run inside a test cannot take. 0 elsewhere.
+#if ( D_TEST_SUITE_HAS_JOBS &&                                                \
+      !defined(_WIN32) )
+    #define D_INTERNAL_TESTS_JOBS_INSIDE 1
+#else
+    #define D_INTERNAL_TESTS_JOBS_INSIDE 0
+#endif  // the platform forks
+
+// D_INTERNAL_TESTS_JOBS_NONE
+//   constant: why a test of worker processes run inside it skips.
+#if D_TEST_SUITE_HAS_JOBS
+    #define D_INTERNAL_TESTS_JOBS_NONE                                         \
+        "a run inside a test takes no worker processes on Windows"
+#else
+    #define D_INTERNAL_TESTS_JOBS_NONE "no worker processes in this build"
+#endif  // D_TEST_SUITE_HAS_JOBS
+
 // D_INTERNAL_TESTS_JOBS_PID
 //   macro: the process's id, for the notes that say which process ran a
-// test; where worker processes are built, which is never on Windows.
+// test; where a run inside a test takes worker processes, never on Windows.
 #if D_TEST_SUITE_HAS_JOBS
     #if !defined(_WIN32)
         // std
@@ -46,15 +66,16 @@ d_tests_test_suite_jobs_count
   Tests the following:
   - the machine has a core at least
   - one job by default, and no reason; no options, one
-  - four asked: four, a pool, where worker processes are built; else one,
-    with a reason
+  - four asked: four, a pool, where a run inside a test takes worker
+    processes; else one, with a reason (on Windows, that it is inside a
+    test)
   - the machine's cores asked: as many, at most 256; 300 asked: 256
   - a listing, a list of probes and --break take one, saying why
   - threads: four where they are built; else one, saying why; under
-    LeakSanitizer, worker processes where they are built, else one, saying
-    why either way
-  - threads with leak checks or isolation: worker processes where they are
-    built, else one, saying why either way
+    LeakSanitizer, worker processes where a run inside a test takes them,
+    else one, saying why either way
+  - threads with leak checks or isolation: worker processes where a run
+    inside a test takes them, else one, saying why either way
 */
 bool
 d_tests_test_suite_jobs_count(void)
@@ -86,7 +107,7 @@ d_tests_test_suite_jobs_count(void)
     // four
     options.jobs = 4u;
 
-    if (D_TEST_SUITE_HAS_JOBS)
+    if (D_INTERNAL_TESTS_JOBS_INSIDE)
     {
         D_TEST_EXPECT(d_test_jobs(&options,
                                   &mode,
@@ -115,6 +136,8 @@ d_tests_test_suite_jobs_count(void)
                                   why,
                                   sizeof(why)) == 1u);
         D_TEST_EXPECT(why[0] != '\0');
+        D_TEST_EXPECT( (!D_TEST_SUITE_HAS_JOBS) ||
+                       (strstr(why, "inside a test") != NULL) );
     }
 
     // a listing, the probes' list and the debugger take one, saying why
@@ -148,14 +171,15 @@ d_tests_test_suite_jobs_count(void)
                               sizeof(why)) ==
                   ( ( (D_TEST_SUITE_HAS_JOB_THREADS) &&
                       ( (!moved) ||
-                        (D_TEST_SUITE_HAS_JOBS) ) ) ? 4u : 1u ));
+                        (D_INTERNAL_TESTS_JOBS_INSIDE) ) ) ? 4u : 1u ));
     D_TEST_EXPECT( (D_TEST_SUITE_HAS_JOB_THREADS) ||
                    (strstr(why, "thread") != NULL) );
     D_TEST_EXPECT( (!moved) ||
                    (strstr(why, "LeakSanitizer") != NULL) );
     D_TEST_EXPECT(mode == ( ( (moved) &&
-                              (D_TEST_SUITE_HAS_JOBS) ) ? D_TEST_JOBS_POOL
-                                                        : D_TEST_JOBS_THREAD ));
+                              (D_INTERNAL_TESTS_JOBS_INSIDE) )
+                                ? D_TEST_JOBS_POOL
+                                : D_TEST_JOBS_THREAD ));
 
     // what threads cannot keep apart: worker processes, or one job
     options.leak_check = true;
@@ -167,9 +191,9 @@ d_tests_test_suite_jobs_count(void)
                                   &mode,
                                   why,
                                   sizeof(why)) ==
-                      ( (D_TEST_SUITE_HAS_JOBS) ? 4u : 1u ));
+                      ( (D_INTERNAL_TESTS_JOBS_INSIDE) ? 4u : 1u ));
         D_TEST_EXPECT(strstr(why, "leak checks") != NULL);
-        D_TEST_EXPECT( (!D_TEST_SUITE_HAS_JOBS) ||
+        D_TEST_EXPECT( (!D_INTERNAL_TESTS_JOBS_INSIDE) ||
                        (mode == D_TEST_JOBS_POOL) );
         options.leak_check   = false;
         options.timeout_mode = D_TEST_SUITE_TIMEOUT_ISOLATE;
@@ -177,7 +201,7 @@ d_tests_test_suite_jobs_count(void)
                                   &mode,
                                   why,
                                   sizeof(why)) ==
-                      ( (D_TEST_SUITE_HAS_JOBS) ? 4u : 1u ));
+                      ( (D_INTERNAL_TESTS_JOBS_INSIDE) ? 4u : 1u ));
         D_TEST_EXPECT(strstr(why, "isolation") != NULL);
         options.timeout_mode = D_TEST_SUITE_TIMEOUT_AFTER;
     }
@@ -727,11 +751,12 @@ d_tests_test_suite_jobs_told(void)
 
 #else
 
-// the runs need worker processes, which this build has not got
+// the runs need worker processes a run inside a test can take, which this
+// build has not got, or which on Windows are the program run again
 bool
 d_tests_test_suite_jobs_pool(void)
 {
-    D_TEST_SKIP("no worker processes in this build");
+    D_TEST_SKIP(D_INTERNAL_TESTS_JOBS_NONE);
 
     return true;
 }
@@ -739,7 +764,7 @@ d_tests_test_suite_jobs_pool(void)
 bool
 d_tests_test_suite_jobs_child(void)
 {
-    D_TEST_SKIP("no worker processes in this build");
+    D_TEST_SKIP(D_INTERNAL_TESTS_JOBS_NONE);
 
     return true;
 }
@@ -747,7 +772,7 @@ d_tests_test_suite_jobs_child(void)
 bool
 d_tests_test_suite_jobs_told(void)
 {
-    D_TEST_SKIP("no worker processes in this build");
+    D_TEST_SKIP(D_INTERNAL_TESTS_JOBS_NONE);
 
     return true;
 }
