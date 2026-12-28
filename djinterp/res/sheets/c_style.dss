@@ -135,7 +135,10 @@ file[lang=c] > declaration:has(> keyword[text=static]) > identifier[declarator]:
 #  testing guide names a test's functions d_tests_, its D_STATIC_INLINE
 #  spec provider among them (d_tests_bar_spec).  A fixture under
 #  tests/dawk/fixtures stands for code outside tests, so it is judged.
-file[lang=c]:not([path^="tests/"]:not([path*="/fixtures/"])):not([path*="/tests/"]:not([path*="/fixtures/"])):not([path*="build/cmake/config/testing/"]) > fn-def:is(:has(> keyword[text=static]), :has(> identifier[text=D_STATIC]), :has(> identifier[text=D_STATIC_INLINE])) > identifier[declarator]:not([text^="d_internal_"]) {
+#  A run over a folder under tests/ reads each path from below the
+#  folder's first two directories, so there the root, tests or
+#  tests/<name>, says that a file is a test.
+file[lang=c]:not([path^="tests/"]:not([path*="/fixtures/"])):not([path*="/tests/"]:not([path*="/fixtures/"])):not(:is([root="tests"], [root^="tests/"]):not([path^="fixtures/"]):not([path*="/fixtures/"])):not([path*="build/cmake/config/testing/"]) > fn-def:is(:has(> keyword[text=static]), :has(> identifier[text=D_STATIC]), :has(> identifier[text=D_STATIC_INLINE])) > identifier[declarator]:not([text^="d_internal_"]) {
     violation: "a file-local function is d_internal_";
     severity:  warn;
 }
@@ -212,9 +215,10 @@ file fn-def[pp-split] {
 #  the guides let run long (decision 57, ruled 2026.10.11); anything
 #  else in the body, a conditional around the switch included, keeps
 #  the tripwire.  A fixture under tests/dawk/fixtures stands for code
-#  outside tests, so it is judged.  "Parameters have no limit" (decision
-#  116), so no rule counts them.
-file:not([path^="tests/"]:not([path*="/fixtures/"])):not([path*="/tests/"]:not([path*="/fixtures/"])):not([path*="build/cmake/config/testing/"]) fn-def[lines>100]:not(:has(> group[open="{"] > statement[kind=switch]:only-child)):not(:has(> group[open="{"] > statement[kind=switch]:first-child + statement[kind=return]:last-child)) {
+#  outside tests, so it is judged; under a root below tests/, the root
+#  says that a file is a test, as for the naming rule above.
+#  "Parameters have no limit" (decision 116), so no rule counts them.
+file:not([path^="tests/"]:not([path*="/fixtures/"])):not([path*="/tests/"]:not([path*="/fixtures/"])):not(:is([root="tests"], [root^="tests/"]):not([path^="fixtures/"]):not([path*="/fixtures/"])):not([path*="build/cmake/config/testing/"]) fn-def[lines>100]:not(:has(> group[open="{"] > statement[kind=switch]:only-child)):not(:has(> group[open="{"] > statement[kind=switch]:first-child + statement[kind=return]:last-child)) {
     violation: "a function over 100 lines";
     severity:  advise;
 }
