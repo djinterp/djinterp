@@ -58,7 +58,7 @@
 * path:      /tests/djinterp/cpp/sync/condvar_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -362,7 +362,7 @@ struct has_predicate_wait_until<_CondVar,
     : std::true_type
 {};
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_ENV_CPP_FEATURE_STL_JTHREAD
 
 // has_stop_token_wait
 //   trait: the condvar can wait(lock, stop_token, predicate).  TRUE only for
@@ -388,7 +388,7 @@ struct has_stop_token_wait<_CondVar,
     : std::true_type
 {};
 
-#endif  // C++20
+#endif  // D_ENV_CPP_FEATURE_STL_JTHREAD
 
 // c.   probes: predicates, locks, callables
 //////////////////////////////////////////

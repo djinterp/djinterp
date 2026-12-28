@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/sync/condvar_tests_selector.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test]                        condvar_tests_selector.cpp
 //   Section IV (a): internal::condvar_selector - which condition variable a
@@ -397,11 +397,11 @@ tests_only_condition_variable_any_takes_a_stop_token
     policies whose mutex is not std::mutex: timed, shared, shared_timed.  Under
     DExclusiveLockPolicy - and under DDefaultLockPolicy below C++17, which IS
     DExclusiveLockPolicy - the call does not compile.
-  Below C++20 there is no stop_token at all and nothing to say.
+  Where the library has no stop_token there is nothing to say.
 */
 bool tests_only_condition_variable_any_takes_a_stop_token()
 {
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_ENV_CPP_FEATURE_STL_JTHREAD
     D_CONSTEXPR bool the_any_takes_one =
         has_stop_token_wait<any_condvar, any_lock,
                             constant_predicate>::value;
@@ -421,7 +421,7 @@ bool tests_only_condition_variable_any_takes_a_stop_token()
              the_real_one_does_not  &&
              the_no_op_does_not );
 #else
-    // std::stop_token is C++20; DPortableCondvar's overload is gated with it
+    // DPortableCondvar's overload is there where std::stop_token is
     return true;
 #endif
 }
