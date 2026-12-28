@@ -1,27 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                                 ref_view.hpp
 *
-* ref_view header:
-*   Provides the C++20 reference-wrapping range adaptor. ref_view<R>
-* holds a pointer to an external Range and forwards begin / end /
-* size / empty / data to it, presenting a view over an unowned range.
-* Used by views::all when the source range is an lvalue non-view.
-*
-*   PORTABILITY:
-*   - Requires CRTP + view_interface + trailing return types,
-*     available C++11+.
-*   - Explicitly deletes the rvalue-Range constructor (a ref_view
-*     bound to a temporary would dangle as soon as the constructor
-*     returned). Matches the C++20 contract.
-*   - Specialises enable_borrowed_range<ref_view<R>> to true. The
-*     ref_view's iterators are the underlying range's iterators —
-*     they remain valid regardless of the ref_view's lifetime
-*     (the underlying range outlives the ref_view by construction).
+* ref_view:
+*   A view of a range that stays where it is: a pointer to it. What views::all
+* makes of an lvalue that is no view.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::ref_view, part of re_std's <ranges>; it
-* needs C++11 or later.
+*   Include this header for re_std::ranges::ref_view, part of re_std's <ranges>;
+* it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -36,18 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/ref_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  REF_VIEW
-    --------
-2.  ENABLE_BORROWED_RANGE OPT-IN
-    ----------------------------
-*/
 
 #ifndef RE_STD_RANGES_REF_VIEW_HPP
 #define RE_STD_RANGES_REF_VIEW_HPP 1
@@ -57,137 +35,216 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/begin.hpp"        // begin
-#include "../iterator/end.hpp"          // end
-#include "../iterator/size.hpp"         // size
-#include "../iterator/empty.hpp"        // empty
-#include "../iterator/data.hpp"         // data
-#include "../utility/declval.hpp"       // declval
-#include "./view_interface.hpp"         // view_interface
-#include "./enable_borrowed_range.hpp"  // enable_borrowed_range
+// re_std
+#include "../memory/addressof.hpp"         // addressof
+#include "../type_traits/type_traits.hpp"  // enable_if, is_...
+#include "../utility/declval.hpp"          // declval
+#include "../utility/forward.hpp"          // forward
+#include "./enable_borrowed_range.hpp"     // enable_borrowed_range
+#include "./iterator_t.hpp"                // iterator_t
+#include "./range_checks.hpp"              // is_range and its kin
+#include "./ranges_access.hpp"             // ranges::begin, end, size
+#include "./sentinel_t.hpp"                // sentinel_t
+#include "./view_interface.hpp"            // view_interface
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  REF_VIEW
-//==============================================================================
-
-// ref_view<Range>
-//   class: view that holds a pointer to an external Range. begin /
-// end / size / etc. forward to the underlying range. Construction
-// from an rvalue Range is deleted.
-template<typename Range>
-class ref_view : public view_interface<ref_view<Range> >
+namespace internal
 {
+
+    // is_referred_range
+    //   trait: whether a Given is an lvalue that becomes a Range&, and nothing
+    // that is gone at the end of the line.
+    template<typename Given,
+             typename Range>
+    struct is_referred_range
+    {
+    private:
+        // the calls that say so; declared, never defined
+        static void take(Range&);
+        static void take(Range&&) = delete;
+
+        template<typename Asked,
+                 typename = decltype(take(re_std::declval<Asked>()))>
+        static true_type test(int);
+
+        template<typename>
+        static false_type test(...);
+
+    public:
+        // value
+        //   constant: whether it is.
+        static constexpr bool value =
+            ( (is_convertible<Given, Range&>::value) &&
+              (decltype(test<Given>(0))::value) );
+    };
+
+}  // internal
+
+namespace ranges
+{
+
+// ref_view
+//   class: a view of a range that stays where it is.
+template<typename Range>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_range<Range>::value) &&
+              (is_object<Range>::value))
+#endif
+class ref_view
+    : public view_interface<ref_view<Range> >
+{
+    static_assert( ( (re_std::internal::is_range<Range>::value) &&
+                     (is_object<Range>::value) ),
+        "re_std::ranges::ref_view<Range>: Range is a range, no reference to "
+        "one");
+
 public:
     /**
-     * @brief Constructs a view of _r, holding its address.
+     * @brief Makes one of a range.
      *
-     * @param[in] _r  the range; it must outlive the ref_view.
+     * @param[in] _range  the range: an lvalue, which is to outlive the view.
      */
+    template<typename Given,
+             typename enable_if<
+                 conjunction<
+                     negation<is_same<typename remove_cvref<Given>::type,
+                                      ref_view> >,
+                     re_std::internal::is_referred_range<Given, Range> >::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
     ref_view(
-        Range& _r
-    ) RE_STD_NOEXCEPT
-        : m_range(&_r)
+        Given&& _range
+    ) noexcept(
+        noexcept(static_cast<Range&>(
+            re_std::declval<Given>())))
+        : m_range(re_std::addressof(
+              static_cast<Range&>(re_std::forward<Given>(_range))))
     {}
 
-    // value ctor (rvalue ref)
-    //   function: explicitly deleted. Prevents binding a ref_view
-    // to a temporary.
-    ref_view(Range&&
-         ) = delete;
-
     /**
-     * @brief Returns the range the view refers to.
+     * @brief Gives the range.
      *
-     * @return a reference to the range.
+     * @return a reference to it.
      */
     RE_STD_CONSTEXPR
-    Range& base() const RE_STD_NOEXCEPT
+    Range&
+    base() const RE_STD_NOEXCEPT
     {
         return *m_range;
     }
 
     /**
-     * @brief Returns the range's begin.
+     * @brief Gives an iterator to the first element.
      *
-     * @return re_std::begin of the range.
+     * @return the iterator.
      */
     RE_STD_CONSTEXPR
-    auto begin() const -> decltype(re_std::begin(re_std::declval<Range&>()))
+    iterator_t<Range>
+    begin() const
     {
-        return re_std::begin(*m_range);
+        return ranges::begin(*m_range);
     }
 
     /**
-     * @brief Returns the range's end.
+     * @brief Gives the end.
      *
-     * @return re_std::end of the range.
+     * @return an iterator, or a sentinel for one.
      */
     RE_STD_CONSTEXPR
-    auto end() const -> decltype(re_std::end(re_std::declval<Range&>()))
+    sentinel_t<Range>
+    end() const
     {
-        return re_std::end(*m_range);
+        return ranges::end(*m_range);
     }
 
     /**
-     * @brief Tests whether the range is empty.
+     * @brief Says whether the range has no element.
      *
-     * @note Like size() and data(), it exists only where the range has the
-     *       operation: its return type names it.
-     *
-     * @return re_std::empty of the range.
+     * @return true if it has none.
      */
-    template<typename Base = Range>
+    template<typename Base = Range,
+             typename = decltype(ranges::empty(
+                 re_std::declval<Base&>()))>
     RE_STD_CONSTEXPR
-    auto empty() const -> decltype(re_std::empty(re_std::declval<Base&>()))
+    bool
+    empty() const
     {
-        return re_std::empty(*m_range);
+        return ranges::empty(*m_range);
     }
 
     /**
-     * @brief Returns the range's size, where it has one.
+     * @brief Says how many elements the range has.
      *
-     * @return re_std::size of the range.
+     * @return how many.
      */
-    template<typename Base = Range>
+    template<typename Base = Range,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
+    decltype(ranges::size(re_std::declval<Base&>()))
+    size() const
     {
-        return re_std::size(*m_range);
+        return ranges::size(*m_range);
     }
 
     /**
-     * @brief Returns the range's data pointer, where it has one.
+     * @brief Says about how many elements the range has.
      *
-     * @return re_std::data of the range.
+     * @return about how many.
      */
-    template<typename Base = Range>
+    template<typename Base = Range,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto data() const -> decltype(re_std::data(re_std::declval<Base&>()))
+    decltype(ranges::reserve_hint(
+        re_std::declval<Base&>()))
+    reserve_hint() const
     {
-        return re_std::data(*m_range);
+        return ranges::reserve_hint(*m_range);
+    }
+
+    /**
+     * @brief Gives a pointer to elements that are in one piece.
+     *
+     * @return the pointer.
+     */
+    template<typename Base = Range,
+             typename enable_if<
+                 re_std::internal::is_contiguous_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    decltype(ranges::data(re_std::declval<Base&>()))
+    data() const
+    {
+        return ranges::data(*m_range);
     }
 
 private:
     Range* m_range;
 };
 
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-//==============================================================================
-// 2.  ENABLE_BORROWED_RANGE OPT-IN
-//==============================================================================
+template<typename Range>
+ref_view(
+    Range&
+) -> ref_view<Range>;
+
+#endif
+
+}  // ranges
+
+using ranges::ref_view;
 
 // enable_borrowed_range<ref_view<Range>>
-//   trait: ref_view is a borrowed_range. Its iterators are the
-// underlying range's iterators, which by construction live in
-// storage that outlives the ref_view.
+//   trait: true: the iterators are the range's.
 template<typename Range>
-struct enable_borrowed_range<ref_view<Range> >
+struct enable_borrowed_range<ranges::ref_view<Range> >
     : true_type
 {};
 

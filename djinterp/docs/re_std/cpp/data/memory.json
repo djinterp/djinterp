@@ -52,7 +52,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Placement-new wrapper. constexpr at C++20+ in std; re_std back-ports unconditionally on C++14+.",
+      "notes": "Makes an object where it is to be. In constant expressions from C++20 on, as the compiler allows it to std::construct_at alone; an array of them, C++26's, too.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false

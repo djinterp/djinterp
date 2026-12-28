@@ -17,8 +17,8 @@
 * explicitly when that distinction matters.
 *
 *   STD IS C++20; re_std IS C++98 (constexpr from C++11).
-*   The builtin is accepted in every language mode, so the function is
-* declared from C++98 down at the language floor.  RE_STD_CONSTEXPR and RE_STD_NOEXCEPT
+*   The builtin is accepted in every language mode, so the function is declared
+* from C++98 down at the language floor.  RE_STD_CONSTEXPR and RE_STD_NOEXCEPT
 * widen it to a constexpr noexcept function from C++11 - nine years ahead of
 * std, which only has it constexpr at C++20.  On C++98/03 it is an ordinary
 * runtime call that still returns the right answer.

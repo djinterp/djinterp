@@ -3,27 +3,33 @@
 *
 *   re_std::basic_string_view against std's: every member that searches,
 * compares, cuts and copies, over random texts with a null and a high byte in
-* them, for the narrow and the wide characters.
+* them, for the narrow and the wide characters; and what a view is made of
+* besides a string.
 *
 *
 * requires:  C++17 <--> C++26
 * path:      /tests/re_std/cpp/string_view/string_view_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <algorithm>    // std::min
+#include <list>         // std::list
 #include <random>       // std::mt19937
 #include <stdexcept>    // std::out_of_range
 #include <string>       // std::basic_string, std::char_traits
 #include <string_view>  // std::basic_string_view
+#include <type_traits>  // std::is_constructible, is_convertible
 #include <vector>       // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // re_std
-#include "../../../../inc/re_std/cpp/string_view/string_view"
+#include "../../../../inc/re_std/cpp/array/array_umbrella"     // re_std::array
+#include "../../../../inc/re_std/cpp/string/string"            // re_std::string
+#include "../../../../inc/re_std/cpp/string_view/string_view"  // tested here
+#include "../../../../inc/re_std/cpp/vector/vector"            // re_std::vector
 
 
 NS_DJINTERP
@@ -209,6 +215,69 @@ namespace
         return true;
     }
 
+    // converting
+    //   fixture: a range of letters that says itself what a view of it is.
+    struct converting
+    {
+        const char* text;
+
+        const char*
+        begin() const
+        {
+            return text;
+        }
+
+        const char*
+        end() const
+        {
+            return text + 3;
+        }
+
+        operator re_std::string_view() const
+        {
+            return re_std::string_view("its own");
+        }
+    };
+
+    // of iterators and of ranges, whose letters lie side by side
+    bool tests_string_view_ranges()
+    {
+        using re_std::string_view;
+
+        const std::vector<char>       v = { 'a', 'b', 'c' };
+        const re_std::vector<char>    w(v.begin(), v.end());
+        const re_std::array<char, 2>  a = {{ 'd', 'e' }};
+        const re_std::string          s("a string");
+
+        D_TEST_REQUIRE(string_view(v) == "abc");
+        D_TEST_REQUIRE(string_view(w) == "abc");
+        D_TEST_REQUIRE(string_view(a) == "de");
+        D_TEST_REQUIRE(string_view(w.begin() + 1, w.end()) == "bc");
+        D_TEST_REQUIRE(string_view(s.begin(), s.begin() + 1) == "a");
+        D_TEST_REQUIRE(string_view(v.data(), v.data() + 2) == "ab");
+        D_TEST_REQUIRE(string_view(converting{ "abc" }) == "its own");
+
+        // by name alone, and of nothing whose letters lie apart, or are none
+        D_TEST_REQUIRE((!std::is_convertible<const std::vector<char>&,
+                                             string_view>::value));
+        D_TEST_REQUIRE((!std::is_constructible<string_view,
+                                               std::list<char>&>::value));
+        D_TEST_REQUIRE((!std::is_constructible<string_view,
+                                               std::vector<int>&>::value));
+        D_TEST_REQUIRE((!std::is_constructible<string_view,
+                                               std::vector<wchar_t>&>::value));
+
+        // by the name of the template alone
+        re_std::basic_string_view of_vector(v);
+        re_std::basic_string_view of_wide(std::vector<wchar_t>(2u, L'x'));
+        static_assert(std::is_same_v<decltype(of_vector), string_view>, "");
+        static_assert(std::is_same_v<decltype(of_wide),
+                                     re_std::wstring_view>, "");
+        D_TEST_REQUIRE(of_vector.size() == 3u);
+
+        return true;
+    }
+
 }  // namespace
 
 NS_END  // testing
@@ -225,7 +294,8 @@ int main(
     {
         D_TEST_CASE(tests_string_view_scripts,
                     "every member, on random texts"),
-        D_TEST_CASE(tests_string_view_hash, "equal texts hash alike")
+        D_TEST_CASE(tests_string_view_hash, "equal texts hash alike"),
+        D_TEST_CASE(tests_string_view_ranges, "of iterators and of ranges")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

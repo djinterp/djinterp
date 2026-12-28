@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   151 class templates of re_std, each made whole for one set of arguments, so
+*   157 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -10,10 +10,11 @@
 * path:      /tests/djinterp/cpp/instantiations/instantiations_tests_re_std.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <istream>  // std::istream, which the stream iterators read
+#include <list>     // std::list
 #include <ostream>  // std::ostream, which they write to
 #include "./instantiations_tests.hpp"
 // re_std
@@ -60,6 +61,7 @@
 #include "../../../../inc/re_std/cpp/functional/not_equal_to.hpp"
 #include "../../../../inc/re_std/cpp/functional/plus.hpp"
 #include "../../../../inc/re_std/cpp/functional/reference_wrapper.hpp"
+#include "../../../../inc/re_std/cpp/generator/generator.hpp"
 #include "../../../../inc/re_std/cpp/ios/stream_types.hpp"
 #include "../../../../inc/re_std/cpp/iterator/back_insert_iterator.hpp"
 #include "../../../../inc/re_std/cpp/iterator/basic_const_iterator.hpp"
@@ -114,11 +116,17 @@
 #include "../../../../inc/re_std/cpp/random/uniform_int_distribution.hpp"
 #include "../../../../inc/re_std/cpp/random/uniform_real_distribution.hpp"
 #include "../../../../inc/re_std/cpp/random/weibull_distribution.hpp"
+#include "../../../../inc/re_std/cpp/ranges/adjacent_transform_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/adjacent_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/as_const_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/as_rvalue_view.hpp"
+#include "../../../../inc/re_std/cpp/ranges/basic_istream_view.hpp"
+#include "../../../../inc/re_std/cpp/ranges/cache_latest_view.hpp"
+#include "../../../../inc/re_std/cpp/ranges/cartesian_product_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/chunk_by_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/chunk_view.hpp"
+#include "../../../../inc/re_std/cpp/ranges/common_view.hpp"
+#include "../../../../inc/re_std/cpp/ranges/concat_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/drop_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/drop_while_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/elements_view.hpp"
@@ -127,18 +135,20 @@
 #include "../../../../inc/re_std/cpp/ranges/filter_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/iota_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/join_view.hpp"
+#include "../../../../inc/re_std/cpp/ranges/join_with_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/lazy_split_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/owning_view.hpp"
-#include "../../../../inc/re_std/cpp/ranges/range_adaptor_closure.hpp"
 #include "../../../../inc/re_std/cpp/ranges/ref_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/repeat_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/reverse_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/single_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/slide_view.hpp"
+#include "../../../../inc/re_std/cpp/ranges/split_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/stride_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/subrange.hpp"
 #include "../../../../inc/re_std/cpp/ranges/take_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/take_while_view.hpp"
+#include "../../../../inc/re_std/cpp/ranges/to_input_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/transform_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/zip_transform_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/zip_view.hpp"
@@ -304,6 +314,10 @@ template class re_std::reference_wrapper<int>;
 
 // re_std/cpp/ios/stream_types.hpp
 template class re_std::fpos<int>;
+
+// re_std/cpp/generator/generator.hpp
+template class re_std::generator<int>;
+template class re_std::generator<const int&, int, std::allocator<char>>;
 
 // re_std/cpp/iterator/back_insert_iterator.hpp
 template class re_std::back_insert_iterator<std::vector<int>>;
@@ -476,103 +490,148 @@ template class re_std::uniform_real_distribution<double>;
 // re_std/cpp/random/weibull_distribution.hpp
 template class re_std::weibull_distribution<double>;
 
-// re_std/cpp/ranges/adjacent_view.hpp
-template class re_std::ranges::adjacent_view<std::string, 4>;
+// re_std/cpp/ranges/adjacent_transform_view.hpp
 template class re_std::ranges::adjacent_transform_view<
-    re_std::subrange<int*, int*>,
+    re_std::subrange<int*>,
     int (*)(int, int),
     2>;
 
+// re_std/cpp/ranges/adjacent_view.hpp
+template class re_std::ranges::adjacent_view<re_std::ref_view<std::string>, 4>;
+
 // re_std/cpp/ranges/as_const_view.hpp
-template class re_std::as_const_view<re_std::subrange<int*, int*>>;
+template class re_std::ranges::as_const_view<re_std::subrange<int*>>;
 
 // re_std/cpp/ranges/as_rvalue_view.hpp
-template class re_std::as_rvalue_view<re_std::subrange<int*, int*>>;
+template class re_std::ranges::as_rvalue_view<re_std::subrange<int*>>;
+
+// re_std/cpp/ranges/basic_istream_view.hpp
+template class re_std::ranges::basic_istream_view<int, char>;
+
+// re_std/cpp/ranges/cache_latest_view.hpp
+template class re_std::ranges::cache_latest_view<re_std::subrange<int*>>;
+
+// re_std/cpp/ranges/cartesian_product_view.hpp
+template class re_std::ranges::cartesian_product_view<
+    re_std::subrange<int*>,
+    re_std::ref_view<std::string>>;
 
 // re_std/cpp/ranges/chunk_by_view.hpp
-template class re_std::chunk_by_view<
-    re_std::subrange<int*, int*>,
+template class re_std::ranges::chunk_by_view<
+    re_std::subrange<int*>,
     bool (*)(int, int)>;
 
 // re_std/cpp/ranges/chunk_view.hpp
-template class re_std::chunk_view<std::string>;
+template class re_std::ranges::chunk_view<re_std::ref_view<std::string>>;
+template class re_std::ranges::chunk_view<re_std::ranges::istream_view<int>>;
+
+// re_std/cpp/ranges/common_view.hpp
+template class re_std::ranges::common_view<
+    re_std::ranges::take_while_view<re_std::subrange<int*>, bool (*)(int)>>;
+
+// re_std/cpp/ranges/concat_view.hpp
+template class re_std::ranges::concat_view<
+    re_std::subrange<int*>,
+    re_std::ref_view<std::list<int>>>;
 
 // re_std/cpp/ranges/drop_view.hpp
-template class re_std::drop_view<std::string>;
+template class re_std::ranges::drop_view<re_std::ref_view<std::string>>;
 
 // re_std/cpp/ranges/drop_while_view.hpp
-template class re_std::drop_while_view<
-    re_std::subrange<int*, int*>,
+template class re_std::ranges::drop_while_view<
+    re_std::subrange<int*>,
     bool (*)(int)>;
 
 // re_std/cpp/ranges/elements_view.hpp
 template class re_std::ranges::elements_view<
-    re_std::subrange<std::pair<int, char>*, std::pair<int, char>*>,
+    re_std::subrange<std::pair<int, char>*>,
     0>;
 
 // re_std/cpp/ranges/empty_view.hpp
-template class re_std::empty_view<int>;
+template class re_std::ranges::empty_view<int>;
 
 // re_std/cpp/ranges/enumerate_view.hpp
-template class re_std::ranges::enumerate_view<std::string>;
+template class re_std::ranges::enumerate_view<re_std::ref_view<std::string>>;
 
 // re_std/cpp/ranges/filter_view.hpp
-template class re_std::filter_view<re_std::subrange<int*, int*>, bool (*)(int)>;
+template class re_std::ranges::filter_view<
+    re_std::subrange<int*>,
+    bool (*)(int)>;
 
 // re_std/cpp/ranges/iota_view.hpp
-template class re_std::iota_view<int>;
+template class re_std::ranges::iota_view<int>;
+template class re_std::ranges::iota_view<int, int>;
 
 // re_std/cpp/ranges/join_view.hpp
-template class re_std::join_view<re_std::subrange<std::string*, std::string*>>;
+template class re_std::ranges::join_view<re_std::subrange<std::string*>>;
+
+// re_std/cpp/ranges/join_with_view.hpp
+template class re_std::ranges::join_with_view<
+    re_std::subrange<std::string*>,
+    re_std::single_view<char>>;
 
 // re_std/cpp/ranges/lazy_split_view.hpp
-template class re_std::lazy_split_view<std::string, int>;
+template class re_std::ranges::lazy_split_view<
+    re_std::ref_view<std::string>,
+    re_std::single_view<char>>;
 
 // re_std/cpp/ranges/owning_view.hpp
-template class re_std::owning_view<std::vector<int>>;
-
-// re_std/cpp/ranges/range_adaptor_closure.hpp
-template struct re_std::pipe_composition<int, int>;
+template class re_std::ranges::owning_view<std::vector<int>>;
 
 // re_std/cpp/ranges/ref_view.hpp
-template class re_std::ref_view<std::vector<int>>;
+template class re_std::ranges::ref_view<std::vector<int>>;
 
 // re_std/cpp/ranges/repeat_view.hpp
-template class re_std::repeat_view<int>;
+template class re_std::ranges::repeat_view<int>;
+template class re_std::ranges::repeat_view<int, int>;
 
 // re_std/cpp/ranges/reverse_view.hpp
-template class re_std::reverse_view<re_std::subrange<int*, int*>>;
+template class re_std::ranges::reverse_view<re_std::subrange<int*>>;
 
 // re_std/cpp/ranges/single_view.hpp
-template class re_std::single_view<int>;
+template class re_std::ranges::single_view<int>;
 
 // re_std/cpp/ranges/slide_view.hpp
-template class re_std::slide_view<std::string>;
+template class re_std::ranges::slide_view<re_std::ref_view<std::string>>;
+
+// re_std/cpp/ranges/split_view.hpp
+template class re_std::ranges::split_view<
+    re_std::ref_view<std::string>,
+    re_std::single_view<char>>;
 
 // re_std/cpp/ranges/stride_view.hpp
-template class re_std::stride_view<std::string>;
+template class re_std::ranges::stride_view<re_std::ref_view<std::string>>;
 
 // re_std/cpp/ranges/subrange.hpp
 template class re_std::subrange<int*>;
+template class re_std::subrange<int*, re_std::unreachable_sentinel_t>;
 
 // re_std/cpp/ranges/take_view.hpp
-template class re_std::take_view<std::string>;
+template class re_std::ranges::take_view<re_std::ref_view<std::string>>;
 
 // re_std/cpp/ranges/take_while_view.hpp
-template class re_std::take_while_view<
-    re_std::subrange<int*, int*>,
+template class re_std::ranges::take_while_view<
+    re_std::subrange<int*>,
     bool (*)(int)>;
 
+// re_std/cpp/ranges/to_input_view.hpp
+template class re_std::ranges::to_input_view<re_std::subrange<int*>>;
+
 // re_std/cpp/ranges/transform_view.hpp
-template class re_std::transform_view<std::string, std::function<int(int)>>;
+template class re_std::ranges::transform_view<
+    re_std::ref_view<std::string>,
+    std::function<int(int)>>;
 
 // re_std/cpp/ranges/zip_transform_view.hpp
 template class re_std::ranges::zip_transform_view<
-    std::function<int(int)>,
-    std::string>;
+    std::function<int(int, int)>,
+    re_std::ref_view<std::string>,
+    re_std::subrange<int*>>;
 
 // re_std/cpp/ranges/zip_view.hpp
-template class re_std::ranges::zip_view<std::string>;
+template class re_std::ranges::zip_view<
+    re_std::ref_view<std::string>,
+    re_std::subrange<int*>>;
 
 // re_std/cpp/set/multiset.hpp, and what it has with set
 template class re_std::multiset<int>;
@@ -587,6 +646,7 @@ template class re_std::set<int>;
 
 // re_std/cpp/span/span.hpp
 template class re_std::span<int>;
+template class re_std::span<const int, 4>;
 
 // re_std/cpp/stack/stack.hpp
 template class re_std::stack<int>;

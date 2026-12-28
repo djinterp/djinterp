@@ -1,37 +1,15 @@
 /*******************************************************************************
 * djinterp [re_std]                                              filter_view.hpp
 *
-* filter_view header:
-*   Provides the C++20 lazy-filtering adaptor. filter_view<V, Pred>
-* presents the elements of an underlying view V for which Pred
-* returns true, lazily — Pred is invoked during iteration, not at
-* view construction.
-*
-*   PORTABILITY:
-*   - C++11+; CRTP + view_interface + custom iterator class.
-*   - Pred is stored by value (move-construction required), same
-*     simplification as transform_view's function storage.
-*   - The iterator holds a back-pointer to its parent filter_view
-*     so dereferencing can re-invoke Pred during traversal. As a
-*     consequence filter_view::iterator does not satisfy
-*     borrowed_range — outliving the parent dangles.
-*   - begin() is lazily cached: the first call scans forward from
-*     re_std::begin(base) until Pred returns true, and subsequent
-*     calls return the cached iterator. The cache is mutable so
-*     begin() can be const-callable.
-*   - Iterator category is clamped to at-most bidirectional. C++20
-*     allows random_access_iterator_tag on the underlying iterator
-*     but filter_view's iterator can NEVER be random-access because
-*     +n and -n cannot skip through unknown-count failed predicate
-*     evaluations in O(1).
-*
-*   COLOCATED:
-*   re_std::views::filter(r, pred).
+* filter_view, and views::filter:
+*   The elements of a range of which a predicate says yes, found as the view is
+* gone through. The first is looked for once, where the range can be gone
+* through again: so begin is not there for a const view.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::filter_view and re_std::views::filter, part
-* of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::filter_view and
+* re_std::views::filter, part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -46,24 +24,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/filter_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  INTERNAL: ITERATOR-CATEGORY CLAMP
-    ---------------------------------
-2.  FILTER_VIEW
-    -----------
-    1.  Nested iterator
-    2.  Nested sentinel
-3.  FILTER_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-    -------------------------------------------
-4.  VIEWS::FILTER
-    -------------
-*/
 
 #ifndef RE_STD_RANGES_FILTER_VIEW_HPP
 #define RE_STD_RANGES_FILTER_VIEW_HPP 1
@@ -73,648 +36,821 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./non_propagating_cache.hpp"      // non_propagating_cache
-#include "./common_range.hpp"               // common_range
-#include "../type_traits/type_traits.hpp"   // conditional, is_base_of, decay
-#include "../iterator/iterator_traits.hpp"  // iterator_traits
-#include "./view_interface.hpp"             // view_interface
-#include "./iterator_t.hpp"                 // iterator_t
-#include "./sentinel_t.hpp"                 // sentinel_t
-#include "./movable_box.hpp"                // movable_box
-#include "./all.hpp"                        // all_dispatch
-#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
+// re_std
+#include "../concepts/concept_traits.hpp"     // compares_equal, is_copyable
+#include "../functional/invoke.hpp"           // invoke
+#include "../iterator/algorithm_requirements.hpp"  // is_indirectly_swappable
+#include "../iterator/indirect_callable.hpp"  // is_indirect_unary_predicate
+#include "../iterator/iter_move.hpp"          // ranges::iter_move
+#include "../iterator/iter_swap.hpp"          // ranges::iter_swap
+#include "../iterator/iterator_checks.hpp"    // is_sentinel_for and its kin
+#include "../memory/addressof.hpp"            // addressof
+#include "../optional/in_place.hpp"           // in_place, in_place_t
+#include "../type_traits/type_traits.hpp"     // conditional, enable_if, is_...
+#include "../utility/declval.hpp"             // declval
+#include "../utility/forward.hpp"             // forward
+#include "../utility/move.hpp"                // move
+#include "./all.hpp"                          // views::all
+#include "./iterator_t.hpp"                   // iterator_t
+#include "./movable_box.hpp"                  // movable_box
+#include "./non_propagating_cache.hpp"        // non_propagating_cache
+#include "./range_checks.hpp"                 // is_range and its kin
+#include "./range_difference_t.hpp"           // range_difference_t
+#include "./range_reference_t.hpp"            // range_reference_t
+#include "./range_rvalue_reference_t.hpp"     // range_rvalue_reference_t
+#include "./range_value_t.hpp"                // range_value_t
+#include "./sentinel_t.hpp"                   // sentinel_t
+#include "./view_interface.hpp"               // view_interface
+#include "./view_iterator_tags.hpp"           // the tags of a view's iterators
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  INTERNAL: ITERATOR-CATEGORY CLAMP
-//==============================================================================
-
 namespace internal
 {
 
-// filter_iter_cat
-//   trait: clamps the underlying iterator_category to at-most
-// bidirectional. filter_view's iterator can be bidirectional when
-// the underlying iterator is — operator-- scans backward past
-// failing elements until one passes — but it can never be
-// random-access regardless of the underlying.
-template<typename UnderlyingCat>
-struct filter_iter_cat
-{
-    // type
-    //   type: the category the underlying one gives a filter iterator: input,
-    // forward and output unchanged; bidirectional and stronger, bidirectional.
-    typedef typename conditional<
-                         is_base_of<bidirectional_iterator_tag,
-                                    UnderlyingCat>::value,
-                         bidirectional_iterator_tag,
-                         UnderlyingCat
-                     >::type type;
-};
+    // is_tested
+    //   trait: whether a Predicate, an object, says yes or no of a Range's
+    // elements.
+    template<typename Range,
+             typename Predicate,
+             bool     IsRead = ( (is_input_range<Range>::value) &&
+                                 (is_object<Predicate>::value) )>
+    struct is_tested
+        : false_type
+    {};
+
+    // is_tested<Range, Predicate, true>
+    //   trait: asks.
+    template<typename Range,
+             typename Predicate>
+    struct is_tested<Range, Predicate, true>
+        : is_indirect_unary_predicate<Predicate, ranges::iterator_t<Range> >
+    {};
+
+    // filtered_category
+    //   trait: the category of an iterator that leaves elements out: the
+    // base's, and bidirectional at most.
+    template<typename Iter>
+    struct filtered_category
+        : conditional<
+              is_base_of<std_random_access_tag,
+                         typename category_of<Iter>::type>::value,
+              type_identity<std_bidirectional_tag>,
+              category_of<Iter> >::type
+    {};
+
+    // filtered_concept
+    //   trait: the same of how it goes.
+    template<typename Range>
+    struct filtered_concept
+    {
+        // type
+        //   type: std's tag.
+        typedef typename conditional<
+            is_bidirectional_range<Range>::value,
+            std_bidirectional_tag,
+            typename traversal_tag<Range>::type>::type type;
+    };
 
 }  // internal
 
-
-//==============================================================================
-// 2.  FILTER_VIEW
-//==============================================================================
-
-// filter_view<View, Pred>
-//   class: lazy filter of View by predicate Pred. Only elements
-// satisfying Pred(*it) appear in the resulting view.
-template<typename View,
-         typename Pred>
-class filter_view : public view_interface<filter_view<View, Pred> >
+namespace ranges
 {
+
+// filter_view
+//   class: the elements of a View of which a Predicate says yes.
+template<typename View,
+         typename Predicate>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_tested<View, Predicate>::value))
+#endif
+class filter_view
+    : public view_interface<filter_view<View, Predicate> >
+{
+    static_assert(re_std::internal::is_view<View>::value,
+        "re_std::ranges: a view is made of a view; views::all makes one of a "
+        "range");
+
+    static_assert(re_std::internal::is_tested<View, Predicate>::value,
+        "re_std::ranges::filter_view: its predicate says yes or no of the "
+        "view's elements");
+
+    class iterator;
+    class sentinel;
+
 public:
-    // base_view
-    //   type: the type of the view filtered.
-    typedef View base_view;
-
-    // predicate_type
-    //   type: the type of the predicate.
-    typedef Pred predicate_type;
-
-    // 2.1  Nested iterator
-    //--------------------------------------------------------------------------
-    // iterator
-    //   class: wraps iterator_t<View> + parent back-pointer.
-    // operator++ scans forward past failing elements; operator--
-    // scans backward past failing elements (bidi only).
-    class iterator
-    {
-    public:
-        // iterator_category
-        //   type: the iterator's category tag.
-        typedef typename internal::filter_iter_cat<
-                    typename iterator_traits<
-                                  iterator_t<View>
-                              >::iterator_category
-                >::type                            iterator_category;
-
-        // value_type
-        //   type: the type of an element.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::value_type            value_type;
-
-        // difference_type
-        //   type: the signed distance between two iterators.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::difference_type       difference_type;
-
-        // pointer
-        //   type: what operator-> gives.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::pointer               pointer;
-
-        // reference
-        //   type: what dereferencing an iterator gives.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::reference             reference;
-
-        /**
-         * @brief Constructs an iterator that refers to no element.
-         */
-        RE_STD_CONSTEXPR
-        iterator()
-            : m_it(),
-              m_parent(RE_STD_NULLPTR)
-        {}
-
-        /**
-         * @brief Constructs an iterator at _it in _parent's underlying view.
-         *
-         * @param[in] _parent  the filter_view the iterator walks; it must
-         *                     outlive the iterator.
-         * @param[in] _it  the position in the underlying view: an element the
-         *                 predicate accepts, or the end.
-         */
-        RE_STD_CONSTEXPR
-        iterator(
-            filter_view const* _parent,
-            iterator_t<View>   _it
-        )
-            : m_it(_it),
-              m_parent(_parent)
-        {}
-
-        /**
-         * @brief Returns the underlying iterator.
-         *
-         * @return a copy of the underlying iterator.
-         */
-        RE_STD_CONSTEXPR
-        iterator_t<View> base() const
-        {
-            return m_it;
-        }
-
-        /**
-         * @brief Returns the element the iterator refers to.
-         *
-         * @return the current element.
-         */
-        RE_STD_CONSTEXPR
-        reference operator*() const
-        {
-            return *m_it;
-        }
-
-        /**
-         * @brief Advances past the current element, then on to the next one the
-         *        predicate accepts, or to the underlying end.
-         *
-         * @return *this.
-         */
-        iterator& operator++()
-        {
-            sentinel_t<View> e = re_std::end(m_parent->m_range());
-            ++m_it;
-            // skip the elements the predicate rejects
-            while ( (m_it != e) &&
-                    (!(*(m_parent->m_pred))(*m_it)) )
-            {
-                ++m_it;
-            }
-
-            return *this;
-        }
-
-        /**
-         * @brief Advances the iterator to the next element.
-         *
-         * @return the iterator as it was before the increment.
-         */
-        iterator operator++(
-            int
-        )
-        {
-            iterator tmp = *this;
-            ++(*this);
-
-            return tmp;
-        }
-
-        /**
-         * @brief Moves back to the previous element the predicate accepts.
-         *
-         * @note The underlying view's first element is a hard limit: calling it
-         *       where no earlier element is accepted is undefined behaviour, as
-         *       in C++20.
-         *
-         * @return *this.
-         */
-        iterator& operator--()
-        {
-            // step back until the predicate accepts
-            do
-            {
-                --m_it;
-            } while (!(*(m_parent->m_pred))(*m_it));
-
-            return *this;
-        }
-
-        /**
-         * @brief Moves the iterator back to the previous element.
-         *
-         * @return the iterator as it was before the decrement.
-         */
-        iterator operator--(
-            int
-        )
-        {
-            iterator tmp = *this;
-            --(*this);
-
-            return tmp;
-        }
-
-        /**
-         * @brief Compares two iterators for equality.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when both refer to the same position.
-         */
-        RE_STD_CONSTEXPR
-        bool operator==(
-            iterator const& _rhs
-        ) const
-        {
-            return (m_it == _rhs.m_it);
-        }
-
-        /**
-         * @brief Compares two iterators for inequality.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when they refer to different positions.
-         */
-        RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator const& _rhs
-        ) const
-        {
-            return (m_it != _rhs.m_it);
-        }
-
-    private:
-        iterator_t<View>   m_it;
-        filter_view const* m_parent;
-    };
-
-    // 2.2  Nested sentinel
-    //--------------------------------------------------------------------------
-    // sentinel
-    //   class: the end of a filter_view: the underlying view's sentinel,
-    // compared with an iterator's position.
-    class sentinel
-    {
-    public:
-        /**
-         * @brief Constructs a sentinel over a value-initialized end.
-         */
-        RE_STD_CONSTEXPR
-        sentinel()
-            : m_end()
-        {}
-
-        /**
-         * @brief Constructs a sentinel at the underlying range's end.
-         *
-         * @param[in] _e  the underlying view's sentinel.
-         */
-        RE_STD_CONSTEXPR explicit
-        sentinel(
-            sentinel_t<View> _e
-        )
-            : m_end(_e)
-        {}
-
-        /**
-         * @brief Returns the underlying sentinel.
-         *
-         * @return a copy of the underlying sentinel.
-         */
-        RE_STD_CONSTEXPR
-        sentinel_t<View> base() const
-        {
-            return m_end;
-        }
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel.
-         *
-         * @param[in] _it  the iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is at the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            iterator const& _it,
-            sentinel const& _s
-        )
-        {
-            return (_it.base() == _s.m_end);
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _it  the iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is short of the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator const& _it,
-            sentinel const& _s
-        )
-        {
-            return !(_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is at the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            sentinel const& _s,
-            iterator const& _it
-        )
-        {
-            return (_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is short of the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            sentinel const& _s,
-            iterator const& _it
-        )
-        {
-            return !(_it == _s);
-        }
-
-    private:
-        sentinel_t<View> m_end;
-    };
-
-    // is_common
-    //   type: true_type where the underlying end is an iterator, so that the
-    // view can be walked back from its end.
-    typedef integral_constant<bool,
-                              common_range<View>::value> is_common;
-
-    // end_type
-    //   type: what end() gives: an iterator where the end can be one, and a
-    // sentinel elsewhere.
-    typedef typename conditional<is_common::value,
-                                 iterator,
-                                 sentinel>::type end_type;
-
     /**
-     * @brief Constructs the view over a value-initialized base.
+     * @brief Makes one of nothing.
      */
+    template<typename Held = View,
+             typename Other = Predicate,
+             typename enable_if<
+                 ( (is_default_constructible<Held>::value) &&
+                   (is_default_constructible<Other>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    filter_view()
+    filter_view() noexcept(
+        ( (is_nothrow_default_constructible<Held>::value) &&
+          (is_nothrow_default_constructible<Other>::value) ))
         : m_base(),
-          m_pred(),
-          m_cache()
+          m_predicate(),
+          m_begin()
     {}
 
     /**
-     * @brief Constructs the view over _base, keeping the elements _pred
-     *        accepts.
+     * @brief Makes one of a view and a predicate.
      *
-     * @param[in] _base  the view to filter.
-     * @param[in] _pred  the predicate an element must satisfy to appear.
+     * @param[in] _base       the view.
+     * @param[in] _predicate  what says yes or no of each of its elements.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     filter_view(
-        View _base,
-        Pred _pred
+        View      _base,
+        Predicate _predicate
     )
-        : m_base(static_cast<View&&>(_base)),
-          m_pred(static_cast<Pred&&>(_pred)),
-          m_cache()
+        : m_base(re_std::move(_base)),
+          m_predicate(re_std::move(_predicate)),
+          m_begin()
     {}
 
     /**
-     * @brief Returns the underlying view.
+     * @brief Gives the view that it is made of.
      *
-     * @return a copy of the underlying view.
+     * @return a copy of it.
      */
+    template<typename Kept = View,
+             typename enable_if<is_copy_constructible<Kept>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    View base() const
+    Kept
+    base() const&
     {
         return m_base;
     }
 
     /**
-     * @brief Returns the stored predicate. A non-standard accessor, for
-     *        diagnostic and introspective code.
+     * @brief Gives the view that it is made of, moved.
      *
-     * @return a const reference to the predicate.
+     * @return the view.
      */
-    RE_STD_CONSTEXPR
-    Pred const& pred() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    View
+    base() &&
     {
-        return *m_pred;
+        return re_std::move(m_base);
     }
 
     /**
-     * @brief Returns the cached "first accepted element" iterator, populating
-     *        the cache on the first call.
+     * @brief Gives the predicate.
      *
-     * @return an iterator to the first element the predicate accepts, or the
-     *         end.
+     * @return a reference to it.
      */
-    iterator begin() const
+    RE_STD_CONSTEXPR
+    const Predicate&
+    pred() const
     {
-        m_find_first();
-
-        return iterator(this,
-                        *m_cache);
+        return *m_predicate;
     }
 
     /**
-     * @brief Returns the end of the view.
+     * @brief Gives an iterator to the first element of which the predicate says
+     *        yes; looked for once, where the view can be gone through again.
      *
-     * @return the position past the last element.
+     * @return the iterator.
      */
-    RE_STD_CONSTEXPR
-    end_type end() const
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    begin()
     {
-        return m_make_end(is_common());
+        return begin_by(re_std::internal::is_forward_range<View>());
+    }
+
+    /**
+     * @brief Gives the end, as an iterator, where the view has one.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_common_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    end()
+    {
+        return iterator(*this, ranges::end(m_base));
+    }
+
+    /**
+     * @brief Gives the end, where the view has no iterator for it.
+     *
+     * @return a sentinel.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 !re_std::internal::is_common_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    sentinel
+    end()
+    {
+        return sentinel(ranges::end(m_base));
     }
 
 private:
     /**
-     * @brief Returns the base as the range this view's iterators walk, which
-     *        begin() needs on a const view as well.
+     * @brief Finds the first element, from one on.
      *
-     * @return the base, not const.
+     * @param[in] _at  where to begin.
+     * @return where it is, or the end.
      */
-    RE_STD_CONSTEXPR
-    View& m_range() const
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<View>
+    find_from(
+        iterator_t<View> _at
+    )
     {
-        return const_cast<View&>(m_base);
+        const sentinel_t<View> last = ranges::end(m_base);
+
+        while ( (_at != last) &&
+                (!static_cast<bool>(re_std::invoke(*m_predicate, *_at))) )
+        {
+            ++_at;
+        }
+
+        return _at;
     }
 
     /**
-     * @brief Returns the end as an iterator.
+     * @brief Gives the begin of a view that is gone through again: looks for it
+     *        once.
      *
-     * @return an iterator past the last element.
+     * @return the iterator.
      */
-    RE_STD_CONSTEXPR
-    iterator m_make_end(
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP20
+    iterator
+    begin_by(
         true_type
-    ) const
+    )
     {
-        return iterator(this,
-                        re_std::end(m_range()));
+        if (!m_begin.has_value())
+        {
+            m_begin.emplace(find_from(ranges::begin(m_base)));
+        }
+
+        return iterator(*this, *m_begin);
     }
 
     /**
-     * @brief Returns the end as a sentinel.
+     * @brief Gives the begin of one that is not.
      *
-     * @return a sentinel past the last element.
+     * @return the iterator.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    begin_by(
+        false_type
+    )
+    {
+        return iterator(*this, find_from(ranges::begin(m_base)));
+    }
+
+    // begin_cache
+    //   type: room for the begin, where it is looked for once.
+    typedef typename conditional<
+        re_std::internal::is_forward_range<View>::value,
+        re_std::internal::non_propagating_cache<iterator_t<View> >,
+        re_std::internal::no_cache>::type begin_cache;
+
+    View                                     m_base;
+    RE_STD_NO_UNIQUE_ADDRESS re_std::internal::movable_box<
+        Predicate> m_predicate;
+    begin_cache                              m_begin;
+};
+
+// filter_view::iterator
+//   class: an iterator of the view.
+template<typename View,
+         typename Predicate>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_tested<View, Predicate>::value))
+#endif
+class filter_view<View, Predicate>::iterator
+    : public re_std::internal::category_member<
+          re_std::internal::is_forward_range<View>::value,
+          re_std::internal::filtered_category<iterator_t<View> > >
+{
+
+    friend filter_view;
+
+public:
+    // iterator_concept
+    //   type: how it goes: backwards at most.
+    typedef typename re_std::internal::filtered_concept<View>::type
+        iterator_concept;
+
+    // value_type, difference_type, reference, pointer
+    //   type: those of the view's iterator.
+    typedef range_value_t<View>      value_type;
+    typedef range_difference_t<View> difference_type;
+    typedef range_reference_t<View>  reference;
+    typedef typename re_std::internal::pointer_of<iterator_t<View> >::type
+        pointer;
+
+    /**
+     * @brief Makes one of nothing.
+     */
+    template<typename Held = iterator_t<View>,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator() noexcept(is_nothrow_default_constructible<Held>::value)
+        : m_current(),
+          m_parent(nullptr)
+    {}
+
+    /**
+     * @brief Gives the iterator of the view.
+     *
+     * @return a reference to it.
      */
     RE_STD_CONSTEXPR
-    sentinel m_make_end(
-        false_type
-    ) const
+    const iterator_t<View>&
+    base() const& RE_STD_NOEXCEPT
     {
-        return sentinel(re_std::end(m_range()));
+        return m_current;
     }
 
     /**
-     * @brief Scans the underlying view for its first element the predicate
-     *        accepts, and caches the position.
+     * @brief Gives the iterator of the view, moved.
+     *
+     * @return the iterator.
      */
-    void m_find_first() const
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<View>
+    base() &&
     {
-        // the position is already cached
-        if (m_cache.has_value())
-        {
-            return;
-        }
+        return re_std::move(m_current);
+    }
 
-        iterator_t<View> it = re_std::begin(m_range());
-        sentinel_t<View> e  = re_std::end(m_range());
-        // skip the elements the predicate rejects
-        while ( (it != e) &&
-                (!(*m_pred)(*it)) )
-        {
-            ++it;
-        }
-        m_cache.emplace_deref(it);
+    /**
+     * @brief Gives the element.
+     *
+     * @return what the view's iterator gives.
+     */
+    RE_STD_CONSTEXPR
+    range_reference_t<View>
+    operator*() const
+    {
+        return *m_current;
+    }
+
+    /**
+     * @brief Gives the view's iterator, for its ->.
+     *
+     * @return a copy of it.
+     */
+    template<typename Held = iterator_t<View>,
+             typename enable_if<
+                 ( (re_std::internal::has_arrow<Held>::value) &&
+                   (re_std::internal::is_copyable<Held>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    Held
+    operator->() const
+    {
+        return m_current;
+    }
+
+    /**
+     * @brief Goes to the next element.
+     *
+     * @return *this.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator++()
+    {
+        ++m_current;
+        m_current = m_parent->find_from(re_std::move(m_current));
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes to the next element.
+     *
+     * @return one that is where this one was.
+     */
+    template<typename Held = View,
+             typename enable_if<
+                 re_std::internal::is_forward_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator++(
+        int
+    )
+    {
+        iterator old(*this);
+
+        ++*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Goes to the next element, of a range that is read once.
+     */
+    template<typename Held = View,
+             typename enable_if<
+                 !re_std::internal::is_forward_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    operator++(
+        int
+    )
+    {
+        ++*this;
 
         return;
     }
 
-    View                        m_base;
-    internal::movable_box<Pred> m_pred;
+    /**
+     * @brief Goes back to the element before.
+     *
+     * @return *this.
+     */
+    template<typename Held = View,
+             typename enable_if<
+                 re_std::internal::is_bidirectional_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator--()
+    {
+        do
+        {
+            --m_current;
+        }
+        while (!static_cast<bool>(re_std::invoke(*m_parent->m_predicate,
+                                                 *m_current)));
 
-    // m_cache
-    //   variable: the position begin() found. Mutable, so that begin() const
-    // can fill it; it does not travel with a copy of the view, whose base may
-    // hold its elements in itself.
-    mutable internal::non_propagating_cache<iterator_t<View> > m_cache;
+        return *this;
+    }
+
+    /**
+     * @brief Goes back to the element before.
+     *
+     * @return one that is where this one was.
+     */
+    template<typename Held = View,
+             typename enable_if<
+                 re_std::internal::is_bidirectional_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator--(
+        int
+    )
+    {
+        iterator old(*this);
+
+        --*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Says whether two iterators are at the same element.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if they are.
+     */
+    template<typename Held = iterator_t<View>,
+             typename enable_if<
+                 re_std::internal::compares_equal<Held, Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return static_cast<bool>(_a.m_current == _b.m_current);
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether two iterators are not.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return the opposite.
+     */
+    template<typename Held = iterator_t<View>,
+             typename enable_if<
+                 re_std::internal::compares_equal<Held, Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Gives the element, to be moved from.
+     *
+     * @param[in] _at  the iterator.
+     * @return what the view's own iter_move gives.
+     */
+    friend RE_STD_CONSTEXPR
+    range_rvalue_reference_t<View>
+    iter_move(
+        const iterator& _at
+    ) noexcept(noexcept(ranges::iter_move(_at.m_current)))
+    {
+        return ranges::iter_move(_at.m_current);
+    }
+
+    /**
+     * @brief Exchanges two elements.
+     *
+     * @param[in] _a  an iterator to the one.
+     * @param[in] _b  an iterator to the other.
+     */
+    template<typename Held = iterator_t<View>,
+             typename enable_if<
+                 re_std::internal::is_indirectly_swappable<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    void
+    iter_swap(
+        const iterator& _a,
+        const iterator& _b
+    ) noexcept(noexcept(ranges::iter_swap(_a.m_current, _b.m_current)))
+    {
+        ranges::iter_swap(_a.m_current, _b.m_current);
+
+        return;
+    }
+
+private:
+    /**
+     * @brief Makes one of a view and where it is in that.
+     *
+     * @param[in] _parent   the view.
+     * @param[in] _current  where.
+     */
+    RE_STD_CONSTEXPR
+    iterator(
+        filter_view&     _parent,
+        iterator_t<View> _current
+    )
+        : m_current(re_std::move(_current)),
+          m_parent(re_std::addressof(_parent))
+    {}
+
+    iterator_t<View> m_current;
+    filter_view*     m_parent;
 };
 
+// filter_view::sentinel
+//   class: the end of the view, where that is no iterator.
+template<typename View,
+         typename Predicate>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_tested<View, Predicate>::value))
+#endif
+class filter_view<View, Predicate>::sentinel
+{
+    friend filter_view;
 
-//==============================================================================
-// 3.  FILTER_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-//==============================================================================
+public:
+    /**
+     * @brief Makes one of nothing.
+     */
+    template<typename Held = sentinel_t<View>,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel() noexcept(is_nothrow_default_constructible<Held>::value)
+        : m_end()
+    {}
+
+    /**
+     * @brief Gives the view's end.
+     *
+     * @return a copy of it.
+     */
+    RE_STD_CONSTEXPR
+    sentinel_t<View>
+    base() const
+    {
+        return m_end;
+    }
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return true if it is.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator& _a,
+        const sentinel& _b
+    )
+    {
+        return static_cast<bool>(_a.base() == _b.m_end);
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return true if it is.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const sentinel& _a,
+        const iterator& _b
+    )
+    {
+        return (_b == _a);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator& _a,
+        const sentinel& _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const sentinel& _a,
+        const iterator& _b
+    )
+    {
+        return !(_b == _a);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+private:
+    /**
+     * @brief Makes one of the view's end.
+     *
+     * @param[in] _end  that.
+     */
+    RE_STD_CONSTEXPR explicit
+    sentinel(
+        sentinel_t<View> _end
+    )
+        : m_end(re_std::move(_end))
+    {}
+
+    sentinel_t<View> m_end;
+};
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+template<typename Range,
+         typename Predicate>
+filter_view(
+    Range&&,
+    Predicate
+) -> filter_view<views::all_t<Range>, Predicate>;
+
+#endif
+
+}  // ranges
+
+using ranges::filter_view;
 
 namespace internal
 {
 
-// filter_closure
-//   class: the bound form of views::filter. Holds a predicate
-// and, when invoked, constructs a filter_view directly.
-template<typename Pred>
-struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
-{
-    /**
-     * @brief Constructs the closure with a value-initialized predicate.
-     */
-    RE_STD_CONSTEXPR
-    filter_closure()
-        : m_pred()
-    {}
-
-    /**
-     * @brief Constructs the closure holding _p.
-     *
-     * @param[in] _p  the predicate to filter by.
-     */
-    RE_STD_CONSTEXPR explicit
-    filter_closure(
-        Pred _p
-    )
-        : m_pred(static_cast<Pred&&>(_p))
-    {}
-
-    /**
-     * @brief Filters _r by the held predicate.
-     *
-     * @param[in] _r  the range to filter: a view, or a range views::all can
-     *                wrap.
-     * @return a filter_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    filter_view<typename internal::all_dispatch<R>::type, Pred> operator()(
-        R&& _r
-    ) const
+    // filter_fn
+    //   struct: views::filter.
+    struct filter_fn
     {
-        typedef typename internal::all_dispatch<R>::type view_type;
+        /**
+         * @brief Makes a view of a range.
+         *
+         * @param[in] _range      the range, forwarded.
+         * @param[in] _predicate  what says yes or no of each element.
+         * @return the view.
+         */
+        template<typename Range,
+                 typename Given,
+                 typename enable_if<
+                     ( (is_viewable_range<Range>::value) &&
+                       (is_tested<ranges::views::all_t<Range>,
+                                  typename decay<Given>::type>::value) ),
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        ranges::filter_view<
+            ranges::views::all_t<Range>,
+            typename decay<Given>::type>
+        operator()(
+            Range&& _range,
+            Given&& _predicate
+        ) const
+        {
+            return ranges::filter_view<
+                ranges::views::all_t<Range>,
+                typename decay<Given>::type>(
+                ranges::views::all(re_std::forward<Range>(_range)),
+                re_std::forward<Given>(_predicate));
+        }
 
-        return filter_view<view_type, Pred>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            m_pred
-        );
-    }
-
-    Pred m_pred;
-};
+        /**
+         * @brief Keeps what the view is to be made of, for a range that comes
+         *        after a |.
+         *
+         * @param[in] _predicate  what says yes or no of each element.
+         * @return the closure.
+         */
+        template<typename Given,
+                 typename enable_if<
+                     is_constructible<typename decay<Given>::type,
+                                      Given>::value,
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        adaptor_bound_to<filter_fn, Given>
+        operator()(
+            Given&& _predicate
+        ) const
+        {
+            return adaptor_bound_to<filter_fn, Given>(
+                in_place,
+                re_std::forward<Given>(_predicate));
+        }
+    };
 
 }  // internal
 
-
-//==============================================================================
-// 4.  VIEWS::FILTER
-//==============================================================================
+namespace ranges
+{
 
 namespace views
 {
-    /**
-     * @brief Filters _r by _pred, lazily: the predicate runs as the view is
-     *        walked.
-     *
-     * @param[in] _r  the range to filter: a view, or a range views::all can
-     *                wrap.
-     * @param[in] _pred  the predicate an element must satisfy to appear.
-     * @return a filter_view over _r.
-     */
-    template<typename R,
-             typename Pred>
-    RE_STD_CONSTEXPR_INLINE
-    filter_view<typename internal::all_dispatch<R>::type,
-                typename decay<Pred>::type>
-    filter(
-        R&&    _r,
-        Pred&& _pred
-    )
-    {
-        typedef typename internal::all_dispatch<R>::type view_type;
-        typedef typename decay<Pred>::type pred_type;
 
-        return filter_view<view_type, pred_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<Pred&&>(_pred)
-        );
-    }
+    // filter
+    //   object: makes a view of the elements of which a predicate says yes.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::filter_fn filter{};
 
-    /**
-     * @brief Binds _pred for a pipe: r | views::filter(_pred) filters r.
-     *
-     * @param[in] _pred  the predicate an element must satisfy to appear.
-     * @return a closure that filters the range it is applied to.
-     */
-    template<typename Pred>
-    RE_STD_CONSTEXPR_INLINE
-    internal::filter_closure<typename decay<Pred>::type>
-    filter(
-        Pred&& _pred
-    )
-    {
-        return internal::filter_closure<typename decay<Pred>::type>(
-            static_cast<Pred&&>(_pred)
-        );
-    }
-}  // namespace views
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

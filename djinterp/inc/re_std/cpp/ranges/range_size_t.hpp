@@ -1,19 +1,13 @@
 /*******************************************************************************
 * djinterp [re_std]                                             range_size_t.hpp
 *
-* range_size_t alias template header:
-*   Yields the size type of a range — the unsigned integer type
-* returned by re_std::size on an lvalue of the range type.
-*
-*   PORTABILITY:
-*   Requires alias templates AND decltype. Available C++11+ only,
-* and only when re_std::size is reachable for Range (the range must
-* be a sized_range — either expose .size() or have known compile-time
-* extent).
+* range_size_t:
+*   The type of a range's size: what ranges::size gives.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::range_size_t, part of re_std's <ranges>.
+*   Include this header for re_std::ranges::range_size_t, part of re_std's
+* <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -28,16 +22,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/range_size_t.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  RANGE_SIZE_T
-    ------------
-*/
 
 #ifndef RE_STD_RANGES_RANGE_SIZE_T_HPP
 #define RE_STD_RANGES_RANGE_SIZE_T_HPP 1
@@ -45,33 +32,42 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
-      RE_STD_LANG_IS_CPP11_OR_HIGHER )
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+// re_std
 #include "../utility/declval.hpp"  // declval
-#include "../iterator/size.hpp"    // size
+#include "./ranges_access.hpp"     // ranges::begin, end, size
 
 
 namespace re_std
 {
 
+namespace ranges
+{
 
-//==============================================================================
-// 1.  RANGE_SIZE_T
-//==============================================================================
+    // range_size_t
+    //   type: the size's.
+    template<typename Range>
+    using range_size_t = decltype(ranges::size(re_std::declval<Range&>()));
 
-// range_size_t
-//   alias: the size type of Range, deduced as the return type of
-// re_std::size on an lvalue of Range.
-// note: only valid when re_std::size(declval<Range&>()) is a
-// well-formed expression. For ranges that don't expose .size(),
-// instantiating this alias is an error.
-template<typename Range>
-using range_size_t = decltype(re_std::size(declval<Range&>()));
+}  // ranges
+
+using ranges::range_size_t;
+
+namespace internal
+{
+
+    // range_hint_t
+    //   type: that of about how many elements a range has.
+    template<typename Range>
+    using range_hint_t = decltype(ranges::reserve_hint(
+        re_std::declval<Range&>()));
+
+}  // internal
 
 }  // re_std
 
-#endif  // alias templates + C++11
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_RANGES_RANGE_SIZE_T_HPP

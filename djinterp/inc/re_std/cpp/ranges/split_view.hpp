@@ -1,34 +1,17 @@
 /*******************************************************************************
 * djinterp [re_std]                                               split_view.hpp
 *
-* split_view header:
-*   Provides the C++23 split adaptor (single-delimiter form).
-* split_view<V, T> partitions an underlying view V at each
-* occurrence of a delimiter element of type T, yielding subranges of
-* the elements between delimiters. The delimiters themselves are
-* excluded. Adjacent delimiters yield empty subranges.
-*
-*   SCOPE LIMITATION RELATIVE TO C++23:
-*   The C++23 std::ranges::split_view accepts either a single value
-* OR a sub-range pattern. Re_std ships only the single-value form —
-* the pattern-range form requires a search-with-state machinery
-* (essentially a multi-pass forward search inside operator++) that
-* nearly doubles the code. The single-value form covers the dominant
-* "split on '\n' / ',' / ' '" use cases.
-*
-*   PORTABILITY:
-*   - C++11+; CRTP + view_interface + custom iterator + sentinel.
-*   - Forward-iterator-strength only.
-*   - Yields subranges by value; not borrowed.
-*
-*   COLOCATED:
-*   re_std::views::split(r, delim) — direct form.
-*   re_std::views::split(delim)    — bound form for pipe syntax.
+* split_view, and views::split:
+*   The parts of a range that a pattern, or one element, is between, each a
+* subrange of it: the words of a line. The range is gone through more than once;
+* for what is read once there is lazy_split_view.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::split_view and re_std::views::split, part of
-* re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::split_view and re_std::views::split,
+* part of re_std's <ranges>; it needs C++11 or later:
+*
+*     for (auto word : line | re_std::views::split(' ')) { ... }
 *
 * OPTIONS
 * -------
@@ -44,21 +27,8 @@
 * path:      /inc/re_std/cpp/ranges/split_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  SPLIT_VIEW
-    ----------
-    1.  Nested iterator
-    2.  Nested sentinel
-2.  SPLIT_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-    ------------------------------------------
-3.  VIEWS::SPLIT
-    ------------
-*/
 
 #ifndef RE_STD_RANGES_SPLIT_VIEW_HPP
 #define RE_STD_RANGES_SPLIT_VIEW_HPP 1
@@ -68,674 +38,857 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./common_range.hpp"               // common_range
-#include "./bidirectional_range.hpp"        // bidirectional_range
-#include "../type_traits/type_traits.hpp"   // decay, conditional, is_base_of
-#include "../iterator/iterator_traits.hpp"  // iterator_traits,
-                                            // bidirectional_iterator_tag
-#include "./view_interface.hpp"         // view_interface
-#include "./iterator_t.hpp"             // iterator_t
-#include "./sentinel_t.hpp"             // sentinel_t
-#include "./subrange.hpp"               // subrange, prev
-#include "./all.hpp"                    // all_dispatch
-#include "./range_adaptor_closure.hpp"  // range_adaptor_closure
+// re_std
+#include "../functional/ranges_comparisons.hpp"  // ranges::equal_to
+#include "../iterator/algorithm_requirements.hpp"  // is_indirectly_comparable
+#include "../iterator/iterator_checks.hpp"    // is_sentinel_for and its kin
+#include "../iterator/range_operations.hpp"   // ranges::advance, next
+#include "../iterator/std_iterator_tags.hpp"  // the tags that std knows
+#include "../memory/addressof.hpp"            // addressof
+#include "../optional/in_place.hpp"           // in_place, in_place_t
+#include "../type_traits/type_traits.hpp"     // conditional, enable_if, is_...
+#include "../utility/declval.hpp"             // declval
+#include "../utility/forward.hpp"             // forward
+#include "../utility/move.hpp"                // move
+#include "./all.hpp"                          // views::all
+#include "./iterator_t.hpp"                   // iterator_t
+#include "./non_propagating_cache.hpp"        // non_propagating_cache
+#include "./range_adaptor_closure.hpp"        // range_adaptor_closure
+#include "./range_checks.hpp"                 // is_range and its kin
+#include "./range_difference_t.hpp"           // range_difference_t
+#include "./range_value_t.hpp"                // range_value_t
+#include "./ranges_access.hpp"                // ranges::begin, end, size
+#include "./sentinel_t.hpp"                   // sentinel_t
+#include "./single_view.hpp"                  // single_view
+#include "./subrange.hpp"                     // subrange
+#include "./view_interface.hpp"               // view_interface
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  SPLIT_VIEW
-//==============================================================================
-
-// split_view<View, Delim>
-//   class: splits View on occurrences of a single delimiter value.
-template<typename View,
-         typename Delim>
-class split_view : public view_interface<split_view<View, Delim> >
+namespace internal
 {
-public:
-    // base_view
-    //   type: the type of the view adapted.
-    typedef View base_view;
 
-    // delimiter_type
-    //   type: the type of the delimiter.
-    typedef Delim delimiter_type;
+    // is_split_by
+    //   trait: whether a Pattern is looked for among the elements of a Range
+    // that is gone through more than once.
+    template<typename Range,
+             typename Pattern,
+             bool     AreForward = ( (is_forward_range<Range>::value) &&
+                                     (is_forward_range<Pattern>::value) )>
+    struct is_split_by
+        : false_type
+    {};
 
-    // 1.1  Nested iterator
-    //--------------------------------------------------------------------------
-    // iterator
-    //   class: the split_view's iterator.
-    class iterator
+    // is_split_by<Range, Pattern, true>
+    //   trait: asks whether the elements of the two are compared.
+    template<typename Range,
+             typename Pattern>
+    struct is_split_by<Range, Pattern, true>
+        : is_indirectly_comparable<ranges::iterator_t<Range>,
+                                   ranges::iterator_t<Pattern>,
+                                   ranges::equal_to>
+    {};
+
+    /**
+     * @brief Finds the first place where the elements of a range are those of a
+     *        pattern.
+     *
+     * @param[in] _first        where to begin.
+     * @param[in] _last         the end of the range.
+     * @param[in] _pattern      the begin of the pattern.
+     * @param[in] _pattern_end  the end of it.
+     * @return the elements that are; the end, twice, where there is no such
+     *         place.
+     */
+    template<typename Iter,
+             typename Sent,
+             typename PatternIter,
+             typename PatternSent>
+    RE_STD_CONSTEXPR_CPP14
+    ranges::subrange<Iter>
+    find_pattern(
+        Iter        _first,
+        Sent        _last,
+        PatternIter _pattern,
+        PatternSent _pattern_end
+    )
     {
-    private:
-        // bidi_clamp
-        //   struct: the iterator category, clamped: a random-access or stronger
-        // one comes out bidirectional, as a split iterator cannot jump.
-        template<typename Cat>
-        struct bidi_clamp
+        for (;; ++_first)
         {
-            // type
-            //   type: bidirectional_iterator_tag where Cat derives from it,
-            // Cat otherwise.
-            typedef typename conditional<
-                is_base_of<bidirectional_iterator_tag, Cat>::value,
-                bidirectional_iterator_tag,
-                Cat
-            >::type type;
-        };
+            Iter        at    = _first;
+            PatternIter other = _pattern;
 
-    public:
-        // iterator_category
-        //   type: the iterator's category tag.
-        typedef typename bidi_clamp<
-                              typename iterator_traits<
-                                            iterator_t<View>
-                                        >::iterator_category
-                          >::type                       iterator_category;
-
-        // value_type
-        //   type: the type of an element.
-        typedef subrange<iterator_t<View>,
-                         iterator_t<View> >            value_type;
-
-        // difference_type
-        //   type: the signed distance between two iterators.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::difference_type            difference_type;
-
-        // reference
-        //   type: what dereferencing an iterator gives.
-        typedef value_type reference;
-
-        // pointer
-        //   type: void: the iterator has no operator->.
-        typedef void pointer;
-
-        /**
-         * @brief Constructs an iterator that refers to no element.
-         */
-        RE_STD_CONSTEXPR
-        iterator()
-            : m_chunk_start(),
-              m_chunk_end(),
-              m_base_begin(),
-              m_at_end(true),
-              m_parent(RE_STD_NULLPTR)
-        {}
-
-        /**
-         * @brief Constructs an iterator at the chunk that starts at _begin, and
-         *        finds where that chunk ends.
-         *
-         * @param[in] _parent  the split_view the iterator walks; it must
-         *                     outlive the iterator.
-         * @param[in] _begin  the chunk's first position.
-         * @param[in] _base_begin  the underlying view's first position, the
-         *                         limit of walking back.
-         */
-        iterator(
-            split_view const* _parent,
-            iterator_t<View>  _begin,
-            iterator_t<View>  _base_begin
-        )
-            : m_chunk_start(_begin),
-              m_chunk_end(),
-              m_base_begin(_base_begin),
-              m_at_end(false),
-              m_parent(_parent)
-        {
-            m_find_chunk_end();
-            // nothing to split: no chunk, not an empty one
-            m_at_end = (m_chunk_start == re_std::end(_parent->m_range()));
-        }
-
-        /**
-         * @brief Constructs an iterator at the end: past the last chunk, which
-         *        it finds from the underlying view's end.
-         *
-         * @param[in] _parent  the split_view the iterator walks; it must
-         *                     outlive the iterator.
-         */
-        iterator(
-            split_view const* _parent,
-            true_type
-        )
-            : m_chunk_start(re_std::end(_parent->m_range())),
-              m_chunk_end(m_chunk_start),
-              m_base_begin(re_std::begin(_parent->m_range())),
-              m_at_end(true),
-              m_parent(_parent)
-        {
-            m_find_chunk_start();
-        }
-
-        /**
-         * @brief Returns the current chunk's first position.
-         *
-         * @return the underlying iterator at the start of the chunk.
-         */
-        RE_STD_CONSTEXPR
-        iterator_t<View> base() const
-        {
-            return m_chunk_start;
-        }
-
-        /**
-         * @brief Tests whether the iterator has passed the last chunk.
-         *
-         * @return true when it has.
-         */
-        RE_STD_CONSTEXPR
-        bool at_end() const RE_STD_NOEXCEPT
-        {
-            return m_at_end;
-        }
-
-        /**
-         * @brief Returns the current chunk.
-         *
-         * @return a subrange from the chunk's start to its end.
-         */
-        RE_STD_CONSTEXPR
-        reference operator*() const
-        {
-            return reference(m_chunk_start,
-                             m_chunk_end);
-        }
-
-        /**
-         * @brief Moves to the next chunk: past the delimiter after this one, or
-         *        to the end if this one was last.
-         *
-         * @return *this.
-         */
-        iterator& operator++()
-        {
-            sentinel_t<View> base_end = re_std::end(m_parent->m_range());
-            // no delimiter after this chunk: it is the last
-            if (m_chunk_end == base_end)
+            while (true)
             {
-                m_at_end = true;
-            }
-            else
-            {
-                m_chunk_start = m_chunk_end;
-                // skip the delimiter element
-                ++m_chunk_start;
-                m_find_chunk_end();
-            }
+                if (other == _pattern_end)
+                {
+                    return ranges::subrange<Iter>(_first, at);
+                }
 
-            return *this;
-        }
+                if (at == _last)
+                {
+                    // no place is left: the end, twice
+                    return ranges::subrange<Iter>(at, at);
+                }
 
-        /**
-         * @brief Advances the iterator to the next element.
-         *
-         * @return the iterator as it was before the increment.
-         */
-        iterator operator++(
-            int
-        )
-        {
-            iterator tmp = *this;
-            ++(*this);
-
-            return tmp;
-        }
-
-        /**
-         * @brief Moves back to the previous chunk.
-         *
-         * @note From the end, it clears the end flag: the cached chunk is
-         *       already the last one. Otherwise the previous chunk ends at the
-         *       delimiter before this one, and starts after the delimiter
-         *       before that, or at the first position.
-         *
-         * @note It compiles only where the underlying iterator can step back,
-         *       and must not be called at the first chunk.
-         *
-         * @return *this.
-         */
-        iterator& operator--()
-        {
-            // from past the last chunk: back onto it
-            if (m_at_end)
-            {
-                m_at_end = false;
-
-                return *this;
-            }
-
-            // the previous chunk's end is one position before our
-            // chunk_start (at the delimiter).
-            iterator_t<View> new_chunk_end = m_chunk_start;
-            --new_chunk_end;
-
-            // walk back from the delimiter to find the previous
-            // chunk's start: either at base_begin, or just past
-            // a second delimiter.
-            m_chunk_start = new_chunk_end;
-            m_chunk_end   = new_chunk_end;
-            m_find_chunk_start();
-
-            return *this;
-        }
-
-        /**
-         * @brief Moves the iterator back to the previous element.
-         *
-         * @return the iterator as it was before the decrement.
-         */
-        iterator operator--(
-            int
-        )
-        {
-            iterator tmp = *this;
-            --(*this);
-
-            return tmp;
-        }
-
-        /**
-         * @brief Compares two iterators for equality.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when both refer to the same position.
-         */
-        RE_STD_CONSTEXPR
-        bool operator==(
-            iterator const& _rhs
-        ) const
-        {
-            return ( ( (m_at_end) &&
-                       (_rhs.m_at_end) ) ||
-                     ( (!m_at_end)       &&
-                       (!_rhs.m_at_end)  &&
-                       (m_chunk_start == _rhs.m_chunk_start) ) );
-        }
-
-        /**
-         * @brief Compares two iterators for inequality.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when they refer to different positions.
-         */
-        RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator const& _rhs
-        ) const
-        {
-            return !(*this == _rhs);
-        }
-
-    private:
-        /**
-         * @brief Walks the chunk's start back to the delimiter before it, or to
-         *        the underlying view's first position.
-         */
-        void m_find_chunk_start()
-        {
-            while (m_chunk_start != m_base_begin)
-            {
-                iterator_t<View> prev = m_chunk_start;
-                --prev;
-                // the delimiter before the chunk
-                if (*prev == m_parent->m_delim)
+                if (!static_cast<bool>(*at == *other))
                 {
                     break;
                 }
-                m_chunk_start = prev;
+
+                ++at;
+                ++other;
             }
-
-            return;
         }
+    }
 
-        /**
-         * @brief Scans from the chunk's start to the next delimiter, or to the
-         *        underlying end, and keeps where the chunk ends.
-         */
-        void m_find_chunk_end()
-        {
-            sentinel_t<View> base_end = re_std::end(m_parent->m_range());
-            m_chunk_end = m_chunk_start;
-            // scan to the next delimiter or the underlying end
-            while ( (m_chunk_end != base_end) &&
-                    (!(*m_chunk_end == m_parent->m_delim)) )
-            {
-                ++m_chunk_end;
-            }
+}  // internal
 
-            return;
-        }
+namespace ranges
+{
 
-        iterator_t<View> m_chunk_start;
-        iterator_t<View> m_chunk_end;
-        // the first position, where operator-- stops
-        iterator_t<View>  m_base_begin;
-        bool              m_at_end;
-        split_view const* m_parent;
-    };
+// split_view
+//   class: the parts of a View that a Pattern is between, each a subrange: the
+// words of a line.
+template<typename View,
+         typename Pattern>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value)     &&
+              (re_std::internal::is_view<Pattern>::value)  &&
+              (re_std::internal::is_split_by<View, Pattern>::value))
+#endif
+class split_view
+    : public view_interface<split_view<View, Pattern> >
+{
+    static_assert(re_std::internal::is_view<View>::value,
+        "re_std::ranges: a view is made of a view; views::all makes one of a "
+        "range");
 
-    // 1.2  Nested sentinel
-    //--------------------------------------------------------------------------
-    // sentinel
-    //   class: the split_view's sentinel, which the iterator meets at the end.
-    class sentinel
-    {
-    public:
-        /**
-         * @brief Constructs the sentinel, which holds nothing.
-         */
-        RE_STD_CONSTEXPR
-        sentinel()
-        {}
+    static_assert(re_std::internal::is_split_by<View, Pattern>::value,
+        "re_std::ranges::split_view: the view is gone through more than once, "
+        "and its elements are compared with the pattern's");
 
-        /**
-         * @brief Tests whether the iterator has passed the last chunk.
-         *
-         * @param[in] _it  the iterator.
-         * @return true when it has.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            iterator const& _it,
-            sentinel const&
-        )
-        {
-            return _it.at_end();
-        }
+    class iterator;
+    class sentinel;
 
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _it  the iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is short of the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator const& _it,
-            sentinel const& _s
-        )
-        {
-            return !(_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is at the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            sentinel const& _s,
-            iterator const& _it
-        )
-        {
-            return (_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is short of the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            sentinel const& _s,
-            iterator const& _it
-        )
-        {
-            return !(_it == _s);
-        }
-    };
-
-    // is_common
-    //   type: true_type where the underlying end is an iterator that
-    // steps back, so that the
-    // view can be walked back from its end.
-    typedef integral_constant<bool,
-                              ( common_range<View>::value &&
-                                bidirectional_range<View>::value )> is_common;
-
-    // end_type
-    //   type: what end() gives: an iterator where the end can be one, and a
-    // sentinel elsewhere.
-    typedef typename conditional<is_common::value,
-                                 iterator,
-                                 sentinel>::type end_type;
-
+public:
     /**
-     * @brief Constructs the view over a value-initialized base.
+     * @brief Makes one of nothing.
      */
+    template<typename Held = View,
+             typename Other = Pattern,
+             typename enable_if<
+                 ( (is_default_constructible<Held>::value) &&
+                   (is_default_constructible<Other>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    split_view()
+    split_view() noexcept(
+        ( (is_nothrow_default_constructible<Held>::value) &&
+          (is_nothrow_default_constructible<Other>::value) ))
         : m_base(),
-          m_delim()
+          m_pattern(),
+          m_begin()
     {}
 
     /**
-     * @brief Constructs the view that splits _base at each element equal to
-     *        _delim.
+     * @brief Makes one of a view and of what is between its parts.
      *
-     * @param[in] _base  the view to adapt.
-     * @param[in] _delim  the delimiter.
+     * @param[in] _base     the view.
+     * @param[in] _pattern  what is between two parts.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     split_view(
-        View  _base,
-        Delim _delim
+        View    _base,
+        Pattern _pattern
     )
-        : m_base(static_cast<View&&>(_base)),
-          m_delim(static_cast<Delim&&>(_delim))
+        : m_base(re_std::move(_base)),
+          m_pattern(re_std::move(_pattern)),
+          m_begin()
     {}
 
     /**
-     * @brief Returns the underlying view.
+     * @brief Makes one of a range, and the one element that is between its
+     *        parts.
      *
-     * @return a copy of the underlying view.
+     * @param[in] _range    the range, forwarded.
+     * @param[in] _between  the element.
      */
+    template<typename Range,
+             typename enable_if<
+                 ( (re_std::internal::is_input_range<Range>::value)       &&
+                   (is_constructible<View, views::all_t<Range> >::value)  &&
+                   (is_constructible<
+                        Pattern,
+                        single_view<range_value_t<Range> > >::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR explicit
+    split_view(
+        Range&&              _range,
+        range_value_t<Range> _between
+    )
+        : m_base(views::all(re_std::forward<Range>(_range))),
+          m_pattern(single_view<range_value_t<Range> >(
+              re_std::move(_between))),
+          m_begin()
+    {}
+
+    /**
+     * @brief Gives the view that it is made of.
+     *
+     * @return a copy of it.
+     */
+    template<typename Kept = View,
+             typename enable_if<is_copy_constructible<Kept>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    View base() const
+    Kept
+    base() const&
     {
         return m_base;
     }
 
     /**
-     * @brief Returns the stored delimiter.
+     * @brief Gives the view that it is made of, moved.
      *
-     * @return a const reference to it.
+     * @return the view.
      */
-    RE_STD_CONSTEXPR
-    Delim const& delim() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    View
+    base() &&
     {
-        return m_delim;
+        return re_std::move(m_base);
     }
 
     /**
-     * @brief Returns an iterator to the view's first element.
+     * @brief Gives an iterator to the first part; where that ends is looked for
+     *        once.
      *
-     * @return an iterator to the first chunk.
+     * @return the iterator.
      */
-    iterator begin() const
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    begin()
     {
-        return iterator(this,
-                        re_std::begin(m_range()),
-                        re_std::begin(m_range()));
+        if (!m_begin.has_value())
+        {
+            m_begin.emplace(find_next(ranges::begin(m_base)));
+        }
+
+        return iterator(*this, ranges::begin(m_base), *m_begin);
     }
 
     /**
-     * @brief Returns the end of the view.
+     * @brief Gives the end, as an iterator, where the view has one.
      *
-     * @return the position past the last element.
+     * @return an iterator.
      */
-    end_type end() const
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_common_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    end()
     {
-        return m_make_end(is_common());
+        return iterator(*this,
+                        ranges::end(m_base),
+                        subrange<iterator_t<View> >());
+    }
+
+    /**
+     * @brief Gives the end, where the view has no iterator for it.
+     *
+     * @return a sentinel.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 !re_std::internal::is_common_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    sentinel
+    end()
+    {
+        return sentinel(*this);
     }
 
 private:
     /**
-     * @brief Returns the base as the range this view's iterators walk, which
-     *        begin() needs on a const view as well.
+     * @brief Finds where the pattern is next: an empty one after one element.
      *
-     * @return the base, not const.
+     * @param[in] _from  where to begin.
+     * @return the elements that are the pattern; the end, twice, where there
+     *         are none.
      */
-    RE_STD_CONSTEXPR
-    View& m_range() const
+    RE_STD_CONSTEXPR_CPP14
+    subrange<iterator_t<View> >
+    find_next(
+        iterator_t<View> _from
+    )
     {
-        return const_cast<View&>(m_base);
+        typedef subrange<iterator_t<View> > part;
+
+        part found = re_std::internal::find_pattern(re_std::move(_from),
+                                                    ranges::end(m_base),
+                                                    ranges::begin(m_pattern),
+                                                    ranges::end(m_pattern));
+
+        if ( (found.begin() != ranges::end(m_base)) &&
+             (ranges::empty(m_pattern)) )
+        {
+            return part(ranges::next(found.begin()),
+                        ranges::next(found.end()));
+        }
+
+        return found;
     }
 
-    /**
-     * @brief Returns the end as an iterator.
-     *
-     * @return an iterator past the last element.
-     */
-    iterator m_make_end(
-        true_type
-    ) const
-    {
-        return iterator(this,
-                        true_type());
-    }
+    // begin_cache
+    //   type: room for where the first pattern is.
+    typedef re_std::internal::non_propagating_cache<
+        subrange<iterator_t<View> > > begin_cache;
 
-    /**
-     * @brief Returns the end as a sentinel.
-     *
-     * @return a sentinel past the last element.
-     */
-    RE_STD_CONSTEXPR
-    sentinel m_make_end(
-        false_type
-    ) const
-    {
-        return sentinel();
-    }
-
-    View  m_base;
-    Delim m_delim;
+    View        m_base;
+    Pattern     m_pattern;
+    begin_cache m_begin;
 };
 
+// split_view::iterator
+//   class: an iterator over the parts.
+template<typename View,
+         typename Pattern>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value)     &&
+              (re_std::internal::is_view<Pattern>::value)  &&
+              (re_std::internal::is_split_by<View, Pattern>::value))
+#endif
+class split_view<View, Pattern>::iterator
+{
+    friend split_view;
 
-//==============================================================================
-// 2.  SPLIT_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-//==============================================================================
+    friend class sentinel;
+
+public:
+    // iterator_concept, iterator_category
+    //   type: how it goes; and an input iterator to C++17, for it gives a part
+    // that it makes.
+    typedef re_std::internal::std_forward_tag iterator_concept;
+    typedef re_std::internal::std_input_tag   iterator_category;
+
+    // value_type, difference_type, reference, pointer
+    //   type: a part, and the distance's between two elements.
+    typedef subrange<iterator_t<View> > value_type;
+    typedef range_difference_t<View>    difference_type;
+    typedef subrange<iterator_t<View> > reference;
+    typedef void                        pointer;
+
+    /**
+     * @brief Makes one of nothing.
+     */
+    RE_STD_CONSTEXPR
+    iterator() noexcept(
+        is_nothrow_default_constructible<
+            iterator_t<View> >::value)
+        : m_parent(nullptr),
+          m_current(),
+          m_next(),
+          m_ends_empty(false)
+    {}
+
+    /**
+     * @brief Gives where the part begins.
+     *
+     * @return an iterator of the view.
+     */
+    RE_STD_CONSTEXPR
+    iterator_t<View>
+    base() const
+    {
+        return m_current;
+    }
+
+    /**
+     * @brief Gives the part.
+     *
+     * @return the elements before the next pattern.
+     */
+    RE_STD_CONSTEXPR
+    value_type
+    operator*() const
+    {
+        return value_type(m_current, m_next.begin());
+    }
+
+    /**
+     * @brief Goes to the next element.
+     *
+     * @return *this.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator++()
+    {
+        m_current = m_next.begin();
+
+        if (m_current != ranges::end(m_parent->m_base))
+        {
+            m_current = m_next.end();
+
+            if (m_current == ranges::end(m_parent->m_base))
+            {
+                // the pattern was the last: a part of nothing is after it
+                m_ends_empty = true;
+                m_next       = value_type(m_current, m_current);
+            }
+            else
+            {
+                m_next = m_parent->find_next(m_current);
+            }
+        }
+        else
+        {
+            m_ends_empty = false;
+        }
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes to the next element.
+     *
+     * @return one that is where this one was.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator++(
+        int
+    )
+    {
+        iterator old(*this);
+
+        ++*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Says whether two iterators are at the same element.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if they are.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return ( (static_cast<bool>(_a.m_current == _b.m_current)) &&
+                 (_a.m_ends_empty == _b.m_ends_empty) );
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether two iterators are not.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+private:
+    /**
+     * @brief Makes one of a view, where a part begins, and where the pattern is
+     *        next.
+     *
+     * @param[in,out] _parent   the view.
+     * @param[in]     _current  where the part begins.
+     * @param[in]     _next     the pattern.
+     */
+    RE_STD_CONSTEXPR
+    iterator(
+        split_view&      _parent,
+        iterator_t<View> _current,
+        value_type       _next
+    )
+        : m_parent(re_std::addressof(_parent)),
+          m_current(re_std::move(_current)),
+          m_next(re_std::move(_next)),
+          m_ends_empty(false)
+    {}
+
+    split_view*      m_parent;
+    iterator_t<View> m_current;
+    value_type       m_next;
+    bool             m_ends_empty;
+};
+
+// split_view::sentinel
+//   class: the end, where that is no iterator.
+template<typename View,
+         typename Pattern>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value)     &&
+              (re_std::internal::is_view<Pattern>::value)  &&
+              (re_std::internal::is_split_by<View, Pattern>::value))
+#endif
+class split_view<View, Pattern>::sentinel
+{
+    friend split_view;
+
+public:
+    /**
+     * @brief Makes one of nothing.
+     */
+    template<typename Held = sentinel_t<View>,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel() noexcept(is_nothrow_default_constructible<Held>::value)
+        : m_end()
+    {}
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return true if it is.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator& _a,
+        const sentinel& _b
+    )
+    {
+        return _b.is_at(_a);
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return true if it is.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const sentinel& _a,
+        const iterator& _b
+    )
+    {
+        return (_b == _a);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator& _a,
+        const sentinel& _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const sentinel& _a,
+        const iterator& _b
+    )
+    {
+        return !(_b == _a);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+private:
+    /**
+     * @brief Makes one of a view's end.
+     *
+     * @param[in,out] _parent  the view.
+     */
+    RE_STD_CONSTEXPR explicit
+    sentinel(
+        split_view& _parent
+    )
+        : m_end(ranges::end(_parent.m_base))
+    {}
+
+    /**
+     * @brief Says whether an iterator is past the last part.
+     *
+     * @param[in] _at  the iterator.
+     * @return true if it is.
+     */
+    RE_STD_CONSTEXPR
+    bool
+    is_at(
+        const iterator& _at
+    ) const
+    {
+        return ( (static_cast<bool>(_at.m_current == m_end)) &&
+                 (!_at.m_ends_empty) );
+    }
+
+    sentinel_t<View> m_end;
+};
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+template<typename Range,
+         typename Pattern>
+split_view(
+    Range&&,
+    Pattern&&
+) -> split_view<views::all_t<Range>, views::all_t<Pattern> >;
+
+template<typename Range>
+split_view(
+    Range&&,
+    range_value_t<Range>
+) -> split_view<views::all_t<Range>,
+                single_view<range_value_t<Range> > >;
+
+#endif
+
+}  // ranges
+
+using ranges::split_view;
 
 namespace internal
 {
 
-// split_closure
-//   struct: the closure views::split(_delim) returns, holding the delimiter for
-// a pipe.
-template<typename Delim>
-struct split_closure : range_adaptor_closure<split_closure<Delim> >
-{
-    /**
-     * @brief Constructs the closure with a value-initialized delimiter.
-     */
-    RE_STD_CONSTEXPR
-    split_closure()
-        : m_delim()
-    {}
+    // split_made
+    //   trait: what views::split makes of a Range and what is Given with it:
+    // nothing here.
+    template<typename Range,
+             typename Given,
+             int      Way>
+    struct split_made
+    {};
 
-    /**
-     * @brief Constructs the closure holding _d.
-     *
-     * @param[in] _d  the delimiter.
-     */
-    RE_STD_CONSTEXPR explicit
-    split_closure(
-        Delim _d
-    )
-        : m_delim(static_cast<Delim&&>(_d))
-    {}
+    // split_made<Range, Given, 1>
+    //   trait: a view of the range and of the pattern.
+    template<typename Range,
+             typename Given>
+    struct split_made<Range, Given, 1>
+        : type_identity<ranges::split_view<ranges::views::all_t<Range>,
+                                               ranges::views::all_t<Given> > >
+    {};
 
-    /**
-     * @brief Splits _r at each element equal to the held delimiter.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @return a split_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    split_view<typename internal::all_dispatch<R>::type, Delim> operator()(
-        R&& _r
-    ) const
+    // split_made<Range, Given, 2>
+    //   trait: a view of the range, and of the one element that is given.
+    template<typename Range,
+             typename Given>
+    struct split_made<Range, Given, 2>
+        : type_identity<ranges::split_view<
+              ranges::views::all_t<Range>,
+              ranges::single_view<ranges::range_value_t<Range> > > >
+    {};
+
+    // is_split_pattern
+    //   trait: whether what is Given is itself a pattern for a Range.
+    template<typename Range,
+             typename Given,
+             bool     IsRange = ( (is_viewable_range<Range>::value) &&
+                                  (is_viewable_range<Given>::value) )>
+    struct is_split_pattern
+        : false_type
+    {};
+
+    // is_split_pattern<Range, Given, true>
+    //   trait: asks.
+    template<typename Range,
+             typename Given>
+    struct is_split_pattern<Range, Given, true>
+        : is_split_by<ranges::views::all_t<Range>,
+                         ranges::views::all_t<Given> >
+    {};
+
+    // is_split_element
+    //   trait: whether what is Given becomes an element of a Range.
+    template<typename Range,
+             typename Given,
+             bool     IsRange = ( (is_viewable_range<Range>::value) &&
+                                  (is_forward_range<Range>::value) )>
+    struct is_split_element
+        : false_type
+    {};
+
+    // is_split_element<Range, Given, true>
+    //   trait: asks.
+    template<typename Range,
+             typename Given>
+    struct is_split_element<Range, Given, true>
+        : is_convertible<Given,
+                         ranges::range_value_t<Range> >
+    {};
+
+    // split_way
+    //   trait: which of the two views it is: 1 of a pattern, 2 of an element, 0
+    // none.
+    template<typename Range,
+             typename Given>
+    struct split_way
+        : integral_constant<
+              int,
+              ( is_split_pattern<Range, Given>::value
+                ? 1
+                : ( is_split_element<Range, Given>::value ? 2 : 0 ) )>
+    {};
+
+    // split_fn
+    //   struct: views::split.
+    struct split_fn
     {
-        typedef typename internal::all_dispatch<R>::type view_type;
+        /**
+         * @brief Makes a view of the parts of a range that a pattern, or an
+         *        element, is between.
+         *
+         * @param[in] _range    the range, forwarded.
+         * @param[in] _between  what is between two parts: a range of elements,
+         *                      or one, forwarded.
+         * @return the view.
+         */
+        template<typename Range,
+                 typename Given>
+        RE_STD_CONSTEXPR
+        typename split_made<Range,
+                                Given,
+                                split_way<Range, Given>::value>::type
+        operator()(
+            Range&& _range,
+            Given&& _between
+        ) const
+        {
+            return of(re_std::forward<Range>(_range),
+                      re_std::forward<Given>(_between),
+                      integral_constant<int, split_way<Range, Given>::value>());
+        }
 
-        return split_view<view_type, Delim>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            m_delim
-        );
-    }
+        /**
+         * @brief Keeps what is between two parts, for a range that comes after
+         *        a |.
+         *
+         * @param[in] _between  a range, or an element, forwarded.
+         * @return the closure.
+         */
+        template<typename Given,
+                 typename enable_if<
+                     is_constructible<typename decay<Given>::type,
+                                      Given>::value,
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        adaptor_bound_to<split_fn, Given>
+        operator()(
+            Given&& _between
+        ) const
+        {
+            return adaptor_bound_to<split_fn, Given>(
+                in_place,
+                re_std::forward<Given>(_between));
+        }
 
-    Delim m_delim;
-};
+    private:
+        /**
+         * @brief Makes it of a pattern.
+         *
+         * @param[in] _range    the range, forwarded.
+         * @param[in] _between  the pattern, forwarded.
+         * @return the view.
+         */
+        template<typename Range,
+                 typename Given>
+        static RE_STD_CONSTEXPR
+        typename split_made<Range, Given, 1>::type
+        of(
+            Range&& _range,
+            Given&& _between,
+            integral_constant<int, 1>
+        )
+        {
+            return typename split_made<Range, Given, 1>::type(
+                ranges::views::all(re_std::forward<Range>(_range)),
+                ranges::views::all(re_std::forward<Given>(_between)));
+        }
+
+        /**
+         * @brief Makes it of an element.
+         *
+         * @param[in] _range    the range, forwarded.
+         * @param[in] _between  the element, forwarded.
+         * @return the view.
+         */
+        template<typename Range,
+                 typename Given>
+        static RE_STD_CONSTEXPR
+        typename split_made<Range, Given, 2>::type
+        of(
+            Range&& _range,
+            Given&& _between,
+            integral_constant<int, 2>
+        )
+        {
+            return typename split_made<Range, Given, 2>::type(
+                re_std::forward<Range>(_range),
+                re_std::forward<Given>(_between));
+        }
+    };
 
 }  // internal
 
-
-//==============================================================================
-// 3.  VIEWS::SPLIT
-//==============================================================================
+namespace ranges
+{
 
 namespace views
 {
-    /**
-     * @brief Splits _r at each element equal to _delim, as views::split does.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @param[in] _delim  the delimiter.
-     * @return a split_view over _r.
-     */
-    template<typename R,
-             typename Delim>
-    RE_STD_CONSTEXPR_INLINE
-    split_view<typename internal::all_dispatch<R>::type,
-               typename decay<Delim>::type>
-    split(
-        R&&     _r,
-        Delim&& _delim
-    )
-    {
-        typedef typename internal::all_dispatch<R>::type view_type;
-        typedef typename decay<Delim>::type delim_type;
 
-        return split_view<view_type, delim_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<Delim&&>(_delim)
-        );
-    }
+    // split
+    //   object: makes a view of the parts of a range that a pattern is between.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::split_fn split{};
 
-    /**
-     * @brief Binds _delim for a pipe: r | views::split(_delim) splits r at each
-     *        element equal to _delim.
-     *
-     * @param[in] _delim  the delimiter.
-     * @return a closure that does so to the range it is applied to.
-     */
-    template<typename Delim>
-    RE_STD_CONSTEXPR_INLINE
-    internal::split_closure<typename decay<Delim>::type>
-    split(
-        Delim&& _delim
-    )
-    {
-        return internal::split_closure<typename decay<Delim>::type>(
-            static_cast<Delim&&>(_delim)
-        );
-    }
-}  // namespace views
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

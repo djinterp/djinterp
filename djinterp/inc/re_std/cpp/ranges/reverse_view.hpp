@@ -1,35 +1,13 @@
 /*******************************************************************************
 * djinterp [re_std]                                             reverse_view.hpp
 *
-* reverse_view header:
-*   Provides the C++20 reversal adaptor. reverse_view<V> presents
-* the elements of an underlying bidirectional, common_range V in
-* reverse order. Implemented as a thin wrapper around re_std::
-* reverse_iterator (shipped <iterator> Phase 7b).
-*
-*   PORTABILITY:
-*   - C++11+; CRTP + view_interface + reverse_iterator.
-*   - Requires V to be a common_range (iterator_t<V> == sentinel_t<V>).
-*     The C++20 spec accepts non-common ranges by internally caching
-*     ranges::next(begin(base), end(base)) to obtain an iterator at
-*     the end position, then wrapping it; this path requires
-*     common_iterator (deferred in <iterator> Phase 7c), so re_std's
-*     reverse_view does NOT support non-common ranges. For those,
-*     pipe through common_view (also deferred) once it ships, or
-*     materialise to a subrange<iterator_t<V>, iterator_t<V>> with
-*     a hand-advanced end iterator.
-*   - Requires V to be bidirectional. Operator-- on the underlying
-*     iterator is invoked during forward iteration of the reverse.
-*   - enable_borrowed_range<reverse_view<V>> inherits from
-*     enable_borrowed_range<V>: the reverse_iterators are valid
-*     exactly as long as V's underlying iterators are valid.
-*
-*   COLOCATED:
-*   re_std::views::reverse(r).
+* reverse_view, and views::reverse:
+*   A range from its last element to its first. What was made so once is what it
+* was, made so again.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::reverse_view, re_std::views::reverse_fn and
+*   Include this header for re_std::ranges::reverse_view and
 * re_std::views::reverse, part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
@@ -45,20 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/reverse_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  REVERSE_VIEW
-    ------------
-2.  ENABLE_BORROWED_RANGE OPT-IN
-    ----------------------------
-3.  VIEWS::REVERSE
-    --------------
-*/
 
 #ifndef RE_STD_RANGES_REVERSE_VIEW_HPP
 #define RE_STD_RANGES_REVERSE_VIEW_HPP 1
@@ -68,217 +35,493 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"    // conditional, integral_constant
-#include "./common_range.hpp"                // common_range
-#include "./sentinel_t.hpp"                  // sentinel_t
-#include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
-#include "../utility/declval.hpp"            // declval
-#include "./view_interface.hpp"              // view_interface
-#include "./iterator_t.hpp"                  // iterator_t
+// re_std
+#include "../iterator/range_operations.hpp"  // ranges::advance, next
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator
+#include "../type_traits/type_traits.hpp"    // conditional, enable_if, is_...
+#include "../utility/forward.hpp"            // forward
+#include "../utility/move.hpp"               // move
+#include "./all.hpp"                         // views::all
 #include "./enable_borrowed_range.hpp"       // enable_borrowed_range
-#include "./all.hpp"                         // all_dispatch
+#include "./iterator_t.hpp"                  // iterator_t
+#include "./non_propagating_cache.hpp"       // non_propagating_cache
 #include "./range_adaptor_closure.hpp"       // range_adaptor_closure
+#include "./range_checks.hpp"                // is_range and its kin
+#include "./range_size_t.hpp"                // range_size_t
+#include "./ranges_access.hpp"               // ranges::begin, end, size
+#include "./sentinel_t.hpp"                  // sentinel_t
+#include "./subrange.hpp"                    // subrange
+#include "./view_interface.hpp"              // view_interface
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  REVERSE_VIEW
-//==============================================================================
-
-// reverse_view<View>
-//   class: presents View in reverse order via reverse_iterator.
-// Requires View to be a bidirectional common_range.
-template<typename View>
-class reverse_view : public view_interface<reverse_view<View> >
+namespace ranges
 {
+
+// reverse_view
+//   class: a View, from its last element to its first.
+template<typename View>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_bidirectional_range<View>::value))
+#endif
+class reverse_view
+    : public view_interface<reverse_view<View> >
+{
+    static_assert(re_std::internal::is_view<View>::value,
+        "re_std::ranges: a view is made of a view; views::all makes one of a "
+        "range");
+
+    static_assert(re_std::internal::is_bidirectional_range<View>::value,
+        "re_std::ranges::reverse_view: the view is one that is gone through "
+        "backwards");
+
 public:
-    // base_view
-    //   type: the type of the view adapted.
-    typedef View base_view;
-
-    // iterator
-    //   type: a reverse_iterator over the underlying view's iterator.
-    typedef reverse_iterator<iterator_t<View> > iterator;
-
-    // sentinel
-    //   type: the iterator type again: a reversed view is a common range.
-    typedef iterator sentinel;
-
-    // is_common
-    //   type: true_type where the underlying end is an iterator, so that the
-    // view can be walked back from its end.
-    typedef integral_constant<bool,
-                              common_range<View>::value> is_common;
-
     /**
-     * @brief Constructs the view over a value-initialized base.
+     * @brief Makes one of nothing.
      */
+    template<typename Held = View,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    reverse_view()
-        : m_base()
+    reverse_view() noexcept(is_nothrow_default_constructible<Held>::value)
+        : m_base(),
+          m_end()
     {}
 
     /**
-     * @brief Constructs the view over _base.
+     * @brief Makes one of a view.
      *
-     * @param[in] _base  the view to walk backwards; a common_range.
+     * @param[in] _base  the view.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     reverse_view(
         View _base
     )
-        : m_base(static_cast<View&&>(_base))
+        : m_base(re_std::move(_base)),
+          m_end()
     {}
 
     /**
-     * @brief Returns the underlying view.
+     * @brief Gives the view that it is made of.
      *
-     * @return a copy of the underlying view.
+     * @return a copy of it.
      */
+    template<typename Kept = View,
+             typename enable_if<is_copy_constructible<Kept>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    View base() const
+    Kept
+    base() const&
     {
         return m_base;
     }
 
     /**
-     * @brief Returns a reverse_iterator over the underlying view's end.
+     * @brief Gives the view that it is made of, moved.
      *
-     * @return an iterator to the last underlying element.
+     * @return the view.
      */
-    iterator begin() const
+    RE_STD_CONSTEXPR_CPP14
+    View
+    base() &&
     {
-        return iterator(m_last(is_common()));
+        return re_std::move(m_base);
     }
 
     /**
-     * @brief Returns a reverse_iterator over the underlying view's begin.
+     * @brief Gives an iterator to the last element; the end is looked for once,
+     *        where the view has no iterator for it.
      *
-     * @return the position before the first underlying element.
+     * @return the iterator.
      */
-    RE_STD_CONSTEXPR
-    iterator end() const
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator<iterator_t<View> >
+    begin()
     {
-        return iterator(re_std::begin(m_range()));
+        return reverse_iterator<iterator_t<View> >(end_by(way()));
     }
 
     /**
-     * @brief Returns the underlying view's size, where it has one.
+     * @brief Gives an iterator to the last element of a const one.
      *
-     * @return re_std::size of the underlying view.
+     * @return the iterator.
      */
-    template<typename Base = View>
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_common_range<Base>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
+    reverse_iterator<iterator_t<Base> >
+    begin() const
     {
-        return re_std::size(m_range());
+        return reverse_iterator<iterator_t<Base> >(ranges::end(m_base));
+    }
+
+    /**
+     * @brief Gives where the first element is past.
+     *
+     * @return an iterator.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    reverse_iterator<iterator_t<View> >
+    end()
+    {
+        return reverse_iterator<iterator_t<View> >(ranges::begin(m_base));
+    }
+
+    /**
+     * @brief Gives where the first element is past, of a const one.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_common_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    reverse_iterator<iterator_t<Base> >
+    end() const
+    {
+        return reverse_iterator<iterator_t<Base> >(ranges::begin(m_base));
+    }
+
+    /**
+     * @brief Says how many elements there are.
+     *
+     * @return how many.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    range_size_t<Base>
+    size()
+    {
+        return ranges::size(m_base);
+    }
+
+    /**
+     * @brief Says how many elements there are, of a const one.
+     *
+     * @return how many.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    range_size_t<Base>
+    size() const
+    {
+        return ranges::size(m_base);
+    }
+
+    /**
+     * @brief Says about how many elements there are.
+     *
+     * @return about how many.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    typename re_std::internal::range_hint_t<Base>
+    reserve_hint()
+    {
+        return ranges::reserve_hint(m_base);
+    }
+
+    /**
+     * @brief Says about how many elements there are, of a const one.
+     *
+     * @return about how many.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    typename re_std::internal::range_hint_t<Base>
+    reserve_hint() const
+    {
+        return ranges::reserve_hint(m_base);
     }
 
 private:
+    // way
+    //   type: how the end is found: 0 the view has an iterator for it, 1 in one
+    // step, 2 in as many as there are elements, and then it is kept.
+    typedef integral_constant<
+        int,
+        ( re_std::internal::is_common_range<View>::value
+          ? 0
+          : ( ( (re_std::internal::is_random_access_range<View>::value) &&
+                (re_std::internal::ends_at_once<View>::value) )
+              ? 1
+              : 2 ) )> way;
+
     /**
-     * @brief Returns the base as the range this view's iterators walk, which
-     *        begin() needs on a const view as well.
+     * @brief Gives the end that the view has.
      *
-     * @return the base, not const.
+     * @return the iterator.
      */
-    RE_STD_CONSTEXPR
-    View& m_range() const
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<View>
+    end_by(
+        integral_constant<int, 0>
+    )
     {
-        return const_cast<View&>(m_base);
+        return ranges::end(m_base);
     }
 
     /**
-     * @brief Returns the underlying end, where it is an iterator.
+     * @brief Goes to the end.
      *
-     * @return the position past the last underlying element.
+     * @return the iterator.
      */
-    RE_STD_CONSTEXPR
-    iterator_t<View> m_last(
-        true_type
-    ) const
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<View>
+    end_by(
+        integral_constant<int, 1>
+    )
     {
-        return re_std::end(m_range());
+        return ranges::next(ranges::begin(m_base), ranges::end(m_base));
     }
 
     /**
-     * @brief Walks to the underlying end, where it is a sentinel.
+     * @brief Goes to the end once, and keeps it.
      *
-     * @return the position past the last underlying element.
+     * @return the iterator.
      */
-    iterator_t<View> m_last(
-        false_type
-    ) const
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP20
+    iterator_t<View>
+    end_by(
+        integral_constant<int, 2>
+    )
     {
-        iterator_t<View> it = re_std::begin(m_range());
-        sentinel_t<View> e  = re_std::end(m_range());
-        // the only way to the end is through the elements
-        while (it != e)
+        if (!m_end.has_value())
         {
-            ++it;
+            m_end.emplace(ranges::next(ranges::begin(m_base),
+                                       ranges::end(m_base)));
         }
 
-        return it;
+        return *m_end;
     }
 
-    View m_base;
+    // end_cache
+    //   type: room for the end, where it is looked for once.
+    typedef typename conditional<
+        (way::value == 2),
+        re_std::internal::non_propagating_cache<iterator_t<View> >,
+        re_std::internal::no_cache>::type end_cache;
+
+    View      m_base;
+    end_cache m_end;
 };
 
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-//==============================================================================
-// 2.  ENABLE_BORROWED_RANGE OPT-IN
-//==============================================================================
+template<typename Range>
+reverse_view(
+    Range&&
+) -> reverse_view<views::all_t<Range>>;
 
-// enable_borrowed_range<reverse_view<V>>
-//   trait: borrowed iff the underlying View is itself borrowed.
-// The reverse_iterators wrap V's underlying iterators, so their
-// validity exactly tracks V's.
+#endif
+
+}  // ranges
+
+using ranges::reverse_view;
+
+// enable_borrowed_range<reverse_view<View> >
+//   trait: as the view's own that it is made of.
 template<typename View>
-struct enable_borrowed_range<reverse_view<View> >
-    : enable_borrowed_range<View>
+struct enable_borrowed_range<ranges::reverse_view<View> >
+    : internal::is_borrowing<View>
 {};
 
-
-//==============================================================================
-// 3.  VIEWS::REVERSE
-//==============================================================================
-
-namespace views
+namespace internal
 {
-    // reverse_fn
-    //   class: closure-fn for reverse. Pipe-able via the
-    // range_adaptor_closure base.
-    struct reverse_fn : range_adaptor_closure<reverse_fn>
-    {
-        /**
-         * @brief Reverses _r, as views::reverse does.
-         *
-         * @param[in] _r  the range: a view, or a range views::all can wrap; a
-         *                common_range.
-         * @return a reverse_view over _r.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        reverse_view<typename internal::all_dispatch<R>::type> operator()(
-            R&& _r
-        ) const
-        {
-            typedef typename internal::all_dispatch<R>::type view_type;
 
-            return reverse_view<view_type>(
-                internal::all_dispatch<R>::call(static_cast<R&&>(_r))
-            );
+    // reverse_made
+    //   trait: what views::reverse makes of a Range: a reverse_view; of one
+    // that Kept says is one already, the view that it was made of.
+    template<typename Range,
+             typename Kept>
+    struct reverse_made
+    {
+        // type
+        //   type: the view's.
+        typedef ranges::reverse_view<ranges::views::all_t<Range> > type;
+
+        /**
+         * @brief Makes it.
+         *
+         * @param[in] _range  the range, forwarded.
+         * @return the view.
+         */
+        static RE_STD_CONSTEXPR
+        type
+        of(
+            Range&& _range
+        )
+        {
+            return type(ranges::views::all(re_std::forward<Range>(_range)));
         }
     };
 
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-    inline RE_STD_CONSTEXPR reverse_fn reverse = reverse_fn();
-#else
-    static RE_STD_CONSTEXPR reverse_fn reverse = reverse_fn();
-#endif
-}  // namespace views
+    // reverse_made<Range, reverse_view<View>>
+    //   trait: twice is not at all.
+    template<typename Range,
+             typename View>
+    struct reverse_made<Range, ranges::reverse_view<View> >
+    {
+        // type
+        //   type: the view's.
+        typedef View type;
+
+        /**
+         * @brief Gives the view that it was made of.
+         *
+         * @param[in] _range  the range, forwarded.
+         * @return the view.
+         */
+        static RE_STD_CONSTEXPR
+        type
+        of(
+            Range&& _range
+        )
+        {
+            return re_std::forward<Range>(_range).base();
+        }
+    };
+
+    // reverse_made<Range, subrange<reverse_iterator<Iter>, ..., Kind>>
+    //   trait: the same of a subrange of two iterators that go backwards.
+    template<typename              Range,
+             typename              Iter,
+             ranges::subrange_kind Kind>
+    struct reverse_made<Range,
+                        ranges::subrange<reverse_iterator<Iter>,
+                                         reverse_iterator<Iter>,
+                                         Kind> >
+    {
+        // type
+        //   type: the view's.
+        typedef ranges::subrange<Iter, Iter, Kind> type;
+
+        /**
+         * @brief Gives the subrange of the two that they go by.
+         *
+         * @param[in] _range  the range, forwarded.
+         * @return the view.
+         */
+        static RE_STD_CONSTEXPR
+        type
+        of(
+            Range&& _range
+        )
+        {
+            return by(_range,
+                      integral_constant<bool,
+                          (Kind == ranges::subrange_kind::sized)>());
+        }
+
+    private:
+        /**
+         * @brief The same, with the size.
+         *
+         * @param[in] _range  the range.
+         * @return the view.
+         */
+        template<typename = void>
+        static RE_STD_CONSTEXPR
+        type
+        by(
+            Range& _range,
+            true_type
+        )
+        {
+            return type(_range.end().base(),
+                        _range.begin().base(),
+                        _range.size());
+        }
+
+        /**
+         * @brief The same, without one.
+         *
+         * @param[in] _range  the range.
+         * @return the view.
+         */
+        template<typename = void>
+        static RE_STD_CONSTEXPR
+        type
+        by(
+            Range& _range,
+            false_type
+        )
+        {
+            return type(_range.end().base(), _range.begin().base());
+        }
+    };
+
+    // reverse_fn
+    //   struct: views::reverse.
+    struct reverse_fn
+        : ranges::range_adaptor_closure<reverse_fn>
+    {
+        /**
+         * @brief Makes a view of a range, from its last element to its first.
+         *
+         * @param[in] _range  the range, forwarded.
+         * @return the view; what it was made of, where it is one that goes
+         *         backwards.
+         */
+        template<typename Range,
+                 typename enable_if<
+                     ( (is_viewable_range<Range>::value) &&
+                       (is_bidirectional_range<Range>::value) ),
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        typename reverse_made<
+            Range,
+            typename remove_cvref<Range>::type>::type
+        operator()(
+            Range&& _range
+        ) const
+        {
+            return reverse_made<Range, typename remove_cvref<Range>::type>::of(
+                re_std::forward<Range>(_range));
+        }
+    };
+
+}  // internal
+
+namespace ranges
+{
+
+namespace views
+{
+
+    // reverse
+    //   object: makes a view of a range from its last element to its first.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::reverse_fn reverse{};
+
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

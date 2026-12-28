@@ -1,6 +1,6 @@
 {
   "header": "<iterator>",
-  "subtitle": "Measured 2026-12-26: 55 of 55 rows work (20 from C++98, 30 from C++11, 5 from C++20). Per-symbol coverage of the C++ <iterator> header. All of it through C++26: the traits, the stepping and the insert, reverse and stream iterators from C++98, and what C++11 to C++26 added from C++11, but the concepts, which the language has from C++20. Of LLVM's 309 tests of <iterator> and <compare> 278 pass at C++20 with GCC, 23 do not apply, and the eight others ask what is libc++'s own or not in the standard.",
+  "subtitle": "Measured 2026-12-27: 55 of 55 rows work (21 from C++98, 30 from C++11, 4 from C++20). Per-symbol coverage of the C++ <iterator> header. All of it through C++26: the traits, the stepping and the insert, reverse and stream iterators from C++98, and what C++11 to C++26 added from C++11, but the concepts, which the language has from C++20. Of LLVM's 309 tests of <iterator> and <compare> 278 pass at C++20 with GCC, 23 do not apply, and the eight others ask what is libc++'s own or not in the standard.",
   "legend_blurb": "Per-symbol coverage of the C++ <iterator> header. All of it through C++26: the traits, the stepping and the insert, reverse and stream iterators from C++98, and what C++11 to C++26 added from C++11, but the concepts, which the language has from C++20. Of LLVM's 309 tests of <iterator> and <compare> 278 pass at C++20 with GCC, 23 do not apply, and the eight others ask what is libc++'s own or not in the standard.",
   "symbols": [
     {
@@ -97,7 +97,7 @@
       "name": "contiguous_iterator_tag",
       "group": "Tag types",
       "primary_in": "C++20",
-      "secondary_min": "C++20",
+      "secondary_min": "C++98",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -106,9 +106,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Derives from random_access_iterator_tag. Raw pointers carry this via iterator_concept on C++20+ (in addition to the random_access iterator_category).",
+      "notes": "What an iterator says of itself whose elements lie side by side, as its iterator_concept. At every level, so that re_std's own iterators can say it, and a span or a string_view is made of them; a pointer needs not to.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "",
       "reexport": false
     },
     {

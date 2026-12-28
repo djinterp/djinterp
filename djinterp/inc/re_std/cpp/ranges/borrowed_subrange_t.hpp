@@ -1,19 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                      borrowed_subrange_t.hpp
 *
-* borrowed_subrange_t alias template header:
-*   Yields subrange<iterator_t<Range>> when Range is a
-* borrowed_range, and dangling otherwise. The companion of
-* borrowed_iterator_t for algorithms that return a subrange rather
-* than a single iterator.
-*
-*   PORTABILITY:
-*   Requires alias templates, decltype, conditional. Available C++11+.
+* borrowed_subrange_t:
+*   The type of a subrange of a range where that outlives the call that it was
+* given to, and dangling where not.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::borrowed_subrange_t, part of re_std's
-* <ranges>.
+*   Include this header for re_std::ranges::borrowed_subrange_t, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -28,16 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/borrowed_subrange_t.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.12
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  BORROWED_SUBRANGE_T
-    -------------------
-*/
 
 #ifndef RE_STD_RANGES_BORROWED_SUBRANGE_T_HPP
 #define RE_STD_RANGES_BORROWED_SUBRANGE_T_HPP 1
@@ -45,45 +33,58 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
-      RE_STD_LANG_IS_CPP11_OR_HIGHER )
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // conditional, is_reference,
-                                           // remove_cv, remove_reference
-#include "./iterator_t.hpp"                // iterator_t
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_...
 #include "./dangling.hpp"                  // dangling
-#include "./subrange.hpp"                  // subrange, enable_borrowed_range
-#include "./enable_borrowed_range.hpp"     // enable_borrowed_range
+#include "./iterator_t.hpp"                // iterator_t
+#include "./range_checks.hpp"              // is_range and its kin
+#include "./subrange.hpp"                  // subrange
 
 
 namespace re_std
 {
 
+namespace internal
+{
 
-//==============================================================================
-// 1.  BORROWED_SUBRANGE_T
-//==============================================================================
+    // borrowed_subrange_t_of
+    //   trait: a subrange of a range, of one that outlives the call.
+    template<typename Range,
+             bool     IsBorrowed = is_borrowed_range<Range>::value>
+    struct borrowed_subrange_t_of
+    {
+        // type
+        //   type: that.
+        typedef ranges::subrange<ranges::iterator_t<Range> > type;
+    };
 
-// borrowed_subrange_t
-//   alias: subrange<iterator_t<Range>> when Range is an lvalue
-// reference OR enable_borrowed_range is true for the (cv- and
-// ref-stripped) value type; dangling otherwise.
-template<typename Range>
-using borrowed_subrange_t =
-    typename conditional<
-        ( (is_reference<Range>::value) ||
-          (enable_borrowed_range<
-               typename remove_cv<
-                   typename remove_reference<Range>::type
-               >::type
-           >::value) ),
-        subrange<iterator_t<typename remove_reference<Range>::type> >,
-        dangling
-    >::type;
+    // borrowed_subrange_t_of<Range, false>
+    //   trait: dangling, of any other range.
+    template<typename Range>
+    struct borrowed_subrange_t_of<Range, false>
+        : enable_if<is_range<Range>::value, ranges::dangling>
+    {};
+
+}  // internal
+
+namespace ranges
+{
+
+    // borrowed_subrange_t
+    //   type: a subrange of a range, or dangling.
+    template<typename Range>
+    using borrowed_subrange_t =
+        typename re_std::internal::borrowed_subrange_t_of<Range>::type;
+
+}  // ranges
+
+using ranges::borrowed_subrange_t;
 
 }  // re_std
 
-#endif  // alias templates + C++11
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_RANGES_BORROWED_SUBRANGE_T_HPP

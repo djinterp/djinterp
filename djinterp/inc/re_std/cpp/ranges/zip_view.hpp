@@ -1,37 +1,16 @@
 /*******************************************************************************
 * djinterp [re_std]                                                 zip_view.hpp
 *
-* zip_view view header:
-*   zip_view - walks N ranges in lockstep, yielding a tuple of references.
-*
-*   IT ENDS AT THE SHORTEST RANGE, and that single rule is most of the design.
-* The sentinel comparison is therefore "is ANY component at its end", not
-* "are ALL components at their ends" - the second would run off the end of
-* every range shorter than the longest one, which is undefined behaviour
-* rather than a wrong answer.  There is a test for exactly this with ranges of
-* differing length.
-*
-*   DEREFERENCING YIELDS A TUPLE OF REFERENCES, not of values, so writing
-* through a zipped element mutates the underlying range.  That is what makes
-* `zip(a, b)` usable as an output range and what makes zip + sort work.  It
-* also means value_type and reference are DIFFERENT types - tuple<T...> versus
-* tuple<T&...> - which is why the iterator declares both rather than deriving
-* one from the other.
-*
-*   COMPONENT ITERATORS ARE ADVANCED IN LOCKSTEP by a recursive helper rather
-* than an index_sequence fold, because a fold expression is C++17 and this
-* header reaches C++11.
-*
-*   STD IS C++23; re_std IS C++11 - a twelve-year back-port. The adaptor needs
-* variadic templates and a tuple, both C++11; std was late because <ranges>
-* itself was.
-*
-*   INTERFACE ASSUMPTIONS: see ADAPTOR_ASSUMPTIONS.txt in this directory.
+* zip_view, and views::zip:
+*   The elements of some ranges at once, as tuples of what each gives, as far as
+* the shortest goes (C++23).
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::ranges::zip_view, part of re_std's <ranges>;
-* it needs C++11 or later.
+*   Include this header for re_std::ranges::zip_view and re_std::views::zip,
+* part of re_std's <ranges>; it needs C++11 or later:
+*
+*     for (auto one : re_std::views::zip(names, ages)) { ... }
 *
 * OPTIONS
 * -------
@@ -46,8 +25,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/zip_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_ZIP_VIEW_HPP
@@ -58,517 +37,1415 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../tuple/tuple_compare.hpp"            // operator==
-#include "./all.hpp"                             // all_dispatch
-#include "../type_traits/type_traits.hpp"        // remove_reference
-#include "../utility/utility.hpp"                // index_sequence, operator
-#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
-#include "../tuple/tuple.hpp"                    // tuple
-#include "../tuple/tuple_get.hpp"                // get
-#include "./view_interface.hpp"                  // view_interface
-#include "../iterator/input_iterator_tag.hpp"    // input_iterator_tag
-#include "./ranges_access.hpp"                   // begin, end
-#include "./iterator_t.hpp"                      // iterator_t
-#include "./range_reference_t.hpp"               // range_reference_t
-#include "./sentinel_t.hpp"                      // sentinel_t
+// re_std
+#include "../concepts/concept_traits.hpp"   // compares_equal, is_copyable
+#include "../iterator/algorithm_requirements.hpp"  // is_indirectly_swappable
+#include "../iterator/iterator_checks.hpp"  // is_sentinel_for and its kin
+#include "../tuple/tuple.hpp"               // tuple
+#include "../tuple/tuple_common_reference.hpp"  // common_reference of two
+#include "../tuple/tuple_compare.hpp"       // comparisons of two
+#include "../tuple/tuple_compare_three_way.hpp"  // <=> of two
+#include "../tuple/tuple_swap.hpp"          // swap of two
+#include "../type_traits/type_traits.hpp"   // conditional, enable_if, is_...
+#include "../utility/forward.hpp"           // forward
+#include "../utility/make_integer_sequence.hpp"  // index_sequence_for
+#include "../utility/move.hpp"              // move
+#include "./all.hpp"                        // views::all
+#include "./empty_view.hpp"                 // empty_view
+#include "./enable_borrowed_range.hpp"      // enable_borrowed_range
+#include "./iterator_t.hpp"                 // iterator_t
+#include "./many_ranges.hpp"                // each_view, made_of_parts
+#include "./range_checks.hpp"               // is_range and its kin
+#include "./range_difference_t.hpp"         // range_difference_t
+#include "./range_reference_t.hpp"          // range_reference_t
+#include "./range_rvalue_reference_t.hpp"   // range_rvalue_reference_t
+#include "./range_size_t.hpp"               // range_size_t
+#include "./range_value_t.hpp"              // range_value_t
+#include "./ranges_access.hpp"              // ranges::begin, end, size
+#include "./sentinel_t.hpp"                 // sentinel_t
+#include "./view_interface.hpp"             // view_interface
+#include "./view_iterator_tags.hpp"         // the tags of a view's iterators
 
 
 namespace re_std
-{
-namespace ranges
 {
 
 namespace internal
 {
 
-    // zip_ops
-    //   struct: lockstep operations over a tuple of component iterators.
-    // Recursive rather than a fold expression, which would need C++17.
-    template<size_t Index,
-             size_t Count>
-    struct zip_ops
+    // are_zipped_common
+    //   trait: whether what steps through some ranges at once has an iterator
+    // for its end: where it does not go backwards, or their sizes are known, or
+    // there is one range.
+    template<bool        IsConst,
+             typename... Views>
+    struct are_zipped_common
+        : integral_constant<
+              bool,
+              ( ( (each_view<IsConst, Views...>::are_common::value) &&
+                  ( (sizeof...(Views) == 1) ||
+                    (!each_view<IsConst,
+                                Views...>::are_bidirectional::value) ) ) ||
+                ( (each_view<IsConst, Views...>::are_random_access::value) &&
+                  (each_view<IsConst, Views...>::are_sized::value) ) )>
+    {};
+
+    // least_size
+    //   struct: gives the least of some sizes.
+    template<typename Size>
+    struct least_size
     {
         /**
-         * @brief Tests whether any of the iterators from Index on has reached
-         *        its own sentinel.
+         * @brief Remembers a size, where it is less.
          *
-         * @note Any, not all: the zip ends with its shortest range.
-         *
-         * @param[in] _its  the tuple of iterators.
-         * @param[in] _sents  the tuple of sentinels, one for each.
-         * @return true when one of them is at its end.
+         * @param[in] _range  the range that has it.
          */
-        template<typename Its,
-                 typename Sents>
-        static
-        bool any_at_end(
-            const Its&   _its,
-            const Sents& _sents
+        template<typename Range>
+        RE_STD_CONSTEXPR_CPP14
+        void
+        operator()(
+            Range& _range
         )
         {
-            //   ANY, not all - see the header note.
-            return ( (re_std::get<Index>(_its) == re_std::get<Index>(_sents)) ||
-                     (zip_ops<Index + 1, Count>::any_at_end(_its,
-                                                            _sents)) );
-        }
+            const Size size = static_cast<Size>(ranges::size(_range));
 
-        /**
-         * @brief Advances each of the iterators from Index on.
-         *
-         * @param[in,out] _its  the tuple of iterators.
-         */
-        template<typename Its>
-        static
-        void advance(
-            Its& _its
-        )
-        {
-            ++re_std::get<Index>(_its);
-            zip_ops<Index + 1, Count>::advance(_its);
+            if ( (!m_is_set) ||
+                 (size < m_size) )
+            {
+                m_size   = size;
+                m_is_set = true;
+            }
 
             return;
         }
+
+        Size m_size;
+        bool m_is_set;
     };
 
-    // zip_ops<Count, Count>
-    //   struct: the recursion's end: past the last iterator, nothing is left to
-    // do.
-    template<size_t Count>
-    struct zip_ops<Count, Count>
+    // zip_access
+    //   struct: gives the iterators that an iterator of a zip_view goes by, to
+    // zip_transform_view.
+    struct zip_access
     {
         /**
-         * @brief Ends the recursion: past the last iterator, none is at its
-         *        end.
+         * @brief Gives them.
          *
-         * @return false.
+         * @param[in] _at  the iterator.
+         * @return a tuple of them.
          */
-        template<typename Its,
-                 typename Sents>
-        static
-        bool any_at_end(
-            const Its&,
-            const Sents&
-        )
+        template<typename Iter>
+        static RE_STD_CONSTEXPR
+        const typename Iter::iterators&
+        of(
+            const Iter& _at
+        ) RE_STD_NOEXCEPT
         {
-            return false;
-        }
-
-        /**
-         * @brief Ends the recursion: past the last iterator, there is none to
-         *        advance.
-         */
-        template<typename Its>
-        static
-        void advance(
-            Its&
-        )
-        {
-            return;
+            return _at.m_current;
         }
     };
 
 }  // internal
 
-// zip_view
-//   class: N ranges walked in lockstep.
-template<typename... Views>
-class zip_view : public view_interface<zip_view<Views...> >
+namespace ranges
 {
-private:
-    // iterator_tuple
-    //   type: a tuple of each range's iterator type.
-    typedef tuple<iterator_t<Views>...> iterator_tuple;
 
-    // sentinel_tuple
-    //   type: a tuple of each range's sentinel type.
-    typedef tuple<sentinel_t<Views>...> sentinel_tuple;
+// zip_view
+//   class: the elements of some Views at once, as tuples of what each gives, as
+// far as the shortest goes.
+template<typename... Views>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((sizeof...(Views) > 0) &&
+              (conjunction<re_std::internal::is_view<Views>...,
+                           re_std::internal::is_input_range<Views>...>::value))
+#endif
+class zip_view
+    : public view_interface<zip_view<Views...> >
+{
+    static_assert(
+        ( (sizeof...(Views) > 0)                              &&
+          (conjunction<re_std::internal::is_view<Views>...,
+                       re_std::internal::is_input_range<Views>...>::value) ),
+        "re_std::ranges::zip_view: it is made of views, of one at least");
 
-    // ops
-    //   type: the lockstep operations over the tuple of iterators.
-    typedef internal::zip_ops<0, sizeof...(Views)> ops;
+    template<bool IsConst>
+    class iterator;
 
-    // indices
-    //   type: the index sequence over the ranges.
-    typedef make_index_sequence<sizeof...(Views)> indices;
+    template<bool IsConst>
+    class sentinel;
 
 public:
-    // sentinel
-    //   class: the zip_view's sentinel, which the iterator meets at the end.
-    class sentinel
-    {
-    public:
-        /**
-         * @brief Constructs a sentinel over a value-initialized end.
-         */
-        sentinel()
-            : m_ends()
-        {}
-
-        /**
-         * @brief Constructs a sentinel holding each range's sentinel.
-         *
-         * @param[in] _ends  the tuple of sentinels.
-         */
-        explicit
-        sentinel(
-            const sentinel_tuple& _ends
-        )
-            : m_ends(_ends)
-        {}
-
-        /**
-         * @brief Returns the ranges' sentinels.
-         *
-         * @return a const reference to the tuple of sentinels.
-         */
-        const sentinel_tuple& ends() const
-        {
-            return m_ends;
-        }
-
-    private:
-        sentinel_tuple m_ends;
-    };
-
-    // iterator
-    //   class: the zip_view's iterator.
-    class iterator
-    {
-    public:
-        // value_type
-        //   type: a tuple of the ranges' value types. It differs from
-        // reference, a tuple of references: an algorithm can copy an element
-        // out, and write through one.
-        typedef tuple<typename remove_reference<
-                    range_reference_t<Views> >::type...> value_type;
-
-        // reference
-        //   type: what dereferencing an iterator gives.
-        typedef tuple<range_reference_t<Views>...> reference;
-
-        // difference_type
-        //   type: the signed distance between two iterators.
-        typedef ptrdiff_t difference_type;
-
-        // pointer
-        //   type: void: the iterator has no operator->.
-        typedef void pointer;
-
-        // iterator_category
-        //   type: the iterator's category tag.
-        typedef input_iterator_tag iterator_category;
-
-        /**
-         * @brief Constructs an iterator that refers to no element.
-         */
-        iterator()
-            : m_its()
-        {}
-
-        /**
-         * @brief Constructs an iterator at the ranges' positions in _its.
-         *
-         * @param[in] _its  the tuple of iterators, one a range.
-         */
-        explicit
-        iterator(
-            const iterator_tuple& _its
-        )
-            : m_its(_its)
-        {}
-
-        /**
-         * @brief Returns the ranges' iterators.
-         *
-         * @return a const reference to the tuple of iterators.
-         */
-        const iterator_tuple& iters() const
-        {
-            return m_its;
-        }
-
-        /**
-         * @brief Returns the ranges' current elements together.
-         *
-         * @return a tuple of a reference to each.
-         */
-        reference operator*() const
-        {
-            return m_deref(make_index_sequence<sizeof...(Views)>());
-        }
-
-        /**
-         * @brief Advances each range's iterator.
-         *
-         * @return *this.
-         */
-        iterator& operator++()
-        {
-            ops::advance(m_its);
-
-            return *this;
-        }
-
-        /**
-         * @brief Advances the iterator to the next element.
-         *
-         * @return the iterator as it was before the increment.
-         */
-        iterator operator++(
-            int
-        )
-        {
-            iterator t = *this;
-            ++(*this);
-
-            return t;
-        }
-
-        /**
-         * @brief Compares two iterators for equality.
-         *
-         * @note The comparisons are friends defined in the class. A
-         *       namespace-scope template taking a zip_view<Views...>::iterator
-         *       could never deduce Views, so it would never be called; a friend
-         *       needs no deduction, and argument-dependent lookup finds it.
-         *
-         * @param[in] _a  the iterator on the left.
-         * @param[in] _b  the iterator on the right.
-         * @return true when both refer to the same position.
-         */
-        friend
-        bool operator==(
-            const iterator& _a,
-            const iterator& _b
-        )
-        {
-            return _a.m_its == _b.m_its;
-        }
-
-        /**
-         * @brief Compares two iterators for inequality.
-         *
-         * @param[in] _a  the iterator on the left.
-         * @param[in] _b  the iterator on the right.
-         * @return true when they refer to different positions.
-         */
-        friend
-        bool operator!=(
-            const iterator& _a,
-            const iterator& _b
-        )
-        {
-            return !(_a.m_its == _b.m_its);
-        }
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel: whether
-         *        any range is at its end, the zip ending with its shortest
-         *        range.
-         *
-         * @param[in] _it  the iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is at the end.
-         */
-        friend
-        bool operator==(
-            const iterator& _it,
-            const sentinel& _s
-        )
-        {
-            return ops::any_at_end(_it.m_its,
-                                   _s.ends());
-        }
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is at the end.
-         */
-        friend
-        bool operator==(
-            const sentinel& _s,
-            const iterator& _it
-        )
-        {
-            return ops::any_at_end(_it.m_its,
-                                   _s.ends());
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _it  the iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is short of the end.
-         */
-        friend
-        bool operator!=(
-            const iterator& _it,
-            const sentinel& _s
-        )
-        {
-            return !ops::any_at_end(_it.m_its,
-                                    _s.ends());
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is short of the end.
-         */
-        friend
-        bool operator!=(
-            const sentinel& _s,
-            const iterator& _it
-        )
-        {
-            return !ops::any_at_end(_it.m_its,
-                                    _s.ends());
-        }
-
-    private:
-        /**
-         * @brief Gives a tuple of the ranges' current elements, one per index
-         *        in the sequence.
-         *
-         * @return a tuple of a reference to each.
-         */
-        template<size_t... I>
-        tuple<range_reference_t<Views>...> m_deref(
-            index_sequence<I...>
-        ) const
-        {
-            return tuple<range_reference_t<Views>...>(
-                *re_std::get<I>(m_its)...);
-        }
-
-        iterator_tuple m_its;
-    };
+    // the views are made of nothing where each can be
+    zip_view() = default;
 
     /**
-     * @brief Constructs the view over a value-initialized base.
-     */
-    zip_view()
-        : m_views()
-    {}
-
-    /**
-     * @brief Constructs the view that walks _views in lockstep.
+     * @brief Makes one of some views.
      *
-     * @param[in] _views  the views to zip, each moved in.
+     * @param[in] _views  the views.
      */
-    explicit
+    RE_STD_CONSTEXPR explicit
     zip_view(
         Views... _views
     )
-        : m_views(static_cast<Views&&>(_views)...)
+        : m_views(re_std::move(_views)...)
     {}
 
     /**
-     * @brief Returns an iterator to the view's first element.
+     * @brief Gives an iterator to the first elements.
      *
-     * @return an iterator at each range's first element.
+     * @return the iterator.
      */
-    iterator begin() const
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked) &&
+                   (!re_std::internal::are_simple_views<Views...>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<( (IsAsked) && (false) )>
+    begin()
     {
-        return iterator(m_make_begin(indices()));
+        typedef typename iterator<false>::iterators all;
+
+        return iterator<false>(re_std::internal::made_of_parts<all>(
+            re_std::internal::gives_begin(), m_views));
     }
 
     /**
-     * @brief Returns a sentinel holding each range's end.
+     * @brief Gives an iterator to the first elements of a const one.
      *
-     * @return the sentinel.
+     * @return the iterator.
      */
-    sentinel end() const
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked) &&
+                   (re_std::internal::each_view<
+                       true,
+                       Views...>::are_ranges::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator<( (IsAsked) && (true) )>
+    begin() const
     {
-        return sentinel(m_make_end(indices()));
+        typedef typename iterator<true>::iterators all;
+
+        return iterator<true>(re_std::internal::made_of_parts<all>(
+            re_std::internal::gives_begin(), m_views));
+    }
+
+    /**
+     * @brief Gives the end, as an iterator, where the ranges go on in steps of
+     *        any size.
+     *
+     * @return an iterator.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked)                                               &&
+                   (!re_std::internal::are_simple_views<Views...>::value)  &&
+                   (re_std::internal::are_zipped_common<
+                       false,
+                       Views...>::value)                                   &&
+                   (re_std::internal::each_view<
+                       false,
+                       Views...>::are_random_access::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<( (IsAsked) && (false) )>
+    end()
+    {
+        return (begin() + static_cast<
+                               iter_difference_t<iterator<false> > >(size()));
+    }
+
+    /**
+     * @brief Gives the end, as an iterator, where each range has one.
+     *
+     * @return an iterator.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked)                                               &&
+                   (!re_std::internal::are_simple_views<Views...>::value)  &&
+                   (re_std::internal::are_zipped_common<
+                       false,
+                       Views...>::value)                                   &&
+                   (!re_std::internal::each_view<
+                       false,
+                       Views...>::are_random_access::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<( (IsAsked) && (false) )>
+    end()
+    {
+        typedef typename iterator<false>::iterators all;
+
+        return iterator<false>(re_std::internal::made_of_parts<all>(
+            re_std::internal::gives_end(), m_views));
+    }
+
+    /**
+     * @brief Gives the end, where there is no iterator for it.
+     *
+     * @return a sentinel.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked)                                               &&
+                   (!re_std::internal::are_simple_views<Views...>::value)  &&
+                   (!re_std::internal::are_zipped_common<
+                       false,
+                       Views...>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    sentinel<( (IsAsked) && (false) )>
+    end()
+    {
+        typedef typename sentinel<false>::ends all;
+
+        return sentinel<false>(re_std::internal::made_of_parts<all>(
+            re_std::internal::gives_end(), m_views));
+    }
+
+    /**
+     * @brief Gives the end of a const one, as an iterator, where the ranges go
+     *        on in steps of any size.
+     *
+     * @return an iterator.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked)                          &&
+                   (re_std::internal::each_view<
+                       true,
+                       Views...>::are_ranges::value)  &&
+                   (re_std::internal::are_zipped_common<
+                       true,
+                       Views...>::value)              &&
+                   (re_std::internal::each_view<
+                       true,
+                       Views...>::are_random_access::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator<( (IsAsked) && (true) )>
+    end() const
+    {
+        return (begin() + static_cast<
+                               iter_difference_t<iterator<true> > >(size()));
+    }
+
+    /**
+     * @brief Gives the end of a const one, as an iterator, where each range has
+     *        one.
+     *
+     * @return an iterator.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked)                          &&
+                   (re_std::internal::each_view<
+                       true,
+                       Views...>::are_ranges::value)  &&
+                   (re_std::internal::are_zipped_common<
+                       true,
+                       Views...>::value)              &&
+                   (!re_std::internal::each_view<
+                       true,
+                       Views...>::are_random_access::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator<( (IsAsked) && (true) )>
+    end() const
+    {
+        typedef typename iterator<true>::iterators all;
+
+        return iterator<true>(re_std::internal::made_of_parts<all>(
+            re_std::internal::gives_end(), m_views));
+    }
+
+    /**
+     * @brief Gives the end of a const one, where there is no iterator for it.
+     *
+     * @return a sentinel.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked)                          &&
+                   (re_std::internal::each_view<
+                       true,
+                       Views...>::are_ranges::value)  &&
+                   (!re_std::internal::are_zipped_common<
+                       true,
+                       Views...>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel<( (IsAsked) && (true) )>
+    end() const
+    {
+        typedef typename sentinel<true>::ends all;
+
+        return sentinel<true>(re_std::internal::made_of_parts<all>(
+            re_std::internal::gives_end(), m_views));
+    }
+
+    /**
+     * @brief Says how many elements there are: as many as the shortest has.
+     *
+     * @return how many.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked) &&
+                   (re_std::internal::each_view<
+                       false,
+                       Views...>::are_sized::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    typename make_unsigned<typename common_type<
+        range_size_t<re_std::internal::maybe_const<
+            ( (IsAsked) && (false) ),
+            Views> >...>::type>::type
+    size()
+    {
+        typedef typename make_unsigned<typename common_type<
+            range_size_t<re_std::internal::maybe_const<
+                false,
+                Views> >...>::type>::type number;
+
+        re_std::internal::least_size<number> least = { 0, false };
+
+        re_std::internal::with_each_part(least, m_views);
+
+        return least.m_size;
+    }
+
+    /**
+     * @brief Says how many elements there are, of a const one: as many as the
+     *        shortest has.
+     *
+     * @return how many.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked) &&
+                   (re_std::internal::each_view<
+                       true,
+                       Views...>::are_sized::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    typename make_unsigned<typename common_type<
+        range_size_t<re_std::internal::maybe_const<
+            ( (IsAsked) && (true) ),
+            Views> >...>::type>::type
+    size() const
+    {
+        typedef typename make_unsigned<typename common_type<
+            range_size_t<re_std::internal::maybe_const<
+                true,
+                Views> >...>::type>::type number;
+
+        re_std::internal::least_size<number> least = { 0, false };
+
+        re_std::internal::with_each_part(least, m_views);
+
+        return least.m_size;
+    }
+
+private:
+    tuple<Views...> m_views;
+};
+
+// zip_view::iterator
+//   class: an iterator of the view: the iterators of all.
+template<typename... Views>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((sizeof...(Views) > 0) &&
+              (conjunction<re_std::internal::is_view<Views>...,
+                           re_std::internal::is_input_range<Views>...>::value))
+#endif
+template<bool IsConst>
+class zip_view<Views...>::iterator
+    : public re_std::internal::category_member<
+          re_std::internal::each_view<
+              IsConst, Views...>::are_forward::value,
+          re_std::internal::input_category>
+{
+    // checks
+    //   type: what all of the views are.
+    typedef re_std::internal::each_view<IsConst, Views...> checks;
+
+    friend struct re_std::internal::zip_access;
+
+    template<bool>
+    friend class iterator;
+
+    friend zip_view;
+
+    template<bool>
+    friend class sentinel;
+
+public:
+    // iterator_concept
+    //   type: how it goes: as all of the views do.
+    typedef typename re_std::internal::parts_tag<
+        IsConst,
+        Views...>::type
+        iterator_concept;
+
+    // value_type, difference_type, reference, pointer
+    //   type: the elements', and the distance's between two; and what is given.
+    typedef tuple<
+        range_value_t<re_std::internal::maybe_const<IsConst, Views> >...>
+        value_type;
+    typedef typename common_type<
+        range_difference_t<
+            re_std::internal::maybe_const<IsConst, Views> >...>::type
+        difference_type;
+    typedef tuple<
+        range_reference_t<re_std::internal::maybe_const<IsConst, Views> >...>
+        reference;
+    typedef void pointer;
+
+    // iterators
+    //   type: those that it goes by.
+    typedef tuple<iterator_t<
+        re_std::internal::maybe_const<IsConst, Views> >...> iterators;
+
+    /**
+     * @brief Makes one of nothing.
+     */
+    template<typename Held = iterators,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator() noexcept(is_nothrow_default_constructible<Held>::value)
+        : m_current()
+    {}
+
+    /**
+     * @brief Makes one of a const view of one of the view.
+     *
+     * @param[in] _other  the other one.
+     */
+    template<bool WasConst,
+             typename enable_if<
+                 ( (IsConst)    &&
+                   (!WasConst)  &&
+                   (conjunction<is_convertible<
+                       iterator_t<Views>,
+                       iterator_t<re_std::internal::maybe_const<
+                           IsConst,
+                           Views> > >...>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator(
+        iterator<WasConst> _other
+    )
+        : m_current(re_std::move(_other.m_current))
+    {}
+
+    /**
+     * @brief Gives the elements.
+     *
+     * @return a tuple of what each iterator gives.
+     */
+    RE_STD_CONSTEXPR
+    reference
+    operator*() const
+    {
+        return re_std::internal::made_of_parts<reference>(
+            re_std::internal::gives_element(), m_current);
+    }
+
+    /**
+     * @brief Goes to the next elements.
+     *
+     * @return *this.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator++()
+    {
+        re_std::internal::with_each_part(re_std::internal::goes_on(),
+                                         m_current);
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes to the next elements.
+     *
+     * @return one that is where this one was.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_forward::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator++(
+        int
+    )
+    {
+        iterator old(*this);
+
+        ++*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Goes to the next element, of a range that is read once.
+     */
+    template<typename Held = checks,
+             typename enable_if<!Held::are_forward::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    operator++(
+        int
+    )
+    {
+        ++*this;
+
+        return;
+    }
+
+    /**
+     * @brief Goes back to the element before.
+     *
+     * @return *this.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_bidirectional::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator--()
+    {
+        re_std::internal::with_each_part(re_std::internal::goes_back(),
+                                         m_current);
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes back to the element before.
+     *
+     * @return one that is where this one was.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_bidirectional::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator--(
+        int
+    )
+    {
+        iterator old(*this);
+
+        --*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Goes on by some elements.
+     *
+     * @param[in] _count  how many; back, where it is less than 0.
+     * @return *this.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator+=(
+        difference_type _count
+    )
+    {
+        re_std::internal::goes_by<difference_type, false> step = { _count };
+
+        re_std::internal::with_each_part(step, m_current);
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes back by some elements.
+     *
+     * @param[in] _count  how many; on, where it is less than 0.
+     * @return *this.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator-=(
+        difference_type _count
+    )
+    {
+        re_std::internal::goes_by<difference_type, true> step = { _count };
+
+        re_std::internal::with_each_part(step, m_current);
+
+        return *this;
+    }
+
+    /**
+     * @brief Gives an element by its distance.
+     *
+     * @param[in] _count  the distance.
+     * @return what the iterator there gives.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    reference
+    operator[](
+        difference_type _count
+    ) const
+    {
+        return re_std::internal::made_of_parts<reference>(
+            re_std::internal::gives_element_at<difference_type>{ _count },
+            m_current);
+    }
+
+    /**
+     * @brief Gives an iterator some elements on.
+     *
+     * @param[in] _at     the iterator.
+     * @param[in] _count  how many elements.
+     * @return that one.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator+(
+        iterator        _at,
+        difference_type _count
+    )
+    {
+        _at += _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Gives an iterator some elements on.
+     *
+     * @param[in] _count  how many elements.
+     * @param[in] _at     the iterator.
+     * @return that one.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator+(
+        difference_type _count,
+        iterator        _at
+    )
+    {
+        _at += _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Gives an iterator some elements earlier.
+     *
+     * @param[in] _at     the iterator.
+     * @param[in] _count  how many elements.
+     * @return that one.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator-(
+        iterator        _at,
+        difference_type _count
+    )
+    {
+        _at -= _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Says whether two iterators are at the same element.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if they are.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked) &&
+                   (conjunction<re_std::internal::compares_equal<
+                       iterator_t<
+                           re_std::internal::maybe_const<IsConst, Views> >,
+                       iterator_t<re_std::internal::maybe_const<
+                           IsConst,
+                           Views> > >...>::value) ),
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return is_same_as(_a, _b, typename checks::are_bidirectional());
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether two iterators are not.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return the opposite.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked) &&
+                   (conjunction<re_std::internal::compares_equal<
+                       iterator_t<
+                           re_std::internal::maybe_const<IsConst, Views> >,
+                       iterator_t<re_std::internal::maybe_const<
+                           IsConst,
+                           Views> > >...>::value) ),
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator comes before another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator<(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_a.m_current < _b.m_current);
+    }
+
+    /**
+     * @brief Says whether an iterator comes after another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator>(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_b < _a);
+    }
+
+    /**
+     * @brief Says whether an iterator does not come after another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does not.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator<=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_b < _a);
+    }
+
+    /**
+     * @brief Says whether an iterator does not come before another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does not.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator>=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_a < _b);
+    }
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Orders two iterators.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return their order.
+     */
+    template<typename Held = checks,
+             typename enable_if<Held::are_random_access::value,
+                                int>::type = 0>
+    friend constexpr
+    auto
+    operator<=>(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_a.m_current <=> _b.m_current);
+    }
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says how far two iterators are apart: by the two that are the
+     *        least.
+     *
+     * @param[in] _a  the one that is reached.
+     * @param[in] _b  the one that is begun at.
+     * @return how many elements.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked) &&
+                   (conjunction<re_std::internal::is_sized_sentinel_for<
+                       iterator_t<
+                           re_std::internal::maybe_const<IsConst, Views> >,
+                       iterator_t<re_std::internal::maybe_const<
+                           IsConst,
+                           Views> > >...>::value) ),
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    difference_type
+    operator-(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return re_std::internal::least_apart<difference_type>(
+            _a.m_current,
+            _b.m_current,
+            index_sequence_for<Views...>());
+    }
+
+    /**
+     * @brief Gives the elements, to be moved from.
+     *
+     * @param[in] _at  the iterator.
+     * @return a tuple of what each iterator's own iter_move gives.
+     */
+    friend RE_STD_CONSTEXPR
+    tuple<range_rvalue_reference_t<
+        re_std::internal::maybe_const<IsConst, Views> >...>
+    iter_move(
+        const iterator& _at
+    ) noexcept(
+        conjunction<
+            re_std::internal::is_moved_nothrow<
+                iterator_t<re_std::internal::maybe_const<IsConst, Views> > >...,
+            is_nothrow_move_constructible<
+                range_rvalue_reference_t<re_std::internal::maybe_const<
+                    IsConst,
+                    Views> > >...>::value)
+    {
+        typedef tuple<range_rvalue_reference_t<
+            re_std::internal::maybe_const<IsConst, Views> >...> given;
+
+        return re_std::internal::made_of_parts<given>(
+            re_std::internal::gives_to_move(), _at.m_current);
+    }
+
+    /**
+     * @brief Exchanges what two iterators are at, range by range.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     */
+    template<bool IsAsked = true,
+             typename enable_if<
+                 ( (IsAsked) &&
+                   (conjunction<re_std::internal::is_indirectly_swappable<
+                       iterator_t<re_std::internal::maybe_const<
+                           IsConst,
+                           Views> > >...>::value) ),
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    void
+    iter_swap(
+        const iterator& _a,
+        const iterator& _b
+    ) noexcept(
+        conjunction<re_std::internal::is_swapped_nothrow<
+                       iterator_t<re_std::internal::maybe_const<
+                           IsConst,
+                           Views> > >...>::value)
+    {
+        re_std::internal::with_each_two(re_std::internal::exchanges(),
+                                        _a.m_current,
+                                        _b.m_current,
+                                        index_sequence_for<Views...>());
+
+        return;
     }
 
 private:
     /**
-     * @brief Returns the views as the ranges the iterators walk, which begin()
-     *        needs on a const view as well.
+     * @brief Makes one of the iterators of the views.
      *
-     * @return the views, not const.
+     * @param[in] _current  a tuple of them.
      */
-    tuple<Views...>& m_ranges() const
+    RE_STD_CONSTEXPR explicit
+    iterator(
+        iterators _current
+    )
+        : m_current(re_std::move(_current))
+    {}
+
+    /**
+     * @brief Compares all: where one goes backwards too, the ends of two may be
+     *        apart.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if all are equal.
+     */
+    template<typename = void>
+    static RE_STD_CONSTEXPR
+    bool
+    is_same_as(
+        const iterator& _a,
+        const iterator& _b,
+        true_type
+    )
     {
-        return const_cast<tuple<Views...>&>(m_views);
+        return static_cast<bool>(_a.m_current == _b.m_current);
     }
 
     /**
-     * @brief Gives a tuple of the ranges' begins.
+     * @brief Compares each: the end is where one of the ranges ends.
      *
-     * @return the tuple of iterators.
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if one is equal.
      */
-    template<size_t... I>
-    iterator_tuple m_make_begin(
-        index_sequence<I...>
-    ) const
+    template<typename = void>
+    static RE_STD_CONSTEXPR
+    bool
+    is_same_as(
+        const iterator& _a,
+        const iterator& _b,
+        false_type
+    )
     {
-        return iterator_tuple(ranges::begin(re_std::get<I>(m_ranges()))...);
+        return re_std::internal::any_parts_equal(_a.m_current, _b.m_current);
     }
 
-    /**
-     * @brief Gives a tuple of the ranges' ends.
-     *
-     * @return the tuple of sentinels.
-     */
-    template<size_t... I>
-    sentinel_tuple m_make_end(
-        index_sequence<I...>
-    ) const
-    {
-        return sentinel_tuple(ranges::end(re_std::get<I>(m_ranges()))...);
-    }
-
-    tuple<Views...> m_views;
+    iterators m_current;
 };
+
+// zip_view::sentinel
+//   class: the end, where that is no iterator: the ends of all.
+template<typename... Views>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((sizeof...(Views) > 0) &&
+              (conjunction<re_std::internal::is_view<Views>...,
+                           re_std::internal::is_input_range<Views>...>::value))
+#endif
+template<bool IsConst>
+class zip_view<Views...>::sentinel
+{
+    template<bool>
+    friend class sentinel;
+
+    friend zip_view;
+
+public:
+    // ends
+    //   type: the ends of the views.
+    typedef tuple<
+        sentinel_t<re_std::internal::maybe_const<IsConst, Views> >...> ends;
+
+    /**
+     * @brief Makes one of nothing.
+     */
+    template<typename Held = ends,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel() noexcept(is_nothrow_default_constructible<Held>::value)
+        : m_end()
+    {}
+
+    /**
+     * @brief Makes one of a const view of one of the view.
+     *
+     * @param[in] _other  the other one.
+     */
+    template<bool WasConst,
+             typename enable_if<
+                 ( (IsConst)    &&
+                   (!WasConst)  &&
+                   (conjunction<is_convertible<
+                       sentinel_t<Views>,
+                       sentinel_t<re_std::internal::maybe_const<
+                           IsConst,
+                           Views> > >...>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel(
+        sentinel<WasConst> _other
+    )
+        : m_end(re_std::move(_other.m_end))
+    {}
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return true if one of the ranges ends there.
+     */
+    template<bool OtherConst,
+             typename enable_if<
+                 conjunction<re_std::internal::is_sentinel_for<
+                     sentinel_t<re_std::internal::maybe_const<IsConst, Views> >,
+                     iterator_t<re_std::internal::maybe_const<
+                         OtherConst,
+                         Views> > >...>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator<OtherConst>& _a,
+        const sentinel&             _b
+    )
+    {
+        return _b.is_at(_a);
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return true if one of the ranges ends there.
+     */
+    template<bool OtherConst,
+             typename enable_if<
+                 conjunction<re_std::internal::is_sentinel_for<
+                     sentinel_t<re_std::internal::maybe_const<IsConst, Views> >,
+                     iterator_t<re_std::internal::maybe_const<
+                         OtherConst,
+                         Views> > >...>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const sentinel&             _a,
+        const iterator<OtherConst>& _b
+    )
+    {
+        return (_b == _a);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return the opposite.
+     */
+    template<bool OtherConst,
+             typename enable_if<
+                 conjunction<re_std::internal::is_sentinel_for<
+                     sentinel_t<re_std::internal::maybe_const<IsConst, Views> >,
+                     iterator_t<re_std::internal::maybe_const<
+                         OtherConst,
+                         Views> > >...>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator<OtherConst>& _a,
+        const sentinel&             _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return the opposite.
+     */
+    template<bool OtherConst,
+             typename enable_if<
+                 conjunction<re_std::internal::is_sentinel_for<
+                     sentinel_t<re_std::internal::maybe_const<IsConst, Views> >,
+                     iterator_t<re_std::internal::maybe_const<
+                         OtherConst,
+                         Views> > >...>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const sentinel&             _a,
+        const iterator<OtherConst>& _b
+    )
+    {
+        return !(_b == _a);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says how far it is from an iterator to the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return how many elements.
+     */
+    template<bool OtherConst,
+             typename enable_if<
+                 conjunction<re_std::internal::is_sized_sentinel_for<
+                     sentinel_t<re_std::internal::maybe_const<IsConst, Views> >,
+                     iterator_t<re_std::internal::maybe_const<
+                         OtherConst,
+                         Views> > >...>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    typename common_type<
+        range_difference_t<
+            re_std::internal::maybe_const<OtherConst, Views> >...>::type
+    operator-(
+        const sentinel&             _a,
+        const iterator<OtherConst>& _b
+    )
+    {
+        return _a.from(_b);
+    }
+
+    /**
+     * @brief Says how far it is from the end back to an iterator.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return how many elements, less than 0.
+     */
+    template<bool OtherConst,
+             typename enable_if<
+                 conjunction<re_std::internal::is_sized_sentinel_for<
+                     sentinel_t<re_std::internal::maybe_const<IsConst, Views> >,
+                     iterator_t<re_std::internal::maybe_const<
+                         OtherConst,
+                         Views> > >...>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    typename common_type<
+        range_difference_t<
+            re_std::internal::maybe_const<OtherConst, Views> >...>::type
+    operator-(
+        const iterator<OtherConst>& _a,
+        const sentinel&             _b
+    )
+    {
+        return -(_b - _a);
+    }
+
+private:
+    /**
+     * @brief Makes one of the ends of the views.
+     *
+     * @param[in] _end  a tuple of them.
+     */
+    RE_STD_CONSTEXPR explicit
+    sentinel(
+        ends _end
+    )
+        : m_end(re_std::move(_end))
+    {}
+
+    /**
+     * @brief Says whether an iterator is where one of the ranges ends.
+     *
+     * @param[in] _at  the iterator.
+     * @return true if it is.
+     */
+    template<bool OtherConst>
+    RE_STD_CONSTEXPR
+    bool
+    is_at(
+        const iterator<OtherConst>& _at
+    ) const
+    {
+        return re_std::internal::any_parts_equal(_at.m_current, m_end);
+    }
+
+    /**
+     * @brief Says how far it is from an iterator to where the first of the
+     *        ranges ends.
+     *
+     * @param[in] _at  the iterator.
+     * @return how many elements.
+     */
+    template<bool OtherConst>
+    RE_STD_CONSTEXPR_CPP14
+    typename iterator<OtherConst>::difference_type
+    from(
+        const iterator<OtherConst>& _at
+    ) const
+    {
+        return re_std::internal::least_apart<
+            typename iterator<OtherConst>::difference_type>(
+            m_end,
+            _at.m_current,
+            index_sequence_for<Views...>());
+    }
+
+    ends m_end;
+};
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+template<typename... Ranges>
+zip_view(
+    Ranges&&...
+) -> zip_view<views::all_t<Ranges>...>;
+
+#endif
 
 }  // ranges
 
+using ranges::zip_view;
 
-//==============================================================================
-// 2.  VIEWS::ZIP
-//==============================================================================
+// enable_borrowed_range<zip_view<Views...> >
+//   trait: where all of the views say so.
+template<typename... Views>
+struct enable_borrowed_range<ranges::zip_view<Views...> >
+    : conjunction<internal::is_borrowing<Views>...>
+{};
 
-namespace views
+namespace internal
 {
+
+    // are_zippable
+    //   trait: whether a view is made of each of some ranges, and they are
+    // read.
+    template<typename... Ranges>
+    struct are_zippable
+        : conjunction<is_viewable_range<Ranges>...,
+                      is_input_range<Ranges>...>
+    {};
+
     // zip_fn
-    //   class: views::zip, called with the ranges.
+    //   struct: views::zip.
     struct zip_fn
     {
         /**
-         * @brief Walks the ranges together, as views::zip does: each element is
-         *        a tuple of theirs, and the shortest ends it.
+         * @brief Makes a view of nothing: of no ranges.
          *
-         * @param[in] _rs  the ranges: views, or ranges views::all can wrap.
-         * @return the view over them.
+         * @return the view.
          */
-        template<typename... Rs>
-        RE_STD_CONSTEXPR_INLINE
-        ranges::zip_view<typename internal::all_dispatch<Rs>::type...>
+        RE_STD_CONSTEXPR
+        ranges::empty_view<tuple<> >
+        operator()() const RE_STD_NOEXCEPT
+        {
+            return ranges::empty_view<tuple<> >();
+        }
+
+        /**
+         * @brief Makes a view of the elements of some ranges at once.
+         *
+         * @param[in] _range   the first range, forwarded.
+         * @param[in] _others  the others.
+         * @return the view.
+         */
+        template<typename    Range,
+                 typename... Others,
+                 typename enable_if<are_zippable<Range, Others...>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR
+        ranges::zip_view<ranges::views::all_t<Range>,
+                         ranges::views::all_t<Others>...>
         operator()(
-            Rs&&... _rs
+            Range&&     _range,
+            Others&&... _others
         ) const
         {
-            return ranges::zip_view<
-                typename internal::all_dispatch<Rs>::type...>(
-                internal::all_dispatch<Rs>::call(static_cast<Rs&&>(_rs))...);
+            return ranges::zip_view<ranges::views::all_t<Range>,
+                                    ranges::views::all_t<Others>...>(
+                ranges::views::all(re_std::forward<Range>(_range)),
+                ranges::views::all(re_std::forward<Others>(_others))...);
         }
     };
 
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-    inline RE_STD_CONSTEXPR zip_fn zip = zip_fn();
-#else
-    static RE_STD_CONSTEXPR zip_fn zip = zip_fn();
-#endif
-}  // namespace views
+}  // internal
+
+namespace ranges
+{
+
+namespace views
+{
+
+    // zip
+    //   object: makes a view of the elements of some ranges at once.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::zip_fn zip{};
+
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

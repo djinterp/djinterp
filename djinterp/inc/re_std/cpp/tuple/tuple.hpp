@@ -67,7 +67,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -94,21 +94,21 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 // re_std
-#include "../memory/allocator_arg.hpp"             // allocator_arg_t
-#include "../type_traits/enable_if.hpp"            // enable_if
-#include "../type_traits/is_copy_assignable.hpp"   // is_copy_assignable
-#include "../type_traits/is_move_assignable.hpp"   // is_move_assignable
-#include "../type_traits/is_nothrow_copy_constructible.hpp"     // the trait
+#include "../memory/allocator_arg.hpp"            // allocator_arg_t
+#include "../type_traits/enable_if.hpp"           // enable_if
+#include "../type_traits/is_copy_assignable.hpp"  // is_copy_assignable
+#include "../type_traits/is_move_assignable.hpp"  // is_move_assignable
+#include "../type_traits/is_nothrow_copy_constructible.hpp"  // the trait
 #include "../type_traits/is_nothrow_default_constructible.hpp"  // the trait
-#include "../type_traits/is_reference.hpp"         // is_reference
-#include "../type_traits/negation.hpp"             // negation
-#include "../type_traits/remove_cvref.hpp"         // remove_cvref
-#include "../utility/forward.hpp"                  // forward
-#include "../utility/make_integer_sequence.hpp"    // make_index_sequence
-#include "../utility/move.hpp"                     // move
-#include "../utility/special_member_param.hpp"     // copy_param, move_param
-#include "./tuple_param.hpp"                       // tuple_from, tuple_takes
-#include "./tuple_storage.hpp"                     // tuple_storage, _access
+#include "../type_traits/is_reference.hpp"        // is_reference
+#include "../type_traits/negation.hpp"            // negation
+#include "../type_traits/remove_cvref.hpp"        // remove_cvref
+#include "../utility/forward.hpp"                 // forward
+#include "../utility/make_integer_sequence.hpp"   // make_index_sequence
+#include "../utility/move.hpp"                    // move
+#include "../utility/special_member_param.hpp"    // copy_param, move_param
+#include "./tuple_param.hpp"                      // tuple_from, tuple_takes
+#include "./tuple_storage.hpp"                    // tuple_storage, _access
 
 
 namespace re_std
@@ -593,23 +593,19 @@ public:
                 indices())
     {}
 
-#if RE_STD_LANG_IS_CPP23_OR_HIGHER
-
     /**
      * @brief Makes a tuple of a tuple of other types, passing on each part
-     *        as it is (C++23).
+     *        as it is (C++23): a tuple of references to what a tuple has is
+     *        made so. Below C++23 it is there where nothing else makes one.
      *
      * @param[in,out] _other  the tuple.
      */
     template<typename... Others,
              typename enable_if<
-                 internal::tuple_from<
+                 internal::tuple_from_lvalue<
                      types,
-                     internal::tuple_types<Others&...>,
-                     internal::tuple_is_apart<
-                         types,
-                         internal::tuple_types<Others...>,
-                         tuple<Others...>&>::value>::implicitly,
+                     internal::tuple_types<Others...>,
+                     tuple<Others...> >::implicitly,
                  int>::type = 0>
     RE_STD_CONSTEXPR
     tuple(
@@ -630,13 +626,10 @@ public:
      */
     template<typename... Others,
              typename enable_if<
-                 internal::tuple_from<
+                 internal::tuple_from_lvalue<
                      types,
-                     internal::tuple_types<Others&...>,
-                     internal::tuple_is_apart<
-                         types,
-                         internal::tuple_types<Others...>,
-                         tuple<Others...>&>::value>::explicitly,
+                     internal::tuple_types<Others...>,
+                     tuple<Others...> >::explicitly,
                  int>::type = 0>
     RE_STD_CONSTEXPR explicit
     tuple(
@@ -649,6 +642,8 @@ public:
                 _other,
                 indices())
     {}
+
+#if RE_STD_LANG_IS_CPP23_OR_HIGHER
 
     /**
      * @brief Makes a tuple of a tuple of other types, passing on each part

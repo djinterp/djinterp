@@ -1,22 +1,16 @@
 /*******************************************************************************
 * djinterp [re_std]                                              enable_view.hpp
 *
-* enable_view customization point header:
-*   Provides the customization-point variable template that classifies a
-* type as a view (C++20). The default specialisation returns true iff
-* the type publicly and unambiguously derives from view_base. Users may
-* specialise enable_view<T> for their own types to opt in or out
-* independently of any base-class relationship.
-*
-*   PORTABILITY:
-*   - C++14+: real variable template (RE_STD_HAS_ENABLE_VIEW_VAR == 1).
-*   - C++98/03/11: trait-struct fallback. enable_view<T>::value is the
-*     equivalent boolean. The trait works on any conforming compiler.
+* enable_view:
+*   Whether a range is a view: true for what derives from view_base, or from
+* view_interface of one type, and where a program says so. std's is a variable
+* template in ranges::, which starts at C++14; the class template
+* re_std::enable_view is there from C++11, and the one asks the other.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::enable_view and re_std::enable_view_v, part
-* of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::enable_view, part of re_std's
+* <ranges>.
 *
 * OPTIONS
 * -------
@@ -31,151 +25,159 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/enable_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  DETECTION MACRO
-    ---------------
-2.  DETECTION HELPER (DERIVED-FROM-VIEW_BASE TEST)
-    ----------------------------------------------
-3.  ENABLE_VIEW (PRIMARY TRAIT)
-    ---------------------------
-4.  ENABLE_VIEW_V (VARIABLE TEMPLATE, C++14+)
-    -----------------------------------------
-*/
 
 #ifndef RE_STD_RANGES_ENABLE_VIEW_HPP
 #define RE_STD_RANGES_ENABLE_VIEW_HPP 1
 
-// floor, for now: below C++11 this header is empty rather than an error
-// (README rule 5; re_std omits rather than degrades). The owner's ruling:
-// compile at every level first; port to C++98 only where something needs it.
+// re_std
 #include "../../config.hpp"  // RE_STD_* configuration
+
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"  // integral_constant, remove_cv
+#include "../type_traits/type_traits.hpp"  // integral_constant, is_class
+#include "./known_views.hpp"               // is_known_view
+#include "./std_range_opt_ins.hpp"         // std_says_view
 #include "./view_base.hpp"                 // view_base
 
 
 namespace re_std
 {
 
+namespace ranges
+{
 
-//==============================================================================
-// 1.  DETECTION MACRO
-//==============================================================================
-
-// RE_STD_HAS_ENABLE_VIEW_VAR
-//   constant: 1 when enable_view is exposed as a constexpr bool
-// variable template. 0 when only the trait-struct form is available.
-#ifndef RE_STD_HAS_ENABLE_VIEW_VAR
-    #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
-        #define RE_STD_HAS_ENABLE_VIEW_VAR  1
-    #else
-        #define RE_STD_HAS_ENABLE_VIEW_VAR  0
+    template<typename Derived>
+    #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        requires ((is_class<Derived>::value) &&
+                  (is_same<Derived, remove_cv_t<Derived> >::value))
     #endif
-#endif
+    class view_interface;  // in view_interface.hpp
+
+}  // ranges
 
 namespace internal
 {
 
-
-//==============================================================================
-// 2.  DETECTION HELPER (DERIVED-FROM-VIEW_BASE TEST)
-//==============================================================================
-
-// enable_view_base
-//   trait: SFINAE-friendly base-class test. value is true when
-// Type publicly and unambiguously derives from view_base.
-// note: implemented via the classic conversion-overload idiom so it
-// works on C++98/03 without compiler intrinsics. cv-qualifiers on
-// Type are stripped via remove_cv to match the C++20 semantics
-// (the variable template specialisation drops cv).
-template<typename Type>
-class enable_view_base
-{
-private:
-    // yes_type
-    //   type: the probe's answer for a view, one char in size.
-    typedef char yes_type;
-
-    // no_type
-    //   struct: the probe's answer for anything else, two chars in size.
-    struct no_type
+    // is_view_derived
+    //   trait: whether a type derives from view_base, or from a view_interface
+    // of one type and no other.
+    template<typename Type>
+    struct is_view_derived
     {
-        char m_pad[2];
+    private:
+        // the call that says so; declared, never defined
+        template<typename Derived>
+        static Derived* of_interface(const ranges::view_interface<Derived>*);
+
+        template<typename Asked,
+                 typename = decltype(of_interface(
+                     static_cast<const Asked*>(nullptr)))>
+        static true_type one(int);
+
+        template<typename>
+        static false_type one(...);
+
+    public:
+        // value
+        //   constant: whether it does.
+        static constexpr bool value =
+            ( ( (is_base_of<ranges::view_base, Type>::value) &&
+                (is_convertible<const volatile Type*,
+                                const volatile ranges::view_base*>::value) ) ||
+              (decltype(one<Type>(0))::value) );
     };
 
-public:
-    /**
-     * @brief Declared only, for sizeof: chosen when Type derives from
-     *        view_base.
-     *
-     * @return a yes_type, by its type alone; the function is never called.
-     */
-    static
-    yes_type test(
-        view_base const volatile*
-    );
+    // is_view_derived_if
+    //   trait: the same, false for what is no class.
+    template<typename Type,
+             bool     IsClass = is_class<Type>::value>
+    struct is_view_derived_if
+        : false_type
+    {};
 
-    /**
-     * @brief Declared only, for sizeof: chosen for any other Type.
-     *
-     * @return a no_type, by its type alone; the function is never called.
-     */
-    static
-    no_type test(...);
+    // is_view_derived_if<view_interface<Derived>, true>
+    //   trait: false: it derives from none itself.
+    template<typename Derived>
+    struct is_view_derived_if<ranges::view_interface<Derived>, true>
+        : false_type
+    {};
 
-    static const bool value =
-        (sizeof(test(static_cast<Type*>(0))) == sizeof(yes_type));
-};
+    // is_view_derived_if<Type, true>
+    //   trait: asks.
+    template<typename Type>
+    struct is_view_derived_if<Type, true>
+        : integral_constant<bool, is_view_derived<Type>::value>
+    {};
 
 }  // internal
 
-
-//==============================================================================
-// 3.  ENABLE_VIEW (PRIMARY TRAIT)
-//==============================================================================
-
-// enable_view (trait)
-//   trait: true when Type is a view. Defaults to inheritance from
-// view_base. Users may fully specialise this trait to opt their own
-// types in or out without touching the inheritance hierarchy.
-// note: the trait form is always present and is the back-port path
-// for C++98/03/11 where variable templates are unavailable.
+// enable_view
+//   trait: whether a range is a view: where it derives from view_base or from
+// view_interface, where it is re_std's span, string_view or optional, and where
+// std was told so, from C++20 on. Specialised by a program for a type of its
+// own at C++11, and at any level.
 template<typename Type>
 struct enable_view
-    : integral_constant<bool,
-                        internal::enable_view_base<
-                            typename remove_cv<Type>::type
-                        >::value>
+    : disjunction<
+          internal::is_view_derived_if<typename remove_cv<Type>::type>,
+          internal::is_known_view<Type>,
+          internal::std_says_view<Type> >
 {};
 
-
-//==============================================================================
-// 4.  ENABLE_VIEW_V (VARIABLE TEMPLATE, C++14+)
-//==============================================================================
-
-#if RE_STD_HAS_ENABLE_VIEW_VAR
+#if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
 // enable_view_v
-//   variable: convenience constexpr accessor. Matches the C++20
-// std::ranges::enable_view variable-template form (which in C++20 is
-// itself the customisation point; the trait struct is re_std-specific
-// for back-portability).
+//   constant: the same.
 template<typename Type>
 RE_STD_CONSTEXPR bool enable_view_v = enable_view<Type>::value;
 
-#endif  // RE_STD_HAS_ENABLE_VIEW_VAR
+namespace ranges
+{
+
+    // enable_view
+    //   constant: the same, as std has it, and as a program specialises it from
+    // C++14 on.
+    template<typename Type>
+    RE_STD_CONSTEXPR bool enable_view = re_std::enable_view<Type>::value;
+
+}  // ranges
+
+#endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
+
+namespace internal
+{
+
+    // is_view_enabled
+    //   trait: whether either says so.
+    template<typename Type>
+    struct is_view_enabled
+#if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
+        : integral_constant<bool, ranges::enable_view<Type> >
+#else
+        : integral_constant<bool, enable_view<Type>::value>
+#endif
+    {};
+
+}  // internal
 
 }  // re_std
 
-#endif  // floor, for now
+#if RE_STD_STD_HAS_RANGE_OPT_INS
+
+// a view of re_std's is one to std as well
+template<typename Type>
+    requires ((re_std::internal::is_view_derived_if<
+                   std::remove_cv_t<Type> >::value) ||
+              (re_std::internal::is_known_view<Type>::value))
+constexpr bool std::ranges::enable_view<Type> = true;
+
+#endif  // RE_STD_STD_HAS_RANGE_OPT_INS
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_RANGES_ENABLE_VIEW_HPP

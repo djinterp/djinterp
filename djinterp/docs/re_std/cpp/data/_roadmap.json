@@ -135,7 +135,7 @@
   {
     "priority": 0,
     "header": "<span>",
-    "summary": "SHIPPED 2026-06-04. All 7 catalogued symbols across 5 granular headers. span<T,Extent> (fixed-extent stays pointer-sized via internal::span_storage; dynamic_extent specialisation tracks a run-time size) ships on C++11+ with the full accessor/observer/subview surface and is constexpr from C++11 — ahead of std, which made span constexpr only in C++20; the lone exception is rbegin/rend, constexpr from C++17 (reverse_iterator constexpr-ness). dynamic_extent is an inline constexpr var on C++17+, plain constexpr below. as_bytes / as_writable_bytes are C++17+ (need std::byte) and non-constexpr everywhere (reinterpret_cast). CTAD deduction guides are C++17. DEFERRED pending re_std::ranges: the contiguous-range constructor span(R&&) and the ranges::enable_borrowed_range / enable_view opt-ins (tracked on Pending Dependencies). No dependency on <string_view>.",
+    "summary": "SHIPPED 2026-06-04, and made anew 2026-12-27 on the checks of a range, as C++26 has it, from C++11.",
     "blockers": "—",
     "est_min_cpp": "C++11 / C++17 / C++20"
   },
@@ -385,11 +385,11 @@
     "est_min_cpp": "C++20 / C++17 / C++26"
   },
   {
-    "priority": 20,
+    "priority": 0,
     "header": "<ranges>",
-    "summary": "UPDATE 2026-12-25: ranges::to works, from C++11. UPDATE 2026-12-21: common_view, enumerate_view, zip_view, zip_transform_view, adjacent_view and adjacent_transform_view work as classes. Still to write: their views:: adaptors, one namespace for the module, filter then transform, join over arrays, elements_view over a pair, cartesian_product_view, concat_view, generator. Phase R30+ — remaining work after Phases R1-R29 shipped 2026-05-13. Every remaining catalogued <ranges> symbol is blocked on an external module being unfinished: range_common_reference_t (needs full common_reference chain — basic common_reference is shipped, but the chain handling needs completion); basic_istream_view (needs re_std::<iostream>); common_view (blocked on common_iterator from iterator Phase 7c); the seven tuple-dependent C++23 views — elements_view / keys_view / values_view, enumerate_view, zip_view, zip_transform_view, adjacent_view, adjacent_transform_view, cartesian_product_view (all need re_std::<tuple>); concat_view (C++26, needs re_std::<variant>); generator (needs re_std::<coroutine>). No <ranges>-internal work remains.",
-    "blockers": "<concepts> syntax for the proper concept-form versions; <tuple> for the 7 tuple-dependent views; <variant> for concat_view; <coroutine> for generator; <iostream> for basic_istream_view; common_iterator from <iterator> for common_view; full common_reference for range_common_reference_t.",
-    "est_min_cpp": "C++20 (remaining) / C++23 (remaining) / C++26"
+    "summary": "SHIPPED 2026-05-13, and made anew 2026-12-27 as C++26 has it, from C++11: every factory and every adaptor, the views that waited for tuple, variant, optional and common_iterator among them, with range_adaptor_closure for a program's own, view_interface, subrange, the checks of a range and ranges::to. std's algorithms and views take re_std's, and the other way round, from C++20 on.",
+    "blockers": "—",
+    "est_min_cpp": "C++11"
   },
   {
     "priority": 37,
@@ -693,11 +693,11 @@
     "est_min_cpp": "C++26"
   },
   {
-    "priority": 103,
+    "priority": 0,
     "header": "<generator>",
-    "summary": "std::generator<Ref, V, Allocator>. C++23 coroutine-based input range view. Anchor for the deferred <ranges>::generator dependency.",
-    "blockers": "<coroutine> (shipped 2026-12-22), <ranges>.",
-    "est_min_cpp": "C++23"
+    "summary": "SHIPPED 2026-12-27. generator and pmr::generator, from C++20: elements_of of a generator and of any range, exceptions, and allocators.",
+    "blockers": "—",
+    "est_min_cpp": "C++20"
   },
   {
     "priority": 104,

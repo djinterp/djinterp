@@ -1,21 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                      borrowed_iterator_t.hpp
 *
-* borrowed_iterator_t alias template header:
-*   Yields iterator_t<Range> when Range is a borrowed_range (i.e.
-* an lvalue range OR an rvalue range whose enable_borrowed_range is
-* true), and the dangling sentinel type otherwise. Used by range
-* algorithms to surface a dangling-iterator at compile time when the
-* algorithm's source is an rvalue temporary that would invalidate
-* its iterators on return.
-*
-*   PORTABILITY:
-*   Requires alias templates, decltype, conditional. Available C++11+.
+* borrowed_iterator_t:
+*   The type of an iterator of a range where that outlives the call that it was
+* given to, and dangling where not.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::borrowed_iterator_t, part of re_std's
-* <ranges>.
+*   Include this header for re_std::ranges::borrowed_iterator_t, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -30,16 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/borrowed_iterator_t.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  BORROWED_ITERATOR_T
-    -------------------
-*/
 
 #ifndef RE_STD_RANGES_BORROWED_ITERATOR_T_HPP
 #define RE_STD_RANGES_BORROWED_ITERATOR_T_HPP 1
@@ -47,47 +33,57 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
-      RE_STD_LANG_IS_CPP11_OR_HIGHER )
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // conditional, is_reference,
-                                           // remove_cv, remove_reference
-#include "./iterator_t.hpp"                // iterator_t
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_...
 #include "./dangling.hpp"                  // dangling
-#include "./enable_borrowed_range.hpp"     // enable_borrowed_range
+#include "./iterator_t.hpp"                // iterator_t
+#include "./range_checks.hpp"              // is_range and its kin
 
 
 namespace re_std
 {
 
+namespace internal
+{
 
-//==============================================================================
-// 1.  BORROWED_ITERATOR_T
-//==============================================================================
+    // borrowed_iterator_t_of
+    //   trait: an iterator of a range, of one that outlives the call.
+    template<typename Range,
+             bool     IsBorrowed = is_borrowed_range<Range>::value>
+    struct borrowed_iterator_t_of
+    {
+        // type
+        //   type: that.
+        typedef ranges::iterator_t<Range> type;
+    };
 
-// borrowed_iterator_t
-//   alias: iterator_t<Range> when Range is an lvalue reference
-// OR enable_borrowed_range is specialised true for the
-// (cv-stripped, ref-stripped) value type; otherwise dangling.
-// note: the lvalue-reference branch is detected via is_reference.
-// The C++20 standard expresses this via the borrowed_range concept;
-// re_std unfolds it manually.
-template<typename Range>
-using borrowed_iterator_t =
-    typename conditional<
-        ( (is_reference<Range>::value) ||
-          (enable_borrowed_range<
-               typename remove_cv<
-                   typename remove_reference<Range>::type
-               >::type
-           >::value) ),
-        iterator_t<typename remove_reference<Range>::type>,
-        dangling
-    >::type;
+    // borrowed_iterator_t_of<Range, false>
+    //   trait: dangling, of any other range.
+    template<typename Range>
+    struct borrowed_iterator_t_of<Range, false>
+        : enable_if<is_range<Range>::value, ranges::dangling>
+    {};
+
+}  // internal
+
+namespace ranges
+{
+
+    // borrowed_iterator_t
+    //   type: an iterator of a range, or dangling.
+    template<typename Range>
+    using borrowed_iterator_t =
+        typename re_std::internal::borrowed_iterator_t_of<Range>::type;
+
+}  // ranges
+
+using ranges::borrowed_iterator_t;
 
 }  // re_std
 
-#endif  // alias templates + C++11
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_RANGES_BORROWED_ITERATOR_T_HPP

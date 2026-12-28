@@ -1,20 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                       range_difference_t.hpp
 *
-* range_difference_t alias template header:
-*   Yields the difference type of a range — the signed integer type
-* used to express distances between iterators of that range.
-* Equivalent to iterator_traits<iterator_t<R>>::difference_type, and where that
-* has none, as an iterator of C++20 that can be read once may, to the one that
-* the iterator names.
-*
-*   PORTABILITY:
-*   Requires alias templates. Available C++11+ only.
+* range_difference_t:
+*   The type of the distance between two iterators of a range: iter_difference_t
+* of its iterators.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::range_difference_t, part of re_std's
-* <ranges>.
+*   Include this header for re_std::ranges::range_difference_t, part of re_std's
+* <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -29,16 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/range_difference_t.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.25
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  RANGE_DIFFERENCE_T
-    ------------------
-*/
 
 #ifndef RE_STD_RANGES_RANGE_DIFFERENCE_T_HPP
 #define RE_STD_RANGES_RANGE_DIFFERENCE_T_HPP 1
@@ -46,9 +33,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
-      RE_STD_LANG_IS_CPP11_OR_HIGHER )
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+// re_std
 #include "../iterator/iter_difference_t.hpp"  // iter_difference_t
 #include "./iterator_t.hpp"                   // iterator_t
 
@@ -56,20 +43,21 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
+namespace ranges
+{
 
-//==============================================================================
-// 1.  RANGE_DIFFERENCE_T
-//==============================================================================
+    // range_difference_t
+    //   type: that.
+    template<typename Range>
+    using range_difference_t = iter_difference_t<iterator_t<Range> >;
 
-// range_difference_t
-//   alias: the signed integer difference type of Range, as std's
-// iter_difference_t gives it for the range's iterator.
-template<typename Range>
-using range_difference_t = iter_difference_t<iterator_t<Range> >;
+}  // ranges
+
+using ranges::range_difference_t;
 
 }  // re_std
 
-#endif  // alias templates + C++11
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_RANGES_RANGE_DIFFERENCE_T_HPP

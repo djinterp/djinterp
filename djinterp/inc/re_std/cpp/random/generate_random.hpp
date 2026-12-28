@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/random/generate_random.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -58,8 +58,9 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "../iterator/range_operations.hpp"      // ranges::next
 #include "../ranges/borrowed_iterator_t.hpp"     // borrowed_iterator_t
-#include "../ranges/range.hpp"                   // range
+#include "../ranges/range_checks.hpp"            // is_range
 #include "../ranges/ranges_access.hpp"           // ranges::begin, ranges::end
 #include "../type_traits/enable_if.hpp"          // enable_if
 #include "../type_traits/integral_constant.hpp"  // true_type, false_type
@@ -225,7 +226,7 @@ template<typename Range,
          typename Generator>
 RE_STD_CONSTEXPR_CPP14
 typename enable_if<
-    ( (range<Range>::value) &&
+    ( (re_std::internal::is_range<Range>::value) &&
       (re_std::internal::random_fills<Generator, Range>::value) ),
     borrowed_iterator_t<Range> >::type
 generate_random(
@@ -235,7 +236,7 @@ generate_random(
 {
     _generator.generate_random(re_std::forward<Range>(_range));
 
-    return ranges::end(_range);
+    return ranges::next(ranges::begin(_range), ranges::end(_range));
 }
 
 /**
@@ -249,7 +250,7 @@ template<typename Range,
          typename Generator>
 RE_STD_CONSTEXPR_CPP14
 typename enable_if<
-    ( (range<Range>::value) &&
+    ( (re_std::internal::is_range<Range>::value) &&
       (!re_std::internal::random_fills<Generator, Range>::value) ),
     borrowed_iterator_t<Range> >::type
 generate_random(
@@ -276,7 +277,7 @@ template<typename Range,
          typename Distribution>
 RE_STD_CONSTEXPR_CPP14
 typename enable_if<
-    ( (range<Range>::value) &&
+    ( (re_std::internal::is_range<Range>::value) &&
       (re_std::internal::random_draws<Distribution, Range, Generator>::value) ),
     borrowed_iterator_t<Range> >::type
 generate_random(
@@ -287,7 +288,7 @@ generate_random(
 {
     _distribution.generate_random(re_std::forward<Range>(_range), _generator);
 
-    return ranges::end(_range);
+    return ranges::next(ranges::begin(_range), ranges::end(_range));
 }
 
 /**
@@ -303,7 +304,7 @@ template<typename Range,
          typename Distribution>
 RE_STD_CONSTEXPR_CPP14
 typename enable_if<
-    ( (range<Range>::value) &&
+    ( (re_std::internal::is_range<Range>::value) &&
       (!re_std::internal::random_draws<Distribution,
                                        Range,
                                        Generator>::value) ),

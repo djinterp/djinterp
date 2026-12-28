@@ -32,7 +32,7 @@
 * path:      /inc/re_std/cpp/iterator/iterator_checks.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CHECKS_HPP
@@ -51,6 +51,7 @@
 #else
     #include "../concepts/concept_traits.hpp"  // is_movable, is_regular, ...
     #include "../utility/declval.hpp"          // declval
+    #include "./contiguous_iterator_tag.hpp"   // contiguous_iterator_tag
     #include "./iter_concept.hpp"              // is_iterator_kind
     #include "./iter_difference_t.hpp"         // iter_difference_t
     #include "./iter_move.hpp"                 // iter_rvalue_reference_t
@@ -517,13 +518,25 @@ namespace internal
                       steps_far<Iter> >
     {};
 
+    // says_contiguous
+    //   trait: whether an iterator says of itself that its elements lie side by
+    // side, and gives a reference to an element.
+    template<typename Iter>
+    struct says_contiguous
+        : conjunction<
+              is_iterator_kind<Iter, contiguous_iterator_tag>,
+              is_lvalue_reference<iter_reference_t<Iter> >,
+              is_same<iter_value_t<Iter>,
+                      typename remove_cvref<iter_reference_t<Iter> >::type> >
+    {};
+
     // is_contiguous_iterator
-    //   trait: contiguous_iterator, which below C++20 only a pointer can be
-    // known for.
+    //   trait: contiguous_iterator: of a pointer, and of what says so, as
+    // re_std's own iterators do. std's say it from C++20 on.
     template<typename Iter>
     struct is_contiguous_iterator
-        : conjunction<is_pointer<Iter>,
-                      is_random_access_iterator<Iter> >
+        : conjunction<is_random_access_iterator<Iter>,
+                      disjunction<is_pointer<Iter>, says_contiguous<Iter> > >
     {};
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER

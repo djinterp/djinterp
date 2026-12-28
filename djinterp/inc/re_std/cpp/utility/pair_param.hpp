@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/utility/pair_param.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -276,6 +276,38 @@ namespace internal
         static const bool explicitly = ( (!dangles) &&
                                          (!implicitly) );
     };
+
+    // pair_from_lvalue
+    //   trait: pair_from, of the members of a pair of the two that is not const
+    // and is given as it is. Below C++23, where std passes them on as const,
+    // only where they make nothing so: then no call means another thing than it
+    // did, and a pair of references is made of what it refers to.
+    template<typename T1,
+             typename T2,
+             typename U1,
+             typename U2,
+             bool     IsNew = ( (RE_STD_LANG_IS_CPP23_OR_HIGHER) ||
+                                ( (!pair_from<T1,
+                                              T2,
+                                              const U1&,
+                                              const U2&>::implicitly) &&
+                                  (!pair_from<T1,
+                                              T2,
+                                              const U1&,
+                                              const U2&>::explicitly) ) )>
+    struct pair_from_lvalue
+        : pair_from<T1, T2, U1&, U2&>
+    {};
+
+    // pair_from_lvalue<T1, T2, U1, U2, false>
+    //   trait: a const one makes it.
+    template<typename T1,
+             typename T2,
+             typename U1,
+             typename U2>
+    struct pair_from_lvalue<T1, T2, U1, U2, false>
+        : pair_from<T1, T2, U1&, U2&, false>
+    {};
 
     // pair_from_nothrow
     //   trait: whether neither of the two throws.

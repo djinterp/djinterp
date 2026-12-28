@@ -52,7 +52,7 @@
 * path:      /inc/re_std/cpp/ranges/to.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -95,27 +95,22 @@ TABLE OF CONTENTS
 #include "../utility/forward.hpp"                // forward
 #include "../utility/make_integer_sequence.hpp"  // index_sequence_for
 #include "../utility/pair_param.hpp"             // internal::pair_like
-#include "./common_range.hpp"                    // common_range
-#include "./forward_range.hpp"                   // forward_range
 #include "./from_range.hpp"                      // from_range
-#include "./input_range.hpp"                     // input_range
 #include "./iterator_t.hpp"                      // iterator_t
 #include "./range_adaptor_closure.hpp"           // range_adaptor_closure
-#include "./range_difference_t.hpp"              // range_difference_t
 #include "./range_reference_t.hpp"               // range_reference_t
 #include "./range_size_t.hpp"                    // range_size_t
 #include "./range_value_t.hpp"                   // range_value_t
+#include "./range_checks.hpp"                    // is_input_range and its kin
 #include "./ranges_access.hpp"                   // ranges::begin, end, size
+#include "./ref_view.hpp"                        // ref_view
 #include "./sentinel_t.hpp"                      // sentinel_t
-#include "./sized_range.hpp"                     // sized_range
-#include "./view.hpp"                            // view
+#include "./transform_view.hpp"                  // transform_view
 // std
 #include <cstddef>  // size_t
 
 
 namespace re_std
-{
-namespace ranges
 {
 
 
@@ -141,7 +136,7 @@ namespace internal
     auto to_add(
         Container& _container,
         Element&&  _element,
-        priority<3>
+        access_level<3>
     ) -> decltype(static_cast<void>(
              _container.emplace_back(re_std::forward<Element>(_element))))
     {
@@ -162,7 +157,7 @@ namespace internal
     auto to_add(
         Container& _container,
         Element&&  _element,
-        priority<2>
+        access_level<2>
     ) -> decltype(static_cast<void>(
              _container.push_back(re_std::forward<Element>(_element))))
     {
@@ -184,7 +179,7 @@ namespace internal
     auto to_add(
         Container& _container,
         Element&&  _element,
-        priority<1>
+        access_level<1>
     ) -> decltype(static_cast<void>(
              _container.emplace_hint(_container.end(),
                                      re_std::forward<Element>(_element))))
@@ -208,7 +203,7 @@ namespace internal
     auto to_add(
         Container& _container,
         Element&&  _element,
-        priority<0>
+        access_level<0>
     ) -> decltype(static_cast<void>(
              _container.insert(_container.end(),
                                re_std::forward<Element>(_element))))
@@ -239,7 +234,7 @@ namespace internal
         Element,
         void_t<decltype(internal::to_add(re_std::declval<Container&>(),
                                          re_std::declval<Element>(),
-                                         priority<3>()))>
+                                         access_level<3>()))>
     >
         : true_type
     {};
@@ -354,7 +349,7 @@ namespace internal
     //   trait: whether the two ends of a range are iterators as C++17 has them,
     // which is what a constructor from two iterators asks for: false here.
     template<typename Range,
-             bool IsCommon = ( (common_range<Range>::value) &&
+             bool IsCommon = ( (is_common_range<Range>::value) &&
                                (re_std::internal::has_iterator_category<
                                     iterator_traits<iterator_t<Range> >
                                 >::value) )>
@@ -464,7 +459,7 @@ namespace internal
     struct to_way_parts
         : conditional
           <
-              input_range<range_reference_t<Range> >::value,
+              is_input_range<range_reference_t<Range> >::value,
               to_by_parts,
               to_by_nothing
           >::type
@@ -475,7 +470,7 @@ namespace internal
     // true here, for one that has none to be seen.
     template<typename Container,
              typename Range,
-             bool     IsRange = input_range<Container>::value>
+             bool     IsRange = is_input_range<Container>::value>
     struct to_is_alike
         : true_type
     {};
@@ -518,362 +513,27 @@ namespace internal
     template<typename Container>
     struct to_type;
 
-    // to_part_category
-    //   struct: the category of an iterator that gives what it makes: none, for
-    // one that goes through a range which can be read once.
-    template<bool IsForward>
-    struct to_part_category
-    {};
-
-    // to_part_category<true>
-    //   struct: that of C++17 which such an iterator can have.
-    template<>
-    struct to_part_category<true>
+    // to_part
+    //   struct: makes a Part of a range that is an element of the one that is
+    // given.
+    template<typename Part>
+    struct to_part
     {
-        // iterator_category
-        //   type: std's tag, which std's containers look for.
-        typedef re_std::internal::std_input_tag iterator_category;
-    };
-
-    // to_part_iterator
-    //   class: goes through a range of ranges, and gives each as a Part.
-    template<typename Range,
-             typename Part>
-    class to_part_iterator
-        : public to_part_category<forward_range<Range>::value>
-    {
-    public:
-        // iterator_concept
-        //   type: what it can do.
-        typedef re_std::internal::std_input_tag iterator_concept;
-
-        // value_type
-        //   type: what a range is made into.
-        typedef Part value_type;
-
-        // difference_type
-        //   type: the range's.
-        typedef range_difference_t<Range> difference_type;
-
-        // pointer
-        //   type: none: a Part is made as it is asked for.
-        typedef void pointer;
-
-        // reference
-        //   type: the Part itself.
-        typedef Part reference;
-
         /**
-         * @brief Makes an iterator that is nowhere.
-         */
-        to_part_iterator() = default;
-
-        /**
-         * @brief Makes the iterator at a place in the range.
+         * @brief Makes it.
          *
-         * @param[in] _at  the range's iterator there.
+         * @param[in] _range  the range.
+         * @return the part.
          */
-        RE_STD_CONSTEXPR explicit
-        to_part_iterator(
-            iterator_t<Range> _at
-        )
-            : m_at(static_cast<iterator_t<Range>&&>(_at))
-        {}
-
-        /**
-         * @brief Makes a Part of the range that is there.
-         *
-         * @return the Part.
-         */
+        template<typename Range>
         RE_STD_CONSTEXPR_CPP14
-        Part operator*() const
+        Part
+        operator()(
+            Range&& _range
+        ) const
         {
-            return to_type<Part>::make(*m_at);
+            return to_type<Part>::make(re_std::forward<Range>(_range));
         }
-
-        /**
-         * @brief Goes to the next.
-         *
-         * @return *this.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        to_part_iterator& operator++()
-        {
-            ++m_at;
-
-            return *this;
-        }
-
-        /**
-         * @brief Goes to the next.
-         *
-         * @return the iterator as it was, where the range can be read again.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        typename conditional<forward_range<Range>::value,
-                             to_part_iterator,
-                             void>::type
-        operator++(
-            int
-        )
-        {
-            return m_step(
-                integral_constant<bool, forward_range<Range>::value>());
-        }
-
-        /**
-         * @brief Compares two places.
-         *
-         * @param[in] _a  one.
-         * @param[in] _b  the other.
-         * @return true where they are the same.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            const to_part_iterator& _a,
-            const to_part_iterator& _b
-        )
-        {
-            return (_a.m_at == _b.m_at);
-        }
-
-        /**
-         * @brief Compares two places.
-         *
-         * @param[in] _a  one.
-         * @param[in] _b  the other.
-         * @return true where they are not the same.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            const to_part_iterator& _a,
-            const to_part_iterator& _b
-        )
-        {
-            return !(_a == _b);
-        }
-
-        /**
-         * @brief Counts the ranges between two places, where the range's
-         *        iterators do.
-         *
-         * @param[in] _other  the place to count from.
-         * @return the number.
-         */
-        template<typename Base = Range>
-        RE_STD_CONSTEXPR
-        auto operator-(
-            const to_part_iterator& _other
-        ) const -> decltype(re_std::declval<const iterator_t<Base>&>() -
-                            re_std::declval<const iterator_t<Base>&>())
-        {
-            return (m_at - _other.m_at);
-        }
-
-        /**
-         * @brief Gives the range's iterator.
-         *
-         * @return it.
-         */
-        RE_STD_CONSTEXPR
-        const iterator_t<Range>& base() const RE_STD_NOEXCEPT
-        {
-            return m_at;
-        }
-
-    private:
-        /**
-         * @brief Goes to the next.
-         *
-         * @return the iterator as it was.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        to_part_iterator
-        m_step(
-            true_type
-        )
-        {
-            to_part_iterator before(*this);
-            ++m_at;
-
-            return before;
-        }
-
-        /**
-         * @brief Goes to the next.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        void
-        m_step(
-            false_type
-        )
-        {
-            ++m_at;
-
-            return;
-        }
-
-        iterator_t<Range> m_at;
-    };
-
-    // to_part_end
-    //   class: the end of a range of ranges, where that is no iterator.
-    template<typename Range,
-             typename Part>
-    class to_part_end
-    {
-    public:
-        /**
-         * @brief Makes an end of nothing.
-         */
-        to_part_end() = default;
-
-        /**
-         * @brief Makes the end of a range.
-         *
-         * @param[in] _end  the range's.
-         */
-        RE_STD_CONSTEXPR explicit
-        to_part_end(
-            sentinel_t<Range> _end
-        )
-            : m_end(static_cast<sentinel_t<Range>&&>(_end))
-        {}
-
-        /**
-         * @brief Asks whether an iterator is at the end.
-         *
-         * @param[in] _at   the iterator.
-         * @param[in] _end  the end.
-         * @return true where it is.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            const to_part_iterator<Range, Part>& _at,
-            const to_part_end&                   _end
-        )
-        {
-            return (_at.base() == _end.m_end);
-        }
-
-        /**
-         * @brief Asks whether an iterator is short of the end.
-         *
-         * @param[in] _at   the iterator.
-         * @param[in] _end  the end.
-         * @return true where it is.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            const to_part_iterator<Range, Part>& _at,
-            const to_part_end&                   _end
-        )
-        {
-            return !(_at == _end);
-        }
-
-        /**
-         * @brief Asks whether an iterator is at the end.
-         *
-         * @param[in] _end  the end.
-         * @param[in] _at   the iterator.
-         * @return true where it is.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            const to_part_end&                   _end,
-            const to_part_iterator<Range, Part>& _at
-        )
-        {
-            return (_at == _end);
-        }
-
-        /**
-         * @brief Asks whether an iterator is short of the end.
-         *
-         * @param[in] _end  the end.
-         * @param[in] _at   the iterator.
-         * @return true where it is.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            const to_part_end&                   _end,
-            const to_part_iterator<Range, Part>& _at
-        )
-        {
-            return !(_at == _end);
-        }
-
-    private:
-        sentinel_t<Range> m_end;
-    };
-
-    // to_parts
-    //   class: a range of ranges, seen as one of Parts.
-    template<typename Range,
-             typename Part>
-    class to_parts
-    {
-    private:
-        // is_common
-        //   type: whether the range's end is an iterator.
-        typedef integral_constant<bool, common_range<Range>::value> is_common;
-
-        // end_type
-        //   type: what end() gives, an iterator where the range's is.
-        typedef typename conditional<is_common::value,
-                                     to_part_iterator<Range, Part>,
-                                     to_part_end<Range, Part> >::type end_type;
-
-    public:
-        /**
-         * @brief Makes the view of a range.
-         *
-         * @param[in] _range  the range, which has to outlive it.
-         */
-        RE_STD_CONSTEXPR explicit
-        to_parts(
-            Range& _range
-        ) RE_STD_NOEXCEPT
-            : m_range(&_range)
-        {}
-
-        /**
-         * @brief Gives the first place.
-         *
-         * @return an iterator there.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        to_part_iterator<Range, Part> begin() const
-        {
-            return to_part_iterator<Range, Part>(ranges::begin(*m_range));
-        }
-
-        /**
-         * @brief Gives the end.
-         *
-         * @return an iterator, where the range's end is one.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        end_type end() const
-        {
-            return end_type(ranges::end(*m_range));
-        }
-
-        /**
-         * @brief Gives the number of ranges, where the range knows it.
-         *
-         * @return the range's size.
-         */
-        template<typename Base = Range>
-        RE_STD_CONSTEXPR_CPP14
-        auto size() const -> decltype(ranges::size(re_std::declval<Base&>()))
-        {
-            return ranges::size(*m_range);
-        }
-
-    private:
-        Range* m_range;
     };
 
 }  // internal
@@ -910,7 +570,7 @@ namespace internal
         template<typename    Range,
                  typename... Args>
         static RE_STD_CONSTEXPR_CPP14
-        typename enable_if<input_range<Range>::value, Container>::type
+        typename enable_if<is_input_range<Range>::value, Container>::type
         make(
             Range&&   _range,
             Args&&... _args
@@ -1020,7 +680,7 @@ namespace internal
                                  integral_constant
                                  <
                                      bool,
-                                     ( (sized_range<Range>::value) &&
+                                     ( (is_sized_range<Range>::value) &&
                                        (to_can_reserve<Container>::value) )
                                  >());
 
@@ -1028,7 +688,7 @@ namespace internal
             {
                 internal::to_add(result,
                                  *at,
-                                 priority<3>());
+                                 access_level<3>());
             }
 
             return result;
@@ -1052,10 +712,14 @@ namespace internal
             Args&&... _args
         )
         {
-            typedef to_parts<typename remove_reference<Range>::type,
-                             range_value_t<Container> > parts;
+            typedef ranges::ref_view<
+                typename remove_reference<Range>::type> whole;
+            typedef ranges::transform_view<
+                whole,
+                to_part<range_value_t<Container> > > parts;
 
-            return make(parts(_range),
+            return make(parts(whole(_range),
+                              to_part<range_value_t<Container> >()),
                         re_std::forward<Args>(_args)...);
         }
     };
@@ -1123,7 +787,7 @@ namespace internal
              typename                    Range,
              typename...                 Args>
     auto to_deduce(
-        priority<2>
+        access_level<2>
     ) -> decltype(Container(re_std::declval<Range>(),
                             re_std::declval<Args>()...));
 
@@ -1137,7 +801,7 @@ namespace internal
              typename                    Range,
              typename...                 Args>
     auto to_deduce(
-        priority<1>
+        access_level<1>
     ) -> decltype(Container(re_std::from_range,
                             re_std::declval<Range>(),
                             re_std::declval<Args>()...));
@@ -1152,7 +816,7 @@ namespace internal
              typename                    Range,
              typename...                 Args>
     auto to_deduce(
-        priority<0>
+        access_level<0>
     ) -> decltype(Container(re_std::declval<to_read_iterator<Range> >(),
                             re_std::declval<to_read_iterator<Range> >(),
                             re_std::declval<Args>()...));
@@ -1211,7 +875,7 @@ namespace internal
     template<template<typename...> class Container,
              typename                    Range>
     auto to_deduce(
-        priority<1>
+        access_level<1>
     ) -> Container<range_value_t<Range> >;
 
     /**
@@ -1223,7 +887,7 @@ namespace internal
     template<template<typename...> class Container,
              typename                    Range>
     auto to_deduce(
-        priority<0>
+        access_level<0>
     ) -> Container<typename to_unpack<range_value_t<Range> >::first,
                    typename to_unpack<range_value_t<Range> >::second>;
 
@@ -1249,7 +913,7 @@ namespace internal
         // type
         //   type: the class.
         typedef decltype(internal::to_deduce<Container, Range, Args...>(
-            priority<2>())) type;
+            access_level<2>())) type;
     };
 
     // to_template
@@ -1267,7 +931,7 @@ namespace internal
         template<typename    Range,
                  typename... Args>
         static RE_STD_CONSTEXPR_CPP14
-        typename to_deduced<input_range<Range>::value,
+        typename to_deduced<is_input_range<Range>::value,
                             Container,
                             Range,
                             Args...>::type
@@ -1316,7 +980,7 @@ namespace internal
         template<typename... Given>
         RE_STD_CONSTEXPR explicit
         to_closure(
-            priority<0>,
+            access_level<0>,
             Given&&... _args
         )
             : m_args(re_std::forward<Given>(_args)...)
@@ -1441,6 +1105,9 @@ namespace internal
 // 6.  TO
 //==============================================================================
 
+namespace ranges
+{
+
 /**
  * @brief Makes a container of a range's elements.
  *
@@ -1454,8 +1121,8 @@ template<typename    Container,
 RE_STD_NODISCARD RE_STD_CONSTEXPR_CPP14
 typename enable_if
 <
-    ( (!view<Container>::value) &&
-      (input_range<Range>::value) ),
+    ( (!re_std::internal::is_view<Container>::value) &&
+      (re_std::internal::is_input_range<Range>::value) ),
     Container
 >::type
 to(
@@ -1463,7 +1130,8 @@ to(
     Args&&... _args
 )
 {
-    return internal::to_type<Container>::make(re_std::forward<Range>(_range),
+    return re_std::internal::to_type<
+        Container>::make(re_std::forward<Range>(_range),
                                               re_std::forward<Args>(_args)...);
 }
 
@@ -1479,7 +1147,8 @@ template<template<typename...> class Container,
          typename                    Range,
          typename...                 Args>
 RE_STD_NODISCARD RE_STD_CONSTEXPR_CPP14
-typename internal::to_deduced<input_range<Range>::value,
+typename re_std::internal::to_deduced<re_std::internal::is_input_range<
+    Range>::value,
                               Container,
                               Range,
                               Args...>::type
@@ -1488,7 +1157,7 @@ to(
     Args&&... _args
 )
 {
-    return internal::to_template<Container>::make(
+    return re_std::internal::to_template<Container>::make(
         re_std::forward<Range>(_range),
         re_std::forward<Args>(_args)...);
 }
@@ -1506,17 +1175,17 @@ template<typename    Container,
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename enable_if
 <
-    !view<Container>::value,
-    internal::to_closure<internal::to_type<Container>,
+    !re_std::internal::is_view<Container>::value,
+    re_std::internal::to_closure<re_std::internal::to_type<Container>,
                          typename decay<Args>::type...>
 >::type
 to(
     Args&&... _args
 )
 {
-    return internal::to_closure<internal::to_type<Container>,
+    return re_std::internal::to_closure<re_std::internal::to_type<Container>,
                                 typename decay<Args>::type...>(
-        internal::priority<0>(),
+        re_std::internal::access_level<0>(),
         re_std::forward<Args>(_args)...);
 }
 
@@ -1531,15 +1200,16 @@ to(
 template<template<typename...> class Container,
          typename...                 Args>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
-internal::to_closure<internal::to_template<Container>,
+re_std::internal::to_closure<re_std::internal::to_template<Container>,
                      typename decay<Args>::type...>
 to(
     Args&&... _args
 )
 {
-    return internal::to_closure<internal::to_template<Container>,
+    return re_std::internal::to_closure<re_std::internal::to_template<
+        Container>,
                                 typename decay<Args>::type...>(
-        internal::priority<0>(),
+        re_std::internal::access_level<0>(),
         re_std::forward<Args>(_args)...);
 }
 

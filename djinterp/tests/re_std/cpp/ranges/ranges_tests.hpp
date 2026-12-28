@@ -1,16 +1,17 @@
 /*******************************************************************************
 * djinterp [re_std]                                             ranges_tests.hpp
 *
-*   What both suites of re_std's ranges read a view with: walked forward, back
-* and by jumps, each element as a number, or as a row of them where it is a
-* range or a tuple of its own.
+*   What the suites of re_std's ranges share: the functions that they give the
+* views, and what they read a view with: walked forward, back and by jumps, each
+* element as a number, or as a row of them where it is a range or a tuple of its
+* own.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /tests/re_std/cpp/ranges/ranges_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_RE_STD_RANGES_
@@ -23,6 +24,7 @@
 #include <map>           // std::map
 #include <random>        // std::mt19937
 #include <string>        // std::string, std::to_string
+#include <tuple>         // std::tuple
 #include <type_traits>   // std::is_convertible
 #include <utility>       // std::pair
 #include <vector>        // std::vector
@@ -30,7 +32,7 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // re_std
-#include "../../../../inc/re_std/cpp/ranges/ranges"
+#include "../../../../inc/re_std/cpp/ranges/ranges"  // the views
 
 
 NS_DJINTERP
@@ -43,6 +45,103 @@ using numbers = std::vector<long>;
 // row_mark
 //   constant: stands before a row's elements, and is no element's number.
 constexpr long row_mark = -1000L;
+
+// is_odd
+//   functor: whether a number is odd.
+struct is_odd
+{
+    RE_STD_CONSTEXPR
+    bool
+    operator()(
+        int _x
+    ) const
+    {
+        return (_x % 2) == 1;
+    }
+};
+
+// is_small
+//   functor: whether a number is one of the smaller ones.
+struct is_small
+{
+    RE_STD_CONSTEXPR
+    bool
+    operator()(
+        int _x
+    ) const
+    {
+        return _x < 3;
+    }
+};
+
+// squared
+//   functor: a number times itself.
+struct squared
+{
+    RE_STD_CONSTEXPR
+    int
+    operator()(
+        int _x
+    ) const
+    {
+        return _x * _x;
+    }
+};
+
+// ascending
+//   functor: whether two numbers are in order.
+struct ascending
+{
+    RE_STD_CONSTEXPR
+    bool
+    operator()(
+        int _a,
+        int _b
+    ) const
+    {
+        return _a <= _b;
+    }
+};
+
+// mixed
+//   functor: a number that tells two apart, and which came first.
+struct mixed
+{
+    RE_STD_CONSTEXPR
+    int
+    operator()(
+        int _a,
+        int _b
+    ) const
+    {
+        return _a * 7 + _b;
+    }
+
+    // three of them
+    RE_STD_CONSTEXPR
+    int
+    operator()(
+        int _a,
+        int _b,
+        int _c
+    ) const
+    {
+        return (_a * 7 + _b) * 7 + _c;
+    }
+};
+
+// copied
+//   functor: a row that is given away, for a range of rows that are read once.
+struct copied
+{
+    std::vector<int>
+    operator()(
+        const std::vector<int>& _row
+    ) const
+    {
+        return _row;
+    }
+};
 
 // put
 //   function: appends an element's number.
@@ -59,9 +158,38 @@ put(
 }
 
 // put
+//   function: appends a pair or a tuple: the mark, then its elements.
+template<typename... Types>
+void
+put(
+    numbers&                       _out,
+    const re_std::tuple<Types...>& _row
+);
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+template<typename... Types>
+void
+put(
+    numbers&                    _out,
+    const std::tuple<Types...>& _row
+);
+
+template<typename Type1,
+         typename Type2>
+void
+put(
+    numbers&                       _out,
+    const std::pair<Type1, Type2>& _row
+);
+
+#endif
+
+// put
 //   function: appends a row: the mark, then the row's elements.
 template<typename Range>
-typename std::enable_if<!std::is_convertible<Range, long>::value>::type
+typename std::enable_if<
+    !std::is_convertible<const Range&, long>::value>::type
 put(
     numbers&     _out,
     const Range& _row
@@ -69,6 +197,7 @@ put(
 {
     _out.push_back(row_mark);
 
+    // a view that has begin only where it is not const is one to be copied
     Range row = _row;
     auto  end = row.end();
     for (auto it = row.begin(); it != end; ++it)
@@ -78,6 +207,69 @@ put(
 
     return;
 }
+
+// put_each
+//   function: appends the elements of a tuple.
+template<typename       Tuple,
+         std::size_t... Numbers>
+void
+put_each(
+    numbers&     _out,
+    const Tuple& _row,
+    re_std::index_sequence<Numbers...>
+)
+{
+    using re_std::get;
+
+    _out.push_back(row_mark);
+
+    const int in_order[] = { 0, (put(_out, get<Numbers>(_row)), 0)... };
+
+    (void)in_order;
+
+    return;
+}
+
+template<typename... Types>
+void
+put(
+    numbers&                       _out,
+    const re_std::tuple<Types...>& _row
+)
+{
+    put_each(_out, _row, re_std::index_sequence_for<Types...>());
+
+    return;
+}
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+template<typename... Types>
+void
+put(
+    numbers&                    _out,
+    const std::tuple<Types...>& _row
+)
+{
+    put_each(_out, _row, re_std::index_sequence_for<Types...>());
+
+    return;
+}
+
+template<typename Type1,
+         typename Type2>
+void
+put(
+    numbers&                       _out,
+    const std::pair<Type1, Type2>& _row
+)
+{
+    put_each(_out, _row, re_std::index_sequence_for<Type1, Type2>());
+
+    return;
+}
+
+#endif
 
 // forward_walk
 //   function: every element from begin() to end().

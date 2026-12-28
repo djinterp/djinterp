@@ -64,7 +64,7 @@
 * path:      /inc/re_std/cpp/string_view/basic_string_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -86,26 +86,21 @@ TABLE OF CONTENTS
 #include "./char_traits.hpp"  // char_traits, length, copy, compare
 #include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
 
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
     // re_std
-    #include "../iterator/iterator_traits.hpp"    // iterator_traits
-    #include "../memory/to_address.hpp"           // to_address
-    #include "../ranges/iterator_t.hpp"           // iterator_t
-    #include "../ranges/ranges_access.hpp"        // data, size
-    #include "../ranges/sized_range.hpp"          // sized_range
-    #include "../type_traits/is_convertible.hpp"  // is_convertible
-    #include "../type_traits/is_same.hpp"         // is_same
-    #include "../type_traits/remove_cvref.hpp"    // remove_cvref
+    #include "../iterator/iter_value_t.hpp"      // iter_value_t
+    #include "../iterator/iterator_checks.hpp"   // is_contiguous_iterator
+    #include "../memory/to_address.hpp"          // to_address
+    #include "../ranges/range_side_by_side.hpp"  // is_side_by_side
+    #include "../ranges/range_value_t.hpp"       // range_value_t
+    #include "../ranges/ranges_access.hpp"       // ranges::data, size
+    #include "../type_traits/enable_if.hpp"      // enable_if
+    #include "./string_view_param.hpp"           // internal::sv_takes_range
 #endif
 
 // std
 #include <cstddef>  // size_t, ptrdiff_t
 #include <iosfwd>   // char_traits
-
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
-    // std
-    #include <iterator>  // contiguous_iterator, sized_sentinel_for
-#endif
 
 #if defined(RE_STD_HAS_EXCEPTIONS) && RE_STD_HAS_EXCEPTIONS
     // std
@@ -381,49 +376,45 @@ public:
     ) = delete;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     /**
-     * @brief Makes a view of what two contiguous iterators have between them
-     *        (C++20).
+     * @brief Makes a view of the letters that an iterator and an end have
+     *        between them, where they lie side by side (C++20, back to C++11).
      *
      * @param[in] _first  the first character.
      * @param[in] _last   the end.
      * @pre    [_first, _last) is a valid range.
      */
-    template<std::contiguous_iterator Iterator,
-             std::sized_sentinel_for<Iterator> End>
-    requires ( (is_same<typename iterator_traits<Iterator>::value_type,
-                        CharT>::value) &&
-               (!is_convertible<End, size_type>::value) )
-    constexpr
+    template<typename Iter,
+             typename End,
+             typename enable_if<
+                 internal::sv_takes_ends<Iter, End, CharT>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
     basic_string_view(
-        Iterator _first,
-        End      _last
+        Iter _first,
+        End  _last
     )
         : m_data(re_std::to_address(_first)),
           m_size(static_cast<size_type>(_last - _first))
     {}
 
     /**
-     * @brief Makes a view of a contiguous range's characters (C++23).
+     * @brief Makes a view of a range's letters, where they lie side by side
+     *        (C++23, back to C++11).
      *
      * @warning The view is valid only while the characters are.
      *
      * @param[in] _range  the range.
      */
-    template<typename Range>
-    requires ( (!is_same<typename remove_cvref<Range>::type,
-                         basic_string_view>::value)            &&
-               (std::contiguous_iterator<iterator_t<Range> >)  &&
-               (sized_range<Range>::value)                     &&
-               (is_same<typename iterator_traits
-                        <
-                            iterator_t<Range>
-                        >::value_type,
-                        CharT>::value)                         &&
-               (!is_convertible<Range, const CharT*>::value) )
-    constexpr explicit
+    template<typename Range,
+             typename enable_if<
+                 internal::sv_takes_range<Range,
+                                          CharT,
+                                          basic_string_view>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR explicit
     basic_string_view(
         Range&& _range
     )
@@ -431,7 +422,7 @@ public:
           m_size(static_cast<size_type>(ranges::size(_range)))
     {}
 
-#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     /**
      * @brief Makes a view of a string's characters: a std::string, or another
@@ -812,7 +803,8 @@ public:
     {
         if (_pos > m_size)
         {
-            internal::sv_throw_out_of_range("re_std::basic_string_view::substr");
+            internal::sv_throw_out_of_range(
+                "re_std::basic_string_view::substr");
         }
 
         size_type rlen = m_size - _pos;
@@ -1750,6 +1742,34 @@ template<typename CharT,
 RE_STD_CONSTEXPR_VAR typename basic_string_view<CharT, Traits>::size_type
 basic_string_view<CharT, Traits>::npos;
 #endif
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+/**
+ * @brief Deduces a view of the letters that an iterator goes over (C++20, back
+ *        to C++17).
+ */
+template<typename Iter,
+         typename End,
+         enable_if_t<
+             ( (internal::is_contiguous_iterator<Iter>::value) &&
+               (internal::is_sized_sentinel_for<End, Iter>::value) ),
+             int> = 0>
+basic_string_view(
+    Iter,
+    End
+) -> basic_string_view<iter_value_t<Iter> >;
+
+/**
+ * @brief Deduces a view of a range's letters (C++23, back to C++17).
+ */
+template<typename Range,
+         enable_if_t<internal::is_side_by_side<Range>::value, int> = 0>
+basic_string_view(
+    Range&&
+) -> basic_string_view<ranges::range_value_t<Range> >;
+
+#endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
 }  // re_std
 

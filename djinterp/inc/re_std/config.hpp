@@ -38,7 +38,7 @@
 * path:      /inc/re_std/config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -431,13 +431,17 @@ TABLE OF CONTENTS
 
 // 4.5.2
 // RE_STD_NO_UNIQUE_ADDRESS
-//   attribute: lets an empty member take no room, from C++20, where the
-// language has that; empty below, and where the compiler has not got it.
+//   attribute: lets an empty member take no room. It is C++20's, and here at
+// every level from C++11 on, where the compiler has it, so that a class is as
+// long in one unit of a program as in another; empty where it has not got it.
+// MSVC warns of its own spelling below C++20 (C4848), which is told not to.
 #ifndef RE_STD_NO_UNIQUE_ADDRESS
-    #if ( defined(RE_STD_COMPILER_MSVC) &&                                     \
-          RE_STD_LANG_IS_CPP20_OR_HIGHER )
-        #define RE_STD_NO_UNIQUE_ADDRESS    [[msvc::no_unique_address]]
-    #elif ( RE_STD_LANG_IS_CPP20_OR_HIGHER &&                                  \
+    #if ( defined(RE_STD_COMPILER_MSVC)  &&                                    \
+          defined(_MSC_VER)              &&                                    \
+          (_MSC_VER >= 1929) )
+        #define RE_STD_NO_UNIQUE_ADDRESS                                       \
+            __pragma(warning(suppress : 4848)) [[msvc::no_unique_address]]
+    #elif ( RE_STD_LANG_IS_CPP11_OR_HIGHER &&                                  \
             defined(__has_cpp_attribute) )
         #if __has_cpp_attribute(no_unique_address)
             #define RE_STD_NO_UNIQUE_ADDRESS    [[no_unique_address]]

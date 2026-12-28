@@ -41,7 +41,7 @@
 * path:      /inc/re_std/cpp/iterator/basic_const_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_BASIC_CONST_ITERATOR_HPP
@@ -55,6 +55,7 @@
 // re_std
 #include "../concepts/concept_traits.hpp"  // is_semiregular
 #include "../memory/addressof.hpp"         // addressof
+#include "../memory/to_address.hpp"        // to_address
 #include "../type_traits/type_traits.hpp"  // common_reference, common_type,
                                            // conjunction, enable_if, is_...
 #include "../utility/declval.hpp"   // declval
@@ -71,7 +72,6 @@
     #include "../compare/three_way_comparable_with.hpp"  // the concept
     #include "../concepts/default_initializable.hpp"     // the concept
     #include "../concepts/totally_ordered_with.hpp"      // the concept
-    #include "../memory/to_address.hpp"                  // to_address
 #endif
 
 
@@ -238,19 +238,37 @@ namespace internal
     // const_concept_tag
     //   trait: std's tag of the strongest concept that an iterator models,
     // contiguous too.
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
     template<typename I>
     struct const_concept_tag
-        : conditional<contiguous_iterator<I>,
+        : conditional<is_contiguous_iterator<I>::value,
                       std_contiguous_tag,
                       typename concept_tag_of<I>::type>
     {};
-#else
+
+    // address_given
+    //   function: where the element of an iterator is, without asking for the
+    // element where it lies beside others: there may be none.
     template<typename I>
-    struct const_concept_tag
-        : concept_tag_of<I>
-    {};
-#endif
+    RE_STD_CONSTEXPR
+    const iter_value_t<I>*
+    address_given(
+        const I& _at,
+        true_type
+    )
+    {
+        return re_std::to_address(_at);
+    }
+
+    template<typename I>
+    RE_STD_CONSTEXPR
+    const iter_value_t<I>*
+    address_given(
+        const I& _at,
+        false_type
+    )
+    {
+        return re_std::addressof(*_at);
+    }
 
     // const_old_category
     //   struct: a basic_const_iterator's iterator_category, where its iterator
@@ -441,18 +459,10 @@ public:
     RE_STD_CONSTEXPR
     const iter_value_t<It>* operator->() const
     {
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        if constexpr (contiguous_iterator<It>)
-        {
-            return re_std::to_address(m_it);
-        }
-        else
-        {
-            return re_std::addressof(*m_it);
-        }
-#else
-        return re_std::addressof(*m_it);
-#endif
+        return internal::address_given(
+            m_it,
+            integral_constant<bool,
+                              internal::is_contiguous_iterator<It>::value>());
     }
 
     // ---- forward / bidirectional ops ---------------------------------

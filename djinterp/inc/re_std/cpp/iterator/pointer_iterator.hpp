@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/iterator/pointer_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -131,11 +131,10 @@ namespace internal
         // re_std's iterator_traits reads as its own.
         typedef std_random_access_tag iterator_category;
 
-        #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-            // iterator_concept
-            //   type: std's contiguous tag: the elements lie side by side.
-            typedef std_contiguous_tag iterator_concept;
-        #endif
+        // iterator_concept
+        //   type: the contiguous tag, std's where it has one: the elements lie
+        // side by side.
+        typedef std_contiguous_tag iterator_concept;
 
         // ---- construction ----
 
@@ -370,7 +369,7 @@ namespace internal
     pointer_iterator<Pointer, Container>
     operator+(
         typename pointer_iterator<Pointer, Container>::difference_type _count,
-        const pointer_iterator<Pointer, Container>& _at
+        const pointer_iterator<Pointer, Container>&                    _at
     ) RE_STD_NOEXCEPT
     {
         return _at + _count;

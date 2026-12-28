@@ -20,7 +20,7 @@
 # path:      /scripts/ci/check_umbrellas.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.26
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 import argparse
 import os
@@ -62,10 +62,11 @@ LEFT_OUT = {
     'iterator': {'pointer_iterator.hpp'},
     # those that take a std::ostream, which bring <locale> in too
     'print':   {'print_ostream.hpp'},
-    # two traits of std's <iterator>, and one that needs what is not here yet
+    # older paths of what is <iterator>'s, or in a header of another name: they
+    # forward to it
     'ranges':  {'basic_const_iterator.hpp', 'iter_move.hpp',
-                'range_common_reference.hpp'},
-    # span as a view: it brings all of <ranges> in, so it is asked for
+                'range_common_reference.hpp', 'unreachable_sentinel_t.hpp'},
+    # older paths of what says that span is a view, which ranges knows by itself
     'span':    {'span_range_opt_in.hpp', 'span_range_traits.hpp'},
     # what the holders of a value or an error ask of a type: theirs to include
     'type_traits': {'binds_temporary.hpp', 'converts_from_any.hpp'},

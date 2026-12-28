@@ -1,6 +1,6 @@
 {
   "header": "<tuple>",
-  "subtitle": "Measured 2026-12-26: 25 of 25 rows work (21 from C++11, 1 from C++17, 1 from C++20, 2 from C++23). The whole of <tuple> through C++26, made anew on 2026-12-26.",
+  "subtitle": "Measured 2026-12-27: 25 of 25 rows work (22 from C++11, 1 from C++17, 1 from C++20, 1 from C++23). The whole of <tuple> through C++26, made anew on 2026-12-26.",
   "legend_blurb": "Per-symbol coverage of the C++ <tuple> header. The class made anew, as std has it, on 2026-12-26.",
   "symbols": [
     {
@@ -52,7 +52,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Made of nothing, of its values, of a tuple of other types, of a pair, and of what stands for a tuple, an array or a complex number, which std takes from C++23 and re_std from C++11. A constructor is there where every element can be made, and explicit where one of them would have to be asked for by name; a tuple of one is given the whole of a tuple where its element can be made of that. The elements lie beside each other, not in each other, so it costs one step whatever their number, and an empty one takes no room. Copied and moved trivially if its elements are, and from C++20 assigned trivially too, which std's is not. A tuple of references is assigned to through them, a const one too (C++23, here from C++11). Passing on the elements of a tuple that is not const as they are, and refusing a reference to what is made for it alone change what a call means, and come with C++23, as std's. LLVM's tests of tuple pass, but for one that takes std's subrange for a tuple; re_std's subrange is none yet.",
+      "notes": "Made of nothing, of its values, of a tuple of other types, of a pair, and of what stands for a tuple, an array or a complex number, which std takes from C++23 and re_std from C++11. A constructor is there where every element can be made, and explicit where one of them would have to be asked for by name; a tuple of one is given the whole of a tuple where its element can be made of that. The elements lie beside each other, not in each other, so it costs one step whatever their number, and an empty one takes no room. Copied and moved trivially if its elements are, and from C++20 assigned trivially too, which std's is not. A tuple of references is assigned to through them, a const one too (C++23, here from C++11). Passing on the elements of a tuple that is not const as they are, and refusing a reference to what is made for it alone change what a call means, and come with C++23, as std's. LLVM's tests of tuple pass, but for one that takes std's subrange for a tuple; re_std's subrange is none yet. A tuple of references is made of a tuple that is not const, and refers to its elements: C++23's constructor, which re_std has below as well where nothing else would do.",
       "depends_on": [],
       "failure_reason": "Requires variadic templates and rvalue references (C++11+). No portable C++98/03 implementation is planned; the re_std::pair already covers two-element aggregation on that tier.",
       "reexport": false
@@ -447,7 +447,7 @@
       "name": "basic_common_reference<tuple, tuple>",
       "group": "What two have in common",
       "primary_in": "C++23",
-      "secondary_min": "C++23",
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -456,9 +456,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "The tuple of the references that the elements have in common, as an iterator's reference and its value must have one: zip's have.",
+      "notes": "The tuple of the references that the elements have in common, as an iterator's reference and its value must have one: zip's have. From C++11 on; and told to std from C++20 on, so that std's algorithms take a zip of re_std's.",
       "depends_on": [],
-      "failure_reason": "Before C++23 it would change what common_type gives for a tuple that has a const element.",
+      "failure_reason": "They are asked by SFINAE through a pack, which is C++11's.",
       "reexport": false
     }
   ]

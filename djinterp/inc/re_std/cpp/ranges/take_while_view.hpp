@@ -1,31 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                          take_while_view.hpp
 *
-* take_while_view header:
-*   Provides the C++20 predicate-prefix adaptor. take_while_view<V, Pred>
-* presents the elements of V from the start up to (but not including)
-* the first element for which Pred returns false.
-*
-*   PORTABILITY:
-*   - C++11+; CRTP + view_interface + custom sentinel (no custom
-*     iterator).
-*   - The iterator type is iterator_t<V> directly; the predicate is
-*     checked inside the iterator-vs-sentinel comparison. Sentinel
-*     holds a back-pointer to the parent take_while_view to invoke
-*     the predicate during comparison.
-*   - As a consequence take_while_view is NOT a common_range — its
-*     end() returns the custom sentinel, not iterator_t<V>. Use
-*     common_view to coerce for algorithms requiring iterator-pair
-*     interfaces (common_view itself is deferred in re_std; for now
-*     materialise via subrange or copy into a container).
-*
-*   COLOCATED:
-*   re_std::views::take_while(r, pred).
+* take_while_view, and views::take_while:
+*   The elements of a range up to the first of which a predicate says no.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::take_while_view and
-* re_std::views::take_while, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::take_while_view and
+* re_std::views::take_while, part of re_std's <ranges>; it needs C++11 or
+* later.
 *
 * OPTIONS
 * -------
@@ -40,21 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/take_while_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  TAKE_WHILE_VIEW
-    ---------------
-    1.  Nested sentinel
-2.  TAKE_WHILE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-    -----------------------------------------------
-3.  VIEWS::TAKE_WHILE
-    -----------------
-*/
 
 #ifndef RE_STD_RANGES_TAKE_WHILE_VIEW_HPP
 #define RE_STD_RANGES_TAKE_WHILE_VIEW_HPP 1
@@ -64,363 +35,563 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // decay
-#include "../utility/declval.hpp"          // declval
-#include "./view_interface.hpp"            // view_interface
-#include "./iterator_t.hpp"                // iterator_t
-#include "./sentinel_t.hpp"                // sentinel_t
-#include "./movable_box.hpp"               // movable_box
-#include "./all.hpp"                       // all_dispatch
-#include "./range_adaptor_closure.hpp"     // range_adaptor_closure
+// re_std
+#include "../functional/invoke.hpp"         // invoke
+#include "../iterator/iterator_checks.hpp"  // is_sentinel_for and its kin
+#include "../memory/addressof.hpp"          // addressof
+#include "../optional/in_place.hpp"         // in_place, in_place_t
+#include "../type_traits/type_traits.hpp"   // conditional, enable_if, is_...
+#include "../utility/forward.hpp"           // forward
+#include "../utility/move.hpp"              // move
+#include "./all.hpp"                        // views::all
+#include "./filter_view.hpp"                // is_tested
+#include "./iterator_t.hpp"                 // iterator_t
+#include "./movable_box.hpp"                // movable_box
+#include "./range_checks.hpp"               // is_range and its kin
+#include "./ranges_access.hpp"              // ranges::begin, end, size
+#include "./sentinel_t.hpp"                 // sentinel_t
+#include "./take_view.hpp"                  // is_end_of_other
+#include "./view_interface.hpp"             // view_interface
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  TAKE_WHILE_VIEW
-//==============================================================================
-
-// take_while_view<View, Pred>
-//   class: stops at the first element of View where Pred returns
-// false. Begin = re_std::begin(base); end = custom sentinel.
-template<typename View,
-         typename Pred>
-class take_while_view : public view_interface<take_while_view<View, Pred> >
+namespace ranges
 {
+
+// take_while_view
+//   class: the elements of a View up to the first of which a Predicate says no.
+template<typename View,
+         typename Predicate>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_tested<View, const Predicate>::value))
+#endif
+class take_while_view
+    : public view_interface<take_while_view<View, Predicate> >
+{
+    static_assert(re_std::internal::is_view<View>::value,
+        "re_std::ranges: a view is made of a view; views::all makes one of a "
+        "range");
+
+    static_assert(re_std::internal::is_tested<View, const Predicate>::value,
+        "re_std::ranges::take_while_view: its predicate says yes or no of the "
+        "view's elements, as a const one");
+
+    template<bool IsConst>
+    class sentinel;
+
 public:
-    // base_view
-    //   type: the type of the view adapted.
-    typedef View base_view;
-
-    // predicate_type
-    //   type: the type of the predicate.
-    typedef Pred predicate_type;
-
-    // 1.1  Nested sentinel
-    //--------------------------------------------------------------------------
-    // sentinel
-    //   class: holds the underlying end sentinel and a back-pointer
-    // to the parent take_while_view. Compares equal to iterator_t<View>
-    // when either (a) the iterator has reached the underlying end,
-    // or (b) the predicate returns false on *iter.
-    class sentinel
-    {
-    public:
-        /**
-         * @brief Constructs a sentinel over a value-initialized end.
-         */
-        RE_STD_CONSTEXPR
-        sentinel()
-            : m_end(),
-              m_parent(RE_STD_NULLPTR)
-        {}
-
-        /**
-         * @brief Constructs a sentinel at the underlying end, reading _p's
-         *        predicate.
-         *
-         * @param[in] _e  the underlying view's sentinel.
-         * @param[in] _p  the take_while_view whose predicate it reads.
-         */
-        RE_STD_CONSTEXPR
-        sentinel(
-            sentinel_t<View>       _e,
-            take_while_view const* _p
-        )
-            : m_end(_e),
-              m_parent(_p)
-        {}
-
-        /**
-         * @brief Returns the underlying sentinel.
-         *
-         * @return a copy of the underlying sentinel.
-         */
-        RE_STD_CONSTEXPR
-        sentinel_t<View> base() const
-        {
-            return m_end;
-        }
-
-        /**
-         * @brief Tests whether the iterator is at the end: at the underlying
-         *        end, or at an element the predicate rejects.
-         *
-         * @note The underlying end is tested first, so the predicate never
-         *       reads the end.
-         *
-         * @param[in] _it  the underlying iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is at the end of the view.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            iterator_t<View> const& _it,
-            sentinel const&         _s
-        )
-        {
-            return ( (_it == _s.m_end) ||
-                     (!((*(_s.m_parent->m_pred))(*_it))) );
-        }
-
-        /**
-         * @brief Tests whether the iterator is short of the end.
-         *
-         * @param[in] _it  the underlying iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is at an element the predicate
-         *         accepts.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator_t<View> const& _it,
-            sentinel const&         _s
-        )
-        {
-            return !(_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator is at the end: at the underlying
-         *        end, or at an element the predicate rejects.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the underlying iterator.
-         * @return true when the iterator is at the end of the view.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            sentinel const&         _s,
-            iterator_t<View> const& _it
-        )
-        {
-            return (_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator is short of the end.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the underlying iterator.
-         * @return true when the iterator is at an element the predicate
-         *         accepts.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            sentinel const&         _s,
-            iterator_t<View> const& _it
-        )
-        {
-            return !(_it == _s);
-        }
-
-    private:
-        sentinel_t<View>       m_end;
-        take_while_view const* m_parent;
-    };
-
     /**
-     * @brief Constructs the view over a value-initialized base.
+     * @brief Makes one of nothing.
      */
+    template<typename Held = View,
+             typename Other = Predicate,
+             typename enable_if<
+                 ( (is_default_constructible<Held>::value) &&
+                   (is_default_constructible<Other>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    take_while_view()
+    take_while_view() noexcept(
+        ( (is_nothrow_default_constructible<Held>::value) &&
+          (is_nothrow_default_constructible<Other>::value) ))
         : m_base(),
-          m_pred()
+          m_predicate()
     {}
 
     /**
-     * @brief Constructs the view that keeps the leading elements of _base that
-     *        _pred accepts.
+     * @brief Makes one of a view and a predicate.
      *
-     * @param[in] _base  the view to adapt.
-     * @param[in] _pred  the predicate the kept elements satisfy.
+     * @param[in] _base       the view.
+     * @param[in] _predicate  what says yes or no of each of its elements.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     take_while_view(
-        View _base,
-        Pred _pred
+        View      _base,
+        Predicate _predicate
     )
-        : m_base(static_cast<View&&>(_base)),
-          m_pred(static_cast<Pred&&>(_pred))
+        : m_base(re_std::move(_base)),
+          m_predicate(re_std::move(_predicate))
     {}
 
     /**
-     * @brief Returns the underlying view.
+     * @brief Gives the view that it is made of.
      *
-     * @return a copy of the underlying view.
+     * @return a copy of it.
      */
+    template<typename Kept = View,
+             typename enable_if<is_copy_constructible<Kept>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    View base() const
+    Kept
+    base() const&
     {
         return m_base;
     }
 
     /**
-     * @brief Returns the stored predicate.
+     * @brief Gives the view that it is made of, moved.
      *
-     * @return a const reference to the predicate.
+     * @return the view.
      */
-    RE_STD_CONSTEXPR
-    Pred const& pred() const RE_STD_NOEXCEPT
+    RE_STD_CONSTEXPR_CPP14
+    View
+    base() &&
     {
-        return *m_pred;
+        return re_std::move(m_base);
     }
 
     /**
-     * @brief Returns an iterator to the underlying view's first element.
+     * @brief Gives the predicate.
      *
-     * @return an iterator to the first element.
+     * @return a reference to it.
      */
     RE_STD_CONSTEXPR
-    iterator_t<View> begin() const
+    const Predicate&
+    pred() const
     {
-        return re_std::begin(m_range());
+        return *m_predicate;
     }
 
     /**
-     * @brief Returns a sentinel holding the underlying end and this view, for
-     *        the predicate.
+     * @brief Gives an iterator to the first element.
      *
-     * @return the sentinel.
+     * @return the view's.
      */
-    RE_STD_CONSTEXPR
-    sentinel end() const
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!re_std::internal::is_simple_view<View>::value) &&
+                   (re_std::internal::is_range<Base>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<Base>
+    begin()
     {
-        return sentinel(re_std::end(m_range()),
-                        this);
+        return ranges::begin(m_base);
+    }
+
+    /**
+     * @brief Gives an iterator to the first element, of a const one.
+     *
+     * @return the view's.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_tested<Base, const Predicate>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator_t<Base>
+    begin() const
+    {
+        return ranges::begin(m_base);
+    }
+
+    /**
+     * @brief Gives the end.
+     *
+     * @return a sentinel.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!re_std::internal::is_simple_view<View>::value) &&
+                   (re_std::internal::is_range<Base>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    sentinel<is_const<Base>::value>
+    end()
+    {
+        return sentinel<false>(ranges::end(m_base),
+                            re_std::addressof(*m_predicate));
+    }
+
+    /**
+     * @brief Gives the end, of a const one.
+     *
+     * @return a sentinel.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_tested<Base, const Predicate>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel<is_const<Base>::value>
+    end() const
+    {
+        return sentinel<true>(ranges::end(m_base),
+                            re_std::addressof(*m_predicate));
     }
 
 private:
-    /**
-     * @brief Returns the base as the range this view's iterators walk, which
-     *        begin() needs on a const view as well.
-     *
-     * @return the base, not const.
-     */
-    RE_STD_CONSTEXPR
-    View& m_range() const
-    {
-        return const_cast<View&>(m_base);
-    }
-
-    View                        m_base;
-    internal::movable_box<Pred> m_pred;
+    View                                     m_base;
+    RE_STD_NO_UNIQUE_ADDRESS re_std::internal::movable_box<
+        Predicate> m_predicate;
 };
 
+// take_while_view::sentinel
+//   class: the end: at the first element of which the predicate says no.
+template<typename View,
+         typename Predicate>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_tested<View, const Predicate>::value))
+#endif
+template<bool IsConst>
+class take_while_view<View, Predicate>::sentinel
+{
+    // Base
+    //   type: the view that the other one is made of, const or not.
+    typedef re_std::internal::maybe_const<IsConst, View> Base;
 
-//==============================================================================
-// 2.  TAKE_WHILE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-//==============================================================================
+    template<bool>
+    friend class sentinel;
+
+    friend take_while_view;
+
+public:
+    /**
+     * @brief Makes one of nothing.
+     */
+    template<typename Held = sentinel_t<Base>,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel() noexcept(is_nothrow_default_constructible<Held>::value)
+        : m_end(),
+          m_predicate(nullptr)
+    {}
+
+    /**
+     * @brief Makes one of a const view of one of the view.
+     *
+     * @param[in] _other  the other one.
+     */
+    template<bool WasConst,
+             typename enable_if<
+                 ( (IsConst)    &&
+                   (!WasConst)  &&
+                   (is_convertible<sentinel_t<View>,
+                                   sentinel_t<Base> >::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel(
+        sentinel<WasConst> _other
+    )
+        : m_end(re_std::move(_other.m_end)),
+          m_predicate(_other.m_predicate)
+    {}
+
+    /**
+     * @brief Gives the view's end.
+     *
+     * @return a copy of it.
+     */
+    RE_STD_CONSTEXPR
+    sentinel_t<Base>
+    base() const
+    {
+        return m_end;
+    }
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return true if it is at the end of the view, or at an element of which
+     *         the predicate says no.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator_t<Base>& _a,
+        const sentinel&         _b
+    )
+    {
+        return ( (static_cast<bool>(_a == _b.m_end)) ||
+                 (!static_cast<bool>(re_std::invoke(*_b.m_predicate, *_a))) );
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return true if it is at the end of the view, or at an element of which
+     *         the predicate says no.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const sentinel&         _a,
+        const iterator_t<Base>& _b
+    )
+    {
+        return (_b == _a);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator_t<Base>& _a,
+        const sentinel&         _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const sentinel&         _a,
+        const iterator_t<Base>& _b
+    )
+    {
+        return !(_b == _a);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the iterator, of a const view where this end is of one
+     *                that is not, or the other way round.
+     * @param[in] _b  the end.
+     * @return true if it is at the end of the view, or at an element of which
+     *         the predicate says no.
+     */
+    template<bool OtherConst = !IsConst,
+             typename enable_if<
+                 re_std::internal::is_end_of_other<
+                     sentinel_t<Base>,
+                     re_std::internal::maybe_const<OtherConst, View> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator_t<
+        re_std::internal::maybe_const<OtherConst, View> >& _a,
+        const sentinel&                                        _b
+    )
+    {
+        return ( (static_cast<bool>(_a == _b.m_end)) ||
+                 (!static_cast<bool>(re_std::invoke(*_b.m_predicate, *_a))) );
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator, of a const view where this end is of one
+     *                that is not, or the other way round.
+     * @return true if it is at the end of the view, or at an element of which
+     *         the predicate says no.
+     */
+    template<bool OtherConst = !IsConst,
+             typename enable_if<
+                 re_std::internal::is_end_of_other<
+                     sentinel_t<Base>,
+                     re_std::internal::maybe_const<OtherConst, View> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const sentinel&                                        _a,
+        const iterator_t<
+        re_std::internal::maybe_const<OtherConst, View> >& _b
+    )
+    {
+        return (_b == _a);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the iterator, of a const view where this end is of one
+     *                that is not, or the other way round.
+     * @param[in] _b  the end.
+     * @return the opposite.
+     */
+    template<bool OtherConst = !IsConst,
+             typename enable_if<
+                 re_std::internal::is_end_of_other<
+                     sentinel_t<Base>,
+                     re_std::internal::maybe_const<OtherConst, View> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator_t<
+        re_std::internal::maybe_const<OtherConst, View> >& _a,
+        const sentinel&                                        _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator, of a const view where this end is of one
+     *                that is not, or the other way round.
+     * @return the opposite.
+     */
+    template<bool OtherConst = !IsConst,
+             typename enable_if<
+                 re_std::internal::is_end_of_other<
+                     sentinel_t<Base>,
+                     re_std::internal::maybe_const<OtherConst, View> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const sentinel&                                        _a,
+        const iterator_t<
+        re_std::internal::maybe_const<OtherConst, View> >& _b
+    )
+    {
+        return !(_b == _a);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+private:
+    /**
+     * @brief Makes one of the view's end and the predicate.
+     *
+     * @param[in] _end        the end.
+     * @param[in] _predicate  the predicate, in the view.
+     */
+    RE_STD_CONSTEXPR explicit
+    sentinel(
+        sentinel_t<Base> _end,
+        const Predicate* _predicate
+    )
+        : m_end(re_std::move(_end)),
+          m_predicate(_predicate)
+    {}
+
+    sentinel_t<Base> m_end;
+    const Predicate* m_predicate;
+};
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+template<typename Range,
+         typename Predicate>
+take_while_view(
+    Range&&,
+    Predicate
+) -> take_while_view<views::all_t<Range>, Predicate>;
+
+#endif
+
+}  // ranges
+
+using ranges::take_while_view;
 
 namespace internal
 {
 
-// take_while_closure
-//   struct: the closure views::take_while(_pred) returns, holding the predicate
-// for a pipe.
-template<typename Pred>
-struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
-{
-    /**
-     * @brief Constructs the closure with a value-initialized predicate.
-     */
-    RE_STD_CONSTEXPR
-    take_while_closure()
-        : m_pred()
-    {}
-
-    /**
-     * @brief Constructs the closure holding _p.
-     *
-     * @param[in] _p  the predicate the kept elements satisfy.
-     */
-    RE_STD_CONSTEXPR explicit
-    take_while_closure(
-        Pred _p
-    )
-        : m_pred(static_cast<Pred&&>(_p))
-    {}
-
-    /**
-     * @brief Keeps the leading elements of _r that the held predicate accepts.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @return a take_while_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    take_while_view<typename internal::all_dispatch<R>::type, Pred> operator()(
-        R&& _r
-    ) const
+    // take_while_fn
+    //   struct: views::take_while.
+    struct take_while_fn
     {
-        typedef typename internal::all_dispatch<R>::type view_type;
+        /**
+         * @brief Makes a view of a range.
+         *
+         * @param[in] _range      the range, forwarded.
+         * @param[in] _predicate  what says yes or no of each element.
+         * @return the view.
+         */
+        template<typename Range,
+                 typename Given,
+                 typename enable_if<
+                     ( (is_viewable_range<Range>::value) &&
+                       (is_tested<ranges::views::all_t<Range>,
+                                  const typename decay<Given>::type>::value) ),
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        ranges::take_while_view<
+            ranges::views::all_t<Range>,
+            typename decay<Given>::type>
+        operator()(
+            Range&& _range,
+            Given&& _predicate
+        ) const
+        {
+            return ranges::take_while_view<
+                ranges::views::all_t<Range>,
+                typename decay<Given>::type>(
+                ranges::views::all(re_std::forward<Range>(_range)),
+                re_std::forward<Given>(_predicate));
+        }
 
-        return take_while_view<view_type, Pred>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            m_pred
-        );
-    }
-
-    Pred m_pred;
-};
+        /**
+         * @brief Keeps what the view is to be made of, for a range that comes
+         *        after a |.
+         *
+         * @param[in] _predicate  what says yes or no of each element.
+         * @return the closure.
+         */
+        template<typename Given,
+                 typename enable_if<
+                     is_constructible<typename decay<Given>::type,
+                                      Given>::value,
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        adaptor_bound_to<take_while_fn, Given>
+        operator()(
+            Given&& _predicate
+        ) const
+        {
+            return adaptor_bound_to<take_while_fn, Given>(
+                in_place,
+                re_std::forward<Given>(_predicate));
+        }
+    };
 
 }  // internal
 
-
-//==============================================================================
-// 3.  VIEWS::TAKE_WHILE
-//==============================================================================
+namespace ranges
+{
 
 namespace views
 {
-    /**
-     * @brief Keeps the leading elements of _r that _pred accepts, as
-     *        views::take_while does.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @param[in] _pred  the predicate the kept elements satisfy.
-     * @return a take_while_view over _r.
-     */
-    template<typename R,
-             typename Pred>
-    RE_STD_CONSTEXPR_INLINE
-    take_while_view<typename internal::all_dispatch<R>::type,
-                    typename decay<Pred>::type>
-    take_while(
-        R&&    _r,
-        Pred&& _pred
-    )
-    {
-        typedef typename internal::all_dispatch<R>::type view_type;
-        typedef typename decay<Pred>::type pred_type;
 
-        return take_while_view<view_type, pred_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<Pred&&>(_pred)
-        );
-    }
+    // take_while
+    //   object: makes a view of the elements up to the first of which a
+    // predicate says no.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::take_while_fn take_while{};
 
-    /**
-     * @brief Binds _pred for a pipe: r | views::take_while(_pred) keeps the
-     *        leading elements of r that _pred accepts.
-     *
-     * @param[in] _pred  the predicate the kept elements satisfy.
-     * @return a closure that does so to the range it is applied to.
-     */
-    template<typename Pred>
-    RE_STD_CONSTEXPR_INLINE
-    internal::take_while_closure<typename decay<Pred>::type>
-    take_while(
-        Pred&& _pred
-    )
-    {
-        return internal::take_while_closure<typename decay<Pred>::type>(
-            static_cast<Pred&&>(_pred)
-        );
-    }
-}  // namespace views
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

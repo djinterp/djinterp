@@ -17,15 +17,16 @@
 * always `M S::*`, so specify the template arguments when it matters.
 *
 *   NOT NAMED IN THE ROADMAP ENTRY, SHIPPED ANYWAY.
-*   The roadmap listed three symbols for this milestone.  is_corresponding_member
-* is the fourth member of the same P0466R5 family, lives in the same header,
-* rides the same builtin-detection pattern, and would otherwise be the only
-* layout-compatibility symbol left uncatalogued.  Shipping it here costs one
-* file and closes the family.
+*   The roadmap listed three symbols for this milestone.
+* is_corresponding_member is the fourth member of the same P0466R5 family, lives
+* in the same header, rides the same builtin-detection pattern, and would
+* otherwise be the only layout-compatibility symbol left uncatalogued.  Shipping
+* it here costs one file and closes the family.
 *
 *   STD IS C++20; re_std IS C++98 (constexpr from C++11).
-*   The builtin is accepted in every language mode; RE_STD_CONSTEXPR and RE_STD_NOEXCEPT
-* widen the function from C++11 up, nine years ahead of std's C++20.
+*   The builtin is accepted in every language mode; RE_STD_CONSTEXPR and
+* RE_STD_NOEXCEPT widen the function from C++11 up, nine years ahead of std's
+* C++20.
 *
 *   DEGRADATION (no #error, ever):
 *   Member offsets within a common initial sequence are not derivable from the

@@ -170,7 +170,7 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-27, from the
-catalogue and a measurement of fa5de1993 with fifteen modules added, and
+catalogue and a measurement of fa5de1993 with sixteen modules added, and
 chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
@@ -4526,6 +4526,69 @@ greater_equal</td>
 </tr>
 </tbody>
 </table>
+<h2 id="generator"><code>&lt;generator&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>generator&lt;Ref, Value, Allocator&gt;</td>
+<td>C++23</td>
+<td><strong>C++20</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>generator: reference and value type</td>
+<td>C++23</td>
+<td><strong>C++20</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>co_yield ranges::elements_of(generator)</td>
+<td>C++23</td>
+<td><strong>C++20</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>co_yield ranges::elements_of(range)</td>
+<td>C++23</td>
+<td><strong>C++20</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>Allocator</td>
+<td>C++23</td>
+<td><strong>C++20</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>pmr::generator</td>
+<td>C++23</td>
+<td><strong>C++20</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>begin / end</td>
+<td>C++23</td>
+<td><strong>C++20</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
 <h2 id="initializer_list"><code>&lt;initializer_list&gt;</code></h2>
 <table>
 <thead>
@@ -4611,7 +4674,7 @@ greater_equal</td>
 <tr class="even">
 <td>contiguous_iterator_tag</td>
 <td>C++20</td>
-<td>C++20</td>
+<td><strong>C++98</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -7189,29 +7252,43 @@ resource</td>
 <td>-</td>
 </tr>
 <tr class="even">
+<td>ranges::elements_of</td>
+<td>C++23</td>
+<td><strong>C++20</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
 <td>enable_view</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>enable_borrowed_range</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>iterator_t</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>sentinel_t</td>
 <td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>const_iterator_t / const_sentinel_t</td>
+<td>C++23</td>
 <td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
@@ -7261,7 +7338,7 @@ resource</td>
 <tr class="even">
 <td>range_common_reference_t</td>
 <td>C++23</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -7366,7 +7443,7 @@ resource</td>
 <tr class="odd">
 <td>contiguous_range</td>
 <td>C++20</td>
-<td>C++20</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -7437,34 +7514,34 @@ resource</td>
 <td>empty_view</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>single_view</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>iota_view</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>repeat_view</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>basic_istream_view</td>
 <td>C++20</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -7472,233 +7549,247 @@ resource</td>
 <td>views::empty / single / iota / repeat / istream</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>ref_view</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
 <td>owning_view</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>all_view / views::all</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
-</tr>
-<tr class="even">
-<td>filter_view / views::filter</td>
 <td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
-</tr>
-<tr class="odd">
-<td>transform_view / views::transform</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
-</tr>
-<tr class="even">
-<td>take_view / views::take</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
-</tr>
-<tr class="odd">
-<td>take_while_view / views::take_while</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
-</tr>
-<tr class="even">
-<td>drop_view / views::drop</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
-</tr>
-<tr class="odd">
-<td>drop_while_view / views::drop_while</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
-</tr>
-<tr class="even">
-<td>join_view / views::join</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
-</tr>
-<tr class="odd">
-<td>lazy_split_view / views::lazy_split</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
-</tr>
-<tr class="even">
-<td>split_view / views::split</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
-</tr>
-<tr class="odd">
-<td>common_view / views::common</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
-</tr>
-<tr class="even">
-<td>reverse_view / views::reverse</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
-</tr>
-<tr class="odd">
-<td>elements_view / views::elements (incl. keys / values)</td>
-<td>C++20</td>
-<td><strong>C++11</strong></td>
-<td>-</td>
 <td>C++14</td>
 </tr>
 <tr class="even">
+<td>views::counted</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>filter_view / views::filter</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>transform_view / views::transform</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>take_view / views::take</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>take_while_view / views::take_while</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>drop_view / views::drop</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>drop_while_view / views::drop_while</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>join_view / views::join</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>lazy_split_view / views::lazy_split</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>split_view / views::split</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>common_view / views::common</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>reverse_view / views::reverse</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>elements_view / views::elements (incl. keys / values)</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
 <td>as_rvalue_view / views::as_rvalue</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>stride_view / views::stride</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>chunk_view / views::chunk</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>chunk_by_view / views::chunk_by</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
+<td>C++23</td>
+<td>C++20</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>slide_view / views::slide</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>join_with_view / views::join_with</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>C++11</td>
+<td>C++23</td>
+<td>C++20</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>as_const_view / views::as_const</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>ranges::begin / end / cbegin / cend / rbegin / rend / crbegin /
 crend</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++11</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>ranges::size / ssize / empty / data / cdata</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
+<td>C++11</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>enumerate_view / views::enumerate</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>zip_view / views::zip</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>zip_transform_view / views::zip_transform</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>adjacent_view / views::adjacent</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>adjacent_transform_view / views::adjacent_transform</td>
 <td>C++23</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
-</tr>
-<tr class="even">
-<td>cartesian_product_view / views::cartesian_product</td>
 <td>C++23</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
-<td>concat_view / views::concat</td>
-<td>C++26</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td>cartesian_product_view / views::cartesian_product</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++14</td>
 </tr>
 <tr class="even">
-<td>generator</td>
-<td>C++23</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td>concat_view / views::concat</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>cache_latest_view / views::cache_latest</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>to_input_view / views::to_input</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++14</td>
 </tr>
 <tr class="odd">
 <td>ranges::to</td>
@@ -8828,16 +8919,23 @@ u32string_view</td>
 <tr class="even">
 <td>basic_string_view(It first, End last)</td>
 <td>C++20</td>
+<td><strong>C++11</strong></td>
 <td>C++20</td>
-<td>-</td>
-<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
 <td>basic_string_view(R&amp;&amp; r)</td>
 <td>C++23</td>
-<td><strong>C++20</strong></td>
-<td>-</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>basic_string_view deduction guides</td>
 <td>C++20</td>
+<td><strong>C++17</strong></td>
+<td>-</td>
+<td>-</td>
 </tr>
 </tbody>
 </table>
@@ -9129,7 +9227,7 @@ u32string_view</td>
 <tr class="odd">
 <td>basic_common_reference&lt;tuple, tuple&gt;</td>
 <td>C++23</td>
-<td>C++23</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
@@ -10137,7 +10235,7 @@ u32string_view</td>
 <tr class="odd">
 <td>basic_common_reference&lt;pair, pair&gt;</td>
 <td>C++23</td>
-<td>C++23</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>

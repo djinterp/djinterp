@@ -1,33 +1,16 @@
 /*******************************************************************************
 * djinterp [re_std]                                                drop_view.hpp
 *
-* drop_view header:
-*   Provides the C++20 suffix adaptor. drop_view<V> skips the first N
-* elements of an underlying view V and presents the remainder. The
-* skip is computed lazily on the first call to begin() and cached for
-* subsequent calls (the C++20 spec mandates this caching to keep
-* begin() amortised-O(1) on forward and stronger ranges).
-*
-*   PORTABILITY:
-*   - C++11+; CRTP + view_interface.
-*   - The first-call cache is conditional: for random-access ranges,
-*     begin() does begin+n in O(1) and no caching is needed. For
-*     forward / bidirectional / input ranges, begin() advances the
-*     underlying iterator N times on its first call, stores the
-*     result in a mutable cache, and returns the cached value on
-*     subsequent calls. The cache uses a small optional-style
-*     wrapper rather than std::optional (not yet shipped in re_std).
-*   - For input-only ranges, drop_view is single-pass: the cached
-*     iterator can be used at most once for iteration. This matches
-*     the C++20 contract.
-*
-*   COLOCATED:
-*   re_std::views::drop(r, n).
+* drop_view, and views::drop:
+*   What is left of a range after its first elements: nothing, where it has no
+* more. Where that takes steps the first is looked for once, and kept.
+*   views::drop of what can itself be made shorter gives that, as views::take
+* does.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::drop_view and re_std::views::drop, part of
-* re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::drop_view and re_std::views::drop,
+* part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -42,20 +25,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/drop_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  DROP_VIEW
-    ---------
-2.  DROP_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-    -----------------------------------------
-3.  VIEWS::DROP
-    -----------
-*/
 
 #ifndef RE_STD_RANGES_DROP_VIEW_HPP
 #define RE_STD_RANGES_DROP_VIEW_HPP 1
@@ -65,276 +37,465 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./non_propagating_cache.hpp"      // non_propagating_cache
-#include "../iterator/iterator_traits.hpp"  // iterator_traits
-#include "../iterator/advance.hpp"          // advance
-#include "../utility/declval.hpp"           // declval
-#include "./view_interface.hpp"             // view_interface
-#include "./iterator_t.hpp"                 // iterator_t
-#include "./sentinel_t.hpp"                 // sentinel_t
-#include "./all.hpp"                        // all_dispatch
-#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
+// re_std
+#include "../iterator/range_operations.hpp"  // ranges::advance, next
+#include "../optional/in_place.hpp"          // in_place, in_place_t
+#include "../type_traits/type_traits.hpp"    // conditional, enable_if, is_...
+#include "../utility/forward.hpp"            // forward
+#include "../utility/move.hpp"               // move
+#include "./all.hpp"                         // views::all
+#include "./enable_borrowed_range.hpp"       // enable_borrowed_range
+#include "./iterator_t.hpp"                  // iterator_t
+#include "./non_propagating_cache.hpp"       // non_propagating_cache
+#include "./range_checks.hpp"                // is_range and its kin
+#include "./range_difference_t.hpp"          // range_difference_t
+#include "./range_shortened.hpp"             // drop_made
+#include "./range_size_t.hpp"                // range_size_t
+#include "./ranges_access.hpp"               // ranges::begin, end, size
+#include "./sentinel_t.hpp"                  // sentinel_t
+#include "./view_interface.hpp"              // view_interface
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  DROP_VIEW
-//==============================================================================
-
-// drop_view<View>
-//   class: presents View with the first N elements skipped. begin()
-// advances the underlying iterator N times (or to the end, whichever
-// comes first) and caches the result.
-template<typename View>
-class drop_view : public view_interface<drop_view<View> >
+namespace internal
 {
+
+    // is_dropped_at_once
+    //   trait: whether the first elements of a Range are left out in one step.
+    template<typename Range>
+    struct is_dropped_at_once
+        : conjunction<is_random_access_range<Range>,
+                      is_sized_range<Range> >
+    {};
+
+}  // internal
+
+namespace ranges
+{
+
+// drop_view
+//   class: what is left of a View after its first elements.
+template<typename View>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value))
+#endif
+class drop_view
+    : public view_interface<drop_view<View> >
+{
+    static_assert(re_std::internal::is_view<View>::value,
+        "re_std::ranges: a view is made of a view; views::all makes one of a "
+        "range");
+
 public:
-    // base_view
-    //   type: the type of the view adapted.
-    typedef View base_view;
-
-    // difference_type
-    //   type: the signed distance between two of the view's iterators.
-    typedef typename iterator_traits<
-                          iterator_t<View>
-                      >::difference_type           difference_type;
-
     /**
-     * @brief Constructs the view over a value-initialized base.
+     * @brief Makes one of nothing.
      */
+    template<typename Held = View,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    drop_view()
+    drop_view() noexcept(is_nothrow_default_constructible<Held>::value)
         : m_base(),
           m_count(0),
-          m_cache()
+          m_begin()
     {}
 
     /**
-     * @brief Constructs the view of _base without its first _n elements.
+     * @brief Makes one of a view and a number.
      *
-     * @param[in] _base  the view to drop from.
-     * @param[in] _n  the number of elements to drop; not negative.
+     * @param[in] _base   the view.
+     * @param[in] _count  how many elements are left out.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     drop_view(
-        View            _base,
-        difference_type _n
+        View                     _base,
+        range_difference_t<View> _count
     )
-        : m_base(static_cast<View&&>(_base)),
-          m_count(_n),
-          m_cache()
+        : m_base(re_std::move(_base)),
+          m_count(_count),
+          m_begin()
     {}
 
     /**
-     * @brief Returns the underlying view.
+     * @brief Gives the view that it is made of.
      *
-     * @return a copy of the underlying view.
+     * @return a copy of it.
      */
+    template<typename Kept = View,
+             typename enable_if<is_copy_constructible<Kept>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    View base() const
+    Kept
+    base() const&
     {
         return m_base;
     }
 
     /**
-     * @brief Returns the underlying view's begin advanced by the count, or its
-     *        end if that comes first.
+     * @brief Gives the view that it is made of, moved.
      *
-     * @note The first call computes the position and caches it; later calls
-     *       return the cached one.
-     *
-     * @return an iterator to the first element not dropped.
+     * @return the view.
      */
-    iterator_t<View> begin() const
-    {
-        // the first call works out the position; later ones reuse it
-        if (!m_cache.has_value())
-        {
-            iterator_t<View> it = re_std::begin(m_range());
-            sentinel_t<View> e  = re_std::end(m_range());
-            difference_type   n  = m_count;
-            // drop up to the count, stopping at the end
-            while ( (n > 0) &&
-                    (it != e) )
-            {
-                ++it;
-                --n;
-            }
-            m_cache.emplace_deref(it);
-        }
-
-        return *m_cache;
-    }
-
-    /**
-     * @brief Returns the underlying view's end.
-     *
-     * @return the underlying end.
-     */
-    sentinel_t<View> end() const
-    {
-        return re_std::end(m_range());
-    }
-
-    /**
-     * @brief Returns the underlying view's size less the count, or 0 if that is
-     *        negative.
-     *
-     * @note It exists only where the underlying view is sized: its return type
-     *       names re_std::size.
-     *
-     * @return the number of elements left.
-     */
-    template<typename Base = View>
     RE_STD_CONSTEXPR_CPP14
-    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
+    View
+    base() &&
     {
-        typedef decltype(re_std::size(m_range())) size_type;
-        size_type s = re_std::size(m_range());
-        size_type n = static_cast<size_type>(m_count);
+        return re_std::move(m_base);
+    }
 
-        return (s > n) ? (s - n) : static_cast<size_type>(0);
+    /**
+     * @brief Gives an iterator to the first element that is not left out;
+     *        looked for once, where it takes steps and the view can be gone
+     *        through again.
+     *
+     * @return the iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!( (re_std::internal::is_simple_view<View>::value) &&
+                      (re_std::internal::is_dropped_at_once<
+                          const View>::value) )) &&
+                   (re_std::internal::is_range<Base>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<Base>
+    begin()
+    {
+        return begin_by(begins_later());
+    }
+
+    /**
+     * @brief Gives an iterator to the first element that is not left out, of a
+     *        const one.
+     *
+     * @return the iterator.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_dropped_at_once<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator_t<Base>
+    begin() const
+    {
+        return (ranges::begin(m_base) +
+                ( (static_cast<
+                    range_difference_t<View> >(ranges::size(m_base)) <
+                   m_count)
+                  ? static_cast<range_difference_t<View> >(ranges::size(m_base))
+                  : m_count ));
+    }
+
+    /**
+     * @brief Gives the end.
+     *
+     * @return the view's.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!re_std::internal::is_simple_view<View>::value) &&
+                   (re_std::internal::is_range<Base>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    sentinel_t<Base>
+    end()
+    {
+        return ranges::end(m_base);
+    }
+
+    /**
+     * @brief Gives the end, of a const one.
+     *
+     * @return the view's.
+     */
+    template<typename Base = const View,
+             typename enable_if<re_std::internal::is_range<Base>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel_t<Base>
+    end() const
+    {
+        return ranges::end(m_base);
+    }
+
+    /**
+     * @brief Says how many elements there are.
+     *
+     * @return how many.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    range_size_t<Base>
+    size()
+    {
+        return rest_of(ranges::size(m_base));
+    }
+
+    /**
+     * @brief Says how many elements there are, of a const one.
+     *
+     * @return how many.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    range_size_t<Base>
+    size() const
+    {
+        return rest_of(ranges::size(m_base));
+    }
+
+    /**
+     * @brief Says about how many elements there are.
+     *
+     * @return about how many.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    typename re_std::internal::range_hint_t<Base>
+    reserve_hint()
+    {
+        return rest_of(ranges::reserve_hint(m_base));
+    }
+
+    /**
+     * @brief Says about how many elements there are, of a const one.
+     *
+     * @return about how many.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    typename re_std::internal::range_hint_t<Base>
+    reserve_hint() const
+    {
+        return rest_of(ranges::reserve_hint(m_base));
     }
 
 private:
+    // begins_later
+    //   type: whether the begin is looked for once, and kept.
+    typedef integral_constant<
+        bool,
+        ( (re_std::internal::is_forward_range<View>::value) &&
+          (!re_std::internal::is_dropped_at_once<View>::value) )> begins_later;
+
+    // begin_cache
+    //   type: room for it.
+    typedef typename conditional<
+        begins_later::value,
+        re_std::internal::non_propagating_cache<iterator_t<View> >,
+        re_std::internal::no_cache>::type begin_cache;
+
     /**
-     * @brief Returns the base as the range this view's iterators walk, which
-     *        begin() needs on a const view as well.
+     * @brief Looks for the begin, and keeps it.
      *
-     * @return the base, not const.
+     * @return the iterator.
      */
-    RE_STD_CONSTEXPR
-    View& m_range() const
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP20
+    iterator_t<View>
+    begin_by(
+        true_type
+    )
     {
-        return const_cast<View&>(m_base);
+        if (!m_begin.has_value())
+        {
+            m_begin.emplace(ranges::next(ranges::begin(m_base),
+                                         m_count,
+                                         ranges::end(m_base)));
+        }
+
+        return *m_begin;
     }
 
-    View            m_base;
-    difference_type m_count;
+    /**
+     * @brief Goes to the begin.
+     *
+     * @return the iterator.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<View>
+    begin_by(
+        false_type
+    )
+    {
+        return begin_of(re_std::internal::is_dropped_at_once<View>());
+    }
 
-    // m_cache
-    //   variable: the position begin() found. Mutable, so that begin() const
-    // can fill it; it does not travel with a copy of the view, whose base may
-    // hold its elements in itself.
-    mutable internal::non_propagating_cache<iterator_t<View> > m_cache;
+    /**
+     * @brief Goes there in one step.
+     *
+     * @return the iterator.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<View>
+    begin_of(
+        true_type
+    )
+    {
+        const range_difference_t<View> all =
+            static_cast<range_difference_t<View> >(ranges::size(m_base));
+
+        return (ranges::begin(m_base) + ( (all < m_count) ? all : m_count ));
+    }
+
+    /**
+     * @brief Goes there element by element.
+     *
+     * @return the iterator.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<View>
+    begin_of(
+        false_type
+    )
+    {
+        return ranges::next(ranges::begin(m_base),
+                            m_count,
+                            ranges::end(m_base));
+    }
+
+    /**
+     * @brief Gives the number of elements that are left.
+     *
+     * @param[in] _size  how many the view has.
+     * @return how many are left.
+     */
+    template<typename Size>
+    RE_STD_CONSTEXPR
+    Size
+    rest_of(
+        Size _size
+    ) const
+    {
+        return ( (_size < static_cast<Size>(m_count))
+                 ? static_cast<Size>(0)
+                 : static_cast<Size>(_size - static_cast<Size>(m_count)) );
+    }
+
+    View                     m_base;
+    range_difference_t<View> m_count;
+    begin_cache              m_begin;
 };
 
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-//==============================================================================
-// 2.  DROP_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-//==============================================================================
+template<typename Range>
+drop_view(
+    Range&&,
+    range_difference_t<Range>
+) -> drop_view<views::all_t<Range> >;
+
+#endif
+
+}  // ranges
+
+using ranges::drop_view;
+
+// enable_borrowed_range<drop_view<View> >
+//   trait: as the view's own that it is made of.
+template<typename View>
+struct enable_borrowed_range<ranges::drop_view<View> >
+    : internal::is_borrowing<View>
+{};
 
 namespace internal
 {
 
-// drop_closure
-//   class: the bound form of views::drop. Holds a count and, when
-// invoked, constructs a drop_view directly.
-template<typename N>
-struct drop_closure : range_adaptor_closure<drop_closure<N> >
-{
-    /**
-     * @brief Constructs the closure with a value-initialized count.
-     */
-    RE_STD_CONSTEXPR
-    drop_closure()
-        : m_count()
-    {}
-
-    /**
-     * @brief Constructs the closure holding _n.
-     *
-     * @param[in] _n  the number of elements to drop.
-     */
-    RE_STD_CONSTEXPR explicit
-    drop_closure(
-        N _n
-    )
-        : m_count(_n)
-    {}
-
-    /**
-     * @brief Drops the held count of elements from the front of _r.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @return a drop_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    drop_view<typename internal::all_dispatch<R>::type> operator()(
-        R&& _r
-    ) const
+    // drop_fn
+    //   struct: views::drop.
+    struct drop_fn
     {
-        typedef typename internal::all_dispatch<R>::type view_type;
-        typedef typename iterator_traits<
-                              iterator_t<typename remove_reference<R>::type>
-                          >::difference_type             diff_type;
+        /**
+         * @brief Makes a view of what is left of a range after its first
+         *        elements.
+         *
+         * @param[in] _range  the range, forwarded.
+         * @param[in] _count  how many elements to leave out.
+         * @return the view: the range itself, shortened, where that can be, as
+         *         for take.
+         */
+        template<typename Range,
+                 typename Given,
+                 typename enable_if<
+                     conjunction<
+                         is_viewable_range<Range>,
+                         is_convertible<Given,
+                                        range_count_of<Range> > >::value,
+                     int>::type = 0>
+        RE_STD_CONSTEXPR_CPP14
+        typename drop_made<Range>::type
+        operator()(
+            Range&& _range,
+            Given&& _count
+        ) const
+        {
+            return drop_made<Range>::rest(
+                re_std::forward<Range>(_range),
+                static_cast<ranges::range_difference_t<Range> >(
+                    re_std::forward<Given>(_count)));
+        }
 
-        return drop_view<view_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<diff_type>(m_count)
-        );
-    }
-
-    N m_count;
-};
+        /**
+         * @brief Keeps the number, for a range that comes after a |.
+         *
+         * @param[in] _count  how many elements to leave out.
+         * @return the closure.
+         */
+        template<typename Given,
+                 typename enable_if<
+                     is_constructible<typename decay<Given>::type,
+                                      Given>::value,
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        adaptor_bound_to<drop_fn, Given>
+        operator()(
+            Given&& _count
+        ) const
+        {
+            return adaptor_bound_to<drop_fn, Given>(
+                in_place,
+                re_std::forward<Given>(_count));
+        }
+    };
 
 }  // internal
 
-
-//==============================================================================
-// 3.  VIEWS::DROP
-//==============================================================================
+namespace ranges
+{
 
 namespace views
 {
-    /**
-     * @brief Drops the first _n elements of _r, as views::drop does.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @param[in] _n  the number of elements to drop; not negative.
-     * @return a drop_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    drop_view<typename internal::all_dispatch<R>::type>
-    drop(
-        R&& _r,
-        typename iterator_traits<
-                     iterator_t<typename remove_reference<R>::type>
-                 >::difference_type                                     _n
-    )
-    {
-        typedef typename internal::all_dispatch<R>::type view_type;
 
-        return drop_view<view_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            _n
-        );
-    }
+    // drop
+    //   object: makes a view of what is left after the first elements of a
+    // range.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::drop_fn drop{};
 
-    /**
-     * @brief Binds _n for a pipe: r | views::drop(_n) drops the first _n
-     *        elements of r.
-     *
-     * @param[in] _n  the number of elements to drop.
-     * @return a closure that drops from the range it is applied to.
-     */
-    template<typename N>
-    RE_STD_CONSTEXPR_INLINE
-    internal::drop_closure<typename decay<N>::type>
-    drop(
-        N&& _n
-    )
-    {
-        return internal::drop_closure<typename decay<N>::type>(
-            static_cast<N&&>(_n)
-        );
-    }
-}  // namespace views
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

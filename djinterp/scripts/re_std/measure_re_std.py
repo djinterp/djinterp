@@ -78,6 +78,10 @@ PRELUDE = r'''
 #include <string>
 #include <typeinfo>
 #include <vector>
+#if __cplusplus >= 202002L
+#include <algorithm>
+#include <ranges>
+#endif
 #define OK(...) do { if (!(__VA_ARGS__)) { std::printf("%s\n", #__VA_ARGS__); \
     std::exit(3); } } while (0)
 struct pos { bool operator()(int i) const { return i > 0; } };

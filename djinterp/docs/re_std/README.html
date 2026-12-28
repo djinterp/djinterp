@@ -245,8 +245,9 @@ fa5de1993 with <code>&lt;random&gt;</code>,
 <code>&lt;deque&gt;</code>, <code>&lt;stack&gt;</code>,
 <code>&lt;queue&gt;</code>, <code>&lt;set&gt;</code>,
 <code>&lt;map&gt;</code>, <code>&lt;memory_resource&gt;</code> and
-<code>ranges::to</code> added and
-<code>&lt;chrono&gt;</code> extended, with GCC 13.3 and Clang 18.1. The
+<code>&lt;generator&gt;</code> added, <code>&lt;chrono&gt;</code>
+extended and <code>&lt;ranges&gt;</code> made anew, with GCC 13.3 and
+Clang 18.1. The
 numbers here and on the two generated pages come from
 <code>scripts/re_std/measure_re_std.py</code>.</p>
 </blockquote>
@@ -274,18 +275,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>1062 in 58 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>1089 in 59 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>448 declare something at C++98, 534 from C++11, 61 from C++20</td>
+<td>446 declare something at C++98, 562 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1416 rows in 56 headers; 1402 work, 644 of them at C++98; 106 of the
-1402 have a noted fault or difference</td>
+<td>1428 rows in 57 headers; 1419 work, 645 of them at C++98; 103 of the
+1419 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -299,7 +300,8 @@ too</td>
 <code>&lt;set&gt;</code>, <code>&lt;map&gt;</code>,
 <code>&lt;memory_resource&gt;</code>,
 <code>function</code>, the smart pointers,
-the views of <code>&lt;ranges&gt;</code> and its <code>to</code>,
+<code>&lt;ranges&gt;</code>, <code>&lt;generator&gt;</code>,
+<code>&lt;span&gt;</code>,
 <code>&lt;utility&gt;</code>, <code>&lt;tuple&gt;</code>,
 <code>basic_streambuf</code>,
 <code>&lt;string_view&gt;</code>, <code>optional</code>,
@@ -326,7 +328,7 @@ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>917; 907 work at C++23 with GCC and 905 with Clang</td>
+<td>981; 973 work at C++23 with GCC and 971 with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -337,8 +339,20 @@ page</a>. The ones to know before writing code against re_std:</p>
 <li><code>any_cast&lt;T&gt;(&amp;a)</code> and
 <code>any_cast&lt;T&amp;&gt;(a)</code> are refused, by design, for the
 types <code>any</code> keeps converted in its small buffer.</li>
-<li><code>&lt;ranges&gt;</code>'s names are split between
-<code>re_std::</code> and <code>re_std::ranges::</code>.</li>
+<li><code>&lt;ranges&gt;</code> is C++26's from C++11 on, in
+<code>re_std::ranges::</code> and <code>re_std::views::</code>. From
+C++20 on std's algorithms and views take what re_std's views give, and
+re_std's take std's: <code>std::ranges::sort(re_std::views::zip(a,
+b))</code> sorts two arrays by the first. Below C++14, where no variable
+is a template, the few adaptors that are asked for by a type or a number
+are functions: <code>range | views::elements&lt;0&gt;()</code>.</li>
+<li>A range is asked by a class: <code>re_std::range&lt;T&gt;::value</code>
+at every level, and by the concept <code>re_std::ranges::range</code> from
+C++20 on.</li>
+<li>A <code>span</code> and a <code>string_view</code> are made of any
+range whose elements lie side by side. That a view of a
+<code>std::vector</code> is one is known from C++20 on, when its
+iterators say so; the vector itself is taken at every level.</li>
 <li><code>swap</code>, <code>begin</code>, <code>end</code>,
 <code>size</code> and the rest of their family give way to std's where a
 call finds both. So <code>using std::swap; swap(a, b);</code>, which is
@@ -438,9 +452,12 @@ else.</li>
 <li>A <code>re_std::pair</code>, or a <code>re_std::tuple</code>, of
 things that are assigned trivially, as numbers are, is trivially
 copyable from C++20, where std's is not.</li>
-<li>std's <code>ranges::subrange</code> does not stand for a pair or for
-a <code>re_std::tuple</code>, and re_std's own <code>subrange</code> is
-none yet.</li>
+<li>re_std's <code>subrange</code> stands for a pair and for a tuple of
+its two iterators, of re_std's; std's stands for none of them.</li>
+<li>A <code>generator</code> keeps its state where the allocator that
+follows an <code>allocator_arg</code> says. GCC then warns of the
+program's coroutine, <code>-Wmismatched-new-delete</code>: the warning is
+wrong.</li>
 <li>An element of a <code>re_std::map</code> is a
 <code>re_std::pair</code>. It is taken apart by a structured binding, but
 it is not made of a <code>std::pair</code>, and a

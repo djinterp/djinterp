@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/iterator/std_iterator_tags.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_TAGS_HPP
@@ -41,14 +41,11 @@
 #include <iterator>  // input_iterator_tag ... contiguous_iterator_tag
 // re_std
 #include "./bidirectional_iterator_tag.hpp"  // bidirectional_iterator_tag
+#include "./contiguous_iterator_tag.hpp"     // contiguous_iterator_tag
 #include "./forward_iterator_tag.hpp"        // forward_iterator_tag
 #include "./input_iterator_tag.hpp"          // input_iterator_tag
 #include "./output_iterator_tag.hpp"         // output_iterator_tag
 #include "./random_access_iterator_tag.hpp"  // random_access_iterator_tag
-
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
-    #include "./contiguous_iterator_tag.hpp"  // contiguous_iterator_tag
-#endif
 
 
 namespace re_std
@@ -77,13 +74,14 @@ namespace internal
     //   type: that of one that goes any distance in a step.
     typedef std::random_access_iterator_tag std_random_access_tag;
 
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
-
     // std_contiguous_tag
-    //   type: that of one whose elements lie side by side.
-    typedef std::contiguous_iterator_tag std_contiguous_tag;
-
-#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+    //   type: that of one whose elements lie side by side: re_std's own below
+    // C++20, where std has none.
+    #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        typedef std::contiguous_iterator_tag std_contiguous_tag;
+    #else
+        typedef contiguous_iterator_tag std_contiguous_tag;
+    #endif
 
     // std_tag_of
     //   trait: std's tag for one of re_std's; any other tag itself. An iterator

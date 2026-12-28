@@ -1,18 +1,15 @@
 /*******************************************************************************
 * djinterp [re_std]                                        as_writable_bytes.hpp
 *
-* free function as_writable_bytes:
-*   Reinterprets a span over non-const elements as a writable span of
-* bytes. Mirrors std::as_writable_bytes (C++20), back-ported to C++17
-* (the lowest tier with std::byte). Constrained to non-const element
-* types via re_std::is_const, matching std.
-*
-*   Not constexpr on any tier (reinterpret_cast).
+* as_writable_bytes:
+*   The bytes of the elements of a span, to be written to: not where they are
+* const or volatile. Of std::byte, which C++17 brought; and never in a constant
+* expression, since the elements are looked at as what they are not.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <span> at once: it
-* includes each header of its folder, span/.
+*   Include this header for re_std::as_writable_bytes, part of re_std's <span>;
+* it needs C++17 or later.
 *
 * OPTIONS
 * -------
@@ -27,8 +24,8 @@
 * requires:  C++17 <--> C++26
 * path:      /inc/re_std/cpp/span/as_writable_bytes.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_AS_WRITABLE_BYTES_HPP
@@ -41,42 +38,46 @@
 
 // std
 #include <cstddef>  // size_t, byte
-
-#include "../type_traits/type_traits.hpp"           // enable_if, is_const
-#include "./dynamic_extent.hpp"                     // dynamic_extent
-#include "./span.hpp"                               // span
+// re_std
+#include "../type_traits/type_traits.hpp"  // conditional, enable_if, is_...
+#include "./dynamic_extent.hpp"            // dynamic_extent
+#include "./span.hpp"                      // span
 
 
 namespace re_std
 {
 
-    /**
-     * @brief Views the elements of _s as writable bytes; not for a span of
-     *        const elements.
-     *
-     * @param[in] _s  the span.
-     * @return a span of std::byte over _s's storage, its extent as as_bytes
-     *         gives.
-     */
-    template<typename Type,
-             std::size_t Extent,
-             typename re_std::enable_if<!re_std::is_const<Type>::value,
-                                       int>::type = 0>
-    span<std::byte,
-         (Extent == dynamic_extent ? dynamic_extent
-                                    : sizeof(Type) * Extent)>
-    as_writable_bytes(
-        span<Type, Extent> _s
-    ) noexcept
-    {
-        return span<std::byte,
-                    (Extent == dynamic_extent
-                         ? dynamic_extent
-                         : sizeof(Type) * Extent)>(
-            reinterpret_cast<std::byte*>(_s.data()), _s.size_bytes());
-    }
+/**
+ * @brief Gives the bytes of the elements of a span, to be written to.
+ *
+ * @param[in] _span  the span.
+ * @return a span of them, which says in its type how many they are where the
+ *         other does.
+ */
+template<typename    Type,
+         std::size_t Extent,
+         typename enable_if<
+             ( (!is_const<Type>::value) &&
+               (!is_volatile<Type>::value) ),
+             int>::type = 0>
+inline span<std::byte,
+     ( (Extent == dynamic_extent)
+       ? dynamic_extent
+       : (sizeof(Type) * Extent) )>
+as_writable_bytes(
+    span<Type, Extent> _span
+) RE_STD_NOEXCEPT
+{
+    return span<std::byte,
+                ( (Extent == dynamic_extent)
+                  ? dynamic_extent
+                  : (sizeof(Type) * Extent) )>(
+        reinterpret_cast<std::byte*>(_span.data()),
+        _span.size_bytes());
+}
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
 

@@ -1,49 +1,21 @@
 /*******************************************************************************
 * djinterp [re_std]                                            ranges_access.hpp
 *
-* ranges access CPO header:
-*   Provides the C++20 ranges::begin / end / cbegin / cend / rbegin /
-* rend / crbegin / crend / size / ssize / empty / data / cdata
-* customisation point objects (niebloids). All 13 live in the
-* nested namespace re_std::ranges:: to avoid colliding with the
-* existing flat-namespace re_std::begin et al. ordinary-template
-* overloads shipped in <iterator>.
-*
-*   FILE ORGANISATION:
-*   This is a single-file batch for all 13 CPOs — a deliberate
-* deviation from re_std's usual one-file-per-symbol convention. The
-* CPOs share design heavily (priority-based dispatch with poison-
-* pill ADL discovery) and the cross-references between them (cbegin
-* uses begin; ssize uses size; empty uses size and begin/end; data
-* uses begin) would otherwise force ~13 small files to all
-* #include one another.
-*
-*   DISPATCH PATTERN (per CPO):
-*   Each ranges:: CPO is a function-object whose operator() routes
-* through a chain of priority-tagged impl overloads:
-*   priority<3>  — array specialisation (when applicable)
-*   priority<2>  — member function call (r.begin() / r.size() / ...)
-*   priority<1>  — ADL-found free function (begin(r) / size(r) / ...)
-*   priority<0>  — computed fallback (e.g. ranges::size from end - begin)
-*
-*   The dispatcher namespace declares a deleted poison-pill version
-* of the looked-up name (e.g. void begin() = delete;) so that the
-* unqualified call inside priority<1> uses ADL augmentation rather
-* than recursing into the CPO itself.
-*
-*   PORTABILITY:
-*   - C++11+; uses trailing-return-types throughout.
-*   - C++17+ uses inline-constexpr CPO instances; C++11/14 use
-*     static-constexpr instances (the same pattern as iter_move).
+* ranges::begin, end, rbegin, rend, size, ssize, empty, data and reserve_hint:
+*   Function objects that find what a range says of itself, as std's do: by a
+* member, by a function in its namespace, or by what else it has. An array has
+* them all. What gives an iterator does so for a range that outlives the call
+* alone: an lvalue, or one whose iterators are good without it.
+*   They cannot be found by a type's namespace, and are not the function
+* templates re_std::begin and its kin, which take whatever has a member of the
+* name.
+*   ranges::cbegin and the others that look at a range as a const one are in
+* ranges_const_access.hpp.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::ranges::begin, re_std::ranges::end,
-* re_std::ranges::size, re_std::ranges::ssize, re_std::ranges::empty,
-* re_std::ranges::data, re_std::ranges::cbegin, re_std::ranges::cend,
-* re_std::ranges::rbegin, re_std::ranges::rend, re_std::ranges::crbegin,
-* re_std::ranges::crend and re_std::ranges::cdata, part of re_std's <ranges>; it
-* needs C++11 or later.
+*   Include this header for re_std::ranges::begin and the others, part of
+* re_std's <ranges>, and of <iterator>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -58,33 +30,21 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/ranges_access.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  PRIORITY HIERARCHY (SHARED)
-    ---------------------------
-2.  RANGES::BEGIN
+1.  WHAT IS LOOKED FOR
+    ------------------
+2.  BEGIN AND END
     -------------
-3.  RANGES::END
+3.  SIZE, EMPTY AND DATA
+    --------------------
+4.  THE OBJECTS
     -----------
-4.  RANGES::SIZE
-    ------------
-5.  RANGES::SSIZE (SIGNED SIZE)
-    ---------------------------
-6.  RANGES::EMPTY
-    -------------
-7.  RANGES::DATA
-    ------------
-8.  RANGES::CBEGIN  /  RANGES::CEND
-    -------------------------------
-9.  RANGES::RBEGIN  /  RANGES::REND
-    -------------------------------
-10.  RANGES::CRBEGIN  /  RANGES::CREND  /  RANGES::CDATA
-     ---------------------------------------------------
 */
 
 #ifndef RE_STD_RANGES_ACCESS_HPP
@@ -96,1005 +56,1195 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>  // std::size_t, std::ptrdiff_t
-
-#include "../type_traits/type_traits.hpp"        // make_signed, decay,
-                                                 // enable_if, is_same
-#include "../iterator/iterator_traits.hpp"       // iterator_traits
-#include "../iterator/reverse_iterator.hpp"      // reverse_iterator, operator
-#include "../iterator/basic_const_iterator.hpp"  // basic_const_iterator
+#include <cstddef>  // size_t, ptrdiff_t
+// re_std
+#include "../iterator/iter_difference_t.hpp"  // iter_difference_t
+#include "../iterator/iterator_checks.hpp"   // is_any_iterator, is_sentinel_for
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator
+#include "../memory/to_address.hpp"          // to_address
+#include "../type_traits/type_traits.hpp"    // decay, enable_if, is_...
+#include "../utility/declval.hpp"            // declval
+#include "./disable_sized_range.hpp"         // is_size_disabled
+#include "./enable_borrowed_range.hpp"       // is_borrowing
 
 
 namespace re_std
 {
-namespace ranges
-{
-
-
-//==============================================================================
-// 1.  PRIORITY HIERARCHY (SHARED)
-//==============================================================================
 
 namespace internal
 {
 
-    // priority<N>
-    //   struct: an overload rank: priority<N> converts to every lower one, so
-    // the overload taking the highest rank wins.
-    template<int N>
-    struct priority : priority<N - 1>
+
+//==============================================================================
+// 1.  WHAT IS LOOKED FOR
+//==============================================================================
+
+    // access_level
+    //   struct: one of several ways to answer, the greater first.
+    template<int Level>
+    struct access_level
+        : access_level<Level - 1>
     {};
 
-    // priority<0>
-    //   struct: the lowest rank, which every priority<N> converts to.
+    // access_level<0>
+    //   struct: the last one.
     template<>
-    struct priority<0>
+    struct access_level<0>
     {};
-}
 
+    // is_borrowed_access
+    //   trait: whether what is asked of a Range is good for longer than the
+    // call: where it is an lvalue, or a range whose iterators outlive it.
+    template<typename Range>
+    struct is_borrowed_access
+        : integral_constant<bool,
+              ( (is_lvalue_reference<Range>::value) ||
+                (is_borrowing<typename remove_cv<Range>::type>::value) )>
+    {};
 
-//==============================================================================
-// 2.  RANGES::BEGIN
-//==============================================================================
+    // is_looked_up
+    //   trait: whether functions are looked for by a type's namespace: for a
+    // class, a union or an enumeration, and no pointer to one.
+    template<typename Type,
+             typename Bare = typename remove_reference<Type>::type>
+    struct is_looked_up
+        : integral_constant<bool,
+              ( (is_class<Bare>::value)  ||
+                (is_union<Bare>::value)  ||
+                (is_enum<Bare>::value) )>
+    {};
 
-namespace begin_fn
+    // is_kept_quietly
+    //   trait: whether what a call gives is kept without a throw: where it is
+    // an object it is the one that is kept; where it is a reference it is
+    // copied.
+    template<typename Given>
+    struct is_kept_quietly
+        : disjunction<
+              negation<is_reference<Given> >,
+              is_nothrow_constructible<typename decay<Given>::type, Given> >
+    {};
+
+    // iterator_answered
+    //   type: an Iter, if it is an iterator.
+    template<typename Iter>
+    using iterator_answered = typename enable_if<
+        is_any_iterator<typename decay<Iter>::type>::value,
+        typename decay<Iter>::type>::type;
+
+    // sentinel_answered
+    //   type: a Sent, if it is a sentinel for an Iter.
+    template<typename Sent,
+             typename Iter>
+    using sentinel_answered = typename enable_if<
+        is_sentinel_for<typename decay<Sent>::type, Iter>::value,
+        typename decay<Sent>::type>::type;
+
+    // size_answered
+    //   type: a Size, if it is an integer's type.
+    template<typename Size>
+    using size_answered = typename enable_if<
+        ( (is_integral<typename decay<Size>::type>::value) &&
+          (!is_same<typename decay<Size>::type, bool>::value) ),
+        typename decay<Size>::type>::type;
+
+namespace access_begin_found
 {
-    // a poison pill: the unqualified begin(_r) call below finds a begin
-    // by argument-dependent lookup only, never the ranges::begin object
-    // in the namespace around this one
-    void begin() = delete;
+
+    // a function of this name that is found by its place alone is no answer
+    template<typename Type>
+    void begin(Type&, access_level<0>) = delete;
+
+    // found
+    //   type: what the begin that a Range's namespace has gives.
+    template<typename Range>
+    using found = decltype(begin(re_std::declval<Range&>()));
 
     /**
-     * @brief Gives an array's first element's address. The overload taken
-     *        first.
+     * @brief Calls the begin that is found.
      *
-     * @param[in] _arr  the array.
-     * @return the array itself, decayed to a pointer.
+     * @param[in] _range  the range.
+     * @return what it gives.
      */
-    template<typename T,
-             std::size_t N>
-    RE_STD_CONSTEXPR_INLINE
-    T*
-    impl(
-        T (&_arr)[N],
-        internal::priority<3>
-    ) RE_STD_NOEXCEPT
-    {
-        return _arr + 0;
-    }
-
-    /**
-     * @brief Gives the range's own begin(). Taken where the range has one and
-     *        is not an array.
-     *
-     * @param[in] _r  the range.
-     * @return _r.begin().
-     */
-    template<typename R>
+    template<typename Range>
     RE_STD_CONSTEXPR_INLINE
     auto
-    impl(
-        R&& _r,
-        internal::priority<2>
-    ) -> decltype(static_cast<R&&>(_r).begin())
+    call(
+        Range& _range
+    ) noexcept(noexcept(begin(_range)))
+        -> found<Range>
     {
-        return static_cast<R&&>(_r).begin();
+        return begin(_range);
     }
+
+}  // access_begin_found
+
+namespace access_end_found
+{
+
+    // a function of this name that is found by its place alone is no answer
+    template<typename Type>
+    void end(Type&, access_level<0>) = delete;
+
+    // found
+    //   type: what the end that a Range's namespace has gives.
+    template<typename Range>
+    using found = decltype(end(re_std::declval<Range&>()));
 
     /**
-     * @brief Gives the begin() argument-dependent lookup finds for the range.
-     *        Taken last.
+     * @brief Calls the end that is found.
      *
-     * @param[in] _r  the range.
-     * @return begin(_r).
+     * @param[in] _range  the range.
+     * @return what it gives.
      */
-    template<typename R>
+    template<typename Range>
     RE_STD_CONSTEXPR_INLINE
     auto
-    impl(
-        R&& _r,
-        internal::priority<1>
-    ) -> decltype(begin(static_cast<R&&>(_r)))
+    call(
+        Range& _range
+    ) noexcept(noexcept(end(_range)))
+        -> found<Range>
     {
-        return begin(static_cast<R&&>(_r));
+        return end(_range);
     }
 
-    // fn
-    //   struct: the function object behind ranges::begin.
-    struct fn
+}  // access_end_found
+
+namespace access_rbegin_found
+{
+
+    // a function of this name that is found by its place alone is no answer
+    template<typename Type>
+    void rbegin(Type&, access_level<0>) = delete;
+
+    // found
+    //   type: what the rbegin that a Range's namespace has gives.
+    template<typename Range>
+    using found = decltype(rbegin(re_std::declval<Range&>()));
+
+    /**
+     * @brief Calls the rbegin that is found.
+     *
+     * @param[in] _range  the range.
+     * @return what it gives.
+     */
+    template<typename Range>
+    RE_STD_CONSTEXPR_INLINE
+    auto
+    call(
+        Range& _range
+    ) noexcept(noexcept(rbegin(_range)))
+        -> found<Range>
     {
+        return rbegin(_range);
+    }
+
+}  // access_rbegin_found
+
+namespace access_rend_found
+{
+
+    // a function of this name that is found by its place alone is no answer
+    template<typename Type>
+    void rend(Type&, access_level<0>) = delete;
+
+    // found
+    //   type: what the rend that a Range's namespace has gives.
+    template<typename Range>
+    using found = decltype(rend(re_std::declval<Range&>()));
+
+    /**
+     * @brief Calls the rend that is found.
+     *
+     * @param[in] _range  the range.
+     * @return what it gives.
+     */
+    template<typename Range>
+    RE_STD_CONSTEXPR_INLINE
+    auto
+    call(
+        Range& _range
+    ) noexcept(noexcept(rend(_range)))
+        -> found<Range>
+    {
+        return rend(_range);
+    }
+
+}  // access_rend_found
+
+namespace access_size_found
+{
+
+    // a function of this name that is found by its place alone is no answer
+    template<typename Type>
+    void size(Type&, access_level<0>) = delete;
+
+    // found
+    //   type: what the size that a Range's namespace has gives.
+    template<typename Range>
+    using found = decltype(size(re_std::declval<Range&>()));
+
+    /**
+     * @brief Calls the size that is found.
+     *
+     * @param[in] _range  the range.
+     * @return what it gives.
+     */
+    template<typename Range>
+    RE_STD_CONSTEXPR_INLINE
+    auto
+    call(
+        Range& _range
+    ) noexcept(noexcept(size(_range)))
+        -> found<Range>
+    {
+        return size(_range);
+    }
+
+}  // access_size_found
+
+namespace access_reserve_hint_found
+{
+
+    // a function of this name that is found by its place alone is no answer
+    template<typename Type>
+    void reserve_hint(Type&, access_level<0>) = delete;
+
+    // found
+    //   type: what the reserve_hint that a Range's namespace has gives.
+    template<typename Range>
+    using found = decltype(reserve_hint(re_std::declval<Range&>()));
+
+    /**
+     * @brief Calls the reserve_hint that is found.
+     *
+     * @param[in] _range  the range.
+     * @return what it gives.
+     */
+    template<typename Range>
+    RE_STD_CONSTEXPR_INLINE
+    auto
+    call(
+        Range& _range
+    ) noexcept(noexcept(reserve_hint(_range)))
+        -> found<Range>
+    {
+        return reserve_hint(_range);
+    }
+
+}  // access_reserve_hint_found
+
+
+//==============================================================================
+// 2.  BEGIN AND END
+//==============================================================================
+
+    // access_begin
+    //   struct: ranges::begin.
+    struct access_begin
+    {
+    private:
         /**
-         * @brief Returns the range's begin, as ranges::begin does: the first of
-         *        the overloads below that applies.
+         * @brief The first element of an array.
          *
-         * @param[in] _r  the range.
-         * @return its begin iterator.
+         * @param[in] _range  the range.
+         * @return a pointer to it.
          */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        template<typename    Type,
+                 std::size_t Extent>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Type (&_range)[Extent],
+            access_level<3>
+        ) RE_STD_NOEXCEPT
+            -> Type*
         {
-            return impl(static_cast<R&&>(_r),
-                        internal::priority<3>());
+            return _range + 0;
+        }
+
+        /**
+         * @brief The first element of an array without a bound.
+         *
+         * @param[in] _range  the range.
+         * @return a pointer to it.
+         */
+        template<typename Array,
+                 typename enable_if<
+                     ( (is_array<Array>::value) &&
+                       (extent<Array>::value == 0) ),
+                     int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Array& _range,
+            access_level<3>
+        ) RE_STD_NOEXCEPT
+            -> typename remove_extent<Array>::type*
+        {
+            return _range + 0;
+        }
+
+        /**
+         * @brief By the range's own begin.
+         *
+         * @param[in] _range  the range.
+         * @return an iterator.
+         */
+        template<typename Range,
+                 typename enable_if<!is_array<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<2>
+        ) noexcept(
+            ( (noexcept(_range.begin())) &&
+              (is_kept_quietly<decltype(_range.begin())>::value) ))
+            -> iterator_answered<decltype(_range.begin())>
+        {
+            return _range.begin();
+        }
+
+        /**
+         * @brief By the begin that is found by the range's namespace.
+         *
+         * @param[in] _range  the range.
+         * @return an iterator.
+         */
+        template<typename Range,
+                 typename enable_if<is_looked_up<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<1>
+        ) noexcept(
+            ( (noexcept(access_begin_found::call(_range))) &&
+              (is_kept_quietly<
+                  decltype(access_begin_found::call(_range))>::value) ))
+            -> iterator_answered<access_begin_found::found<Range> >
+        {
+            return access_begin_found::call(_range);
+        }
+
+    public:
+        /**
+         * @brief Gives an iterator to the first element of a range.
+         *
+         * @param[in] _range  the range.
+         * @return the iterator.
+         */
+        template<typename Range,
+                 typename enable_if<is_borrowed_access<Range>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR
+        auto
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(way(_range, access_level<3>())))
+            -> decltype(way(_range, access_level<3>()))
+        {
+            return way(_range,
+                       access_level<3>());
         }
     };
-}
 
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR begin_fn::fn begin = begin_fn::fn();
-#else
-static RE_STD_CONSTEXPR begin_fn::fn begin = begin_fn::fn();
-#endif
-
-
-//==============================================================================
-// 3.  RANGES::END
-//==============================================================================
-
-namespace end_fn
-{
-    // the poison pill, as in begin_fn
-    void end() = delete;
-
-    /**
-     * @brief Gives the address one past an array's last element. The overload
-     *        taken first.
-     *
-     * @param[in] _arr  the array.
-     * @return the array plus its bound.
-     */
-    template<typename T,
-             std::size_t N>
-    RE_STD_CONSTEXPR_INLINE
-    T*
-    impl(
-        T (&_arr)[N],
-        internal::priority<3>
-    ) RE_STD_NOEXCEPT
+    // access_end
+    //   struct: ranges::end.
+    struct access_end
     {
-        return _arr + N;
-    }
-
-    /**
-     * @brief Gives the range's own end(). Taken where the range has one and is
-     *        not an array.
-     *
-     * @param[in] _r  the range.
-     * @return _r.end().
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<2>
-    ) -> decltype(static_cast<R&&>(_r).end())
-    {
-        return static_cast<R&&>(_r).end();
-    }
-
-    /**
-     * @brief Gives the end() argument-dependent lookup finds for the range.
-     *        Taken last.
-     *
-     * @param[in] _r  the range.
-     * @return end(_r).
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<1>
-    ) -> decltype(end(static_cast<R&&>(_r)))
-    {
-        return end(static_cast<R&&>(_r));
-    }
-
-    // fn
-    //   struct: the function object behind ranges::end.
-    struct fn
-    {
+    private:
         /**
-         * @brief Returns the range's end, as ranges::end does: the first of the
-         *        overloads below that applies.
+         * @brief The end of an array.
          *
-         * @param[in] _r  the range.
-         * @return its end, an iterator or a sentinel.
+         * @param[in] _range  the range.
+         * @return a pointer past its last element.
          */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        template<typename    Type,
+                 std::size_t Extent>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Type (&_range)[Extent],
+            access_level<3>
+        ) RE_STD_NOEXCEPT
+            -> Type*
         {
-            return impl(static_cast<R&&>(_r),
-                        internal::priority<3>());
+            return _range + Extent;
+        }
+
+        /**
+         * @brief By the range's own end.
+         *
+         * @param[in] _range  the range.
+         * @return a sentinel.
+         */
+        template<typename Range,
+                 typename enable_if<!is_array<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<2>
+        ) noexcept(
+            ( (noexcept(_range.end())) &&
+              (is_kept_quietly<decltype(_range.end())>::value) ))
+            -> sentinel_answered<
+                   decltype(_range.end()),
+                   decltype(access_begin()(_range))>
+        {
+            return _range.end();
+        }
+
+        /**
+         * @brief By the end that is found by the range's namespace.
+         *
+         * @param[in] _range  the range.
+         * @return a sentinel.
+         */
+        template<typename Range,
+                 typename enable_if<is_looked_up<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<1>
+        ) noexcept(
+            ( (noexcept(access_end_found::call(_range))) &&
+              (is_kept_quietly<
+                  decltype(access_end_found::call(_range))>::value) ))
+            -> sentinel_answered<
+                   access_end_found::found<Range>,
+                   decltype(access_begin()(_range))>
+        {
+            return access_end_found::call(_range);
+        }
+
+    public:
+        /**
+         * @brief Gives the end of a range.
+         *
+         * @param[in] _range  the range.
+         * @return an iterator, or a sentinel for one.
+         */
+        template<typename Range,
+                 typename enable_if<is_borrowed_access<Range>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR
+        auto
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(way(_range, access_level<3>())))
+            -> decltype(way(_range, access_level<3>()))
+        {
+            return way(_range,
+                       access_level<3>());
         }
     };
-}
 
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR end_fn::fn end = end_fn::fn();
-#else
-static RE_STD_CONSTEXPR end_fn::fn end = end_fn::fn();
-#endif
+    // access_reversed
+    //   type: a reverse_iterator, for a range that has an end of its iterators'
+    // own type, which go backwards.
+    template<typename Range,
+             typename Iter = decltype(access_begin()(
+                 re_std::declval<Range&>())),
+             typename Sent = decltype(access_end()(
+                 re_std::declval<Range&>()))>
+    using access_reversed = typename enable_if<
+        ( (is_same<Iter, Sent>::value) &&
+          (is_bidirectional_iterator<Iter>::value) ),
+        reverse_iterator<Iter> >::type;
 
-
-//==============================================================================
-// 4.  RANGES::SIZE
-//==============================================================================
-
-namespace size_fn
-{
-    // the poison pill, as in begin_fn
-    void size() = delete;
-
-    /**
-     * @brief Gives an array's bound. The overload taken first.
-     *
-     * @return N.
-     */
-    template<typename T,
-             std::size_t N>
-    RE_STD_CONSTEXPR_INLINE
-    std::size_t
-    impl(
-        T (&)[N],
-        internal::priority<3>
-    ) RE_STD_NOEXCEPT
+    // access_rbegin
+    //   struct: ranges::rbegin.
+    struct access_rbegin
     {
-        return N;
-    }
-
-    /**
-     * @brief Gives the range's own size(). Taken where the range has one and is
-     *        not an array.
-     *
-     * @param[in] _r  the range.
-     * @return _r.size().
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<2>
-    ) -> decltype(static_cast<R&&>(_r).size())
-    {
-        return static_cast<R&&>(_r).size();
-    }
-
-    /**
-     * @brief Gives the size() argument-dependent lookup finds for the range.
-     *
-     * @param[in] _r  the range.
-     * @return size(_r).
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<1>
-    ) -> decltype(size(static_cast<R&&>(_r)))
-    {
-        return size(static_cast<R&&>(_r));
-    }
-
-    /**
-     * @brief Gives the range's end minus its begin, where they can be
-     *        subtracted. Taken last.
-     *
-     * @param[in] _r  the range.
-     * @return the element count.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<0>
-    ) -> decltype(ranges::end(_r) - ranges::begin(_r))
-    {
-        return ranges::end(_r) - ranges::begin(_r);
-    }
-
-    // fn
-    //   struct: the function object behind ranges::size.
-    struct fn
-    {
+    private:
         /**
-         * @brief Returns the range's size, as ranges::size does: the first of
-         *        the overloads below that applies.
+         * @brief By the range's own rbegin.
          *
-         * @param[in] _r  the range.
-         * @return its element count, unsigned as the overload gives it.
+         * @param[in] _range  the range.
+         * @return an iterator.
          */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        template<typename Range,
+                 typename enable_if<!is_array<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<3>
+        ) noexcept(
+            ( (noexcept(_range.rbegin())) &&
+              (is_kept_quietly<decltype(_range.rbegin())>::value) ))
+            -> iterator_answered<decltype(_range.rbegin())>
         {
-            return impl(static_cast<R&&>(_r),
-                        internal::priority<3>());
+            return _range.rbegin();
+        }
+
+        /**
+         * @brief By the rbegin that is found by the range's namespace.
+         *
+         * @param[in] _range  the range.
+         * @return an iterator.
+         */
+        template<typename Range,
+                 typename enable_if<is_looked_up<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<2>
+        ) noexcept(
+            ( (noexcept(access_rbegin_found::call(_range))) &&
+              (is_kept_quietly<
+                  decltype(access_rbegin_found::call(_range))>::value) ))
+            -> iterator_answered<access_rbegin_found::found<Range> >
+        {
+            return access_rbegin_found::call(_range);
+        }
+
+        /**
+         * @brief By going backwards from its end.
+         *
+         * @param[in] _range  the range.
+         * @return an iterator.
+         */
+        template<typename Range>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<1>
+        ) noexcept(noexcept(access_reversed<Range>(access_end()(_range))))
+            -> access_reversed<Range>
+        {
+            return access_reversed<Range>(access_end()(_range));
+        }
+
+    public:
+        /**
+         * @brief Gives an iterator to the last element of a range, that goes
+         *        backwards.
+         *
+         * @param[in] _range  the range.
+         * @return the iterator.
+         */
+        template<typename Range,
+                 typename enable_if<is_borrowed_access<Range>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR
+        auto
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(way(_range, access_level<3>())))
+            -> decltype(way(_range, access_level<3>()))
+        {
+            return way(_range,
+                       access_level<3>());
         }
     };
-}
 
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR size_fn::fn size = size_fn::fn();
-#else
-static RE_STD_CONSTEXPR size_fn::fn size = size_fn::fn();
-#endif
-
-
-//==============================================================================
-// 5.  RANGES::SSIZE (SIGNED SIZE)
-//==============================================================================
-
-namespace ssize_fn
-{
-    // fn
-    //   struct: the function object behind ranges::ssize.
-    struct fn
+    // access_rend
+    //   struct: ranges::rend.
+    struct access_rend
     {
+    private:
         /**
-         * @brief Returns the range's size as a signed number, as ranges::ssize
-         *        does.
+         * @brief By the range's own rend.
          *
-         * @param[in] _r  the range.
-         * @return ranges::size(_r), converted to its signed type.
+         * @param[in] _range  the range.
+         * @return a sentinel.
          */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const
-            -> typename make_signed<
-                   typename decay<decltype(ranges::size(_r))>::type
-               >::type
+        template<typename Range,
+                 typename enable_if<!is_array<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<3>
+        ) noexcept(
+            ( (noexcept(_range.rend())) &&
+              (is_kept_quietly<decltype(_range.rend())>::value) ))
+            -> sentinel_answered<
+                   decltype(_range.rend()),
+                   decltype(access_rbegin()(_range))>
         {
-            typedef typename make_signed<
-                typename decay<decltype(ranges::size(_r))>::type
-            >::type signed_size_t;
+            return _range.rend();
+        }
 
-            return static_cast<signed_size_t>(ranges::size(_r));
+        /**
+         * @brief By the rend that is found by the range's namespace.
+         *
+         * @param[in] _range  the range.
+         * @return a sentinel.
+         */
+        template<typename Range,
+                 typename enable_if<is_looked_up<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<2>
+        ) noexcept(
+            ( (noexcept(access_rend_found::call(_range))) &&
+              (is_kept_quietly<
+                  decltype(access_rend_found::call(_range))>::value) ))
+            -> sentinel_answered<
+                   access_rend_found::found<Range>,
+                   decltype(access_rbegin()(_range))>
+        {
+            return access_rend_found::call(_range);
+        }
+
+        /**
+         * @brief By going backwards to its first element.
+         *
+         * @param[in] _range  the range.
+         * @return a sentinel.
+         */
+        template<typename Range>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<1>
+        ) noexcept(noexcept(access_reversed<Range>(access_begin()(_range))))
+            -> access_reversed<Range>
+        {
+            return access_reversed<Range>(access_begin()(_range));
+        }
+
+    public:
+        /**
+         * @brief Gives the end of a range that is gone through backwards.
+         *
+         * @param[in] _range  the range.
+         * @return an iterator, or a sentinel for one.
+         */
+        template<typename Range,
+                 typename enable_if<is_borrowed_access<Range>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR
+        auto
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(way(_range, access_level<3>())))
+            -> decltype(way(_range, access_level<3>()))
+        {
+            return way(_range,
+                       access_level<3>());
         }
     };
-}
-
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR ssize_fn::fn ssize = ssize_fn::fn();
-#else
-static RE_STD_CONSTEXPR ssize_fn::fn ssize = ssize_fn::fn();
-#endif
 
 
 //==============================================================================
-// 6.  RANGES::EMPTY
+// 3.  SIZE, EMPTY AND DATA
 //==============================================================================
 
-namespace empty_fn
-{
-    /**
-     * @brief Gives the range's own empty(), as a bool. The overload taken
-     *        first.
-     *
-     * @param[in] _r  the range.
-     * @return _r.empty().
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<3>
-    ) -> decltype(static_cast<bool>(static_cast<R&&>(_r).empty()))
-    {
-        return static_cast<bool>(static_cast<R&&>(_r).empty());
-    }
+    // as_unsigned_size
+    //   type: the unsigned type of a difference.
+    template<typename Difference>
+    using as_unsigned_size = typename make_unsigned<Difference>::type;
 
-    /**
-     * @brief Tests whether ranges::size of the range is 0, where it has a size.
-     *
-     * @param[in] _r  the range.
-     * @return true when the size is 0.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<2>
-    ) -> decltype(ranges::size(_r) == 0)
+    // access_size
+    //   struct: ranges::size.
+    struct access_size
     {
-        return ranges::size(_r) == 0;
-    }
-
-    /**
-     * @brief Tests whether the range's begin equals its end. Taken last.
-     *
-     * @param[in] _r  the range.
-     * @return true when they are equal.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<1>
-    ) -> decltype(static_cast<bool>(ranges::begin(_r) == ranges::end(_r)))
-    {
-        return static_cast<bool>(ranges::begin(_r) == ranges::end(_r));
-    }
-
-    // fn
-    //   struct: the function object behind ranges::empty.
-    struct fn
-    {
+    private:
         /**
-         * @brief Returns whether the range is empty, as ranges::empty does: the
-         *        first of the overloads below that applies.
+         * @brief How many elements an array has.
          *
-         * @param[in] _r  the range.
-         * @return true when it has no elements.
+         * @return how many.
          */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        template<typename    Type,
+                 std::size_t Extent>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Type (&)[Extent],
+            access_level<4>
+        ) RE_STD_NOEXCEPT
+            -> std::size_t
         {
-            return impl(static_cast<R&&>(_r),
-                        internal::priority<3>());
+            return Extent;
+        }
+
+        /**
+         * @brief By the range's own size.
+         *
+         * @param[in] _range  the range.
+         * @return how many.
+         */
+        template<typename Range,
+                 typename enable_if<
+                     ( (!is_array<Range>::value) &&
+                       (!is_size_disabled<
+                            typename remove_cv<Range>::type>::value) ),
+                     int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<3>
+        ) noexcept(
+            ( (noexcept(_range.size())) &&
+              (is_kept_quietly<decltype(_range.size())>::value) ))
+            -> size_answered<decltype(_range.size())>
+        {
+            return _range.size();
+        }
+
+        /**
+         * @brief By the size that is found by the range's namespace.
+         *
+         * @param[in] _range  the range.
+         * @return how many.
+         */
+        template<typename Range,
+                 typename enable_if<
+                     ( (is_looked_up<Range>::value) &&
+                       (!is_size_disabled<
+                            typename remove_cv<Range>::type>::value) ),
+                     int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<2>
+        ) noexcept(
+            ( (noexcept(access_size_found::call(_range))) &&
+              (is_kept_quietly<
+                  decltype(access_size_found::call(_range))>::value) ))
+            -> size_answered<access_size_found::found<Range> >
+        {
+            return access_size_found::call(_range);
+        }
+
+        /**
+         * @brief By the distance from its begin to its end.
+         *
+         * @param[in] _range  the range.
+         * @return how many.
+         */
+        template<typename Range,
+                 typename Iter = decltype(access_begin()(
+                     re_std::declval<Range&>())),
+                 typename Sent = decltype(access_end()(
+                     re_std::declval<Range&>())),
+                 typename enable_if<
+                     ( (is_forward_iterator<Iter>::value) &&
+                       (is_sized_sentinel_for<Sent, Iter>::value) ),
+                     int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<1>
+        ) noexcept(noexcept(access_end()(_range) - access_begin()(_range)))
+            -> as_unsigned_size<iter_difference_t<Iter> >
+        {
+            return static_cast<as_unsigned_size<iter_difference_t<Iter> > >(
+                access_end()(_range) - access_begin()(_range));
+        }
+
+    public:
+        /**
+         * @brief Says how many elements a range has.
+         *
+         * @param[in] _range  the range.
+         * @return how many.
+         */
+        template<typename Range>
+        RE_STD_CONSTEXPR
+        auto
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(way(_range, access_level<4>())))
+            -> decltype(way(_range, access_level<4>()))
+        {
+            return way(_range,
+                       access_level<4>());
         }
     };
-}
 
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR empty_fn::fn empty = empty_fn::fn();
-#else
-static RE_STD_CONSTEXPR empty_fn::fn empty = empty_fn::fn();
-#endif
+    // as_signed_size
+    //   type: the signed type of a size, ptrdiff_t at least.
+    template<typename Size>
+    using as_signed_size = typename conditional<
+        (sizeof(typename make_signed<Size>::type) < sizeof(std::ptrdiff_t)),
+        std::ptrdiff_t,
+        typename make_signed<Size>::type>::type;
+
+    // access_ssize
+    //   struct: ranges::ssize.
+    struct access_ssize
+    {
+        /**
+         * @brief Says how many elements a range has, by a signed number.
+         *
+         * @param[in] _range  the range.
+         * @return how many.
+         */
+        template<typename Range,
+                 typename Size = decltype(access_size()(
+                     re_std::declval<Range&>()))>
+        RE_STD_CONSTEXPR
+        as_signed_size<Size>
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(access_size()(_range)))
+        {
+            return static_cast<as_signed_size<Size> >(access_size()(_range));
+        }
+    };
+
+    // access_empty
+    //   struct: ranges::empty.
+    struct access_empty
+    {
+    private:
+        /**
+         * @brief By the range's own empty.
+         *
+         * @param[in] _range  the range.
+         * @return whether it has no element.
+         */
+        template<typename Range,
+                 typename enable_if<!is_array<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<3>
+        ) noexcept(noexcept(static_cast<bool>(_range.empty())))
+            -> decltype(static_cast<bool>(_range.empty()))
+        {
+            return static_cast<bool>(_range.empty());
+        }
+
+        /**
+         * @brief By its size.
+         *
+         * @param[in] _range  the range.
+         * @return whether it has no element.
+         */
+        template<typename Range>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<2>
+        ) noexcept(noexcept(access_size()(_range) == 0))
+            -> decltype((access_size()(_range) == 0))
+        {
+            return (access_size()(_range) == 0);
+        }
+
+        /**
+         * @brief By its begin and its end.
+         *
+         * @param[in] _range  the range.
+         * @return whether it has no element.
+         */
+        template<typename Range>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<1>
+        ) noexcept(
+            noexcept(static_cast<bool>(access_begin()(_range) ==
+                                           access_end()(_range))))
+            -> typename enable_if<
+                   is_forward_iterator<
+                       decltype(access_begin()(_range))>::value,
+                   decltype(static_cast<bool>(
+                       access_begin()(_range) ==
+                       access_end()(_range)))>::type
+        {
+            return static_cast<bool>(access_begin()(_range) ==
+                                     access_end()(_range));
+        }
+
+    public:
+        /**
+         * @brief Says whether a range has no element.
+         *
+         * @param[in] _range  the range.
+         * @return true if it has none.
+         */
+        template<typename Range>
+        RE_STD_CONSTEXPR
+        auto
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(way(_range, access_level<3>())))
+            -> decltype(way(_range, access_level<3>()))
+        {
+            return way(_range,
+                       access_level<3>());
+        }
+    };
+
+    // pointer_answered
+    //   type: a Pointer, if it is a pointer to an object.
+    template<typename Pointer>
+    using pointer_answered = typename enable_if<
+        ( (is_pointer<typename decay<Pointer>::type>::value) &&
+          (is_object<typename remove_pointer<
+               typename decay<Pointer>::type>::type>::value) ),
+        typename decay<Pointer>::type>::type;
+
+    // access_data
+    //   struct: ranges::data.
+    struct access_data
+    {
+    private:
+        /**
+         * @brief By the range's own data.
+         *
+         * @param[in] _range  the range.
+         * @return a pointer.
+         */
+        template<typename Range,
+                 typename enable_if<!is_array<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<3>
+        ) noexcept(
+            ( (noexcept(_range.data())) &&
+              (is_kept_quietly<decltype(_range.data())>::value) ))
+            -> pointer_answered<decltype(_range.data())>
+        {
+            return _range.data();
+        }
+
+        /**
+         * @brief By its begin, for elements in one piece.
+         *
+         * @param[in] _range  the range.
+         * @return a pointer.
+         */
+        template<typename Range,
+                 typename Iter = decltype(access_begin()(
+                     re_std::declval<Range&>())),
+                 typename enable_if<is_contiguous_iterator<Iter>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<2>
+        ) noexcept(noexcept(re_std::to_address(access_begin()(_range))))
+            -> decltype(re_std::to_address(access_begin()(_range)))
+        {
+            return re_std::to_address(access_begin()(_range));
+        }
+
+    public:
+        /**
+         * @brief Gives a pointer to the elements of a range that has them in
+         *        one piece.
+         *
+         * @param[in] _range  the range.
+         * @return the pointer.
+         */
+        template<typename Range,
+                 typename enable_if<is_borrowed_access<Range>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR
+        auto
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(way(_range, access_level<3>())))
+            -> decltype(way(_range, access_level<3>()))
+        {
+            return way(_range,
+                       access_level<3>());
+        }
+    };
+
+    // access_reserve_hint
+    //   struct: ranges::reserve_hint.
+    struct access_reserve_hint
+    {
+    private:
+        /**
+         * @brief By its size.
+         *
+         * @param[in] _range  the range.
+         * @return how many.
+         */
+        template<typename Range>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<3>
+        ) noexcept(noexcept(access_size()(_range)))
+            -> decltype(access_size()(_range))
+        {
+            return access_size()(_range);
+        }
+
+        /**
+         * @brief By the range's own reserve_hint.
+         *
+         * @param[in] _range  the range.
+         * @return how many.
+         */
+        template<typename Range,
+                 typename enable_if<!is_array<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<2>
+        ) noexcept(
+            ( (noexcept(_range.reserve_hint())) &&
+              (is_kept_quietly<decltype(_range.reserve_hint())>::value) ))
+            -> size_answered<decltype(_range.reserve_hint())>
+        {
+            return _range.reserve_hint();
+        }
+
+        /**
+         * @brief By the reserve_hint that is found by the range's namespace.
+         *
+         * @param[in] _range  the range.
+         * @return how many.
+         */
+        template<typename Range,
+                 typename enable_if<is_looked_up<Range>::value,
+                                    int>::type = 0>
+        static RE_STD_CONSTEXPR
+        auto
+        way(
+            Range& _range,
+            access_level<1>
+        ) noexcept(
+            ( (noexcept(access_reserve_hint_found::call(_range))) &&
+              (is_kept_quietly<
+                  decltype(access_reserve_hint_found::call(_range))>::value) ))
+            -> size_answered<access_reserve_hint_found::found<Range> >
+        {
+            return access_reserve_hint_found::call(_range);
+        }
+
+    public:
+        /**
+         * @brief Says about how many elements a range has, for room to be made
+         *        for them.
+         *
+         * @param[in] _range  the range.
+         * @return about how many.
+         */
+        template<typename Range>
+        RE_STD_CONSTEXPR
+        auto
+        operator()(
+            Range&& _range
+        ) const noexcept(noexcept(way(_range, access_level<3>())))
+            -> decltype(way(_range, access_level<3>()))
+        {
+            return way(_range,
+                       access_level<3>());
+        }
+    };
+
+}  // internal
 
 
 //==============================================================================
-// 7.  RANGES::DATA
+// 4.  THE OBJECTS
 //==============================================================================
 
-namespace data_fn
+namespace ranges
 {
-    /**
-     * @brief Gives an array's first element's address. The overload taken
-     *        first.
-     *
-     * @param[in] _arr  the array.
-     * @return the array, decayed to a pointer.
-     */
-    template<typename T,
-             std::size_t N>
-    RE_STD_CONSTEXPR_INLINE
-    T*
-    impl(
-        T (&_arr)[N],
-        internal::priority<3>
-    ) RE_STD_NOEXCEPT
-    {
-        return _arr + 0;
-    }
 
-    /**
-     * @brief Gives the range's own data(). Taken where the range has one and is
-     *        not an array.
-     *
-     * @param[in] _r  the range.
-     * @return _r.data().
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<2>
-    ) -> decltype(static_cast<R&&>(_r).data())
-    {
-        return static_cast<R&&>(_r).data();
-    }
-
-    /**
-     * @brief Gives the address of the range's first element, through its begin.
-     *        Taken last.
-     *
-     * @param[in] _r  the range.
-     * @return &*ranges::begin(_r).
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<1>
-    ) -> decltype(&(*ranges::begin(_r)))
-    {
-        return &(*ranges::begin(_r));
-    }
-
-    // fn
-    //   struct: the function object behind ranges::data.
-    struct fn
-    {
-        /**
-         * @brief Returns the address of the range's elements, as ranges::data
-         *        does: the first of the overloads below that applies.
-         *
-         * @param[in] _r  the range.
-         * @return a pointer to the first element.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
-        {
-            return impl(static_cast<R&&>(_r),
-                        internal::priority<3>());
-        }
-    };
-}
-
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR data_fn::fn data = data_fn::fn();
-#else
-static RE_STD_CONSTEXPR data_fn::fn data = data_fn::fn();
-#endif
-
-
-//==============================================================================
-// 8.  RANGES::CBEGIN  /  RANGES::CEND
-//==============================================================================
-
-namespace cbegin_fn
+inline namespace cpo
 {
-    // fn
-    //   struct: the function object behind ranges::cbegin.
-    struct fn
-    {
-        /**
-         * @brief Returns the range's begin as a basic_const_iterator, as
-         *        ranges::cbegin does.
-         *
-         * @param[in] _r  the range.
-         * @return a const iterator to the first element.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const
-            -> basic_const_iterator<
-                  typename decay<decltype(ranges::begin(_r))>::type
-               >
-        {
-            typedef basic_const_iterator<
-                        typename decay<decltype(ranges::begin(_r))>::type
-                    > result_t;
 
-            return result_t(ranges::begin(_r));
-        }
-    };
-}
+    // begin
+    //   object: the first element of a range.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_begin begin{};
 
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR cbegin_fn::fn cbegin = cbegin_fn::fn();
-#else
-static RE_STD_CONSTEXPR cbegin_fn::fn cbegin = cbegin_fn::fn();
-#endif
+    // end
+    //   object: the end of a range.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_end end{};
 
-namespace cend_fn
-{
-    // for common ranges (begin and end share a type), wrap end in
-    // basic_const_iterator. For non-common, return the underlying
-    // sentinel unchanged — basic_const_iterator's cross-comparison
-    // handles the asymmetric compare.
+    // rbegin
+    //   object: the last element of a range, to go backwards from.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_rbegin rbegin{};
 
-    /**
-     * @brief Gives the range's end as a basic_const_iterator, where its begin
-     *        and end are one type.
-     *
-     * @param[in] _r  the range.
-     * @return a const iterator at the end.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<2>
-    )
-        -> typename enable_if<
-                is_same<
-                    typename decay<decltype(ranges::begin(_r))>::type,
-                    typename decay<decltype(ranges::end(_r))>::type
-                >::value,
-                basic_const_iterator<
-                    typename decay<decltype(ranges::end(_r))>::type
-                >
-            >::type
-    {
-        typedef basic_const_iterator<
-                    typename decay<decltype(ranges::end(_r))>::type
-                > result_t;
+    // rend
+    //   object: the end of a range that is gone through backwards.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_rend rend{};
 
-        return result_t(ranges::end(_r));
-    }
+    // size
+    //   object: how many elements a range has.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_size size{};
 
-    /**
-     * @brief Gives the range's sentinel itself, where its begin and end differ
-     *        in type: basic_const_iterator compares with it.
-     *
-     * @param[in] _r  the range.
-     * @return ranges::end(_r).
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<1>
-    )
-        -> typename enable_if<
-                !is_same<
-                    typename decay<decltype(ranges::begin(_r))>::type,
-                    typename decay<decltype(ranges::end(_r))>::type
-                >::value,
-                typename decay<decltype(ranges::end(_r))>::type
-            >::type
-    {
-        return ranges::end(_r);
-    }
+    // ssize
+    //   object: the same, by a signed number.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_ssize ssize{};
 
-    // fn
-    //   struct: the function object behind ranges::cend.
-    struct fn
-    {
-        /**
-         * @brief Returns the end that matches ranges::cbegin, as ranges::cend
-         *        does.
-         *
-         * @param[in] _r  the range.
-         * @return a const iterator, or the sentinel itself.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<2>()))
-        {
-            return impl(static_cast<R&&>(_r),
-                        internal::priority<2>());
-        }
-    };
-}
+    // empty
+    //   object: whether a range has no element.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_empty empty{};
 
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR cend_fn::fn cend = cend_fn::fn();
-#else
-static RE_STD_CONSTEXPR cend_fn::fn cend = cend_fn::fn();
-#endif
+    // data
+    //   object: a pointer to the elements of a range in one piece.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_data data{};
 
+    // reserve_hint
+    //   object: about how many elements a range has.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::access_reserve_hint reserve_hint{};
 
-//==============================================================================
-// 9.  RANGES::RBEGIN  /  RANGES::REND
-//==============================================================================
+}  // cpo
 
-namespace rbegin_fn
-{
-    // the poison pill, as in begin_fn
-    void rbegin() = delete;
-
-    /**
-     * @brief Gives the range's own rbegin(). The overload taken first.
-     *
-     * @param[in] _r  the range.
-     * @return _r.rbegin().
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<3>
-    ) -> decltype(static_cast<R&&>(_r).rbegin())
-    {
-        return static_cast<R&&>(_r).rbegin();
-    }
-
-    /**
-     * @brief Gives the rbegin() argument-dependent lookup finds for the range.
-     *
-     * @param[in] _r  the range.
-     * @return rbegin(_r).
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<2>
-    ) -> decltype(rbegin(static_cast<R&&>(_r)))
-    {
-        return rbegin(static_cast<R&&>(_r));
-    }
-
-    /**
-     * @brief Gives a reverse_iterator over the range's end. Taken last.
-     *
-     * @param[in] _r  the range.
-     * @return a reverse_iterator at the last element.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<1>
-    ) -> reverse_iterator<typename decay<decltype(ranges::end(_r))>::type>
-    {
-        typedef reverse_iterator<
-                    typename decay<decltype(ranges::end(_r))>::type
-                > rev_t;
-
-        return rev_t(ranges::end(_r));
-    }
-
-    // fn
-    //   struct: the function object behind ranges::rbegin.
-    struct fn
-    {
-        /**
-         * @brief Returns the start of the range walked backwards, as
-         *        ranges::rbegin does: the first of the overloads below that
-         *        applies.
-         *
-         * @param[in] _r  the range.
-         * @return a reverse iterator to its last element.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
-        {
-            return impl(static_cast<R&&>(_r),
-                        internal::priority<3>());
-        }
-    };
-}
-
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR rbegin_fn::fn rbegin = rbegin_fn::fn();
-#else
-static RE_STD_CONSTEXPR rbegin_fn::fn rbegin = rbegin_fn::fn();
-#endif
-
-namespace rend_fn
-{
-    // the poison pill, as in begin_fn
-    void rend() = delete;
-
-    /**
-     * @brief Gives the range's own rend(). The overload taken first.
-     *
-     * @param[in] _r  the range.
-     * @return _r.rend().
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<3>
-    ) -> decltype(static_cast<R&&>(_r).rend())
-    {
-        return static_cast<R&&>(_r).rend();
-    }
-
-    /**
-     * @brief Gives the rend() argument-dependent lookup finds for the range.
-     *
-     * @param[in] _r  the range.
-     * @return rend(_r).
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<2>
-    ) -> decltype(rend(static_cast<R&&>(_r)))
-    {
-        return rend(static_cast<R&&>(_r));
-    }
-
-    /**
-     * @brief Gives a reverse_iterator over the range's begin. Taken last.
-     *
-     * @param[in] _r  the range.
-     * @return a reverse_iterator before the first element.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    impl(
-        R&& _r,
-        internal::priority<1>
-    ) -> reverse_iterator<typename decay<decltype(ranges::begin(_r))>::type>
-    {
-        typedef reverse_iterator<
-                    typename decay<decltype(ranges::begin(_r))>::type
-                > rev_t;
-
-        return rev_t(ranges::begin(_r));
-    }
-
-    // fn
-    //   struct: the function object behind ranges::rend.
-    struct fn
-    {
-        /**
-         * @brief Returns the end of the range walked backwards, as ranges::rend
-         *        does: the first of the overloads below that applies.
-         *
-         * @param[in] _r  the range.
-         * @return a reverse iterator before its first element.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
-        {
-            return impl(static_cast<R&&>(_r),
-                        internal::priority<3>());
-        }
-    };
-}
-
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR rend_fn::fn rend = rend_fn::fn();
-#else
-static RE_STD_CONSTEXPR rend_fn::fn rend = rend_fn::fn();
-#endif
-
-
-//==============================================================================
-// 10.  RANGES::CRBEGIN  /  RANGES::CREND  /  RANGES::CDATA
-//==============================================================================
-
-namespace crbegin_fn
-{
-    // fn
-    //   struct: the function object behind ranges::crbegin.
-    struct fn
-    {
-        /**
-         * @brief Returns ranges::rbegin of the range as a basic_const_iterator,
-         *        as ranges::crbegin does.
-         *
-         * @param[in] _r  the range.
-         * @return a const reverse iterator to the last element.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const
-            -> basic_const_iterator<
-                   typename decay<decltype(ranges::rbegin(_r))>::type
-               >
-        {
-            typedef basic_const_iterator<
-                        typename decay<decltype(ranges::rbegin(_r))>::type
-                    > result_t;
-
-            return result_t(ranges::rbegin(_r));
-        }
-    };
-}
-
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR crbegin_fn::fn crbegin = crbegin_fn::fn();
-#else
-static RE_STD_CONSTEXPR crbegin_fn::fn crbegin = crbegin_fn::fn();
-#endif
-
-namespace crend_fn
-{
-    // fn
-    //   struct: the function object behind ranges::crend.
-    struct fn
-    {
-        /**
-         * @brief Returns ranges::rend of the range as a basic_const_iterator,
-         *        as ranges::crend does.
-         *
-         * @param[in] _r  the range.
-         * @return a const reverse iterator before the first element.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const
-            -> basic_const_iterator<
-                   typename decay<decltype(ranges::rend(_r))>::type
-               >
-        {
-            typedef basic_const_iterator<
-                        typename decay<decltype(ranges::rend(_r))>::type
-                    > result_t;
-
-            return result_t(ranges::rend(_r));
-        }
-    };
-}
-
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR crend_fn::fn crend = crend_fn::fn();
-#else
-static RE_STD_CONSTEXPR crend_fn::fn crend = crend_fn::fn();
-#endif
-
-namespace cdata_fn
-{
-    // fn
-    //   struct: the function object behind ranges::cdata.
-    struct fn
-    {
-        /**
-         * @brief Returns ranges::data of the range as a pointer to const, as
-         *        ranges::cdata does.
-         *
-         * @param[in] _r  the range.
-         * @return a const pointer to the first element.
-         */
-        template<typename R>
-        RE_STD_CONSTEXPR_INLINE
-        auto operator()(
-            R&& _r
-        ) const
-            -> typename add_pointer<
-                   typename add_const<
-                       typename remove_pointer<
-                           typename decay<decltype(ranges::data(_r))>::type
-                       >::type
-                   >::type
-               >::type
-        {
-            typedef typename add_pointer<
-                typename add_const<
-                    typename remove_pointer<
-                        typename decay<decltype(ranges::data(_r))>::type
-                    >::type
-                >::type
-            >::type result_t;
-
-            return static_cast<result_t>(ranges::data(_r));
-        }
-    };
-}
-
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR cdata_fn::fn cdata = cdata_fn::fn();
-#else
-static RE_STD_CONSTEXPR cdata_fn::fn cdata = cdata_fn::fn();
-#endif
-
-}  // namespace ranges
+}  // ranges
 
 }  // re_std
 

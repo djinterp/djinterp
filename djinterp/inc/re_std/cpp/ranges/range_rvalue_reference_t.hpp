@@ -1,20 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                 range_rvalue_reference_t.hpp
 *
-* range_rvalue_reference_t header:
-*   Provides the C++20 range_rvalue_reference_t<R> alias —
-* the rvalue-reference projection of a range's element type as
-* produced by re_std::iter_move on its iterators. Trivially
-* iter_rvalue_reference_t<iterator_t<R>>.
-*
-*   PORTABILITY:
-*   - C++11+; depends on iterator_t and iter_rvalue_reference_t.
+* range_rvalue_reference_t:
+*   The type of what a range's iterators give to be moved from:
+* iter_rvalue_reference_t of its iterators.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::range_rvalue_reference and
-* re_std::range_rvalue_reference_t, part of re_std's <ranges>; it needs C++11 or
-* later.
+*   Include this header for re_std::ranges::range_rvalue_reference_t, part of
+* re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -29,8 +23,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/range_rvalue_reference_t.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_RANGE_RVALUE_REFERENCE_T_HPP
@@ -41,29 +35,26 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/iter_move.hpp"  // iter_rvalue_reference
+// re_std
+#include "../iterator/iter_move.hpp"  // iter_rvalue_reference_t
 #include "./iterator_t.hpp"           // iterator_t
 
 
 namespace re_std
 {
 
-// range_rvalue_reference<R>
-//   trait: iter_rvalue_reference<iterator_t<R>>.
-template<typename R>
-struct range_rvalue_reference
+namespace ranges
 {
-    // type
-    //   type: iter_rvalue_reference of the range's iterator.
-    typedef typename iter_rvalue_reference<iterator_t<R> >::type type;
-};
 
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER
-// range_rvalue_reference_t
-//   type: the type iter_move gives for the range's iterator.
-template<typename R>
-using range_rvalue_reference_t = typename range_rvalue_reference<R>::type;
-#endif
+    // range_rvalue_reference_t
+    //   type: that.
+    template<typename Range>
+    using range_rvalue_reference_t =
+        iter_rvalue_reference_t<iterator_t<Range> >;
+
+}  // ranges
+
+using ranges::range_rvalue_reference_t;
 
 }  // re_std
 
