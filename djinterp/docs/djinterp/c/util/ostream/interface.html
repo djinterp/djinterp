@@ -226,24 +226,31 @@ and storage, a sticky status, integers, cursors, a fixed array, a
 <td><code>ostream_console.c</code>, listed by its users</td>
 </tr>
 <tr class="odd">
+<td><code>c/util/ostream/ostream_console_codes.h</code></td>
+<td>the channels' values, <code>D_OSTREAM_CONSOLE_OUT_V</code> and
+<code>D_OSTREAM_CONSOLE_ERR_V</code>, for a program that wants them
+without the stream</td>
+<td>none: it holds #defines alone</td>
+</tr>
+<tr class="even">
 <td><code>c/text/ostream_format.h</code></td>
 <td>a double in the C form whatever the locale, a double in a locale the
 caller names, and printf</td>
 <td><code>ostream_format.c</code>, in the runtime</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>c/text/ostream_template.h</code></td>
 <td>values, the format spec, and templates compiled once</td>
 <td><code>ostream_template.c</code>, listed by its users</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>cpp/util/output/output_stream.hpp</code></td>
 <td>the C++ face: <code>DOutputStream</code>,
 <code>DOutputCursor</code>, <code>DBufferedOutputStream</code>,
 <code>DOutputStreamSink</code>, <code>DConsoleChannel</code></td>
 <td>header only</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>cpp/util/output/output_stream_std.hpp</code></td>
 <td>the standard library both ways: a stream onto a
 <code>std::string</code> or a <code>std::ostream</code>, and

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream_console.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -77,9 +77,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_UTIL_OSTREAM_CONSOLE_H 1
 
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "./ostream.h"       // struct dj_ostream
+#include "../../djinterp.h"           // framework root
+#include "./ostream.h"                // struct dj_ostream
 #include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_CONSOLE_*
+#include "./ostream_console_codes.h"  // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -95,11 +96,12 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // dj_ostream_console_channel
-//   enum: which standard channel a console stream writes.
+//   enum: which standard channel a console stream writes. Values:
+// ostream_console_codes.h, 1.
 enum dj_ostream_console_channel
 {
-    D_OSTREAM_CONSOLE_OUT = 1,  // stdout
-    D_OSTREAM_CONSOLE_ERR = 2   // stderr
+    D_OSTREAM_CONSOLE_OUT = D_OSTREAM_CONSOLE_OUT_V,
+    D_OSTREAM_CONSOLE_ERR = D_OSTREAM_CONSOLE_ERR_V
 };
 
 // 1.1.2
