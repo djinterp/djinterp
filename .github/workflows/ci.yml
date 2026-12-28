@@ -8,7 +8,8 @@
 # program, single hyphens in prose, each folder's kinds of file, the nested
 # modules' manifests, the roots' growth, the version, and no lane named in an
 # added line or a commit message), then a build and the tests that need no
-# server, with GCC, Clang and MSVC; and, with GCC and Clang, the suites
+# server, with GCC, Clang and MSVC; and, with GCC and Clang, djinterp's four
+# programs with their tests (scripts/ci/check_programs.sh), and the suites
 # labelled needs-server against real servers: PostgreSQL and MariaDB as
 # service containers, MongoDB's replica set and standalone server started by
 # scripts/ci/mongodb_up.sh, Neo4j by scripts/ci/neo4j_up.sh, Dovecot's LMTP
@@ -256,6 +257,27 @@ jobs:
           ctest --test-dir "$RUNNER_TEMP/build" -C Debug
           --label-exclude needs-server --output-on-failure --parallel 4
           --timeout 600 ${{ matrix.tests }}
+
+  #   djinterp's four programs, each a CMake leaf of its own that the build
+  # above leaves out, and their tests: the djinterp language's command line,
+  # djman, bitwisedom's and vparse's.
+  programs:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc,   cc: gcc,   cxx: g++ }
+          - { name: clang, cc: clang, cxx: clang++ }
+    name: programs (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the programs, built and tested
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: bash scripts/ci/check_programs.sh "$RUNNER_TEMP/programs"
 
   #   One compiler meets MongoDB's 8.0 and the other its newest release, so
   # that a new server's changes show here first.
