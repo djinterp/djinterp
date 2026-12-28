@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -22,9 +22,9 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // TCP
 #include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
-#include "../../../../../../inc/djinterp/c/sync/dmutex.h"          // threads
+#include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // threads
 #include "../../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_entry_path
-#include "../../../../../../inc/djinterp/c/filesys/file_temp.h"    // d_dir_temp
+#include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 
 
 // dj_tests_lmtp_server

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./ftp_tests.h"  // corresponding header
 // std
@@ -404,11 +404,11 @@ t_replies_2(void)
                                               "550-no such file\r\n"
                                               "550 230 fake\r\n")) );
     d_tests_ftp_buffer_reset(&B);
-    D_TESTS_FTP_CHECK( (d_ftp_reply_format(421,
-                                           NULL,
-                                           &B) == D_FTP_OK) &&
-                       (d_tests_ftp_buffer_is(&B,
-                                              "421 Service not available, closing control connection.\r\n")) );
+    D_TESTS_FTP_CHECK(
+        (d_ftp_reply_format(421, NULL, &B) == D_FTP_OK) &&
+        (d_tests_ftp_buffer_is(
+             &B,
+             "421 Service not available, closing control connection.\r\n")));
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK(d_ftp_reply_format(299,
                                          NULL,
@@ -793,10 +793,10 @@ t_endpoints_2(void)
                        (d_tests_ftp_buffer_is(&B,
                                               "192,168,1,2,19,137")) );
     d_tests_ftp_buffer_reset(&B);
-    D_TESTS_FTP_CHECK( (d_ftp_format_pasv(&ep,
-                                          &B) == D_FTP_OK) &&
-                       (d_tests_ftp_buffer_is(&B,
-                                              "Entering Passive Mode (192,168,1,2,19,137).")) );
+    D_TESTS_FTP_CHECK(
+        (d_ftp_format_pasv(&ep, &B) == D_FTP_OK) &&
+        (d_tests_ftp_buffer_is(&B,
+                               "Entering Passive Mode (192,168,1,2,19,137).")));
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK( (d_ftp_format_eprt(&ep,
                                           &B) == D_FTP_OK) &&

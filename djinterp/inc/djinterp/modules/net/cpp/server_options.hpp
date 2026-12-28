@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/net/cpp/server_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -48,7 +48,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
-#include "./net_common.hpp"             // NS_NET
+#include "./net_common.hpp"           // NS_NET
 
 
 NS_DJINTERP

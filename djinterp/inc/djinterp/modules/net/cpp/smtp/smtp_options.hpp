@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../tls/tls.hpp"               // DTlsLease
+#include "../tls/tls.hpp"                // DTlsLease
 // the C kernel comes after tls.hpp, as in smtp.hpp: GCC's <stdbool.h> must
 // not be seen before the C++ headers it would break
 #include "../../c/net_common.h"                // D_INTERNAL_NET_HAS_INT64

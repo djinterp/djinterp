@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // std
@@ -32,9 +32,9 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_close_fd
-#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
+#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_entry_path
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
-#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
+#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp, d_file_temp_create
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_auth.h"  // d_ssh_authenticate
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // d_ssh_channel_*

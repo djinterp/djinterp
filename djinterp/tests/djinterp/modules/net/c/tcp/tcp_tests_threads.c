@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -268,8 +268,10 @@ d_tests_tcp_accept_race(
 
     for (int round = 0; ( (round < ROUNDS) && (started) ); ++round)
     {
-        struct dj_tcp_listener     listener = { .socket = D_TCP_SOCKET_INVALID };
-        struct dj_tcp_listener     other    = { .socket = D_TCP_SOCKET_INVALID };
+        struct dj_tcp_listener     listener =
+            { .socket = D_TCP_SOCKET_INVALID };
+        struct dj_tcp_listener     other    =
+            { .socket = D_TCP_SOCKET_INVALID };
         struct dj_tests_tcp_waiter waiter   = { .listener = &listener };
         dj_thread_t                thread   = {0};
 

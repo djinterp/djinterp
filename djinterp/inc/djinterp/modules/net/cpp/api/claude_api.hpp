@@ -10,17 +10,17 @@
 *
 * CONTENTS:
 *   0.  batches endpoint constant
-*   I.   json_int (added to claude::internal; reuses the readers in claude.hpp)
+*   1.  json_int (added to claude::internal; reuses the readers in claude.hpp)
 *   namespace djinterp::net::vendor::claude::batch
-*     II.  DProcessingState, DRequestCounts, result_type (+ string helpers)
-*     III. status  (a batch object view over its JSON)
-*     IV.  result  (one line of the JSONL results file) + parsing/indexing
-*     V.   item (custom_id + params) + create-body serialization + helpers
-*     VI.  DPollConfig, outcome
-*     VII. client - create / retrieve / cancel / delete / list / results /
+*     2.  DProcessingState, DRequestCounts, result_type (+ string helpers)
+*     3.  status  (a batch object view over its JSON)
+*     4.  result  (one line of the JSONL results file) + parsing/indexing
+*     5.  item (custom_id + params) + create-body serialization + helpers
+*     6.  DPollConfig, outcome
+*     7.  client - create / retrieve / cancel / delete / list / results /
 *          poll / submit_and_wait
 *   namespace djinterp::net::vendor::claude::queue
-*     VIII. run_conversation - linear dependent-turn runner over claude::DClient
+*     8.  run_conversation - linear dependent-turn runner over claude::DClient
 *
 *   WHY BATCHES: a batch request is exactly {custom_id, params} where params is
 * the same object claude::DMessageRequest::to_json() already emits, so this
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

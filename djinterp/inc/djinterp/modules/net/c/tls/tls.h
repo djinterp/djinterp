@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1770,7 +1770,7 @@ struct dj_tls_engine
 
 
 //==============================================================================
-// 10.  CONTEXTS AND SESSIONS
+// 10. CONTEXTS AND SESSIONS
 //==============================================================================
 // A context is a configuration made live in an engine: trust loaded, keys
 // parsed, the plan fixed. A session is one TLS connection over one

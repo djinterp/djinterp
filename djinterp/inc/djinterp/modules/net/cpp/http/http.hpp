@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/net/cpp/http/http.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -81,9 +81,9 @@ TABLE OF CONTENTS
          7.  is_client_error
          8.  is_server_error
          9.  is_error
-         10.  classify
-         11.  reason_phrase
-         12.  reason_phrase(DHttpStatus)
+         10. classify
+         11. reason_phrase
+         12. reason_phrase(DHttpStatus)
     3.  Headers
          1.  DHeaderField
          2.  DHeaderList
