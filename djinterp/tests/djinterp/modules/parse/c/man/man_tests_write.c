@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 
@@ -402,7 +402,7 @@ d_tests_man_write_refused(void)
                                       &out));
     D_TEST_REQUIRE(out.used == 0u);
     d_tests_man_close(&run);
-    (void)d_parse_man_page_init(&empty);
+    D_TEST_REQUIRE(d_parse_man_page_init(&empty));
     D_TEST_REQUIRE(!d_tests_man_write(&empty,
                                       D_PARSE_MAN_FORMAT_MDOC,
                                       &out));
