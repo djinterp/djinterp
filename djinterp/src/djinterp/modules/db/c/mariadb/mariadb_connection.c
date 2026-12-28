@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -335,11 +335,21 @@ int d_internal_mariadb_configure(
     unsigned int      local_infile = 0u;
     const char* const charset      = D_INTERNAL_MARIADB_CHARSET;
 
-    // the timeout, LOAD DATA LOCAL off, and the character set if named
-    if ( (mysql_options(_native, MYSQL_OPT_CONNECT_TIMEOUT, &timeout) != 0)   ||
-         (mysql_options(_native, MYSQL_OPT_LOCAL_INFILE, &local_infile) != 0) ||
-         ( (charset[0] != '\0') &&
-           (mysql_options(_native, MYSQL_SET_CHARSET_NAME, charset) != 0) ) )
+    // the timeout
+    if (mysql_options(_native, MYSQL_OPT_CONNECT_TIMEOUT, &timeout) != 0)
+    {
+        return d_internal_mariadb_refused(_native);
+    }
+
+    // LOAD DATA LOCAL off
+    if (mysql_options(_native, MYSQL_OPT_LOCAL_INFILE, &local_infile) != 0)
+    {
+        return d_internal_mariadb_refused(_native);
+    }
+
+    // the character set, if one is named
+    if ( (charset[0] != '\0') &&
+         (mysql_options(_native, MYSQL_SET_CHARSET_NAME, charset) != 0) )
     {
         return d_internal_mariadb_refused(_native);
     }
