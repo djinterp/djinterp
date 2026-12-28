@@ -31,6 +31,7 @@ TABLE OF CONTENTS
     6.  Cursors
     7.  Transactions
     8.  Real sockets
+    9.  The catalog
 2.  SPEC
     ----
     1.  The provider
@@ -319,6 +320,44 @@ d_tests_neo4j_loopback_tls(void);
 bool
 d_tests_neo4j_loopback_tls_given(void);
 
+// 1.9    The catalog
+//------------------------------------------------------------------------------
+bool
+d_tests_neo4j_catalog_has(void);
+
+bool
+d_tests_neo4j_catalog_has_property(void);
+
+bool
+d_tests_neo4j_catalog_lists(void);
+
+bool
+d_tests_neo4j_catalog_describes(void);
+
+bool
+d_tests_neo4j_catalog_counts(void);
+
+bool
+d_tests_neo4j_catalog_deletes(void);
+
+bool
+d_tests_neo4j_catalog_databases(void);
+
+bool
+d_tests_neo4j_catalog_creates(void);
+
+bool
+d_tests_neo4j_catalog_drops(void);
+
+bool
+d_tests_neo4j_catalog_settings(void);
+
+bool
+d_tests_neo4j_catalog_server_settings(void);
+
+bool
+d_tests_neo4j_catalog_maintenance(void);
+
 
 //==============================================================================
 // 2.  SPEC
@@ -550,6 +589,37 @@ dj_internal_d_tests_neo4j_wire_loopback_rows[] =
                 "TLS over a connection given")
 };
 
+// dj_internal_d_tests_neo4j_wire_catalog_rows
+//   table: the catalog block's rows.
+static const struct dj_test_case_spec
+dj_internal_d_tests_neo4j_wire_catalog_rows[] =
+{
+    D_TEST_CASE(d_tests_neo4j_catalog_has,
+                "whether there is one of a name"),
+    D_TEST_CASE(d_tests_neo4j_catalog_has_property,
+                "whether a label or a type has one"),
+    D_TEST_CASE(d_tests_neo4j_catalog_lists,
+                "every list, of all and of one label"),
+    D_TEST_CASE(d_tests_neo4j_catalog_describes,
+                "constraints and indexes as rows"),
+    D_TEST_CASE(d_tests_neo4j_catalog_counts,
+                "nodes and relationships"),
+    D_TEST_CASE(d_tests_neo4j_catalog_deletes,
+                "a lot at a time, or in a transaction"),
+    D_TEST_CASE(d_tests_neo4j_catalog_databases,
+                "made, dropped, and the one in use"),
+    D_TEST_CASE(d_tests_neo4j_catalog_creates,
+                "constraints and indexes of every kind"),
+    D_TEST_CASE(d_tests_neo4j_catalog_drops,
+                "what is there, and what is not"),
+    D_TEST_CASE(d_tests_neo4j_catalog_settings,
+                "access, a limit, records at a time"),
+    D_TEST_CASE(d_tests_neo4j_catalog_server_settings,
+                "read and changed, new and old"),
+    D_TEST_CASE(d_tests_neo4j_catalog_maintenance,
+                "each procedure and its arguments")
+};
+
 // dj_internal_d_tests_neo4j_wire_blocks
 //   table: the module's blocks.
 static const struct dj_test_block_spec
@@ -602,6 +672,12 @@ dj_internal_d_tests_neo4j_wire_blocks[] =
       dj_internal_d_tests_neo4j_wire_loopback_rows,
       sizeof(dj_internal_d_tests_neo4j_wire_loopback_rows) /
           sizeof(dj_internal_d_tests_neo4j_wire_loopback_rows[0]),
+      NULL, NULL, NULL, NULL },
+    { "catalog",
+      "what a database holds, and settings",
+      dj_internal_d_tests_neo4j_wire_catalog_rows,
+      sizeof(dj_internal_d_tests_neo4j_wire_catalog_rows) /
+          sizeof(dj_internal_d_tests_neo4j_wire_catalog_rows[0]),
       NULL, NULL, NULL, NULL }
 };
 

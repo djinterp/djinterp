@@ -69,6 +69,9 @@ TABLE OF CONTENTS
 8.  STATEMENT TEXT
     --------------
     1.  Formatting
+9.  THE CATALOG
+    -----------
+    1.  Answers
 */
 
 #ifndef DJINTERP_C_DB_NEO4J_INTERNAL_H
@@ -85,7 +88,7 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // dj_tcp_connection
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // sessions
-#include "../db_internal.h"  // dj_internal_db_buffer
+#include "../db_internal.h"  // dj_internal_db_buffer, dj_db_name_list
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -327,6 +330,8 @@ struct dj_internal_neo4j_plan
     const char*                    notify;        // NULL: the server's choice
     long                           connect_ms;    // 0: the system's
     long                           io_ms;         // 0: what the server advises
+    long                           limit_ms;      // a transaction's; 0: the
+                                                  // server's own
     int64_t                        fetch;         // records at a time
     enum dj_neo4j_access           access;        // what it is for
     size_t                         context_count;  // the routing context
@@ -868,6 +873,74 @@ d_neo4j_internal_quote_identifier(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _text
+);
+
+
+//==============================================================================
+// 9.  THE CATALOG
+//==============================================================================
+
+// 9.1    Answers
+//------------------------------------------------------------------------------
+// answers - each runs a statement of the layer's own, one that asks, and reads
+// its first column: _names every record's text, a null passed over; _number the
+// first record's integer; and _text the first record's value as a text, to be
+// released with free, NULL for a null. Each writes its answer on success alone,
+// and returns as d_neo4j_exec_params, recorded; no record is D_DB_NOT_FOUND but
+// to _names, whose list is then empty. _namesf builds its statement, as
+// d_neo4j_execf does
+int
+d_neo4j_internal_names(
+    struct dj_neo4j*             _db,
+    const char*                  _cypher,
+    const struct dj_neo4j_entry* _parameters,
+    size_t                       _count,
+    struct dj_db_name_list*      _names
+);
+
+int
+d_neo4j_internal_namesf(
+    struct dj_neo4j*        _db,
+    struct dj_db_name_list* _names,
+    const char*             _format,
+    ...
+);
+
+int
+d_neo4j_internal_number(
+    struct dj_neo4j*             _db,
+    const char*                  _cypher,
+    const struct dj_neo4j_entry* _parameters,
+    size_t                       _count,
+    int64_t*                     _number
+);
+
+int
+d_neo4j_internal_text(
+    struct dj_neo4j*             _db,
+    const char*                  _cypher,
+    const struct dj_neo4j_entry* _parameters,
+    size_t                       _count,
+    char**                       _text
+);
+
+/**
+ * @brief Asks whether there is a thing of a name.
+ *
+ * @param[in,out] _db      the handle; may be `NULL`.
+ * @param[in]     _cypher  the statement: it counts what there is of $name.
+ * @param[in]     _name    the name; may be `NULL`.
+ * @param[out]    _exists  receives whether it counted any, `false` on a
+ *                         failure; may be `NULL`.
+ * @return as d_neo4j_exec_params; D_DB_INVALID_ARGUMENT for anything that is
+ *         `NULL`.
+ */
+int
+d_neo4j_internal_has(
+    struct dj_neo4j* _db,
+    const char*      _cypher,
+    const char*      _name,
+    bool*            _exists
 );
 
 

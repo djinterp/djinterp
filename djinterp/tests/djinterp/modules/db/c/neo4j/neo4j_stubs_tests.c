@@ -491,3 +491,173 @@ d_tests_neo4j_stubs_transactions(void)
 
     return true;
 }
+
+
+//==============================================================================
+// THE CATALOG
+//==============================================================================
+
+/*
+d_tests_neo4j_stubs_catalog
+  what a database holds, and settings
+  Tests the following:
+  - every call returns D_DB_UNSUPPORTED, or answers that there is nothing
+  - what an answer would be written to is written only where it is promised
+*/
+bool
+d_tests_neo4j_stubs_catalog(void)
+{
+    struct dj_neo4j* const db      = d_internal_tests_neo4j_stubs_handle();
+    struct dj_db_name_list names   = { 0u, NULL };
+    struct dj_db_rows      rows    = { 0u, 0u, NULL, NULL };
+    int64_t                number  = 7;
+    char*                  text    = NULL;
+    bool                   exists[5] = { true, true, true, true, true };
+
+    // existence
+    D_TEST_EXPECT( (!d_neo4j_has_database(db,
+                                          "a"))           &&
+                   (!d_neo4j_has_label(db,
+                                       "a"))              &&
+                   (!d_neo4j_has_relationship_type(db,
+                                                   "a"))  &&
+                   (!d_neo4j_has_property(db,
+                                          "a",
+                                          "b",
+                                          0u))            &&
+                   (!d_neo4j_has_constraint(db,
+                                            "a"))         &&
+                   (!d_neo4j_has_index(db,
+                                       "a")) );
+    D_TEST_EXPECT(d_neo4j_has_database_s(db,
+                                         "a",
+                                         &exists[0]) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_has_label_s(db,
+                                      "a",
+                                      &exists[1]) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_has_relationship_type_s(
+                      db,
+                      "a",
+                      &exists[2]) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_has_constraint_s(db,
+                                           "a",
+                                           &exists[3]) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_has_index_s(db,
+                                      "a",
+                                      &exists[4]) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT( (!exists[0])  &&
+                   (!exists[1])  &&
+                   (!exists[2])  &&
+                   (!exists[3])  &&
+                   (!exists[4]) );
+    exists[0] = true;
+    D_TEST_EXPECT( (d_neo4j_has_property_s(db,
+                                           "a",
+                                           "b",
+                                           0u,
+                                           &exists[0]) == D_DB_UNSUPPORTED) &&
+                   (!exists[0]) );
+
+    // lists, descriptions and counts
+    D_TEST_EXPECT(d_neo4j_list_databases(db,
+                                         &names) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_list_labels(db,
+                                      &names) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_list_relationship_types(db,
+                                                  &names) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_list_properties(db,
+                                          "a",
+                                          0u,
+                                          &names) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_list_constraints(db,
+                                           "a",
+                                           0u,
+                                           &names) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_list_indexes(db,
+                                       "a",
+                                       0u,
+                                       &names) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(names.names == NULL);
+    D_TEST_EXPECT(d_neo4j_describe_constraints(db,
+                                               "a",
+                                               0u,
+                                               &rows) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_describe_indexes(db,
+                                           "a",
+                                           0u,
+                                           &rows) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(rows.values == NULL);
+    D_TEST_EXPECT(d_neo4j_count_nodes(db,
+                                      "a",
+                                      &number) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_count_relationships(db,
+                                              "a",
+                                              &number) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(number == 7);
+    D_TEST_EXPECT( (d_neo4j_delete_nodes(db,
+                                         "a",
+                                         &number) == D_DB_UNSUPPORTED) &&
+                   (number == 0) );
+    number = 7;
+    D_TEST_EXPECT( (d_neo4j_delete_relationships(
+                        db,
+                        "a",
+                        &number) == D_DB_UNSUPPORTED) &&
+                   (number == 0) );
+
+    // creating, dropping, waiting
+    D_TEST_EXPECT(d_neo4j_create_database(db,
+                                          "a",
+                                          0u) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_drop_database(db,
+                                        "a",
+                                        0u) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_create_constraint(db,
+                                            "a",
+                                            "b",
+                                            "n.c IS UNIQUE",
+                                            0u) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_drop_constraint(db,
+                                          "a",
+                                          0u) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_create_index(db,
+                                       "a",
+                                       "b",
+                                       "n.c",
+                                       NULL,
+                                       0u) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_drop_index(db,
+                                     "a",
+                                     0u) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_await_indexes(db,
+                                        NULL,
+                                        1u) == D_DB_UNSUPPORTED);
+
+    // settings and maintenance
+    D_TEST_EXPECT(d_neo4j_current_database(db,
+                                           &text) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_set_access(db,
+                                     D_NEO4J_ACCESS_READ) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_get_access(db) == D_NEO4J_ACCESS_WRITE);
+    D_TEST_EXPECT(d_neo4j_set_transaction_timeout(db,
+                                                  5l) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_get_transaction_timeout(db) == 0l);
+    D_TEST_EXPECT(d_neo4j_set_fetch_size(db,
+                                         5) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_get_fetch_size(db) == -1);
+    D_TEST_EXPECT(d_neo4j_get_server_setting(db,
+                                             "a",
+                                             &text) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_set_server_setting(db,
+                                             "a",
+                                             "b") == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(text == NULL);
+    D_TEST_EXPECT(d_neo4j_analyze(db,
+                                  NULL) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_replan(db,
+                                 1u) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_clear_query_caches(db) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(d_neo4j_checkpoint(db) == D_DB_UNSUPPORTED);
+
+    return true;
+}

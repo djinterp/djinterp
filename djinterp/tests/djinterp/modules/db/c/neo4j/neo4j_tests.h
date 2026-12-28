@@ -24,6 +24,7 @@ TABLE OF CONTENTS
     3.  Statements
     4.  Cursors
     5.  Transactions
+    6.  The catalog
 2.  SPEC
     ----
     1.  The provider
@@ -144,6 +145,29 @@ d_tests_neo4j_live_transact(void);
 bool
 d_tests_neo4j_live_transact_deadlock(void);
 
+// 1.6    The catalog
+//------------------------------------------------------------------------------
+bool
+d_tests_neo4j_live_databases(void);
+
+bool
+d_tests_neo4j_live_labels(void);
+
+bool
+d_tests_neo4j_live_constraints(void);
+
+bool
+d_tests_neo4j_live_indexes(void);
+
+bool
+d_tests_neo4j_live_schema_transaction(void);
+
+bool
+d_tests_neo4j_live_settings(void);
+
+bool
+d_tests_neo4j_live_maintenance(void);
+
 
 //==============================================================================
 // 2.  SPEC
@@ -240,6 +264,27 @@ dj_internal_d_tests_neo4j_live_transactions_rows[] =
                 "two that lock each other out both commit")
 };
 
+// dj_internal_d_tests_neo4j_live_catalog_rows
+//   table: the catalog block's rows.
+static const struct dj_test_case_spec
+dj_internal_d_tests_neo4j_live_catalog_rows[] =
+{
+    D_TEST_CASE(d_tests_neo4j_live_databases,
+                "those there are, and the one in use"),
+    D_TEST_CASE(d_tests_neo4j_live_labels,
+                "nodes and relationships, counted and gone"),
+    D_TEST_CASE(d_tests_neo4j_live_constraints,
+                "one kept, refused, described and dropped"),
+    D_TEST_CASE(d_tests_neo4j_live_indexes,
+                "one of every kind, filled and dropped"),
+    D_TEST_CASE(d_tests_neo4j_live_schema_transaction,
+                "what may share a transaction, and not"),
+    D_TEST_CASE(d_tests_neo4j_live_settings,
+                "reading alone, a limit, the server's own"),
+    D_TEST_CASE(d_tests_neo4j_live_maintenance,
+                "sampled, planned anew, written down")
+};
+
 // dj_internal_d_tests_neo4j_live_blocks
 //   table: the module's blocks.
 static const struct dj_test_block_spec
@@ -274,6 +319,12 @@ dj_internal_d_tests_neo4j_live_blocks[] =
       dj_internal_d_tests_neo4j_live_transactions_rows,
       sizeof(dj_internal_d_tests_neo4j_live_transactions_rows) /
           sizeof(dj_internal_d_tests_neo4j_live_transactions_rows[0]),
+      NULL, NULL, NULL, NULL },
+    { "catalog",
+      "what a database holds, and settings",
+      dj_internal_d_tests_neo4j_live_catalog_rows,
+      sizeof(dj_internal_d_tests_neo4j_live_catalog_rows) /
+          sizeof(dj_internal_d_tests_neo4j_live_catalog_rows[0]),
       NULL, NULL, NULL, NULL }
 };
 

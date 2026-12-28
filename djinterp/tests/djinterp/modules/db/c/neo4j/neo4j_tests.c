@@ -167,9 +167,39 @@ d_tests_neo4j_live_close(void)
                                          0u,
                                          &db) == 0) )
     {
-        (void)d_neo4j_execf(db,
-                            "MATCH (n:%I) DETACH DELETE n",
-                            run->label);
+        struct dj_db_name_list names = { 0u, NULL };
+
+        // what a test that failed may have left
+        (void)d_neo4j_list_constraints(db,
+                                       run->label,
+                                       0u,
+                                       &names);
+
+        for (size_t i = 0u; i < names.count; ++i)
+        {
+            (void)d_neo4j_drop_constraint(db,
+                                          names.names[i],
+                                          D_DB_IF_EXISTS);
+        }
+
+        d_db_name_list_free(&names);
+        names.count = 0u;
+        (void)d_neo4j_list_indexes(db,
+                                   run->label,
+                                   0u,
+                                   &names);
+
+        for (size_t i = 0u; i < names.count; ++i)
+        {
+            (void)d_neo4j_drop_index(db,
+                                     names.names[i],
+                                     D_DB_IF_EXISTS);
+        }
+
+        d_db_name_list_free(&names);
+        (void)d_neo4j_delete_nodes(db,
+                                   run->label,
+                                   NULL);
         (void)d_neo4j_close(db);
     }
 
@@ -2023,6 +2053,845 @@ d_tests_neo4j_live_transact_deadlock(void)
                                 label) == 0);
     (void)d_neo4j_close(sides[0].db);
     (void)d_neo4j_close(sides[1].db);
+
+    return true;
+}
+
+
+//==============================================================================
+// THE CATALOG
+//==============================================================================
+
+/**
+ * @brief Whether a list has a name.
+ *
+ * @param[in] _names  the list.
+ * @param[in] _name   the name.
+ * @return whether it has.
+ */
+static
+bool
+d_internal_tests_neo4j_listed(
+    const struct dj_db_name_list* _names,
+    const char*                   _name
+)
+{
+    for (size_t i = 0u; i < _names->count; ++i)
+    {
+        if (strcmp(_names->names[i],
+                   _name) == 0)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Whether the server is an Enterprise one.
+ *
+ * @param[in,out] _db  a handle.
+ * @return whether it says so.
+ */
+static
+bool
+d_internal_tests_neo4j_enterprise(
+    struct dj_neo4j* _db
+)
+{
+    char* edition = NULL;
+
+    (void)d_neo4j_query_text(_db,
+                             &edition,
+                             "CALL dbms.components() YIELD name, edition "
+                             "WHERE name = 'Neo4j Kernel' RETURN edition");
+
+    const bool enterprise = ( (edition) &&
+                              (strcmp(edition,
+                                      "enterprise") == 0) );
+
+    d_db_free(edition);
+
+    return enterprise;
+}
+
+/*
+d_tests_neo4j_live_databases
+  the server's databases
+  Tests the following:
+  - "system" and the one in use are listed, and there in capitals too; another
+    is not
+  - the one in use by its own name, whatever it was set by
+  - created and dropped on an Enterprise server; on another, its refusal
+*/
+bool
+d_tests_neo4j_live_databases(void)
+{
+    struct dj_neo4j*       db      = NULL;
+    struct dj_db_name_list names   = { 0u, NULL };
+    char*                  current = NULL;
+    char*                  again   = NULL;
+    char                   capitals[128];  // filled before it is read
+
+    D_TESTS_NEO4J_LIVE_OPEN(db);
+    D_TEST_REQUIRE(d_neo4j_current_database(db,
+                                            &current) == 0);
+    D_TEST_REQUIRE(d_neo4j_list_databases(db,
+                                          &names) == 0);
+    D_TEST_EXPECT(d_internal_tests_neo4j_listed(&names,
+                                                "system"));
+    D_TEST_EXPECT(d_internal_tests_neo4j_listed(&names,
+                                                current));
+    d_db_name_list_free(&names);
+    snprintf(capitals,
+             sizeof(capitals),
+             "%s",
+             current);
+
+    for (size_t i = 0u; capitals[i] != '\0'; ++i)
+    {
+        capitals[i] = (char)(( (capitals[i] >= 'a') &&
+                               (capitals[i] <= 'z') )
+                                 ? (capitals[i] - 'a') + 'A'
+                                 : capitals[i]);
+    }
+
+    D_TEST_EXPECT(d_neo4j_has_database(db,
+                                       current));
+    D_TEST_EXPECT(d_neo4j_has_database(db,
+                                       capitals));
+    D_TEST_EXPECT(!d_neo4j_has_database(db,
+                                        "dtest.no.such"));
+    D_TEST_EXPECT(d_neo4j_use(db,
+                              capitals) == 0);
+    D_TEST_REQUIRE(d_neo4j_current_database(db,
+                                            &again) == 0);
+    D_TEST_EXPECT_TEXT(d_test_text_cstr(again),
+                       d_test_text_cstr(current));
+    d_db_free(again);
+    D_TEST_EXPECT(d_neo4j_use(db,
+                              "system") == 0);
+    D_TEST_REQUIRE(d_neo4j_current_database(db,
+                                            &again) == 0);
+    D_TEST_EXPECT_TEXT(d_test_text_cstr(again),
+                       d_test_text_cstr("system"));
+    d_db_free(again);
+    D_TEST_EXPECT(d_neo4j_has_database(db,
+                                       current));
+    d_db_free(current);
+
+    if (d_internal_tests_neo4j_enterprise(db))
+    {
+        D_TEST_EXPECT(d_neo4j_create_database(db,
+                                              "dtest-made",
+                                              D_DB_IF_NOT_EXISTS) == 0);
+        D_TEST_EXPECT(d_neo4j_create_database(
+            db,
+            "dtest-made",
+            0u) == D_NEO4J_ERROR_DATABASE_EXISTING_DATABASE_FOUND);
+        D_TEST_EXPECT(d_neo4j_has_database(db,
+                                           "dtest-made"));
+        D_TEST_EXPECT(d_neo4j_drop_database(db,
+                                            "dtest-made",
+                                            0u) == 0);
+        D_TEST_EXPECT(d_neo4j_drop_database(
+                          db,
+                          "dtest-made",
+                          0u) == D_NEO4J_ERROR_DATABASE_NOT_FOUND);
+        D_TEST_EXPECT(d_neo4j_drop_database(db,
+                                            "dtest-made",
+                                            D_DB_IF_EXISTS) == 0);
+    }
+    else
+    {
+        const int refused =
+            D_NEO4J_ERROR_STATEMENT_UNSUPPORTED_ADMINISTRATION_COMMAND;
+
+        D_TEST_EXPECT(d_neo4j_create_database(db,
+                                              "dtest-made",
+                                              0u) == refused);
+        D_TEST_EXPECT(d_neo4j_drop_database(db,
+                                            "dtest-made",
+                                            D_DB_IF_EXISTS) == refused);
+    }
+
+    (void)d_neo4j_close(db);
+
+    return true;
+}
+
+/*
+d_tests_neo4j_live_labels
+  labels, types and properties, as nodes and relationships have them
+  Tests the following:
+  - none before, each there once made, by a name with a tick and a space
+  - counted, of a label, of a type, and in all; the properties of each
+  - 25,000 nodes deleted in lots; the label, the type and the counts gone
+*/
+bool
+d_tests_neo4j_live_labels(void)
+{
+    struct dj_neo4j*       db    = NULL;
+    struct dj_db_name_list names = { 0u, NULL };
+    int64_t                count = -1;
+    int64_t                all   = -1;
+    char                   label[64];  // filled before it is read
+    char                   type[64];   // filled before it is read
+
+    D_TESTS_NEO4J_LIVE_OPEN(db);
+    snprintf(label,
+             sizeof(label),
+             "%s ` a",
+             dj_internal_tests_neo4j_run.label);
+    snprintf(type,
+             sizeof(type),
+             "%s ` r",
+             dj_internal_tests_neo4j_run.label);
+    D_TEST_EXPECT(!d_neo4j_has_label(db,
+                                     label));
+    D_TEST_EXPECT(!d_neo4j_has_relationship_type(db,
+                                                 type));
+    D_TEST_EXPECT( (d_neo4j_count_nodes(db,
+                                        label,
+                                        &count) == 0) &&
+                   (count == 0) );
+    D_TEST_REQUIRE(d_neo4j_execf(
+                       db,
+                       "UNWIND range(1, 25000) AS i CREATE (n:%I:%I {k: i}) "
+                       "WITH n WHERE n.k <= 3 SET n.name = 'x' "
+                       "CREATE (n)-[:%I {since: 1}]->(n)",
+                       label,
+                       dj_internal_tests_neo4j_run.label,
+                       type) == 0);
+    D_TEST_EXPECT(d_neo4j_has_label(db,
+                                    label));
+    D_TEST_EXPECT(d_neo4j_has_relationship_type(db,
+                                                type));
+    D_TEST_REQUIRE(d_neo4j_list_labels(db,
+                                       &names) == 0);
+    D_TEST_EXPECT(d_internal_tests_neo4j_listed(&names,
+                                                label));
+    d_db_name_list_free(&names);
+    D_TEST_REQUIRE(d_neo4j_list_relationship_types(db,
+                                                   &names) == 0);
+    D_TEST_EXPECT(d_internal_tests_neo4j_listed(&names,
+                                                type));
+    d_db_name_list_free(&names);
+    D_TEST_EXPECT( (d_neo4j_count_nodes(db,
+                                        label,
+                                        &count) == 0) &&
+                   (count == 25000) );
+    D_TEST_EXPECT( (d_neo4j_count_nodes(db,
+                                        NULL,
+                                        &all) == 0) &&
+                   (all >= count) );
+    D_TEST_EXPECT( (d_neo4j_count_relationships(db,
+                                                type,
+                                                &count) == 0) &&
+                   (count == 3) );
+    D_TEST_EXPECT( (d_neo4j_count_relationships(db,
+                                                NULL,
+                                                &all) == 0) &&
+                   (all >= count) );
+
+    // properties
+    D_TEST_EXPECT(d_neo4j_has_property(db,
+                                       label,
+                                       "name",
+                                       0u));
+    D_TEST_EXPECT(!d_neo4j_has_property(db,
+                                        label,
+                                        "since",
+                                        0u));
+    D_TEST_EXPECT(d_neo4j_has_property(db,
+                                       type,
+                                       "since",
+                                       D_NEO4J_RELATIONSHIPS));
+    D_TEST_REQUIRE(d_neo4j_list_properties(db,
+                                           label,
+                                           0u,
+                                           &names) == 0);
+    D_TEST_EXPECT( (names.count == 2u)  &&
+                   (strcmp(names.names[0],
+                           "k") == 0)   &&
+                   (strcmp(names.names[1],
+                           "name") == 0) );
+    d_db_name_list_free(&names);
+    D_TEST_REQUIRE(d_neo4j_list_properties(db,
+                                           type,
+                                           D_NEO4J_RELATIONSHIPS,
+                                           &names) == 0);
+    D_TEST_EXPECT( (names.count == 1u) &&
+                   (strcmp(names.names[0],
+                           "since") == 0) );
+    d_db_name_list_free(&names);
+    D_TEST_REQUIRE(d_neo4j_list_properties(db,
+                                           NULL,
+                                           0u,
+                                           &names) == 0);
+    D_TEST_EXPECT( (d_internal_tests_neo4j_listed(&names,
+                                                  "name")) &&
+                   (d_internal_tests_neo4j_listed(&names,
+                                                  "since")) );
+    d_db_name_list_free(&names);
+
+    // gone
+    D_TEST_EXPECT( (d_neo4j_delete_relationships(db,
+                                                 type,
+                                                 &count) == 0) &&
+                   (count == 3) );
+    D_TEST_EXPECT(!d_neo4j_has_relationship_type(db,
+                                                 type));
+    D_TEST_EXPECT( (d_neo4j_delete_nodes(db,
+                                         label,
+                                         &count) == 0) &&
+                   (count == 25000) );
+    D_TEST_EXPECT(!d_neo4j_has_label(db,
+                                     label));
+    D_TEST_EXPECT( (d_neo4j_count_nodes(db,
+                                        label,
+                                        &count) == 0) &&
+                   (count == 0) );
+    (void)d_neo4j_close(db);
+
+    return true;
+}
+
+/*
+d_tests_neo4j_live_constraints
+  a constraint of uniqueness
+  Tests the following:
+  - created once, by its name or by what it is on; again with the flag
+  - kept: a second node of the value is refused, and one that breaks it stops
+    another from being made
+  - listed and described, with the index it owns, which cannot go alone
+  - dropped once; again with the flag
+  - one of Enterprise's kinds, made or refused
+*/
+bool
+d_tests_neo4j_live_constraints(void)
+{
+    const char* const      label = dj_internal_tests_neo4j_run.label;
+    struct dj_neo4j*       db    = NULL;
+    struct dj_db_name_list names = { 0u, NULL };
+    struct dj_db_rows      rows  = { 0u, 0u, NULL, NULL };
+    int                    result = 0;
+    char                   name[64];  // filled before it is read
+
+    D_TESTS_NEO4J_LIVE_OPEN(db);
+    snprintf(name,
+             sizeof(name),
+             "%s c",
+             label);
+    D_TEST_EXPECT(!d_neo4j_has_constraint(db,
+                                          name));
+    D_TEST_REQUIRE(d_neo4j_create_constraint(db,
+                                             name,
+                                             label,
+                                             "n.unique IS UNIQUE",
+                                             0u) == 0);
+    D_TEST_EXPECT(d_neo4j_has_constraint(db,
+                                         name));
+    D_TEST_EXPECT(d_neo4j_has_index(db,
+                                    name));
+    result = d_neo4j_create_constraint(db,
+                                       name,
+                                       label,
+                                       "n.unique IS UNIQUE",
+                                       0u);
+    D_TEST_EXPECT( (d_neo4j_result_is_server(result)) &&
+                   (d_neo4j_kind(result) == D_DB_VENDOR_KIND_CONSTRAINT) );
+    result = d_neo4j_create_constraint(db,
+                                       NULL,
+                                       label,
+                                       "n.unique IS UNIQUE",
+                                       0u);
+    D_TEST_EXPECT(d_neo4j_kind(result) == D_DB_VENDOR_KIND_CONSTRAINT);
+    D_TEST_EXPECT(d_neo4j_create_constraint(db,
+                                            name,
+                                            label,
+                                            "n.unique IS UNIQUE",
+                                            D_DB_IF_NOT_EXISTS) == 0);
+
+    // kept
+    D_TEST_EXPECT(d_neo4j_execf(db,
+                                "CREATE (:%I {unique: 1})",
+                                label) == 0);
+    D_TEST_EXPECT(d_neo4j_execf(
+        db,
+        "CREATE (:%I {unique: 1})",
+        label) == D_NEO4J_ERROR_SCHEMA_CONSTRAINT_VALIDATION_FAILED);
+    D_TEST_EXPECT(d_neo4j_execf(db,
+                                "UNWIND [1, 2] AS i CREATE (:%I {twice: 1})",
+                                label) == 0);
+    result = d_neo4j_create_constraint(db,
+                                       NULL,
+                                       label,
+                                       "n.twice IS UNIQUE",
+                                       0u);
+    D_TEST_EXPECT(d_neo4j_result_is_server(result));
+
+    // described
+    D_TEST_REQUIRE(d_neo4j_list_constraints(db,
+                                            label,
+                                            0u,
+                                            &names) == 0);
+    D_TEST_EXPECT( (names.count == 1u) &&
+                   (strcmp(names.names[0],
+                           name) == 0) );
+    d_db_name_list_free(&names);
+    D_TEST_REQUIRE(d_neo4j_list_constraints(db,
+                                            label,
+                                            D_NEO4J_RELATIONSHIPS,
+                                            &names) == 0);
+    D_TEST_EXPECT(names.count == 0u);
+    d_db_name_list_free(&names);
+    D_TEST_REQUIRE(d_neo4j_list_constraints(db,
+                                            NULL,
+                                            0u,
+                                            &names) == 0);
+    D_TEST_EXPECT(d_internal_tests_neo4j_listed(&names,
+                                                name));
+    d_db_name_list_free(&names);
+    D_TEST_REQUIRE(d_neo4j_describe_constraints(db,
+                                                label,
+                                                0u,
+                                                &rows) == 0);
+    D_TEST_REQUIRE( (rows.row_count == 1u) &&
+                    (rows.column_count == 7u) );
+    D_TEST_EXPECT_TEXT(d_test_text_cstr(d_db_rows_value(&rows,
+                                                        0u,
+                                                        0u)->as.text),
+                       d_test_text_cstr(name));
+    D_TEST_EXPECT_TEXT(d_test_text_cstr(d_db_rows_value(&rows,
+                                                        0u,
+                                                        2u)->as.text),
+                       d_test_text_cstr("NODE"));
+    D_TEST_EXPECT_TEXT(d_test_text_cstr(d_db_rows_value(&rows,
+                                                        0u,
+                                                        4u)->as.text),
+                       d_test_text_cstr("[\"unique\"]"));
+    D_TEST_EXPECT(strstr(d_db_rows_value(&rows,
+                                         0u,
+                                         6u)->as.text,
+                         "CREATE CONSTRAINT") != NULL);
+    d_db_rows_free(&rows);
+
+    // dropped
+    D_TEST_EXPECT(d_neo4j_drop_index(
+                      db,
+                      name,
+                      0u) == D_NEO4J_ERROR_SCHEMA_INDEX_DROP_FAILED);
+    D_TEST_EXPECT(d_neo4j_drop_constraint(db,
+                                          name,
+                                          0u) == 0);
+    D_TEST_EXPECT( (!d_neo4j_has_constraint(db,
+                                            name)) &&
+                   (!d_neo4j_has_index(db,
+                                       name)) );
+    D_TEST_EXPECT(d_neo4j_drop_constraint(
+                      db,
+                      name,
+                      0u) == D_NEO4J_ERROR_SCHEMA_CONSTRAINT_NOT_FOUND);
+    D_TEST_EXPECT(d_neo4j_drop_constraint(db,
+                                          name,
+                                          D_DB_IF_EXISTS) == 0);
+    result = d_neo4j_create_constraint(db,
+                                       name,
+                                       label,
+                                       "n.none IS :: DATE",
+                                       0u);
+    D_TEST_EXPECT((d_internal_tests_neo4j_enterprise(db))
+                      ? (result == 0)
+                      : (result ==
+                         D_NEO4J_ERROR_SCHEMA_CONSTRAINT_CREATION_FAILED));
+    D_TEST_EXPECT(d_neo4j_drop_constraint(db,
+                                          name,
+                                          D_DB_IF_EXISTS) == 0);
+    D_TEST_EXPECT(d_neo4j_delete_nodes(db,
+                                       label,
+                                       NULL) == 0);
+    (void)d_neo4j_close(db);
+
+    return true;
+}
+
+/*
+d_tests_neo4j_live_indexes
+  an index of every kind
+  Tests the following:
+  - each created, waited for, listed, and described as of its kind, filled
+  - one of a relationship type, and one the server names
+  - dropped once; one that is not there cannot be waited for
+*/
+bool
+d_tests_neo4j_live_indexes(void)
+{
+    static const struct
+    {
+        unsigned    flags;
+        const char* properties;
+        const char* options;
+        const char* type;  // the server's name for it
+    } kinds[5] =
+    {
+        { 0u, "n.a, n.b", NULL, "RANGE" },
+        { D_NEO4J_INDEX_TEXT, "n.a", NULL, "TEXT" },
+        { D_NEO4J_INDEX_POINT, "n.a", NULL, "POINT" },
+        { D_NEO4J_INDEX_FULLTEXT, "n.a, n.b",
+          "{indexConfig: {`fulltext.analyzer`: 'simple'}}", "FULLTEXT" },
+        { D_NEO4J_INDEX_VECTOR, "n.v",
+          "{indexConfig: {`vector.dimensions`: 3, "
+          "`vector.similarity_function`: 'cosine'}}", "VECTOR" }
+    };
+    const char* const      label = dj_internal_tests_neo4j_run.label;
+    struct dj_neo4j*       db    = NULL;
+    struct dj_db_name_list names = { 0u, NULL };
+    struct dj_db_rows      rows  = { 0u, 0u, NULL, NULL };
+    size_t                 made  = 0u;
+    char                   name[64];  // filled before it is read
+
+    D_TESTS_NEO4J_LIVE_OPEN(db);
+    snprintf(name,
+             sizeof(name),
+             "%s i",
+             label);
+
+    for (size_t i = 0u; i < 5u; ++i)
+    {
+        const int result = d_neo4j_create_index(db,
+                                                name,
+                                                label,
+                                                kinds[i].properties,
+                                                kinds[i].options,
+                                                kinds[i].flags);
+
+        // a vector index came with Neo4j 5.11, and its command with 5.15
+        if ( (kinds[i].flags == D_NEO4J_INDEX_VECTOR) &&
+             (!d_neo4j_server_at_least(db,
+                                       5u,
+                                       15u,
+                                       0u)) )
+        {
+            D_TEST_EXPECT(d_neo4j_kind(result) == D_DB_VENDOR_KIND_SYNTAX);
+
+            continue;
+        }
+
+        if (!D_TEST_EXPECT(result == 0))
+        {
+            D_TEST_NOTE("%s: %s",
+                        kinds[i].type,
+                        d_neo4j_error_message(db));
+        }
+
+        ++made;
+        D_TEST_EXPECT(d_neo4j_await_indexes(db,
+                                            name,
+                                            60u) == 0);
+        D_TEST_EXPECT(d_neo4j_has_index(db,
+                                        name));
+        D_TEST_REQUIRE(d_neo4j_describe_indexes(db,
+                                                label,
+                                                0u,
+                                                &rows) == 0);
+        D_TEST_REQUIRE( (rows.row_count == 1u) &&
+                        (rows.column_count == 9u) );
+        D_TEST_EXPECT_TEXT(d_test_text_cstr(d_db_rows_value(&rows,
+                                                            0u,
+                                                            0u)->as.text),
+                           d_test_text_cstr(name));
+        D_TEST_EXPECT_TEXT(d_test_text_cstr(d_db_rows_value(&rows,
+                                                            0u,
+                                                            1u)->as.text),
+                           d_test_text_cstr(kinds[i].type));
+        D_TEST_EXPECT_TEXT(d_test_text_cstr(d_db_rows_value(&rows,
+                                                            0u,
+                                                            5u)->as.text),
+                           d_test_text_cstr("ONLINE"));
+        d_db_rows_free(&rows);
+        D_TEST_REQUIRE(d_neo4j_list_indexes(db,
+                                            label,
+                                            0u,
+                                            &names) == 0);
+        D_TEST_EXPECT( (names.count == 1u) &&
+                       (strcmp(names.names[0],
+                               name) == 0) );
+        d_db_name_list_free(&names);
+        D_TEST_EXPECT(d_neo4j_drop_index(db,
+                                         name,
+                                         0u) == 0);
+        D_TEST_EXPECT(!d_neo4j_has_index(db,
+                                         name));
+    }
+
+    D_TEST_EXPECT(made >= 4u);
+
+    // a type's, and one without a name
+    D_TEST_EXPECT(d_neo4j_create_index(db,
+                                       name,
+                                       label,
+                                       "r.a",
+                                       NULL,
+                                       D_NEO4J_RELATIONSHIPS) == 0);
+    D_TEST_EXPECT(d_neo4j_create_index(
+                      db,
+                      name,
+                      label,
+                      "r.a",
+                      NULL,
+                      D_NEO4J_RELATIONSHIPS | D_DB_IF_NOT_EXISTS) == 0);
+    D_TEST_REQUIRE(d_neo4j_list_indexes(db,
+                                        label,
+                                        D_NEO4J_RELATIONSHIPS,
+                                        &names) == 0);
+    D_TEST_EXPECT(names.count == 1u);
+    d_db_name_list_free(&names);
+    D_TEST_EXPECT(d_neo4j_drop_index(db,
+                                     name,
+                                     0u) == 0);
+    D_TEST_EXPECT(d_neo4j_create_index(db,
+                                       NULL,
+                                       label,
+                                       "n.a",
+                                       NULL,
+                                       0u) == 0);
+    D_TEST_EXPECT(d_neo4j_await_indexes(db,
+                                        NULL,
+                                        60u) == 0);
+    D_TEST_REQUIRE(d_neo4j_list_indexes(db,
+                                        label,
+                                        0u,
+                                        &names) == 0);
+    D_TEST_REQUIRE(names.count == 1u);
+    D_TEST_EXPECT(d_neo4j_drop_index(db,
+                                     names.names[0],
+                                     0u) == 0);
+    d_db_name_list_free(&names);
+    D_TEST_EXPECT(d_neo4j_drop_index(
+                      db,
+                      name,
+                      0u) == D_NEO4J_ERROR_SCHEMA_INDEX_NOT_FOUND);
+    D_TEST_EXPECT(d_neo4j_drop_index(db,
+                                     name,
+                                     D_DB_IF_EXISTS) == 0);
+    D_TEST_EXPECT(d_neo4j_await_indexes(
+                      db,
+                      name,
+                      1u) == D_NEO4J_ERROR_SCHEMA_INDEX_NOT_FOUND);
+    (void)d_neo4j_close(db);
+
+    return true;
+}
+
+/*
+d_tests_neo4j_live_schema_transaction
+  the schema in a transaction
+  Tests the following:
+  - an index and a constraint made in one, seen there, and gone with it; a drop
+    of what is not there leaves it open
+  - neither may follow a write of data, nor a write either of them
+*/
+bool
+d_tests_neo4j_live_schema_transaction(void)
+{
+    const char* const label = dj_internal_tests_neo4j_run.label;
+    struct dj_neo4j*  db    = NULL;
+    int64_t           count = 0;
+    char              name[64];  // filled before it is read
+
+    D_TESTS_NEO4J_LIVE_OPEN(db);
+    snprintf(name,
+             sizeof(name),
+             "%s t",
+             label);
+    D_TEST_REQUIRE(d_neo4j_begin(db) == 0);
+    D_TEST_EXPECT(d_neo4j_create_index(db,
+                                       name,
+                                       label,
+                                       "n.a",
+                                       NULL,
+                                       0u) == 0);
+    D_TEST_EXPECT(d_neo4j_has_index(db,
+                                    name));
+    D_TEST_EXPECT(d_neo4j_create_constraint(db,
+                                            NULL,
+                                            label,
+                                            "n.b IS UNIQUE",
+                                            0u) == 0);
+    D_TEST_EXPECT(d_neo4j_drop_index(
+                      db,
+                      "dtest no such",
+                      0u) == D_NEO4J_ERROR_SCHEMA_INDEX_NOT_FOUND);
+    D_TEST_EXPECT(d_neo4j_drop_index(db,
+                                     name,
+                                     0u) == 0);
+    D_TEST_EXPECT(d_neo4j_count_nodes(db,
+                                      label,
+                                      &count) == 0);
+    D_TEST_EXPECT(d_neo4j_execf(
+        db,
+        "CREATE (:%I)",
+        label) == D_NEO4J_ERROR_TRANSACTION_FORBIDDEN_DUE_TO_TRANSACTION_TYPE);
+    D_TEST_EXPECT(d_neo4j_rollback(db) == 0);
+    D_TEST_EXPECT(!d_neo4j_has_index(db,
+                                     name));
+    D_TEST_REQUIRE(d_neo4j_begin(db) == 0);
+    D_TEST_EXPECT(d_neo4j_execf(db,
+                                "CREATE (:%I)",
+                                label) == 0);
+    D_TEST_EXPECT(d_neo4j_has_label(db,
+                                    label));
+    D_TEST_EXPECT(d_neo4j_create_index(
+        db,
+        name,
+        label,
+        "n.a",
+        NULL,
+        0u) == D_NEO4J_ERROR_TRANSACTION_FORBIDDEN_DUE_TO_TRANSACTION_TYPE);
+    D_TEST_EXPECT(d_neo4j_rollback(db) == 0);
+    D_TEST_EXPECT(!d_neo4j_has_label(db,
+                                     label));
+    (void)d_neo4j_close(db);
+
+    return true;
+}
+
+/*
+d_tests_neo4j_live_settings
+  the handle's settings, and the server's
+  Tests the following:
+  - reading alone refuses a write; a limit ends a statement that is too long,
+    and none again lets it run
+  - ten at a time, and all at once, read the same records
+  - a setting of the server's, one there is none of, and one changed where the
+    server lets it be
+*/
+bool
+d_tests_neo4j_live_settings(void)
+{
+    const char* const label  = dj_internal_tests_neo4j_run.label;
+    struct dj_neo4j*  db     = NULL;
+    struct dj_db_rows rows   = { 0u, 0u, NULL, NULL };
+    char*             text   = NULL;
+    int               result = 0;
+
+    D_TESTS_NEO4J_LIVE_OPEN(db);
+    D_TEST_EXPECT(d_neo4j_set_access(db,
+                                     D_NEO4J_ACCESS_READ) == 0);
+    D_TEST_EXPECT(d_neo4j_execf(db,
+                                "CREATE (:%I)",
+                                label) == D_NEO4J_ERROR_STATEMENT_ACCESS_MODE);
+    D_TEST_EXPECT(d_neo4j_set_access(db,
+                                     D_NEO4J_ACCESS_WRITE) == 0);
+    D_TEST_EXPECT(d_neo4j_execf(db,
+                                "CREATE (:%I)",
+                                label) == 0);
+    D_TEST_EXPECT(d_neo4j_delete_nodes(db,
+                                       label,
+                                       NULL) == 0);
+    D_TEST_EXPECT(d_neo4j_set_transaction_timeout(db,
+                                                  300l) == 0);
+    result = d_neo4j_exec(db,
+                          "UNWIND range(1, 100000) AS a "
+                          "UNWIND range(1, 100000) AS b "
+                          "RETURN sum(a * b)");
+    D_TEST_EXPECT(
+        (result ==
+         D_NEO4J_ERROR_TRANSACTION_TIMED_OUT_CLIENT_CONFIGURATION) ||
+        (result == D_NEO4J_ERROR_TRANSACTION_TIMED_OUT));
+    D_TEST_EXPECT(d_neo4j_set_transaction_timeout(db,
+                                                  0l) == 0);
+    D_TEST_EXPECT(d_neo4j_exec(
+                      db,
+                      "UNWIND range(1, 100000) AS a RETURN sum(a)") == 0);
+
+    for (int i = 0; i < 2; ++i)
+    {
+        D_TEST_EXPECT(d_neo4j_set_fetch_size(db,
+                                             (i == 0) ? 10 : 0) == 0);
+        D_TEST_REQUIRE(d_neo4j_query_rows(
+                           db,
+                           &rows,
+                           "UNWIND range(1, 95) AS a RETURN a") == 0);
+        D_TEST_EXPECT( (rows.row_count == 95u) &&
+                       (d_db_rows_value(&rows,
+                                        94u,
+                                        0u)->as.integer == 95) );
+        d_db_rows_free(&rows);
+    }
+
+    D_TEST_REQUIRE(d_neo4j_get_server_setting(
+                       db,
+                       "db.transaction.concurrent.maximum",
+                       &text) == 0);
+    D_TEST_EXPECT(text[0] != '\0');
+    result = d_neo4j_set_server_setting(db,
+                                        "db.transaction.concurrent.maximum",
+                                        text);
+    D_TEST_EXPECT(result == ((d_internal_tests_neo4j_enterprise(db))
+                                 ? 0
+                                 : (int)D_NEO4J_ERROR_PROCEDURE_NOT_FOUND));
+    d_db_free(text);
+    text = NULL;
+    D_TEST_EXPECT(d_neo4j_get_server_setting(db,
+                                             "dtest.no.such",
+                                             &text) == D_DB_NOT_FOUND);
+    D_TEST_EXPECT(text == NULL);
+    (void)d_neo4j_close(db);
+
+    return true;
+}
+
+/*
+d_tests_neo4j_live_maintenance
+  a database kept in order
+  Tests the following:
+  - an index sampled by its name, and every one; one that is not there
+  - plans made anew, and forgotten
+  - a checkpoint, made where the server lets it be asked for
+*/
+bool
+d_tests_neo4j_live_maintenance(void)
+{
+    const char* const label  = dj_internal_tests_neo4j_run.label;
+    struct dj_neo4j*  db     = NULL;
+    int               result = 0;
+    char              name[64];  // filled before it is read
+
+    D_TESTS_NEO4J_LIVE_OPEN(db);
+    snprintf(name,
+             sizeof(name),
+             "%s m",
+             label);
+    D_TEST_REQUIRE(d_neo4j_create_index(db,
+                                        name,
+                                        label,
+                                        "n.a",
+                                        NULL,
+                                        0u) == 0);
+    D_TEST_EXPECT(d_neo4j_await_indexes(db,
+                                        name,
+                                        60u) == 0);
+    D_TEST_EXPECT(d_neo4j_analyze(db,
+                                  name) == 0);
+    D_TEST_EXPECT(d_neo4j_analyze(db,
+                                  NULL) == 0);
+    D_TEST_EXPECT(d_neo4j_analyze(
+                      db,
+                      "dtest no such") == D_NEO4J_ERROR_SCHEMA_INDEX_NOT_FOUND);
+    D_TEST_EXPECT(d_neo4j_replan(db,
+                                 60u) == 0);
+    D_TEST_EXPECT(d_neo4j_clear_query_caches(db) == 0);
+    result = d_neo4j_checkpoint(db);
+    D_TEST_EXPECT((d_internal_tests_neo4j_enterprise(db))
+                      ? (result == 0)
+                      : (result == D_NEO4J_ERROR_PROCEDURE_NOT_FOUND));
+    D_TEST_EXPECT(d_neo4j_drop_index(db,
+                                     name,
+                                     0u) == 0);
+    (void)d_neo4j_close(db);
 
     return true;
 }

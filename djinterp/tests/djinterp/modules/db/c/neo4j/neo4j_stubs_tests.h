@@ -20,6 +20,7 @@ TABLE OF CONTENTS
     -----
     1.  Results and values
     2.  Calls
+    3.  The catalog
 2.  SPEC
     ----
     1.  The provider
@@ -69,6 +70,11 @@ d_tests_neo4j_stubs_cursors(void);
 bool
 d_tests_neo4j_stubs_transactions(void);
 
+// 1.3    The catalog
+//------------------------------------------------------------------------------
+bool
+d_tests_neo4j_stubs_catalog(void);
+
 
 //==============================================================================
 // 2.  SPEC
@@ -108,6 +114,15 @@ dj_internal_d_tests_neo4j_stubs_calls_rows[] =
                 "nothing begun, and no work run")
 };
 
+// dj_internal_d_tests_neo4j_stubs_catalog_rows
+//   table: the catalog block's rows.
+static const struct dj_test_case_spec
+dj_internal_d_tests_neo4j_stubs_catalog_rows[] =
+{
+    D_TEST_CASE(d_tests_neo4j_stubs_catalog,
+                "every call says it cannot be answered")
+};
+
 // dj_internal_d_tests_neo4j_stubs_blocks
 //   table: the module's blocks.
 static const struct dj_test_block_spec
@@ -124,6 +139,12 @@ dj_internal_d_tests_neo4j_stubs_blocks[] =
       dj_internal_d_tests_neo4j_stubs_calls_rows,
       sizeof(dj_internal_d_tests_neo4j_stubs_calls_rows) /
           sizeof(dj_internal_d_tests_neo4j_stubs_calls_rows[0]),
+      NULL, NULL, NULL, NULL },
+    { "catalog",
+      "what a database holds, and settings",
+      dj_internal_d_tests_neo4j_stubs_catalog_rows,
+      sizeof(dj_internal_d_tests_neo4j_stubs_catalog_rows) /
+          sizeof(dj_internal_d_tests_neo4j_stubs_catalog_rows[0]),
       NULL, NULL, NULL, NULL }
 };
 

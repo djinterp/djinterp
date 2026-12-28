@@ -50,6 +50,12 @@
 #include "./neo4j_query.h"        // run, rows, single values, summaries
 #include "./neo4j_cursor.h"       // records as they come
 #include "./neo4j_transaction.h"  // begin, commit, rollback, transact
+#include "./neo4j_database.h"     // databases: there, create, drop, list
+#include "./neo4j_schema.h"       // labels, relationship types, properties,
+                                  // constraints, indexes
+#include "./neo4j_settings.h"     // access, the transactions' limit,
+                                  // the server's own settings
+#include "./neo4j_maintenance.h"  // statistics, plans, checkpoints
 
 
 #endif  // DJINTERP_C_DB_NEO4J_H

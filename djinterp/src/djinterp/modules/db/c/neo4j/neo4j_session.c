@@ -1412,9 +1412,11 @@ d_neo4j_internal_write_extra(
 {
     const bool   waits = (_db->bookmarks.count > 0u);
     const bool   reads = (_access == D_NEO4J_ACCESS_READ);
+    const long   limit = (_timeout_ms > 0l) ? _timeout_ms
+                                            : _db->plan.limit_ms;
     const size_t count = ((waits) ? 1u : 0u)                   +
                          ((reads) ? 1u : 0u)                   +
-                         ((_timeout_ms > 0l) ? 1u : 0u)        +
+                         ((limit > 0l) ? 1u : 0u)              +
                          ((_metadata_count > 0u) ? 1u : 0u)    +
                          ((_db->database) ? 1u : 0u)           +
                          ((_db->plan.impersonated) ? 1u : 0u);
@@ -1438,12 +1440,12 @@ d_neo4j_internal_write_extra(
                                     "r");
     }
 
-    if (_timeout_ms > 0l)
+    if (limit > 0l)
     {
         d_neo4j_internal_write_text(_writer,
                                     "tx_timeout");
         d_neo4j_internal_write_integer(_writer,
-                                       _timeout_ms);
+                                       limit);
     }
 
     if (_metadata_count > 0u)

@@ -28,9 +28,10 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, dj_db_rows
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_common.h"  // the results
+#include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_cursor.h"  // d_neo4j_cursor_next
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_value.h"  // d_neo4j_value_*
 #include "../../../../../../inc/djinterp/modules/db/config/c/neo4j/cfg_neo4j_common.h"  // D_INTERNAL_NEO4J
-#include "../db_internal.h"  // d_internal_db_vformat
+#include "../db_internal.h"  // d_internal_db_vformat, the names' builder
 #include "./neo4j_internal.h"  // the session
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
@@ -488,11 +489,13 @@ d_neo4j_exec_params(
 /**
  * @brief Runs a statement and finds the first value of its first record.
  *
- * @param[in,out] _db      the handle.
- * @param[in]     _cypher  the statement.
- * @param[out]    _cursor  receives the cursor the value lives in, `NULL` where
- *                         there is none, for d_internal_finish_first.
- * @param[out]    _first   receives the value.
+ * @param[in,out] _db          the handle.
+ * @param[in]     _cypher      the statement.
+ * @param[in]     _parameters  its parameters.
+ * @param[in]     _count       how many.
+ * @param[out]    _cursor      receives the cursor the value lives in, `NULL`
+ *                             where there is none, for d_internal_finish_first.
+ * @param[out]    _first       receives the value.
  * @return 0; D_DB_NOT_FOUND, recorded, without a record; or a failure,
  *         recorded.
  */
@@ -501,6 +504,8 @@ int
 d_internal_first(
     struct dj_neo4j*              _db,
     const char*                   _cypher,
+    const struct dj_neo4j_entry*  _parameters,
+    size_t                        _count,
     struct dj_neo4j_cursor**      _cursor,
     const struct dj_neo4j_value** _first
 )
@@ -509,8 +514,8 @@ d_internal_first(
     size_t               size   = 0u;
     int                  result = d_internal_run_checked(_db,
                                                          _cypher,
-                                                         NULL,
-                                                         0u,
+                                                         _parameters,
+                                                         _count,
                                                          _cursor);
 
     result = (result == 0) ? d_neo4j_internal_next(*_cursor,
@@ -590,14 +595,16 @@ d_internal_finish_first(
 }
 
 /*
-d_neo4j_query_int64
+d_neo4j_internal_number
   A null leaves the 0 the number began as.
 */
 int
-d_neo4j_query_int64(
-    struct dj_neo4j* _db,
-    int64_t*         _value,
-    const char*      _cypher
+d_neo4j_internal_number(
+    struct dj_neo4j*             _db,
+    const char*                  _cypher,
+    const struct dj_neo4j_entry* _parameters,
+    size_t                       _count,
+    int64_t*                     _number
 )
 {
     struct dj_neo4j_cursor*      cursor = NULL;
@@ -605,13 +612,15 @@ d_neo4j_query_int64(
     int64_t                      read   = 0;
 
     if ( (!_db) ||
-         (!_value) )
+         (!_number) )
     {
         return D_DB_INVALID_ARGUMENT;
     }
 
     int result = d_internal_first(_db,
                                   _cypher,
+                                  _parameters,
+                                  _count,
                                   &cursor,
                                   &first);
 
@@ -629,10 +638,28 @@ d_neo4j_query_int64(
 
     if (result == 0)
     {
-        *_value = read;
+        *_number = read;
     }
 
     return result;
+}
+
+/*
+d_neo4j_query_int64
+  Without parameters.
+*/
+int
+d_neo4j_query_int64(
+    struct dj_neo4j* _db,
+    int64_t*         _value,
+    const char*      _cypher
+)
+{
+    return d_neo4j_internal_number(_db,
+                                   _cypher,
+                                   NULL,
+                                   0u,
+                                   _value);
 }
 
 /*
@@ -691,6 +718,8 @@ d_neo4j_query_double(
 
     int result = d_internal_first(_db,
                                   _cypher,
+                                  NULL,
+                                  0u,
                                   &cursor,
                                   &first);
 
@@ -770,6 +799,8 @@ d_neo4j_query_bool(
 
     int result = d_internal_first(_db,
                                   _cypher,
+                                  NULL,
+                                  0u,
                                   &cursor,
                                   &first);
 
@@ -827,14 +858,16 @@ d_neo4j_query_boolf(
 }
 
 /*
-d_neo4j_query_text
+d_neo4j_internal_text
   Any value, as its text; a null as NULL.
 */
 int
-d_neo4j_query_text(
-    struct dj_neo4j* _db,
-    char**           _value,
-    const char*      _cypher
+d_neo4j_internal_text(
+    struct dj_neo4j*             _db,
+    const char*                  _cypher,
+    const struct dj_neo4j_entry* _parameters,
+    size_t                       _count,
+    char**                       _text
 )
 {
     struct dj_neo4j_cursor*      cursor = NULL;
@@ -842,13 +875,15 @@ d_neo4j_query_text(
     char*                        read   = NULL;
 
     if ( (!_db) ||
-         (!_value) )
+         (!_text) )
     {
         return D_DB_INVALID_ARGUMENT;
     }
 
     int result = d_internal_first(_db,
                                   _cypher,
+                                  _parameters,
+                                  _count,
                                   &cursor,
                                   &first);
 
@@ -872,7 +907,7 @@ d_neo4j_query_text(
 
     if (result == 0)
     {
-        *_value = read;
+        *_text = read;
     }
     else
     {
@@ -880,6 +915,24 @@ d_neo4j_query_text(
     }
 
     return result;
+}
+
+/*
+d_neo4j_query_text
+  Without parameters.
+*/
+int
+d_neo4j_query_text(
+    struct dj_neo4j* _db,
+    char**           _value,
+    const char*      _cypher
+)
+{
+    return d_neo4j_internal_text(_db,
+                                 _cypher,
+                                 NULL,
+                                 0u,
+                                 _value);
 }
 
 /*
@@ -1005,6 +1058,174 @@ d_neo4j_query_rows_params(
                                    _rows);
     (void)d_neo4j_internal_end(cursor);
     d_neo4j_internal_free_cursor(cursor);
+
+    return result;
+}
+
+
+//==============================================================================
+// 3.  THE CATALOG'S QUESTIONS
+//==============================================================================
+
+/*
+d_neo4j_internal_names
+  The names are gathered as they come: a list can be long, and each is read into
+the cursor's own room.
+*/
+int
+d_neo4j_internal_names(
+    struct dj_neo4j*             _db,
+    const char*                  _cypher,
+    const struct dj_neo4j_entry* _parameters,
+    size_t                       _count,
+    struct dj_db_name_list*      _names
+)
+{
+    struct dj_internal_db_names  builder = { { NULL, 0u, 0u },
+                                             { NULL, 0u, 0u },
+                                             0u };
+    struct dj_neo4j_cursor*      cursor  = NULL;
+    const struct dj_neo4j_value* record  = NULL;
+
+    if ( (!_db) ||
+         (!_names) )
+    {
+        return D_DB_INVALID_ARGUMENT;
+    }
+
+    int result = d_neo4j_internal_run(_db,
+                                      _cypher,
+                                      _parameters,
+                                      _count,
+                                      &cursor);
+
+    if (result != 0)
+    {
+        return result;
+    }
+
+    do
+    {
+        result = d_neo4j_cursor_next(cursor,
+                                     &record);
+
+        if ( (result == 0)                            &&
+             (record)                                 &&
+             (record[0].type == D_NEO4J_TYPE_STRING)  &&
+             (!d_internal_db_names_add(&builder,
+                                       record[0].as.text)) )
+        {
+            result = D_NEO4J_LAYER_NO_MEMORY;
+        }
+    }
+    while ( (result == 0) &&
+            (record) );
+
+    if ( (result == 0) &&
+         (!d_internal_db_names_finish(&builder,
+                                      _names)) )
+    {
+        result = D_NEO4J_LAYER_NO_MEMORY;
+    }
+
+    if (result != 0)
+    {
+        d_internal_db_names_release(&builder);
+    }
+
+    (void)d_neo4j_internal_end(cursor);
+    d_neo4j_internal_free_cursor(cursor);
+
+    return (result == D_NEO4J_LAYER_NO_MEMORY)
+               ? d_neo4j_internal_fail(_db,
+                                       result,
+                                       "out of memory for the names listed")
+               : result;
+}
+
+/*
+d_neo4j_internal_namesf
+  The text is built, and asked with as d_neo4j_internal_names asks with one.
+*/
+int
+d_neo4j_internal_namesf(
+    struct dj_neo4j*        _db,
+    struct dj_db_name_list* _names,
+    const char*             _format,
+    ...
+)
+{
+    struct dj_internal_db_buffer cypher = { NULL, 0u, 0u };
+    va_list                      args;  // filled before it is read
+
+    va_start(args,
+             _format);
+
+    int result = d_neo4j_internal_vformat(_db,
+                                          &cypher,
+                                          _format,
+                                          args);
+
+    va_end(args);
+
+    if (result != 0)
+    {
+        return result;
+    }
+
+    result = d_neo4j_internal_names(_db,
+                                    cypher.data,
+                                    NULL,
+                                    0u,
+                                    _names);
+    d_internal_db_buffer_release(&cypher);
+
+    return result;
+}
+
+/*
+d_neo4j_internal_has
+  A failure answers no, where there is somewhere to say it.
+*/
+int
+d_neo4j_internal_has(
+    struct dj_neo4j* _db,
+    const char*      _cypher,
+    const char*      _name,
+    bool*            _exists
+)
+{
+    int64_t found = 0;
+
+    if (_exists)
+    {
+        *_exists = false;
+    }
+
+    if (!_db)
+    {
+        return D_DB_INVALID_ARGUMENT;
+    }
+
+    if ( (!_name) ||
+         (!_exists) )
+    {
+        return d_neo4j_internal_fail(
+                   _db,
+                   D_DB_INVALID_ARGUMENT,
+                   "a name and a place for the answer are needed");
+    }
+
+    const struct dj_neo4j_entry name   = { "name",
+                                           d_neo4j_value_string(_name) };
+    const int                   result = d_neo4j_internal_number(_db,
+                                                                 _cypher,
+                                                                 &name,
+                                                                 1u,
+                                                                 &found);
+
+    *_exists = ( (result == 0) &&
+                 (found > 0) );
 
     return result;
 }
