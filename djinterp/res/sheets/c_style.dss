@@ -401,12 +401,20 @@ file statement[kind=if]:not(:is(statement[kind=if]:not([end-line-start]):has(+ s
 #  "Initialize a variable in its declaration; do not declare it
 #  uninitialized and assign to it later."  `initialized` marks a
 #  declared name a top-level `=` follows, or in C++ a `(` or `{` right
-#  after the name.  A member of a struct or union a function defines for
-#  itself is no variable, and is let be.  So, by ruling #111, are a
-#  static local, which the language zero-initializes, and a buffer
-#  filled before it is read, which says so: "// filled before it is
-#  read" after it, or a line opening so above it.
-file fn-def declaration > identifier[declarator]:not([initialized]):not(declaration > group declaration > identifier):not(declaration:has(> keyword[text=static]) > *):not(declaration:has(+ comment[text^="// filled before it is read"]:not([line-start])) > *):not(comment[text^="// filled before it is read"] + declaration > *) {
+#  after the name or its bounds.  A member of a
+#  struct or union a function defines for itself is no variable, and
+#  is let be.  So, by ruling #111, are a static local, which the
+#  language zero-initializes, and a buffer filled before it is read,
+#  which says so: "// filled before it is read" after it, or a line
+#  opening so above it.  So is a constexpr object, which no language
+#  lets go uninitialized.  In C++ two more are let be: a
+#  using-declaration, which names what is declared elsewhere and
+#  declares no variable; and a const object, which C++ refuses to
+#  leave uninitialized, so that one without an initializer is built by
+#  its default constructor (`const smtp::DServerOptions options;`).  A
+#  pointer to const is not const itself, and is still read: a name
+#  right after a `*`, not one after a template's `<const char*>`.
+file fn-def declaration > identifier[declarator]:not([initialized]):not(declaration > group declaration > identifier):not(declaration:has(> keyword[text=static]) > *):not(declaration:has(+ comment[text^="// filled before it is read"]:not([line-start])) > *):not(comment[text^="// filled before it is read"] + declaration > *):not(declaration:has(> keyword[text=constexpr]) > *):not(file[lang="c++"] declaration:has(> keyword[text=using]) > *):not(file[lang="c++"] declaration:has(> keyword[text=const]) > :not(punctuator[text="*"] + *)) {
     violation: "a variable is initialized in its declaration";
     severity:  warn;
 }

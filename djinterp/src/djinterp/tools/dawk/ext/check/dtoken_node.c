@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
@@ -1049,13 +1049,14 @@ d_internal_documented(
  *
  * @note Groups within the declarator (`[3]`, a parameter list) are passed
  *       over whole; a top-level `,` or `;`, or a closer, ends the declarator.
- *       In C++ a `(` or `{` right after the name initializes it too:
- *       `const DClient c(_key);`, `DSpan s{data, size};`.
+ *       In C++ a `(` or `{` right after the name, or after its bounds,
+ *       initializes it too: `const DClient c(_key);`, `DSpan s{data, size};`,
+ *       `char buf[16]{};`.
  *
  * @param[in] _build  the build.
  * @param[in] _at     the declared name's token.
  * @return `true` if a top-level `=` follows before the declarator ends, or,
- *         in C++, a group opens right after the name.
+ *         in C++, a group opens right after the name or its bounds.
  */
 static
 bool
@@ -1064,6 +1065,7 @@ d_internal_initialized(
     uint32_t                        _at
 )
 {
+    // true while only the name and its bounds have been read
     bool first = true;
 
     for (uint32_t at = _at + 1u; at < (uint32_t)_build->count; ++at)
@@ -1084,7 +1086,8 @@ d_internal_initialized(
             return false;
         }
 
-        // in C++, parentheses or a brace right after the name initialize it
+        // in C++, parentheses or a brace right after the name or its
+        // bounds initialize it
         if ( (first)                 &&
              (spelled)               &&
              ( (strcmp(spelled,
@@ -1096,16 +1099,21 @@ d_internal_initialized(
             return true;
         }
 
-        first = false;
-
-        // a nested group is part of the declarator
+        // a nested group is part of the declarator; past a bound, what
+        // follows is still right after the bounds
         if ( (d_syntax_is_opener(token->kind)) &&
              (_build->groups.match[at] != D_SYNTAX_NONE) )
         {
-            at = _build->groups.match[at];
+            first = ( (first)    &&
+                      (spelled)  &&
+                      (strcmp(spelled,
+                              "[") == 0) );
+            at    = _build->groups.match[at];
 
             continue;
         }
+
+        first = false;
 
         if ( (spelled)          &&
              (strcmp(spelled,

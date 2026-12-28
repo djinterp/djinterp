@@ -106,6 +106,24 @@ d_spacing_filled(
 }
 
 /*
+d_spacing_const
+  positive: a const object, which C leaves uninitialized, and a pointer to
+const.
+*/
+size_t
+d_spacing_const(
+    void
+)
+{
+    const size_t limit;
+    const char*  text;
+
+    (void)text;
+
+    return limit;
+}
+
+/*
 d_spacing_table
   negative: the members of a struct the function defines for itself.
 */
