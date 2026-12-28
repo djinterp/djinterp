@@ -121,17 +121,13 @@ tests_sort_dispatch_entry_runtime_forms()
     std::vector<int> data;
     std::vector<int> expected_ascending;
     std::vector<int> expected_descending;
-    std::size_t      comparisons;
-    std::size_t      i;
 
-    DSortAlgorithm every[6];
-
-    every[0] = DSortAlgorithm::bubble;
-    every[1] = DSortAlgorithm::selection;
-    every[2] = DSortAlgorithm::insertion;
-    every[3] = DSortAlgorithm::merge;
-    every[4] = DSortAlgorithm::quick;
-    every[5] = DSortAlgorithm::heap;
+    const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
+                                      DSortAlgorithm::selection,
+                                      DSortAlgorithm::insertion,
+                                      DSortAlgorithm::merge,
+                                      DSortAlgorithm::quick,
+                                      DSortAlgorithm::heap };
 
     expected_ascending = shape_random(64);
     std::stable_sort(expected_ascending.begin(),
@@ -147,7 +143,7 @@ tests_sort_dispatch_entry_runtime_forms()
     // is what tells the overload set to take the run-time family; because
     // the enumeration is scoped there is no conversion by which this could
     // be mistaken for the compile-time sort(first, last, comp).
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         data = shape_random(64);
         sort(every[i],
@@ -157,7 +153,7 @@ tests_sort_dispatch_entry_runtime_forms()
     }
 
     //   Form B1: sort(algorithm, first, last, comp).
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         data = shape_random(64);
         sort(every[i],
@@ -168,7 +164,7 @@ tests_sort_dispatch_entry_runtime_forms()
     }
 
     //   Form B3: sort(algorithm, first, last, comp, order).
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         data = shape_random(64);
         sort(every[i],
@@ -189,8 +185,8 @@ tests_sort_dispatch_entry_runtime_forms()
 
     //   An unrecognised enumerator is a no-op here too, through all three
     // run-time forms.
-    data        = shape_random(64);
-    comparisons = 0;
+    data = shape_random(64);
+    std::size_t comparisons = 0;
 
     sort(unrecognised_algorithm(),
          data.begin(),
@@ -228,20 +224,17 @@ tests_sort_dispatch_entry_default_tag()
     verdict          result;
     std::vector<int> defaulted;
     std::vector<int> named;
-    std::size_t      defaulted_comparisons;
-    std::size_t      named_comparisons;
-    std::size_t      foreign_comparisons;
 
     //   sort(first, last, comp) with no explicit tag must be exactly
     // sort(DDefaultSortTag(), first, last, comp).  Identical output is not
     // enough to show that - every correct sort of ints produces identical
     // output - so the comparison COUNT is checked too.  Two different
     // algorithms would essentially never agree on it.
-    defaulted             = shape_random(256);
-    named                 = defaulted;
-    defaulted_comparisons = 0;
-    named_comparisons     = 0;
-    foreign_comparisons   = 0;
+    defaulted = shape_random(256);
+    named     = defaulted;
+    std::size_t defaulted_comparisons = 0;
+    std::size_t named_comparisons     = 0;
+    std::size_t foreign_comparisons   = 0;
 
     //   Qualified deliberately.  An unqualified sort(first, last, comp) on a
     // standard-library iterator is AMBIGUOUS: ordinary lookup finds

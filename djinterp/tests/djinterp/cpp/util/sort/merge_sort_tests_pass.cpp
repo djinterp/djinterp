@@ -29,8 +29,6 @@ tests_merge_sort_pass_short_and_lone_runs()
     std::vector<int> src;
     std::vector<int> dst;
     std::vector<int> block;
-    std::size_t      begin;
-    std::size_t      end;
 
     //   Seven elements in ordered runs of 2, width 2: the runs pair as
     // [0,2)+[2,4) and [4,6)+[6,7) - the second pair's right run is SHORT.
@@ -98,7 +96,8 @@ tests_merge_sort_pass_short_and_lone_runs()
     // the sorted contents of the same block of the source.
     src = shape_random(50);
 
-    for (begin = 0; begin < src.size(); begin += 3)
+    std::size_t end = 0;
+    for (std::size_t begin = 0; begin < src.size(); begin += 3)
     {
         end = std::min(begin + 3,
                        src.size());
@@ -114,7 +113,7 @@ tests_merge_sort_pass_short_and_lone_runs()
                     dst,
                     3);
 
-    for (begin = 0; begin < src.size(); begin += 6)
+    for (std::size_t begin = 0; begin < src.size(); begin += 6)
     {
         end   = std::min(begin + 6,
                          src.size());
@@ -206,15 +205,13 @@ tests_merge_sort_apply_pass_parities()
     std::vector<int>         expected;
     std::vector<DKeyedValue> keyed;
     std::vector<DKeyedValue> scratch;
-    std::size_t              length;
-    std::size_t              i;
 
     //   Each pass writes the other buffer, so after an ODD number of passes
     // the result sits in the scratch and must be brought home; after an even
     // number it is already in place.  Lengths 2, 3-4, 5-8, 9-16, ... take
     // 1, 2, 3, 4 ... passes, so sweeping 0 to 96 crosses that boundary at
     // every power of two, in both parities.
-    for (length = 0; length <= 96; ++length)
+    for (std::size_t length = 0; length <= 96; ++length)
     {
         work     = shape_random(length);
         expected = work;
@@ -232,7 +229,7 @@ tests_merge_sort_apply_pass_parities()
         keyed.clear();
         keyed.reserve(length);
 
-        for (i = 0; i < length; ++i)
+        for (std::size_t i = 0; i < length; ++i)
         {
             keyed.push_back(make_keyed(static_cast<int>((i * 7919) % 5),
                                        static_cast<int>(i)));

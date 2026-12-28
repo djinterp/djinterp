@@ -26,11 +26,9 @@ tests_selection_sort_min_index_earliest_wins()
     verdict                  result;
     std::vector<int>         data;
     std::vector<DKeyedValue> keyed;
-    std::ptrdiff_t           zero;
-    std::ptrdiff_t           five;
 
-    zero = 0;
-    five = 5;
+    std::ptrdiff_t zero = 0;
+    std::ptrdiff_t five = 5;
 
     //   [3, 1, 4, 1, 5]: two minima.  A candidate must STRICTLY precede the
     // incumbent to displace it, so the earlier 1 wins - one of the two

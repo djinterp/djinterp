@@ -90,41 +90,38 @@ tests_heap_sort_apply_heap_invariant()
     verdict          result;
     std::vector<int> data;
     std::vector<int> expected;
-    std::ptrdiff_t   size;
-    std::ptrdiff_t   i;
-    std::size_t      size_index;
-    std::size_t      shape_index;
-    std::size_t      length;
 
     //   heap_sort_apply's two phases are not observable from outside, so
     // they are replicated here from the same primitives and checked
     // separately.  Phase 1 must leave a genuine max-heap - an ordering
     // check on the final output would pass even if heapify were subtly
     // wrong, because phase 2 would paper over it.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length < 2)
         {
             continue;
         }
 
-        for (shape_index = 0;
+        for (std::size_t shape_index = 0;
              shape_index < battery_shape_count;
              ++shape_index)
         {
             data     = make_shape(shape_index,
                                   length);
             expected = data;
-            size     = static_cast<std::ptrdiff_t>(length);
+            std::ptrdiff_t size = static_cast<std::ptrdiff_t>(length);
 
             std::stable_sort(expected.begin(),
                              expected.end(),
                              std::less<int>());
 
             // phase 1 - heapify, bottom-up from the last parent
-            i = ::djinterp::internal::heap_parent(size - 1);
+            std::ptrdiff_t i = ::djinterp::internal::heap_parent(size - 1);
 
             for (;;)
             {

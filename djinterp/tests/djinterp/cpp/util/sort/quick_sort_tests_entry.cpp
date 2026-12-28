@@ -52,14 +52,13 @@ tests_quick_sort_entry_comparator()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
 
     verify_battery_reference(&quick_sort_ints_descending,
                              std::greater<int>(),
                              result);
 
-    data        = shape_random(48);
-    comparisons = 0;
+    data = shape_random(48);
+    std::size_t comparisons = 0;
 
     quick_sort(data.begin(),
                data.end(),
@@ -140,14 +139,13 @@ tests_quick_sort_entry_short_range_guard()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      length;
 
     //   The partitioner cannot be handed an empty range - it forms
     // _last - 1 before testing anything - so the public entry point has to
     // keep short ranges away from it.  It does, via the threshold loop:
     // anything of 16 elements or fewer goes straight to insertion sort.
     // These are the calls that would fault if that guard were removed.
-    for (length = 0; length <= 3; ++length)
+    for (std::size_t length = 0; length <= 3; ++length)
     {
         data = shape_descending(length);
 

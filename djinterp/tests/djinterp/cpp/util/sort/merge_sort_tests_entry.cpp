@@ -52,14 +52,13 @@ tests_merge_sort_entry_comparator()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
 
     verify_battery_reference(&merge_sort_ints_descending,
                              std::greater<int>(),
                              result);
 
-    data        = shape_random(48);
-    comparisons = 0;
+    data = shape_random(48);
+    std::size_t comparisons = 0;
 
     merge_sort(data.begin(),
                data.end(),

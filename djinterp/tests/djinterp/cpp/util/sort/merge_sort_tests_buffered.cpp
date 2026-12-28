@@ -93,18 +93,16 @@ tests_merge_sort_buffered_parity_with_merge_sort()
     std::vector<int> owned;
     std::vector<int> lent;
     std::vector<int> scratch;
-    std::size_t      owned_comparisons;
-    std::size_t      lent_comparisons;
-    std::size_t      size_index;
-    std::size_t      shape_index;
 
     //   merge_sort and merge_sort_buffered are one algorithm with two answers
     // to "who owns the scratch".  Parity is asserted on the output AND on the
     // comparison count: equal results with different counts would mean the
     // two had drifted apart even while they still agree on this corpus.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        for (shape_index = 0;
+        for (std::size_t shape_index = 0;
              shape_index < battery_shape_count;
              ++shape_index)
         {
@@ -114,8 +112,8 @@ tests_merge_sort_buffered_parity_with_merge_sort()
             scratch.assign(lent.size(),
                            0);
 
-            owned_comparisons = 0;
-            lent_comparisons  = 0;
+            std::size_t owned_comparisons = 0;
+            std::size_t lent_comparisons  = 0;
 
             merge_sort(owned.begin(),
                        owned.end(),
@@ -159,7 +157,6 @@ tests_merge_sort_buffered_reuses_scratch()
     std::vector<int> scratch;
     std::vector<int> data;
     std::vector<int> expected;
-    std::size_t      length;
 
     //   The reason the entry point exists: one scratch, sized for the
     // largest range, serves a loop of sorts of every smaller size, whatever
@@ -167,7 +164,7 @@ tests_merge_sort_buffered_reuses_scratch()
     scratch.assign(257,
                    0);
 
-    for (length = 0; length <= 257; length += 17)
+    for (std::size_t length = 0; length <= 257; length += 17)
     {
         data     = shape_random(length);
         expected = data;

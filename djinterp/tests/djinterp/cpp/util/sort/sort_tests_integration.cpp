@@ -41,13 +41,11 @@ every_form_agrees(
         DSortAlgorithm::heap
     };
 
-    bool             ok;
     std::vector<int> c;
-    std::size_t      j;
 
-    ok = true;
+    bool ok = true;
 
-    for (j = 0; j < 6; ++j)
+    for (std::size_t j = 0; j < 6; ++j)
     {
         c = _source;
         sort(every[j],
@@ -144,15 +142,11 @@ every_form_agrees(
 bool
 tests_sort_facade_every_algorithm_agrees()
 {
-    bool             ok;
     std::vector<int> source;
     std::vector<int> reference;
-    std::size_t      i;
-    std::size_t      length;
-    unsigned int     state;
 
-    ok    = true;
-    state = 987654321u;
+    bool         ok    = true;
+    unsigned int state = 987654321u;
 
     //   The subsystem's central promise: the choice of algorithm is a
     // performance decision and never a semantic one.  Six algorithms, sizes
@@ -164,12 +158,12 @@ tests_sort_facade_every_algorithm_agrees()
     // because the facade suite deliberately includes only sort.hpp: it is
     // the one place where a stray dependency on the test support header
     // would go unnoticed.
-    for (length = 0; length < 40; ++length)
+    for (std::size_t length = 0; length < 40; ++length)
     {
         source.clear();
         source.reserve(length);
 
-        for (i = 0; i < length; ++i)
+        for (std::size_t i = 0; i < length; ++i)
         {
             state = ((state * 1103515245u) + 12345u);
             source.push_back(static_cast<int>((state >> 16) % 17));
@@ -191,27 +185,23 @@ tests_sort_facade_every_algorithm_agrees()
 bool
 tests_sort_facade_dispatch_and_monoid_agree()
 {
-    bool             ok;
     std::vector<int> source;
     std::vector<int> reference;
-    std::size_t      i;
-    std::size_t      length;
-    unsigned int     state;
 
-    ok    = true;
-    state = 24680u;
+    bool         ok    = true;
+    unsigned int state = 24680u;
 
     //   The facade's two halves must produce the same answer.  Folding
     // singleton runs through the monoid is a bottom-up merge sort; running
     // the dispatch layer is a top-down one; and make_sorted_run goes through
     // ::djinterp::merge_sort directly.  All three, plus std::stable_sort,
     // have to agree.
-    for (length = 0; length < 40; ++length)
+    for (std::size_t length = 0; length < 40; ++length)
     {
         source.clear();
         source.reserve(length);
 
-        for (i = 0; i < length; ++i)
+        for (std::size_t i = 0; i < length; ++i)
         {
             state = ((state * 1103515245u) + 12345u);
             source.push_back(static_cast<int>((state >> 16) % 11));
@@ -252,12 +242,11 @@ tests_sort_facade_dispatch_and_monoid_agree()
 bool
 tests_sort_facade_comparator_algebra_end_to_end()
 {
-    bool             ok;
     std::vector<int> data;
     std::vector<int> ascending;
     std::vector<int> descending;
 
-    ok = true;
+    bool ok = true;
 
     //   sort_common.hpp pulls in the functional comparator algebra, so a
     // composed comparator must reach every layer the facade exports -

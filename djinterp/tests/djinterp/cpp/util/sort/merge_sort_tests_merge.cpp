@@ -295,15 +295,14 @@ tests_merge_sort_merge_runs_ordered_pair_copied()
     verdict          result;
     std::vector<int> src;
     std::vector<int> dst;
-    std::size_t      comparisons;
 
     //   When the right run's first element does not precede the left run's
     // last, every left element belongs first: one comparison settles it and
     // the span is copied.  This is the source of merge_sort_traits'
     // is_adaptive, and the equal pair at the seam (3 | 3) is still ordered.
-    src         = ints_from(ordered,
-                            6);
-    comparisons = 0;
+    src = ints_from(ordered,
+                    6);
+    std::size_t comparisons = 0;
     dst.assign(6,
                0);
 

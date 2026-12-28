@@ -22,9 +22,7 @@ NS_TESTING
 bool
 tests_sort_facade_include_guards()
 {
-    bool ok;
-
-    ok = true;
+    bool ok = true;
 
     //   This translation unit includes sort.hpp and nothing else from the
     // subsystem - no test support header, no individual algorithm header.
@@ -82,9 +80,7 @@ tests_sort_facade_include_guards()
 bool
 tests_sort_facade_view_is_not_included()
 {
-    bool ok;
-
-    ok = true;
+    bool ok = true;
 
     //   sort_view.hpp is DELIBERATELY absent from the facade: the bridge to
     // the view subsystem is opt-in, so that including <sort.hpp> does not
@@ -106,12 +102,11 @@ tests_sort_facade_view_is_not_included()
 bool
 tests_sort_facade_core_symbols_visible()
 {
-    bool             ok;
     std::vector<int> data;
     sort_traits      properties;
     DSortedRun<int>  run;
 
-    ok = true;
+    bool ok = true;
 
     //   A representative symbol from each aggregated header, named and used,
     // so the facade is checked as a compiling interface rather than as a set

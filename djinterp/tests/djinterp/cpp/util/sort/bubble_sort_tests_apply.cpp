@@ -87,13 +87,12 @@ tests_bubble_sort_apply_early_exit()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
-    std::size_t      size_index;
-    std::size_t      length;
 
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length < 2)
         {
@@ -103,8 +102,8 @@ tests_bubble_sort_apply_early_exit()
         //   already ascending: the first pass makes n-1 comparisons,
         // exchanges nothing and returns 0, which ends the driver.  Any larger
         // count means the adaptive early exit did not happen.
-        data        = shape_ascending(length);
-        comparisons = 0;
+        data = shape_ascending(length);
+        std::size_t comparisons = 0;
 
         ::djinterp::internal::bubble_sort_apply(data.begin(),
                                                 data.end(),
@@ -136,8 +135,6 @@ tests_bubble_sort_apply_shrinking_boundary()
     verdict          result;
     std::vector<int> leading_inversion;
     std::vector<int> trailing_inversions;
-    std::size_t      comparisons;
-    std::size_t      i;
 
     //   [2, 1, 3, 4, 5, 6]: the only exchange happens at the very front, so
     // the last-exchange index collapses the unsorted boundary to 1 and the
@@ -146,12 +143,12 @@ tests_bubble_sort_apply_shrinking_boundary()
     leading_inversion.push_back(2);
     leading_inversion.push_back(1);
 
-    for (i = 3; i <= 6; ++i)
+    for (std::size_t i = 3; i <= 6; ++i)
     {
         leading_inversion.push_back(static_cast<int>(i));
     }
 
-    comparisons = 0;
+    std::size_t comparisons = 0;
 
     ::djinterp::internal::bubble_sort_apply(leading_inversion.begin(),
                                             leading_inversion.end(),
@@ -193,10 +190,8 @@ tests_bubble_sort_apply_exchange_traffic()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      exchanges;
-    std::size_t      length;
 
-    length = 32;
+    std::size_t length = 32;
 
     //   A pair is exchanged exactly when the comparator affirms that the later
     // element strictly precedes the carried one, so the affirmations ARE the
@@ -205,8 +200,8 @@ tests_bubble_sort_apply_exchange_traffic()
     //
     //   Strictly descending input is the worst case: every one of the
     // n(n-1)/2 adjacent inversions is exchanged exactly once.
-    data      = shape_descending(length);
-    exchanges = 0;
+    data = shape_descending(length);
+    std::size_t exchanges = 0;
 
     ::djinterp::internal::bubble_sort_apply(data.begin(),
                                             data.end(),

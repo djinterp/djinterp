@@ -154,18 +154,15 @@ tests_sort_dispatch_sorter_dynamic_rebinding()
     verdict          result;
     std::vector<int> data;
     std::vector<int> expected;
-    std::size_t      i;
 
     DSorter<DDynamicAlgorithm> dispatcher;
 
-    DSortAlgorithm every[6];
-
-    every[0] = DSortAlgorithm::bubble;
-    every[1] = DSortAlgorithm::selection;
-    every[2] = DSortAlgorithm::insertion;
-    every[3] = DSortAlgorithm::merge;
-    every[4] = DSortAlgorithm::quick;
-    every[5] = DSortAlgorithm::heap;
+    const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
+                                      DSortAlgorithm::selection,
+                                      DSortAlgorithm::insertion,
+                                      DSortAlgorithm::merge,
+                                      DSortAlgorithm::quick,
+                                      DSortAlgorithm::heap };
 
     expected = shape_random(64);
     std::stable_sort(expected.begin(),
@@ -174,7 +171,7 @@ tests_sort_dispatch_sorter_dynamic_rebinding()
 
     //   One instance, rebound six times: the selector is state, not a
     // compile-time property, and every observable follows it.
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         dispatcher.set_algorithm(every[i]);
 
@@ -212,25 +209,22 @@ tests_sort_dispatch_sorter_dynamic_rebinding()
 bool
 tests_sort_dispatch_sorter_dynamic_properties()
 {
-    verdict     result;
-    std::size_t i;
+    verdict result;
 
     DSorter<DDynamicAlgorithm> dispatcher;
 
-    DSortAlgorithm every[6];
-
-    every[0] = DSortAlgorithm::bubble;
-    every[1] = DSortAlgorithm::selection;
-    every[2] = DSortAlgorithm::insertion;
-    every[3] = DSortAlgorithm::merge;
-    every[4] = DSortAlgorithm::quick;
-    every[5] = DSortAlgorithm::heap;
+    const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
+                                      DSortAlgorithm::selection,
+                                      DSortAlgorithm::insertion,
+                                      DSortAlgorithm::merge,
+                                      DSortAlgorithm::quick,
+                                      DSortAlgorithm::heap };
 
     //   The dynamic DSorter's property accessors are functions where the
     // static DSorter's are constants, but they must answer identically for
     // the same algorithm.  Checked against properties_of, which is where
     // they source their answers.
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         dispatcher.set_algorithm(every[i]);
 

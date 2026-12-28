@@ -42,7 +42,6 @@ tests_insertion_sort_place_landing_index()
     verdict          result;
     std::vector<int> data;
     std::vector<int> original;
-    std::size_t      comparisons;
 
     //   [1, 3, 5, 2]: the candidate at 3 travels back over 5 and 3 and lands
     // at 1, and the call reports where.
@@ -61,8 +60,8 @@ tests_insertion_sort_place_landing_index()
 
     //   Already in order relative to its predecessor: one comparison, no
     // move, and the candidate reports its own index - the O(n) best case.
-    original    = data;
-    comparisons = 0;
+    original = data;
+    std::size_t comparisons = 0;
 
     result.check(::djinterp::internal::insertion_place(
                                            data.begin(),

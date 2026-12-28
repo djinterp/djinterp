@@ -217,8 +217,7 @@ public:
         DSortAlgorithm _algorithm
     )
         : m_sorter(_algorithm)
-    {
-    }
+    {}
 
     // operator()
     //   function: sorts [_first, _last) through the wrapped DSorter.
@@ -251,8 +250,7 @@ public:
         DSortAlgorithm _algorithm
     )
         : m_algorithm(_algorithm)
-    {
-    }
+    {}
 
     // operator()
     //   function: sorts [_first, _last) through the free overload.

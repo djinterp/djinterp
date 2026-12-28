@@ -74,9 +74,6 @@ tests_sort_conformance_ordered_means_the_same()
     std::vector<int> reversed;
     std::vector<int> unspecified;
     std::vector<int> ascending;
-    std::size_t      algorithm;
-    std::size_t      size_index;
-    std::size_t      shape_index;
 
     const ordered_entry ordered_entries[6] =
     {
@@ -104,11 +101,13 @@ tests_sort_conformance_ordered_means_the_same()
     // comparator must give what the three-argument form gives under the
     // reversed comparator, and none must give what ascending gives - on
     // every input of the battery.
-    for (algorithm = 0; algorithm < 6; ++algorithm)
+    for (std::size_t algorithm = 0; algorithm < 6; ++algorithm)
     {
-        for (size_index = 0; size_index < battery_size_count; ++size_index)
+        for (std::size_t size_index = 0;
+             size_index < battery_size_count;
+             ++size_index)
         {
-            for (shape_index = 0;
+            for (std::size_t shape_index = 0;
                  shape_index < battery_shape_count;
                  ++shape_index)
             {

@@ -28,7 +28,6 @@ tests_sort_view_default_terminal_applies()
     verdict          result;
     std::vector<int> source;
     std::vector<int> expected;
-    std::size_t      i;
 
     ::djinterp::internal::DSortDefaultTerminal terminal(
         DSortAlgorithm::quick);
@@ -60,7 +59,7 @@ tests_sort_view_default_terminal_applies()
     // its input rather than its output.
     expected = view_sample();
 
-    for (i = 0; i < expected.size(); ++i)
+    for (std::size_t i = 0; i < expected.size(); ++i)
     {
         expected[i] = -expected[i];
     }
@@ -131,16 +130,13 @@ tests_sort_view_terminal_algorithm_selection()
     verdict          result;
     std::vector<int> source;
     std::vector<int> expected;
-    std::size_t      i;
 
-    DSortAlgorithm every[6];
-
-    every[0] = DSortAlgorithm::bubble;
-    every[1] = DSortAlgorithm::selection;
-    every[2] = DSortAlgorithm::insertion;
-    every[3] = DSortAlgorithm::merge;
-    every[4] = DSortAlgorithm::quick;
-    every[5] = DSortAlgorithm::heap;
+    const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
+                                      DSortAlgorithm::selection,
+                                      DSortAlgorithm::insertion,
+                                      DSortAlgorithm::merge,
+                                      DSortAlgorithm::quick,
+                                      DSortAlgorithm::heap };
 
     source   = view_sample();
     expected = source;
@@ -151,7 +147,7 @@ tests_sort_view_terminal_algorithm_selection()
 
     //   The stored algorithm is forwarded to DSorter<DDynamicAlgorithm>, so
     // every enumerator must work and all six must agree on the answer.
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         result.check(ranges_equal(
             ::djinterp::internal::DSortDefaultTerminal(every[i])

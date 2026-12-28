@@ -27,14 +27,13 @@ tests_quick_sort_apply_threshold_boundary()
     verdict          result;
     std::vector<int> quick_path;
     std::vector<int> insertion_path;
-    std::size_t      quick_comparisons;
-    std::size_t      insertion_comparisons;
-    std::size_t      threshold;
-    std::size_t      shape_index;
-    std::size_t      length;
 
-    threshold = static_cast<std::size_t>(
+    std::size_t threshold = static_cast<std::size_t>(
         quick_sort_traits::insertion_threshold);
+
+    std::size_t length                = 0;
+    std::size_t quick_comparisons     = 0;
+    std::size_t insertion_comparisons = 0;
 
     //   At or below the threshold the while loop is never entered and the
     // whole range is handed to insertion sort.  "Never entered" is checked
@@ -43,7 +42,7 @@ tests_quick_sort_apply_threshold_boundary()
     // would change the count immediately.
     for (length = 0; length <= threshold; ++length)
     {
-        for (shape_index = 0;
+        for (std::size_t shape_index = 0;
              shape_index < battery_shape_count;
              ++shape_index)
         {
@@ -121,18 +120,18 @@ tests_quick_sort_apply_adversarial_shapes()
     verdict          result;
     std::vector<int> data;
     std::vector<int> expected;
-    std::size_t      comparisons;
-    std::size_t      shape_index;
-    std::size_t      length;
 
     //   The shapes that break naive quicksorts, at sizes large enough for a
     // quadratic blow-up to be unmistakable.  Median-of-three plus the
     // "swap-and-step on equivalence" partitioner handles all of them; the
     // check here is that the results stay correct and the work stays
     // sub-quadratic.
-    length = 2048;
+    std::size_t length      = 2048;
+    std::size_t comparisons = 0;
 
-    for (shape_index = 0; shape_index < battery_shape_count; ++shape_index)
+    for (std::size_t shape_index = 0;
+         shape_index < battery_shape_count;
+         ++shape_index)
     {
         data     = make_shape(shape_index,
                               length);

@@ -46,11 +46,8 @@ tests_sort_common_order_comparator_ascending()
 bool
 tests_sort_common_order_comparator_descending()
 {
-    verdict     result;
-    DEvenFirst  parity;
-    std::size_t i;
-    std::size_t j;
-    int         values[5];
+    verdict    result;
+    DEvenFirst parity;
 
     ::djinterp::internal::DOrderComparator<std::less<int> > descending(
         std::less<int>(),
@@ -73,13 +70,9 @@ tests_sort_common_order_comparator_descending()
 
     //   Equivalence is preserved in both directions - the property a
     // negating implementation would lose.
-    values[0] = -4;
-    values[1] = 0;
-    values[2] = 3;
-    values[3] = 3;
-    values[4] = 8;
+    const int values[5] = { -4, 0, 3, 3, 8 };
 
-    for (i = 0; i < 5; ++i)
+    for (std::size_t i = 0; i < 5; ++i)
     {
         result.check(!descending(values[i],
                                  values[i]));
@@ -96,9 +89,9 @@ tests_sort_common_order_comparator_descending()
     result.check(flipped_parity(3,
                                 2));
 
-    for (i = 0; i < 5; ++i)
+    for (std::size_t i = 0; i < 5; ++i)
     {
-        for (j = 0; j < 5; ++j)
+        for (std::size_t j = 0; j < 5; ++j)
         {
             result.check(flipped_parity(values[i],
                                         values[j]) ==

@@ -99,8 +99,7 @@ template<typename Void,
          typename Compare>
 struct unqualified_sort3_probe_impl
     : std::false_type
-{
-};
+{};
 
 template<typename Iterator,
          typename Compare>
@@ -111,15 +110,13 @@ struct unqualified_sort3_probe_impl<
     Iterator,
     Compare>
     : std::true_type
-{
-};
+{};
 
 template<typename Iterator,
          typename Compare>
 struct DUnqualifiedSort3Probe
     : unqualified_sort3_probe_impl<void, Iterator, Compare>
-{
-};
+{};
 
 // DUnqualifiedSort2Probe
 //   trait: true when sort(first, last) resolves unambiguously.
@@ -129,8 +126,7 @@ template<typename Void,
          typename Iterator>
 struct unqualified_sort2_probe_impl
     : std::false_type
-{
-};
+{};
 
 template<typename Iterator>
 struct unqualified_sort2_probe_impl<
@@ -138,14 +134,12 @@ struct unqualified_sort2_probe_impl<
                        std::declval<Iterator>()))),
     Iterator>
     : std::true_type
-{
-};
+{};
 
 template<typename Iterator>
 struct DUnqualifiedSort2Probe
     : unqualified_sort2_probe_impl<void, Iterator>
-{
-};
+{};
 
 
 //==============================================================================

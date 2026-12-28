@@ -85,13 +85,12 @@ tests_insertion_sort_apply_fast_path()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
-    std::size_t      size_index;
-    std::size_t      length;
 
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length < 2)
         {
@@ -102,8 +101,8 @@ tests_insertion_sort_apply_fast_path()
         // single fast-path comparison and the shift loop never runs, so the
         // total is exactly n-1.  This is the O(n) best case the header
         // claims.
-        data        = shape_ascending(length);
-        comparisons = 0;
+        data = shape_ascending(length);
+        std::size_t comparisons = 0;
 
         ::djinterp::internal::insertion_sort_apply(data.begin(),
                                                    data.end(),
@@ -138,12 +137,8 @@ tests_insertion_sort_apply_full_shift()
     std::vector<int>         data;
     std::vector<DTrackedInt> tracked;
     std::vector<int>         values;
-    std::size_t              comparisons;
-    std::size_t              swaps;
-    std::size_t              length;
-    std::size_t              i;
 
-    length = 32;
+    std::size_t length = 32;
 
     //   The minimum parked at the very end has to travel the entire range,
     // so the shift loop runs to hole == _first - the only input that exits
@@ -151,8 +146,8 @@ tests_insertion_sort_apply_full_shift()
     //
     //   Cost: (n-2) fast-path comparisons for the ordered prefix, then 1
     // fast-path plus (n-1) shift comparisons for the traveller, i.e. 2n-2.
-    data        = shape_single_outlier(length);
-    comparisons = 0;
+    data = shape_single_outlier(length);
+    std::size_t comparisons = 0;
 
     ::djinterp::internal::insertion_sort_apply(data.begin(),
                                                data.end(),
@@ -168,12 +163,12 @@ tests_insertion_sort_apply_full_shift()
     //   Insertion sort is shift-based, not exchange-based: it assigns over
     // the hole and never calls swap.  A tracked element type therefore sees
     // no swap traffic at all, even on the maximal-shift input.
-    swaps  = 0;
+    std::size_t swaps = 0;
     values = shape_single_outlier(length);
 
     tracked.reserve(length);
 
-    for (i = 0; i < length; ++i)
+    for (std::size_t i = 0; i < length; ++i)
     {
         tracked.push_back(make_tracked(values[i],
                                        &swaps));
@@ -199,14 +194,12 @@ tests_insertion_sort_apply_comparison_counts()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
-    std::size_t      expected;
-    std::size_t      size_index;
-    std::size_t      length;
 
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length < 2)
         {
@@ -217,9 +210,9 @@ tests_insertion_sort_apply_comparison_counts()
         // fast-path comparison plus k shift comparisons, so the total is
         //     sum(k = 1 .. n-1) of (k + 1)  =  (n-1)(n+2)/2
         // - quadratic, and exactly so.
-        data        = shape_descending(length);
-        comparisons = 0;
-        expected    = (((length - 1) * (length + 2)) / 2);
+        data = shape_descending(length);
+        std::size_t comparisons = 0;
+        std::size_t expected    = (((length - 1) * (length + 2)) / 2);
 
         ::djinterp::internal::insertion_sort_apply(data.begin(),
                                                    data.end(),

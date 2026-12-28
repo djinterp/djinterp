@@ -55,7 +55,6 @@ tests_bubble_sort_entry_comparator()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
 
     // the explicit-comparator entry point, driven descending
     verify_battery_reference(&bubble_sort_ints_descending,
@@ -64,8 +63,8 @@ tests_bubble_sort_entry_comparator()
 
     //   the comparator is taken by value and must still be the one actually
     // consulted: a counting wrapper has to see traffic.
-    data        = shape_random(48);
-    comparisons = 0;
+    data = shape_random(48);
+    std::size_t comparisons = 0;
 
     bubble_sort(data.begin(),
                 data.end(),
@@ -84,12 +83,11 @@ tests_bubble_sort_entry_comparator()
 bool
 tests_bubble_sort_entry_ordered()
 {
-    verdict            result;
-    std::vector<int>   ascending_out;
-    std::vector<int>   descending_out;
-    std::vector<int>   expected_ascending;
-    std::vector<int>   expected_descending;
-    bool               callable;
+    verdict          result;
+    std::vector<int> ascending_out;
+    std::vector<int> descending_out;
+    std::vector<int> expected_ascending;
+    std::vector<int> expected_descending;
 
     typedef std::vector<int>::iterator iterator_type;
 
@@ -97,7 +95,7 @@ tests_bubble_sort_entry_ordered()
     // shape all six *_sort_ordered entry points share.  The probe asks
     // overload resolution rather than naming the call, so a signature that
     // drifted would fail this check instead of the suite's build.
-    callable = bubble_ordered_probe<iterator_type, std::less<int> >::value;
+    bool callable = bubble_ordered_probe<iterator_type, std::less<int> >::value;
 
     result.check(callable);
 

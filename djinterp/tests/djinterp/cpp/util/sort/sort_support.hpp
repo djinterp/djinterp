@@ -96,8 +96,7 @@ public:
         : m_ok(true),
           m_checks(0),
           m_failures(0)
-    {
-    }
+    {}
 
     // check
     //   function: records _condition and returns it unchanged.
@@ -371,8 +370,7 @@ public:
     )
         : m_compare(_compare),
           m_counter(_counter)
-    {
-    }
+    {}
 
     // operator()
     //   function: records the call, then forwards to the wrapped comparator.
@@ -432,8 +430,7 @@ public:
     )
         : m_compare(_compare),
           m_counter(_counter)
-    {
-    }
+    {}
 
     // operator()
     //   function: forwards to the wrapped comparator and records a TRUE.
@@ -658,8 +655,7 @@ public:
         re_std::uint32_t _seed
     )
         : m_state(_seed)
-    {
-    }
+    {}
 
     // next
     //   function: advances the state and returns it.

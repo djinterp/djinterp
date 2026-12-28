@@ -50,18 +50,18 @@ tests_merge_sort_traits_adaptivity()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      size_index;
-    std::size_t      length;
-    std::size_t      comparisons;
+    std::size_t      comparisons = 0;
 
     //   is_adaptive is a claim about cost, so it is checked as one.  On
     // ordered input every pair of runs is already in order and costs one
     // comparison; there are at most n - 1 such pairs across all the passes
     // (n/2 + n/4 + ... + 1), so the whole sort makes at most n - 1
     // comparisons - where random input costs on the order of n log n.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length < 2)
         {

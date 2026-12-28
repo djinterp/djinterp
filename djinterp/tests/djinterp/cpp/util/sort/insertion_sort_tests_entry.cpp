@@ -52,14 +52,13 @@ tests_insertion_sort_entry_comparator()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
 
     verify_battery_reference(&insertion_sort_ints_descending,
                              std::greater<int>(),
                              result);
 
-    data        = shape_random(48);
-    comparisons = 0;
+    data = shape_random(48);
+    std::size_t comparisons = 0;
 
     insertion_sort(data.begin(),
                    data.end(),
@@ -83,7 +82,6 @@ tests_insertion_sort_entry_ordered()
     std::vector<int> descending_out;
     std::vector<int> expected_ascending;
     std::vector<int> expected_descending;
-    bool             callable;
 
     typedef std::vector<int>::iterator iterator_type;
 
@@ -91,7 +89,8 @@ tests_insertion_sort_entry_ordered()
     // shape all six *_sort_ordered entry points share.  The probe asks
     // overload resolution rather than naming the call, so a signature that
     // drifted would fail this check instead of the suite's build.
-    callable = insertion_ordered_probe<iterator_type, std::less<int> >::value;
+    bool callable =
+        insertion_ordered_probe<iterator_type, std::less<int> >::value;
 
     result.check(callable);
 

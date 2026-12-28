@@ -85,34 +85,31 @@ tests_selection_sort_apply_comparison_count()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
-    std::size_t      expected;
-    std::size_t      size_index;
-    std::size_t      shape_index;
-    std::size_t      length;
 
     //   Selection sort is NOT adaptive: the inner scan always runs to the
     // end of the suffix, so the comparison count is exactly n(n-1)/2 for
     // EVERY input of length n.  Checking that across the whole corpus also
     // pins the outer loop's extra final pass - which contributes an empty
     // scan and therefore no comparisons.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        length   = battery_size_at(size_index);
-        expected = 0;
+        std::size_t length   = battery_size_at(size_index);
+        std::size_t expected = 0;
 
         if (length > 1)
         {
             expected = ((length * (length - 1)) / 2);
         }
 
-        for (shape_index = 0;
+        for (std::size_t shape_index = 0;
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            data        = make_shape(shape_index,
-                                     length);
-            comparisons = 0;
+            data = make_shape(shape_index,
+                              length);
+            std::size_t comparisons = 0;
 
             ::djinterp::internal::selection_sort_apply(data.begin(),
                                                        data.end(),
@@ -134,15 +131,14 @@ tests_selection_sort_apply_swap_bound()
     verdict                  result;
     std::vector<DTrackedInt> data;
     std::vector<int>         values;
-    std::size_t              swaps;
-    std::size_t              length;
-    std::size_t              size_index;
-    std::size_t              shape_index;
-    std::size_t              i;
+    std::size_t              length = 0;
+    std::size_t              swaps  = 0;
 
     //   The defining property of selection sort: at most (n - 1) exchanges,
     // whatever the input.  Checked over the whole corpus.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
         length = battery_size_at(size_index);
 
@@ -151,7 +147,7 @@ tests_selection_sort_apply_swap_bound()
             continue;
         }
 
-        for (shape_index = 0;
+        for (std::size_t shape_index = 0;
              shape_index < battery_shape_count;
              ++shape_index)
         {
@@ -162,7 +158,7 @@ tests_selection_sort_apply_swap_bound()
             data.clear();
             data.reserve(length);
 
-            for (i = 0; i < length; ++i)
+            for (std::size_t i = 0; i < length; ++i)
             {
                 data.push_back(make_tracked(values[i],
                                             &swaps));
@@ -191,7 +187,7 @@ tests_selection_sort_apply_swap_bound()
     data.clear();
     data.reserve(length);
 
-    for (i = 0; i < length; ++i)
+    for (std::size_t i = 0; i < length; ++i)
     {
         data.push_back(make_tracked(static_cast<int>(length - i),
                                     &swaps));
@@ -213,20 +209,17 @@ tests_selection_sort_apply_self_swap_skipped()
 {
     verdict                  result;
     std::vector<DTrackedInt> data;
-    std::size_t              swaps;
-    std::size_t              length;
-    std::size_t              i;
 
-    length = 32;
+    std::size_t length = 32;
 
     //   Already-ordered input: the minimum of every suffix is its first
     // element, so min_pos == current on every pass and the guarded swap is
     // skipped every time.  Any exchange at all means the guard is gone.
-    swaps = 0;
+    std::size_t swaps = 0;
 
     data.reserve(length);
 
-    for (i = 0; i < length; ++i)
+    for (std::size_t i = 0; i < length; ++i)
     {
         data.push_back(make_tracked(static_cast<int>(i),
                                     &swaps));
@@ -245,7 +238,7 @@ tests_selection_sort_apply_self_swap_skipped()
     data.clear();
     data.reserve(length);
 
-    for (i = 0; i < length; ++i)
+    for (std::size_t i = 0; i < length; ++i)
     {
         data.push_back(make_tracked(7,
                                     &swaps));

@@ -64,17 +64,15 @@ tests_sort_conformance_qualified_sort_dispatches()
     verdict          result;
     std::vector<int> qualified;
     std::vector<int> tagged;
-    std::size_t      qualified_comparisons;
-    std::size_t      tagged_comparisons;
 
     //   The positive control for the probe above: fully qualified, the call
     // is exactly sort(DDefaultSortTag(), ...).  Identical output alone would
     // not show that - every correct sort of ints agrees - so the comparison
     // COUNT is checked too.
-    qualified             = shape_random(128);
-    tagged                = qualified;
-    qualified_comparisons = 0;
-    tagged_comparisons    = 0;
+    qualified = shape_random(128);
+    tagged    = qualified;
+    std::size_t qualified_comparisons = 0;
+    std::size_t tagged_comparisons    = 0;
 
     ::djinterp::sort(qualified.begin(),
                      qualified.end(),

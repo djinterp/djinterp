@@ -183,8 +183,7 @@ tests_sort_monoid_run_value_semantics()
                      std::less<int>(),
                      true);
     DIntRun  copy(original);
-    DIntRun  assigned;
-    DIntRun* self;
+    DIntRun assigned;
 
     //   DSortedRun is a value type - the header calls it a newtype over a
     // vector.  A copy is independent of its source, which is what makes the
@@ -216,7 +215,7 @@ tests_sort_monoid_run_value_semantics()
 
     //   Self-assignment is safe.  Routed through a pointer so the compiler
     // does not simply diagnose it and elide the case being tested.
-    self = &original;
+    DIntRun* self = &original;
 
     original = *self;
 

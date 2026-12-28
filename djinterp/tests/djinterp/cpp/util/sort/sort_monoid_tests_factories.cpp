@@ -28,25 +28,24 @@ tests_sort_monoid_make_sorted_run()
     verdict          result;
     std::vector<int> source;
     std::vector<int> expected;
-    std::size_t      shape_index;
-    std::size_t      size_index;
-    std::size_t      length;
 
     DSortedRun<int, std::greater<int> > descending;
 
     //   make_sorted_run is the SORTING factory: it takes arbitrary data,
     // orders it with ::djinterp::merge_sort, and wraps the result.  Checked
     // over the whole corpus against std::stable_sort.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length > 128)
         {
             continue;
         }
 
-        for (shape_index = 0;
+        for (std::size_t shape_index = 0;
              shape_index < battery_shape_count;
              ++shape_index)
         {
@@ -250,7 +249,6 @@ tests_sort_monoid_to_singleton_runs()
     std::vector<int>         source;
     std::vector<DIntRun>     runs;
     std::vector<DKeyedValue> keyed_source;
-    std::size_t              i;
 
     static const int values[] = { 5, 1, 4 };
 
@@ -264,7 +262,7 @@ tests_sort_monoid_to_singleton_runs()
 
     result.check(runs.size() == 3);
 
-    for (i = 0; i < runs.size(); ++i)
+    for (std::size_t i = 0; i < runs.size(); ++i)
     {
         result.check(runs[i].size() == 1);
         result.check(runs[i].data()[0] == source[i]);

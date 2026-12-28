@@ -23,18 +23,15 @@ NS_TESTING
 bool
 tests_heap_sort_index_arithmetic()
 {
-    verdict        result;
-    std::ptrdiff_t index;
-    std::ptrdiff_t left;
-    std::ptrdiff_t right;
+    verdict result;
 
     //   The implicit-heap index maps, checked as a round trip rather than
     // as two separate formulas: the parent of either child of a node has to
     // be that node again, for every node in a useful range.
-    for (index = 0; index < 1024; ++index)
+    for (std::ptrdiff_t index = 0; index < 1024; ++index)
     {
-        left  = ::djinterp::internal::heap_left_child(index);
-        right = (left + 1);
+        std::ptrdiff_t left  = ::djinterp::internal::heap_left_child(index);
+        std::ptrdiff_t right = (left + 1);
 
         result.check(left == ((2 * index) + 1));
         result.check(::djinterp::internal::heap_parent(left) == index);
@@ -176,7 +173,6 @@ tests_heap_sort_sift_down_already_satisfied()
     std::vector<int>         data;
     std::vector<int>         original;
     std::vector<DKeyedValue> keyed;
-    std::size_t              i;
 
     //   A root that already dominates both children takes the
     // `largest == current` exit - the branch that is NOT the leaf exit and
@@ -205,7 +201,7 @@ tests_heap_sort_sift_down_already_satisfied()
     // moves a hole writes by assignment, which no swap counter would see.
     keyed.reserve(7);
 
-    for (i = 0; i < 7; ++i)
+    for (std::size_t i = 0; i < 7; ++i)
     {
         keyed.push_back(make_keyed(4,
                                    static_cast<int>(i)));
@@ -216,7 +212,7 @@ tests_heap_sort_sift_down_already_satisfied()
                                          static_cast<std::ptrdiff_t>(0),
                                          keyed_value_less());
 
-    for (i = 0; i < 7; ++i)
+    for (std::size_t i = 0; i < 7; ++i)
     {
         result.check(keyed[i].tag == static_cast<int>(i));
     }
@@ -326,22 +322,18 @@ swapping_sift_reference(
     Compare           _compare
 )
 {
-    std::ptrdiff_t current;
-    std::ptrdiff_t left;
-    std::ptrdiff_t largest;
-
-    current = _root;
+    std::ptrdiff_t current = _root;
 
     for (;;)
     {
-        left = (2 * current) + 1;
+        std::ptrdiff_t left = (2 * current) + 1;
 
         if (left >= _size)
         {
             break;
         }
 
-        largest = current;
+        std::ptrdiff_t largest = current;
 
         if (_compare(_data[static_cast<std::size_t>(largest)],
                      _data[static_cast<std::size_t>(left)]))
@@ -435,26 +427,24 @@ tests_heap_sort_sift_down_matches_swapping_sift()
     verdict          result;
     std::vector<int> moved;
     std::vector<int> swapped;
-    std::size_t      size_index;
-    std::size_t      shape_index;
-    std::ptrdiff_t   size;
-    std::ptrdiff_t   root;
 
     //   Every root of every battery input, sifted both ways from the same
     // start: the hole-moving sift must leave exactly the arrangement the
     // swapping one does.  Duplicates are where the two could differ, and the
     // battery's constant and few-unique shapes are full of them.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < battery_size_count;
+         ++size_index)
     {
-        for (shape_index = 0;
+        for (std::size_t shape_index = 0;
              shape_index < battery_shape_count;
              ++shape_index)
         {
             moved = make_shape(shape_index,
                                battery_size_at(size_index));
-            size  = static_cast<std::ptrdiff_t>(moved.size());
+            std::ptrdiff_t size = static_cast<std::ptrdiff_t>(moved.size());
 
-            for (root = 0; root < size; ++root)
+            for (std::ptrdiff_t root = 0; root < size; ++root)
             {
                 swapped = moved;
 

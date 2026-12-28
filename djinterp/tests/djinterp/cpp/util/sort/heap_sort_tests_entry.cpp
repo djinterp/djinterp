@@ -52,7 +52,6 @@ tests_heap_sort_entry_comparator()
 {
     verdict          result;
     std::vector<int> data;
-    std::size_t      comparisons;
 
     //   Under std::greater<int> the "max-heap" is a min-heap on the values, so
     // the descending battery also proves the heap logic is expressed purely
@@ -61,8 +60,8 @@ tests_heap_sort_entry_comparator()
                              std::greater<int>(),
                              result);
 
-    data        = shape_random(48);
-    comparisons = 0;
+    data = shape_random(48);
+    std::size_t comparisons = 0;
 
     heap_sort(data.begin(),
               data.end(),
