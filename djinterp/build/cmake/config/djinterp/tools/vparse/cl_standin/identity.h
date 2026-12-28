@@ -16,10 +16,12 @@
 * defining them is what this file is for.
 *
 *
+* requires:  C99   <--> C23, or
+*            C++98 <--> C++26
 * path:      /build/cmake/config/djinterp/tools/vparse/cl_standin/identity.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #ifndef VPARSE_TOOLS_CL_STANDIN_IDENTITY_H
 #define VPARSE_TOOLS_CL_STANDIN_IDENTITY_H 1

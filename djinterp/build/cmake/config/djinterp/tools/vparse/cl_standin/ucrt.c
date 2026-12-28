@@ -20,10 +20,11 @@
 * cl, and is the reason this file exists.
 *
 *
+* requires:  C99 <--> C23
 * path:      /build/cmake/config/djinterp/tools/vparse/cl_standin/ucrt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <errno.h>   // EINVAL, ENOMEM
