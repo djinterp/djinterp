@@ -9,8 +9,8 @@
 # address and undefined-behavior sanitizers; with the thread sanitizer, the
 # suites that start threads; with GCC's counters, for a table of what the
 # tests ran of each module (scripts/ci/coverage.py), kept with each file's
-# lines that nothing ran; and optimized, as a release builds them, with the
-# warnings that build gives listed.
+# lines that nothing ran; and optimized, as a release builds them, by GCC 14,
+# with the warnings that build gives listed.
 # And once more on macOS, built with Apple's Clang.
 # A run can also be started by hand.
 
@@ -148,8 +148,9 @@ jobs:
   #   The suites as a release builds them, with GCC's Release type (-O3
   # -DNDEBUG), where every other job builds without optimization: what only
   # the optimizer finds, a fault or a warning, shows here (ruled 2026.12.25).
-  # A failing suite fails the job. The warnings are listed in the run's
-  # summary and fail nothing until there are none.
+  # It takes GCC 14, the newest that the runner's archive has, where every
+  # other job has 13. A failing suite fails the job. The warnings are listed
+  # in the run's summary and fail nothing until there are none.
   optimized:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -160,14 +161,15 @@ jobs:
         working-directory: .
         run: |
           sudo apt-get update
-          sudo apt-get install -y libssl-dev libcurl4-openssl-dev \
-                                  libssh2-1-dev zlib1g-dev
+          sudo apt-get install -y gcc-14 g++-14 libssl-dev \
+                                  libcurl4-openssl-dev libssh2-1-dev \
+                                  zlib1g-dev
 
       - name: configure
         id: configure
         env:
-          CC: gcc
-          CXX: g++
+          CC: gcc-14
+          CXX: g++-14
         run: >
           cmake -S build/cmake/config -B "$RUNNER_TEMP/build"
           -DCMAKE_BUILD_TYPE=Release
