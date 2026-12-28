@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_mdoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 // std

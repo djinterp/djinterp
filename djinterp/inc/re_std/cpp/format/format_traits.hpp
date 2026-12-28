@@ -34,7 +34,7 @@
 * path:      /inc/re_std/cpp/format/format_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

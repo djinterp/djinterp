@@ -39,7 +39,7 @@
 # path:      /scripts/re_std/measure_re_std.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 import argparse
 import concurrent.futures

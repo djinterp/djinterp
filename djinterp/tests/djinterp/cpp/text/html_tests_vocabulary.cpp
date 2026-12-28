@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/html_tests_vocabulary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./html_tests.hpp"  // corresponding header
 // std

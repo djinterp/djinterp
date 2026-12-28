@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_options_tests_gzip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./compress_options_tests.hpp"  // corresponding header
 // std

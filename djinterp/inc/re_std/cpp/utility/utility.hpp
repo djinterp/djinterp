@@ -47,7 +47,7 @@
 * path:      /inc/re_std/cpp/utility/utility.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_HPP

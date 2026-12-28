@@ -14,7 +14,7 @@
 * path:      /tests/re_std/cpp/format/format_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t

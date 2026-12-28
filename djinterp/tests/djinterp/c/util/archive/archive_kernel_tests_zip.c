@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_zip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std

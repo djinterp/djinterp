@@ -37,7 +37,7 @@
 * path:      /tests/re_std/cpp/move_family_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MOVE_FAMILY_TESTS_

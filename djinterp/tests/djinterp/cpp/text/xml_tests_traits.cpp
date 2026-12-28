@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/text/xml_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./xml_tests.hpp"  // corresponding header
 // std

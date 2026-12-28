@@ -12,7 +12,7 @@
 * path:      /tests/re_std/cpp/vocabulary/vocabulary_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <string>  // std::string

@@ -39,7 +39,7 @@
 *     DTextPattern p("revised: %year%.%month%.%day%");
 *
 *     // predicate face
-*     if (p("revised: 2026.10.02")) { ... }
+*     if (p("revised: 2026.12.27")) { ... }
 *
 *     // extractor face
 *     auto r = p.extract("revised: 2026.10.02");

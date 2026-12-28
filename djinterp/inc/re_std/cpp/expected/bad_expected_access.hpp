@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/expected/bad_expected_access.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

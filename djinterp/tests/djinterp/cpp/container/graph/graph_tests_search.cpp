@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_search.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/parse_c_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./parse_c_tests.h"  // corresponding header
 // std
