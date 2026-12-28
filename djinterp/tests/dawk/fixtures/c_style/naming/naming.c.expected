@@ -13,3 +13,6 @@ tests/dawk/fixtures/c_style/naming/naming.c:117:18: an object's name does not be
 tests/dawk/fixtures/c_style/naming/naming.c:126:18: a file-local table is dj_internal_, whatever its case
 tests/dawk/fixtures/c_style/naming/naming.c:131:1: a file-local table is dj_internal_, whatever its case
 tests/dawk/fixtures/c_style/naming/naming.c:135:13: a file-local table is dj_internal_, whatever its case
+tests/dawk/fixtures/c_style/naming/naming.c:188:1: a file-local function is d_internal_
+tests/dawk/fixtures/c_style/naming/naming.c:203:1: a file-local function is d_internal_
+tests/dawk/fixtures/c_style/naming/naming.c:218:1: a file-local function is d_internal_

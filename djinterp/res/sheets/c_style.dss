@@ -123,6 +123,23 @@ file[lang=c] > declaration:has(> keyword[text=static]) > identifier[declarator]:
     severity:  warn;
 }
 
+#  A file-local function, one with internal linkage (static, D_STATIC
+#  or D_STATIC_INLINE at file scope), takes d_internal_, as a
+#  file-local variable takes dj_internal_ (the C guide's Prefixes).  A
+#  function a module's sources share through its internal header has
+#  external linkage and keeps d_<module>_internal_: it is not static,
+#  and is not seen.  The name is read where the function is defined,
+#  so that one declared ahead of its definition is reported once.  A
+#  test, a file under tests/ or a runner under
+#  build/cmake/config/testing/ (ruled 2026-11-11), is let be: the
+#  testing guide names a test's functions d_tests_, its D_STATIC_INLINE
+#  spec provider among them (d_tests_bar_spec).  A fixture under
+#  tests/dawk/fixtures stands for code outside tests, so it is judged.
+file[lang=c]:not([path^="tests/"]:not([path*="/fixtures/"])):not([path*="/tests/"]:not([path*="/fixtures/"])):not([path*="build/cmake/config/testing/"]) > fn-def:is(:has(> keyword[text=static]), :has(> identifier[text=D_STATIC]), :has(> identifier[text=D_STATIC_INLINE])) > identifier[declarator]:not([text^="d_internal_"]) {
+    violation: "a file-local function is d_internal_";
+    severity:  warn;
+}
+
 #  ── declarations (the item layer) ─────────────────────────────────
 #  A parameter's name has a single leading underscore.  `declarator`
 #  marks the identifier a declaration names, so a type or a macro in
