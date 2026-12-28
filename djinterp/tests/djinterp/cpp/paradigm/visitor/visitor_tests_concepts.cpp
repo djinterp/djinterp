@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                 visitor_tests_concepts.cpp
 *
-*   Section VI: the C++20 concept parallels.
+*   Section 6: the C++20 concept parallels.
 *
 *   None of the four strategies below them needs a concept to work.  What the
 * concepts buy is the DIAGNOSTIC: without them, handing a visitor an element it
@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

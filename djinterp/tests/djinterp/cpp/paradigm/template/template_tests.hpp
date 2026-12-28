@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TEMPLATE_TESTS_
@@ -570,7 +570,7 @@ inline
 
     m.blocks = std::vector<dt::DBlockSpec>{
         dt::DBlockSpec{
-            "I. transformation traits",
+            "1. transformation traits",
             "sink deduction and the shape predicates built on it.",
             std::vector<dt::DTestSpec>{
                 { "sink deduces sigma",
@@ -628,7 +628,7 @@ inline
                   "the ordinary callables all qualify.",
                   &tests_traits_accept_lambdas_and_function_pointers } } },
         dt::DBlockSpec{
-            "II. the algebra",
+            "2. the algebra",
             "evaluate, instantiate, template_system - and the identity binding "
             "them.",
             std::vector<dt::DTestSpec>{
@@ -686,7 +686,7 @@ inline
                 { "constexpr",
                   "the whole algebra folds at compile time.",
                   &tests_algebra_is_constexpr } } },
-        dt::DBlockSpec{ "III. stage pipelines",
+        dt::DBlockSpec{ "3. stage pipelines",
                         "stages (template consumed at stage 1) and "
                         "reader_stages (template ambient).",
                         std::vector<dt::DTestSpec>{
@@ -727,7 +727,7 @@ inline
                               "both chains fold at compile time.",
                               &tests_pipelines_are_constexpr } } },
         dt::DBlockSpec{
-            "IV. the parser sink",
+            "4. the parser sink",
             "parse_outcome = (rho x tau) + E, its factories, its trait, and "
             "parser_system.",
             std::vector<dt::DTestSpec>{
@@ -778,7 +778,7 @@ inline
                   "the sink folds at compile time.",
                   &tests_parse_outcome_is_constexpr } } },
         dt::DBlockSpec{
-            "IV. kleisli sequencing",
+            "4. kleisli sequencing",
             "Q <> P (kleisli_then) and P >>= k (kleisli_bind).",
             std::vector<dt::DTestSpec>{
                 { "then threads leftover",
@@ -818,8 +818,8 @@ inline
                   "P, Q and k are stored decayed.",
                   &tests_kleisli_decays_its_arguments } } },
         dt::DBlockSpec{
-            "V. concepts (C++20)",
-            "the concept parallels of the section-I and section-IV traits.",
+            "5. concepts (C++20)",
+            "the concept parallels of the section-1 and section-4 traits.",
             std::vector<dt::DTestSpec>{
                 { "transformation_for",
                   "the concept admits a transformation.",

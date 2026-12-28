@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                  visitor_tests_classic.cpp
 *
-*   Section II: the classic (Gamma-style) visitor.  Double dispatch over a
+*   Section 2: the classic (Gamma-style) visitor.  Double dispatch over a
 * CLOSED element set: the visitor is required to handle every element, and
 * DConcreteVisitor enforces that by making each visit() pure virtual.
 *
@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_classic.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -157,13 +157,16 @@ tests_visitor_of_impl_is_abstract
 bool tests_visitor_of_impl_is_abstract()
 {
     static_assert(std::is_abstract<
-                      internal::visitor_of_impl<std::string, classic_circle> >::value,
+                      internal::visitor_of_impl<std::string,
+                                                classic_circle> >::value,
                   "visit() is pure virtual");
     static_assert(std::is_polymorphic<
-                      internal::visitor_of_impl<std::string, classic_circle> >::value,
+                      internal::visitor_of_impl<std::string,
+                                                classic_circle> >::value,
                   "and the cross-cast's target must be polymorphic");
-    static_assert(std::is_abstract<internal::visitor_of_impl<void, dot> >::value,
-                  "for the void return type too");
+    static_assert(
+        std::is_abstract<internal::visitor_of_impl<void, dot> >::value,
+        "for the void return type too");
 
     return true;
 }
@@ -280,21 +283,25 @@ bool tests_concrete_visitor_inherits_every_per_type_interface()
                              classic_rect,
                              classic_tri> visitor_t;
 
-    static_assert(std::is_base_of<internal::visitor_of_impl<std::string, classic_circle>,
-                                  visitor_t>::value,
-                  "FIRST element's interface is a base");
-    static_assert(std::is_base_of<internal::visitor_of_impl<std::string, classic_rect>,
-                                  visitor_t>::value,
-                  "MIDDLE element's interface is a base - the case a tail-only "
-                  "chain would silently miss");
-    static_assert(std::is_base_of<internal::visitor_of_impl<std::string, classic_tri>,
-                                  visitor_t>::value,
-                  "LAST element's interface is a base");
+    static_assert(
+        std::is_base_of<internal::visitor_of_impl<std::string, classic_circle>,
+                        visitor_t>::value,
+        "FIRST element's interface is a base");
+    static_assert(
+        std::is_base_of<internal::visitor_of_impl<std::string, classic_rect>,
+                        visitor_t>::value,
+        "MIDDLE element's interface is a base - the case a tail-only "
+        "chain would silently miss");
+    static_assert(
+        std::is_base_of<internal::visitor_of_impl<std::string, classic_tri>,
+                        visitor_t>::value,
+        "LAST element's interface is a base");
 
     // and each is unambiguously reachable, which is what the cross-cast needs
     static_assert(std::is_convertible<
                       shape_namer*,
-                      internal::visitor_of_impl<std::string, classic_rect>*>::value,
+                      internal::visitor_of_impl<std::string,
+                                                classic_rect>*>::value,
                   "the mid-pack subobject is uniquely reachable");
 
     // an element type OUTSIDE the set is not a base

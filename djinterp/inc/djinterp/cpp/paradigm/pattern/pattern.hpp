@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/paradigm/pattern/pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -574,7 +574,7 @@ struct DPatternMatchResult
 //==============================================================================
 
 // (The traits DPattern<>'s static_asserts read are forward-declared at the
-// top of the header, in djinterp, where section V defines them. A second set
+// top of the header, in djinterp, where section 5 defines them. A second set
 // of forward declarations in djinterp::traits stayed behind when the traits
 // moved; nothing defined those, so naming one was an incomplete type. It
 // went 2026-11-09.)

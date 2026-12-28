@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1811,7 +1811,7 @@ concept publisher_handler_for = requires(Handler       _h,
 
 
 //==============================================================================
-// 10.  FACTORIES
+// 10. FACTORIES
 //==============================================================================
 
 // make_bus

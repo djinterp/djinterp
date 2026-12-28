@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1710,7 +1710,7 @@ private:
 
 
 //==============================================================================
-// 10.  CONVENIENCE FACTORIES (C++14+)
+// 10. CONVENIENCE FACTORIES (C++14+)
 //==============================================================================
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -1892,7 +1892,7 @@ make_adapted_view(
 
 
 //==============================================================================
-// 11.  CONCEPT-CONSTRAINED ADAPTERS (C++20+)
+// 11. CONCEPT-CONSTRAINED ADAPTERS (C++20+)
 //==============================================================================
 
 #if D_ADAPTER_HAS_CONCEPTS

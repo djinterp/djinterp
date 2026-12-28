@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                  template_tests_traits.cpp
 *
-*   Section I: the transformation traits.  A source and a template are both
+*   Section 1: the transformation traits.  A source and a template are both
 * inhabitants of tau - they are roles, not types - so there is nothing to detect
 * for them.  What IS detectable is the shape of a transformation F : tau x tau
 * -> sigma and of the source-transformer F_t : tau -> sigma it curries to.  Each
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

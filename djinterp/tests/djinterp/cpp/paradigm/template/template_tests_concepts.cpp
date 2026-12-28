@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                template_tests_concepts.cpp
 *
-*   Section V: the C++20 concept parallels, following the module's trait-triple
+*   Section 5: the C++20 concept parallels, following the module's trait-triple
 * convention - where an is_X trait exists, a concept lives alongside it.
 *
 *   A concept is only worth having if it is SOUND: if it admits a type, that
@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

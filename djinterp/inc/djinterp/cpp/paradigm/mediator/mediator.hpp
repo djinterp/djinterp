@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -133,8 +133,8 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"          // framework root
 #include "../../meta/type_traits.hpp"  // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the event bus
-                                               // payload
+#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any,
+                                               // the event bus payload
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
@@ -1987,7 +1987,7 @@ unsubscribe_all(
 
 
 //==============================================================================
-// 10.  CONCEPT-CONSTRAINED INTERFACES (C++20+)
+// 10. CONCEPT-CONSTRAINED INTERFACES (C++20+)
 //==============================================================================
 
 #if D_MEDIATOR_HAS_CONCEPTS

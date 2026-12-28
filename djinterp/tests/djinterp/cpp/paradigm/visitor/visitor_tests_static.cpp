@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                   visitor_tests_static.cpp
 *
-*   Section IV: the static visitor.  CRTP, and no vtable anywhere.
+*   Section 4: the static visitor.  CRTP, and no vtable anywhere.
 *
 *   The two runtime strategies pay for their flexibility with an indirect call
 * and (in both cases, once the classic form's cross-cast is spelled correctly)
@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_static.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

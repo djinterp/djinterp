@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/paradigm/template/template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.13
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1285,7 +1285,7 @@ NS_END  // djinterp
 //==============================================================================
 // 5.  CONCEPTS (C++20)
 //==============================================================================
-//   Concept parallels of the section-I / section-IV traits, following the
+//   Concept parallels of the section-1 / section-4 traits, following the
 // trait-triple convention: where an `is_X` trait exists, a concept named `X`,
 // `X_for`, or `X_c` lives alongside it.
 

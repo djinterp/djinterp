@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                   visitor_tests_config.cpp
 *
-*   Section I: the feature gates and the default return type.
+*   Section 1: the feature gates and the default return type.
 *
 *   The gates are the module's contract with the dialect: each one claims a
 * language feature is available, and the sections below them are compiled or not
@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_config.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

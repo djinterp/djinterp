@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                 template_tests_algebra.cpp
 *
-*   Section II: the algebra.  Everything here orbits one identity,
+*   Section 2: the algebra.  Everything here orbits one identity,
 *
 *       F  =  ev . (F_hat x id) ,        F(t, alpha) = ev(F_hat(t), alpha) ,
 *
@@ -23,12 +23,12 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_algebra.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <cstddef>  // std::size_t
-#include <string>   // std::string
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::is_convertible
 // djinterp
 #include "template_tests.hpp"  // the suite's declarations

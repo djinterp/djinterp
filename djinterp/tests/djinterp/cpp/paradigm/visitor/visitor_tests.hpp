@@ -10,17 +10,17 @@
 * and they trade against each other along two axes: WHEN the element type is
 * recovered, and WHAT happens when the visitor does not handle it.
 *
-*     classic   (II)   runtime, via a cross-cast to the per-type interface.
+*     classic   (2)   runtime, via a cross-cast to the per-type interface.
 *                      CLOSED set: the visitor must handle every element, and
 *                      DConcreteVisitor makes each visit() pure virtual to force
 *                      it.  An unhandled element is a program error -> throws.
 *
-*     acyclic   (III)  runtime, via dynamic_cast to DVisitorOf<T>.
+*     acyclic   (3)  runtime, via dynamic_cast to DVisitorOf<T>.
 *                      OPEN set: a visitor handles what it cares about and
 *                      ignores the rest.  An unhandled element returns a
 *                      default.
 *
-*     static    (IV)   COMPILE TIME, via CRTP.  No vtable at all.  An unhandled
+*     static    (4)   COMPILE TIME, via CRTP.  No vtable at all.  An unhandled
 *                      element is not a runtime outcome - the call does not
 *                      compile.
 *
@@ -74,7 +74,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_VISITOR_TESTS_
@@ -111,7 +111,7 @@ NS_TESTING
 // radius is visible from where it is declared.
 
 // ---------------------------------------------------------------------------
-// II. classic visitor - a CLOSED shape hierarchy over a std::string sink
+// 2.  classic visitor - a CLOSED shape hierarchy over a std::string sink
 // ---------------------------------------------------------------------------
 
 // forward declarations
@@ -260,7 +260,7 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// II. classic visitor - the void-return case
+// 2.  classic visitor - the void-return case
 // ---------------------------------------------------------------------------
 
 // forward declarations
@@ -310,7 +310,7 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// III. acyclic visitor - an OPEN element set
+// 3.  acyclic visitor - an OPEN element set
 // ---------------------------------------------------------------------------
 
 // forward declarations
@@ -429,7 +429,7 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// IV. static visitor - CRTP, no vtable
+// 4.  static visitor - CRTP, no vtable
 // ---------------------------------------------------------------------------
 
 // static_circle / static_rect / static_tri
@@ -547,7 +547,7 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// V. variant visitor (C++17+)
+// 5.  variant visitor (C++17+)
 // ---------------------------------------------------------------------------
 
 #if D_VISITOR_HAS_VARIANT
@@ -568,7 +568,7 @@ using number = std::variant<int, double>;
 ///                        TEST DECLARATIONS                                 ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// - I. configuration & feature gates ---------------------------------------
+// - 1. configuration & feature gates ---------------------------------------
 bool tests_feature_gate_variadic_templates();
 bool tests_feature_gate_variant();
 bool tests_feature_gate_concepts();
@@ -578,7 +578,7 @@ bool tests_feature_gates_agree_with_each_other();
 bool tests_default_return_type_is_void();
 bool tests_default_return_type_propagates_to_every_root();
 
-// - II. classic visitor ----------------------------------------------------
+// - 2. classic visitor ----------------------------------------------------
 bool tests_visitor_base_return_type_typedef();
 bool tests_visitor_base_is_polymorphic();
 bool tests_visitable_base_return_type_typedef();
@@ -599,7 +599,7 @@ bool tests_d_visitable_void_return();
 bool tests_d_visitable_unhandled_element_throws();
 bool tests_classic_visitor_accumulates_across_a_traversal();
 
-// - III. acyclic visitor ---------------------------------------------------
+// - 3. acyclic visitor ---------------------------------------------------
 bool tests_acyclic_visitor_is_polymorphic();
 bool tests_visitor_of_is_abstract();
 bool tests_visitor_of_return_type_typedef();
@@ -615,7 +615,7 @@ bool tests_d_acyclic_visitable_non_void_return();
 bool tests_acyclic_visitor_is_decoupled_from_the_element_set();
 bool tests_acyclic_visitor_accumulates_across_a_traversal();
 
-// - IV. static visitor -----------------------------------------------------
+// - 4. static visitor -----------------------------------------------------
 bool tests_visit_result_deduces_the_return_type();
 bool tests_visit_result_is_sfinae_friendly();
 bool tests_visit_result_t_alias_agrees();
@@ -630,7 +630,7 @@ bool tests_static_visitable_accept_const();
 bool tests_static_visitable_accept_return_type();
 bool tests_static_visitor_dispatch_is_compile_time();
 
-// - V. variant visitor (C++17+) --------------------------------------------
+// - 5. variant visitor (C++17+) --------------------------------------------
 bool tests_overloaded_combines_callables();
 bool tests_overloaded_deduction_guide();
 bool tests_overloaded_generic_fallback();
@@ -644,7 +644,7 @@ bool tests_variant_visit_with_index_supplies_the_index();
 bool tests_variant_visit_with_index_is_a_compile_time_constant();
 bool tests_variant_visit_with_index_covers_every_alternative();
 
-// - VI. concepts (C++20+) --------------------------------------------------
+// - 6. concepts (C++20+) --------------------------------------------------
 bool tests_concept_visitable_type();
 bool tests_concept_visitable_type_rejects_non_visitable();
 bool tests_concept_visitor_for();
@@ -679,7 +679,7 @@ inline
     spec.descriptor =
         "visitor pattern: classic, acyclic, static and variant dispatch";
 
-    // - I. configuration & feature gates -----------------------------------
+    // - 1. configuration & feature gates -----------------------------------
     {
         dt::DBlockSpec block;
 
@@ -714,7 +714,7 @@ inline
         spec.blocks.push_back(block);
     }
 
-    // - II. classic visitor ------------------------------------------------
+    // - 2. classic visitor ------------------------------------------------
     {
         dt::DBlockSpec block;
 
@@ -787,7 +787,7 @@ inline
         spec.blocks.push_back(block);
     }
 
-    // - III. acyclic visitor -----------------------------------------------
+    // - 3. acyclic visitor -----------------------------------------------
     {
         dt::DBlockSpec block;
 
@@ -844,7 +844,7 @@ inline
         spec.blocks.push_back(block);
     }
 
-    // - IV. static visitor -------------------------------------------------
+    // - 4. static visitor -------------------------------------------------
     {
         dt::DBlockSpec block;
 
@@ -896,7 +896,7 @@ inline
         spec.blocks.push_back(block);
     }
 
-    // - V. variant visitor -------------------------------------------------
+    // - 5. variant visitor -------------------------------------------------
     {
         dt::DBlockSpec block;
 
@@ -946,7 +946,7 @@ inline
         spec.blocks.push_back(block);
     }
 
-    // - VI. concepts -------------------------------------------------------
+    // - 6. concepts -------------------------------------------------------
     {
         dt::DBlockSpec block;
 

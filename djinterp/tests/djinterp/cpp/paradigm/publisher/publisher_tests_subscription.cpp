@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_subscription.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test] : publisher_tests_subscription.cpp
 //   The subscription handles (section 3). The crux here is the revocation
@@ -27,8 +27,8 @@
 
 // std
 #include <type_traits>  // std::is_copy_constructible
-#include <utility>  // std::move
-#include <vector>   // std::vector
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // djinterp
 #include "publisher_tests.hpp"  // the suite's declarations
 

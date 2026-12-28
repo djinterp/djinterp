@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                 template_tests_kleisli.cpp
 *
-*   Section IV.vi-vii: kleisli sequencing.  Two ways to run one parser after
+*   Section 4.6-7: kleisli sequencing.  Two ways to run one parser after
 * another, both of which do the same two jobs - THREAD the remaining source
 * forward, and SHORT-CIRCUIT on failure:
 *
@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_kleisli.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

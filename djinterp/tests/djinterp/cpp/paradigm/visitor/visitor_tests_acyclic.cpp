@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                  visitor_tests_acyclic.cpp
 *
-*   Section III: the acyclic visitor.  Same double dispatch, opposite contract.
+*   Section 3: the acyclic visitor.  Same double dispatch, opposite contract.
 *
 *   The classic form couples the two hierarchies: a visitor must name every
 * element type it can be handed, so adding an element forces every visitor to
@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_acyclic.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

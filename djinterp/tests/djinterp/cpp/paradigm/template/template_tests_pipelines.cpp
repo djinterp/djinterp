@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                               template_tests_pipelines.cpp
 *
-*   Section III: stage pipelines.  Two conventions for building a transformation
+*   Section 3: stage pipelines.  Two conventions for building a transformation
 * out of smaller pieces, and the difference between them is the whole point:
 *
 *     stages(f_1, f_2, ... f_n)         F = f_n . ... . f_1
@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_pipelines.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

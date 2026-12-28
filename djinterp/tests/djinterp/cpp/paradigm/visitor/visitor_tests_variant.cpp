@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                  visitor_tests_variant.cpp
 *
-*   Section V: the variant visitor.  The closed set again, but declared as a
+*   Section 5: the variant visitor.  The closed set again, but declared as a
 * type rather than as a class hierarchy - and with the exhaustiveness check
 * moved into the compiler.
 *
@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_variant.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

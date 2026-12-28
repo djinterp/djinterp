@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                           template_tests_parse_outcome.cpp
 *
-*   Section IV.i-v: the parser sink.  Nothing in the schema changes for parsers
+*   Section 4.1-5: the parser sink.  Nothing in the schema changes for parsers
 * - only the choice of sigma, which is pinned to the sum
 *
 *       sigma  =  (rho x tau) + E
@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_parse_outcome.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
