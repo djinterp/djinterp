@@ -8,9 +8,9 @@
 * path:      /src/djinterp/c/util/color/color_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/util/color/color_text.h"  // its header
+#include "../../../../../inc/djinterp/c/util/color/color_text.h"  // corresponding header
 // std
 #include <string.h>  // strchr
 // re_std

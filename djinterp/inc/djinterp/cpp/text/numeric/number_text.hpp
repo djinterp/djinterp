@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/text/numeric/number_text.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"                      // framework root
+#include "../../djinterp.hpp"                     // framework root
 #include "../../../c/text/numeric/number_text.h"  // dj_number_text
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t

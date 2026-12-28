@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/text/float_text_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./float_text_tests.h"  // corresponding header
 
@@ -22,7 +22,7 @@
 #include <stdlib.h>  // strtod
 #include <string.h>  // strcmp, memset, memcpy, strlen, strpbrk
 // djinterp
-#include "../../../../inc/djinterp/c/text/float_text.h"          // d_float_text_*
+#include "../../../../inc/djinterp/c/text/float_text.h"  // d_float_text_*
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
@@ -629,8 +629,10 @@ d_tests_float_text_fixed_same(void)
         const int      places = (int)(bits % 8u);
         const double   unit   = (double)(bits >> 11) / 9007199254740992.0;
         double         value  = unit * tens[(bits >> 3) % 9u];
-        char           text[D_FLOAT_TEXT_FIXED_MAX];  // filled before read
-        char           same[D_FLOAT_TEXT_FIXED_MAX];  // filled before read
+        // filled before it is read
+        char           text[D_FLOAT_TEXT_FIXED_MAX];
+        // filled before it is read
+        char           same[D_FLOAT_TEXT_FIXED_MAX];
 
         // a decimal ending in 5, one place past those kept
         if ((at % 3) == 0)

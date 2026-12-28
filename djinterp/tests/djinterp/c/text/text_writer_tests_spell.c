@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/text_writer_tests_spell.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./text_writer_tests.h"  // corresponding header
 
@@ -18,15 +18,15 @@
 #include <string.h>   // memcpy, strcmp
 
 
-// TEXT_MOST
+// D_TESTS_TEXT_WRITER_MOST
 //   constant: the most a text below holds.
-#define TEXT_MOST 4096u
+#define D_TESTS_TEXT_WRITER_MOST 4096u
 
 // dj_internal_text_writer_spelled
 //   struct: a text a sink fills.
 struct dj_internal_text_writer_spelled
 {
-    char   text[TEXT_MOST + 1u];
+    char   text[D_TESTS_TEXT_WRITER_MOST + 1u];
     size_t size;
 };
 
@@ -49,7 +49,7 @@ d_internal_text_writer_spelled_take(
     struct dj_internal_text_writer_spelled* text =
         (struct dj_internal_text_writer_spelled*)_context;
 
-    if (_size > (TEXT_MOST - text->size))
+    if (_size > (D_TESTS_TEXT_WRITER_MOST - text->size))
     {
         return 0u;
     }
@@ -88,8 +88,9 @@ d_internal_text_writer_spells(
 )
 {
     static struct dj_internal_text_writer_spelled text;
-    // filled before they are read
+    // filled before it is read
     struct dj_pack_sink                           sink;
+    // filled before it is read
     struct dj_text_writer                         out;
 
     text.size    = 0u;

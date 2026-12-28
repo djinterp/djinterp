@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/text/float_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/float_text.h"  // corresponding header
 
@@ -727,7 +727,7 @@ d_internal_float_text_scaled(
     }
 
     int64_t digits = (int64_t)whole + ((part > 0.5) ? 1 : 0);
-    char    text[32];  // the digits, the last one first
+    char    text[32];  // filled before it is read, the last digit first
     int     count  = 0;
     size_t  length = 0u;
 

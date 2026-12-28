@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/numeric/number_text_tests_show.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./number_text_tests.h"  // corresponding header
 
@@ -18,7 +18,8 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // memset, strchr, strcmp, strlen, strncmp, strstr
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MAX, INT64_MIN
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MAX,
+                                                          // INT64_MIN
 
 
 /**

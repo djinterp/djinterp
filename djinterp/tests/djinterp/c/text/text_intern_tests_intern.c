@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/text_intern_tests_intern.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./text_intern_tests.h"  // corresponding header
 
@@ -362,7 +362,7 @@ bool
 d_tests_text_intern_still(void)
 {
     struct dj_text_intern* table = d_text_intern_new();
-    char                   text[5000];
+    char                   text[5000];  // filled before it is read
 
     D_TEST_REQUIRE(table != NULL);
     memset(text,

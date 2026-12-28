@@ -9,9 +9,9 @@
 * path:      /src/djinterp/c/text/numeric/number_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/text/numeric/number_text.h"  // its header
+#include "../../../../../inc/djinterp/c/text/numeric/number_text.h"  // corresponding header
 // std
 #include <math.h>    // fabs, floor, fmax, isfinite, log10, pow
 #include <string.h>  // memchr, memcpy, strlen
@@ -230,7 +230,7 @@ d_number_text_write_integer(
     char                         _out[D_NUMBER_TEXT_MAX]
 )
 {
-    char     digits[24];  // filled from its end
+    char     digits[24];  // filled before it is read, from its end
     size_t   at   = sizeof(digits);
     uint64_t left = (_value < 0) ? (0u - (uint64_t)_value) : (uint64_t)_value;
     size_t   used = 0u;
