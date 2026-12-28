@@ -29,12 +29,12 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.23
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
 project(djinterp_program
-    VERSION     0.9.0
+    VERSION     1.0.0
     DESCRIPTION "The djinterp language's command line: its djins and their settings"
     LANGUAGES   C)
 
