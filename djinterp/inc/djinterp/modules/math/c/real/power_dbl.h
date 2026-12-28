@@ -357,8 +357,8 @@ d_internal_math_pow_is_odd_dbl(
 {
     const double a = (_v < 0.0) ? -_v : _v;
 
-    return (a < 9007199254740992.0)               &&
-           d_internal_math_pow_is_integer_dbl(a)  &&
+    return (a < 9007199254740992.0) &&
+           d_internal_math_pow_is_integer_dbl(a) &&
            !d_internal_math_pow_is_integer_dbl(a * 0.5);
 }
 

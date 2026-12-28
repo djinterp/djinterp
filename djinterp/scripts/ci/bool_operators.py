@@ -6,9 +6,12 @@
 # 2026.12.15): the && and || that end the lines of one parenthesized group
 # stand in one column, exactly two spaces after the widest of the group's
 # members, a member being the text before its operator on its line. A
-# group of one operator aligns with nothing and is left as it is. Where the
-# group's closing parenthesis stands in the operators' column, it is one of
-# the column's rows: its member counts, and it moves with them. In an #if or
+# group of one operator aligns with nothing and is left as it is. Only a
+# parenthesis makes a group: an operator whose innermost open bracket is a
+# brace or a square bracket, as the && that close two statements in one
+# function, stands in none and is left as it is too. Where the group's
+# closing parenthesis stands in the operators' column, it is one of the
+# column's rows: its member counts, and it moves with them. In an #if or
 # #elif, a member that is defined(X) or !defined(X) alone takes no
 # parentheses of its own, and a continuation's backslash keeps its column.
 #   A group that cannot meet the rule without breaking a line anew - one
@@ -31,7 +34,7 @@
 # path:      /scripts/ci/bool_operators.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-#                                                            revised: 2026.12.15
+#                                                            revised: 2026.12.23
 #*******************************************************************************
 import collections
 import os
@@ -151,10 +154,16 @@ def operators(text):
             closes[stack.pop()] = m.start()
         place = ('directive', directive) if in_directive else ('code', 0)
         line, column = line_of(starts, m.start())
-        last[line] = (token, column, (place, stack[-1] if stack else None))
+        inner = stack[-1] if stack else None
+        if inner is not None and text[inner] != '(':
+            # a brace or a square bracket makes no group: an operator
+            # whose innermost open bracket is one stands in none
+            last[line] = (token, column, None)
+        else:
+            last[line] = (token, column, (place, inner))
     found = {line: (column, group)
              for line, (token, column, group) in last.items()
-             if token in ('&&', '||')}
+             if token in ('&&', '||') and group is not None}
     return found, closes, starts
 
 
