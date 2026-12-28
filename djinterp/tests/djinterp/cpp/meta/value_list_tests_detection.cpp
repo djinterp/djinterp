@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [meta]                                 value_list_tests_detection.cpp
 *
-*   Section II - is_value_list (+ _v) and the ValueList concept face.
+*   Section 2 - is_value_list (+ _v) and the ValueList concept face.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/value_list_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <tuple>  // std::tuple
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_base_of, std::is_same
 // djinterp
 #include "value_list_tests.hpp"  // the suite's declarations
@@ -71,8 +71,8 @@ bool tests_is_value_list_negative()
 
 /*
 tests_is_value_list_exact
-  Detection is specialization-based, so it is EXACT: mimicking the interface does
-  not qualify, and neither does deriving from a list.
+  Detection is specialization-based, so it is EXACT: mimicking the interface
+  does not qualify, and neither does deriving from a list.
   Tests the following:
   - a look-alike exposing the same static size() is refused
   - a class DERIVED from a DValueList is refused (it is not a specialization)
@@ -174,7 +174,8 @@ bool tests_concept_value_list()
     static_assert(!ValueList<std::tuple<int> >, "the type sequence is not one");
 
     // a constrained function, applied.
-    static_assert(list_size_of(DValueList<1, 2, 3>{}) == 3u, "constrained call");
+    static_assert(list_size_of(DValueList<1, 2, 3>{}) == 3u,
+                  "constrained call");
     ok = ok && (list_size_of(DValueList<1, 2, 3>{}) == 3u);
     ok = ok && (list_size_of(DValueList<>{}) == 0u);
 
@@ -192,9 +193,9 @@ bool tests_concept_value_list()
 
 /*
 tests_concept_value_list_gating
-  The concept face is gated to C++20, one tier above the module's own C++17 floor,
-  leaving is_value_list as the always-present face in between.
-  Tests the following:
+  The concept face is gated to C++20, one tier above the module's own C++17
+  floor, leaving is_value_list as the always-present face in between. Tests the
+  following:
   - the gate agrees with the language level
   - the trait answers identically whether or not the gate is open
 */
@@ -204,13 +205,16 @@ bool tests_concept_value_list_gating()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 #  if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    ok = ok && (ValueList<DValueList<1> > == is_value_list<DValueList<1> >::value);
+    ok = ok && (ValueList<DValueList<1> > ==
+                is_value_list<DValueList<1> >::value);
 #    if !D_ENV_LANG_IS_CPP20_OR_HIGHER
-        ok = false;         // the face is present on a standard that lacks concepts
+        // the face is present on a standard that lacks concepts
+        ok = false;
 #    endif
 #  else
 #    if D_ENV_LANG_IS_CPP20_OR_HIGHER
-        ok = false;         // the face is missing on a standard that has concepts
+        // the face is missing on a standard that has concepts
+        ok = false;
 #    endif
 #  endif
 

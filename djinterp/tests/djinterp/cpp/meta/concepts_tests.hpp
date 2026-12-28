@@ -8,16 +8,16 @@
 * concepts_spec(), lists for run_module.
 *
 *   STRUCTURE:
-*     A.  Per-section test-function declarations (one per concepts.hpp
-*         semantic section, in concepts.hpp's order).
-*     B.  Shared assertion macros (DT_CONCEPT / DT_NOT_CONCEPT) that
+*     1.  Shared assertion macros (DT_CONCEPT / DT_NOT_CONCEPT) that
 *         both static_assert and record_assertion the predicate.
-*     C.  Shared helper types - empty / trivial / polymorphic / abstract
+*     2.  Shared helper types - empty / trivial / polymorphic / abstract
 *         / final / aggregate classes; an empty / non-empty struct; a
 *         non-trivial class with user-provided special members; a class
 *         template; a class with all the container-shaped nested types;
 *         a minimal allocator; scoped / unscoped enums; callable types
 *         (throwing and noexcept); etc.
+*     3.  Per-section test-function declarations (one per concepts.hpp
+*         semantic section, in concepts.hpp's order).
 *
 *   ASSERTION PATTERN:
 *     Each predicate is checked twice:
@@ -44,25 +44,31 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ASSERTION MACROS
+    ----------------
+2.  SHARED HELPER TYPES
+    -------------------
+3.  PER-SECTION TEST FUNCTION DECLARATIONS
+    --------------------------------------
+*/
 
 #ifndef DJINTERP_TESTS_META_CONCEPTS_TESTS_
 #define DJINTERP_TESTS_META_CONCEPTS_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>   // std::printf
 #include <cstddef>  // std::size_t
-#include <memory>
-#include <string>
-#include <tuple>  // std::tuple
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <tuple>    // std::tuple
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/meta/concepts.hpp>
+#include <djinterp/cpp/meta/concepts.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -163,9 +169,10 @@ void run_unit_test(
 #define D_CONCEPTS_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-// =============================================================================
-// A.   ASSERTION MACROS
-// =============================================================================
+
+//==============================================================================
+// 1.  ASSERTION MACROS
+//==============================================================================
 
 // DT_CONCEPT
 //   macro: assert `expr` (a constexpr bool, typically a concept evaluation)
@@ -190,9 +197,10 @@ void run_unit_test(
 namespace fixtures
 {
 
-// =============================================================================
-// C.   SHARED HELPER TYPES
-// =============================================================================
+
+//==============================================================================
+// 2.  SHARED HELPER TYPES
+//==============================================================================
 // Fixture types used across multiple test sections.  Kept at namespace
 // scope inside djinterp::testing::fixtures so each .cpp can pick what it
 // needs by `using` the names locally.  Comments above each helper say
@@ -407,7 +415,7 @@ struct pointee_class
 // sized_container
 //   helper: has size_type, value_type, iterator, const_iterator, and a
 // size() member returning size_type.  Matches the container concepts in
-// section II.6.
+// section 2.6.
 struct sized_container
 {
     using value_type     = int;
@@ -459,7 +467,7 @@ struct no_size_type
 // minimal_allocator
 //   helper: the minimum surface allocator_c requires - value_type,
 // allocate(n), and deallocate(p, n).  Mirrors the allocator concept
-// requirements at section II.6.
+// requirements at section 2.6.
 template<typename _T>
 struct minimal_allocator
 {
@@ -596,23 +604,24 @@ struct method_lacker
 }  // namespace fixtures
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// =============================================================================
-// B.   PER-SECTION TEST FUNCTION DECLARATIONS
-// =============================================================================
+
+//==============================================================================
+// 3.  PER-SECTION TEST FUNCTION DECLARATIONS
+//==============================================================================
 // Order mirrors concepts.hpp:
 //   0 . macros        - D_CONCEPT_HAS_* family
-//   I . std_reexports - sections I.1 - I.4 standard library re-exports
-//  II . fundamental   - section II.1
-//  II . composite     - section II.2
-//  II . properties    - section II.3
-//  II . tuple         - section II.4
-//  II . rules         - section II.5 class-definition rule concepts
-//  II . container     - section II.6 container / allocator concepts
-//  II . templates     - section II.7 template concepts
-//  II . logical       - section II.8 logical concepts
-//  II . invocable     - section II.9 invocable concepts
-//  II . numeric       - section II.10 size / numeric concepts
-//  II . pack          - section II.11 parameter pack concepts
+//   1.  std_reexports - sections 1.1 - 1.4 standard library re-exports
+//  2.   fundamental   - section 2.1
+//  2.   composite     - section 2.2
+//  2.   properties    - section 2.3
+//  2.   tuple         - section 2.4
+//  2.   rules         - section 2.5 class-definition rule concepts
+//  2.   container     - section 2.6 container / allocator concepts
+//  2.   templates     - section 2.7 template concepts
+//  2.   logical       - section 2.8 logical concepts
+//  2.   invocable     - section 2.9 invocable concepts
+//  2.   numeric       - section 2.10 size / numeric concepts
+//  2.   pack          - section 2.11 parameter pack concepts
 
 bool concepts_tests_macros();
 bool concepts_tests_std_reexports();

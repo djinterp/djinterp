@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                    type_traits_tests_rules.cpp
 *
-*   Unit tests for the rule-of-N traits in Section III of type_traits.hpp:
+*   Unit tests for the rule-of-N traits in Section 3 of type_traits.hpp:
 *     - follows_rule_of_five  + _v
 *     - follows_rule_of_three + _v
 *     - follows_rule_of_zero  + _v
@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_rules.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
@@ -44,9 +44,10 @@ using fs = type_traits_test_types::full_special_member_t;
 using co = type_traits_test_types::copy_only_t;
 using nc = type_traits_test_types::noncopyable_t;
 
-// =========================================================================
-// I.   follows_rule_of_five  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  follows_rule_of_five  (compile-time)
+//==============================================================================
 //   Requires: copy ctor, move ctor, copy assign (returns Type&), move
 // assign (returns Type&) all well-formed.
 
@@ -68,8 +69,9 @@ static_assert(follows_rule_of_five<nc>::value == false,
 // int.  In fact, follows_rule_of_five<int> probably IS true under the
 // current spec (the probes succeed for built-in arithmetic).  Test what
 // the implementation actually does:
-static_assert(follows_rule_of_five<int>::value == true,
-              "follows_rule_of_five<int> -> true (all int operations well-formed)");
+static_assert(
+    follows_rule_of_five<int>::value == true,
+    "follows_rule_of_five<int> -> true (all int operations well-formed)");
 
 // negative: void - probes are ill-formed
 static_assert(follows_rule_of_five<void>::value == false,
@@ -82,9 +84,10 @@ static_assert(follows_rule_of_five<void>::value == false,
                   "follows_rule_of_five_v matches struct (false)");
 #endif
 
-// =========================================================================
-// II.  follows_rule_of_three  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  follows_rule_of_three  (compile-time)
+//==============================================================================
 //   Requires: copy ctor, copy assign (returns Type&).  No move-related
 // probes - so a copy-only class (where move is implicitly deleted)
 // still passes.
@@ -120,9 +123,10 @@ static_assert(follows_rule_of_three<int>::value == true,
                   "follows_rule_of_three_v: false case");
 #endif
 
-// =========================================================================
-// III. follows_rule_of_zero  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  follows_rule_of_zero  (compile-time)
+//==============================================================================
 //   Requires: ALL five special members are TRIVIALLY constructible /
 // assignable / destructible.  Distinct from rule_of_five: rule_of_zero
 // requires triviality, rule_of_five just requires well-formedness.
@@ -154,9 +158,10 @@ static_assert(follows_rule_of_zero<nc>::value == false,
                   "follows_rule_of_zero_v: false case");
 #endif
 
-// =========================================================================
-// IV.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 4.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_rules()
 {

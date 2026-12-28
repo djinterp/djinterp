@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                    value_list_tests_access.cpp
 *
-*   Section III - value_list_size, value_list_at, and at(): the trait faces and
+*   Section 3 - value_list_size, value_list_at, and at(): the trait faces and
 * the carrier-returning element accessor.
 *
 *
@@ -9,11 +9,11 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <cstddef>  // std::size_t
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same, std::integral_constant, std::is_base_of
 // djinterp
 #include "value_list_tests.hpp"  // the suite's declarations
@@ -233,8 +233,8 @@ bool tests_value_list_at_v_agrees()
 
 /*
 tests_at_returns_carrier
-  at<I>(list) is the object-domain accessor: it hands back the element as a val_t
-  carrier, so it slots straight into the carrier pipeline.
+  at<I>(list) is the object-domain accessor: it hands back the element as a
+  val_t carrier, so it slots straight into the carrier pipeline.
   Tests the following:
   - the result type is val_t<V> for the element V
   - the carrier's ::value is the element, and the call is constexpr
@@ -258,7 +258,8 @@ bool tests_at_returns_carrier()
 
     constexpr mixed list{};
     static_assert(at<1>(list).value == 'x', "constexpr, on a named list");
-    static_assert(decltype(at<2>(list))::value == true, "via the carrier's type");
+    static_assert(decltype(at<2>(list))::value == true,
+                  "via the carrier's type");
 
     ok = ok && (at<0>(list).value == 10);
 #endif
@@ -268,9 +269,9 @@ bool tests_at_returns_carrier()
 
 /*
 tests_at_feeds_the_carrier_pipeline
-  The point of returning a carrier: at()'s result is exactly what append / prepend
-  consume, so element access composes with growth without an unwrap step.
-  Tests the following:
+  The point of returning a carrier: at()'s result is exactly what append /
+  prepend consume, so element access composes with growth without an unwrap
+  step. Tests the following:
   - append(list, at<0>(list)) duplicates the head at the tail
   - prepend(at<N-1>(list), list) duplicates the tail at the head
   - a carrier fetched from one list can be grown onto another
@@ -304,11 +305,12 @@ bool tests_at_feeds_the_carrier_pipeline()
 /*
 tests_traits_require_an_unqualified_list
   A sharp edge, pinned. is_value_list applies clean_t and so accepts any cv-ref
-  spelling - but value_list_size and value_list_at do NOT: their primary template
-  is declared-but-undefined, so a const-qualified or reference spelling matches the
-  primary and is an INCOMPLETE type, not a false answer. That matters in practice,
-  because `constexpr auto l = append(...)` gives decltype(l) == const DValueList<...>,
-  which cannot then index the list.
+  spelling - but value_list_size and value_list_at do NOT: their primary
+  template is declared-but-undefined, so a const-qualified or reference spelling
+  matches the primary and is an INCOMPLETE type, not a false answer. That
+  matters in practice,
+  because `constexpr auto l = append(...)` gives decltype(l) == const
+  DValueList<...>, which cannot then index the list.
   Tests the following:
   - both traits are complete for a plain DValueList
   - both are INCOMPLETE for const / reference / volatile spellings
@@ -344,7 +346,8 @@ bool tests_traits_require_an_unqualified_list()
     static_assert(!is_complete<value_list_size<int> >::value, "size<int>");
 
     // the asymmetry: is_value_list DOES strip, and answers for all of them.
-    static_assert(is_value_list<const list>::value, "is_value_list strips const");
+    static_assert(is_value_list<const list>::value,
+                  "is_value_list strips const");
     static_assert(is_value_list<list&>::value, "...and references");
 
     ok = ok && (is_complete<value_list_size<list> >::value);

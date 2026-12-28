@@ -21,11 +21,11 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_tuple.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <array>  // std::array
+#include <array>    // std::array
 #include <utility>  // std::pair
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
@@ -84,7 +84,8 @@ bool concepts_tests_tuple()
     DT_NOT_CONCEPT(tuple_like<trivial_class>);
 
     //   structural invariant: every tuple is tuple_like
-    DT_CONCEPT(!is_tuple_c<heterogeneous_tuple_t> || tuple_like<heterogeneous_tuple_t>);
+    DT_CONCEPT(!is_tuple_c<heterogeneous_tuple_t> ||
+               tuple_like<heterogeneous_tuple_t>);
     DT_CONCEPT(!is_tuple_c<empty_tuple_t>         || tuple_like<empty_tuple_t>);
 
     // -------------------------------------------------------------------
@@ -127,8 +128,10 @@ bool concepts_tests_tuple()
     // is_tuple_c
     DT_CONCEPT(!is_tuple_c<empty_tuple_t>
               || (empty_tuple<empty_tuple_t> != nonempty_tuple<empty_tuple_t>));
-    DT_CONCEPT(!is_tuple_c<heterogeneous_tuple_t>
-              || (empty_tuple<heterogeneous_tuple_t> != nonempty_tuple<heterogeneous_tuple_t>));
+    DT_CONCEPT(
+        !is_tuple_c<heterogeneous_tuple_t> ||
+        (empty_tuple<heterogeneous_tuple_t> !=
+         nonempty_tuple<heterogeneous_tuple_t>));
 
     // -------------------------------------------------------------------
     // single_element_tuple - size 1

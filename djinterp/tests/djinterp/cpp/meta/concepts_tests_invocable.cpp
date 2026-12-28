@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_invocable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -63,8 +63,8 @@ bool concepts_tests_invocable()
     DT_CONCEPT    ((invocable_r<void,    returns_int, int>));
 
     // - negative: not invocable at all ----------------------------------
-    DT_NOT_CONCEPT((invocable_r<int, returns_int>));            // missing arg
-    DT_NOT_CONCEPT((invocable_r<int, int, int>));               // int isn't callable
+    DT_NOT_CONCEPT((invocable_r<int, returns_int>));  // missing arg
+    DT_NOT_CONCEPT((invocable_r<int, int, int>));     // int isn't callable
 
     // - negative: invocable, but return not convertible -----------------
     //   returns_void's invoke_result is void, NOT convertible to int
@@ -75,9 +75,12 @@ bool concepts_tests_invocable()
     // -------------------------------------------------------------------
 
     DT_CONCEPT    ((nothrow_invocable<returns_int_noexcept, int>));
-    DT_NOT_CONCEPT((nothrow_invocable<returns_int,          int>));   // potentially throws
-    DT_NOT_CONCEPT((nothrow_invocable<returns_int>));                 // not invocable
-    DT_NOT_CONCEPT((nothrow_invocable<int>));                         // int not callable
+    // potentially throws
+    DT_NOT_CONCEPT((nothrow_invocable<returns_int,          int>));
+    // not invocable
+    DT_NOT_CONCEPT((nothrow_invocable<returns_int>));
+    // int not callable
+    DT_NOT_CONCEPT((nothrow_invocable<int>));
 
     // -------------------------------------------------------------------
     // nothrow_invocable_r
@@ -85,8 +88,10 @@ bool concepts_tests_invocable()
     //   The combination: nothrow + return-type convertibility.
 
     DT_CONCEPT    ((nothrow_invocable_r<int,    returns_int_noexcept, int>));
-    DT_CONCEPT    ((nothrow_invocable_r<long,   returns_int_noexcept, int>));   // convertible
-    DT_CONCEPT    ((nothrow_invocable_r<void,   returns_int_noexcept, int>));   // void short-circuit
+    // convertible
+    DT_CONCEPT    ((nothrow_invocable_r<long,   returns_int_noexcept, int>));
+    // void short-circuit
+    DT_CONCEPT    ((nothrow_invocable_r<void,   returns_int_noexcept, int>));
 
     //   throwing version fails the nothrow predicate even if the
     // return type matches

@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_robustness.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "bsearch_tests.hpp"  // the suite's declarations
 

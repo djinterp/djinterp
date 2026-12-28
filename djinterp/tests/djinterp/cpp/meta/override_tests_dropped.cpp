@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/override_tests_dropped.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_class_v, std::is_empty_v
 // djinterp
 #include "override_tests.hpp"  // the suite's declarations
 

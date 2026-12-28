@@ -11,14 +11,14 @@
 * asked about directly.  "DFixedString<N> is a structural type, so it may
 * be a C++20 class-type NTTP" has no corresponding trait - there is no
 * std::is_structural - so the only way to state it is to USE the type in
-* every template-parameter position and let the build decide.  Section IV
+* every template-parameter position and let the build decide.  Section 4
 * does exactly that, through four vehicles (fs_holder, fs_size_of,
 * fs_nonempty, fs_guarded) covering class templates, variable templates,
 * concepts and constrained functions.  Those vehicles compiling IS the
 * claim; the checks inside them then confirm the value arrived intact.
 *
 *   The individual structural requirements are stated separately in
-* section I as the traits that DO exist - trivial copy, trivial destroy,
+* section 1 as the traits that DO exist - trivial copy, trivial destroy,
 * no virtuals, standard layout, a non-mutable public payload - so that a
 * future edit which breaks structurality fails with a precise diagnosis
 * rather than only an inscrutable "not a valid template argument".
@@ -55,41 +55,35 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    check plumbing            (D_FS_CHECK)
-      --------------------------------------
-
-II.   literal fixtures          (fs_abc, fs_empty, fs_embedded, fs_long)
-      ------------------------------------------------------------------
-
-III.  inspection helpers        (fs_bytes_equal, fs_extent, ...)
-      ----------------------------------------------------------
-
-IV.   NTTP vehicles             (fs_holder, fs_size_of, fs_nonempty, ...)
-      -------------------------------------------------------------------
-
-V.    test declarations
-      -----------------
+1.  check plumbing            (D_FS_CHECK)
+    --------------
+2.  literal fixtures          (fs_abc, fs_empty, fs_embedded, fs_long)
+    ----------------
+3.  inspection helpers        (fs_bytes_equal, fs_extent, ...)
+    ------------------
+4.  NTTP vehicles             (fs_holder, fs_size_of, fs_nonempty, ...)
+    -------------
+5.  test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTING_FIXED_STRING_TESTS_
 #define DJINTERP_TESTING_FIXED_STRING_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>
-#include <string_view>
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::true_type
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/fixed_string.hpp"                // the module under test
+#include "../../../../inc/djinterp/cpp/meta/fixed_string.hpp"  // the module under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -108,9 +102,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-// ===========================================================================
-// I.   check plumbing
-// ===========================================================================
+
+//==============================================================================
+// 1.  check plumbing
+//==============================================================================
 
 // fixed_string_check
 //   function: records one assertion.  Clears _all on failure and emits a
@@ -146,9 +141,10 @@ bool fixed_string_check(
                                             #__VA_ARGS__,                     \
                                             __LINE__)
 
-// ===========================================================================
-// II.  literal fixtures
-// ===========================================================================
+
+//==============================================================================
+// 2.  literal fixtures
+//==============================================================================
 
 // fs_abc
 //   value: the ordinary case - three characters plus the terminating
@@ -176,9 +172,10 @@ inline constexpr DFixedString fs_embedded{"a\0b"};
 // has somewhere to hide.
 inline constexpr DFixedString fs_long{"the quick brown fox jumped over"};
 
-// ===========================================================================
-// III. inspection helpers
-// ===========================================================================
+
+//==============================================================================
+// 3.  inspection helpers
+//==============================================================================
 
 // fs_bytes_equal
 //   function: whether _Value holds the same _N bytes as _Literal, the
@@ -248,15 +245,16 @@ struct fs_is_equality_comparable
                                    const _Right& _r) { _l == _r; }>
 {};
 
-// ===========================================================================
-// IV.  NTTP vehicles
-// ===========================================================================
+
+//==============================================================================
+// 4.  NTTP vehicles
+//==============================================================================
 //   DFixedString exists so a string literal can be carried as a C++20
 // class-type non-type template parameter, and there is no trait that can
 // be asked whether a type is structural.  The claim is therefore stated by
 // USE: the four vehicles below put a DFixedString in every position an
 // NTTP can occupy, and their merely compiling is the proof.  The checks in
-// section IV then confirm the value survived the round trip.
+// section 4 then confirm the value survived the round trip.
 
 // fs_holder
 //   type: a class template parameterised on a DFixedString.  Hands the
@@ -303,26 +301,27 @@ struct fs_binds_nttp : std::true_type
 {};
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// V.   test declarations
-// ===========================================================================
 
-// section I - the type's own shape (fixed_string_tests_structure.cpp)
+//==============================================================================
+// 5.  test declarations
+//==============================================================================
+
+// section 1 - the type's own shape (fixed_string_tests_structure.cpp)
 bool tests_fixed_string_layout();
 bool tests_fixed_string_structural_requirements();
 bool tests_fixed_string_distinctness();
 
-// section II - construction and CTAD (fixed_string_tests_construction.cpp)
+// section 2 - construction and CTAD (fixed_string_tests_construction.cpp)
 bool tests_fixed_string_construction();
 bool tests_fixed_string_deduction_guide();
 bool tests_fixed_string_embedded_nulls();
 
-// section III - the accessors (fixed_string_tests_accessors.cpp)
+// section 3 - the accessors (fixed_string_tests_accessors.cpp)
 bool tests_fixed_string_c_str();
 bool tests_fixed_string_size();
 bool tests_fixed_string_view();
 
-// section IV - use as an NTTP (fixed_string_tests_nttp.cpp)
+// section 4 - use as an NTTP (fixed_string_tests_nttp.cpp)
 bool tests_fixed_string_as_nttp();
 bool tests_fixed_string_argument_equivalence();
 bool tests_fixed_string_nttp_round_trip();

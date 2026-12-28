@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_misses.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same, std::is_class
 // djinterp
 #include "bsearch_tests.hpp"  // the suite's declarations
 
@@ -105,7 +108,8 @@ tests_misses_interior_gaps
 bool tests_misses_interior_gaps()
 {
     // keys 2,4,6,8 -> gaps at 3,5,7
-    using e2 = DIkey<2>; using e4 = DIkey<4>; using e6 = DIkey<6>; using e8 = DIkey<8>;
+    using e2 =
+        DIkey<2>; using e4 = DIkey<4>; using e6 = DIkey<6>; using e8 = DIkey<8>;
 
     using gap3 = search<3, e2, e4, e6, e8>;
     using gap5 = search<5, e2, e4, e6, e8>;
@@ -174,7 +178,8 @@ bool tests_misses_sentinels_are_shared_values()
     D_BS_CHECK(std::is_class<DLookupNotFound>::value);
     D_BS_CHECK((std::is_same<miss::type, DLookupNotFound>::value));
 
-    static_assert(miss::index == lookup_npos, "miss index is the shared sentinel");
+    static_assert(miss::index == lookup_npos,
+                  "miss index is the shared sentinel");
 
     return true;
 }

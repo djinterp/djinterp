@@ -46,27 +46,28 @@
 *                     it.
 *     void_typedef    a struct whose value_type is `void` - a typedef to void is
 *                     still a typedef, so detection is true.
-*     incomplete_type a forward declaration, never defined, to pin the soft-false
+*     incomplete_type a forward declaration, never defined, to pin the
+*     soft-false
 *                     on an incomplete type.
 *     DProbePresent / DProbeFallback / DProbeExtracted
 *                     distinct tag types for the pick_member_type branches, so
-*                     "chose the extracted" and "chose the fallback" are provable
-*                     by identity.
+*                     "chose the extracted" and "chose the fallback" are
+*                     provable by identity.
 *
 *   BUILD PREREQUISITE: none.  member_types.hpp compiles as shipped against
 *   trait_detect.hpp and the core prelude.
 *
 * CONTENTS
-*   I.    DETECTORS            (member_types_tests_detectors.cpp)
-*   II.   DETECTOR SEMANTICS   (member_types_tests_semantics.cpp)
-*   III.  EXTRACTION           (member_types_tests_extraction.cpp)
+*   1.  DETECTORS            (member_types_tests_detectors.cpp)
+*   2.  DETECTOR SEMANTICS   (member_types_tests_semantics.cpp)
+*   3.  EXTRACTION           (member_types_tests_extraction.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/member_types_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TYPES_TESTS_
@@ -74,19 +75,15 @@
 
 // std
 #include <cstddef>  // std::size_t, std::ptrdiff_t
-#include <cstdio>  // std::printf
-#include <map>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <cstdio>   // std::printf
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/member_types.hpp"                     // the header under test (normal)
+#include "../../../../inc/djinterp/cpp/meta/member_types.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -227,7 +224,7 @@ struct DProbeExtracted {};
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   DETECTORS   (member_types_tests_detectors.cpp)
+// 1.  DETECTORS   (member_types_tests_detectors.cpp)
 bool tests_detectors_all_ten_fire_on_has_all();
 bool tests_detectors_all_ten_silent_on_has_none();
 bool tests_detectors_each_fires_only_on_its_own_typedef();
@@ -235,7 +232,7 @@ bool tests_detectors_on_standard_containers();
 bool tests_detectors_associative_only_typedefs();
 bool tests_detectors_value_companions_agree();
 
-// II.  DETECTOR SEMANTICS   (member_types_tests_semantics.cpp)
+// 2.  DETECTOR SEMANTICS   (member_types_tests_semantics.cpp)
 bool tests_semantics_strip_cv_ref_via_clean_t();
 bool tests_semantics_pointer_is_not_seen_through();
 bool tests_semantics_value_member_is_not_a_typedef();
@@ -244,7 +241,7 @@ bool tests_semantics_incomplete_type_is_soft_false();
 bool tests_semantics_inherited_typedef_is_visible();
 bool tests_semantics_trait_shape_is_integral_constant();
 
-// III. EXTRACTION   (member_types_tests_extraction.cpp)
+// 3.  EXTRACTION   (member_types_tests_extraction.cpp)
 bool tests_extraction_present_yields_extracted();
 bool tests_extraction_absent_yields_fallback();
 bool tests_extraction_fallback_ignores_extracted();

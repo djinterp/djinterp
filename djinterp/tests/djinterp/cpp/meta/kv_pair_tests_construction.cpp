@@ -9,9 +9,13 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::declval
+#include <utility>      // std::declval
 // djinterp
 #include "kv_pair_tests.hpp"  // the suite's declarations
 
@@ -40,8 +44,9 @@ bool tests_construction_member_typedefs()
     // members have the declared types
     D_KV_CHECK((std::is_same<decltype(std::declval<DKvPair<int, long> >().key),
                              int>::value));
-    D_KV_CHECK((std::is_same<decltype(std::declval<DKvPair<int, long> >().value),
-                             long>::value));
+    D_KV_CHECK((std::is_same<
+                    decltype(std::declval<DKvPair<int, long> >().value),
+                    long>::value));
 
     return true;
 }

@@ -10,11 +10,11 @@
 *       kv_pair_spec(), the module -> block -> test description.
 *
 *   WHAT IS UNDER TEST.  DKvPair<K, V> is a small aggregate-like value type with
-* two public members (key, value), named by the key/value contract, the nested typedefs key_type / value_type,
-* four constructors (default, const-ref key+value, rvalue key+value), the three
-* comparison operators, key_eq, and the free make_kv factory.  It satisfies the
-* key/value structural contract meta/kv.hpp detects (a key and a value),
-* which section III checks.
+* two public members (key, value), named by the key/value contract, the nested
+* typedefs key_type / value_type, four constructors (default, const-ref
+* key+value, rvalue key+value), the three comparison operators, key_eq, and the
+* free make_kv factory.  It satisfies the key/value structural contract
+* meta/kv.hpp detects (a key and a value), which section 3 checks.
 *
 *   THE SEMANTICS THAT MATTER.  operator== and operator!= consult the key and
 * the value; key_eq consults the key alone, as C's d_option_key_eq does beside
@@ -33,21 +33,21 @@
 *     tracked         a move-observing value type (counts how many times it was
 *                     moved-constructed) so the rvalue constructor can be shown
 *                     to actually MOVE its operands rather than copy them.
-*     Key literals are just ints; the "same key / different value" and "different
-*     key / same value" pairs are formed inline in each body.
+*     Key literals are just ints; the "same key / different value" and
+*     "different key / same value" pairs are formed inline in each body.
 *
 *   BUILD PREREQUISITE: none.  kv_pair.hpp compiles as shipped.
 *
 * CONTENTS
-*   I.    CONSTRUCTION   (kv_pair_tests_construction.cpp)
-*   II.   COMPARISON     (kv_pair_tests_comparison.cpp)
+*   1.  CONSTRUCTION   (kv_pair_tests_construction.cpp)
+*   2.  COMPARISON     (kv_pair_tests_comparison.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_KV_PAIR_TESTS_
@@ -55,17 +55,14 @@
 
 // std
 #include <cstdio>  // std::printf
-#include <string>
-#include <type_traits>
-#include <utility>
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/kv_pair.hpp"                          // the header under test (normal)
+#include "../../../../inc/djinterp/cpp/meta/kv_pair.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -159,7 +156,7 @@ struct tracked
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   CONSTRUCTION   (kv_pair_tests_construction.cpp)
+// 1.  CONSTRUCTION   (kv_pair_tests_construction.cpp)
 bool tests_construction_member_typedefs();
 bool tests_construction_value_constructor_sets_members();
 bool tests_construction_default_constructor();
@@ -167,7 +164,7 @@ bool tests_construction_rvalue_constructor_moves();
 bool tests_construction_make_kv_deduces_decayed_types();
 bool tests_construction_is_constexpr_constructible();
 
-// II.  COMPARISON   (kv_pair_tests_comparison.cpp)
+// 2.  COMPARISON   (kv_pair_tests_comparison.cpp)
 bool tests_comparison_equality_is_key_and_value();
 bool tests_comparison_inequality_is_its_negation();
 bool tests_comparison_key_eq_is_key_only();
@@ -176,7 +173,7 @@ bool tests_comparison_value_moves_equality_not_order();
 bool tests_comparison_operators_are_constexpr();
 bool tests_comparison_with_string_keys();
 
-// III. CONTRACT     (kv_pair_tests_contract.cpp)
+// 3.  CONTRACT     (kv_pair_tests_contract.cpp)
 bool tests_contract_is_kv_pair();
 bool tests_contract_members_are_the_contracts();
 

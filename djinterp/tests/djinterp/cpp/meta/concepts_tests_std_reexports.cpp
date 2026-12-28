@@ -16,9 +16,11 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_std_reexports.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <functional>  // std::equal_to, std::less
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
 
@@ -142,8 +144,8 @@ bool concepts_tests_std_reexports()
 
     DT_CONCEPT    ((::djinterp::invocable<returns_int, int>));
     DT_CONCEPT    ((::djinterp::invocable<returns_void>));
-    DT_NOT_CONCEPT((::djinterp::invocable<returns_int>));         // missing arg
-    DT_NOT_CONCEPT((::djinterp::invocable<int>));                 // int isn't callable
+    DT_NOT_CONCEPT((::djinterp::invocable<returns_int>));  // missing arg
+    DT_NOT_CONCEPT((::djinterp::invocable<int>));          // int isn't callable
 
     DT_CONCEPT    ((::djinterp::regular_invocable<returns_int, int>));
 
@@ -158,9 +160,9 @@ bool concepts_tests_std_reexports()
     // here; their semantic refinements are part of the standard
     // library's specification rather than something concepts.hpp
     // could break by re-exporting.
-    DT_CONCEPT    ((::djinterp::relation<std::equal_to<>, int, int>));
-    DT_CONCEPT    ((::djinterp::equivalence_relation<std::equal_to<>, int, int>));
-    DT_CONCEPT    ((::djinterp::strict_weak_order<std::less<>, int, int>));
+    DT_CONCEPT  ((::djinterp::relation<std::equal_to<>, int, int>));
+    DT_CONCEPT  ((::djinterp::equivalence_relation<std::equal_to<>, int, int>));
+    DT_CONCEPT  ((::djinterp::strict_weak_order<std::less<>, int, int>));
 
     //   silence unused-variable warnings on the noexcept fixture - it's
     // declared here in case a future test wants it but isn't used

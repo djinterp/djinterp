@@ -22,14 +22,14 @@
 *        touches it for a key base already carries, and that the alias and
 *        its assert_extension helper exist and can be NAMED (bound to a
 *        template template parameter) without being instantiated.  Section
-*        III states all three; `assert_extension::type` is the one line in
+*        3 states all three; `assert_extension::type` is the one line in
 *        the module that is unreachable BY DESIGN.
 *
 *     2. Out-of-contract policies (a missing on_both, an ill-formed hook)
 *        are stated as concept negatives, since the concept is the only
 *        place the module makes a checkable claim about them.
 *
-*   THE MINIATURE ENGINE (section V of this header):
+*   THE MINIATURE ENGINE (section 5 of this header):
 *   override.hpp defines policies but no engine - by design, the engine
 * belongs to whichever module owns a container shape.  Reading a policy's
 * aliases back therefore only half-tests it; the other half is that the
@@ -47,42 +47,37 @@
 * path:      /tests/djinterp/cpp/meta/override_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    check plumbing            (D_OV_CHECK)
-      --------------------------------------
-
-II.   element fixtures          (ov_base, ov_delta, ov_entry, ...)
-      ------------------------------------------------------------
-
-III.  policy fixtures           (concept negatives, hostile hooks, trampolines)
-      -------------------------------------------------------------------------
-
-IV.   hook readers              (ov_hooks, ov_probed_hooks, ov_binds_*)
-      -----------------------------------------------------------------
-
-V.    the miniature engine      (ov_list, ov_apply)
-      ---------------------------------------------
-
-VI.   test declarations
-      -----------------
+1.  check plumbing            (D_OV_CHECK)
+    --------------
+2.  element fixtures          (ov_base, ov_delta, ov_entry, ...)
+    ----------------
+3.  policy fixtures           (concept negatives, hostile hooks, trampolines)
+    ---------------
+4.  hook readers              (ov_hooks, ov_probed_hooks, ov_binds_*)
+    ------------
+5.  the miniature engine      (ov_list, ov_apply)
+    --------------------
+6.  test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTING_OVERRIDE_TESTS_
 #define DJINTERP_TESTING_OVERRIDE_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::is_same, std::true_type, std::false_type
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/override.hpp"                    // the module under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"   // hostile type zoo + quantifiers
+#include "../../../../inc/djinterp/cpp/meta/override.hpp"  // the module under test
+#include "djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo + quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -101,9 +96,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-// ===========================================================================
-// I.   check plumbing
-// ===========================================================================
+
+//==============================================================================
+// 1.  check plumbing
+//==============================================================================
 
 // override_check
 //   function: records one assertion.  Clears _all on failure and emits a
@@ -139,9 +135,10 @@ bool override_check(
                                         #__VA_ARGS__,                         \
                                         __LINE__)
 
-// ===========================================================================
-// II.  element fixtures
-// ===========================================================================
+
+//==============================================================================
+// 2.  element fixtures
+//==============================================================================
 
 // ov_base
 //   type: stand-in for an element sourced from the BASE side.
@@ -181,9 +178,10 @@ struct ov_entry
     using payload = _Payload;
 };
 
-// ===========================================================================
-// III. policy fixtures
-// ===========================================================================
+
+//==============================================================================
+// 3.  policy fixtures
+//==============================================================================
 
 // ov_no_hooks
 //   struct: a policy-shaped type carrying no hooks at all - the baseline
@@ -335,9 +333,10 @@ struct ov_merge_payloads<ov_entry<_Key, _BPayload>,
     using type = ov_entry<_Key, ov_merged<_BPayload, _DPayload>>;
 };
 
-// ===========================================================================
-// IV.  hook readers
-// ===========================================================================
+
+//==============================================================================
+// 4.  hook readers
+//==============================================================================
 
 // ov_hooks
 //   trait: reads a policy's three hooks for a chosen pair of element types.
@@ -597,9 +596,10 @@ struct ov_lazy_delta_only<true, _Policy, _D>
     using type = DDropped;
 };
 
-// ===========================================================================
-// V.   the miniature engine
-// ===========================================================================
+
+//==============================================================================
+// 5.  the miniature engine
+//==============================================================================
 
 // ov_list
 //   type: a list of ov_entry, standing in for a keyed container.  The
@@ -805,23 +805,24 @@ template<typename _Policy,
 using ov_apply_t = typename ov_apply<_Policy, _Base, _Delta>::type;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// VI.  test declarations
-// ===========================================================================
 
-// section I - the dropped sentinel (override_tests_dropped.cpp)
+//==============================================================================
+// 6.  test declarations
+//==============================================================================
+
+// section 1 - the dropped sentinel (override_tests_dropped.cpp)
 bool tests_override_dropped_shape();
 bool tests_override_is_dropped_trait();
 bool tests_override_is_dropped_cvref();
 bool tests_override_is_dropped_hostile();
 
-// section II - the OverridePolicy concept (override_tests_concept.cpp)
+// section 2 - the OverridePolicy concept (override_tests_concept.cpp)
 bool tests_override_concept_primitives();
 bool tests_override_concept_negatives();
 bool tests_override_concept_laziness();
 bool tests_override_concept_as_constraint();
 
-// section III - the atomic primitives (override_tests_primitives.cpp)
+// section 3 - the atomic primitives (override_tests_primitives.cpp)
 bool tests_override_keep_base();
 bool tests_override_keep_delta();
 bool tests_override_drop_extras();
@@ -829,14 +830,14 @@ bool tests_override_strict_subset();
 bool tests_override_drop_unmatched_base();
 bool tests_override_primitive_shapes();
 
-// section IV - the combinators (override_tests_combinators.cpp)
+// section 4 - the combinators (override_tests_combinators.cpp)
 bool tests_override_with_on_both();
 bool tests_override_with_on_base_only();
 bool tests_override_with_on_delta_only();
 bool tests_override_combinator_stacking();
 bool tests_override_combinator_equivalences();
 
-// section V - the misc helpers (override_tests_helpers.cpp)
+// section 5 - the misc helpers (override_tests_helpers.cpp)
 bool tests_override_identity_t();
 bool tests_override_always_drop();
 bool tests_override_always_keep_left();

@@ -34,8 +34,12 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::declval, std::is_default_constructible
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
@@ -92,9 +96,10 @@ struct with_unrelated_value_type
 
 }  // namespace
 
-// =========================================================================
-// I.   nonesuch  (compile-time structural checks)
-// =========================================================================
+
+//==============================================================================
+// 1.  nonesuch  (compile-time structural checks)
+//==============================================================================
 //   nonesuch must be uninstantiable. The class is constructed so that
 // the compiler refuses to default-construct, copy-construct, destroy,
 // or copy-assign it.
@@ -108,9 +113,10 @@ static_assert(std::is_destructible<nonesuch>::value == false,
 static_assert(std::is_copy_assignable<nonesuch>::value == false,
               "nonesuch should NOT be copy-assignable");
 
-// =========================================================================
-// II.  DDetectedOr / detected_or_t  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  DDetectedOr / detected_or_t  (compile-time)
+//==============================================================================
 
 //   DDetectedOr<_Default, _Op, _Args...>
 //     - if _Op<_Args...> is well-formed, ::type = _Op<_Args...>,
@@ -154,9 +160,10 @@ static_assert(std::is_same<detected_or_t<float,
                            float>::value,
               "detected_or_t alias: failure path yields default");
 
-// =========================================================================
-// III. detected_t  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  detected_t  (compile-time)
+//==============================================================================
 //   detected_t uses `nonesuch` as its built-in default (i.e. always
 // signals failure with a sentinel type).
 
@@ -168,13 +175,16 @@ static_assert(std::is_same<detected_t<has_value_type_expr, without_value_type>,
                            nonesuch>::value,
               "detected_t failure: yields nonesuch sentinel");
 
-// =========================================================================
-// IV.  is_detected / is_detected_v  (compile-time)
-// =========================================================================
 
-static_assert(is_detected<has_value_type_expr, with_int_value_type>::value == true,
+//==============================================================================
+// 4.  is_detected / is_detected_v  (compile-time)
+//==============================================================================
+
+static_assert(is_detected<has_value_type_expr,
+                          with_int_value_type>::value == true,
               "is_detected: with value_type -> true");
-static_assert(is_detected<has_value_type_expr, without_value_type>::value == false,
+static_assert(is_detected<has_value_type_expr,
+                          without_value_type>::value == false,
               "is_detected: without value_type -> false");
 
 static_assert(is_detected<has_size_member_expr,
@@ -184,36 +194,42 @@ static_assert(is_detected<has_size_member_expr, int>::value == false,
               "is_detected: int has no .size() -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_detected_v<has_value_type_expr, with_int_value_type> == true,
+    static_assert(is_detected_v<has_value_type_expr,
+                                with_int_value_type> == true,
                   "is_detected_v: matches ::value (true case)");
-    static_assert(is_detected_v<has_value_type_expr, without_value_type> == false,
+    static_assert(is_detected_v<has_value_type_expr,
+                                without_value_type> == false,
                   "is_detected_v: matches ::value (false case)");
 #endif
 
-// =========================================================================
-// V.   is_detected_convertible / is_detected_convertible_v  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  is_detected_convertible / is_detected_convertible_v  (compile-time)
+//==============================================================================
 //   Three-way logic: (1) probe success + convertible, (2) probe success
 // + NOT convertible, (3) probe failure (counts as false because
 // `nonesuch` cannot be converted to anything useful).
 
 // success + convertible (int -> long)
-static_assert(is_detected_convertible<long,
-                                       has_value_type_expr,
-                                       with_int_value_type>::value == true,
-              "is_detected_convertible: int probed, convertible to long -> true");
+static_assert(
+    is_detected_convertible<long,
+                            has_value_type_expr,
+                            with_int_value_type>::value == true,
+    "is_detected_convertible: int probed, convertible to long -> true");
 
 // success + convertible (int -> int)
-static_assert(is_detected_convertible<int,
-                                       has_value_type_expr,
-                                       with_int_value_type>::value == true,
-              "is_detected_convertible: int probed, convertible to int -> true");
+static_assert(
+    is_detected_convertible<int,
+                            has_value_type_expr,
+                            with_int_value_type>::value == true,
+    "is_detected_convertible: int probed, convertible to int -> true");
 
 // success + NOT convertible (opaque -> long)
-static_assert(is_detected_convertible<long,
-                                       has_value_type_expr,
-                                       with_unrelated_value_type>::value == false,
-              "is_detected_convertible: opaque probed, not convertible to long -> false");
+static_assert(
+    is_detected_convertible<long,
+                            has_value_type_expr,
+                            with_unrelated_value_type>::value == false,
+    "is_detected_convertible: opaque probed, not convertible to long -> false");
 
 // failure (probe ill-formed) - nonesuch is not convertible to anything
 static_assert(is_detected_convertible<long,
@@ -232,9 +248,10 @@ static_assert(is_detected_convertible<long,
                   "is_detected_convertible_v: matches ::value (false)");
 #endif
 
-// =========================================================================
-// VI.  is_detected_exact / is_detected_exact_v  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 6.  is_detected_exact / is_detected_exact_v  (compile-time)
+//==============================================================================
 
 // success + exact (int == int)
 static_assert(is_detected_exact<int,
@@ -271,9 +288,10 @@ static_assert(is_detected_exact<const int,
                   "is_detected_exact_v: matches ::value (false)");
 #endif
 
-// =========================================================================
-// VII. RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 7.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_detection()
 {
@@ -288,18 +306,24 @@ bool type_traits_tests_detection()
         "nonesuch: uninstantiable (all five special members rejected)");
 
     // ---- DDetectedOr / detected_or_t ----
-    record_assertion(verdict,
-        std::is_same<typename DDetectedOr<float, has_value_type_expr,
-                                          with_int_value_type>::type, int>::value,
+    record_assertion(
+        verdict,
+        std::is_same<typename DDetectedOr<float,
+                                          has_value_type_expr,
+                                          with_int_value_type>::type,
+                     int>::value,
         "detected_or: success -> int");
     record_assertion(verdict,
         std::is_same<typename DDetectedOr<float, has_value_type_expr,
                                           with_int_value_type>::value_t,
                      std::true_type>::value,
         "detected_or: success value_t is true_type");
-    record_assertion(verdict,
-        std::is_same<typename DDetectedOr<float, has_value_type_expr,
-                                          without_value_type>::type, float>::value,
+    record_assertion(
+        verdict,
+        std::is_same<typename DDetectedOr<float,
+                                          has_value_type_expr,
+                                          without_value_type>::type,
+                     float>::value,
         "detected_or: failure -> supplied default");
     record_assertion(verdict,
         std::is_same<typename DDetectedOr<float, has_value_type_expr,

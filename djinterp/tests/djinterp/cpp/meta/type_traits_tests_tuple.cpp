@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                    type_traits_tests_tuple.cpp
 *
-*   Unit tests for the tuple-meta traits in Section III of type_traits.hpp.
+*   Unit tests for the tuple-meta traits in Section 3 of type_traits.hpp.
 * These four traits were moved out of dtuple.hpp because type_traits.hpp's
 * `evaluate_types_for_trait` (and its dependents) consume them, and the
 * original layering put consumers below their producer.  Tests live here,
@@ -44,17 +44,22 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_tuple.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
-// =========================================================================
-// I.   first_arg  (compile-time)
-// =========================================================================
+//==============================================================================
+// 1.  first_arg  (compile-time)
+//==============================================================================
 
 // single arg - ::type names the single type
 static_assert(std::is_same<typename first_arg<int>::type, int>::value,
@@ -84,12 +89,13 @@ static_assert(std::is_same<first_arg_t<int, char, float>, int>::value,
 // NOTE: first_arg<> (empty pack) is intentionally undefined.  Naming it
 // in a static_assert context would be ill-formed, so the empty-pack
 // case is NOT exercised here.  It is exercised indirectly via the
-// to_tuple<> specialization (Section IV), which exists precisely to
+// to_tuple<> specialization (Section 4), which exists precisely to
 // avoid the empty-pack first_arg path.
 
-// =========================================================================
-// II.  is_tuple  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  is_tuple  (compile-time)
+//==============================================================================
 
 // positive cases - specializations of std::tuple of various arities
 static_assert(is_tuple<std::tuple<>>::value == true,
@@ -112,7 +118,8 @@ static_assert(is_tuple<std::pair<int, char>>::value == false,
               "is_tuple<std::pair<int, char>> -> false");
 
 // pair-of-tuples is itself a pair, not a tuple
-static_assert(is_tuple<std::pair<std::tuple<int>, std::tuple<char>>>::value == false,
+static_assert(is_tuple<std::pair<std::tuple<int>,
+                                 std::tuple<char>>>::value == false,
               "is_tuple<pair<tuple, tuple>> -> false (the outer type is pair)");
 
 // negative cases - non-class types
@@ -125,17 +132,19 @@ static_assert(is_tuple<int*>::value == false,
 static_assert(is_tuple<int[5]>::value == false,
               "is_tuple<int[5]> -> false");
 
-// =========================================================================
-// III. is_single_tuple_arg  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  is_single_tuple_arg  (compile-time)
+//==============================================================================
 
 // positive cases - exactly one std::tuple in the pack
 static_assert(is_single_tuple_arg<std::tuple<int>>::value == true,
               "is_single_tuple_arg<tuple<int>> -> true");
 static_assert(is_single_tuple_arg<std::tuple<int, char>>::value == true,
               "is_single_tuple_arg<tuple<int, char>> -> true");
-static_assert(is_single_tuple_arg<std::tuple<>>::value == true,
-              "is_single_tuple_arg<tuple<>> -> true (empty tuple is still a tuple)");
+static_assert(
+    is_single_tuple_arg<std::tuple<>>::value == true,
+    "is_single_tuple_arg<tuple<>> -> true (empty tuple is still a tuple)");
 
 // negative case - empty pack
 static_assert(is_single_tuple_arg<>::value == false,
@@ -164,9 +173,10 @@ static_assert(is_single_tuple_arg<int, char>::value == false,
                   "is_single_tuple_arg_v: false case (empty pack)");
 #endif
 
-// =========================================================================
-// IV.  to_tuple  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  to_tuple  (compile-time)
+//==============================================================================
 
 // empty pack - explicit specialization avoids the ill-formed
 // first_arg<> path that the primary template would otherwise hit.
@@ -180,14 +190,15 @@ static_assert(std::is_same<to_tuple_t<int>, std::tuple<int>>::value,
               "to_tuple_t<int> == std::tuple<int>");
 static_assert(std::is_same<to_tuple_t<char>, std::tuple<char>>::value,
               "to_tuple_t<char> == std::tuple<char>");
-static_assert(std::is_same<to_tuple_t<std::vector<int>>,
-                           std::tuple<std::vector<int>>>::value,
-              "to_tuple_t<vector<int>> == tuple<vector<int>> (vector is not a tuple)");
+static_assert(
+    std::is_same<to_tuple_t<std::vector<int>>,
+                 std::tuple<std::vector<int>>>::value,
+    "to_tuple_t<vector<int>> == tuple<vector<int>> (vector is not a tuple)");
 
 // single tuple arg - pass-through (the whole point of the trait)
-static_assert(std::is_same<to_tuple_t<std::tuple<int>>,
-                           std::tuple<int>>::value,
-              "to_tuple_t<tuple<int>> == tuple<int> (pass-through, not double-wrapped)");
+static_assert(
+    std::is_same<to_tuple_t<std::tuple<int>>, std::tuple<int>>::value,
+    "to_tuple_t<tuple<int>> == tuple<int> (pass-through, not double-wrapped)");
 static_assert(std::is_same<to_tuple_t<std::tuple<int, char>>,
                            std::tuple<int, char>>::value,
               "to_tuple_t<tuple<int, char>> == tuple<int, char>");
@@ -202,9 +213,10 @@ static_assert(std::is_same<to_tuple_t<int, char>,
 static_assert(std::is_same<to_tuple_t<int, char, float>,
                            std::tuple<int, char, float>>::value,
               "to_tuple_t<int, char, float> == tuple<int, char, float>");
-static_assert(std::is_same<to_tuple_t<std::tuple<int>, char>,
-                           std::tuple<std::tuple<int>, char>>::value,
-              "to_tuple_t<tuple<int>, char> == tuple<tuple<int>, char> (NOT unwrapped)");
+static_assert(
+    std::is_same<to_tuple_t<std::tuple<int>, char>,
+                 std::tuple<std::tuple<int>, char>>::value,
+    "to_tuple_t<tuple<int>, char> == tuple<tuple<int>, char> (NOT unwrapped)");
 
 // idempotence - applying to_tuple twice is the same as once
 static_assert(std::is_same<to_tuple_t<to_tuple_t<int>>,
@@ -214,9 +226,10 @@ static_assert(std::is_same<to_tuple_t<to_tuple_t<int, char>>,
                            to_tuple_t<int, char>>::value,
               "to_tuple is idempotent on a wrapped pack");
 
-// =========================================================================
-// V.   Cross-trait coherence  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  Cross-trait coherence  (compile-time)
+//==============================================================================
 //   The four traits are interlocked: when is_single_tuple_arg fires,
 // to_tuple takes the pass-through branch; otherwise it wraps.  And the
 // result of to_tuple is always a std::tuple specialization (i.e.,
@@ -243,9 +256,10 @@ static_assert(is_single_tuple_arg<int>::value == false &&
               std::is_same<to_tuple_t<int>, std::tuple<int>>::value,
               "single_tuple_arg false (non-tuple) => to_tuple wraps");
 
-// =========================================================================
-// VI.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 6.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_tuple()
 {

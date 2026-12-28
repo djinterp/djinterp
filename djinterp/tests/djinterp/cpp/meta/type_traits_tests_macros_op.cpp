@@ -14,10 +14,10 @@
 *     - HAS_METHOD_OF_TYPE_V
 *     - HAS_METHOD_OF_TYPE_ARGS_V
 *
-*   D_TYPE_TRAIT_HAS_BINARY_OP / D_TYPE_TRAIT_HAS_UNARY_OP rely on operator overload
-* resolution: the trait should fire for built-in arithmetic types AND for
-* user-defined types that overload the operator, and should NOT fire for
-* a class that doesn't.  Specific tested operators:
+*   D_TYPE_TRAIT_HAS_BINARY_OP / D_TYPE_TRAIT_HAS_UNARY_OP rely on operator
+* overload resolution: the trait should fire for built-in arithmetic types AND
+* for user-defined types that overload the operator, and should NOT fire for a
+* class that doesn't.  Specific tested operators:
 *     - binary +, ==, <
 *     - unary  -, !, *  (dereference)
 *
@@ -31,8 +31,12 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_op.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::declval, std::is_same
+#include <utility>      // std::declval
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
@@ -132,9 +136,10 @@ struct DBareBox
 
 }  // namespace
 
-// =========================================================================
-// I.   D_TYPE_TRAIT_HAS_BINARY_OP  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  D_TYPE_TRAIT_HAS_BINARY_OP  (compile-time)
+//==============================================================================
 
 D_TYPE_TRAIT_HAS_BINARY_OP(has_op_plus,      +)
 D_TYPE_TRAIT_HAS_BINARY_OP(has_op_equal,    ==)
@@ -171,9 +176,10 @@ static_assert(has_op_less<inert_t>::value  == false,
                   "D_TYPE_TRAIT_HAS_BINARY_OP _v alias (false case)");
 #endif
 
-// =========================================================================
-// II.  D_TYPE_TRAIT_HAS_UNARY_OP  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  D_TYPE_TRAIT_HAS_UNARY_OP  (compile-time)
+//==============================================================================
 
 D_TYPE_TRAIT_HAS_UNARY_OP(has_op_neg,    -)
 D_TYPE_TRAIT_HAS_UNARY_OP(has_op_not,    !)
@@ -198,8 +204,9 @@ static_assert(has_op_deref<int*>::value == true,
 // negative cases
 static_assert(has_op_neg<inert_t>::value   == false,
               "D_TYPE_TRAIT_HAS_UNARY_OP: -inert_t -> false");
-static_assert(has_op_deref<int>::value     == false,
-              "D_TYPE_TRAIT_HAS_UNARY_OP: *int -> false (cannot deref non-pointer)");
+static_assert(
+    has_op_deref<int>::value     == false,
+    "D_TYPE_TRAIT_HAS_UNARY_OP: *int -> false (cannot deref non-pointer)");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(has_op_neg_v<addable_t> == true,
@@ -208,9 +215,10 @@ static_assert(has_op_deref<int>::value     == false,
                   "D_TYPE_TRAIT_HAS_UNARY_OP _v alias (false case)");
 #endif
 
-// =========================================================================
-// III. HAS_METHOD_OF_TYPE family  (compile-time + runtime)
-// =========================================================================
+
+//==============================================================================
+// 3.  HAS_METHOD_OF_TYPE family  (compile-time + runtime)
+//==============================================================================
 //   These macros expand to SFINAE expressions, not to trait definitions,
 // so we exercise them through overload sets in an anonymous namespace.
 // A SFINAE-positive call selects the constrained overload (-> int);
@@ -266,9 +274,9 @@ static_assert(std::is_same<decltype(probe_returns_size_t<DSizedBox>(0)),
               "HAS_METHOD_OF_TYPE: sized_box::count() returns std::size_t -> selects constrained");
 
 // HAS_METHOD_OF_TYPE - DBareBox has no count() (negative)
-static_assert(std::is_same<decltype(probe_returns_size_t<DBareBox>(0)),
-                           long>::value,
-              "HAS_METHOD_OF_TYPE: bare_box has no count() -> falls to variadic");
+static_assert(
+    std::is_same<decltype(probe_returns_size_t<DBareBox>(0)), long>::value,
+    "HAS_METHOD_OF_TYPE: bare_box has no count() -> falls to variadic");
 
 // HAS_METHOD_OF_TYPE - builtin int has no count() (negative)
 static_assert(std::is_same<decltype(probe_returns_size_t<int>(0)),
@@ -281,27 +289,34 @@ static_assert(std::is_same<decltype(probe_returns_int_with_args<DSizedBox>(0)),
               "HAS_METHOD_OF_TYPE_ARGS: sized_box::width(int) returns int -> selects constrained");
 
 // HAS_METHOD_OF_TYPE_ARGS - DBareBox has no width (negative)
-static_assert(std::is_same<decltype(probe_returns_int_with_args<DBareBox>(0)),
-                           long>::value,
-              "HAS_METHOD_OF_TYPE_ARGS: bare_box has no width() -> falls to variadic");
+static_assert(
+    std::is_same<decltype(probe_returns_int_with_args<DBareBox>(0)),
+                 long>::value,
+    "HAS_METHOD_OF_TYPE_ARGS: bare_box has no width() -> falls to variadic");
 
 // HAS_METHOD_OF_TYPE_V - bool-valued variant
-static_assert(HAS_METHOD_OF_TYPE_V(DSizedBox, count, std::size_t) == true,
-              "HAS_METHOD_OF_TYPE_V: sized_box::count() returns size_t -> true");
-static_assert(HAS_METHOD_OF_TYPE_V(DSizedBox, count, int) == false,
-              "HAS_METHOD_OF_TYPE_V: sized_box::count() does NOT return int -> false");
+static_assert(
+    HAS_METHOD_OF_TYPE_V(DSizedBox, count, std::size_t) == true,
+    "HAS_METHOD_OF_TYPE_V: sized_box::count() returns size_t -> true");
+static_assert(
+    HAS_METHOD_OF_TYPE_V(DSizedBox, count, int) == false,
+    "HAS_METHOD_OF_TYPE_V: sized_box::count() does NOT return int -> false");
 
 // HAS_METHOD_OF_TYPE_ARGS_V - bool-valued variant for argful methods
 static_assert(HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox, width, int,
                                          std::declval<int>()) == true,
               "HAS_METHOD_OF_TYPE_ARGS_V: width(int) returns int -> true");
-static_assert(HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox, width, long,
-                                         std::declval<int>()) == false,
-              "HAS_METHOD_OF_TYPE_ARGS_V: width(int) does NOT return long -> false");
+static_assert(
+    HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox,
+                              width,
+                              long,
+                              std::declval<int>()) == false,
+    "HAS_METHOD_OF_TYPE_ARGS_V: width(int) does NOT return long -> false");
 
-// =========================================================================
-// IV.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 4.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_macros_op()
 {

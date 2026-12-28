@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/member_traits_tests_forwarding.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
 #include "member_traits_tests.hpp"  // the suite's declarations
 
@@ -46,9 +48,9 @@ tests_forwarding_has_member_type_name_is_derived
 */
 bool tests_forwarding_has_member_type_name_is_derived()
 {
-    // Naming has_flavor_type at all is the proof the name was derived correctly;
-    // if the shim had produced a differently-spelled trait this would not
-    // compile.
+    // Naming has_flavor_type at all is the proof the name was derived
+    // correctly; if the shim had produced a differently-spelled trait this
+    // would not compile.
     using hit  = has_flavor_type<has_flavor>;
     using miss = has_flavor_type<DNoFlavor>;
 
@@ -100,12 +102,15 @@ tests_forwarding_member_type_or_extracts
 */
 bool tests_forwarding_member_type_or_extracts()
 {
-    D_DT_CHECK((std::is_same<shim_extract_flavor<has_flavor>::type, long>::value));
+    D_DT_CHECK((std::is_same<shim_extract_flavor<has_flavor>::type,
+                             long>::value));
     D_DT_CHECK((std::is_same<shim_extract_flavor_t<has_flavor>, long>::value));
-    D_DT_CHECK(!(std::is_same<shim_extract_flavor<has_flavor>::type, void>::value));
+    D_DT_CHECK(!(std::is_same<shim_extract_flavor<has_flavor>::type,
+                              void>::value));
 
     // clean_t means a reference extracts the same member type
-    D_DT_CHECK((std::is_same<shim_extract_flavor<const has_flavor&>::type, long>::value));
+    D_DT_CHECK((std::is_same<shim_extract_flavor<const has_flavor&>::type,
+                             long>::value));
 
     return true;
 }
@@ -121,14 +126,17 @@ tests_forwarding_member_type_or_falls_back
 */
 bool tests_forwarding_member_type_or_falls_back()
 {
-    D_DT_CHECK((std::is_same<shim_extract_flavor<DNoFlavor>::type, void>::value));
+    D_DT_CHECK((std::is_same<shim_extract_flavor<DNoFlavor>::type,
+                             void>::value));
     D_DT_CHECK((std::is_same<shim_extract_flavor_t<DNoFlavor>, void>::value));
 
     // a value named flavor_type is not a typedef, so extraction falls back
-    D_DT_CHECK((std::is_same<shim_extract_flavor<DFlavorValueShaped>::type, void>::value));
+    D_DT_CHECK((std::is_same<shim_extract_flavor<DFlavorValueShaped>::type,
+                             void>::value));
 
     // contrast: the present case extracts
-    D_DT_CHECK((std::is_same<shim_extract_flavor<has_flavor>::type, long>::value));
+    D_DT_CHECK((std::is_same<shim_extract_flavor<has_flavor>::type,
+                             long>::value));
 
     return true;
 }
@@ -153,8 +161,9 @@ bool tests_forwarding_member_type_or_matches_canonical()
                              canon_extract_flavor<DNoFlavor>::type>::value));
 
     // cv-ref
-    D_DT_CHECK((std::is_same<shim_extract_flavor<const has_flavor&>::type,
-                             canon_extract_flavor<const has_flavor&>::type>::value));
+    D_DT_CHECK((std::is_same<
+                    shim_extract_flavor<const has_flavor&>::type,
+                    canon_extract_flavor<const has_flavor&>::type>::value));
 
     // _t aliases
     D_DT_CHECK((std::is_same<shim_extract_flavor_t<has_flavor>,
@@ -175,7 +184,8 @@ tests_forwarding_shim_reexports_new_detectors
 bool tests_forwarding_shim_reexports_new_detectors()
 {
     // has_value_type came transitively via member_types.hpp
-    D_DT_CHECK(has_value_type<has_flavor>::value == false);   // has_flavor has flavor_type, not value_type
+    // has_flavor has flavor_type, not value_type
+    D_DT_CHECK(has_value_type<has_flavor>::value == false);
 
     struct with_value { using value_type = int; };
     D_DT_CHECK(has_value_type<with_value>::value);
@@ -184,10 +194,14 @@ bool tests_forwarding_shim_reexports_new_detectors()
     // invocations in the suite header opened a djinterp::testing::internal, so
     // an unqualified `internal::` would resolve there instead)
     D_DT_CHECK((std::is_same<
-                    ::djinterp::internal::pick_member_type<true, int, void>::type,
+                    ::djinterp::internal::pick_member_type<true,
+                                                           int,
+                                                           void>::type,
                     int>::value));
     D_DT_CHECK((std::is_same<
-                    ::djinterp::internal::pick_member_type<false, int, char>::type,
+                    ::djinterp::internal::pick_member_type<false,
+                                                           int,
+                                                           char>::type,
                     char>::value));
 
     return true;

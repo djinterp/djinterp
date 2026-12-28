@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_literal_probe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>  // std::string
 // djinterp
 #include "lifetime_tests.hpp"  // the suite's declarations
 
@@ -119,11 +121,14 @@ bool tests_literal_probe_value_companion()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     D_LT_CHECK(is_literal_type_v<int> == is_literal_type<int>::value);
-    D_LT_CHECK(is_literal_type_v<std::string> == is_literal_type<std::string>::value);
-    D_LT_CHECK(is_literal_type_v<DLiteralNoopt> == is_literal_type<DLiteralNoopt>::value);
+    D_LT_CHECK(is_literal_type_v<std::string> ==
+               is_literal_type<std::string>::value);
+    D_LT_CHECK(is_literal_type_v<DLiteralNoopt> ==
+               is_literal_type<DLiteralNoopt>::value);
 
     static_assert(is_literal_type_v<int>, "scalar is literal (constexpr)");
-    static_assert(!is_literal_type_v<std::string>, "string is not literal (constexpr)");
+    static_assert(!is_literal_type_v<std::string>,
+                  "string is not literal (constexpr)");
 #else
     D_LT_CHECK(is_literal_type<int>::value);
     D_LT_CHECK(!is_literal_type<std::string>::value);

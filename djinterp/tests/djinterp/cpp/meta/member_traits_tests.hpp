@@ -51,14 +51,14 @@
 *   deprecated but still supported).
 *
 * CONTENTS
-*   I.    FORWARDING   (member_traits_tests_forwarding.cpp)
+*   1.  FORWARDING   (member_traits_tests_forwarding.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/member_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TRAITS_TESTS_
@@ -66,15 +66,14 @@
 
 // std
 #include <cstdio>  // std::printf
-#include <type_traits>
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/member_traits.hpp"                    // the deprecated shim under test
+#include "../../../../inc/djinterp/cpp/meta/member_traits.hpp"  // the deprecated shim under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -186,7 +185,7 @@ D_TYPE_TRAIT_MEMBER_TYPE_OR(canon_extract_flavor, flavor_type, void)
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   FORWARDING   (member_traits_tests_forwarding.cpp)
+// 1.  FORWARDING   (member_traits_tests_forwarding.cpp)
 bool tests_forwarding_has_member_type_detects();
 bool tests_forwarding_has_member_type_name_is_derived();
 bool tests_forwarding_has_member_type_matches_canonical();

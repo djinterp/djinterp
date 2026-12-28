@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests_type.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "carrier_tests.hpp"  // the suite's declarations
 
@@ -73,7 +75,8 @@ bool tests_carrier_type_t_recover_cvref()
                   "lvalue-reference carrier");
     static_assert(std::is_same<carrier_type_t<const type_t<int>&>, int>::value,
                   "const lvalue-reference carrier");
-    static_assert(std::is_same<carrier_type_t<volatile type_t<int>>, int>::value,
+    static_assert(std::is_same<carrier_type_t<volatile type_t<int>>,
+                               int>::value,
                   "volatile carrier");
     static_assert(std::is_same<carrier_type_t<type_t<int>&&>, int>::value,
                   "rvalue-reference carrier");

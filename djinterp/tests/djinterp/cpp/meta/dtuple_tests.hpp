@@ -31,20 +31,18 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    INCLUDES
-      --------
-
-II.   SHARED HELPER TYPES
-      -------------------
-
-III.  PER-SECTION WORKER DECLARATIONS
-      -------------------------------
+1.  INCLUDES
+    --------
+2.  SHARED HELPER TYPES
+    -------------------
+3.  PER-SECTION WORKER DECLARATIONS
+    -------------------------------
 */
 
 #ifndef DJINTERP_DTUPLE_TESTS_
@@ -52,15 +50,11 @@ III.  PER-SECTION WORKER DECLARATIONS
 
 // std
 #include <cstdio>  // std::printf
-#include <array>  // std::array
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <array>   // std::array
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/meta/dtuple.hpp>
+#include <djinterp/cpp/meta/dtuple.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -168,7 +162,7 @@ void run_unit_test(
 // _test_handler inside each section's .cpp, so it does not need a using.
 
 ///////////////////////////////////////////////////////////////////////////////
-///                II.  SHARED HELPER TYPES                                 ///
+///                2.   SHARED HELPER TYPES                                 ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // dtuple_test_types
@@ -222,7 +216,7 @@ struct identity_st
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 ///////////////////////////////////////////////////////////////////////////////
-///                III. PER-SECTION WORKER DECLARATIONS                     ///
+///                3.   PER-SECTION WORKER DECLARATIONS                     ///
 ///////////////////////////////////////////////////////////////////////////////
 //   Each `dtuple_tests_*_all` symbol is the entry point implemented in
 // the corresponding .cpp file.  Signature matches the function-pointer

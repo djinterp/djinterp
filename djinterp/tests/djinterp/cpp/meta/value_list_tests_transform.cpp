@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [meta]                                 value_list_tests_transform.cpp
 *
-*   Section V - transform: a unary carrier-callable leaf mapped over the list.
+*   Section 5 - transform: a unary carrier-callable leaf mapped over the list.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/value_list_tests_transform.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -37,7 +37,8 @@ bool tests_transform_maps_every_element()
                                                   DDoubleOp{})),
                                DValueList<2, 4, 6> >::value, "doubled");
 
-    static_assert(std::is_same<decltype(transform(DValueList<5>{}, DDoubleOp{})),
+    static_assert(std::is_same<decltype(transform(DValueList<5>{},
+                                                  DDoubleOp{})),
                                DValueList<10> >::value, "singleton");
 
     static_assert(std::is_same<decltype(transform(DValueList<0, 1, 2, 3>{},
@@ -66,7 +67,8 @@ bool tests_transform_empty()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     static_assert(std::is_same<decltype(transform(DValueList<>{}, DDoubleOp{})),
                                DValueList<> >::value, "empty -> empty");
-    static_assert(decltype(transform(DValueList<>{}, DDoubleOp{}))::size() == 0u,
+    static_assert(decltype(transform(DValueList<>{},
+                                     DDoubleOp{}))::size() == 0u,
                   "still empty");
 
     // the leaf is never probed, so even the never-defined one is fine here.
@@ -125,7 +127,8 @@ bool tests_transform_law_composition()
     using list = DValueList<1, 2>;
 
     // double, then add three: (1*2)+3 = 5, (2*2)+3 = 7.
-    static_assert(std::is_same<decltype(transform(transform(list{}, DDoubleOp{}),
+    static_assert(std::is_same<decltype(transform(transform(list{},
+                                                            DDoubleOp{}),
                                                   DAdd3Op{})),
                                DValueList<5, 7> >::value, "f then g");
 
@@ -133,7 +136,8 @@ bool tests_transform_law_composition()
     static_assert(std::is_same<decltype(transform(list{}, DDoubleThenAdd3Op{})),
                                DValueList<5, 7> >::value, "g . f in one pass");
 
-    static_assert(std::is_same<decltype(transform(transform(list{}, DDoubleOp{}),
+    static_assert(std::is_same<decltype(transform(transform(list{},
+                                                            DDoubleOp{}),
                                                   DAdd3Op{})),
                                decltype(transform(list{},
                                                   DDoubleThenAdd3Op{}))
@@ -203,7 +207,8 @@ bool tests_transform_unevaluated_probe()
                                DValueList<15> >::value, "V -> V * 3");
     static_assert(std::is_same<decltype(transform(DValueList<1, 2, 3>{},
                                                   DDeclOnlyOp{})),
-                               DValueList<3, 6, 9> >::value, "over a longer list");
+                               DValueList<3, 6, 9> >::value,
+                  "over a longer list");
 
     // and it composes with an ordinary, defined leaf.
     static_assert(std::is_same<decltype(transform(transform(DValueList<1, 2>{},
@@ -246,8 +251,8 @@ bool tests_transform_heterogeneous()
 
 /*
 tests_transform_preserves_length
-  transform is a map, not a filter: the result has exactly as many elements as the
-  source, always.
+  transform is a map, not a filter: the result has exactly as many elements as
+  the source, always.
   Tests the following:
   - the length is invariant across several lists and leaves
 */

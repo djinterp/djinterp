@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [meta]                                      byte_size_tests_shape.cpp
 *
-*   Section III of byte_size.hpp: byte_shape_of, byte_own_dynamic (its three
+*   Section 3 of byte_size.hpp: byte_shape_of, byte_own_dynamic (its three
 * overloads) and byte_node_count (its two).  Exercised at ONE container level
-* (no nesting - that is section IV).
+* (no nesting - that is section 4).
 *
 *   byte_shape_of is constexpr, so its classification is pinned with
 * static_assert across all three shapes AND every way the contiguous
@@ -23,9 +23,16 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_shape.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>         // std::array
+#include <deque>         // std::deque
+#include <forward_list>  // std::forward_list
+#include <list>          // std::list
+#include <string>        // std::string
+#include <vector>        // std::vector
 // djinterp
 #include "byte_size_tests.hpp"  // the suite's declarations
 
@@ -37,56 +44,79 @@ using namespace byte_size_test_types;
 
 namespace bi = ::djinterp::internal;
 
-// =========================================================================
-// I.   byte_shape_of  (all three shapes; every conjunction failure)
-// =========================================================================
+
+//==============================================================================
+// 1.  byte_shape_of  (all three shapes; every conjunction failure)
+//==============================================================================
 
 // contiguous: sited && data() && capacity()
-static_assert(bi::byte_shape_of<std::vector<int>>() == bi::byte_shape::contiguous_dynamic,
-              "shape: vector -> contiguous");
-static_assert(bi::byte_shape_of<std::string>() == bi::byte_shape::contiguous_dynamic,
-              "shape: string -> contiguous");
-static_assert(bi::byte_shape_of<dyn_via_reserve_contig>() == bi::byte_shape::contiguous_dynamic,
-              "shape: reserve-driven + data + capacity -> contiguous");
+static_assert(
+    bi::byte_shape_of<std::vector<int>>() == bi::byte_shape::contiguous_dynamic,
+    "shape: vector -> contiguous");
+static_assert(
+    bi::byte_shape_of<std::string>() == bi::byte_shape::contiguous_dynamic,
+    "shape: string -> contiguous");
+static_assert(
+    bi::byte_shape_of<
+        dyn_via_reserve_contig>() == bi::byte_shape::contiguous_dynamic,
+    "shape: reserve-driven + data + capacity -> contiguous");
 
 // node: sited but the contiguous conjunction fails
-static_assert(bi::byte_shape_of<std::list<int>>() == bi::byte_shape::node_dynamic,
-              "shape: list (no data) -> node");
-static_assert(bi::byte_shape_of<std::deque<int>>() == bi::byte_shape::node_dynamic,
-              "shape: deque (no data) -> node");
-static_assert(bi::byte_shape_of<std::forward_list<int>>() == bi::byte_shape::node_dynamic,
-              "shape: forward_list (no data) -> node");
-static_assert(bi::byte_shape_of<dyn_data_no_capacity>() == bi::byte_shape::node_dynamic,
-              "shape: sited + data but NO capacity -> node");
-static_assert(bi::byte_shape_of<sited_alloc_only>() == bi::byte_shape::node_dynamic,
-              "shape: sited, no data, no capacity -> node");
+static_assert(
+    bi::byte_shape_of<std::list<int>>() == bi::byte_shape::node_dynamic,
+    "shape: list (no data) -> node");
+static_assert(
+    bi::byte_shape_of<std::deque<int>>() == bi::byte_shape::node_dynamic,
+    "shape: deque (no data) -> node");
+static_assert(
+    bi::byte_shape_of<std::forward_list<int>>() == bi::byte_shape::node_dynamic,
+    "shape: forward_list (no data) -> node");
+static_assert(
+    bi::byte_shape_of<dyn_data_no_capacity>() == bi::byte_shape::node_dynamic,
+    "shape: sited + data but NO capacity -> node");
+static_assert(
+    bi::byte_shape_of<sited_alloc_only>() == bi::byte_shape::node_dynamic,
+    "shape: sited, no data, no capacity -> node");
 
 // static: not sited (regardless of data()/capacity())
-static_assert(bi::byte_shape_of<std::array<int, 4>>() == bi::byte_shape::static_sited,
-              "shape: array -> static");
-static_assert(bi::byte_shape_of<inline_bag<int, 3>>() == bi::byte_shape::static_sited,
-              "shape: inline_bag -> static");
+static_assert(
+    bi::byte_shape_of<std::array<int, 4>>() == bi::byte_shape::static_sited,
+    "shape: array -> static");
+static_assert(
+    bi::byte_shape_of<inline_bag<int, 3>>() == bi::byte_shape::static_sited,
+    "shape: inline_bag -> static");
 static_assert(bi::byte_shape_of<has_nothing>() == bi::byte_shape::static_sited,
               "shape: no signals -> static");
 
-// =========================================================================
-// II.  RUN-TIME MIRRORS
-// =========================================================================
+
+//==============================================================================
+// 2.  RUN-TIME MIRRORS
+//==============================================================================
 
 bool tests_byte_size_shape_of()
 {
     bool _ok = true;
 
-    _ok = _ok && (bi::byte_shape_of<std::vector<int>>()       == bi::byte_shape::contiguous_dynamic);
-    _ok = _ok && (bi::byte_shape_of<std::string>()            == bi::byte_shape::contiguous_dynamic);
-    _ok = _ok && (bi::byte_shape_of<dyn_via_reserve_contig>() == bi::byte_shape::contiguous_dynamic);
-    _ok = _ok && (bi::byte_shape_of<std::list<int>>()         == bi::byte_shape::node_dynamic);
-    _ok = _ok && (bi::byte_shape_of<std::forward_list<int>>() == bi::byte_shape::node_dynamic);
-    _ok = _ok && (bi::byte_shape_of<dyn_data_no_capacity>()   == bi::byte_shape::node_dynamic);
-    _ok = _ok && (bi::byte_shape_of<sited_alloc_only>()       == bi::byte_shape::node_dynamic);
-    _ok = _ok && (bi::byte_shape_of<std::array<int, 4>>()     == bi::byte_shape::static_sited);
-    _ok = _ok && (bi::byte_shape_of<inline_bag<int, 3>>()     == bi::byte_shape::static_sited);
-    _ok = _ok && (bi::byte_shape_of<has_nothing>()            == bi::byte_shape::static_sited);
+    _ok = _ok && (bi::byte_shape_of<std::vector<int>>() ==
+                  bi::byte_shape::contiguous_dynamic);
+    _ok = _ok && (bi::byte_shape_of<std::string>() ==
+                  bi::byte_shape::contiguous_dynamic);
+    _ok = _ok && (bi::byte_shape_of<dyn_via_reserve_contig>() ==
+                  bi::byte_shape::contiguous_dynamic);
+    _ok = _ok && (bi::byte_shape_of<std::list<int>>() ==
+                  bi::byte_shape::node_dynamic);
+    _ok = _ok && (bi::byte_shape_of<std::forward_list<int>>() ==
+                  bi::byte_shape::node_dynamic);
+    _ok = _ok && (bi::byte_shape_of<dyn_data_no_capacity>() ==
+                  bi::byte_shape::node_dynamic);
+    _ok = _ok && (bi::byte_shape_of<sited_alloc_only>() ==
+                  bi::byte_shape::node_dynamic);
+    _ok = _ok && (bi::byte_shape_of<std::array<int, 4>>() ==
+                  bi::byte_shape::static_sited);
+    _ok = _ok && (bi::byte_shape_of<inline_bag<int, 3>>() ==
+                  bi::byte_shape::static_sited);
+    _ok = _ok && (bi::byte_shape_of<has_nothing>() ==
+                  bi::byte_shape::static_sited);
 
     return _ok;
 }
@@ -110,7 +140,8 @@ bool tests_byte_size_own_contiguous()
 
     // empty and single-element edges
     std::vector<int> empty_v;
-    _ok = _ok && (dynamic_byte_size(empty_v) == empty_v.capacity() * sizeof(int));
+    _ok =
+        _ok && (dynamic_byte_size(empty_v) == empty_v.capacity() * sizeof(int));
 
     std::vector<int> one{42};
     _ok = _ok && (dynamic_byte_size(one) == one.capacity() * sizeof(int));
@@ -122,7 +153,8 @@ bool tests_byte_size_own_contiguous()
     reserved.push_back(1);
     reserved.push_back(2);
     _ok = _ok && (reserved.capacity() > reserved.size());        // precondition
-    _ok = _ok && (dynamic_byte_size(reserved) == reserved.capacity() * sizeof(int));
+    _ok = _ok && (dynamic_byte_size(reserved) ==
+                  reserved.capacity() * sizeof(int));
     _ok = _ok && (dynamic_byte_size(reserved) != reserved.size() * sizeof(int));
 
     return _ok;

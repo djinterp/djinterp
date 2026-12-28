@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests_value.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::remove_const_t
 // djinterp
 #include "carrier_tests.hpp"  // the suite's declarations
 
@@ -32,15 +34,17 @@ bool tests_carrier_val_t_carries_value()
     static_assert(val_t<10>::value == 10, "carry int 10");
     static_assert(val_t<true>::value == true, "carry bool true");
     static_assert(val_t<'a'>::value == 'a', "carry char 'a'");
-    static_assert(val_t<color::green>::value == color::green, "carry enumerator");
+    static_assert(val_t<color::green>::value == color::green,
+                  "carry enumerator");
     static_assert(val_t<-7>::value == -7, "carry a negative value");
 
     static_assert(std::is_same<std::remove_const_t<decltype(val_t<10>::value)>,
                                int>::value,
                   "an int NTTP stays int");
-    static_assert(std::is_same<std::remove_const_t<decltype(val_t<true>::value)>,
-                               bool>::value,
-                  "a bool NTTP stays bool");
+    static_assert(
+        std::is_same<std::remove_const_t<decltype(val_t<true>::value)>,
+                     bool>::value,
+        "a bool NTTP stays bool");
 
 #endif
 
@@ -107,7 +111,8 @@ bool tests_carrier_value_recover_cvref()
     static_assert(carrier_value_v<const val_t<10>> == 10, "const carrier");
     static_assert(carrier_value_v<val_t<10>&> == 10, "reference carrier");
     static_assert(carrier_value_v<const val_t<10>&> == 10, "const-ref carrier");
-    static_assert(carrier_value_v<volatile val_t<10>> == 10, "volatile carrier");
+    static_assert(carrier_value_v<volatile val_t<10>> == 10,
+                  "volatile carrier");
 
 #endif
 

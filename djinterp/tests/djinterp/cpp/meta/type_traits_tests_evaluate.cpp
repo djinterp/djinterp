@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                 type_traits_tests_evaluate.cpp
 *
-*   Unit tests for the trait-evaluation utilities in Section III of
+*   Unit tests for the trait-evaluation utilities in Section 3 of
 * type_traits.hpp:
 *     - evaluate_types_for_trait      + evaluate_types_for_trait_v
 *     - are_all_nonvoid               + are_all_nonvoid_v
@@ -39,34 +39,41 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_evaluate.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_integral, std::is_floating_point
+#include <vector>       // std::vector
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
-// =========================================================================
-// I.   evaluate_types_for_trait  (compile-time)
-// =========================================================================
+//==============================================================================
+// 1.  evaluate_types_for_trait  (compile-time)
+//==============================================================================
 
 // default evaluator (conjunction) - ALL types must satisfy the trait
 static_assert(evaluate_types_for_trait<std::tuple<int, char, long>,
                                        std::is_integral>::value == true,
               "evaluate_types_for_trait<conjunction>: all integral -> true");
-static_assert(evaluate_types_for_trait<std::tuple<int, char, float>,
-                                       std::is_integral>::value == false,
-              "evaluate_types_for_trait<conjunction>: one non-integral -> false");
-static_assert(evaluate_types_for_trait<std::tuple<float, double, int>,
-                                       std::is_floating_point>::value == false,
-              "evaluate_types_for_trait<conjunction>: int among floats -> false");
+static_assert(
+    evaluate_types_for_trait<std::tuple<int, char, float>,
+                             std::is_integral>::value == false,
+    "evaluate_types_for_trait<conjunction>: one non-integral -> false");
+static_assert(
+    evaluate_types_for_trait<std::tuple<float, double, int>,
+                             std::is_floating_point>::value == false,
+    "evaluate_types_for_trait<conjunction>: int among floats -> false");
 
 // disjunction evaluator - AT LEAST ONE type must satisfy the trait
-static_assert(evaluate_types_for_trait<std::tuple<int, float>,
-                                       std::is_integral,
-                                       std::disjunction>::value == true,
-              "evaluate_types_for_trait<disjunction>: at least one integral -> true");
+static_assert(
+    evaluate_types_for_trait<std::tuple<int, float>,
+                             std::is_integral,
+                             std::disjunction>::value == true,
+    "evaluate_types_for_trait<disjunction>: at least one integral -> true");
 static_assert(evaluate_types_for_trait<std::tuple<float, double>,
                                        std::is_integral,
                                        std::disjunction>::value == false,
@@ -75,17 +82,20 @@ static_assert(evaluate_types_for_trait<std::tuple<float, double>,
 // NOTE on bug B1: single-element tuple ALWAYS returns true. So
 // evaluate_types_for_trait<std::tuple<int>, std::is_void> wrongly
 // reports true. We document the broken behaviour:
-static_assert(evaluate_types_for_trait<std::tuple<int>, std::is_void>::value == true,
+static_assert(evaluate_types_for_trait<std::tuple<int>,
+                                       std::is_void>::value == true,
               "[BUG B1] evaluate_types_for_trait<std::tuple<int>, std::is_void> wrongly true");
-static_assert(evaluate_types_for_trait<std::tuple<int>, std::is_integral>::value == true,
+static_assert(evaluate_types_for_trait<std::tuple<int>,
+                                       std::is_integral>::value == true,
               "evaluate_types_for_trait<std::tuple<int>, std::is_integral>: true (coincidentally correct)");
 
-// Also note: bug B2 — we cannot test evaluate_types_for_trait<std::tuple<>, ...>
-// because the implementation has no empty-pack specialization. Omitted.
+// Also note: bug B2 — we cannot test evaluate_types_for_trait<std::tuple<>,
+// ...> because the implementation has no empty-pack specialization. Omitted.
 
-// =========================================================================
-// II.  evaluate_types_for_trait_v  (compile-time - bug B3 demo)
-// =========================================================================
+
+//==============================================================================
+// 2.  evaluate_types_for_trait_v  (compile-time - bug B3 demo)
+//==============================================================================
 //   The _v alias ignores the supplied evaluator and forces conjunction.
 // This is observable by comparing the _v alias's answer with the struct
 // form's answer on a case that differs between conjunction and
@@ -99,10 +109,11 @@ static_assert(evaluate_types_for_trait<std::tuple<int>, std::is_integral>::value
     // hardcodes conjunction, it'll disagree with the struct form when
     // the user requested disjunction.
 
-    static_assert(evaluate_types_for_trait<std::tuple<int, float>,
-                                           std::is_integral,
-                                           std::disjunction>::value == true,
-                  "[reference] struct-form disjunction: int|float has integral -> true");
+    static_assert(
+        evaluate_types_for_trait<std::tuple<int, float>,
+                                 std::is_integral,
+                                 std::disjunction>::value == true,
+        "[reference] struct-form disjunction: int|float has integral -> true");
 
     static_assert(evaluate_types_for_trait_v<std::tuple<int, float>,
                                               std::is_integral,
@@ -110,9 +121,10 @@ static_assert(evaluate_types_for_trait<std::tuple<int>, std::is_integral>::value
                   "[BUG B3] _v alias hardcodes conjunction; reports false (struct returns true)");
 #endif
 
-// =========================================================================
-// III. are_all_nonvoid  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  are_all_nonvoid  (compile-time)
+//==============================================================================
 //   are_all_nonvoid<T1, T2, ...> -> true iff none of the supplied types
 // are void.
 //
@@ -149,9 +161,10 @@ static_assert(are_all_nonvoid_v<int, char, double> == true,
 static_assert(are_all_nonvoid_v<int, void, double> == false,
               "are_all_nonvoid_v: matches struct form (false)");
 
-// =========================================================================
-// IV.  exclusive_disjunction  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  exclusive_disjunction  (compile-time)
+//==============================================================================
 
 // empty pack -> false (identity for XOR)
 static_assert(exclusive_disjunction<>::value == false,
@@ -164,13 +177,17 @@ static_assert(exclusive_disjunction<std::false_type>::value == false,
               "exclusive_disjunction<false> -> false");
 
 // two args - proper XOR
-static_assert(exclusive_disjunction<std::true_type, std::true_type>::value   == false,
+static_assert(exclusive_disjunction<std::true_type,
+                                    std::true_type>::value   == false,
               "exclusive_disjunction<T, T> -> false (T XOR T = false)");
-static_assert(exclusive_disjunction<std::true_type, std::false_type>::value  == true,
+static_assert(exclusive_disjunction<std::true_type,
+                                    std::false_type>::value  == true,
               "exclusive_disjunction<T, F> -> true (T XOR F = true)");
-static_assert(exclusive_disjunction<std::false_type, std::true_type>::value  == true,
+static_assert(exclusive_disjunction<std::false_type,
+                                    std::true_type>::value  == true,
               "exclusive_disjunction<F, T> -> true (F XOR T = true)");
-static_assert(exclusive_disjunction<std::false_type, std::false_type>::value == false,
+static_assert(exclusive_disjunction<std::false_type,
+                                    std::false_type>::value == false,
               "exclusive_disjunction<F, F> -> false (F XOR F = false)");
 
 // three args - implementation uses "(B1 != B2) && rec(...)"; verify
@@ -188,20 +205,23 @@ static_assert(exclusive_disjunction<std::true_type,
                                      std::true_type,
                                      std::true_type>::value == false,
               "exclusive_disjunction<T,T,T>: B1!=B2 false -> false");
-static_assert(exclusive_disjunction<std::true_type,
-                                     std::false_type,
-                                     std::true_type>::value == true,
-              "exclusive_disjunction<T,F,T>: B1!=B2 true AND rec<T>=true -> true");
+static_assert(
+    exclusive_disjunction<std::true_type,
+                          std::false_type,
+                          std::true_type>::value == true,
+    "exclusive_disjunction<T,F,T>: B1!=B2 true AND rec<T>=true -> true");
 
 // _v alias
 static_assert(exclusive_disjunction_v<std::true_type, std::false_type> == true,
               "exclusive_disjunction_v: T XOR F -> true");
-static_assert(exclusive_disjunction_v<std::false_type, std::false_type> == false,
+static_assert(exclusive_disjunction_v<std::false_type,
+                                      std::false_type> == false,
               "exclusive_disjunction_v: F XOR F -> false");
 
-// =========================================================================
-// V.   RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 5.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_evaluate()
 {

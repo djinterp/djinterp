@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/pack_element_tests_bounds.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same_v
 // djinterp
 #include "pack_element_tests.hpp"  // the suite's declarations
 

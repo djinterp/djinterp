@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_derived.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_base_of, std::true_type, std::is_same
 // djinterp
 #include "lifetime_tests.hpp"  // the suite's declarations
 
@@ -28,7 +31,8 @@ bool tests_derived_is_constexpr_lifetime()
 {
     D_LT_CHECK(is_constexpr_lifetime<int>::value);            // both -> yes
     D_LT_CHECK(is_constexpr_lifetime<DLiteralNoopt>::value);  // both -> yes
-    D_LT_CHECK(is_constexpr_lifetime<opt_ct>::value);         // compile_time -> yes
+    // compile_time -> yes
+    D_LT_CHECK(is_constexpr_lifetime<opt_ct>::value);
     D_LT_CHECK(is_constexpr_lifetime<opt_both>::value);       // both -> yes
 
     D_LT_CHECK(!is_constexpr_lifetime<nonliteral>::value);    // runtime -> no
@@ -130,20 +134,25 @@ tests_derived_trait_shape_and_companions
 bool tests_derived_trait_shape_and_companions()
 {
     // integral_constant lineage / value_type
-    D_LT_CHECK(std::is_base_of<std::true_type, is_constexpr_lifetime<int> >::value);
+    D_LT_CHECK(std::is_base_of<std::true_type,
+                               is_constexpr_lifetime<int> >::value);
     D_LT_CHECK(std::is_base_of<std::true_type, is_dual_lifetime<int> >::value);
-    D_LT_CHECK(std::is_base_of<std::true_type, is_runtime_only_lifetime<nonliteral> >::value);
-    D_LT_CHECK((std::is_same<is_constexpr_lifetime<int>::value_type, bool>::value));
+    D_LT_CHECK(std::is_base_of<std::true_type,
+                               is_runtime_only_lifetime<nonliteral> >::value);
+    D_LT_CHECK((std::is_same<is_constexpr_lifetime<int>::value_type,
+                             bool>::value));
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    D_LT_CHECK(is_constexpr_lifetime_v<int> == is_constexpr_lifetime<int>::value);
+    D_LT_CHECK(is_constexpr_lifetime_v<int> ==
+               is_constexpr_lifetime<int>::value);
     D_LT_CHECK(is_runtime_only_lifetime_v<nonliteral> ==
                is_runtime_only_lifetime<nonliteral>::value);
     D_LT_CHECK(is_dual_lifetime_v<int> == is_dual_lifetime<int>::value);
 
     static_assert(is_constexpr_lifetime_v<int>, "companion constexpr");
     static_assert(is_dual_lifetime_v<int>, "companion constexpr");
-    static_assert(is_runtime_only_lifetime_v<nonliteral>, "companion constexpr");
+    static_assert(is_runtime_only_lifetime_v<nonliteral>,
+                  "companion constexpr");
 #endif
 
     return true;

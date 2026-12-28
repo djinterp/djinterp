@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_semantics.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
 #include "passthrough_tests.hpp"  // the suite's declarations
 
@@ -130,7 +132,8 @@ tests_semantics_marker_is_its_own_base
 bool tests_semantics_marker_is_its_own_base()
 {
     D_PT_CHECK(is_passthrough<DPassthroughMarker>::value);
-    D_PT_CHECK((std::is_base_of<DPassthroughMarker, DPassthroughMarker>::value));
+    D_PT_CHECK((std::is_base_of<DPassthroughMarker,
+                                DPassthroughMarker>::value));
 
     // qualified spelling
     D_PT_CHECK(is_passthrough<const DPassthroughMarker&>::value);

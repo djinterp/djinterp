@@ -2,7 +2,7 @@
 * djinterp [meta]                                    type_traits_tests_arity.cpp
 *
 *   Unit tests for the arity / single-arg detection traits in Section
-* III of type_traits.hpp:
+* 3 of type_traits.hpp:
 *     - is_zero            (alias template; no _v companion)
 *     - is_nonzero, _v
 *     - is_single_arg,     _v
@@ -27,17 +27,20 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_arity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
-// =========================================================================
-// I.   is_zero  (compile-time)
-// =========================================================================
+//==============================================================================
+// 1.  is_zero  (compile-time)
+//==============================================================================
 
 static_assert(is_zero<0>::value == true,
               "is_zero<0> -> true");
@@ -50,9 +53,10 @@ static_assert(is_zero<100>::value == false,
 static_assert(is_zero<SIZE_MAX>::value == false,
               "is_zero<SIZE_MAX> -> false");
 
-// =========================================================================
-// II.  is_nonzero  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  is_nonzero  (compile-time)
+//==============================================================================
 
 static_assert(is_nonzero<0>::value == false,
               "is_nonzero<0> -> false");
@@ -76,9 +80,10 @@ static_assert(is_zero<7>::value != is_nonzero<7>::value,
                   "is_nonzero_v<5> -> true");
 #endif
 
-// =========================================================================
-// III. is_single_arg  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  is_single_arg  (compile-time)
+//==============================================================================
 
 // empty pack -> false
 static_assert(is_single_arg<>::value == false,
@@ -101,8 +106,9 @@ static_assert(is_single_arg<int, char>::value == false,
               "is_single_arg<int, char> -> false");
 static_assert(is_single_arg<int, char, float>::value == false,
               "is_single_arg<int, char, float> -> false");
-static_assert(is_single_arg<int, int>::value == false,
-              "is_single_arg<int, int> -> false (two of same type still multi-arg)");
+static_assert(
+    is_single_arg<int, int>::value == false,
+    "is_single_arg<int, int> -> false (two of same type still multi-arg)");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(is_single_arg_v<int> == true,
@@ -113,9 +119,10 @@ static_assert(is_single_arg<int, int>::value == false,
                   "is_single_arg_v<int, char> -> false");
 #endif
 
-// =========================================================================
-// IV.  is_single_type_arg  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  is_single_type_arg  (compile-time)
+//==============================================================================
 //   `is_single_type_arg<_Probe, _Types...>` -> true iff _Types has
 // exactly one element AND that element == _Probe.
 
@@ -148,9 +155,10 @@ static_assert(is_single_type_arg<int, int, int>::value == false,
                   "is_single_type_arg_v<int, char> -> false (matches struct)");
 #endif
 
-// =========================================================================
-// V.   RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 5.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_arity()
 {

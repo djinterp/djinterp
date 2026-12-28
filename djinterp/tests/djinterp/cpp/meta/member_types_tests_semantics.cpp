@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests_semantics.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
+#include <vector>       // std::vector
 // djinterp
 #include "member_types_tests.hpp"  // the suite's declarations
 

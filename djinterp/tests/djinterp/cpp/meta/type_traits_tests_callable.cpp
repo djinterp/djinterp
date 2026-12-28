@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                 type_traits_tests_callable.cpp
 *
-*   Unit tests for the callable traits in Section I.2 of type_traits.hpp:
+*   Unit tests for the callable traits in Section 1.2 of type_traits.hpp:
 *     - invoke_result, invoke_result_t
 *     - is_invocable, is_invocable_v
 *     - is_invocable_r, is_invocable_r_v
@@ -30,8 +30,10 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_callable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
@@ -115,12 +117,14 @@ struct DCallableIntToOpaque
 
 }  // namespace
 
-// =========================================================================
-// I.   invoke_result / invoke_result_t  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  invoke_result / invoke_result_t  (compile-time)
+//==============================================================================
 
 // free function
-static_assert(std::is_same<typename invoke_result<decltype(&free_fn_int_to_int), int>::type,
+static_assert(std::is_same<typename invoke_result<decltype(&free_fn_int_to_int),
+                                                  int>::type,
                            int>::value,
               "invoke_result<free fn, int> == int");
 static_assert(std::is_same<invoke_result_t<decltype(&free_fn_int_to_int), int>,
@@ -136,9 +140,10 @@ static_assert(std::is_same<invoke_result_t<DCallableTwoIntsToInt, int, int>,
                            int>::value,
               "invoke_result_t<two-arg functor, int, int> == int");
 
-// =========================================================================
-// II.  is_invocable / is_invocable_v  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  is_invocable / is_invocable_v  (compile-time)
+//==============================================================================
 
 // positive: callable with the supplied arg shape
 static_assert(is_invocable<DCallableIntToInt, int>::value == true,
@@ -161,8 +166,9 @@ static_assert(is_invocable<DCallableIntToInt>::value == false,
               "is_invocable<1-arg, /no args/> -> false (arity)");
 
 // negative: incompatible arg type
-static_assert(is_invocable<DCallableIntToInt, non_callable_t>::value == false,
-              "is_invocable<1-arg(int), non_callable_t> -> false (no conversion)");
+static_assert(
+    is_invocable<DCallableIntToInt, non_callable_t>::value == false,
+    "is_invocable<1-arg(int), non_callable_t> -> false (no conversion)");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(is_invocable_v<DCallableIntToInt, int> == true,
@@ -171,18 +177,22 @@ static_assert(is_invocable<DCallableIntToInt, non_callable_t>::value == false,
                   "is_invocable_v: matches ::value (false)");
 #endif
 
-// =========================================================================
-// III. is_invocable_r / is_invocable_r_v  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  is_invocable_r / is_invocable_r_v  (compile-time)
+//==============================================================================
 
 // return type matches exactly
 static_assert(is_invocable_r<int, DCallableIntToInt, int>::value == true,
               "is_invocable_r<int, functor, int> -> true (exact)");
 
 // return type convertible
-static_assert(is_invocable_r<long, DCallableIntToInt, int>::value == true,
-              "is_invocable_r<long, functor returning int, int> -> true (int->long)");
-static_assert(is_invocable_r<to_double_t, DCallableIntToInt, int>::value == true,
+static_assert(
+    is_invocable_r<long, DCallableIntToInt, int>::value == true,
+    "is_invocable_r<long, functor returning int, int> -> true (int->long)");
+static_assert(is_invocable_r<to_double_t,
+                             DCallableIntToInt,
+                             int>::value == true,
               "is_invocable_r<to_double_t, functor returning int, int> -> true (via ctor)");
 
 // return type NOT convertible
@@ -204,12 +214,14 @@ static_assert(is_invocable_r<void, DCallableIntToInt, int>::value == true,
                   "is_invocable_r_v (false)");
 #endif
 
-// =========================================================================
-// IV.  is_nothrow_invocable / is_nothrow_invocable_v  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  is_nothrow_invocable / is_nothrow_invocable_v  (compile-time)
+//==============================================================================
 
 // noexcept functor: nothrow-invocable
-static_assert(is_nothrow_invocable<DCallableIntToIntNoexcept, int>::value == true,
+static_assert(is_nothrow_invocable<DCallableIntToIntNoexcept,
+                                   int>::value == true,
               "is_nothrow_invocable<noexcept functor, int> -> true");
 
 // throwing functor: NOT nothrow-invocable (but IS invocable)
@@ -223,40 +235,53 @@ static_assert(is_nothrow_invocable<non_callable_t, int>::value == false,
               "is_nothrow_invocable<non-callable, int> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_nothrow_invocable_v<DCallableIntToIntNoexcept, int> == true,
+    static_assert(is_nothrow_invocable_v<DCallableIntToIntNoexcept,
+                                         int> == true,
                   "is_nothrow_invocable_v (true)");
     static_assert(is_nothrow_invocable_v<DCallableIntToInt, int> == false,
                   "is_nothrow_invocable_v (false)");
 #endif
 
-// =========================================================================
-// V.   is_nothrow_invocable_r / is_nothrow_invocable_r_v  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  is_nothrow_invocable_r / is_nothrow_invocable_r_v  (compile-time)
+//==============================================================================
 
 // nothrow + convertible return
-static_assert(is_nothrow_invocable_r<int, DCallableIntToIntNoexcept, int>::value == true,
+static_assert(is_nothrow_invocable_r<int,
+                                     DCallableIntToIntNoexcept,
+                                     int>::value == true,
               "is_nothrow_invocable_r<int, noexcept functor, int> -> true");
-static_assert(is_nothrow_invocable_r<long, DCallableIntToIntNoexcept, int>::value == true,
+static_assert(is_nothrow_invocable_r<long,
+                                     DCallableIntToIntNoexcept,
+                                     int>::value == true,
               "is_nothrow_invocable_r<long, noexcept functor returning int, int> -> true");
 
 // throwing -> false
-static_assert(is_nothrow_invocable_r<int, DCallableIntToInt, int>::value == false,
-              "is_nothrow_invocable_r<int, throwing functor, int> -> false");
+static_assert(
+    is_nothrow_invocable_r<int, DCallableIntToInt, int>::value == false,
+    "is_nothrow_invocable_r<int, throwing functor, int> -> false");
 
 // non-convertible -> false
-static_assert(is_nothrow_invocable_r<non_callable_t, DCallableIntToIntNoexcept, int>::value == false,
+static_assert(is_nothrow_invocable_r<non_callable_t,
+                                     DCallableIntToIntNoexcept,
+                                     int>::value == false,
               "is_nothrow_invocable_r<incompatible return> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_nothrow_invocable_r_v<int, DCallableIntToIntNoexcept, int> == true,
+    static_assert(is_nothrow_invocable_r_v<int,
+                                           DCallableIntToIntNoexcept,
+                                           int> == true,
                   "is_nothrow_invocable_r_v (true)");
-    static_assert(is_nothrow_invocable_r_v<int, DCallableIntToInt, int> == false,
-                  "is_nothrow_invocable_r_v (false, throws)");
+    static_assert(
+        is_nothrow_invocable_r_v<int, DCallableIntToInt, int> == false,
+        "is_nothrow_invocable_r_v (false, throws)");
 #endif
 
-// =========================================================================
-// VI.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 6.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_callable()
 {
@@ -264,13 +289,15 @@ bool type_traits_tests_callable()
 
     // ---- invoke_result ----
     record_assertion(verdict,
-        std::is_same<invoke_result_t<decltype(&free_fn_int_to_int), int>, int>::value,
+        std::is_same<invoke_result_t<decltype(&free_fn_int_to_int), int>,
+                     int>::value,
         "invoke_result_t<free fn, int> -> int");
     record_assertion(verdict,
         std::is_same<invoke_result_t<DCallableIntToInt, int>, int>::value,
         "invoke_result_t<1-arg functor, int> -> int");
     record_assertion(verdict,
-        std::is_same<invoke_result_t<DCallableTwoIntsToInt, int, int>, int>::value,
+        std::is_same<invoke_result_t<DCallableTwoIntsToInt, int, int>,
+                     int>::value,
         "invoke_result_t<2-arg functor, int, int> -> int");
 
     // ---- is_invocable ----
@@ -326,7 +353,9 @@ bool type_traits_tests_callable()
 
     // ---- is_nothrow_invocable_r ----
     record_assertion(verdict,
-        is_nothrow_invocable_r<int, DCallableIntToIntNoexcept, int>::value == true,
+        is_nothrow_invocable_r<int,
+                               DCallableIntToIntNoexcept,
+                               int>::value == true,
         "is_nothrow_invocable_r<int, noexcept functor, int> -> true");
     record_assertion(verdict,
         is_nothrow_invocable_r<int, DCallableIntToInt, int>::value == false,

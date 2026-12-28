@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "lifetime_tests.hpp"  // the suite's declarations
 
@@ -119,12 +122,16 @@ tests_classification_carrier_type
 bool tests_classification_carrier_type()
 {
     D_LT_CHECK((std::is_same<lifetime_of<int>::type, DBothLifetime>::value));
-    D_LT_CHECK((std::is_same<lifetime_of<opt_rt>::type, DRuntimeLifetime>::value));
-    D_LT_CHECK((std::is_same<lifetime_of<opt_ct>::type, DCompileTimeLifetime>::value));
-    D_LT_CHECK((std::is_same<lifetime_of<opt_none>::type, DNoneLifetime>::value));
+    D_LT_CHECK((std::is_same<lifetime_of<opt_rt>::type,
+                             DRuntimeLifetime>::value));
+    D_LT_CHECK((std::is_same<lifetime_of<opt_ct>::type,
+                             DCompileTimeLifetime>::value));
+    D_LT_CHECK((std::is_same<lifetime_of<opt_none>::type,
+                             DNoneLifetime>::value));
 
     // lifetime_of_t agrees with ::type
-    D_LT_CHECK((std::is_same<lifetime_of_t<int>, lifetime_of<int>::type>::value));
+    D_LT_CHECK((std::is_same<lifetime_of_t<int>,
+                             lifetime_of<int>::type>::value));
 
     // the carrier's value equals the classified lifetime
     D_LT_CHECK(lifetime_of<int>::type::value == lifetime_of<int>::value);
@@ -172,8 +179,10 @@ bool tests_classification_value_companion()
     D_LT_CHECK(lifetime_of_v<int> == lifetime_of<int>::value);
     D_LT_CHECK(lifetime_of_v<std::string> == lifetime_of<std::string>::value);
 
-    static_assert(lifetime_of_v<int> == DLifetime::both, "companion is constexpr");
-    static_assert(lifetime_of_v<opt_rt> == DLifetime::runtime, "override is constexpr");
+    static_assert(lifetime_of_v<int> == DLifetime::both,
+                  "companion is constexpr");
+    static_assert(lifetime_of_v<opt_rt> == DLifetime::runtime,
+                  "override is constexpr");
 #else
     D_LT_CHECK(lifetime_of<int>::value == DLifetime::both);
 #endif

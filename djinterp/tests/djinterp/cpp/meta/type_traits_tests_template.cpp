@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                 type_traits_tests_template.cpp
 *
-*   Unit tests for the template-detection traits in Section III of
+*   Unit tests for the template-detection traits in Section 3 of
 * type_traits.hpp:
 *     - is_template,                  _v
 *     - is_template_with_args,        _v
@@ -34,8 +34,12 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_template.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <tuple>    // std::tuple
+#include <utility>  // std::pair
+#include <vector>   // std::vector
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
@@ -71,14 +75,16 @@ struct class_with_unrelated_value_type
 
 }  // namespace
 
-// =========================================================================
-// I.   is_template  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  is_template  (compile-time)
+//==============================================================================
 //   Only the EMPTY template instantiation matches.
 
 // positive case: empty tuple
-static_assert(is_template<std::tuple<>>::value == true,
-              "is_template<std::tuple<>> -> true (empty template instantiation)");
+static_assert(
+    is_template<std::tuple<>>::value == true,
+    "is_template<std::tuple<>> -> true (empty template instantiation)");
 
 // negative case: non-empty tuple
 static_assert(is_template<std::tuple<int>>::value == false,
@@ -101,17 +107,19 @@ static_assert(is_template<void>::value == false,
                   "is_template_v: int -> false");
 #endif
 
-// =========================================================================
-// II.  is_template_with_args  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  is_template_with_args  (compile-time)
+//==============================================================================
 //   Matches a specialization of a template-of-typenames with one or more
 // arguments; the empty form is is_template's.
 
 // positive cases
 static_assert(is_template_with_args<std::tuple<int>>::value == true,
               "is_template_with_args<std::tuple<int>> -> true");
-static_assert(is_template_with_args<std::tuple<int, char, float>>::value == true,
-              "is_template_with_args<std::tuple<3 args>> -> true");
+static_assert(
+    is_template_with_args<std::tuple<int, char, float>>::value == true,
+    "is_template_with_args<std::tuple<3 args>> -> true");
 static_assert(is_template_with_args<std::tuple<>>::value == false,
               "is_template_with_args<std::tuple<>> -> false (no arguments)");
 static_assert(is_template_with_args<std::vector<int>>::value == true,
@@ -134,9 +142,10 @@ static_assert(is_template_with_args<int*>::value == false,
                   "is_template_with_args_v (false)");
 #endif
 
-// =========================================================================
-// III. is_template / is_template_with_args  cross-check
-// =========================================================================
+
+//==============================================================================
+// 3.  is_template / is_template_with_args  cross-check
+//==============================================================================
 //   is_template (no arguments) and is_template_with_args (one or more)
 // partition the specializations: for any T at most one fires.
 
@@ -155,37 +164,43 @@ static_assert(is_template<int>::value == false &&
               is_template_with_args<int>::value == false,
               "Neither fires on int");
 
-// =========================================================================
-// IV.  is_template_parameter_base_of  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  is_template_parameter_base_of  (compile-time)
+//==============================================================================
 //   The trait fires iff `_Type::value_type` exists AND is_base_of<vt, _Type>.
 
 // positive case: derived has value_type = base, and is derived from base
-static_assert(is_template_parameter_base_of<derived_with_base_value_type>::value == true,
-              "is_template_parameter_base_of<derived_with_base_value_type> -> true");
+static_assert(
+    is_template_parameter_base_of<derived_with_base_value_type>::value == true,
+    "is_template_parameter_base_of<derived_with_base_value_type> -> true");
 
 // negative case: value_type exists but is NOT a base
-static_assert(is_template_parameter_base_of<class_with_unrelated_value_type>::value == false,
+static_assert(is_template_parameter_base_of<
+                  class_with_unrelated_value_type>::value == false,
               "is_template_parameter_base_of<vt unrelated> -> false");
 
 // negative case: no value_type at all
-static_assert(is_template_parameter_base_of<base_class_t>::value == false,
-              "is_template_parameter_base_of<base_class_t> -> false (no value_type)");
+static_assert(
+    is_template_parameter_base_of<base_class_t>::value == false,
+    "is_template_parameter_base_of<base_class_t> -> false (no value_type)");
 
 // negative case: builtin
 static_assert(is_template_parameter_base_of<int>::value == false,
               "is_template_parameter_base_of<int> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_template_parameter_base_of_v<derived_with_base_value_type> == true,
-                  "is_template_parameter_base_of_v (true)");
+    static_assert(
+        is_template_parameter_base_of_v<derived_with_base_value_type> == true,
+        "is_template_parameter_base_of_v (true)");
     static_assert(is_template_parameter_base_of_v<int> == false,
                   "is_template_parameter_base_of_v (false)");
 #endif
 
-// =========================================================================
-// V.   RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 5.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_template()
 {
@@ -247,10 +262,12 @@ bool type_traits_tests_template()
 
     // ---- is_template_parameter_base_of ----
     record_assertion(verdict,
-        is_template_parameter_base_of<derived_with_base_value_type>::value == true,
+        is_template_parameter_base_of<
+            derived_with_base_value_type>::value == true,
         "is_template_parameter_base_of: CRTP-style positive case");
     record_assertion(verdict,
-        is_template_parameter_base_of<class_with_unrelated_value_type>::value == false,
+        is_template_parameter_base_of<
+            class_with_unrelated_value_type>::value == false,
         "is_template_parameter_base_of: vt unrelated -> false");
     record_assertion(verdict,
         is_template_parameter_base_of<base_class_t>::value == false,

@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_taxonomy.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>  // std::size_t
 // djinterp
 #include "memory_discipline_tests.hpp"  // the suite's declarations
 
@@ -138,10 +140,14 @@ tests_memory_discipline_name
 bool tests_memory_discipline_name()
 {
     D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::none), "none"));
-    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::individual), "individual"));
-    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::pooled), "pooled"));
-    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::arena), "arena"));
-    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::unknown), "unknown"));
+    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::individual),
+                      "individual"));
+    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::pooled),
+                      "pooled"));
+    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::arena),
+                      "arena"));
+    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::unknown),
+                      "unknown"));
 
     return true;
 }

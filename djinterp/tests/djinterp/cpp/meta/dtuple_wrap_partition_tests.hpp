@@ -5,11 +5,11 @@
 * `dtuple_wrap_partition.hpp` (partition_wrap_except / _t).  Tests are split
 * across translation units by semantic group:
 *
-*     I.   pwe_cat (type-level concat helper)  -> ..._tests_cat.cpp
-*     II.  chunking (N consecutive slots)       -> ..._tests_chunking.cpp
-*     III. passthrough survival                 -> ..._tests_passthrough.cpp
-*     IV.  schema input forms + precedence      -> ..._tests_schema.cpp
-*     V.   alias + integration                  -> ..._tests_integration.cpp
+*     1.  pwe_cat (type-level concat helper)  -> ..._tests_cat.cpp
+*     2.  chunking (N consecutive slots)       -> ..._tests_chunking.cpp
+*     3.  passthrough survival                 -> ..._tests_passthrough.cpp
+*     4.  schema input forms + precedence      -> ..._tests_schema.cpp
+*     5.  alias + integration                  -> ..._tests_integration.cpp
 *
 *   STRUCTURE:
 *   The engine is entirely type-level, so every check is a `std::is_same`
@@ -19,9 +19,9 @@
 *
 *   API (matches AGENTS-cmake.md):
 *   Every entry point is a nullary `bool tests_pwp_*()`, FLAT in
-* `djinterp::testing`, driven by the runner as `&::djinterp::testing::tests_pwp_*`
-* through the D_WP_RUN harness.  Shared fixtures live in the nested
-* `pwp_test_types` namespace.
+* `djinterp::testing`, driven by the runner as
+* `&::djinterp::testing::tests_pwp_*` through the D_WP_RUN harness.  Shared
+* fixtures live in the nested `pwp_test_types` namespace.
 *
 *   COVERAGE INTENT (100%):
 *     - pwe_cat: the tuple/tuple concat specialization, incl. empty operands;
@@ -50,20 +50,28 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SHARED FIXTURES
+    ---------------
+2.  PER-SECTION TEST DECLARATIONS
+    -----------------------------
+*/
 
 #ifndef DJINTERP_DTUPLE_WRAP_PARTITION_TESTS_
 #define DJINTERP_DTUPLE_WRAP_PARTITION_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <tuple>
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::false_type, std::true_type
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/dtuple_wrap_partition.hpp"   // system under test
+#include "../../../../inc/djinterp/cpp/meta/dtuple_wrap_partition.hpp"  // system under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -82,9 +90,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED FIXTURES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED FIXTURES
+//==============================================================================
 //   Nested so the flat tests_pwp_* surface stays clean; each section .cpp pulls
 // them in with `using namespace pwp_test_types;`.
 
@@ -129,15 +138,16 @@ using DPartitionGrouped =
 }  // namespace pwp_test_types
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  PER-SECTION TEST DECLARATIONS                       ///
-///////////////////////////////////////////////////////////////////////////////
 
-// ---- I.  pwe_cat ----
+//==============================================================================
+// 2.  PER-SECTION TEST DECLARATIONS
+//==============================================================================
+
+// ---- 1.  pwe_cat ----
 bool tests_pwp_cat_basic();
 bool tests_pwp_cat_empty();
 
-// ---- II. chunking ----
+// ---- 2. chunking ----
 bool tests_pwp_chunking_n1();
 bool tests_pwp_chunking_n2();
 bool tests_pwp_chunking_n3();
@@ -145,7 +155,7 @@ bool tests_pwp_chunking_n4();
 bool tests_pwp_chunking_multi();
 bool tests_pwp_chunking_order();
 
-// ---- III. passthrough survival ----
+// ---- 3. passthrough survival ----
 bool tests_pwp_passthrough_start();
 bool tests_pwp_passthrough_end();
 bool tests_pwp_passthrough_between();
@@ -153,14 +163,14 @@ bool tests_pwp_passthrough_consecutive();
 bool tests_pwp_passthrough_only();
 bool tests_pwp_passthrough_n1();
 
-// ---- IV. schema input forms ----
+// ---- 4. schema input forms ----
 bool tests_pwp_schema_pack();
 bool tests_pwp_schema_single_tuple();
 bool tests_pwp_schema_tuple_precedence();
 bool tests_pwp_schema_empty_tuple();
 bool tests_pwp_schema_empty_pack();
 
-// ---- V. alias + integration ----
+// ---- 5. alias + integration ----
 bool tests_pwp_integration_alias();
 bool tests_pwp_integration_wrapper_arbitrary();
 bool tests_pwp_integration_complex();

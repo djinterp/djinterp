@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_META_CARRIER_TESTS_
@@ -33,7 +33,6 @@
 
 // std
 #include <cstdio>  // std::printf
-#include <type_traits>
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE

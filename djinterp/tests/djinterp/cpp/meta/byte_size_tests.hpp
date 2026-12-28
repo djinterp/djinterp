@@ -5,11 +5,11 @@
 * Tests are split across translation units, one per semantic section of the
 * header:
 *
-*     I.   static_byte_size (+ _v)        -> byte_size_tests_static.cpp
-*     II.  storage-shape signals          -> byte_size_tests_signals.cpp
-*     III. shape + own dynamic footprint  -> byte_size_tests_shape.cpp
-*     IV.  recursive dynamic descent      -> byte_size_tests_descent.cpp
-*     V.   public footprint functions     -> byte_size_tests_public.cpp
+*     1.  static_byte_size (+ _v)        -> byte_size_tests_static.cpp
+*     2.  storage-shape signals          -> byte_size_tests_signals.cpp
+*     3.  shape + own dynamic footprint  -> byte_size_tests_shape.cpp
+*     4.  recursive dynamic descent      -> byte_size_tests_descent.cpp
+*     5.  public footprint functions     -> byte_size_tests_public.cpp
 *
 *   STRUCTURE:
 *   `static_byte_size` and the storage/shape signals are compile-time, so they
@@ -46,27 +46,28 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SHARED FIXTURES
+    ---------------
+2.  PER-SECTION TEST DECLARATIONS
+    -----------------------------
+*/
 
 #ifndef DJINTERP_BYTE_SIZE_TESTS_
 #define DJINTERP_BYTE_SIZE_TESTS_ 1
 
 // std
-#include <array>
 #include <cstddef>  // std::size_t
-#include <deque>
-#include <forward_list>
-#include <iterator>
-#include <list>
-#include <memory>  // std::allocator
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <memory>   // std::allocator
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/byte_size.hpp"   // system under test
+#include "../../../../inc/djinterp/cpp/meta/byte_size.hpp"  // system under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -85,9 +86,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED FIXTURES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED FIXTURES
+//==============================================================================
 //   Minimal hand-built types that isolate exactly one storage signal each, so
 // the internal detectors and the byte_shape_of conjunction can be driven down
 // every branch without leaning on a library container's incidental surface.
@@ -149,19 +151,20 @@ struct wide_cell { char m_bytes[32]; };
 }  // namespace byte_size_test_types
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  PER-SECTION TEST DECLARATIONS                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PER-SECTION TEST DECLARATIONS
+//==============================================================================
 //   Nullary predicates, flat in djinterp::testing; each returns true iff its
 // section's run-time re-checks pass (compile-time enforcement is the
 // file-scope static_assert wall in each .cpp).
 
-// ---- I.  static_byte_size ----
+// ---- 1.  static_byte_size ----
 bool tests_byte_size_static_exact();
 bool tests_byte_size_static_cleans();
 bool tests_byte_size_static_v();
 
-// ---- II. storage-shape signals ----
+// ---- 2. storage-shape signals ----
 bool tests_byte_size_signal_capacity();
 bool tests_byte_size_signal_size();
 bool tests_byte_size_signal_allocator();
@@ -171,14 +174,14 @@ bool tests_byte_size_signal_dynamically_sited();
 bool tests_byte_size_signal_recurse_into_element();
 bool tests_byte_size_signal_cleans();
 
-// ---- III. shape + own dynamic footprint ----
+// ---- 3. shape + own dynamic footprint ----
 bool tests_byte_size_shape_of();
 bool tests_byte_size_own_contiguous();
 bool tests_byte_size_own_node_size();
 bool tests_byte_size_own_node_distance();
 bool tests_byte_size_own_static();
 
-// ---- IV. recursive dynamic descent ----
+// ---- 4. recursive dynamic descent ----
 bool tests_byte_size_descent_leaf_element();
 bool tests_byte_size_descent_nested();
 bool tests_byte_size_descent_c_str_frontier();
@@ -186,7 +189,7 @@ bool tests_byte_size_descent_static_elements();
 bool tests_byte_size_descent_mixed();
 bool tests_byte_size_descent_empty();
 
-// ---- V. public footprint functions ----
+// ---- 5. public footprint functions ----
 bool tests_byte_size_total_identity();
 bool tests_byte_size_total_static_sited();
 bool tests_byte_size_total_const_input();

@@ -36,8 +36,12 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_2d.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::index_sequence
 // djinterp
 #include "./dtuple_tests.hpp"  // the suite's declarations
 
@@ -61,9 +65,10 @@ using DUniform3  = std::tuple<DRow2, DRow2, DRow2>;
 using jagged    = std::tuple<DRow1, DRow2, DRow3>;
 using DEmptyRows= std::tuple<DRowEmpty, DRowEmpty>;
 
-// =========================================================================
-// I.   IS_2D_TUPLE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  IS_2D_TUPLE  (compile-time)
+//==============================================================================
 
 // primary template (non-tuple) is false
 static_assert(is_2d_tuple<int>::value == false,
@@ -90,8 +95,9 @@ static_assert(is_2d_tuple<DUniform2>::value == true,
               "is_2d_tuple<uniform2>::value should be true");
 static_assert(is_2d_tuple<jagged>::value == true,
               "is_2d_tuple<jagged>::value should be true (jagged is still 2D)");
-static_assert(is_2d_tuple<DEmptyRows>::value == true,
-              "is_2d_tuple<empty_rows>::value should be true (rows of empty tuples)");
+static_assert(
+    is_2d_tuple<DEmptyRows>::value == true,
+    "is_2d_tuple<empty_rows>::value should be true (rows of empty tuples)");
 
 // mixed tuple + non-tuple rows - false
 static_assert(is_2d_tuple<std::tuple<std::tuple<int>, int>>::value == false,
@@ -104,9 +110,10 @@ static_assert(is_2d_tuple<std::tuple<const std::tuple<int>>>::value == true,
               "is_2d_tuple<tuple<const tuple<int>>>::value should be true (clean_t strips cv)");
 static_assert(is_2d_tuple<std::tuple<std::tuple<int>&>>::value == true,
               "is_2d_tuple<tuple<tuple<int>&>>::value should be true (clean_t strips ref)");
-static_assert(is_2d_tuple<std::tuple<const std::tuple<int>&,
-                                      volatile std::tuple<char>>>::value == true,
-              "is_2d_tuple<tuple<const tuple<int>&, volatile tuple<char>>>::value should be true");
+static_assert(
+    is_2d_tuple<std::tuple<const std::tuple<int>&,
+                           volatile std::tuple<char>>>::value == true,
+    "is_2d_tuple<tuple<const tuple<int>&, volatile tuple<char>>>::value should be true");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(is_2d_tuple_v<DEmpty2d>            == true,
@@ -119,45 +126,55 @@ static_assert(is_2d_tuple<std::tuple<const std::tuple<int>&,
                   "is_2d_tuple_v<int> should be false");
 #endif
 
-// =========================================================================
-// II.  TUPLE_INNER_SIZES  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  TUPLE_INNER_SIZES  (compile-time)
+//==============================================================================
 
 // empty 2D tuple - explicit specialization
-static_assert(std::is_same<typename tuple_inner_sizes<DEmpty2d>::type,
-                           std::index_sequence<>>::value,
-              "tuple_inner_sizes<empty_2d>::type should be std::index_sequence<>");
+static_assert(
+    std::is_same<typename tuple_inner_sizes<DEmpty2d>::type,
+                 std::index_sequence<>>::value,
+    "tuple_inner_sizes<empty_2d>::type should be std::index_sequence<>");
 
 // single-row 2D tuples
-static_assert(std::is_same<typename tuple_inner_sizes<std::tuple<DRowEmpty>>::type,
-                           std::index_sequence<0>>::value,
-              "tuple_inner_sizes<tuple<row_empty>>::type should be index_sequence<0>");
-static_assert(std::is_same<typename tuple_inner_sizes<std::tuple<DRow3>>::type,
-                           std::index_sequence<3>>::value,
-              "tuple_inner_sizes<tuple<row_3>>::type should be index_sequence<3>");
+static_assert(
+    std::is_same<typename tuple_inner_sizes<std::tuple<DRowEmpty>>::type,
+                 std::index_sequence<0>>::value,
+    "tuple_inner_sizes<tuple<row_empty>>::type should be index_sequence<0>");
+static_assert(
+    std::is_same<typename tuple_inner_sizes<std::tuple<DRow3>>::type,
+                 std::index_sequence<3>>::value,
+    "tuple_inner_sizes<tuple<row_3>>::type should be index_sequence<3>");
 
 // multi-row uniform
-static_assert(std::is_same<typename tuple_inner_sizes<DUniform2>::type,
-                           std::index_sequence<2, 2>>::value,
-              "tuple_inner_sizes<uniform2>::type should be index_sequence<2, 2>");
-static_assert(std::is_same<typename tuple_inner_sizes<DUniform3>::type,
-                           std::index_sequence<2, 2, 2>>::value,
-              "tuple_inner_sizes<uniform3>::type should be index_sequence<2, 2, 2>");
+static_assert(
+    std::is_same<typename tuple_inner_sizes<DUniform2>::type,
+                 std::index_sequence<2, 2>>::value,
+    "tuple_inner_sizes<uniform2>::type should be index_sequence<2, 2>");
+static_assert(
+    std::is_same<typename tuple_inner_sizes<DUniform3>::type,
+                 std::index_sequence<2, 2, 2>>::value,
+    "tuple_inner_sizes<uniform3>::type should be index_sequence<2, 2, 2>");
 
 // jagged
-static_assert(std::is_same<typename tuple_inner_sizes<jagged>::type,
-                           std::index_sequence<1, 2, 3>>::value,
-              "tuple_inner_sizes<jagged>::type should be index_sequence<1, 2, 3>");
+static_assert(
+    std::is_same<typename tuple_inner_sizes<jagged>::type,
+                 std::index_sequence<1, 2, 3>>::value,
+    "tuple_inner_sizes<jagged>::type should be index_sequence<1, 2, 3>");
 
 // rows of empty tuples - sizes are all zero
-static_assert(std::is_same<typename tuple_inner_sizes<DEmptyRows>::type,
-                           std::index_sequence<0, 0>>::value,
-              "tuple_inner_sizes<empty_rows>::type should be index_sequence<0, 0>");
+static_assert(
+    std::is_same<typename tuple_inner_sizes<DEmptyRows>::type,
+                 std::index_sequence<0, 0>>::value,
+    "tuple_inner_sizes<empty_rows>::type should be index_sequence<0, 0>");
 
 // cv-/ref-qualified rows - clean_t strips and reports the underlying size
-static_assert(std::is_same<typename tuple_inner_sizes<std::tuple<const std::tuple<int, char>,
-                                                                  std::tuple<float>&>>::type,
-                           std::index_sequence<2, 1>>::value,
+static_assert(std::is_same<
+                  typename tuple_inner_sizes<std::tuple<
+                                                 const std::tuple<int, char>,
+                                                 std::tuple<float>&>>::type,
+                  std::index_sequence<2, 1>>::value,
               "tuple_inner_sizes: cv/ref stripped before size measurement");
 
 // tuple_inner_sizes_t alias
@@ -165,9 +182,10 @@ static_assert(std::is_same<tuple_inner_sizes_t<DUniform2>,
                            std::index_sequence<2, 2>>::value,
               "tuple_inner_sizes_t: alias");
 
-// =========================================================================
-// III. TUPLE_OUTER_SIZE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  TUPLE_OUTER_SIZE  (compile-time)
+//==============================================================================
 
 // non-tuple types - primary template, 0
 static_assert(tuple_outer_size<int>::value == 0,
@@ -178,8 +196,9 @@ static_assert(tuple_outer_size<alpha>::value == 0,
 // 1D tuples - specialization returns 0 because is_2d_tuple is false
 static_assert(tuple_outer_size<std::tuple<int>>::value == 0,
               "tuple_outer_size<tuple<int>>::value should be 0 (1D, not 2D)");
-static_assert(tuple_outer_size<std::tuple<int, char>>::value == 0,
-              "tuple_outer_size<tuple<int, char>>::value should be 0 (1D, not 2D)");
+static_assert(
+    tuple_outer_size<std::tuple<int, char>>::value == 0,
+    "tuple_outer_size<tuple<int, char>>::value should be 0 (1D, not 2D)");
 
 // 2D tuples - row count
 static_assert(tuple_outer_size<DEmpty2d>::value == 0,
@@ -204,9 +223,10 @@ static_assert(tuple_outer_size<DEmptyRows>::value == 2,
                   "tuple_outer_size_v<int> should be 0");
 #endif
 
-// =========================================================================
-// IV.  TUPLE_FLATTEN_TYPES  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  TUPLE_FLATTEN_TYPES  (compile-time)
+//==============================================================================
 
 // empty outer
 static_assert(std::is_same<typename tuple_flatten_types<DEmpty2d>::type,
@@ -214,22 +234,26 @@ static_assert(std::is_same<typename tuple_flatten_types<DEmpty2d>::type,
               "tuple_flatten_types<empty_2d>::type should be std::tuple<>");
 
 // single row
-static_assert(std::is_same<typename tuple_flatten_types<DOneRow>::type,
-                           std::tuple<int, char>>::value,
-              "tuple_flatten_types<one_row>::type should be std::tuple<int, char>");
+static_assert(
+    std::is_same<typename tuple_flatten_types<DOneRow>::type,
+                 std::tuple<int, char>>::value,
+    "tuple_flatten_types<one_row>::type should be std::tuple<int, char>");
 
 // uniform 2D
-static_assert(std::is_same<typename tuple_flatten_types<DUniform2>::type,
-                           std::tuple<int, char, int, char>>::value,
-              "tuple_flatten_types<uniform2>::type should concatenate two row_2");
-static_assert(std::is_same<typename tuple_flatten_types<DUniform3>::type,
-                           std::tuple<int, char, int, char, int, char>>::value,
-              "tuple_flatten_types<uniform3>::type should concatenate three row_2");
+static_assert(
+    std::is_same<typename tuple_flatten_types<DUniform2>::type,
+                 std::tuple<int, char, int, char>>::value,
+    "tuple_flatten_types<uniform2>::type should concatenate two row_2");
+static_assert(
+    std::is_same<typename tuple_flatten_types<DUniform3>::type,
+                 std::tuple<int, char, int, char, int, char>>::value,
+    "tuple_flatten_types<uniform3>::type should concatenate three row_2");
 
 // jagged
-static_assert(std::is_same<typename tuple_flatten_types<jagged>::type,
-                           std::tuple<int, int, char, int, char, float>>::value,
-              "tuple_flatten_types<jagged>::type should concat row_1 + row_2 + row_3");
+static_assert(
+    std::is_same<typename tuple_flatten_types<jagged>::type,
+                 std::tuple<int, int, char, int, char, float>>::value,
+    "tuple_flatten_types<jagged>::type should concat row_1 + row_2 + row_3");
 
 // rows of empty tuples - nothing to flatten
 static_assert(std::is_same<typename tuple_flatten_types<DEmptyRows>::type,
@@ -237,37 +261,44 @@ static_assert(std::is_same<typename tuple_flatten_types<DEmptyRows>::type,
               "tuple_flatten_types<empty_rows>::type should be std::tuple<>");
 
 // empty + non-empty mix
-static_assert(std::is_same<typename tuple_flatten_types<std::tuple<DRowEmpty, DRow2>>::type,
-                           std::tuple<int, char>>::value,
-              "tuple_flatten_types<tuple<empty, row_2>>::type should be std::tuple<int, char>");
-static_assert(std::is_same<typename tuple_flatten_types<std::tuple<DRow2, DRowEmpty>>::type,
-                           std::tuple<int, char>>::value,
-              "tuple_flatten_types<tuple<row_2, empty>>::type should be std::tuple<int, char>");
+static_assert(
+    std::is_same<typename tuple_flatten_types<
+                              std::tuple<DRowEmpty, DRow2>>::type,
+                 std::tuple<int, char>>::value,
+    "tuple_flatten_types<tuple<empty, row_2>>::type should be std::tuple<int, char>");
+static_assert(
+    std::is_same<typename tuple_flatten_types<
+                              std::tuple<DRow2, DRowEmpty>>::type,
+                 std::tuple<int, char>>::value,
+    "tuple_flatten_types<tuple<row_2, empty>>::type should be std::tuple<int, char>");
 
 // alias
 static_assert(std::is_same<tuple_flatten_types_t<jagged>,
                            std::tuple<int, int, char, int, char, float>>::value,
               "tuple_flatten_types_t: alias");
 
-// =========================================================================
-// V.   IS_UNIFORM_2D_TUPLE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  IS_UNIFORM_2D_TUPLE  (compile-time)
+//==============================================================================
 
 // non-tuple - primary template, false
 static_assert(is_uniform_2d_tuple<int>::value == false,
               "is_uniform_2d_tuple<int>::value should be false");
 
 // non-2D tuple - false
-static_assert(is_uniform_2d_tuple<std::tuple<int>>::value == false,
-              "is_uniform_2d_tuple<tuple<int>>::value should be false (not 2D)");
+static_assert(
+    is_uniform_2d_tuple<std::tuple<int>>::value == false,
+    "is_uniform_2d_tuple<tuple<int>>::value should be false (not 2D)");
 
 // empty 2D - vacuously true (all_sizes_equal<empty>)
 static_assert(is_uniform_2d_tuple<DEmpty2d>::value == true,
               "is_uniform_2d_tuple<empty_2d>::value should be true (vacuous)");
 
 // single-row 2D - vacuously true (all_sizes_equal<single>)
-static_assert(is_uniform_2d_tuple<DOneRow>::value == true,
-              "is_uniform_2d_tuple<one_row>::value should be true (single-row vacuous)");
+static_assert(
+    is_uniform_2d_tuple<DOneRow>::value == true,
+    "is_uniform_2d_tuple<one_row>::value should be true (single-row vacuous)");
 static_assert(is_uniform_2d_tuple<std::tuple<DRow3>>::value == true,
               "is_uniform_2d_tuple<tuple<row_3>>::value should be true (single-row vacuous)");
 
@@ -282,10 +313,12 @@ static_assert(is_uniform_2d_tuple<DEmptyRows>::value == true,
 // jagged - false
 static_assert(is_uniform_2d_tuple<jagged>::value == false,
               "is_uniform_2d_tuple<jagged>::value should be false");
-static_assert(is_uniform_2d_tuple<std::tuple<DRow1, DRow2>>::value == false,
-              "is_uniform_2d_tuple<tuple<row_1, row_2>>::value should be false");
-static_assert(is_uniform_2d_tuple<std::tuple<DRow2, DRow3, DRow2>>::value == false,
-              "is_uniform_2d_tuple<tuple<row_2, row_3, row_2>>::value should be false");
+static_assert(
+    is_uniform_2d_tuple<std::tuple<DRow1, DRow2>>::value == false,
+    "is_uniform_2d_tuple<tuple<row_1, row_2>>::value should be false");
+static_assert(
+    is_uniform_2d_tuple<std::tuple<DRow2, DRow3, DRow2>>::value == false,
+    "is_uniform_2d_tuple<tuple<row_2, row_3, row_2>>::value should be false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(is_uniform_2d_tuple_v<DUniform3>      == true,
@@ -298,9 +331,10 @@ static_assert(is_uniform_2d_tuple<std::tuple<DRow2, DRow3, DRow2>>::value == fal
                   "is_uniform_2d_tuple_v<int> should be false");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-// =========================================================================
-// VI.  IS_JAGGED_TUPLE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 6.  IS_JAGGED_TUPLE  (compile-time)
+//==============================================================================
 
 // non-tuple
 static_assert(is_jagged_tuple<int>::value == false,
@@ -343,24 +377,29 @@ static_assert(is_jagged_tuple<std::tuple<DRow2, DRow3>>::value == true,
                   "is_jagged_tuple_v<empty_2d> should be false");
 #endif
 
-// =========================================================================
-// VII. TUPLE_TOTAL_ELEMENTS  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 7.  TUPLE_TOTAL_ELEMENTS  (compile-time)
+//==============================================================================
 
 static_assert(DTupleTotalElements<DEmpty2d>::value   == 0,
               "tuple_total_elements<empty_2d>::value should be 0");
-static_assert(DTupleTotalElements<DOneRow>::value    == 2,
-              "tuple_total_elements<one_row>::value should be 2 (row_2 has 2 elements)");
-static_assert(DTupleTotalElements<DUniform2>::value   == 4,
-              "tuple_total_elements<uniform2>::value should be 4 (2 rows * 2 elements)");
-static_assert(DTupleTotalElements<DUniform3>::value   == 6,
-              "tuple_total_elements<uniform3>::value should be 6 (3 rows * 2 elements)");
+static_assert(
+    DTupleTotalElements<DOneRow>::value    == 2,
+    "tuple_total_elements<one_row>::value should be 2 (row_2 has 2 elements)");
+static_assert(
+    DTupleTotalElements<DUniform2>::value   == 4,
+    "tuple_total_elements<uniform2>::value should be 4 (2 rows * 2 elements)");
+static_assert(
+    DTupleTotalElements<DUniform3>::value   == 6,
+    "tuple_total_elements<uniform3>::value should be 6 (3 rows * 2 elements)");
 static_assert(DTupleTotalElements<jagged>::value     == 6,
               "tuple_total_elements<jagged>::value should be 6 (1 + 2 + 3)");
 static_assert(DTupleTotalElements<DEmptyRows>::value == 0,
               "tuple_total_elements<empty_rows>::value should be 0");
-static_assert(DTupleTotalElements<std::tuple<DRowEmpty, DRow2, DRowEmpty>>::value == 2,
-              "tuple_total_elements: empty + row_2 + empty == 2");
+static_assert(
+    DTupleTotalElements<std::tuple<DRowEmpty, DRow2, DRowEmpty>>::value == 2,
+    "tuple_total_elements: empty + row_2 + empty == 2");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(tuple_total_elements_v<jagged>      == 6,
@@ -369,63 +408,80 @@ static_assert(DTupleTotalElements<std::tuple<DRowEmpty, DRow2, DRowEmpty>>::valu
                   "tuple_total_elements_v<empty_2d> should be 0");
 #endif
 
-// =========================================================================
-// VIII. TUPLE_COMMON_ELEMENT_TYPE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 8.  TUPLE_COMMON_ELEMENT_TYPE  (compile-time)
+//==============================================================================
 
 // empty outer - void
-static_assert(std::is_same<typename tuple_common_element_type<DEmpty2d>::type, void>::value,
+static_assert(std::is_same<typename tuple_common_element_type<DEmpty2d>::type,
+                           void>::value,
               "tuple_common_element_type<empty_2d>::type should be void");
 
 // single-row, single-element
-static_assert(std::is_same<typename tuple_common_element_type<std::tuple<DRow1>>::type, int>::value,
-              "tuple_common_element_type<tuple<row_1>>::type should be int");
+static_assert(
+    std::is_same<typename tuple_common_element_type<std::tuple<DRow1>>::type,
+                 int>::value,
+    "tuple_common_element_type<tuple<row_1>>::type should be int");
 
 // uniform with same element types
 static_assert(std::is_same<typename tuple_common_element_type<
-                                std::tuple<std::tuple<int>, std::tuple<int>>>::type, int>::value,
+                                std::tuple<std::tuple<int>,
+                                           std::tuple<int>>>::type, int>::value,
               "tuple_common_element_type<tuple<tuple<int>, tuple<int>>>::type should be int");
 
 // uniform with promotable element types (int and long -> long)
 static_assert(std::is_same<typename tuple_common_element_type<
-                                std::tuple<std::tuple<int>, std::tuple<long>>>::type, long>::value,
+                                std::tuple<
+                                    std::tuple<int>,
+                                    std::tuple<long>>>::type, long>::value,
               "tuple_common_element_type<tuple<tuple<int>, tuple<long>>>::type should be long");
 
 // jagged with diverse but common-typeable elements (int, char -> int)
-static_assert(std::is_same<typename tuple_common_element_type<
-                                std::tuple<std::tuple<int, char>>>::type, int>::value,
-              "tuple_common_element_type<tuple<tuple<int, char>>>::type should be int");
+static_assert(
+    std::is_same<typename tuple_common_element_type<
+                              std::tuple<std::tuple<int, char>>>::type,
+                 int>::value,
+    "tuple_common_element_type<tuple<tuple<int, char>>>::type should be int");
 
 // alias
-static_assert(std::is_same<tuple_common_element_type_t<std::tuple<std::tuple<int>, std::tuple<long>>>,
-                           long>::value,
-              "tuple_common_element_type_t: alias");
+static_assert(
+    std::is_same<tuple_common_element_type_t<std::tuple<std::tuple<int>,
+                                                        std::tuple<long>>>,
+                 long>::value,
+    "tuple_common_element_type_t: alias");
 
-// =========================================================================
-// IX.  MAKE_2D_TUPLE_OF  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 9.  MAKE_2D_TUPLE_OF  (compile-time)
+//==============================================================================
 
 // no row sizes - empty 2D
-static_assert(std::is_same<typename make_2d_tuple_of<int>::type, std::tuple<>>::value,
+static_assert(std::is_same<typename make_2d_tuple_of<int>::type,
+                           std::tuple<>>::value,
               "make_2d_tuple_of<int>::type should be std::tuple<>");
-static_assert(std::is_same<typename make_2d_tuple_of<alpha>::type, std::tuple<>>::value,
+static_assert(std::is_same<typename make_2d_tuple_of<alpha>::type,
+                           std::tuple<>>::value,
               "make_2d_tuple_of<alpha>::type should be std::tuple<>");
 
 // one row
-static_assert(std::is_same<typename make_2d_tuple_of<int, 1>::type,
-                           std::tuple<std::tuple<int>>>::value,
-              "make_2d_tuple_of<int, 1>::type should be std::tuple<std::tuple<int>>");
+static_assert(
+    std::is_same<typename make_2d_tuple_of<int, 1>::type,
+                 std::tuple<std::tuple<int>>>::value,
+    "make_2d_tuple_of<int, 1>::type should be std::tuple<std::tuple<int>>");
 static_assert(std::is_same<typename make_2d_tuple_of<int, 3>::type,
                            std::tuple<std::tuple<int, int, int>>>::value,
               "make_2d_tuple_of<int, 3>::type should be std::tuple<std::tuple<int, int, int>>");
-static_assert(std::is_same<typename make_2d_tuple_of<int, 0>::type,
-                           std::tuple<std::tuple<>>>::value,
-              "make_2d_tuple_of<int, 0>::type should be std::tuple<std::tuple<>>");
+static_assert(
+    std::is_same<typename make_2d_tuple_of<int, 0>::type,
+                 std::tuple<std::tuple<>>>::value,
+    "make_2d_tuple_of<int, 0>::type should be std::tuple<std::tuple<>>");
 
 // uniform multi-row
-static_assert(std::is_same<typename make_2d_tuple_of<int, 2, 2>::type,
-                           std::tuple<std::tuple<int, int>, std::tuple<int, int>>>::value,
-              "make_2d_tuple_of<int, 2, 2>::type should be uniform 2x2 tuple of int");
+static_assert(
+    std::is_same<typename make_2d_tuple_of<int, 2, 2>::type,
+                 std::tuple<std::tuple<int, int>, std::tuple<int, int>>>::value,
+    "make_2d_tuple_of<int, 2, 2>::type should be uniform 2x2 tuple of int");
 static_assert(std::is_same<typename make_2d_tuple_of<int, 2, 2, 2>::type,
                            std::tuple<std::tuple<int, int>,
                                       std::tuple<int, int>,
@@ -444,14 +500,16 @@ static_assert(std::is_same<typename make_2d_tuple_of<int, 0, 0>::type,
                            std::tuple<std::tuple<>, std::tuple<>>>::value,
               "make_2d_tuple_of<int, 0, 0>::type should be two empty rows");
 static_assert(std::is_same<typename make_2d_tuple_of<int, 0, 2>::type,
-                           std::tuple<std::tuple<>, std::tuple<int, int>>>::value,
+                           std::tuple<std::tuple<>,
+                                      std::tuple<int, int>>>::value,
               "make_2d_tuple_of<int, 0, 2>::type should mix empty and row_2");
 
 // non-trivial element type
-static_assert(std::is_same<typename make_2d_tuple_of<alpha, 2, 1>::type,
-                           std::tuple<std::tuple<alpha, alpha>,
-                                      std::tuple<alpha>>>::value,
-              "make_2d_tuple_of<alpha, 2, 1>::type should preserve element type");
+static_assert(
+    std::is_same<typename make_2d_tuple_of<alpha, 2, 1>::type,
+                 std::tuple<std::tuple<alpha, alpha>,
+                            std::tuple<alpha>>>::value,
+    "make_2d_tuple_of<alpha, 2, 1>::type should preserve element type");
 
 // alias
 static_assert(std::is_same<make_2d_tuple_of_t<int, 1, 2, 3>,
@@ -460,22 +518,29 @@ static_assert(std::is_same<make_2d_tuple_of_t<int, 1, 2, 3>,
                                       std::tuple<int, int, int>>>::value,
               "make_2d_tuple_of_t: alias");
 
-// =========================================================================
-// X.   TUPLE_ROW_TYPE / TUPLE_ROW_SIZE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 10. TUPLE_ROW_TYPE / TUPLE_ROW_SIZE  (compile-time)
+//==============================================================================
 
 // tuple_row_type
-static_assert(std::is_same<typename tuple_row_type<0, DOneRow>::type, DRow2>::value,
+static_assert(std::is_same<typename tuple_row_type<0, DOneRow>::type,
+                           DRow2>::value,
               "tuple_row_type<0, one_row>::type should be row_2");
-static_assert(std::is_same<typename tuple_row_type<0, DUniform2>::type, DRow2>::value,
+static_assert(std::is_same<typename tuple_row_type<0, DUniform2>::type,
+                           DRow2>::value,
               "tuple_row_type<0, uniform2>::type should be row_2");
-static_assert(std::is_same<typename tuple_row_type<1, DUniform2>::type, DRow2>::value,
+static_assert(std::is_same<typename tuple_row_type<1, DUniform2>::type,
+                           DRow2>::value,
               "tuple_row_type<1, uniform2>::type should be row_2");
-static_assert(std::is_same<typename tuple_row_type<0, jagged>::type, DRow1>::value,
+static_assert(std::is_same<typename tuple_row_type<0, jagged>::type,
+                           DRow1>::value,
               "tuple_row_type<0, jagged>::type should be row_1");
-static_assert(std::is_same<typename tuple_row_type<1, jagged>::type, DRow2>::value,
+static_assert(std::is_same<typename tuple_row_type<1, jagged>::type,
+                           DRow2>::value,
               "tuple_row_type<1, jagged>::type should be row_2");
-static_assert(std::is_same<typename tuple_row_type<2, jagged>::type, DRow3>::value,
+static_assert(std::is_same<typename tuple_row_type<2, jagged>::type,
+                           DRow3>::value,
               "tuple_row_type<2, jagged>::type should be row_3");
 
 // tuple_row_type strips cv on the extracted row via clean_t
@@ -511,9 +576,10 @@ static_assert(tuple_row_size<0, std::tuple<DRowEmpty>>::value == 0,
                   "tuple_row_size_v<0, one_row> should be 2");
 #endif
 
-// =========================================================================
-// XI.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 11. RUNTIME DRIVER
+//==============================================================================
 
 bool dtuple_tests_2d_all()
 {
@@ -579,7 +645,8 @@ bool dtuple_tests_2d_all()
 
     // ---- tuple_flatten_types ----
     record_assertion(verdict,
-        std::is_same<typename tuple_flatten_types<DEmpty2d>::type, std::tuple<>>::value,
+        std::is_same<typename tuple_flatten_types<DEmpty2d>::type,
+                     std::tuple<>>::value,
         "tuple_flatten_types: empty 2D -> empty");
     record_assertion(verdict,
         std::is_same<typename tuple_flatten_types<DUniform2>::type,
@@ -590,7 +657,8 @@ bool dtuple_tests_2d_all()
                      std::tuple<int, int, char, int, char, float>>::value,
         "tuple_flatten_types: jagged flattened");
     record_assertion(verdict,
-        std::is_same<typename tuple_flatten_types<DEmptyRows>::type, std::tuple<>>::value,
+        std::is_same<typename tuple_flatten_types<DEmptyRows>::type,
+                     std::tuple<>>::value,
         "tuple_flatten_types: rows of empty tuples -> empty");
     record_assertion(verdict,
         std::is_same<tuple_flatten_types_t<jagged>,
@@ -650,19 +718,23 @@ bool dtuple_tests_2d_all()
 
     // ---- tuple_common_element_type ----
     record_assertion(verdict,
-        std::is_same<typename tuple_common_element_type<DEmpty2d>::type, void>::value,
+        std::is_same<typename tuple_common_element_type<DEmpty2d>::type,
+                     void>::value,
         "tuple_common_element_type: empty 2D -> void");
     record_assertion(verdict,
         std::is_same<typename tuple_common_element_type<
-                            std::tuple<std::tuple<int>, std::tuple<int>>>::type, int>::value,
+                            std::tuple<std::tuple<int>,
+                                       std::tuple<int>>>::type, int>::value,
         "tuple_common_element_type: all int -> int");
     record_assertion(verdict,
         std::is_same<typename tuple_common_element_type<
-                            std::tuple<std::tuple<int>, std::tuple<long>>>::type, long>::value,
+                            std::tuple<std::tuple<int>,
+                                       std::tuple<long>>>::type, long>::value,
         "tuple_common_element_type: int and long -> long");
     record_assertion(verdict,
         std::is_same<tuple_common_element_type_t<
-                            std::tuple<std::tuple<int>, std::tuple<long>>>, long>::value,
+                            std::tuple<std::tuple<int>,
+                                       std::tuple<long>>>, long>::value,
         "tuple_common_element_type_t: alias");
 
     // ---- make_2d_tuple_of ----
@@ -675,7 +747,8 @@ bool dtuple_tests_2d_all()
         "make_2d_tuple_of<int, 1>: single 1-element row");
     record_assertion(verdict,
         std::is_same<typename make_2d_tuple_of<int, 2, 2>::type,
-                     std::tuple<std::tuple<int, int>, std::tuple<int, int>>>::value,
+                     std::tuple<std::tuple<int, int>,
+                                std::tuple<int, int>>>::value,
         "make_2d_tuple_of<int, 2, 2>: uniform 2x2");
     record_assertion(verdict,
         std::is_same<typename make_2d_tuple_of<int, 1, 2, 3>::type,

@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/meta/math_vocabulary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -651,7 +651,7 @@ struct DIndexedValue
 
 
 //==============================================================================
-// 10.  SENTINEL / NULL HELPERS
+// 10. SENTINEL / NULL HELPERS
 //==============================================================================
 
 // kInvalidSize

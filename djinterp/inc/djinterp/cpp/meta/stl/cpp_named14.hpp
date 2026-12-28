@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named14.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -501,7 +501,7 @@ D_INLINE_VAR constexpr bool is_random_number_distribution_v =
 
 
 //==============================================================================
-// 10.  CONCURRENCY _v HELPERS (C++14)
+// 10. CONCURRENCY _v HELPERS (C++14)
 //==============================================================================
 
 // is_basic_lockable_v
@@ -560,7 +560,7 @@ D_INLINE_VAR constexpr bool is_shared_timed_mutex_v =
 
 
 //==============================================================================
-// 11.  TYPE TRAIT META-TRAIT _v HELPERS (C++14)
+// 11. TYPE TRAIT META-TRAIT _v HELPERS (C++14)
 //==============================================================================
 
 // is_unary_type_trait_v
@@ -583,7 +583,7 @@ D_INLINE_VAR constexpr bool is_transformation_trait_v =
 
 
 //==============================================================================
-// 12.  CLOCK, CHARTRAITS, MISC _v HELPERS (C++14)
+// 12. CLOCK, CHARTRAITS, MISC _v HELPERS (C++14)
 //==============================================================================
 
 // is_clock_v

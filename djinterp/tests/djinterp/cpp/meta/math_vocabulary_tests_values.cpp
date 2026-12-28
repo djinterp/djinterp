@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                               math_vocabulary_tests_values.cpp
 *
-*   Section I of math_vocabulary_tests.hpp: each enum's unknown member and
+*   Section 1 of math_vocabulary_tests.hpp: each enum's unknown member and
 * underlying type, the order strength's ladder, the sentinels and the
 * compile-time pairs.
 *
@@ -10,8 +10,11 @@
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::underlying_type, std::is_same
 // djinterp
 #include "math_vocabulary_tests.hpp"  // the suite
 

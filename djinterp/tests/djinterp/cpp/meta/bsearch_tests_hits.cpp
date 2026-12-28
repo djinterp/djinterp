@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_hits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "bsearch_tests.hpp"  // the suite's declarations
 
@@ -121,8 +123,10 @@ bool tests_hits_every_position_even_count()
     D_BS_CHECK((search<10, e2, e4, e6, e8, e10, e12>::index) == 4u);
     D_BS_CHECK((search<12, e2, e4, e6, e8, e10, e12>::index) == 5u);
 
-    D_BS_CHECK((std::is_same<search<2,  e2, e4, e6, e8, e10, e12>::type, e2>::value));
-    D_BS_CHECK((std::is_same<search<12, e2, e4, e6, e8, e10, e12>::type, e12>::value));
+    D_BS_CHECK((std::is_same<search<2,  e2, e4, e6, e8, e10, e12>::type,
+                             e2>::value));
+    D_BS_CHECK((std::is_same<search<12, e2, e4, e6, e8, e10, e12>::type,
+                             e12>::value));
 
     D_BS_CHECK((search<6, e2, e4, e6, e8, e10, e12>::found));
     D_BS_CHECK((search<8, e2, e4, e6, e8, e10, e12>::found));
@@ -149,14 +153,24 @@ bool tests_hits_result_members_are_consistent()
     D_BS_CHECK(at5::found);
     D_BS_CHECK(at5::index != lookup_npos);
     D_BS_CHECK((std::is_same<at5::type,
-                             pack_element_t<at5::index, e1, e3, e5, e7, e9> >::value));
+                             pack_element_t<at5::index,
+                                            e1,
+                                            e3,
+                                            e5,
+                                            e7,
+                                            e9> >::value));
 
     using at9 = search<9, e1, e3, e5, e7, e9>;
 
     D_BS_CHECK(at9::found);
     D_BS_CHECK(at9::index != lookup_npos);
     D_BS_CHECK((std::is_same<at9::type,
-                             pack_element_t<at9::index, e1, e3, e5, e7, e9> >::value));
+                             pack_element_t<at9::index,
+                                            e1,
+                                            e3,
+                                            e5,
+                                            e7,
+                                            e9> >::value));
 
     return true;
 }

@@ -23,11 +23,13 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_container.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <vector>  // std::vector
+#include <memory>       // std::allocator
+#include <type_traits>  // std::is_class, std::is_union
+#include <vector>       // std::vector
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
 
@@ -55,8 +57,8 @@ bool concepts_tests_container()
     DT_NOT_CONCEPT(has_value_type_c<int>);
 
     DT_CONCEPT    (has_size_type_c<sized_container>);
-    DT_CONCEPT    (has_size_type_c<no_size_member>);          // has only size_type
-    DT_NOT_CONCEPT(has_size_type_c<no_size_type>);            // has only size()
+    DT_CONCEPT    (has_size_type_c<no_size_member>);  // has only size_type
+    DT_NOT_CONCEPT(has_size_type_c<no_size_type>);    // has only size()
     DT_NOT_CONCEPT(has_size_type_c<trivial_class>);
 
     DT_CONCEPT    (has_iterator<sized_container>);
@@ -97,9 +99,12 @@ bool concepts_tests_container()
     // We pass std::is_class as the predicate.
 
     DT_CONCEPT    ((bounded_c<bounded_container, std::is_class>));
-    DT_NOT_CONCEPT((bounded_c<sized_container,   std::is_class>));   // no max_size
-    DT_NOT_CONCEPT((bounded_c<int,               std::is_class>));   // !is_class
-    DT_NOT_CONCEPT((bounded_c<bounded_container, std::is_union>));   // !is_union
+    // no max_size
+    DT_NOT_CONCEPT((bounded_c<sized_container,   std::is_class>));
+    // !is_class
+    DT_NOT_CONCEPT((bounded_c<int,               std::is_class>));
+    // !is_union
+    DT_NOT_CONCEPT((bounded_c<bounded_container, std::is_union>));
 
     // -------------------------------------------------------------------
     // allocator_c
@@ -110,7 +115,8 @@ bool concepts_tests_container()
     DT_CONCEPT    (allocator_c<minimal_allocator<int>>);
     DT_NOT_CONCEPT(allocator_c<int>);
     DT_NOT_CONCEPT(allocator_c<trivial_class>);
-    DT_NOT_CONCEPT(allocator_c<sized_container>);                    // no allocate
+    // no allocate
+    DT_NOT_CONCEPT(allocator_c<sized_container>);
 
     return verdict;
 }

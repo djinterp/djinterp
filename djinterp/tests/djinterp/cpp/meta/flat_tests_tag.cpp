@@ -6,8 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/flat_tests_tag.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_same, std::is_class, std::is_empty
 // djinterp
 #include "flat_tests.hpp"  // the suite's declarations
 
@@ -48,8 +52,10 @@ tests_tag_flat_min_depth_is_one
 bool tests_tag_flat_min_depth_is_one()
 {
     D_FL_CHECK(DFlat::min_depth == 1u);
-    D_FL_CHECK((std::is_same<decltype(DFlat::min_depth), const std::size_t>::value));
-    D_FL_CHECK(DFlat::min_depth < 2u);   // the hierarchical floor, per the model
+    D_FL_CHECK((std::is_same<decltype(DFlat::min_depth),
+                             const std::size_t>::value));
+    // the hierarchical floor, per the model
+    D_FL_CHECK(DFlat::min_depth < 2u);
 
     static_assert(DFlat::min_depth == 1u, "flat depth is 1");
 

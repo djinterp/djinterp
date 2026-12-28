@@ -6,8 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests_detectors.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <map>     // std::map
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "member_types_tests.hpp"  // the suite's declarations
 
@@ -197,13 +201,15 @@ bool tests_detectors_value_companions_agree()
     D_MT_CHECK(has_value_type_v<has_none> == has_value_type<has_none>::value);
 
     // several detectors' companions
-    D_MT_CHECK(has_input_type_v<DOnlyInput> == has_input_type<DOnlyInput>::value);
+    D_MT_CHECK(has_input_type_v<DOnlyInput> ==
+               has_input_type<DOnlyInput>::value);
     D_MT_CHECK(has_key_type_v<DOnlyKey> == has_key_type<DOnlyKey>::value);
     D_MT_CHECK(has_allocator_type_v<std::vector<int> > ==
                has_allocator_type<std::vector<int> >::value);
 
     // constant-expression usability
-    static_assert(has_value_type_v<has_all>, "companion is a constant expression");
+    static_assert(has_value_type_v<has_all>,
+                  "companion is a constant expression");
     static_assert(!has_value_type_v<has_none>, "companion rejects absence");
 #else
     // no variable templates on this dialect; the ::value members still hold

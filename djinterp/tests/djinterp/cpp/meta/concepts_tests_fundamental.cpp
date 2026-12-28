@@ -21,9 +21,11 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_fundamental.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::nullptr_t
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
 
@@ -57,8 +59,8 @@ bool concepts_tests_fundamental()
     DT_CONCEPT    (is_void_c<volatile void>);
     DT_CONCEPT    (is_void_c<const volatile void>);
     DT_NOT_CONCEPT(is_void_c<int>);
-    DT_NOT_CONCEPT(is_void_c<void*>);              // pointer-to-void is NOT void
-    DT_NOT_CONCEPT(is_void_c<void()>);             // function returning void
+    DT_NOT_CONCEPT(is_void_c<void*>);   // pointer-to-void is NOT void
+    DT_NOT_CONCEPT(is_void_c<void()>);  // function returning void
 
     // is_null_pointer_c
     DT_CONCEPT    (is_null_pointer_c<std::nullptr_t>);
@@ -125,9 +127,12 @@ bool concepts_tests_fundamental()
 
     //   structural invariant: scoped_enum and unscoped_enum partition
     // is_enum_c
-    DT_CONCEPT(scoped_enum<scoped_enum_t>       || unscoped_enum<scoped_enum_t>);
-    DT_CONCEPT(scoped_enum<unscoped_enum_t>     || unscoped_enum<unscoped_enum_t>);
-    DT_NOT_CONCEPT(scoped_enum<scoped_enum_t>   && unscoped_enum<scoped_enum_t>);
+    DT_CONCEPT(scoped_enum<scoped_enum_t> ||
+               unscoped_enum<scoped_enum_t>);
+    DT_CONCEPT(scoped_enum<unscoped_enum_t> ||
+               unscoped_enum<unscoped_enum_t>);
+    DT_NOT_CONCEPT(scoped_enum<scoped_enum_t> &&
+                   unscoped_enum<scoped_enum_t>);
 
     // -------------------------------------------------------------------
     // Pointer and reference concepts
@@ -139,7 +144,8 @@ bool concepts_tests_fundamental()
     DT_CONCEPT    (is_pointer_c<void*>);
     DT_CONCEPT    (is_pointer_c<int**>);
     DT_NOT_CONCEPT(is_pointer_c<int>);
-    DT_NOT_CONCEPT(is_pointer_c<int&>);                       // reference, not pointer
+    // reference, not pointer
+    DT_NOT_CONCEPT(is_pointer_c<int&>);
     DT_NOT_CONCEPT(is_pointer_c<int pointee_class::*>);       // member pointer
 
     // is_member_pointer_c - both data and function member pointers
@@ -168,9 +174,12 @@ bool concepts_tests_fundamental()
 
     //   structural invariant: lvalue + rvalue ref concepts partition
     // is_reference_c
-    DT_CONCEPT    (is_lvalue_reference_c<int&>      || is_rvalue_reference_c<int&>);
-    DT_CONCEPT    (is_lvalue_reference_c<int&&>     || is_rvalue_reference_c<int&&>);
-    DT_NOT_CONCEPT(is_lvalue_reference_c<int&>      && is_rvalue_reference_c<int&>);
+    DT_CONCEPT    (is_lvalue_reference_c<int&> ||
+                   is_rvalue_reference_c<int&>);
+    DT_CONCEPT    (is_lvalue_reference_c<int&&> ||
+                   is_rvalue_reference_c<int&&>);
+    DT_NOT_CONCEPT(is_lvalue_reference_c<int&> &&
+                   is_rvalue_reference_c<int&>);
 
     // -------------------------------------------------------------------
     // Class and function concepts
@@ -195,8 +204,10 @@ bool concepts_tests_fundamental()
     // is_function_c - bare function types, NOT function pointers
     DT_CONCEPT    (is_function_c<void()>);
     DT_CONCEPT    (is_function_c<int(int, double)>);
-    DT_NOT_CONCEPT(is_function_c<void(*)()>);                     // function POINTER
-    DT_NOT_CONCEPT(is_function_c<decltype(free_function)*>);      // pointer to free fn
+    // function POINTER
+    DT_NOT_CONCEPT(is_function_c<void(*)()>);
+    // pointer to free fn
+    DT_NOT_CONCEPT(is_function_c<decltype(free_function)*>);
 
     //   silence unused-warning for free_function in the rare case the
     // compiler's diagnostic is finicky about uses confined to decltype

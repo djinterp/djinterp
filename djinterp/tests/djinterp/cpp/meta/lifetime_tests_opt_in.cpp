@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_opt_in.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
 #include "lifetime_tests.hpp"  // the suite's declarations
 
@@ -31,7 +34,8 @@ bool tests_opt_in_detects_category_member()
     D_LT_CHECK(has_lifetime_category<opt_both>::value);
     D_LT_CHECK(has_lifetime_category<opt_none>::value);
 
-    D_LT_CHECK(std::is_base_of<std::true_type, has_lifetime_category<opt_ct> >::value);
+    D_LT_CHECK(std::is_base_of<std::true_type,
+                               has_lifetime_category<opt_ct> >::value);
 
     return true;
 }
@@ -52,7 +56,8 @@ bool tests_opt_in_absent_is_false()
     D_LT_CHECK(!has_lifetime_category<nonliteral>::value);
     D_LT_CHECK(!has_lifetime_category<std::string>::value);
 
-    D_LT_CHECK(std::is_base_of<std::false_type, has_lifetime_category<int> >::value);
+    D_LT_CHECK(std::is_base_of<std::false_type,
+                               has_lifetime_category<int> >::value);
 
     return true;
 }

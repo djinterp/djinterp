@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                   type_traits_tests_traits.cpp
 *
-*   Unit tests for the "container-shape" detection traits in Section III
+*   Unit tests for the "container-shape" detection traits in Section 3
 * of type_traits.hpp:
 *     - has_max_size            + _v
 *     - has_nested_template_type + _v
@@ -24,8 +24,13 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <memory>       // std::allocator
+#include <type_traits>  // std::is_class, std::is_arithmetic
+#include <vector>       // std::vector
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
@@ -125,9 +130,10 @@ struct is_sized_negative_t
 
 }  // namespace
 
-// =========================================================================
-// I.   has_max_size  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  has_max_size  (compile-time)
+//==============================================================================
 
 static_assert(has_max_size<has_max_size_subject_t>::value == true,
               "has_max_size<positive subject> -> true");
@@ -145,48 +151,58 @@ static_assert(has_max_size<int>::value == false,
                   "has_max_size_v: matches struct (false)");
 #endif
 
-// =========================================================================
-// II.  has_nested_template_type  (compile-time)
-// =========================================================================
 
-static_assert(has_nested_template_type<has_nested_template_type_subject_t>::value == true,
-              "has_nested_template_type: nested alias template -> true");
-static_assert(has_nested_template_type<has_nested_template_type_negative_t>::value == false,
+//==============================================================================
+// 2.  has_nested_template_type  (compile-time)
+//==============================================================================
+
+static_assert(
+    has_nested_template_type<has_nested_template_type_subject_t>::value == true,
+    "has_nested_template_type: nested alias template -> true");
+static_assert(has_nested_template_type<
+                  has_nested_template_type_negative_t>::value == false,
               "has_nested_template_type: non-template `type` -> false");
 static_assert(has_nested_template_type<int>::value == false,
               "has_nested_template_type<int> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(has_nested_template_type_v<has_nested_template_type_subject_t> == true,
-                  "has_nested_template_type_v: matches struct (true)");
-    static_assert(has_nested_template_type_v<has_nested_template_type_negative_t> == false,
+    static_assert(
+        has_nested_template_type_v<has_nested_template_type_subject_t> == true,
+        "has_nested_template_type_v: matches struct (true)");
+    static_assert(has_nested_template_type_v<
+                      has_nested_template_type_negative_t> == false,
                   "has_nested_template_type_v: matches struct (false)");
 #endif
 
-// =========================================================================
-// III. has_variadic_constructor  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  has_variadic_constructor  (compile-time)
+//==============================================================================
 //   The trait's probe is `decltype(_Type(std::declval<_Type>()))` -
 // i.e. constructible from itself.  Any copy- or move-constructible type
 // passes; only types that delete or hide the relevant constructor fail.
 
-static_assert(has_variadic_constructor<has_variadic_constructor_subject_t>::value == true,
-              "has_variadic_constructor<copy-constructible> -> true");
+static_assert(
+    has_variadic_constructor<has_variadic_constructor_subject_t>::value == true,
+    "has_variadic_constructor<copy-constructible> -> true");
 static_assert(has_variadic_constructor<int>::value == true,
               "has_variadic_constructor<int> -> true (builtin)");
-static_assert(has_variadic_constructor<not_constructible_from_self_t>::value == false,
-              "has_variadic_constructor<copy-deleted> -> false");
+static_assert(
+    has_variadic_constructor<not_constructible_from_self_t>::value == false,
+    "has_variadic_constructor<copy-deleted> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(has_variadic_constructor_v<int> == true,
                   "has_variadic_constructor_v: matches struct (true)");
-    static_assert(has_variadic_constructor_v<not_constructible_from_self_t> == false,
-                  "has_variadic_constructor_v: matches struct (false)");
+    static_assert(
+        has_variadic_constructor_v<not_constructible_from_self_t> == false,
+        "has_variadic_constructor_v: matches struct (false)");
 #endif
 
-// =========================================================================
-// IV.  is_allocator  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  is_allocator  (compile-time)
+//==============================================================================
 //   The probes ask the allocator itself for value_type, allocate(n) and
 // deallocate(p, n). They used to go through std::allocator_traits, with
 // two faults this suite pinned: std::allocator_traits<int> was a
@@ -210,9 +226,10 @@ static_assert(is_allocator<std::vector<int>>::value == false,
                   "is_allocator_v matches struct (false)");
 #endif
 
-// =========================================================================
-// V.   is_bounded  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  is_bounded  (compile-time)
+//==============================================================================
 //   is_bounded<T, Trait> := Trait<T>::value AND has_max_size<T>::value.
 
 // has_max_size_subject_t satisfies has_max_size; is_class is also true
@@ -220,7 +237,8 @@ static_assert(is_bounded<has_max_size_subject_t, std::is_class>::value == true,
               "is_bounded<positive, is_class> -> true (both predicates pass)");
 
 // passes has_max_size but fails the secondary trait
-static_assert(is_bounded<has_max_size_subject_t, std::is_arithmetic>::value == false,
+static_assert(is_bounded<has_max_size_subject_t,
+                         std::is_arithmetic>::value == false,
               "is_bounded<positive, is_arithmetic> -> false (secondary trait fails)");
 
 // fails has_max_size
@@ -238,9 +256,10 @@ static_assert(is_bounded<int, std::is_class>::value == false,
                   "is_bounded_v matches struct (false)");
 #endif
 
-// =========================================================================
-// VI.  is_nonvoid  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 6.  is_nonvoid  (compile-time)
+//==============================================================================
 
 // positive cases
 static_assert(is_nonvoid<int>::value == true,
@@ -267,9 +286,10 @@ static_assert(is_nonvoid<volatile void>::value == false,
                   "is_nonvoid_v: matches struct (false)");
 #endif
 
-// =========================================================================
-// VII. is_sized  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 7.  is_sized  (compile-time)
+//==============================================================================
 //   Requires: size_type typedef, size() method, both convertible to
 // std::size_t.
 
@@ -302,9 +322,10 @@ static_assert(is_sized<int>::value == false,
                   "is_sized_v: matches struct (false)");
 #endif
 
-// =========================================================================
-// VIII. is_valid_size_type  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 8.  is_valid_size_type  (compile-time)
+//==============================================================================
 //   is_valid_size_type<T> := is_unsigned<T> AND is_arithmetic<T>.
 
 // positive cases - unsigned arithmetic
@@ -344,9 +365,10 @@ static_assert(is_valid_size_type<double>::value == false,
                   "is_valid_size_type_v: matches struct (false)");
 #endif
 
-// =========================================================================
-// IX.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 9.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_traits()
 {
@@ -368,10 +390,12 @@ bool type_traits_tests_traits()
 
     // ---- has_nested_template_type ----
     record_assertion(verdict,
-        has_nested_template_type<has_nested_template_type_subject_t>::value == true,
+        has_nested_template_type<
+            has_nested_template_type_subject_t>::value == true,
         "has_nested_template_type: positive");
     record_assertion(verdict,
-        has_nested_template_type<has_nested_template_type_negative_t>::value == false,
+        has_nested_template_type<
+            has_nested_template_type_negative_t>::value == false,
         "has_nested_template_type: non-template `type` -> false");
     record_assertion(verdict,
         has_nested_template_type<int>::value == false,
@@ -379,7 +403,8 @@ bool type_traits_tests_traits()
 
     // ---- has_variadic_constructor ----
     record_assertion(verdict,
-        has_variadic_constructor<has_variadic_constructor_subject_t>::value == true,
+        has_variadic_constructor<
+            has_variadic_constructor_subject_t>::value == true,
         "has_variadic_constructor: positive");
     record_assertion(verdict,
         has_variadic_constructor<int>::value == true,

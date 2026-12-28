@@ -38,8 +38,11 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::declval, std::integral_constant
+#include <utility>      // std::declval
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
@@ -84,9 +87,10 @@ struct with_type_only_no_data
 
 }  // namespace
 
-// =========================================================================
-// I.   D_VOID_T  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  D_VOID_T  (compile-time)
+//==============================================================================
 //   D_VOID_T<X> -> void if X is well-formed, ill-formed otherwise (which
 // in SFINAE contexts means "substitution fails").  Since we can't
 // statically observe a substitution-failure outside a detection idiom,
@@ -102,9 +106,10 @@ static_assert(std::is_same<D_VOID_T<int, char, float, double>, void>::value,
 static_assert(std::is_same<D_VOID_T<>, void>::value,
               "D_VOID_T<> should be void (empty pack)");
 
-// =========================================================================
-// II.  D_TYPE_TRAIT_TRUE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  D_TYPE_TRAIT_TRUE  (compile-time)
+//==============================================================================
 
 // macro_trait_value_type
 //   trait: single-expression form. True iff `_Type::value_type` exists.
@@ -136,23 +141,27 @@ D_TYPE_TRAIT_TRUE(macro_trait_value_type_and_data,
 
 static_assert(macro_trait_value_type_and_data<DWithTypeAndData>::value == true,
               "D_TYPE_TRAIT_TRUE multi-expr: both probes succeed -> true");
-static_assert(macro_trait_value_type_and_data<with_type_only_no_data>::value == false,
-              "D_TYPE_TRAIT_TRUE multi-expr: second probe fails -> false");
-static_assert(macro_trait_value_type_and_data<without_value_type>::value == false,
-              "D_TYPE_TRAIT_TRUE multi-expr: first probe fails -> false");
+static_assert(
+    macro_trait_value_type_and_data<with_type_only_no_data>::value == false,
+    "D_TYPE_TRAIT_TRUE multi-expr: second probe fails -> false");
+static_assert(
+    macro_trait_value_type_and_data<without_value_type>::value == false,
+    "D_TYPE_TRAIT_TRUE multi-expr: first probe fails -> false");
 static_assert(macro_trait_value_type_and_data<int>::value == false,
               "D_TYPE_TRAIT_TRUE multi-expr: builtin -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(macro_trait_value_type_and_data_v<DWithTypeAndData> == true,
                   "D_TYPE_TRAIT_TRUE multi-expr _v alias (true)");
-    static_assert(macro_trait_value_type_and_data_v<with_type_only_no_data> == false,
-                  "D_TYPE_TRAIT_TRUE multi-expr _v alias (false)");
+    static_assert(
+        macro_trait_value_type_and_data_v<with_type_only_no_data> == false,
+        "D_TYPE_TRAIT_TRUE multi-expr _v alias (false)");
 #endif
 
-// =========================================================================
-// III. D_TYPE_TRAIT_TRUE_AS  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  D_TYPE_TRAIT_TRUE_AS  (compile-time)
+//==============================================================================
 //   The base macro emits a primary `false` plus a SUCCESS specialization
 // whose base class is the supplied INHERIT_EXPR. We pin the chosen base
 // to a distinguishable type so we can observe inheritance directly.
@@ -172,9 +181,10 @@ D_TYPE_TRAIT_TRUE_AS(DMacroTraitCount7,
 
 static_assert(DMacroTraitCount7<with_value_type_int>::value == 7,
               "D_TYPE_TRAIT_TRUE_AS success inherits from supplied base");
-static_assert(std::is_base_of<std::integral_constant<int, 7>,
-                              DMacroTraitCount7<with_value_type_int>>::value,
-              "D_TYPE_TRAIT_TRUE_AS success: base is the supplied INHERIT_EXPR");
+static_assert(
+    std::is_base_of<std::integral_constant<int, 7>,
+                    DMacroTraitCount7<with_value_type_int>>::value,
+    "D_TYPE_TRAIT_TRUE_AS success: base is the supplied INHERIT_EXPR");
 
 // failure path - primary template inherits from std::false_type
 static_assert(DMacroTraitCount7<without_value_type>::value == false,
@@ -183,9 +193,10 @@ static_assert(std::is_base_of<std::false_type,
                               DMacroTraitCount7<without_value_type>>::value,
               "D_TYPE_TRAIT_TRUE_AS failure: base is std::false_type");
 
-// =========================================================================
-// IV.  D_TYPE_TRAIT_TRUE_FROM  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  D_TYPE_TRAIT_TRUE_FROM  (compile-time)
+//==============================================================================
 //   On detection success the trait inherits from BASE_TRAIT<_Type>
 // instead of std::true_type. Use it with std::is_integral so the final
 // answer is "has value_type AND is integral" — a behaviour-meaningful
@@ -207,17 +218,19 @@ static_assert(macro_trait_has_vt_and_integral<int>::value == false,
 // class WITH value_type but NOT integral itself
 //   (probe succeeds, but the delegate is_integral<with_value_type_int>
 //   is false, so the overall trait is false)
-static_assert(macro_trait_has_vt_and_integral<with_value_type_int>::value == false,
-              "D_TYPE_TRAIT_TRUE_FROM: probe ok, delegate is_integral false -> false");
+static_assert(
+    macro_trait_has_vt_and_integral<with_value_type_int>::value == false,
+    "D_TYPE_TRAIT_TRUE_FROM: probe ok, delegate is_integral false -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(macro_trait_has_vt_and_integral_v<int> == false,
                   "D_TYPE_TRAIT_TRUE_FROM _v alias (false)");
 #endif
 
-// =========================================================================
-// V.   D_TYPE_TRAIT_TYPE_ALIAS  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  D_TYPE_TRAIT_TYPE_ALIAS  (compile-time)
+//==============================================================================
 //   Emits a `TRAIT_NAME_t` alias that resolves to `TRAIT_NAME<_Type>::type`.
 // To test it we need a trait with a `::type` member. The simplest is to
 // use std::add_const directly — but D_TYPE_TRAIT_TYPE_ALIAS expects a NAME,
@@ -233,12 +246,14 @@ D_TYPE_TRAIT_TYPE_ALIAS(macro_type_alias_subject)
 
 static_assert(std::is_same<macro_type_alias_subject_t<int>, const int>::value,
               "D_TYPE_TRAIT_TYPE_ALIAS: alias resolves to wrapped ::type");
-static_assert(std::is_same<macro_type_alias_subject_t<float>, const float>::value,
+static_assert(std::is_same<macro_type_alias_subject_t<float>,
+                           const float>::value,
               "D_TYPE_TRAIT_TYPE_ALIAS: alias works for arbitrary types");
 
-// =========================================================================
-// VI.  D_TYPE_TRAIT_VALUE_BOOL  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 6.  D_TYPE_TRAIT_VALUE_BOOL  (compile-time)
+//==============================================================================
 //   Emits a `TRAIT_NAME_v` `inline constexpr bool` alias for a unary
 // trait. We exercise it directly on a hand-rolled trait — independent
 // of D_TYPE_TRAIT_TRUE.
@@ -255,13 +270,15 @@ D_TYPE_TRAIT_VALUE_BOOL(macro_value_bool_subject)
                   "D_TYPE_TRAIT_VALUE_BOOL emits _v alias (true case)");
     static_assert(macro_value_bool_subject_v<int>     == false,
                   "D_TYPE_TRAIT_VALUE_BOOL emits _v alias (false case)");
-    static_assert(macro_value_bool_subject_v<int**>   == true,
-                  "D_TYPE_TRAIT_VALUE_BOOL emits _v alias (pointer-to-pointer)");
+    static_assert(
+        macro_value_bool_subject_v<int**>   == true,
+        "D_TYPE_TRAIT_VALUE_BOOL emits _v alias (pointer-to-pointer)");
 #endif
 
-// =========================================================================
-// VII. RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 7.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_macros_core()
 {

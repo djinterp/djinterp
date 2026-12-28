@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [meta]                                      value_list_tests_list.cpp
 *
-*   Section I - DValueList<auto...>: the NTTP sequence and its size().
+*   Section 1 - DValueList<auto...>: the NTTP sequence and its size().
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/value_list_tests_list.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <cstddef>  // std::size_t
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_empty, std::is_same
 // djinterp
 #include "value_list_tests.hpp"  // the suite's declarations

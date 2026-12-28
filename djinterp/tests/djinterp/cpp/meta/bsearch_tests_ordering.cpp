@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_ordering.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "bsearch_tests.hpp"  // the suite's declarations
 
@@ -33,7 +35,8 @@ bool tests_ordering_descending_pack()
     // an interior present key
     D_BS_CHECK((DSearchDesc<5, d9, d7, d5, d3, d1>::index) == 2u);
     D_BS_CHECK((DSearchDesc<5, d9, d7, d5, d3, d1>::found));
-    D_BS_CHECK((std::is_same<DSearchDesc<5, d9, d7, d5, d3, d1>::type, d5>::value));
+    D_BS_CHECK((std::is_same<DSearchDesc<5, d9, d7, d5, d3, d1>::type,
+                             d5>::value));
 
     // the extremes
     D_BS_CHECK((DSearchDesc<9, d9, d7, d5, d3, d1>::index) == 0u);
@@ -59,7 +62,8 @@ tests_ordering_type_needle_by_sizeof
 bool tests_ordering_type_needle_by_sizeof()
 {
     // sizes 1,2,4,8 (ascending by sizeof) at indices 0..3
-    using s1 = sized<1>; using s2 = sized<2>; using s4 = sized<4>; using s8 = sized<8>;
+    using s1 =
+        sized<1>; using s2 = sized<2>; using s4 = sized<4>; using s8 = sized<8>;
 
     // matching sizes
     D_BS_CHECK((DSearchSize<1, s1, s2, s4, s8>::index) == 0u);
@@ -131,7 +135,11 @@ bool tests_ordering_branch_directions_go_right()
 {
     // below = always true means every mid "sorts before needle" -> go right;
     // above is never_either (always false), so no step ever goes left.
-    using r3 = DBsearchBy<always_below, never_either, DIkey<1>, DIkey<2>, DIkey<3> >;
+    using r3 = DBsearchBy<always_below,
+                          never_either,
+                          DIkey<1>,
+                          DIkey<2>,
+                          DIkey<3> >;
 
     D_BS_CHECK(!r3::found);
     D_BS_CHECK(r3::index == lookup_npos);

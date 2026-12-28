@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_marker.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_class, std::is_empty, std::is_standard_layout
 // djinterp
 #include "passthrough_tests.hpp"  // the suite's declarations
 
@@ -120,8 +122,10 @@ bool tests_marker_variable_companion_agrees()
     D_PT_CHECK(is_passthrough_v<DPtMulti> == is_passthrough<DPtMulti>::value);
     D_PT_CHECK(is_passthrough_v<int> == is_passthrough<int>::value);
 
-    static_assert(is_passthrough_v<DPtDirect>, "companion is a constant expression");
-    static_assert(!is_passthrough_v<plain>, "companion rejects non-passthroughs");
+    static_assert(is_passthrough_v<DPtDirect>,
+                  "companion is a constant expression");
+    static_assert(!is_passthrough_v<plain>,
+                  "companion rejects non-passthroughs");
 
     return true;
 }

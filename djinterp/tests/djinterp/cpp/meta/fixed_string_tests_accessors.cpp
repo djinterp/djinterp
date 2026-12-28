@@ -6,8 +6,13 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_accessors.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::strcmp
+#include <string_view>  // std::string_view
+#include <type_traits>  // std::is_same_v, std::integral_constant
 // djinterp
 #include "fixed_string_tests.hpp"  // the suite's declarations
 

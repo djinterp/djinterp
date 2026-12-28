@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests_detection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "carrier_tests.hpp"  // the suite's declarations
@@ -30,7 +30,8 @@ bool tests_carrier_is_type_carrier()
     static_assert(is_type_carrier<type_t<void>>::value, "type_t<void>");
     static_assert(is_type_carrier<const type_t<int>>::value, "const carrier");
     static_assert(is_type_carrier<type_t<int>&>::value, "reference carrier");
-    static_assert(is_type_carrier<const type_t<int>&>::value, "const-ref carrier");
+    static_assert(is_type_carrier<const type_t<int>&>::value,
+                  "const-ref carrier");
 
     D_CR_CHECK(is_type_carrier_v<type_t<int>>        == true);
     D_CR_CHECK(is_type_carrier_v<const type_t<int>&> == true);
@@ -83,7 +84,8 @@ bool tests_carrier_is_value_carrier()
     static_assert(is_value_carrier<val_t<color::green>>::value, "val_t<enum>");
     static_assert(is_value_carrier<const val_t<5>>::value, "const carrier");
     static_assert(is_value_carrier<val_t<5>&>::value, "reference carrier");
-    static_assert(is_value_carrier<const val_t<5>&>::value, "const-ref carrier");
+    static_assert(is_value_carrier<const val_t<5>&>::value,
+                  "const-ref carrier");
 
     D_CR_CHECK(is_value_carrier_v<val_t<5>>        == true);
     D_CR_CHECK(is_value_carrier_v<const val_t<5>&> == true);
@@ -151,7 +153,8 @@ bool tests_carrier_is_carrier_accepts_value()
     static_assert(is_carrier<val_t<5>>::value, "value carrier");
     static_assert(!is_type_carrier<val_t<5>>::value,
                   "first disjunct is false for a value carrier");
-    static_assert(is_carrier<const val_t<5>&>::value, "const-ref value carrier");
+    static_assert(is_carrier<const val_t<5>&>::value,
+                  "const-ref value carrier");
 
     D_CR_CHECK(is_carrier_v<val_t<5>> == true);
 

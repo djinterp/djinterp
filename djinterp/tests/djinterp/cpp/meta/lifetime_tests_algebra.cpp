@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_algebra.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::strcmp
 // djinterp
 #include "lifetime_tests.hpp"  // the suite's declarations
 
@@ -64,7 +67,8 @@ bool tests_algebra_meet_is_bitwise_and()
     }
 
     // representative cases
-    D_LT_CHECK(lifetime_meet(DLifetime::both, DLifetime::runtime) == DLifetime::runtime);
+    D_LT_CHECK(lifetime_meet(DLifetime::both,
+                             DLifetime::runtime) == DLifetime::runtime);
     D_LT_CHECK(lifetime_meet(DLifetime::compile_time, DLifetime::runtime) ==
                DLifetime::none);
 
@@ -102,7 +106,8 @@ bool tests_algebra_join_is_bitwise_or()
 
     D_LT_CHECK(lifetime_join(DLifetime::compile_time, DLifetime::runtime) ==
                DLifetime::both);
-    D_LT_CHECK(lifetime_join(DLifetime::none, DLifetime::runtime) == DLifetime::runtime);
+    D_LT_CHECK(lifetime_join(DLifetime::none,
+                             DLifetime::runtime) == DLifetime::runtime);
 
     static_assert(lifetime_join(DLifetime::compile_time, DLifetime::runtime) ==
                       DLifetime::both,
@@ -191,7 +196,8 @@ bool tests_algebra_make_lifetime_from_stage_facts()
     D_LT_CHECK(make_lifetime(false, true) == DLifetime::runtime);
     D_LT_CHECK(make_lifetime(false, false) == DLifetime::none);
 
-    static_assert(make_lifetime(true, true) == DLifetime::both, "make_lifetime constexpr");
+    static_assert(make_lifetime(true, true) == DLifetime::both,
+                  "make_lifetime constexpr");
 
     return true;
 }
@@ -200,7 +206,8 @@ bool tests_algebra_make_lifetime_from_stage_facts()
 tests_algebra_stage_predicates
   is_compile_time / is_runtime / is_both / is_none report stage membership.
   Tests the following:
-  - is_compile_time is true for compile_time and both, false for runtime and none
+  - is_compile_time is true for compile_time and both, false for runtime and
+    none
   - is_runtime is true for runtime and both, false for compile_time and none
   - is_both is true only for both
   - is_none is true only for none
@@ -271,7 +278,8 @@ tests_algebra_lifetime_name_spellings
 bool tests_algebra_lifetime_name_spellings()
 {
     D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::both), "both") == 0);
-    D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::compile_time), "compile_time") == 0);
+    D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::compile_time),
+                           "compile_time") == 0);
     D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::runtime), "runtime") == 0);
     D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::none), "none") == 0);
 

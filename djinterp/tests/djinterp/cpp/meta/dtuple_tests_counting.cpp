@@ -34,9 +34,13 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_counting.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>        // std::array
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same
 // djinterp
 #include "./dtuple_tests.hpp"  // the suite's declarations
 
@@ -46,9 +50,10 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-// =========================================================================
-// I.   TUPLE_COUNT_TYPE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  TUPLE_COUNT_TYPE  (compile-time)
+//==============================================================================
 
 // empty input - helper's base case
 static_assert(tuple_count_type<int, std::tuple<>>::value == 0,
@@ -71,17 +76,22 @@ static_assert(tuple_count_type<float, int, char>::value == 0,
               "tuple_count_type<float, int, char>::value should be 0");
 
 // multi-element tuple-shape
-static_assert(tuple_count_type<int, std::tuple<int, char, int>>::value == 2,
-              "tuple_count_type<int, std::tuple<int, char, int>>::value should be 2");
-static_assert(tuple_count_type<int, std::tuple<int, int, int, int, int>>::value == 5,
+static_assert(
+    tuple_count_type<int, std::tuple<int, char, int>>::value == 2,
+    "tuple_count_type<int, std::tuple<int, char, int>>::value should be 2");
+static_assert(tuple_count_type<int,
+                               std::tuple<int, int, int, int, int>>::value == 5,
               "tuple_count_type<int, std::tuple<5 ints>>::value should be 5");
-static_assert(tuple_count_type<float, std::tuple<int, char, double>>::value == 0,
+static_assert(tuple_count_type<float,
+                               std::tuple<int, char, double>>::value == 0,
               "tuple_count_type<float, std::tuple<int, char, double>>::value should be 0");
 
 // type identity is strict: cv and ref qualifiers DO change identity
-static_assert(tuple_count_type<int, std::tuple<int, const int, int&>>::value == 1,
+static_assert(tuple_count_type<int,
+                               std::tuple<int, const int, int&>>::value == 1,
               "tuple_count_type counts only the bare int (cv/ref differ)");
-static_assert(tuple_count_type<const int, std::tuple<int, const int, int>>::value == 1,
+static_assert(tuple_count_type<const int,
+                               std::tuple<int, const int, int>>::value == 1,
               "tuple_count_type counts only the const int");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -91,48 +101,65 @@ static_assert(tuple_count_type<const int, std::tuple<int, const int, int>>::valu
                   "tuple_count_type_v: empty -> 0");
 #endif
 
-// =========================================================================
-// II.  TUPLE_COUNT_AND_REMOVE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  TUPLE_COUNT_AND_REMOVE  (compile-time)
+//==============================================================================
 
 // empty input - count 0, filtered tuple empty
 static_assert(DTupleCountAndRemove<int, std::tuple<>>::value == 0,
               "tuple_count_and_remove<int, std::tuple<>>::value should be 0");
-static_assert(std::is_same<typename DTupleCountAndRemove<int, std::tuple<>>::type,
-                           std::tuple<>>::value,
-              "tuple_count_and_remove<int, std::tuple<>>::type should be std::tuple<>");
+static_assert(
+    std::is_same<typename DTupleCountAndRemove<int, std::tuple<>>::type,
+                 std::tuple<>>::value,
+    "tuple_count_and_remove<int, std::tuple<>>::type should be std::tuple<>");
 
 // no matches in a non-empty input
 static_assert(DTupleCountAndRemove<float, int, char>::value == 0,
               "tuple_count_and_remove<float, int, char>::value should be 0");
-static_assert(std::is_same<typename DTupleCountAndRemove<float, int, char>::type,
-                           std::tuple<int, char>>::value,
-              "tuple_count_and_remove<float, int, char>::type should preserve order int, char");
+static_assert(
+    std::is_same<typename DTupleCountAndRemove<float, int, char>::type,
+                 std::tuple<int, char>>::value,
+    "tuple_count_and_remove<float, int, char>::type should preserve order int, char");
 
 // all match
 static_assert(DTupleCountAndRemove<int, int, int, int>::value == 3,
               "tuple_count_and_remove<int, int, int, int>::value should be 3");
-static_assert(std::is_same<typename DTupleCountAndRemove<int, int, int, int>::type,
-                           std::tuple<>>::value,
-              "tuple_count_and_remove<int, int, int, int>::type should be empty");
+static_assert(
+    std::is_same<typename DTupleCountAndRemove<int, int, int, int>::type,
+                 std::tuple<>>::value,
+    "tuple_count_and_remove<int, int, int, int>::type should be empty");
 
 // mixed - counted matches, kept the rest IN ORDER
 static_assert(DTupleCountAndRemove<int, int, char, int>::value == 2,
               "tuple_count_and_remove<int, int, char, int>::value should be 2");
-static_assert(std::is_same<typename DTupleCountAndRemove<int, int, char, int>::type,
-                           std::tuple<char>>::value,
-              "tuple_count_and_remove<int, int, char, int>::type should be std::tuple<char>");
-static_assert(DTupleCountAndRemove<int, char, int, char, int, float>::value == 2,
+static_assert(
+    std::is_same<typename DTupleCountAndRemove<int, int, char, int>::type,
+                 std::tuple<char>>::value,
+    "tuple_count_and_remove<int, int, char, int>::type should be std::tuple<char>");
+static_assert(DTupleCountAndRemove<int,
+                                   char,
+                                   int,
+                                   char,
+                                   int,
+                                   float>::value == 2,
               "tuple_count_and_remove<int, char, int, char, int, float>::value should be 2");
-static_assert(std::is_same<typename DTupleCountAndRemove<int,
-                                                             char, int, char, int, float>::type,
-                           std::tuple<char, char, float>>::value,
-              "tuple_count_and_remove<int, char, int, char, int, float>::type should preserve relative order");
+static_assert(
+    std::is_same<typename DTupleCountAndRemove<int,
+                                               char,
+                                               int,
+                                               char,
+                                               int,
+                                               float>::type,
+                 std::tuple<char, char, float>>::value,
+    "tuple_count_and_remove<int, char, int, char, int, float>::type should preserve relative order");
 
 // tuple-shape inputs work identically
 static_assert(DTupleCountAndRemove<int, std::tuple<int, char, int>>::value == 2,
               "tuple_count_and_remove tuple-shape value");
-static_assert(std::is_same<typename DTupleCountAndRemove<int, std::tuple<int, char, int>>::type,
+static_assert(std::is_same<typename DTupleCountAndRemove<
+                                        int,
+                                        std::tuple<int, char, int>>::type,
                            std::tuple<char>>::value,
               "tuple_count_and_remove tuple-shape type");
 
@@ -140,71 +167,88 @@ static_assert(std::is_same<typename DTupleCountAndRemove<int, std::tuple<int, ch
 // NOT the same as the bare type
 static_assert(DTupleCountAndRemove<int, int, const int, int&>::value == 1,
               "tuple_count_and_remove<int, ...>: cv/ref variants not counted");
-static_assert(std::is_same<typename DTupleCountAndRemove<int, int, const int, int&>::type,
-                           std::tuple<const int, int&>>::value,
-              "tuple_count_and_remove<int, ...>: cv/ref variants kept in remainder");
+static_assert(
+    std::is_same<typename DTupleCountAndRemove<int, int, const int, int&>::type,
+                 std::tuple<const int, int&>>::value,
+    "tuple_count_and_remove<int, ...>: cv/ref variants kept in remainder");
 
 // alias and value-helper consistency
-static_assert(std::is_same<tuple_count_and_remove_t<int, std::tuple<int, char, int>>,
+static_assert(std::is_same<tuple_count_and_remove_t<int,
+                                                    std::tuple<int, char, int>>,
                            std::tuple<char>>::value,
               "tuple_count_and_remove_t: alias");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(tuple_count_and_remove_v<int, std::tuple<int, char, int>> == 2,
+    static_assert(tuple_count_and_remove_v<int,
+                                           std::tuple<int, char, int>> == 2,
                   "tuple_count_and_remove_v: matches ::value");
 #endif
 
-// =========================================================================
-// III. TUPLE_CONSOLIDATE_TYPES  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  TUPLE_CONSOLIDATE_TYPES  (compile-time)
+//==============================================================================
 
 // empty input - helper's empty case
-static_assert(std::is_same<typename tuple_consolidate_types<>::type, std::tuple<>>::value,
-              "tuple_consolidate_types<>::type should be std::tuple<>");
-static_assert(std::is_same<typename tuple_consolidate_types<std::tuple<>>::type,
+static_assert(std::is_same<typename tuple_consolidate_types<>::type,
                            std::tuple<>>::value,
-              "tuple_consolidate_types<std::tuple<>>::type should be std::tuple<>");
+              "tuple_consolidate_types<>::type should be std::tuple<>");
+static_assert(
+    std::is_same<typename tuple_consolidate_types<std::tuple<>>::type,
+                 std::tuple<>>::value,
+    "tuple_consolidate_types<std::tuple<>>::type should be std::tuple<>");
 
 // all-unique input - everything stays as its own element
-static_assert(std::is_same<typename tuple_consolidate_types<int, char, float>::type,
-                           std::tuple<int, char, float>>::value,
-              "tuple_consolidate_types<int, char, float>::type should be std::tuple<int, char, float>");
-static_assert(std::is_same<typename tuple_consolidate_types<std::tuple<int, char, float>>::type,
-                           std::tuple<int, char, float>>::value,
-              "tuple_consolidate_types<tuple<int, char, float>>::type should be std::tuple<int, char, float>");
+static_assert(
+    std::is_same<typename tuple_consolidate_types<int, char, float>::type,
+                 std::tuple<int, char, float>>::value,
+    "tuple_consolidate_types<int, char, float>::type should be std::tuple<int, char, float>");
+static_assert(
+    std::is_same<typename tuple_consolidate_types<
+                              std::tuple<int, char, float>>::type,
+                 std::tuple<int, char, float>>::value,
+    "tuple_consolidate_types<tuple<int, char, float>>::type should be std::tuple<int, char, float>");
 
 // single duplicate group - becomes std::array<T, N>
 static_assert(std::is_same<typename tuple_consolidate_types<int, int>::type,
                            std::tuple<std::array<int, 2>>>::value,
               "tuple_consolidate_types<int, int>::type should be std::tuple<std::array<int, 2>>");
-static_assert(std::is_same<typename tuple_consolidate_types<int, int, int>::type,
-                           std::tuple<std::array<int, 3>>>::value,
-              "tuple_consolidate_types<int, int, int>::type should be std::tuple<std::array<int, 3>>");
+static_assert(
+    std::is_same<typename tuple_consolidate_types<int, int, int>::type,
+                 std::tuple<std::array<int, 3>>>::value,
+    "tuple_consolidate_types<int, int, int>::type should be std::tuple<std::array<int, 3>>");
 
 // multiple duplicate groups
-static_assert(std::is_same<typename tuple_consolidate_types<int, char, int, char>::type,
-                           std::tuple<std::array<int, 2>, std::array<char, 2>>>::value,
-              "tuple_consolidate_types<int, char, int, char>::type should consolidate both groups");
-static_assert(std::is_same<typename tuple_consolidate_types<int, char, int, char, int>::type,
-                           std::tuple<std::array<int, 3>, std::array<char, 2>>>::value,
-              "tuple_consolidate_types<int, char, int, char, int>::type should yield std::array<int, 3>, std::array<char, 2>");
+static_assert(
+    std::is_same<typename tuple_consolidate_types<int, char, int, char>::type,
+                 std::tuple<std::array<int, 2>, std::array<char, 2>>>::value,
+    "tuple_consolidate_types<int, char, int, char>::type should consolidate both groups");
+static_assert(
+    std::is_same<
+        typename tuple_consolidate_types<int, char, int, char, int>::type,
+        std::tuple<std::array<int, 3>, std::array<char, 2>>>::value,
+    "tuple_consolidate_types<int, char, int, char, int>::type should yield std::array<int, 3>, std::array<char, 2>");
 
 // mixed unique + duplicate - order based on first appearance
-static_assert(std::is_same<typename tuple_consolidate_types<int, char, int, float>::type,
-                           std::tuple<std::array<int, 2>, char, float>>::value,
-              "tuple_consolidate_types<int, char, int, float>::type should be std::tuple<std::array<int, 2>, char, float>");
-static_assert(std::is_same<typename tuple_consolidate_types<float, int, int, char, int>::type,
-                           std::tuple<float, std::array<int, 3>, char>>::value,
-              "tuple_consolidate_types<float, int, int, char, int>::type should be std::tuple<float, std::array<int, 3>, char>");
+static_assert(
+    std::is_same<typename tuple_consolidate_types<int, char, int, float>::type,
+                 std::tuple<std::array<int, 2>, char, float>>::value,
+    "tuple_consolidate_types<int, char, int, float>::type should be std::tuple<std::array<int, 2>, char, float>");
+static_assert(
+    std::is_same<
+        typename tuple_consolidate_types<float, int, int, char, int>::type,
+        std::tuple<float, std::array<int, 3>, char>>::value,
+    "tuple_consolidate_types<float, int, int, char, int>::type should be std::tuple<float, std::array<int, 3>, char>");
 
 // alias consistency
 static_assert(std::is_same<tuple_consolidate_types_t<int, int, char>,
                            std::tuple<std::array<int, 2>, char>>::value,
               "tuple_consolidate_types_t: alias");
 
-// =========================================================================
-// IV.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 4.  RUNTIME DRIVER
+//==============================================================================
 
 bool dtuple_tests_counting_all()
 {
@@ -248,9 +292,14 @@ bool dtuple_tests_counting_all()
         std::is_same<typename DTupleCountAndRemove<int, int, char, int>::type,
                      std::tuple<char>>::value,
         "tuple_count_and_remove: remaining element is char");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<typename DTupleCountAndRemove<int,
-                                                      char, int, char, int, float>::type,
+                                                   char,
+                                                   int,
+                                                   char,
+                                                   int,
+                                                   float>::type,
                      std::tuple<char, char, float>>::value,
         "tuple_count_and_remove: preserves relative order of remainder");
     record_assertion(verdict,
@@ -263,7 +312,8 @@ bool dtuple_tests_counting_all()
 
     // ---- tuple_consolidate_types ----
     record_assertion(verdict,
-        std::is_same<typename tuple_consolidate_types<>::type, std::tuple<>>::value,
+        std::is_same<typename tuple_consolidate_types<>::type,
+                     std::tuple<>>::value,
         "tuple_consolidate_types: empty pack -> empty tuple");
     record_assertion(verdict,
         std::is_same<typename tuple_consolidate_types<int, char, float>::type,
@@ -278,11 +328,20 @@ bool dtuple_tests_counting_all()
                      std::tuple<std::array<int, 3>>>::value,
         "tuple_consolidate_types: three equal types -> std::array<_, 3>");
     record_assertion(verdict,
-        std::is_same<typename tuple_consolidate_types<int, char, int, char, int>::type,
-                     std::tuple<std::array<int, 3>, std::array<char, 2>>>::value,
+        std::is_same<typename tuple_consolidate_types<int,
+                                                      char,
+                                                      int,
+                                                      char,
+                                                      int>::type,
+                     std::tuple<std::array<int, 3>,
+                                std::array<char, 2>>>::value,
         "tuple_consolidate_types: two groups consolidated");
     record_assertion(verdict,
-        std::is_same<typename tuple_consolidate_types<float, int, int, char, int>::type,
+        std::is_same<typename tuple_consolidate_types<float,
+                                                      int,
+                                                      int,
+                                                      char,
+                                                      int>::type,
                      std::tuple<float, std::array<int, 3>, char>>::value,
         "tuple_consolidate_types: order is first-appearance order");
     record_assertion(verdict,

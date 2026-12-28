@@ -48,8 +48,11 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_member.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
@@ -115,9 +118,10 @@ struct unrelated_t {};
 
 }  // namespace
 
-// =========================================================================
-// I.   D_TYPE_TRAIT_HAS_METHOD  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  D_TYPE_TRAIT_HAS_METHOD  (compile-time)
+//==============================================================================
 //   D_TYPE_TRAIT_HAS_METHOD probes `_Type::METHOD(_Type::value_type{})`,
 // requiring both a `value_type` typedef AND a callable method.
 
@@ -139,9 +143,10 @@ static_assert(has_push_back<int>::value == false,
                   "D_TYPE_TRAIT_HAS_METHOD _v alias (false case)");
 #endif
 
-// =========================================================================
-// II.  D_TYPE_TRAIT_HAS_METHOD_ARGS  (compile-time, single-arg form only)
-// =========================================================================
+
+//==============================================================================
+// 2.  D_TYPE_TRAIT_HAS_METHOD_ARGS  (compile-time, single-arg form only)
+//==============================================================================
 //   Detects a method callable with the supplied argument type list,
 // independent of a `value_type` typedef.  This macro is broken in the
 // multi-arg form (see file header); only single-arg cases are exercised
@@ -169,9 +174,10 @@ static_assert(has_erase_unrelated<DContainerLike>::value == false,
                   "D_TYPE_TRAIT_HAS_METHOD_ARGS _v alias (false)");
 #endif
 
-// =========================================================================
-// III. D_TYPE_TRAIT_HAS_TYPE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  D_TYPE_TRAIT_HAS_TYPE  (compile-time)
+//==============================================================================
 
 D_TYPE_TRAIT_HAS_TYPE(has_value_type_alias, value_type)
 
@@ -206,9 +212,10 @@ static_assert(has_element_t_alias<has_value_type_no_methods>::value == false,
                   "D_TYPE_TRAIT_HAS_TYPE _v alias (false)");
 #endif
 
-// =========================================================================
-// IV.  D_TYPE_TRAIT_HAS_STATIC_MEMBER  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  D_TYPE_TRAIT_HAS_STATIC_MEMBER  (compile-time)
+//==============================================================================
 //   Detection via `decltype(_Type::MEMBER_NAME)`. Per the macro comments,
 // only validates that the name resolves at class scope - does not
 // constrain the member type.
@@ -229,9 +236,10 @@ static_assert(has_magic_static<int>::value == false,
                   "D_TYPE_TRAIT_HAS_STATIC_MEMBER _v alias (false)");
 #endif
 
-// =========================================================================
-// V.   D_TYPE_TRAIT_MEMBER_TYPE_OR  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  D_TYPE_TRAIT_MEMBER_TYPE_OR  (compile-time)
+//==============================================================================
 //   NEW COVERAGE.  This macro is a distinct shape from the boolean HAS_*
 // family: instead of a true/false trait it emits a TYPE-producing trait
 // `TRAIT<_Type>` whose `::type` is `clean_t<_Type>::MEMBER` when that
@@ -265,14 +273,15 @@ static_assert(std::is_same<typename value_type_or_void<DContainerLike>::type,
 static_assert(std::is_same<typename value_type_or_void<DBareClass>::type,
                            void>::value,
               "MEMBER_TYPE_OR: value_type absent -> fall-back (void)");
-static_assert(std::is_same<typename value_type_or_void<int>::type,
-                           void>::value,
-              "MEMBER_TYPE_OR: builtin int has no ::value_type -> fall-back (void)");
+static_assert(
+    std::is_same<typename value_type_or_void<int>::type, void>::value,
+    "MEMBER_TYPE_OR: builtin int has no ::value_type -> fall-back (void)");
 
 // cv / ref are stripped before the probe (clean_t)
-static_assert(std::is_same<typename value_type_or_void<const DContainerLike&>::type,
-                           int>::value,
-              "MEMBER_TYPE_OR: const-ref probe strips cv/ref -> agrees with bare (int)");
+static_assert(
+    std::is_same<typename value_type_or_void<const DContainerLike&>::type,
+                 int>::value,
+    "MEMBER_TYPE_OR: const-ref probe strips cv/ref -> agrees with bare (int)");
 
 // the _t alias mirrors ::type
 static_assert(std::is_same<value_type_or_void_t<DContainerLike>, int>::value,
@@ -288,9 +297,10 @@ static_assert(std::is_same<typename value_type_or_long<DContainerLike>::type,
                            int>::value,
               "MEMBER_TYPE_OR: present typedef wins over fall-back");
 
-// =========================================================================
-// VI.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 6.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_macros_member()
 {
@@ -345,10 +355,12 @@ bool type_traits_tests_macros_member()
 
     // ---- MEMBER_TYPE_OR ----
     record_assertion(verdict,
-        std::is_same<typename value_type_or_void<DContainerLike>::type, int>::value,
+        std::is_same<typename value_type_or_void<DContainerLike>::type,
+                     int>::value,
         "D_TYPE_TRAIT_MEMBER_TYPE_OR: value_type present -> extracted");
     record_assertion(verdict,
-        std::is_same<typename value_type_or_void<DBareClass>::type, void>::value,
+        std::is_same<typename value_type_or_void<DBareClass>::type,
+                     void>::value,
         "D_TYPE_TRAIT_MEMBER_TYPE_OR: value_type absent -> fall-back (void)");
     record_assertion(verdict,
         std::is_same<typename value_type_or_void<const DContainerLike&>::type,
@@ -358,7 +370,8 @@ bool type_traits_tests_macros_member()
         std::is_same<value_type_or_void_t<DContainerLike>, int>::value,
         "D_TYPE_TRAIT_MEMBER_TYPE_OR: _t alias yields extracted type");
     record_assertion(verdict,
-        std::is_same<typename value_type_or_long<DBareClass>::type, long>::value,
+        std::is_same<typename value_type_or_long<DBareClass>::type,
+                     long>::value,
         "D_TYPE_TRAIT_MEMBER_TYPE_OR: distinct fall-back honored (long)");
 
     return verdict;

@@ -1,12 +1,13 @@
 /*******************************************************************************
 * djinterp [meta]                                     byte_size_tests_public.cpp
 *
-*   Section V of byte_size.hpp: the public functions dynamic_byte_size and
+*   Section 5 of byte_size.hpp: the public functions dynamic_byte_size and
 * total_byte_size, viewed as a whole rather than by internal branch.
 *
 *   Checks:
-*     - the defining identity total_byte_size == static_byte_size + dynamic_byte_size,
-*       across contiguous / node / static / nested containers;
+*     - the defining identity total_byte_size == static_byte_size +
+*       dynamic_byte_size, across contiguous / node / static / nested
+*       containers;
 *     - a static-sited container's total equals its (exact) static size, its
 *       dynamic being zero;
 *     - const-qualified inputs are accepted and give the same figures (the
@@ -18,9 +19,16 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_public.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>         // std::array
+#include <cstddef>       // std::size_t
+#include <forward_list>  // std::forward_list
+#include <list>          // std::list
+#include <string>        // std::string
+#include <vector>        // std::vector
 // djinterp
 #include "byte_size_tests.hpp"  // the suite's declarations
 
@@ -30,21 +38,25 @@ NS_TESTING
 
 using namespace byte_size_test_types;
 
-// =========================================================================
-// I.   total == static + dynamic
-// =========================================================================
+
+//==============================================================================
+// 1.  total == static + dynamic
+//==============================================================================
 
 bool tests_byte_size_total_identity()
 {
     bool _ok = true;
 
     std::vector<int> v{1, 2, 3, 4, 5};
-    _ok = _ok && (total_byte_size(v)
-               == static_byte_size<std::vector<int>>::value + dynamic_byte_size(v));
+    _ok =
+        _ok &&
+        (total_byte_size(v) ==
+         static_byte_size<std::vector<int>>::value + dynamic_byte_size(v));
 
     std::list<int> l{1, 2, 3};
-    _ok = _ok && (total_byte_size(l)
-               == static_byte_size<std::list<int>>::value + dynamic_byte_size(l));
+    _ok =
+        _ok && (total_byte_size(l) ==
+                static_byte_size<std::list<int>>::value + dynamic_byte_size(l));
 
     std::forward_list<int> fl{1, 2, 3, 4};
     _ok = _ok && (total_byte_size(fl)
@@ -62,9 +74,10 @@ bool tests_byte_size_total_identity()
     return _ok;
 }
 
-// =========================================================================
-// II.  STATIC-SITED: total == exact static, dynamic == 0
-// =========================================================================
+
+//==============================================================================
+// 2.  STATIC-SITED: total == exact static, dynamic == 0
+//==============================================================================
 
 bool tests_byte_size_total_static_sited()
 {
@@ -72,7 +85,9 @@ bool tests_byte_size_total_static_sited()
 
     std::array<int, 10> a{};
     _ok = _ok && (dynamic_byte_size(a) == 0u);
-    _ok = _ok && (total_byte_size(a) == static_byte_size<std::array<int, 10>>::value);
+    _ok =
+        _ok && (total_byte_size(a) == static_byte_size<std::array<int,
+                                                                  10>>::value);
     _ok = _ok && (total_byte_size(a) == sizeof(std::array<int, 10>));
 
     inline_bag<double, 5> bag{};
@@ -82,9 +97,10 @@ bool tests_byte_size_total_static_sited()
     return _ok;
 }
 
-// =========================================================================
-// III. CONST-QUALIFIED INPUTS
-// =========================================================================
+
+//==============================================================================
+// 3.  CONST-QUALIFIED INPUTS
+//==============================================================================
 
 bool tests_byte_size_total_const_input()
 {
@@ -92,8 +108,10 @@ bool tests_byte_size_total_const_input()
 
     const std::vector<int> cv{1, 2, 3, 4};
     _ok = _ok && (dynamic_byte_size(cv) == cv.capacity() * sizeof(int));
-    _ok = _ok && (total_byte_size(cv)
-               == static_byte_size<std::vector<int>>::value + dynamic_byte_size(cv));
+    _ok =
+        _ok &&
+        (total_byte_size(cv) ==
+         static_byte_size<std::vector<int>>::value + dynamic_byte_size(cv));
 
     const std::vector<std::vector<int>> cvv{{1, 2}, {3, 4, 5}};
     {
@@ -108,9 +126,10 @@ bool tests_byte_size_total_const_input()
     return _ok;
 }
 
-// =========================================================================
-// IV.  INTEGRATION SANITY
-// =========================================================================
+
+//==============================================================================
+// 4.  INTEGRATION SANITY
+//==============================================================================
 
 bool tests_byte_size_integration()
 {
@@ -118,18 +137,22 @@ bool tests_byte_size_integration()
 
     // total is never below the exact static part
     std::vector<int> v(100, 7);
-    _ok = _ok && (total_byte_size(v) >= static_byte_size<std::vector<int>>::value);
+    _ok = _ok && (total_byte_size(v) >=
+                  static_byte_size<std::vector<int>>::value);
 
     std::list<std::string> ls{std::string("x"), std::string("y")};
-    _ok = _ok && (total_byte_size(ls) >= static_byte_size<std::list<std::string>>::value);
+    _ok = _ok && (total_byte_size(ls) >=
+                  static_byte_size<std::list<std::string>>::value);
 
     std::array<int, 8> a{};
-    _ok = _ok && (total_byte_size(a) >= static_byte_size<std::array<int, 8>>::value);
+    _ok = _ok && (total_byte_size(a) >= static_byte_size<std::array<int,
+                                                                    8>>::value);
 
     // a populated dynamic container's total strictly exceeds its static part
     // once it holds a nonzero capacity of nonzero-size cells
     _ok = _ok && (v.capacity() > 0);
-    _ok = _ok && (total_byte_size(v) > static_byte_size<std::vector<int>>::value);
+    _ok =
+        _ok && (total_byte_size(v) > static_byte_size<std::vector<int>>::value);
 
     return _ok;
 }

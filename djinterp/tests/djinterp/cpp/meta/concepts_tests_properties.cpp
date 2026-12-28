@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_properties.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -52,17 +52,17 @@ bool concepts_tests_properties()
     DT_CONCEPT    (is_const_c<const volatile int>);
     DT_CONCEPT    (is_const_c<int* const>);                // top-level const
     DT_NOT_CONCEPT(is_const_c<int>);
-    DT_NOT_CONCEPT(is_const_c<const int*>);                // pointer-to-const
-    DT_NOT_CONCEPT(is_const_c<const int&>);                // ref-to-const
-    DT_NOT_CONCEPT(is_const_c<volatile int>);              // volatile, not const
+    DT_NOT_CONCEPT(is_const_c<const int*>);    // pointer-to-const
+    DT_NOT_CONCEPT(is_const_c<const int&>);    // ref-to-const
+    DT_NOT_CONCEPT(is_const_c<volatile int>);  // volatile, not const
 
     // is_volatile_c
     DT_CONCEPT    (is_volatile_c<volatile int>);
     DT_CONCEPT    (is_volatile_c<const volatile int>);
     DT_CONCEPT    (is_volatile_c<int* volatile>);          // top-level volatile
     DT_NOT_CONCEPT(is_volatile_c<int>);
-    DT_NOT_CONCEPT(is_volatile_c<volatile int*>);          // pointer-to-volatile
-    DT_NOT_CONCEPT(is_volatile_c<const int>);              // const, not volatile
+    DT_NOT_CONCEPT(is_volatile_c<volatile int*>);  // pointer-to-volatile
+    DT_NOT_CONCEPT(is_volatile_c<const int>);      // const, not volatile
 
     // -------------------------------------------------------------------
     // Triviality concepts
@@ -73,7 +73,8 @@ bool concepts_tests_properties()
     DT_CONCEPT    (is_trivial_c<trivial_class>);
     DT_CONCEPT    (is_trivial_c<empty_class>);
     DT_NOT_CONCEPT(is_trivial_c<nontrivial_class>);
-    DT_NOT_CONCEPT(is_trivial_c<polymorphic_class>);       // virtuals defeat triviality
+    // virtuals defeat triviality
+    DT_NOT_CONCEPT(is_trivial_c<polymorphic_class>);
 
     // is_trivially_copyable_c
     DT_CONCEPT    (is_trivially_copyable_c<int>);
@@ -100,8 +101,9 @@ bool concepts_tests_properties()
     // and standard_layout, no more and no less
     DT_CONCEPT(pod_type<int> ==
               (is_trivial_c<int> && is_standard_layout_c<int>));
-    DT_CONCEPT(pod_type<trivial_class> ==
-              (is_trivial_c<trivial_class> && is_standard_layout_c<trivial_class>));
+    DT_CONCEPT(
+        pod_type<trivial_class> == (is_trivial_c<trivial_class> &&
+                                    is_standard_layout_c<trivial_class>));
     DT_CONCEPT(pod_type<polymorphic_class> ==
               (is_trivial_c<polymorphic_class> && is_standard_layout_c<polymorphic_class>));
 
@@ -117,19 +119,22 @@ bool concepts_tests_properties()
 
     // is_polymorphic_c
     DT_CONCEPT    (is_polymorphic_c<polymorphic_class>);
-    DT_CONCEPT    (is_polymorphic_c<abstract_class>);      // abstract IS polymorphic
+    // abstract IS polymorphic
+    DT_CONCEPT    (is_polymorphic_c<abstract_class>);
     DT_NOT_CONCEPT(is_polymorphic_c<empty_class>);
     DT_NOT_CONCEPT(is_polymorphic_c<trivial_class>);
     DT_NOT_CONCEPT(is_polymorphic_c<int>);
 
     // is_abstract_c
     DT_CONCEPT    (is_abstract_c<abstract_class>);
-    DT_NOT_CONCEPT(is_abstract_c<polymorphic_class>);      // virtuals but not pure
+    // virtuals but not pure
+    DT_NOT_CONCEPT(is_abstract_c<polymorphic_class>);
     DT_NOT_CONCEPT(is_abstract_c<empty_class>);
     DT_NOT_CONCEPT(is_abstract_c<int>);
 
     //   structural invariant: abstract implies polymorphic
-    DT_CONCEPT(!is_abstract_c<abstract_class> || is_polymorphic_c<abstract_class>);
+    DT_CONCEPT(!is_abstract_c<abstract_class> ||
+               is_polymorphic_c<abstract_class>);
 
     // is_final_c
     DT_CONCEPT    (is_final_c<final_class>);
@@ -140,9 +145,12 @@ bool concepts_tests_properties()
     DT_CONCEPT    (is_aggregate_c<aggregate_class>);
     DT_CONCEPT    (is_aggregate_c<trivial_class>);         // also an aggregate
     DT_CONCEPT    (is_aggregate_c<empty_class>);           // empty is aggregate
-    DT_CONCEPT    (is_aggregate_c<int[5]>);                // arrays are aggregates
-    DT_NOT_CONCEPT(is_aggregate_c<polymorphic_class>);     // virtuals defeat aggregate
-    DT_NOT_CONCEPT(is_aggregate_c<int>);                   // scalars are not aggregates
+    // arrays are aggregates
+    DT_CONCEPT    (is_aggregate_c<int[5]>);
+    // virtuals defeat aggregate
+    DT_NOT_CONCEPT(is_aggregate_c<polymorphic_class>);
+    // scalars are not aggregates
+    DT_NOT_CONCEPT(is_aggregate_c<int>);
 
     return verdict;
 }

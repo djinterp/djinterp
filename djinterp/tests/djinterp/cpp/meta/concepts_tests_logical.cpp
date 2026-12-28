@@ -30,9 +30,11 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_logical.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::true_type, std::false_type
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
 
@@ -116,8 +118,8 @@ bool concepts_tests_logical()
     DT_NOT_CONCEPT((exactly_one_of<DTT, DTT, DTT>));
 
     //   the critical divergence vs xor_of
-    DT_CONCEPT    ((exactly_one_of<DTT, DTF, DTF, DTF>));        // one-hot TRUE
-    DT_NOT_CONCEPT((exactly_one_of<DTT, DTF, DTT, DTF>));        // one-hot FALSE
+    DT_CONCEPT    ((exactly_one_of<DTT, DTF, DTF, DTF>));  // one-hot TRUE
+    DT_NOT_CONCEPT((exactly_one_of<DTT, DTF, DTT, DTF>));  // one-hot FALSE
 
     // -------------------------------------------------------------------
     // xor_of - cumulative pairwise XOR (new concept; parallels
@@ -144,14 +146,14 @@ bool concepts_tests_logical()
     DT_NOT_CONCEPT((xor_of<DTF, DTF>));                        //  F XOR F  = F
 
     //   3 args - (B1 XOR B2) AND xor_of<[B3]> = (B1 XOR B2) AND B3
-    DT_CONCEPT    ((xor_of<DTT, DTF, DTT>));                    // (T!=F) && T  = T
-    DT_CONCEPT    ((xor_of<DTF, DTT, DTT>));                    // (F!=T) && T  = T
-    DT_NOT_CONCEPT((xor_of<DTT, DTF, DTF>));                    // (T!=F) && F  = F
-    DT_NOT_CONCEPT((xor_of<DTF, DTT, DTF>));                    // (F!=T) && F  = F
-    DT_NOT_CONCEPT((xor_of<DTT, DTT, DTT>));                    // (T!=T) && T  = F
-    DT_NOT_CONCEPT((xor_of<DTF, DTF, DTT>));                    // (F!=F) && T  = F
-    DT_NOT_CONCEPT((xor_of<DTT, DTT, DTF>));                    // (T!=T) && F  = F
-    DT_NOT_CONCEPT((xor_of<DTF, DTF, DTF>));                    // (F!=F) && F  = F
+    DT_CONCEPT    ((xor_of<DTT, DTF, DTT>));  // (T!=F) && T  = T
+    DT_CONCEPT    ((xor_of<DTF, DTT, DTT>));  // (F!=T) && T  = T
+    DT_NOT_CONCEPT((xor_of<DTT, DTF, DTF>));  // (T!=F) && F  = F
+    DT_NOT_CONCEPT((xor_of<DTF, DTT, DTF>));  // (F!=T) && F  = F
+    DT_NOT_CONCEPT((xor_of<DTT, DTT, DTT>));  // (T!=T) && T  = F
+    DT_NOT_CONCEPT((xor_of<DTF, DTF, DTT>));  // (F!=F) && T  = F
+    DT_NOT_CONCEPT((xor_of<DTT, DTT, DTF>));  // (T!=T) && F  = F
+    DT_NOT_CONCEPT((xor_of<DTF, DTF, DTF>));  // (F!=F) && F  = F
 
     //   4 args - (B1 XOR B2) AND xor_of<[B3, B4]> = (B1!=B2) && (B3!=B4)
     DT_CONCEPT    ((xor_of<DTT, DTF, DTT, DTF>));                // T && T  = T
@@ -164,8 +166,10 @@ bool concepts_tests_logical()
 
     //   the critical divergence vs exactly_one_of, completing the
     // commentary at the top of the file
-    DT_NOT_CONCEPT((xor_of<DTT, DTF, DTF, DTF>));                // exactly_one_of: TRUE; xor_of: FALSE
-    DT_CONCEPT    ((xor_of<DTT, DTF, DTT, DTF>));                // exactly_one_of: FALSE; xor_of: TRUE
+    // exactly_one_of: TRUE; xor_of: FALSE
+    DT_NOT_CONCEPT((xor_of<DTT, DTF, DTF, DTF>));
+    // exactly_one_of: FALSE; xor_of: TRUE
+    DT_CONCEPT    ((xor_of<DTT, DTF, DTT, DTF>));
 
     //   shared cases where both agree.  Multi-arg template
     // instantiations need the outer parens; single-arg ones don't.

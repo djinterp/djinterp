@@ -19,16 +19,16 @@
 *        type from container's DOrderingKind, both in one unit.
 *
 * CONTENTS
-*   I.    VALUES   (math_vocabulary_tests_values.cpp)
-*   II.   TRAITS   (math_vocabulary_tests_traits.cpp)
-*   III.  NAMES    (math_vocabulary_tests_names.cpp)
+*   1.  VALUES   (math_vocabulary_tests_values.cpp)
+*   2.  TRAITS   (math_vocabulary_tests_traits.cpp)
+*   3.  NAMES    (math_vocabulary_tests_names.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MATH_VOCABULARY_TESTS_
@@ -91,20 +91,20 @@ bool math_vocabulary_check(
     }                                                                         \
     while (0)
 
-// I.   VALUES   (math_vocabulary_tests_values.cpp)
+// 1.  VALUES   (math_vocabulary_tests_values.cpp)
 bool tests_values_unknown_is_zero_and_default();
 bool tests_values_underlying_types();
 bool tests_values_order_strength_is_a_ladder();
 bool tests_values_sentinels_and_sizes();
 bool tests_values_compile_time_pairs();
 
-// II.  TRAITS   (math_vocabulary_tests_traits.cpp)
+// 2.  TRAITS   (math_vocabulary_tests_traits.cpp)
 bool tests_traits_cardinality();
 bool tests_traits_closure();
 bool tests_traits_algebraic_structure();
 bool tests_traits_relation_property_bits();
 
-// III. NAMES    (math_vocabulary_tests_names.cpp)
+// 3.  NAMES    (math_vocabulary_tests_names.cpp)
 bool tests_names_order_strength_beside_ordering_kind();
 
 #ifdef DTEST_SPEC_MODE

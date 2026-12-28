@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/meta/byte_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -87,11 +87,11 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::false_type, std::true_type
 #include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"     // framework root
-#include "./type_utility.hpp"  // clean_t
-#include "trait_detect.hpp"    // D_VOID_T, D_TYPE_TRAIT_*
+#include "../djinterp.hpp"                                     // framework root
+#include "./type_utility.hpp"                                  // clean_t
+#include "trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_*
 #include "../container/traits/element_relation_traits.hpp"  // element_type_of_t
-#include "../container/traits/iterable_container_traits.hpp"  // descent gate
+#include "../container/traits/iterable_container_traits.hpp"   // descent gate
 #include "../container/iterator/iterator_category_traits.hpp"  // contiguity
 
 

@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/cpp/meta/carrier.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -98,8 +98,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // clean_t
-#include "./trait_detect.hpp"  // D_TYPE_TRAIT_VALUE_BOOL (the canonical _v
-                               // emitter)
+#include "./trait_detect.hpp"  // D_TYPE_TRAIT_VALUE_BOOL (the _v emitter)
 
 
 NS_DJINTERP

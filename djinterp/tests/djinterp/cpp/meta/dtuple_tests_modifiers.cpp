@@ -29,9 +29,12 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_modifiers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same, std::add_const, std::add_pointer
 // djinterp
 #include "./dtuple_tests.hpp"  // the suite's declarations
 
@@ -41,55 +44,65 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-// =========================================================================
-// I.   WRAP_ALL  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 1.  WRAP_ALL  (compile-time)
+//==============================================================================
 
 // empty modifier pack - both the general empty-pack instantiation and
 // the explicit `<>` specialization should resolve to identity.
 static_assert(std::is_same<typename DWrapAll<>::template type<int>, int>::value,
               "wrap_all<>::type<int> should be int (identity)");
-static_assert(std::is_same<typename DWrapAll<>::template type<alpha>, alpha>::value,
+static_assert(std::is_same<typename DWrapAll<>::template type<alpha>,
+                           alpha>::value,
               "wrap_all<>::type<alpha> should be alpha");
 static_assert(std::is_same<typename DWrapAll<>::template type<std::tuple<int>>,
                            std::tuple<int>>::value,
               "wrap_all<>::type<std::tuple<int>> should be std::tuple<int>");
 
 // single modifier - one application
-static_assert(std::is_same<typename DWrapAll<std::add_const>::template type<int>,
-                           const int>::value,
-              "wrap_all<std::add_const>::type<int> should be const int");
-static_assert(std::is_same<typename DWrapAll<std::add_pointer>::template type<int>,
-                           int*>::value,
-              "wrap_all<std::add_pointer>::type<int> should be int*");
-static_assert(std::is_same<typename DWrapAll<std::add_volatile>::template type<int>,
-                           volatile int>::value,
-              "wrap_all<std::add_volatile>::type<int> should be volatile int");
+static_assert(
+    std::is_same<typename DWrapAll<std::add_const>::template type<int>,
+                 const int>::value,
+    "wrap_all<std::add_const>::type<int> should be const int");
+static_assert(
+    std::is_same<typename DWrapAll<std::add_pointer>::template type<int>,
+                 int*>::value,
+    "wrap_all<std::add_pointer>::type<int> should be int*");
+static_assert(
+    std::is_same<typename DWrapAll<std::add_volatile>::template type<int>,
+                 volatile int>::value,
+    "wrap_all<std::add_volatile>::type<int> should be volatile int");
 
 // two modifiers - composition is RIGHT-to-LEFT (rightmost is innermost)
-static_assert(std::is_same<typename DWrapAll<std::add_pointer,
-                                             std::add_const>::template type<int>,
-                           const int*>::value,
-              "wrap_all<add_pointer, add_const>::type<int> should be const int* (const applied first, then pointer)");
-static_assert(std::is_same<typename DWrapAll<std::add_const,
-                                             std::add_pointer>::template type<int>,
-                           int* const>::value,
-              "wrap_all<add_const, add_pointer>::type<int> should be int* const (pointer first, then const)");
-static_assert(std::is_same<typename DWrapAll<std::add_pointer,
-                                             std::add_pointer>::template type<int>,
-                           int**>::value,
-              "wrap_all<add_pointer, add_pointer>::type<int> should be int** (pointer twice)");
-static_assert(std::is_same<typename DWrapAll<std::add_lvalue_reference,
-                                             std::add_const>::template type<int>,
-                           const int&>::value,
-              "wrap_all<add_lvalue_reference, add_const>::type<int> should be const int&");
+static_assert(
+    std::is_same<typename DWrapAll<std::add_pointer,
+                                   std::add_const>::template type<int>,
+                 const int*>::value,
+    "wrap_all<add_pointer, add_const>::type<int> should be const int* (const applied first, then pointer)");
+static_assert(
+    std::is_same<typename DWrapAll<std::add_const,
+                                   std::add_pointer>::template type<int>,
+                 int* const>::value,
+    "wrap_all<add_const, add_pointer>::type<int> should be int* const (pointer first, then const)");
+static_assert(
+    std::is_same<typename DWrapAll<std::add_pointer,
+                                   std::add_pointer>::template type<int>,
+                 int**>::value,
+    "wrap_all<add_pointer, add_pointer>::type<int> should be int** (pointer twice)");
+static_assert(
+    std::is_same<typename DWrapAll<std::add_lvalue_reference,
+                                   std::add_const>::template type<int>,
+                 const int&>::value,
+    "wrap_all<add_lvalue_reference, add_const>::type<int> should be const int&");
 
 // three modifiers - composition continues right-to-left
-static_assert(std::is_same<typename DWrapAll<std::add_lvalue_reference,
-                                             std::add_pointer,
-                                             std::add_const>::template type<int>,
-                           const int*&>::value,
-              "wrap_all<add_lvalue_reference, add_pointer, add_const>::type<int> should be const int*&");
+static_assert(
+    std::is_same<typename DWrapAll<std::add_lvalue_reference,
+                                   std::add_pointer,
+                                   std::add_const>::template type<int>,
+                 const int*&>::value,
+    "wrap_all<add_lvalue_reference, add_pointer, add_const>::type<int> should be const int*&");
 
 // wrap_all_t alias
 static_assert(std::is_same<wrap_all_t<int>, int>::value,
@@ -100,95 +113,121 @@ static_assert(std::is_same<wrap_all_t<int, std::add_pointer, std::add_const>,
                            const int*>::value,
               "wrap_all_t<int, add_pointer, add_const> should be const int*");
 
-// =========================================================================
-// II.  TO_LVALUE_REFERENCE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  TO_LVALUE_REFERENCE  (compile-time)
+//==============================================================================
 
 // plain type - becomes an lvalue ref
-static_assert(std::is_same<typename DToLvalueReference::template type<int>, int&>::value,
+static_assert(std::is_same<typename DToLvalueReference::template type<int>,
+                           int&>::value,
               "to_lvalue_reference::type<int> should be int&");
-static_assert(std::is_same<typename DToLvalueReference::template type<alpha>, alpha&>::value,
+static_assert(std::is_same<typename DToLvalueReference::template type<alpha>,
+                           alpha&>::value,
               "to_lvalue_reference::type<alpha> should be alpha&");
 
 // already an lvalue ref - stays an lvalue ref
-static_assert(std::is_same<typename DToLvalueReference::template type<int&>, int&>::value,
+static_assert(std::is_same<typename DToLvalueReference::template type<int&>,
+                           int&>::value,
               "to_lvalue_reference::type<int&> should be int&");
 
 // rvalue ref - stripped and re-added as lvalue
-static_assert(std::is_same<typename DToLvalueReference::template type<int&&>, int&>::value,
+static_assert(std::is_same<typename DToLvalueReference::template type<int&&>,
+                           int&>::value,
               "to_lvalue_reference::type<int&&> should be int& (strip rvalue, add lvalue)");
 
 // cv qualifiers preserved
-static_assert(std::is_same<typename DToLvalueReference::template type<const int>, const int&>::value,
-              "to_lvalue_reference::type<const int> should be const int&");
-static_assert(std::is_same<typename DToLvalueReference::template type<volatile int>, volatile int&>::value,
-              "to_lvalue_reference::type<volatile int> should be volatile int&");
+static_assert(
+    std::is_same<typename DToLvalueReference::template type<const int>,
+                 const int&>::value,
+    "to_lvalue_reference::type<const int> should be const int&");
+static_assert(
+    std::is_same<typename DToLvalueReference::template type<volatile int>,
+                 volatile int&>::value,
+    "to_lvalue_reference::type<volatile int> should be volatile int&");
 
 // pointer types - the pointer survives, an ref is added
-static_assert(std::is_same<typename DToLvalueReference::template type<int*>, int*&>::value,
+static_assert(std::is_same<typename DToLvalueReference::template type<int*>,
+                           int*&>::value,
               "to_lvalue_reference::type<int*> should be int*&");
 
-// =========================================================================
-// III. TO_RVALUE_REFERENCE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  TO_RVALUE_REFERENCE  (compile-time)
+//==============================================================================
 
 // plain type - becomes an rvalue ref
-static_assert(std::is_same<typename DToRvalueReference::template type<int>, int&&>::value,
+static_assert(std::is_same<typename DToRvalueReference::template type<int>,
+                           int&&>::value,
               "to_rvalue_reference::type<int> should be int&&");
 
 // lvalue ref - stripped and re-added as rvalue
-static_assert(std::is_same<typename DToRvalueReference::template type<int&>, int&&>::value,
+static_assert(std::is_same<typename DToRvalueReference::template type<int&>,
+                           int&&>::value,
               "to_rvalue_reference::type<int&> should be int&& (strip lvalue, add rvalue)");
 
 // already an rvalue ref - stays
-static_assert(std::is_same<typename DToRvalueReference::template type<int&&>, int&&>::value,
+static_assert(std::is_same<typename DToRvalueReference::template type<int&&>,
+                           int&&>::value,
               "to_rvalue_reference::type<int&&> should be int&&");
 
 // cv preserved
-static_assert(std::is_same<typename DToRvalueReference::template type<const int>, const int&&>::value,
-              "to_rvalue_reference::type<const int> should be const int&&");
+static_assert(
+    std::is_same<typename DToRvalueReference::template type<const int>,
+                 const int&&>::value,
+    "to_rvalue_reference::type<const int> should be const int&&");
 
-// =========================================================================
-// IV.  TO_POINTER  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  TO_POINTER  (compile-time)
+//==============================================================================
 
 // plain type - gets one pointer level
-static_assert(std::is_same<typename DToPointer::template type<int>, int*>::value,
+static_assert(std::is_same<typename DToPointer::template type<int>,
+                           int*>::value,
               "to_pointer::type<int> should be int*");
-static_assert(std::is_same<typename DToPointer::template type<alpha>, alpha*>::value,
+static_assert(std::is_same<typename DToPointer::template type<alpha>,
+                           alpha*>::value,
               "to_pointer::type<alpha> should be alpha*");
 
 // already a pointer - strip then re-add -> same single-pointer
-static_assert(std::is_same<typename DToPointer::template type<int*>, int*>::value,
+static_assert(std::is_same<typename DToPointer::template type<int*>,
+                           int*>::value,
               "to_pointer::type<int*> should be int* (normalize, not stack)");
 
 // double pointer - strip one level then re-add -> double pointer
-static_assert(std::is_same<typename DToPointer::template type<int**>, int**>::value,
+static_assert(std::is_same<typename DToPointer::template type<int**>,
+                           int**>::value,
               "to_pointer::type<int**> should be int** (one strip, one add)");
 
 // cv-qualified type - the cv survives (remove_pointer is a no-op,
 // then add_pointer wraps)
-static_assert(std::is_same<typename DToPointer::template type<const int>, const int*>::value,
+static_assert(std::is_same<typename DToPointer::template type<const int>,
+                           const int*>::value,
               "to_pointer::type<const int> should be const int*");
 
 // pointer-to-cv - strip strips the cv pointer, add re-adds without cv
 // (the cv was on the POINTER, not the pointee, so remove_pointer drops
 // the pointer entirely; add_pointer makes a fresh non-cv pointer to int)
-static_assert(std::is_same<typename DToPointer::template type<int* const>, int*>::value,
+static_assert(std::is_same<typename DToPointer::template type<int* const>,
+                           int*>::value,
               "to_pointer::type<int* const> should be int* (cv was on pointer, dropped by remove)");
 
-// =========================================================================
-// V.   TO_TYPE  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  TO_TYPE  (compile-time)
+//==============================================================================
 
 // identity wrapper - the type is exposed verbatim
 static_assert(std::is_same<typename to_type<int>::type, int>::value,
               "to_type<int>::type should be int");
-static_assert(std::is_same<typename to_type<const int&>::type, const int&>::value,
+static_assert(std::is_same<typename to_type<const int&>::type,
+                           const int&>::value,
               "to_type<const int&>::type should preserve cv and ref");
-static_assert(std::is_same<typename to_type<std::tuple<int, char>>::type,
-                           std::tuple<int, char>>::value,
-              "to_type<std::tuple<int, char>>::type should be std::tuple<int, char>");
+static_assert(
+    std::is_same<typename to_type<std::tuple<int, char>>::type,
+                 std::tuple<int, char>>::value,
+    "to_type<std::tuple<int, char>>::type should be std::tuple<int, char>");
 static_assert(std::is_same<typename to_type<void>::type, void>::value,
               "to_type<void>::type should be void");
 
@@ -198,28 +237,34 @@ static_assert(std::is_same<to_type_t<int>, int>::value,
 static_assert(std::is_same<to_type_t<volatile int*>, volatile int*>::value,
               "to_type_t<volatile int*> should be volatile int*");
 
-// =========================================================================
-// VI.  TUPLE_JOIN  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 6.  TUPLE_JOIN  (compile-time)
+//==============================================================================
 
 // empty pack of tuples - the helper's empty-tail base case
 static_assert(std::is_same<typename tuple_join<>::type, std::tuple<>>::value,
               "tuple_join<>::type should be std::tuple<>");
 
 // single non-tuple arg - the helper's single-type-head specialization
-static_assert(std::is_same<typename tuple_join<int>::type, std::tuple<int>>::value,
+static_assert(std::is_same<typename tuple_join<int>::type,
+                           std::tuple<int>>::value,
               "tuple_join<int>::type should be std::tuple<int>");
-static_assert(std::is_same<typename tuple_join<alpha>::type, std::tuple<alpha>>::value,
+static_assert(std::is_same<typename tuple_join<alpha>::type,
+                           std::tuple<alpha>>::value,
               "tuple_join<alpha>::type should be std::tuple<alpha>");
 
 // single tuple arg - the helper's tuple-head specialization
-static_assert(std::is_same<typename tuple_join<std::tuple<>>::type, std::tuple<>>::value,
+static_assert(std::is_same<typename tuple_join<std::tuple<>>::type,
+                           std::tuple<>>::value,
               "tuple_join<std::tuple<>>::type should be std::tuple<>");
-static_assert(std::is_same<typename tuple_join<std::tuple<int>>::type, std::tuple<int>>::value,
+static_assert(std::is_same<typename tuple_join<std::tuple<int>>::type,
+                           std::tuple<int>>::value,
               "tuple_join<std::tuple<int>>::type should be std::tuple<int>");
-static_assert(std::is_same<typename tuple_join<std::tuple<int, char>>::type,
-                           std::tuple<int, char>>::value,
-              "tuple_join<std::tuple<int, char>>::type should be std::tuple<int, char>");
+static_assert(
+    std::is_same<typename tuple_join<std::tuple<int, char>>::type,
+                 std::tuple<int, char>>::value,
+    "tuple_join<std::tuple<int, char>>::type should be std::tuple<int, char>");
 
 // multiple non-tuple args
 static_assert(std::is_same<typename tuple_join<int, char>::type,
@@ -230,11 +275,13 @@ static_assert(std::is_same<typename tuple_join<int, char, float>::type,
               "tuple_join<int, char, float>::type should be std::tuple<int, char, float>");
 
 // two tuples - concatenated
-static_assert(std::is_same<typename tuple_join<std::tuple<int>, std::tuple<char>>::type,
+static_assert(std::is_same<typename tuple_join<std::tuple<int>,
+                                               std::tuple<char>>::type,
                            std::tuple<int, char>>::value,
               "tuple_join<std::tuple<int>, std::tuple<char>>::type should be std::tuple<int, char>");
 static_assert(std::is_same<typename tuple_join<std::tuple<int, char>,
-                                                std::tuple<float, double>>::type,
+                                                std::tuple<float,
+                                                           double>>::type,
                            std::tuple<int, char, float, double>>::value,
               "tuple_join<std::tuple<int, char>, std::tuple<float, double>>::type should concat");
 
@@ -246,36 +293,44 @@ static_assert(std::is_same<typename tuple_join<std::tuple<int>,
               "tuple_join<std::tuple<int>, std::tuple<char>, std::tuple<float>>::type should concat all three");
 
 // mixed tuple / non-tuple args - non-tuples contribute one element
-static_assert(std::is_same<typename tuple_join<std::tuple<int>, char>::type,
-                           std::tuple<int, char>>::value,
-              "tuple_join<std::tuple<int>, char>::type should append the non-tuple");
-static_assert(std::is_same<typename tuple_join<int, std::tuple<char>>::type,
-                           std::tuple<int, char>>::value,
-              "tuple_join<int, std::tuple<char>>::type should prepend the non-tuple");
-static_assert(std::is_same<typename tuple_join<int, std::tuple<char>, float>::type,
-                           std::tuple<int, char, float>>::value,
-              "tuple_join<int, std::tuple<char>, float>::type should preserve interleaving");
+static_assert(
+    std::is_same<typename tuple_join<std::tuple<int>, char>::type,
+                 std::tuple<int, char>>::value,
+    "tuple_join<std::tuple<int>, char>::type should append the non-tuple");
+static_assert(
+    std::is_same<typename tuple_join<int, std::tuple<char>>::type,
+                 std::tuple<int, char>>::value,
+    "tuple_join<int, std::tuple<char>>::type should prepend the non-tuple");
+static_assert(
+    std::is_same<typename tuple_join<int, std::tuple<char>, float>::type,
+                 std::tuple<int, char, float>>::value,
+    "tuple_join<int, std::tuple<char>, float>::type should preserve interleaving");
 
 // empty tuples in the mix contribute nothing
-static_assert(std::is_same<typename tuple_join<std::tuple<>, std::tuple<int>>::type,
+static_assert(std::is_same<typename tuple_join<std::tuple<>,
+                                               std::tuple<int>>::type,
                            std::tuple<int>>::value,
               "tuple_join<std::tuple<>, std::tuple<int>>::type should drop the empty tuple");
-static_assert(std::is_same<typename tuple_join<std::tuple<int>, std::tuple<>>::type,
+static_assert(std::is_same<typename tuple_join<std::tuple<int>,
+                                               std::tuple<>>::type,
                            std::tuple<int>>::value,
               "tuple_join<std::tuple<int>, std::tuple<>>::type should drop the empty tuple");
-static_assert(std::is_same<typename tuple_join<std::tuple<>, std::tuple<>>::type,
-                           std::tuple<>>::value,
-              "tuple_join<std::tuple<>, std::tuple<>>::type should be empty");
+static_assert(
+    std::is_same<typename tuple_join<std::tuple<>, std::tuple<>>::type,
+                 std::tuple<>>::value,
+    "tuple_join<std::tuple<>, std::tuple<>>::type should be empty");
 
 // deeply-nested tuples are NOT flattened recursively - join goes one
 // level deep only
-static_assert(std::is_same<typename tuple_join<std::tuple<std::tuple<int>>>::type,
-                           std::tuple<std::tuple<int>>>::value,
-              "tuple_join<std::tuple<std::tuple<int>>>::type should keep inner nesting");
+static_assert(
+    std::is_same<typename tuple_join<std::tuple<std::tuple<int>>>::type,
+                 std::tuple<std::tuple<int>>>::value,
+    "tuple_join<std::tuple<std::tuple<int>>>::type should keep inner nesting");
 
-// =========================================================================
-// VII. RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 7.  RUNTIME DRIVER
+//==============================================================================
 
 bool dtuple_tests_modifiers_all()
 {
@@ -290,11 +345,13 @@ bool dtuple_tests_modifiers_all()
                      const int>::value,
         "wrap_all: single add_const");
     record_assertion(verdict,
-        std::is_same<typename DWrapAll<std::add_pointer, std::add_const>::template type<int>,
+        std::is_same<typename DWrapAll<std::add_pointer,
+                                       std::add_const>::template type<int>,
                      const int*>::value,
         "wrap_all: add_pointer/add_const composes right-to-left");
     record_assertion(verdict,
-        std::is_same<typename DWrapAll<std::add_pointer, std::add_pointer>::template type<int>,
+        std::is_same<typename DWrapAll<std::add_pointer,
+                                       std::add_pointer>::template type<int>,
                      int**>::value,
         "wrap_all: add_pointer twice -> int**");
     record_assertion(verdict,
@@ -303,24 +360,30 @@ bool dtuple_tests_modifiers_all()
 
     // ---- DToLvalueReference ----
     record_assertion(verdict,
-        std::is_same<typename DToLvalueReference::template type<int>, int&>::value,
+        std::is_same<typename DToLvalueReference::template type<int>,
+                     int&>::value,
         "to_lvalue_reference: int -> int&");
     record_assertion(verdict,
-        std::is_same<typename DToLvalueReference::template type<int&&>, int&>::value,
+        std::is_same<typename DToLvalueReference::template type<int&&>,
+                     int&>::value,
         "to_lvalue_reference: rvalue -> lvalue");
     record_assertion(verdict,
-        std::is_same<typename DToLvalueReference::template type<const int>, const int&>::value,
+        std::is_same<typename DToLvalueReference::template type<const int>,
+                     const int&>::value,
         "to_lvalue_reference: preserves const");
 
     // ---- DToRvalueReference ----
     record_assertion(verdict,
-        std::is_same<typename DToRvalueReference::template type<int>, int&&>::value,
+        std::is_same<typename DToRvalueReference::template type<int>,
+                     int&&>::value,
         "to_rvalue_reference: int -> int&&");
     record_assertion(verdict,
-        std::is_same<typename DToRvalueReference::template type<int&>, int&&>::value,
+        std::is_same<typename DToRvalueReference::template type<int&>,
+                     int&&>::value,
         "to_rvalue_reference: lvalue -> rvalue");
     record_assertion(verdict,
-        std::is_same<typename DToRvalueReference::template type<int&&>, int&&>::value,
+        std::is_same<typename DToRvalueReference::template type<int&&>,
+                     int&&>::value,
         "to_rvalue_reference: rvalue stays rvalue");
 
     // ---- DToPointer ----
@@ -353,10 +416,12 @@ bool dtuple_tests_modifiers_all()
         std::is_same<typename tuple_join<int>::type, std::tuple<int>>::value,
         "tuple_join: single non-tuple wraps");
     record_assertion(verdict,
-        std::is_same<typename tuple_join<std::tuple<int>>::type, std::tuple<int>>::value,
+        std::is_same<typename tuple_join<std::tuple<int>>::type,
+                     std::tuple<int>>::value,
         "tuple_join: single tuple unwrapped to itself");
     record_assertion(verdict,
-        std::is_same<typename tuple_join<std::tuple<int>, std::tuple<char>>::type,
+        std::is_same<typename tuple_join<std::tuple<int>,
+                                         std::tuple<char>>::type,
                      std::tuple<int, char>>::value,
         "tuple_join: two tuples concat");
     record_assertion(verdict,

@@ -2,15 +2,15 @@
 * djinterp [meta]                                           value_list_tests.hpp
 *
 *   Unit-test declarations for core/meta/value_list.hpp - the NTTP sequence, the
-* value-domain counterpart of dtuple's std::tuple type sequence.  One declaration
-* group per section of the module under test:
+* value-domain counterpart of dtuple's std::tuple type sequence.  One
+* declaration group per section of the module under test:
 *
-*     value_list_tests_list.cpp       - I.   DValueList<auto...> + size()
-*     value_list_tests_detection.cpp  - II.  is_value_list (+ the ValueList face)
-*     value_list_tests_access.cpp     - III. value_list_size, value_list_at, at
-*     value_list_tests_growth.cpp     - IV.  append / prepend / concat
-*     value_list_tests_transform.cpp  - V.   transform
-*     value_list_tests_fold.cpp       - VI.  fold
+*     value_list_tests_list.cpp       - 1.   DValueList<auto...> + size()
+*     value_list_tests_detection.cpp  - 2.  is_value_list (+ the ValueList face)
+*     value_list_tests_access.cpp     - 3. value_list_size, value_list_at, at
+*     value_list_tests_growth.cpp     - 4.  append / prepend / concat
+*     value_list_tests_transform.cpp  - 5.   transform
+*     value_list_tests_fold.cpp       - 6.  fold
 *
 *   TIER.  DValueList is an auto-NTTP facility, so the whole module is gated to
 * C++17; below that the header declares NOTHING.  Every fixture and every test
@@ -21,15 +21,15 @@
 *
 *   FIXTURES.  The growth / transform / fold ops all take value carriers (val_t)
 * and are carrier-callable leaves - val_t<V> -> val_t<f(V)> for the unary ones,
-* (acc, val_t<V>) -> acc for the binary ones - exactly the leaf shape compose and
-* the transducer spine use.  Two of them are chosen to expose contracts the module
-* only states in prose:
+* (acc, val_t<V>) -> acc for the binary ones - exactly the leaf shape compose
+* and the transducer spine use.  Two of them are chosen to expose contracts the
+* module only states in prose:
 *
 *     DDeclOnlyOp   is DECLARED and never DEFINED, and its operator() is neither
-*                    const nor constexpr.  transform still works with it, because
-*                    transform only probes the op in an unevaluated context and
-*                    uses its RESULT TYPE.  fold, which actually invokes its op,
-*                    could not.
+*                    const nor constexpr.  transform still works with it,
+*                    because transform only probes the op in an unevaluated
+*                    context and uses its RESULT TYPE.  fold, which actually
+*                    invokes its op, could not.
 *     DDigitsOp      is non-commutative ((acc * 10) + v), so folding 1,2,3 from
 *                    seed 0 yields 123 only if the fold is LEFT-associative.
 *
@@ -45,40 +45,33 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (carrier-callable leaves, look-alikes, an enum for heterogeneity)
-      ---------------------------------------------------------------------------
-
-I.    THE SEQUENCE     (DValueList, size)
-      -----------------------------------
-
-II.   DETECTION        (is_value_list, ValueList)
-      -------------------------------------------
-
-III.  SIZE + ACCESS    (value_list_size, value_list_at, at)
-      -----------------------------------------------------
-
-IV.   GROWTH           (append, prepend, concat)
-      ------------------------------------------
-
-V.    TRANSFORMATION   (transform)
-      ----------------------------
-
-VI.   REDUCTION        (fold)
-      -----------------------
+0.  FIXTURES  (carrier-callable leaves, look-alikes, an enum for heterogeneity)
+    --------
+1.  THE SEQUENCE     (DValueList, size)
+    ------------
+2.  DETECTION        (is_value_list, ValueList)
+    ---------
+3.  SIZE + ACCESS    (value_list_size, value_list_at, at)
+    -------------
+4.  GROWTH           (append, prepend, concat)
+    ------
+5.  TRANSFORMATION   (transform)
+    --------------
+6.  REDUCTION        (fold)
+    ---------
 */
 
 #ifndef DJINTERP_TEST_VALUE_LIST_TESTS_
 #define DJINTERP_TEST_VALUE_LIST_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <tuple>
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::false_type, std::true_type
 // djinterp
 // djinterp (module under test)
@@ -102,9 +95,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 //   DValueList is a C++17 facility; below its tier the module declares nothing,
 // so the fixtures are gated to match.
 
@@ -237,8 +231,9 @@ struct DPrependOp
 // DIntSumOp
 //   fixture reducer: a PLAIN-VALUE accumulator. val_t and DValueList are empty
 // types - their value lives in the type - so a fold over them cannot tell an
-// accumulator that is passed through from one that is default-constructed afresh.
-// An int accumulator can, and the header does permit "any object" as the seed.
+// accumulator that is passed through from one that is default-constructed
+// afresh. An int accumulator can, and the header does permit "any object" as
+// the seed.
 struct DIntSumOp
 {
     template<auto _Value>
@@ -308,7 +303,8 @@ struct is_complete<_Type, decltype(void(sizeof(_Type)))> : std::true_type
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// list_size_of: constrained on ValueList - takes any list, refuses anything else.
+// list_size_of: constrained on ValueList - takes any list, refuses anything
+// else.
 template<ValueList _List>
 constexpr
 std::size_t list_size_of(
@@ -318,8 +314,8 @@ std::size_t list_size_of(
     return value_list_size_v<_List>;
 }
 
-// which_list: constrained overload + unconstrained fallback, proving the concept
-// GATES resolution rather than merely evaluating to a bool.
+// which_list: constrained overload + unconstrained fallback, proving the
+// concept GATES resolution rather than merely evaluating to a bool.
 template<typename _Type>
     requires ValueList<_Type>
 constexpr int which_list(_Type) { return 1; }
@@ -332,9 +328,10 @@ constexpr int which_list(_Type) { return 0; }
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    THE SEQUENCE                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  THE SEQUENCE
+//==============================================================================
 
 bool tests_value_list_size_member();
 bool tests_value_list_is_empty_object();
@@ -344,9 +341,10 @@ bool tests_value_list_duplicates();
 bool tests_value_list_type_identity();
 bool tests_value_list_tier_gate();
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   DETECTION                                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  DETECTION
+//==============================================================================
 
 bool tests_is_value_list_positive();
 bool tests_is_value_list_negative();
@@ -356,9 +354,10 @@ bool tests_is_value_list_v_agrees();
 bool tests_concept_value_list();
 bool tests_concept_value_list_gating();
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  SIZE + ACCESS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  SIZE + ACCESS
+//==============================================================================
 
 bool tests_value_list_size_trait();
 bool tests_value_list_size_integral_constant();
@@ -371,9 +370,10 @@ bool tests_at_returns_carrier();
 bool tests_at_feeds_the_carrier_pipeline();
 bool tests_traits_require_an_unqualified_list();
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   GROWTH                                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  GROWTH
+//==============================================================================
 
 bool tests_append();
 bool tests_append_to_empty();
@@ -386,9 +386,10 @@ bool tests_concat_variadic();
 bool tests_concat_empty_lists();
 bool tests_concat_monoid_laws();
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    TRANSFORMATION                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  TRANSFORMATION
+//==============================================================================
 
 bool tests_transform_maps_every_element();
 bool tests_transform_empty();
@@ -399,9 +400,10 @@ bool tests_transform_unevaluated_probe();
 bool tests_transform_heterogeneous();
 bool tests_transform_preserves_length();
 
-///////////////////////////////////////////////////////////////////////////////
-///             VI.   REDUCTION                                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  REDUCTION
+//==============================================================================
 
 bool tests_fold_reduces();
 bool tests_fold_empty_returns_seed();

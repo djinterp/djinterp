@@ -24,39 +24,38 @@
 *
 *   WHY nests IS THE POINT.  The structure traits read a tag through its `nests`
 * bit; for flat that bit is false, asserting leaf-ness where only a weak
-* heuristic (a value_type) would otherwise read as nested.  So
-* `DFlat::nests == false` and `DFlat::min_depth == 1` are the load-bearing facts,
-* pinned here as constants the traits can consult.
+* heuristic (a value_type) would otherwise read as nested.  So `DFlat::nests ==
+* false` and `DFlat::min_depth == 1` are the load-bearing facts, pinned here as
+* constants the traits can consult.
 *
 *   BUILD PREREQUISITE: none.  flat.hpp compiles as shipped (C++11 baseline).
 *
 * CONTENTS
-*   I.    TAG   (flat_tests_tag.cpp)
+*   1.  TAG   (flat_tests_tag.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/flat_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FLAT_TESTS_
 #define DJINTERP_TESTS_FLAT_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::integral_constant
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/flat.hpp"                             // the header under test (normal)
+#include "../../../../inc/djinterp/cpp/meta/flat.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -123,7 +122,7 @@ struct flat_depth_probe
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   TAG   (flat_tests_tag.cpp)
+// 1.  TAG   (flat_tests_tag.cpp)
 bool tests_tag_flat_nests_is_false();
 bool tests_tag_flat_min_depth_is_one();
 bool tests_tag_flat_name_is_flat();

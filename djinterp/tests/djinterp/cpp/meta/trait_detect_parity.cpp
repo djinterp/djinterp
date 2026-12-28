@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/trait_detect_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../inc/djinterp/cpp/meta/trait_detect.hpp"  // the engines
 // std
@@ -360,7 +360,9 @@ NS_END  // djinterp
 
 // nested types, with cv and references removed first
 D_INTERNAL_PARITY_CHECK(has_value_type, djinterp::internal::parity_type, 1)
-D_INTERNAL_PARITY_CHECK(has_value_type, const djinterp::internal::parity_type, 1)
+D_INTERNAL_PARITY_CHECK(has_value_type,
+                        const djinterp::internal::parity_type,
+                        1)
 D_INTERNAL_PARITY_CHECK(has_value_type, djinterp::internal::parity_type&, 1)
 D_INTERNAL_PARITY_CHECK(has_value_type, djinterp::internal::parity_none, 0)
 D_INTERNAL_PARITY_CHECK(has_value_type, int, 0)

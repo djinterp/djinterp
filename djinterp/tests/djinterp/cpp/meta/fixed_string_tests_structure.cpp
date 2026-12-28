@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_structure.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same_v, std::is_array_v, std::extent_v
 // djinterp
 #include "fixed_string_tests.hpp"  // the suite's declarations
 
@@ -82,7 +84,7 @@ tests_fixed_string_structural_requirements
     a viable argument, and neither is a decayed pointer, which is what
     keeps the deduced _N honest
   There is no std::is_structural to ask, so these are the individual
-  requirements; section IV states the conclusion by using the type as an
+  requirements; section 4 states the conclusion by using the type as an
   NTTP outright.
 */
 bool tests_fixed_string_structural_requirements()
@@ -145,7 +147,7 @@ tests_fixed_string_distinctness
   - the length is recoverable from the type, so nothing about _N is lost
   This matters because _N is the only template argument, and because two
   literals of different length must therefore never collide when used as
-  template arguments - a property section IV leans on.
+  template arguments - a property section 4 leans on.
 */
 bool tests_fixed_string_distinctness()
 {

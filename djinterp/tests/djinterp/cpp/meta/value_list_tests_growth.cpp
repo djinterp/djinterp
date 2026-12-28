@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [meta]                                    value_list_tests_growth.cpp
 *
-*   Section IV - growth: append, prepend, and the four concat overloads.
+*   Section 4 - growth: append, prepend, and the four concat overloads.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/value_list_tests_growth.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -22,8 +22,8 @@ NS_TESTING
 
 /*
 tests_append
-  append puts the new element at the END. The element arrives as a value carrier,
-  the same shape at() hands back.
+  append puts the new element at the END. The element arrives as a value
+  carrier, the same shape at() hands back.
   Tests the following:
   - the result type carries the element last
   - the call is constexpr, and the source list is untouched (a new type is
@@ -49,7 +49,8 @@ bool tests_append()
                   "length + 1");
 
     // NB: `constexpr auto g = append(...)` would make decltype(g) CONST, which
-    // value_list_at does not accept - see tests_traits_require_an_unqualified_list.
+    // value_list_at does not accept - see
+    // tests_traits_require_an_unqualified_list.
     using grown = decltype(append(DValueList<1, 2>{}, val<3>));
     static_assert(value_list_at_v<2, grown> == 3, "the new tail");
 
@@ -102,7 +103,8 @@ bool tests_prepend()
                                 decltype(append(DValueList<1, 2>{}, val<0>))
                                >::value, "front is not back");
     static_assert(std::is_same<decltype(append(DValueList<1, 2>{}, val<0>)),
-                               DValueList<1, 2, 0> >::value, "...and here it is");
+                               DValueList<1, 2, 0> >::value,
+                  "...and here it is");
 
     static_assert(value_list_at_v<0, decltype(prepend(val<0>,
                       DValueList<1, 2>{}))> == 0, "the new head");
@@ -140,8 +142,8 @@ bool tests_prepend_to_empty()
 
 /*
 tests_growth_heterogeneous
-  Growth does not homogenise: an element keeps its own type as it joins the list.
-  Tests the following:
+  Growth does not homogenise: an element keeps its own type as it joins the
+  list. Tests the following:
   - a char appended to an int list stays a char
   - an enum prepended to a mixed list stays an enum
 */
@@ -237,8 +239,8 @@ bool tests_concat_binary()
 
 /*
 tests_concat_variadic
-  Three or more lists take the >= 3 overload, which folds pairwise from the left.
-  Tests the following:
+  Three or more lists take the >= 3 overload, which folds pairwise from the
+  left. Tests the following:
   - three, four, and five lists concatenate in order
   - the result matches the same pairwise folding written out by hand
 */
@@ -263,7 +265,8 @@ bool tests_concat_variadic()
                                                DValueList<4, 5>{},
                                                DValueList<6>{},
                                                DValueList<7>{})),
-                               DValueList<1, 2, 3, 4, 5, 6, 7> >::value, "five");
+                               DValueList<1, 2, 3, 4, 5, 6, 7> >::value,
+                  "five");
 
     // and it really is the left-pairwise fold it claims to be.
     static_assert(std::is_same<
@@ -294,7 +297,8 @@ bool tests_concat_empty_lists()
     static_assert(std::is_same<decltype(concat(DValueList<1>{},
                                                DValueList<>{},
                                                DValueList<2>{})),
-                               DValueList<1, 2> >::value, "empty in the middle");
+                               DValueList<1, 2> >::value,
+                  "empty in the middle");
 
     static_assert(std::is_same<decltype(concat(DValueList<>{},
                                                DValueList<1, 2>{})),

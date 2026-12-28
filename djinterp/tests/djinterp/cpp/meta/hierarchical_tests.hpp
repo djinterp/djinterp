@@ -33,32 +33,31 @@
 *   baseline).
 *
 * CONTENTS
-*   I.    TAG   (hierarchical_tests_tag.cpp)
+*   1.  TAG   (hierarchical_tests_tag.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/hierarchical_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_HIERARCHICAL_TESTS_
 #define DJINTERP_TESTS_HIERARCHICAL_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::integral_constant
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/hierarchical.hpp"                     // the header under test (normal)
+#include "../../../../inc/djinterp/cpp/meta/hierarchical.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -125,7 +124,7 @@ struct hierarchical_depth_probe
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   TAG   (hierarchical_tests_tag.cpp)
+// 1.  TAG   (hierarchical_tests_tag.cpp)
 bool tests_tag_hierarchical_nests_is_true();
 bool tests_tag_hierarchical_min_depth_is_two();
 bool tests_tag_hierarchical_name_is_hierarchical();

@@ -41,7 +41,7 @@
 *       therefore a hard error rather than a substitution failure.  It can
 *       be neither caught nor probed, so pe_is_resolvable MUST NOT be
 *       pointed at an out-of-range index - it would fail the BUILD, not
-*       return false.  Section IV states the half that is checkable and
+*       return false.  Section 4 states the half that is checkable and
 *       documents the half that is not.
 *
 *   What IS checkable at the boundary is the arity requirement: naming
@@ -57,42 +57,38 @@
 * path:      /tests/djinterp/cpp/meta/pack_element_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    check plumbing            (D_PE_CHECK)
-      --------------------------------------
-
-II.   element fixtures          (DPeFirst, pe_tag, DPeList)
-      -----------------------------------------------------
-
-III.  rebuild machinery         (DPeRebuild, DPeIndicesMatch)
-      --------------------------------------------------------
-
-IV.   boundary probes           (pe_is_nameable, pe_binds_*, DPeElementOr)
-      ---------------------------------------------------------------------
-
-V.    test declarations
-      -----------------
+1.  check plumbing            (D_PE_CHECK)
+    --------------
+2.  element fixtures          (DPeFirst, pe_tag, DPeList)
+    ----------------
+3.  rebuild machinery         (DPeRebuild, DPeIndicesMatch)
+    -----------------
+4.  boundary probes           (pe_is_nameable, pe_binds_*, DPeElementOr)
+    ---------------
+5.  test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTING_PACK_ELEMENT_TESTS_
 #define DJINTERP_TESTING_PACK_ELEMENT_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <tuple>  // std::tuple
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same, std::false_type, std::true_type
-#include <utility>  // std::index_sequence, std::make_index_sequence
+#include <utility>      // std::index_sequence, std::make_index_sequence
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/pack_element.hpp"                // the module under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"   // hostile type zoo + quantifiers
+#include "../../../../inc/djinterp/cpp/meta/pack_element.hpp"  // the module under test
+#include "djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo + quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -111,9 +107,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-// ===========================================================================
-// I.   check plumbing
-// ===========================================================================
+
+//==============================================================================
+// 1.  check plumbing
+//==============================================================================
 
 // pack_element_check
 //   function: records one assertion.  Clears _all on failure and emits a
@@ -149,9 +146,10 @@ bool pack_element_check(
                                             #__VA_ARGS__,                     \
                                             __LINE__)
 
-// ===========================================================================
-// II.  element fixtures
-// ===========================================================================
+
+//==============================================================================
+// 2.  element fixtures
+//==============================================================================
 
 // DPeFirst / DPeSecond / DPeThird / DPeFourth
 //   type: four distinct, ordinary element types.  Distinct so that a wrong
@@ -193,9 +191,10 @@ template<typename... _Types>
 struct DPeList
 {};
 
-// ===========================================================================
-// III. rebuild machinery
-// ===========================================================================
+
+//==============================================================================
+// 3.  rebuild machinery
+//==============================================================================
 
 // pe_rebuild_helper
 //   trait: reconstructs a pack by visiting index 0.._N-1 through three
@@ -355,9 +354,10 @@ struct DPeIndicesMatch
                               std::make_index_sequence<_Count>>
 {};
 
-// ===========================================================================
-// IV.  boundary probes
-// ===========================================================================
+
+//==============================================================================
+// 4.  boundary probes
+//==============================================================================
 
 // pe_is_nameable
 //   trait: whether pack_element<_Index, _Pack...> can be NAMED.  Naming
@@ -455,25 +455,26 @@ using DPeElementOr =
                                   _Pack...>::type;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// V.   test declarations
-// ===========================================================================
 
-// section I - indexing (pack_element_tests_indexing.cpp)
+//==============================================================================
+// 5.  test declarations
+//==============================================================================
+
+// section 1 - indexing (pack_element_tests_indexing.cpp)
 bool tests_pack_element_base_case();
 bool tests_pack_element_recursion();
 bool tests_pack_element_trait_shape();
 
-// section II - the alias (pack_element_tests_alias.cpp)
+// section 2 - the alias (pack_element_tests_alias.cpp)
 bool tests_pack_element_alias_equivalence();
 bool tests_pack_element_alias_arity();
 
-// section III - element fidelity (pack_element_tests_types.cpp)
+// section 3 - element fidelity (pack_element_tests_types.cpp)
 bool tests_pack_element_type_preservation();
 bool tests_pack_element_hostile_pack();
 bool tests_pack_element_duplicates();
 
-// section IV - bounds and the guard (pack_element_tests_bounds.cpp)
+// section 4 - bounds and the guard (pack_element_tests_bounds.cpp)
 bool tests_pack_element_arity_contract();
 bool tests_pack_element_guarded_access();
 bool tests_pack_element_depth();

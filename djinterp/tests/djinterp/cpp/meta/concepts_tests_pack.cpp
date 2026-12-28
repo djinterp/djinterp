@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_pack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -113,8 +113,10 @@ bool concepts_tests_pack()
     DT_CONCEPT    ((all_convertible_to<double,  int, float, char>));
 
     //   one element breaks the chain
-    DT_NOT_CONCEPT((all_convertible_to<int*,    int, double>));         // none of these is int*
-    DT_NOT_CONCEPT((all_convertible_to<int,     int, trivial_class>));  // trivial_class not int-convertible
+    // none of these is int*
+    DT_NOT_CONCEPT((all_convertible_to<int*,    int, double>));
+    // trivial_class not int-convertible
+    DT_NOT_CONCEPT((all_convertible_to<int,     int, trivial_class>));
 
     // -------------------------------------------------------------------
     // all_derived_from - every type derived from base
@@ -125,7 +127,8 @@ bool concepts_tests_pack()
 
     //   the base is derived_from itself; a derived type is too
     DT_CONCEPT    ((all_derived_from<polymorphic_class, polymorphic_class>));
-    DT_CONCEPT    ((all_derived_from<polymorphic_class, derived_from_polymorphic>));
+    DT_CONCEPT    ((all_derived_from<polymorphic_class,
+                                     derived_from_polymorphic>));
     DT_CONCEPT    ((all_derived_from<polymorphic_class,
                                      polymorphic_class,
                                      derived_from_polymorphic>));
@@ -178,14 +181,16 @@ bool concepts_tests_pack()
     //   all non-void
     DT_CONCEPT    ((nonvoid_pack<int>));
     DT_CONCEPT    ((nonvoid_pack<int, double, char>));
-    DT_CONCEPT    ((nonvoid_pack<void*>));                   // pointer-to-void is non-void
+    // pointer-to-void is non-void
+    DT_CONCEPT    ((nonvoid_pack<void*>));
 
     //   any void breaks it
     DT_NOT_CONCEPT((nonvoid_pack<void>));
     DT_NOT_CONCEPT((nonvoid_pack<int, void>));
     DT_NOT_CONCEPT((nonvoid_pack<void, int>));
     DT_NOT_CONCEPT((nonvoid_pack<int, void, char>));
-    DT_NOT_CONCEPT((nonvoid_pack<const void>));              // cv-qualified void counts
+    // cv-qualified void counts
+    DT_NOT_CONCEPT((nonvoid_pack<const void>));
 
     return verdict;
 }

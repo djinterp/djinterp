@@ -55,18 +55,18 @@
 *   trait_detect.hpp and the core prelude.
 *
 * CONTENTS
-*   I.    ALGEBRA          (lifetime_tests_algebra.cpp)
-*   II.   LITERAL PROBE    (lifetime_tests_literal_probe.cpp)
-*   III.  OPT-IN           (lifetime_tests_opt_in.cpp)
-*   IV.   CLASSIFICATION   (lifetime_tests_classification.cpp)
-*   V.    DERIVED          (lifetime_tests_derived.cpp)
+*   1.  ALGEBRA          (lifetime_tests_algebra.cpp)
+*   2.  LITERAL PROBE    (lifetime_tests_literal_probe.cpp)
+*   3.  OPT-IN           (lifetime_tests_opt_in.cpp)
+*   4.  CLASSIFICATION   (lifetime_tests_classification.cpp)
+*   5.  DERIVED          (lifetime_tests_derived.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/lifetime_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_LIFETIME_TESTS_
@@ -74,18 +74,15 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>
-#include <string>
-#include <type_traits>
+#include <cstdio>   // std::printf
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/lifetime.hpp"                         // the header under test (normal)
+#include "../../../../inc/djinterp/cpp/meta/lifetime.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -146,7 +143,8 @@ bool lifetime_check(
 //   struct: declares the compile-time-only lifetime.
 struct opt_ct
 {
-    static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
+    static constexpr DLifetime::value lifetime_category =
+        DLifetime::compile_time;
 };
 
 // opt_rt
@@ -220,7 +218,7 @@ const DLifetime::value* all_lifetimes(
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   ALGEBRA   (lifetime_tests_algebra.cpp)
+// 1.  ALGEBRA   (lifetime_tests_algebra.cpp)
 bool tests_algebra_enum_bit_values();
 bool tests_algebra_meet_is_bitwise_and();
 bool tests_algebra_join_is_bitwise_or();
@@ -231,20 +229,20 @@ bool tests_algebra_stage_predicates();
 bool tests_algebra_exclusive_stage_predicates();
 bool tests_algebra_lifetime_name_spellings();
 
-// II.  LITERAL PROBE   (lifetime_tests_literal_probe.cpp)
+// 2.  LITERAL PROBE   (lifetime_tests_literal_probe.cpp)
 bool tests_literal_probe_scalars_are_literal();
 bool tests_literal_probe_trivial_class_is_literal();
 bool tests_literal_probe_nonliteral_is_not();
 bool tests_literal_probe_strips_cv_ref();
 bool tests_literal_probe_value_companion();
 
-// III. OPT-IN   (lifetime_tests_opt_in.cpp)
+// 3.  OPT-IN   (lifetime_tests_opt_in.cpp)
 bool tests_opt_in_detects_category_member();
 bool tests_opt_in_absent_is_false();
 bool tests_opt_in_strips_cv_ref();
 bool tests_opt_in_member_reads_declared_value();
 
-// IV.  CLASSIFICATION   (lifetime_tests_classification.cpp)
+// 4.  CLASSIFICATION   (lifetime_tests_classification.cpp)
 bool tests_classification_opt_in_takes_priority();
 bool tests_classification_opt_in_overrides_literal();
 bool tests_classification_literal_without_opt_in_is_both();
@@ -253,7 +251,7 @@ bool tests_classification_carrier_type();
 bool tests_classification_strips_cv_ref();
 bool tests_classification_value_companion();
 
-// V.   DERIVED   (lifetime_tests_derived.cpp)
+// 5.  DERIVED   (lifetime_tests_derived.cpp)
 bool tests_derived_is_constexpr_lifetime();
 bool tests_derived_is_runtime_only_lifetime();
 bool tests_derived_is_dual_lifetime();

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/meta/dtuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -908,7 +908,7 @@ tuple_to_pack(
 
 
 //==============================================================================
-// 10.  TYPE SELECTION
+// 10. TYPE SELECTION
 //==============================================================================
 
 // DTypeCase
@@ -968,7 +968,7 @@ using type_select_t = typename DTypeSelector<TypeCases...>::type;
 
 
 //==============================================================================
-// 11.  TUPLE HOMOGENEITY
+// 11. TUPLE HOMOGENEITY
 //==============================================================================
 
 // is_tuple_homogeneous
@@ -1011,7 +1011,7 @@ is_homogeneous(
 
 
 //==============================================================================
-// 12.  2D TUPLE / JAGGED TUPLE SUPPORT
+// 12. 2D TUPLE / JAGGED TUPLE SUPPORT
 //==============================================================================
 
 // is_2d_tuple (internal helper)
@@ -1408,7 +1408,7 @@ struct tuple_row_size
 
 
 //==============================================================================
-// 13.  TUPLE OF TUPLES TYPE RELATION TRAITS
+// 13. TUPLE OF TUPLES TYPE RELATION TRAITS
 //==============================================================================
 
 // normalize_tuple

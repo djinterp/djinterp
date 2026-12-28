@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                                      value_list_tests_fold.cpp
 *
-*   Section VI - fold: the left fold, and the value-domain driver reduce_ct
+*   Section 6 - fold: the left fold, and the value-domain driver reduce_ct
 * builds on.
 *
 *
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_fold.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -36,7 +36,9 @@ bool tests_fold_reduces()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     static_assert(fold(DValueList<1, 2, 3>{}, val<0>, DSumOp{}).value == 6,
                   "1 + 2 + 3");
-    static_assert(fold(DValueList<1, 2, 3, 4, 5>{}, val<0>, DSumOp{}).value == 15,
+    static_assert(fold(DValueList<1, 2, 3, 4, 5>{},
+                       val<0>,
+                       DSumOp{}).value == 15,
                   "longer");
     static_assert(fold(DValueList<1, 2, 3>{}, val<10>, DSumOp{}).value == 16,
                   "the seed participates");
@@ -88,8 +90,8 @@ bool tests_fold_empty_returns_seed()
 
 /*
 tests_fold_is_left_associative
-  fold is a LEFT fold: it folds the head into the accumulator and recurses on the
-  tail, so the elements arrive first-to-last. A non-commutative reducer -
+  fold is a LEFT fold: it folds the head into the accumulator and recurses on
+  the tail, so the elements arrive first-to-last. A non-commutative reducer -
   (acc * 10) + v - pins that order: 1, 2, 3 from a seed of 0 gives 123 under a
   left fold and could not under any other.
   Tests the following:
@@ -124,8 +126,8 @@ bool tests_fold_is_left_associative()
 
 /*
 tests_fold_single_element
-  The one-element case exercises exactly one turn of the recursion before the base
-  case.
+  The one-element case exercises exactly one turn of the recursion before the
+  base case.
   Tests the following:
   - the reducer is applied once, to the seed and the sole element
 */
@@ -135,7 +137,8 @@ bool tests_fold_single_element()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     static_assert(fold(DValueList<5>{}, val<0>, DSumOp{}).value == 5, "0 + 5");
-    static_assert(fold(DValueList<5>{}, val<10>, DSumOp{}).value == 15, "10 + 5");
+    static_assert(fold(DValueList<5>{}, val<10>, DSumOp{}).value == 15,
+                  "10 + 5");
     static_assert(fold(DValueList<5>{}, val<0>, DCountOp{}).value == 1,
                   "one step");
 
@@ -147,9 +150,9 @@ bool tests_fold_single_element()
 
 /*
 tests_fold_accumulator_may_be_a_list
-  The seed is "any object" - typically a carrier, but a DValueList serves just as
-  well. Folding with append rebuilds the list element by element, so fold + append
-  is the identity.
+  The seed is "any object" - typically a carrier, but a DValueList serves just
+  as well. Folding with append rebuilds the list element by element, so fold +
+  append is the identity.
   Tests the following:
   - the accumulator's TYPE grows at every step, ending as the copied list
   - the empty list rebuilds to the empty list
@@ -165,9 +168,11 @@ bool tests_fold_accumulator_may_be_a_list()
                                DValueList<1, 2, 3> >::value,
                   "fold + append = identity");
 
-    static_assert(std::is_same<decltype(fold(DValueList<>{}, DValueList<>{},
+    static_assert(std::is_same<decltype(fold(DValueList<>{},
+                                             DValueList<>{},
                                              DAppendOp{})),
-                               DValueList<> >::value, "empty rebuilds to empty");
+                               DValueList<> >::value,
+                  "empty rebuilds to empty");
 
     // a non-empty seed is the prefix.
     static_assert(std::is_same<decltype(fold(DValueList<2, 3>{},
@@ -210,9 +215,11 @@ bool tests_fold_reverses_with_prepend()
                                              DValueList<>{}, DPrependOp{})),
                                DValueList<4, 3, 2, 1> >::value, "four");
 
-    static_assert(std::is_same<decltype(fold(DValueList<7>{}, DValueList<>{},
+    static_assert(std::is_same<decltype(fold(DValueList<7>{},
+                                             DValueList<>{},
                                              DPrependOp{})),
-                               DValueList<7> >::value, "a singleton reverses to itself");
+                               DValueList<7> >::value,
+                  "a singleton reverses to itself");
 
     // reversing twice is the identity.
     using once  = decltype(fold(DValueList<1, 2, 3>{}, DValueList<>{},
@@ -248,7 +255,8 @@ bool tests_fold_deep()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using deep = DValueList<0, 1, 2, 3, 4, 5, 6, 7>;
 
-    static_assert(fold(deep{}, val<0>, DSumOp{}).value == 28, "0..7 sums to 28");
+    static_assert(fold(deep{}, val<0>, DSumOp{}).value == 28,
+                  "0..7 sums to 28");
     static_assert(fold(deep{}, val<0>, DCountOp{}).value == 8, "eight steps");
 
     static_assert(std::is_same<decltype(fold(deep{}, DValueList<>{},
@@ -264,8 +272,8 @@ bool tests_fold_deep()
 
 /*
 tests_fold_and_transform_compose
-  The two drivers compose: map, then reduce. This is the shape reduce_ct is meant
-  to run.
+  The two drivers compose: map, then reduce. This is the shape reduce_ct is
+  meant to run.
   Tests the following:
   - fold(transform(l, double), 0, sum) is twice the plain sum
   - map-then-reduce over a heterogeneous list, via a truthiness map and a count
@@ -307,11 +315,12 @@ bool tests_fold_and_transform_compose()
 /*
 tests_fold_seed_may_be_a_plain_value
   The seed is "any object" - not only a carrier or a list. That distinction has
-  teeth: val_t and DValueList are EMPTY types (their value lives in the type), so
-  a fold over them cannot tell an accumulator that is threaded through from one
-  that is default-constructed afresh at the base case. A plain int accumulator can.
-  Tests the following:
-  - a plain-value fold reduces correctly, and yields a plain value, not a carrier
+  teeth: val_t and DValueList are EMPTY types (their value lives in the type),
+  so a fold over them cannot tell an accumulator that is threaded through from
+  one that is default-constructed afresh at the base case. A plain int
+  accumulator can. Tests the following:
+  - a plain-value fold reduces correctly, and yields a plain value, not a
+    carrier
   - the empty list returns the SEED - 42, not a fresh int{} - which only a
     non-empty accumulator can witness
   - it folds left, and runs at runtime as well as in a constant expression
@@ -322,7 +331,8 @@ bool tests_fold_seed_may_be_a_plain_value()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // an ordinary int threads through the fold.
-    static_assert(fold(DValueList<1, 2, 3>{}, 0, DIntSumOp{}) == 6, "0 + 1+2+3");
+    static_assert(fold(DValueList<1, 2, 3>{}, 0, DIntSumOp{}) == 6,
+                  "0 + 1+2+3");
     static_assert(fold(DValueList<1, 2, 3>{}, 10, DIntSumOp{}) == 16,
                   "the seed participates");
 

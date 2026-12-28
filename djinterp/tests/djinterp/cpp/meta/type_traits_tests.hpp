@@ -29,16 +29,16 @@
 *     0.3  member detection macros -> type_traits_tests_macros_member.cpp
 *     0.3  operator detection      -> type_traits_tests_macros_op.cpp
 *     0.3  specialization macros   -> type_traits_tests_macros_spec.cpp
-*     I.1 + II  logical metafuncs  -> type_traits_tests_logical.cpp
-*     I.2  callable traits         -> type_traits_tests_callable.cpp
-*     I.3  C++20 features          -> type_traits_tests_cpp20.cpp
-*     I.4  C++23 features          -> type_traits_tests_cpp23.cpp
-*     III  evaluate/disjunction    -> type_traits_tests_evaluate.cpp
-*     III  rules-of-N              -> type_traits_tests_rules.cpp
-*     III  has_/is_ "container"    -> type_traits_tests_traits.cpp
-*     III  is_zero, is_single_arg  -> type_traits_tests_arity.cpp
-*     III  is_template family      -> type_traits_tests_template.cpp
-*     III  tuple-meta (first_arg,  -> type_traits_tests_tuple.cpp
+*     1.1  + 2   logical metafuncs  -> type_traits_tests_logical.cpp
+*     1.2  callable traits         -> type_traits_tests_callable.cpp
+*     1.3  C++20 features          -> type_traits_tests_cpp20.cpp
+*     1.4  C++23 features          -> type_traits_tests_cpp23.cpp
+*     3    evaluate/disjunction    -> type_traits_tests_evaluate.cpp
+*     3    rules-of-N              -> type_traits_tests_rules.cpp
+*     3    has_/is_ "container"    -> type_traits_tests_traits.cpp
+*     3    is_zero, is_single_arg  -> type_traits_tests_arity.cpp
+*     3    is_template family      -> type_traits_tests_template.cpp
+*     3    tuple-meta (first_arg,  -> type_traits_tests_tuple.cpp
 *           is_tuple, is_single_tuple_arg, to_tuple)
 *
 *
@@ -46,28 +46,20 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TYPE_TRAITS_TESTS_
 #define DJINTERP_TEST_TYPE_TRAITS_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
-#include <array>
+#include <cstdio>   // std::printf
 #include <cstddef>  // std::size_t
-#include <initializer_list>
-#include <memory>
-#include <string>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/type_traits.hpp"  // the header under test
-#include "../../../../inc/djinterp/cpp/meta/dtuple.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -168,9 +160,10 @@ void run_unit_test(
 #define D_TYPE_TRAITS_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-// =========================================================================
-// I.   SHARED HELPER TYPES
-// =========================================================================
+
+//==============================================================================
+// 1.  SHARED HELPER TYPES
+//==============================================================================
 //   These types are referenced from more than one .cpp file in the suite.
 // Narrow per-section helpers live in the .cpp files themselves, inside
 // anonymous namespaces, to keep this header from becoming a bag of
@@ -328,12 +321,13 @@ enum unscoped_enum_t
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// =========================================================================
-// III. PER-SECTION WORKER DECLARATIONS  (defined in the .cpp files)
-// =========================================================================
+
+//==============================================================================
+// 3.  PER-SECTION WORKER DECLARATIONS  (defined in the .cpp files)
+//==============================================================================
 
 // Each worker is a `bool()` unit test: it records its section's checks on
-// a local verdict and returns it. The spec provider (section IV) lists them
+// a local verdict and returns it. The spec provider (section 4) lists them
 // for run_module.
 
 bool type_traits_tests_detection();
@@ -352,9 +346,10 @@ bool type_traits_tests_arity();
 bool type_traits_tests_template();
 bool type_traits_tests_tuple();
 
-// =========================================================================
-// IV.  MODULE SPEC  (the data view the spec-based runner consumes)
-// =========================================================================
+
+//==============================================================================
+// 4.  MODULE SPEC  (the data view the spec-based runner consumes)
+//==============================================================================
 //   The framework's one-call runner (run_module in test_defaults.hpp)
 // consumes a DModuleSpec: plain data describing a module as blocks of unit
 // tests, each a `{ name, descriptor, bool() }` triple. Each per-section
@@ -380,8 +375,8 @@ dt::DModuleSpec type_traits_spec()
     _module.descriptor =
         "Compile-time metafunction module: the detection idiom (0.2), the "
         "trait-defining macro families (0.3, now in trait_detect.hpp), the "
-        "portable standard-library traits (section I), and the djinterp "
-        "custom trait surface (section III).";
+        "portable standard-library traits (section 1), and the djinterp "
+        "custom trait surface (section 3).";
 
     dt::DBlockSpec _block;
 
@@ -411,40 +406,40 @@ dt::DModuleSpec type_traits_spec()
           "0.3  specialization macros: IS_SPECIALIZATION_OF[_AS]",
           &type_traits_tests_macros_spec },
         { "logical",
-          "I.1 + II  bool_constant, conjunction, disjunction, negation, "
+          "1.1 + 2   bool_constant, conjunction, disjunction, negation, "
           "D_CONJUNCTION / D_DISJUNCTION / D_NEGATION",
           &type_traits_tests_logical },
         { "callable",
-          "I.2  invoke_result, is_invocable[_r], is_nothrow_invocable[_r]",
+          "1.2  invoke_result, is_invocable[_r], is_nothrow_invocable[_r]",
           &type_traits_tests_callable },
         { "cpp20",
-          "I.3  is_bounded_array, is_unbounded_array, remove_cvref, "
+          "1.3  is_bounded_array, is_unbounded_array, remove_cvref, "
           "type_identity",
           &type_traits_tests_cpp20 },
         { "cpp23",
-          "I.4  is_scoped_enum",
+          "1.4  is_scoped_enum",
           &type_traits_tests_cpp23 },
         { "evaluate",
-          "III  evaluate_types_for_trait, are_all_nonvoid, "
+          "3    evaluate_types_for_trait, are_all_nonvoid, "
           "exclusive_disjunction",
           &type_traits_tests_evaluate },
         { "rules",
-          "III  follows_rule_of_five / _three / _zero",
+          "3    follows_rule_of_five / _three / _zero",
           &type_traits_tests_rules },
         { "traits",
-          "III  has_max_size, has_nested_template_type, "
+          "3    has_max_size, has_nested_template_type, "
           "has_variadic_constructor, is_allocator, is_bounded, is_nonvoid, "
           "is_sized, is_valid_size_type",
           &type_traits_tests_traits },
         { "arity",
-          "III  is_zero, is_nonzero, is_single_arg, is_single_type_arg",
+          "3    is_zero, is_nonzero, is_single_arg, is_single_type_arg",
           &type_traits_tests_arity },
         { "template",
-          "III  is_template, is_template_with_args, "
+          "3    is_template, is_template_with_args, "
           "is_template_parameter_base_of",
           &type_traits_tests_template },
         { "tuple",
-          "III  first_arg, is_tuple, is_single_tuple_arg, to_tuple",
+          "3    first_arg, is_tuple, is_single_tuple_arg, to_tuple",
           &type_traits_tests_tuple }
     };
 

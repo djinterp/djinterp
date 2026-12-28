@@ -19,9 +19,11 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_composite.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::nullptr_t
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
 
@@ -36,7 +38,8 @@ bool concepts_tests_composite()
     using fixtures::unscoped_enum_t;
 
     // -------------------------------------------------------------------
-    // is_arithmetic_c - integers + floating point + (cv-qualified, ref-stripped)
+    // is_arithmetic_c - integers + floating point + (cv-qualified,
+    // ref-stripped)
     // -------------------------------------------------------------------
 
     DT_CONCEPT    (is_arithmetic_c<int>);
@@ -48,7 +51,8 @@ bool concepts_tests_composite()
     DT_CONCEPT    (is_arithmetic_c<const int>);          // cv preserved
     DT_NOT_CONCEPT(is_arithmetic_c<void>);
     DT_NOT_CONCEPT(is_arithmetic_c<int*>);
-    DT_NOT_CONCEPT(is_arithmetic_c<unscoped_enum_t>);    // enum is not arithmetic
+    // enum is not arithmetic
+    DT_NOT_CONCEPT(is_arithmetic_c<unscoped_enum_t>);
     DT_NOT_CONCEPT(is_arithmetic_c<trivial_class>);
 
     // -------------------------------------------------------------------
@@ -74,8 +78,8 @@ bool concepts_tests_composite()
     DT_CONCEPT    (is_scalar_c<std::nullptr_t>);
     DT_NOT_CONCEPT(is_scalar_c<void>);                   // void is NOT scalar
     DT_NOT_CONCEPT(is_scalar_c<trivial_class>);
-    DT_NOT_CONCEPT(is_scalar_c<int[3]>);                 // array is NOT scalar
-    DT_NOT_CONCEPT(is_scalar_c<int&>);                   // reference is NOT scalar
+    DT_NOT_CONCEPT(is_scalar_c<int[3]>);  // array is NOT scalar
+    DT_NOT_CONCEPT(is_scalar_c<int&>);    // reference is NOT scalar
 
     // -------------------------------------------------------------------
     // is_object_c - scalar + array + union + class
@@ -84,9 +88,9 @@ bool concepts_tests_composite()
     DT_CONCEPT    (is_object_c<int>);
     DT_CONCEPT    (is_object_c<int[3]>);
     DT_CONCEPT    (is_object_c<trivial_class>);
-    DT_NOT_CONCEPT(is_object_c<void>);                   // void is NOT object
-    DT_NOT_CONCEPT(is_object_c<int&>);                   // reference is NOT object
-    DT_NOT_CONCEPT(is_object_c<int()>);                  // function is NOT object
+    DT_NOT_CONCEPT(is_object_c<void>);   // void is NOT object
+    DT_NOT_CONCEPT(is_object_c<int&>);   // reference is NOT object
+    DT_NOT_CONCEPT(is_object_c<int()>);  // function is NOT object
 
     // -------------------------------------------------------------------
     // is_compound_c - everything except fundamental

@@ -23,11 +23,14 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_utilities.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
+#include <tuple>        // std::tuple, std::get
+#include <type_traits>  // std::declval, std::true_type, std::false_type
+#include <utility>      // std::declval
 // djinterp
 #include "./dtuple_tests.hpp"  // the suite's declarations
 
@@ -37,9 +40,10 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-// =========================================================================
-// I.   COMPILE-TIME SHAPE SANITY
-// =========================================================================
+
+//==============================================================================
+// 1.  COMPILE-TIME SHAPE SANITY
+//==============================================================================
 //   tuple_to_pack itself is a runtime function - there is no metafunction
 // here to static_assert against.  What we CAN check at compile time is
 // that the helper is callable in all expected shapes (the file simply
@@ -60,17 +64,21 @@ namespace
 
     // each instantiation forces the compiler to fully type-check a call
     // shape we expect to be valid
-    static_assert(decltype(sfinae_probe<std::tuple<>, void(*)()>(0))::value,
-                  "tuple_to_pack should accept an empty tuple and a nullary callable");
-    static_assert(decltype(sfinae_probe<std::tuple<int>, void(*)(int)>(0))::value,
-                  "tuple_to_pack should accept a one-element tuple and a unary callable");
-    static_assert(decltype(sfinae_probe<std::tuple<int, char>, void(*)(int, char)>(0))::value,
+    static_assert(
+        decltype(sfinae_probe<std::tuple<>, void(*)()>(0))::value,
+        "tuple_to_pack should accept an empty tuple and a nullary callable");
+    static_assert(
+        decltype(sfinae_probe<std::tuple<int>, void(*)(int)>(0))::value,
+        "tuple_to_pack should accept a one-element tuple and a unary callable");
+    static_assert(decltype(sfinae_probe<std::tuple<int, char>,
+                                        void(*)(int, char)>(0))::value,
                   "tuple_to_pack should accept a two-element tuple and a binary callable");
 }
 
-// =========================================================================
-// II.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 2.  RUNTIME DRIVER
+//==============================================================================
 
 bool dtuple_tests_utilities_all()
 {

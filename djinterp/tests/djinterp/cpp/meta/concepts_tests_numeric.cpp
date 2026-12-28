@@ -17,11 +17,12 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_numeric.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <climits>  // SIZE_MAX
+#include <cstddef>  // std::size_t
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
 
@@ -45,7 +46,8 @@ bool concepts_tests_numeric()
     DT_CONCEPT    (valid_size_type<unsigned short>);
     DT_CONCEPT    (valid_size_type<unsigned char>);
     DT_CONCEPT    (valid_size_type<std::size_t>);
-    DT_CONCEPT    (valid_size_type<bool>);                 // bool is "unsigned arithmetic"
+    // bool is "unsigned arithmetic"
+    DT_CONCEPT    (valid_size_type<bool>);
 
     //   signed types fail
     DT_NOT_CONCEPT(valid_size_type<int>);
@@ -56,7 +58,8 @@ bool concepts_tests_numeric()
     DT_NOT_CONCEPT(valid_size_type<void>);
     DT_NOT_CONCEPT(valid_size_type<int*>);
     DT_NOT_CONCEPT(valid_size_type<trivial_class>);
-    DT_NOT_CONCEPT(valid_size_type<unscoped_enum_t>);      // enum is NOT arithmetic
+    // enum is NOT arithmetic
+    DT_NOT_CONCEPT(valid_size_type<unscoped_enum_t>);
 
     //   floating-point fails (signed)
     DT_NOT_CONCEPT(valid_size_type<float>);

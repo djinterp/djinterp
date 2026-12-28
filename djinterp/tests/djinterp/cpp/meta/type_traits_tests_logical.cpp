@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [meta]                                  type_traits_tests_logical.cpp
 *
-*   Unit tests for the logical metafunctions in Section I.1 and the
-* portable logical-metafunction macros in Section II of type_traits.hpp:
+*   Unit tests for the logical metafunctions in Section 1.1 and the
+* portable logical-metafunction macros in Section 2 of type_traits.hpp:
 *     - bool_constant
 *     - conjunction        + conjunction_v
 *     - disjunction        + disjunction_v
@@ -35,17 +35,19 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_logical.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::true_type, std::false_type
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
-// =========================================================================
-// I.   bool_constant  (compile-time)
-// =========================================================================
+//==============================================================================
+// 1.  bool_constant  (compile-time)
+//==============================================================================
 
 static_assert(std::is_same<bool_constant<true>, std::true_type>::value,
               "bool_constant<true> == std::true_type");
@@ -56,9 +58,10 @@ static_assert(bool_constant<true>::value  == true,
 static_assert(bool_constant<false>::value == false,
               "bool_constant<false>::value == false");
 
-// =========================================================================
-// II.  conjunction  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 2.  conjunction  (compile-time)
+//==============================================================================
 
 // empty pack -> true
 static_assert(conjunction<>::value == true,
@@ -71,11 +74,15 @@ static_assert(conjunction<std::false_type>::value == false,
               "conjunction<false_type> -> false");
 
 // all true -> last trait wins
-static_assert(conjunction<std::true_type, std::true_type, std::true_type>::value == true,
+static_assert(conjunction<std::true_type,
+                          std::true_type,
+                          std::true_type>::value == true,
               "conjunction<all true> -> true");
 
 // any false -> false; returns the FIRST false
-static_assert(conjunction<std::true_type, std::false_type, std::true_type>::value == false,
+static_assert(conjunction<std::true_type,
+                          std::false_type,
+                          std::true_type>::value == false,
               "conjunction<true, false, true> -> false");
 static_assert(conjunction<std::false_type, std::true_type>::value == false,
               "conjunction<false, true> -> false");
@@ -95,9 +102,10 @@ static_assert(conjunction<std::is_integral<int>,
                   "conjunction_v: any false");
 #endif
 
-// =========================================================================
-// III. disjunction  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  disjunction  (compile-time)
+//==============================================================================
 
 // empty pack -> false (identity for OR)
 static_assert(disjunction<>::value == false,
@@ -110,11 +118,15 @@ static_assert(disjunction<std::false_type>::value == false,
               "disjunction<false_type> -> false");
 
 // all false -> last trait wins (false)
-static_assert(disjunction<std::false_type, std::false_type, std::false_type>::value == false,
+static_assert(disjunction<std::false_type,
+                          std::false_type,
+                          std::false_type>::value == false,
               "disjunction<all false> -> false");
 
 // any true -> returns the FIRST true
-static_assert(disjunction<std::false_type, std::true_type, std::false_type>::value == true,
+static_assert(disjunction<std::false_type,
+                          std::true_type,
+                          std::false_type>::value == true,
               "disjunction<false, true, false> -> true");
 static_assert(disjunction<std::true_type, std::false_type>::value == true,
               "disjunction<true, false> -> true");
@@ -134,9 +146,10 @@ static_assert(disjunction<std::is_pointer<int>,
                   "disjunction_v: all false");
 #endif
 
-// =========================================================================
-// IV.  negation  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 4.  negation  (compile-time)
+//==============================================================================
 
 static_assert(negation<std::true_type>::value  == false,
               "negation<true_type> -> false");
@@ -159,9 +172,10 @@ static_assert(negation<negation<std::true_type>>::value == true,
                   "negation_v<false_type> -> true");
 #endif
 
-// =========================================================================
-// V.   D_CONJUNCTION / D_DISJUNCTION / D_NEGATION  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 5.  D_CONJUNCTION / D_DISJUNCTION / D_NEGATION  (compile-time)
+//==============================================================================
 //   The macros must resolve to functioning logical metafunctions and
 // must agree with the bare-name versions.
 
@@ -195,9 +209,10 @@ static_assert(D_NEGATION<std::true_type>::value ==
               negation<std::true_type>::value,
               "D_NEGATION agrees with negation");
 
-// =========================================================================
-// VI.  RUNTIME DRIVER
-// =========================================================================
+
+//==============================================================================
+// 6.  RUNTIME DRIVER
+//==============================================================================
 
 bool type_traits_tests_logical()
 {
@@ -219,16 +234,22 @@ bool type_traits_tests_logical()
         conjunction<std::true_type>::value == true,
         "conjunction<true>");
     record_assertion(verdict,
-        conjunction<std::true_type, std::true_type, std::true_type>::value == true,
+        conjunction<std::true_type,
+                    std::true_type,
+                    std::true_type>::value == true,
         "conjunction<all true>");
     record_assertion(verdict,
-        conjunction<std::true_type, std::false_type, std::true_type>::value == false,
+        conjunction<std::true_type,
+                    std::false_type,
+                    std::true_type>::value == false,
         "conjunction<any false>");
     record_assertion(verdict,
-        conjunction<std::is_integral<int>, std::is_integral<char>>::value == true,
+        conjunction<std::is_integral<int>,
+                    std::is_integral<char>>::value == true,
         "conjunction<is_integral<int>, is_integral<char>>");
     record_assertion(verdict,
-        conjunction<std::is_integral<int>, std::is_pointer<int>>::value == false,
+        conjunction<std::is_integral<int>,
+                    std::is_pointer<int>>::value == false,
         "conjunction<is_integral<int>, is_pointer<int>>");
 
     // ---- disjunction ----
@@ -239,10 +260,14 @@ bool type_traits_tests_logical()
         disjunction<std::true_type>::value == true,
         "disjunction<true>");
     record_assertion(verdict,
-        disjunction<std::false_type, std::false_type, std::false_type>::value == false,
+        disjunction<std::false_type,
+                    std::false_type,
+                    std::false_type>::value == false,
         "disjunction<all false>");
     record_assertion(verdict,
-        disjunction<std::false_type, std::true_type, std::false_type>::value == true,
+        disjunction<std::false_type,
+                    std::true_type,
+                    std::false_type>::value == true,
         "disjunction<any true>");
     record_assertion(verdict,
         disjunction<std::is_pointer<int>, std::is_integral<int>>::value == true,
