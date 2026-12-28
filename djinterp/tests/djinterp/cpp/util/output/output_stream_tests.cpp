@@ -106,7 +106,7 @@ open_test(
 void
 group_fixed()
 {
-    char          array[64];
+    char          array[64];  // filled before it is read
     DOutputStream out;
 
     D_TESTS_OUTPUT_CHECK(out.attach_fixed(array,
@@ -124,7 +124,7 @@ group_fixed()
     D_TESTS_OUTPUT_CHECK(out.fixed_length() == std::strlen(array));
     D_TESTS_OUTPUT_CHECK(!out.fixed_truncated());
 
-    char small[4];
+    char small[4];  // filled before it is read
 
     D_TESTS_OUTPUT_CHECK(out.attach_fixed(small,
                                           sizeof(small),
@@ -336,7 +336,7 @@ void
 group_moves()
 {
     // a fixed array spilled into its scratch, inside the object
-    char          array[4];
+    char          array[4];  // filled before it is read
     DOutputStream first;
 
     D_TESTS_OUTPUT_CHECK(first.attach_fixed(array,
@@ -406,7 +406,7 @@ group_moves()
 void
 group_sink()
 {
-    char          array[32];
+    char          array[32];  // filled before it is read
     DOutputStream out;
 
     D_TESTS_OUTPUT_CHECK(out.attach_fixed(array,
@@ -440,7 +440,7 @@ group_sink()
 void
 group_locales()
 {
-    char          array[64];
+    char          array[64];  // filled before it is read
     DOutputStream out;
 
     const djinterp::DOutputLocale c_form;
