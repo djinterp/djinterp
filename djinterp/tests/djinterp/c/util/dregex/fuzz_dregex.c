@@ -4,9 +4,10 @@
 *   Differential test of the ERE engine against the system POSIX matcher.
 *     Random patterns are generated over a three-letter alphabet and run
 * against random subjects through both d_regex_search_groups and regexec with
-* REG_EXTENDED.  Both are specified to report the leftmost-longest overall
-* match and POSIX-preferred submatches, so any disagreement in offset, length
-* or group assignment is a defect in one of them.
+* REG_EXTENDED.  Both report the leftmost-longest overall match, and dregex
+* assigns groups by GNU regex's own walk, so against glibc's regexec any
+* disagreement in offset, length or group assignment is a defect in one of
+* them; another system's regexec may assign groups by another rule.
 *     The generator avoids constructs POSIX leaves undefined - empty
 * alternation branches, escapes, quantified anchors - since an implementation
 * is free to differ there and a difference would not be a finding.
@@ -16,7 +17,7 @@
 * path:      /tests/djinterp/c/util/dregex/fuzz_dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 // std
@@ -325,6 +326,25 @@ d_internal_fuzz_search(
     return true;
 }
 
+/**
+ * @brief The slots a fast-path build asks the oracle for: the overall extent
+ *        alone, since requesting submatch slots makes glibc do work this
+ *        build ignores.
+ *
+ * @param[in] _oracle  the compiled oracle; not read.
+ * @return 1.
+ */
+static
+size_t
+d_internal_fuzz_slots(
+    const regex_t* _oracle
+)
+{
+    (void)_oracle;
+
+    return 1u;
+}
+
 #else
 
 /**
@@ -374,7 +394,300 @@ d_internal_fuzz_search(
     return true;
 }
 
+/**
+ * @brief The slots a full build asks the oracle for: one for the whole match
+ *        and one for each group.
+ *
+ * @param[in] _oracle  the compiled oracle.
+ * @return the slots.
+ */
+static
+size_t
+d_internal_fuzz_slots(
+    const regex_t* _oracle
+)
+{
+    return (size_t)_oracle->re_nsub + 1u;
+}
+
 #endif  // FASTONLY
+
+// dj_internal_fuzz_outcome
+//   enum: what one round came to: a pattern not worth comparing, one either
+// side could not take, an agreement, or a disagreement.
+enum dj_internal_fuzz_outcome
+{
+    D_INTERNAL_FUZZ_SKIPPED = 0,
+    D_INTERNAL_FUZZ_UNSUPPORTED,
+    D_INTERNAL_FUZZ_AGREES,
+    D_INTERNAL_FUZZ_DIFFERS
+};
+
+/**
+ * @brief Generates one round's pattern and subject.
+ *
+ * @param[out] _pattern         receives the pattern.
+ * @param[in]  _capacity        the pattern's bytes.
+ * @param[out] _subject         receives the subject; 17 bytes.
+ * @param[out] _subject_length  receives the subject's length.
+ * @return false for an empty pattern, which is not worth comparing and
+ *         leaves the subject undrawn.
+ */
+static
+bool
+d_internal_fuzz_generate(
+    char*   _pattern,
+    size_t  _capacity,
+    char*   _subject,
+    size_t* _subject_length
+)
+{
+    size_t used = 0;
+
+    // anchor the pattern only at its ends, where every engine agrees
+    const bool anchor_start = (d_internal_below(8u) == 0u);
+    const bool anchor_end   = (d_internal_below(8u) == 0u);
+
+    if (anchor_start)
+    {
+        _pattern[used++] = '^';
+    }
+
+    d_internal_alternation(_pattern,
+                           &used,
+                           _capacity - 2u,
+                           2);
+
+    if (anchor_end)
+    {
+        _pattern[used++] = '$';
+    }
+
+    _pattern[used] = '\0';
+
+    // an empty pattern draws no subject, so the rounds after it stay the
+    // rounds a seed has always given
+    if (used == 0)
+    {
+        return false;
+    }
+
+    *_subject_length = (size_t)d_internal_below(16u);
+
+    // subjects are drawn from the same three-letter alphabet
+    for (size_t index = 0; index < *_subject_length; ++index)
+    {
+        _subject[index] = (char)('a' + d_internal_below(3u));
+    }
+
+    _subject[*_subject_length] = '\0';
+
+    return true;
+}
+
+/**
+ * @brief Compares the engine's answer with the oracle's, slot by slot.
+ *
+ * @param[in]  _groups         the engine's extents.
+ * @param[in]  _oracle_groups  the oracle's.
+ * @param[in]  _compare_slots  the slots to compare.
+ * @param[in]  _found          whether the engine matched.
+ * @param[in]  _oracle_found   whether the oracle did.
+ * @param[out] _culprit        receives the first slot that differs.
+ * @return true when they agree.
+ */
+static
+bool
+d_internal_fuzz_agree(
+    const struct dj_regex_match* _groups,
+    const regmatch_t*            _oracle_groups,
+    size_t                       _compare_slots,
+    bool                         _found,
+    bool                         _oracle_found,
+    size_t*                      _culprit
+)
+{
+    *_culprit = 0;
+
+    // a match on one side alone, or none on either, settles it
+    if ( (_found != _oracle_found) ||
+         (!_found) )
+    {
+        return (_found == _oracle_found);
+    }
+
+    // every group extent must agree exactly
+    for (size_t slot = 0; slot < _compare_slots; ++slot)
+    {
+        const bool oracle_set = (_oracle_groups[slot].rm_so >= 0);
+        const bool ours_set   = (_groups[slot].start != D_REGEX_NO_MATCH);
+
+        *_culprit = slot;
+
+        // a group must participate on both sides or neither
+        if (oracle_set != ours_set)
+        {
+            return false;
+        }
+
+        // an absent group has no extent to compare; a present one must match
+        if ( (ours_set) &&
+             ( (_groups[slot].start !=
+                (size_t)_oracle_groups[slot].rm_so) ||
+               (_groups[slot].length !=
+                (size_t)(_oracle_groups[slot].rm_eo -
+                         _oracle_groups[slot].rm_so)) ) )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief Runs one compiled pair over a subject and compares their answers,
+ *        reporting the first few disagreements in reproducible form.
+ *
+ * @param[in] _oracle          the system matcher's pattern.
+ * @param[in] _regex           the engine's.
+ * @param[in] _pattern         the pattern's text, for the report.
+ * @param[in] _subject         the subject.
+ * @param[in] _subject_length  its length.
+ * @param[in] _mismatches      the disagreements before this round.
+ * @return what the comparison came to; a pass out of budget is not a
+ *         disagreement, and comes back unsupported.
+ */
+static
+enum dj_internal_fuzz_outcome
+d_internal_fuzz_compare(
+    const regex_t*   _oracle,
+    struct dj_regex* _regex,
+    const char*      _pattern,
+    const char*      _subject,
+    size_t           _subject_length,
+    unsigned long    _mismatches
+)
+{
+    const size_t slots = d_internal_fuzz_slots(_oracle);
+
+    regmatch_t oracle_groups[D_REGEX_GROUP_MAX + 1] = {0};
+    const bool oracle_found                         = (regexec(_oracle,
+                                                               _subject,
+                                                               slots,
+                                                               oracle_groups,
+                                                               0) == 0);
+
+    struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
+    bool                  found                         = false;
+    size_t                compare_slots                 = 0u;
+
+    // the engine's pass must answer before there is anything to compare
+    if (!d_internal_fuzz_search(_regex,
+                                _subject,
+                                _subject_length,
+                                groups,
+                                slots,
+                                &found,
+                                &compare_slots))
+    {
+        return D_INTERNAL_FUZZ_UNSUPPORTED;
+    }
+
+    size_t culprit = 0u;
+
+    // an agreement needs no report
+    if (d_internal_fuzz_agree(groups,
+                              oracle_groups,
+                              compare_slots,
+                              found,
+                              oracle_found,
+                              &culprit))
+    {
+        return D_INTERNAL_FUZZ_AGREES;
+    }
+
+    // the first few disagreements, in reproducible form
+    if (_mismatches < 20ul)
+    {
+        fprintf(stderr,
+                "MISMATCH group %zu  /%s/ on \"%s\": "
+                "dawk (%zd,%zd) posix (%d,%d)\n",
+                culprit,
+                _pattern,
+                _subject,
+                (ssize_t)groups[culprit].start,
+                (ssize_t)groups[culprit].length,
+                (int)oracle_groups[culprit].rm_so,
+                (int)(oracle_groups[culprit].rm_eo -
+                      oracle_groups[culprit].rm_so));
+    }
+
+    return D_INTERNAL_FUZZ_DIFFERS;
+}
+
+/**
+ * @brief Runs one round: a pattern and a subject, both engines, and the
+ *        comparison.
+ *
+ * @param[in] _mismatches  the disagreements before this round.
+ * @return what the round came to.
+ */
+static
+enum dj_internal_fuzz_outcome
+d_internal_fuzz_round(
+    unsigned long _mismatches
+)
+{
+    char   pattern[128]   = {0};
+    char   subject[17]    = {0};
+    size_t subject_length = 0;
+
+    // a degenerate generation is not worth comparing
+    if (!d_internal_fuzz_generate(pattern,
+                                  sizeof(pattern),
+                                  subject,
+                                  &subject_length))
+    {
+        return D_INTERNAL_FUZZ_SKIPPED;
+    }
+
+    regex_t              oracle        = {0};
+    const int            oracle_status = regcomp(&oracle,
+                                                 pattern,
+                                                 REG_EXTENDED);
+    enum dj_regex_status status        = D_REGEX_OK;
+    struct dj_regex*     regex         = d_regex_compile(pattern,
+                                                         &status);
+
+    // both must accept the pattern before the results can be compared
+    if ( (oracle_status != 0) ||
+         (!regex) )
+    {
+        // release whichever side did compile
+        if (oracle_status == 0)
+        {
+            regfree(&oracle);
+        }
+
+        d_regex_free(regex);
+
+        return D_INTERNAL_FUZZ_UNSUPPORTED;
+    }
+
+    const enum dj_internal_fuzz_outcome outcome =
+        d_internal_fuzz_compare(&oracle,
+                                regex,
+                                pattern,
+                                subject,
+                                subject_length,
+                                _mismatches);
+
+    regfree(&oracle);
+    d_regex_free(regex);
+
+    return outcome;
+}
 
 /*
 main
@@ -405,9 +718,10 @@ main(
     }
 
     // A second argument is a tolerance, in mismatches per thousand rounds.
-    // It exists for the group comparison, where one documented class of
-    // divergence remains; see README section 6.4.  The rate is reported
-    // whether or not it is tolerated, so a regression is still visible.
+    // Against glibc no group differs, so the default of zero is the gate; a
+    // tolerance serves another system's regexec, whose groups may follow
+    // another rule.  The rate is reported whether or not it is tolerated, so
+    // a regression is still visible.
     if (_argc > 2)
     {
         allowed = strtoul(_argv[2],
@@ -419,180 +733,15 @@ main(
     unsigned long mismatches  = 0ul;
     unsigned long unsupported = 0ul;
 
+    // each round counts where it came to
     for (unsigned long round = 0ul; round < rounds; ++round)
     {
-        char   pattern[128] = {0};
-        size_t used         = 0;
+        const enum dj_internal_fuzz_outcome outcome =
+            d_internal_fuzz_round(mismatches);
 
-        // anchor the pattern only at its ends, where every engine agrees
-        const bool anchor_start = (d_internal_below(8u) == 0u);
-        const bool anchor_end   = (d_internal_below(8u) == 0u);
-
-        if (anchor_start)
-        {
-            pattern[used++] = '^';
-        }
-
-        d_internal_alternation(pattern,
-                               &used,
-                               sizeof(pattern) - 2u,
-                               2);
-
-        if (anchor_end)
-        {
-            pattern[used++] = '$';
-        }
-
-        pattern[used] = '\0';
-
-        // a degenerate generation is not worth comparing
-        if (used == 0)
-        {
-            continue;
-        }
-
-        char         subject[17]    = {0};
-        const size_t subject_length = (size_t)d_internal_below(16u);
-
-        // subjects are drawn from the same three-letter alphabet
-        for (size_t index = 0; index < subject_length; ++index)
-        {
-            subject[index] = (char)('a' + d_internal_below(3u));
-        }
-
-        subject[subject_length] = '\0';
-
-        regex_t   oracle        = {0};
-        const int oracle_status = regcomp(&oracle,
-                                          pattern,
-                                          REG_EXTENDED);
-
-        enum dj_regex_status status = D_REGEX_OK;
-        struct dj_regex*     regex  = d_regex_compile(pattern,
-                                                      &status);
-
-        // both must accept the pattern before the results can be compared
-        if ( (oracle_status != 0) ||
-             (!regex) )
-        {
-            unsupported++;
-
-            // release whichever side did compile
-            if (oracle_status == 0)
-            {
-                regfree(&oracle);
-            }
-
-            d_regex_free(regex);
-
-            continue;
-        }
-
-        // a fast-path build asks the oracle for the overall extent only;
-        // requesting submatch slots makes glibc do work this build ignores
-#ifdef FASTONLY
-        const size_t slots = 1u;
-#else
-        const size_t slots = (size_t)oracle.re_nsub + 1u;
-#endif
-
-        regmatch_t oracle_groups[D_REGEX_GROUP_MAX + 1] = {0};
-        const bool oracle_found =
-            (regexec(&oracle,
-                     subject,
-                     slots,
-                     oracle_groups,
-                     0) == 0);
-
-        struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
-        bool                  found                         = false;
-        size_t                compare_slots                 = 0u;
-
-        // FASTONLY builds compare only the overall extent, which is what the
-        // interpreter uses everywhere except gensub; a pass that ran out of
-        // budget is not a disagreement
-        if (!d_internal_fuzz_search(regex,
-                                    subject,
-                                    subject_length,
-                                    groups,
-                                    slots,
-                                    &found,
-                                    &compare_slots))
-        {
-            unsupported++;
-            regfree(&oracle);
-            d_regex_free(regex);
-            continue;
-        }
-
-        compared++;
-
-        size_t culprit = 0;
-        bool   agrees  = (found == oracle_found);
-
-        // when both matched, every group extent must agree exactly
-        if ( (agrees) &&
-             (found) )
-        {
-            for (size_t slot = 0; slot < compare_slots; ++slot)
-            {
-                const bool oracle_set = (oracle_groups[slot].rm_so >= 0);
-                const bool ours_set   =
-                    (groups[slot].start != D_REGEX_NO_MATCH);
-
-                // a group must participate on both sides or neither
-                if (oracle_set != ours_set)
-                {
-                    agrees  = false;
-                    culprit = slot;
-                    break;
-                }
-
-                // an absent group has no extent to compare
-                if (!ours_set)
-                {
-                    continue;
-                }
-
-                const size_t oracle_start  = (size_t)oracle_groups[slot].rm_so;
-                const size_t oracle_length =
-                    (size_t)(oracle_groups[slot].rm_eo -
-                             oracle_groups[slot].rm_so);
-
-                // the extents must be identical, group by group
-                if ( (groups[slot].start != oracle_start) ||
-                     (groups[slot].length != oracle_length) )
-                {
-                    agrees  = false;
-                    culprit = slot;
-                    break;
-                }
-            }
-        }
-
-        // report the first few disagreements in reproducible form
-        if (!agrees)
-        {
-            mismatches++;
-
-            if (mismatches <= 20ul)
-            {
-                fprintf(stderr,
-                        "MISMATCH group %zu  /%s/ on \"%s\": "
-                        "dawk (%zd,%zd) posix (%d,%d)\n",
-                        culprit,
-                        pattern,
-                        subject,
-                        (ssize_t)groups[culprit].start,
-                        (ssize_t)groups[culprit].length,
-                        (int)oracle_groups[culprit].rm_so,
-                        (int)(oracle_groups[culprit].rm_eo -
-                              oracle_groups[culprit].rm_so));
-            }
-        }
-
-        regfree(&oracle);
-        d_regex_free(regex);
+        compared    += (outcome >= D_INTERNAL_FUZZ_AGREES) ? 1ul : 0ul;
+        mismatches  += (outcome == D_INTERNAL_FUZZ_DIFFERS) ? 1ul : 0ul;
+        unsupported += (outcome == D_INTERNAL_FUZZ_UNSUPPORTED) ? 1ul : 0ul;
     }
 
     const double rate = (compared > 0ul)

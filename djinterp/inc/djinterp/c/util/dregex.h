@@ -10,9 +10,11 @@
 * backreferences, and sub() and gsub() expand `&` to the whole match rather
 * than to a numbered group.  The simulator therefore records no submatches.
 *     gawk's gensub() does refer to numbered groups.  Those are served by a
-* second execution path: the simulation fixes the overall extent, and a bounded
-* backtracking pass then chooses among the parses of that one window.  The fast
-* path is unchanged and pays nothing for the feature.
+* second execution path: the simulation fixes the overall extent, and GNU
+* regex's own walk, over an automaton built as GNU builds it, then divides that
+* one window into groups, so they are the groups gawk reports.  A pattern too
+* large for that automaton falls to a bounded backtracking pass.  The fast path
+* is unchanged and pays nothing for the feature.
 *     The file is named dregex.h rather than regex.h because a translation
 * unit that includes both this header and the POSIX <regex.h> - the
 * differential test does - would otherwise resolve the angle-bracket form to
@@ -52,7 +54,7 @@
 * path:      /inc/djinterp/c/util/dregex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -122,8 +124,9 @@ D_EXTERN_C_BEGIN
 
 // 1.1.4
 // D_REGEX_BACKTRACK_MAX
-//   constant: step budget for one capturing pass.  The pass enumerates parses
-// of an already-fixed window, so the budget bounds a search that is otherwise
+//   constant: step budget for one backtracking pass, which assigns the groups
+// of a pattern too large for GNU's walk.  The pass enumerates parses of an
+// already-fixed window, so the budget bounds a search that is otherwise
 // exponential on pathological patterns; exhausting it yields the best parse
 // found so far, or D_REGEX_ERR_BUDGET when none was completed.
 #define D_REGEX_BACKTRACK_MAX 1000000
@@ -277,7 +280,12 @@ d_regex_group_count(
 
 /**
  * @brief Finds the leftmost-longest match from `_from`, and each group's
- *        extent within it, as GNU regex assigns them (dregex.c 6).
+ *        extent within it, as GNU regex assigns them (dregex.c 7).
+ *
+ * @note GNU's assignment follows its own automaton, so a bounded repetition's
+ *       last optional copy may match empty and be the group reported:
+ *       (b|a?){1,3} against "ab" gives group 1 (2,0).  The groups past
+ *       `_count` are not tracked, as GNU tracks none past its nmatch.
  *
  * @param[in]  _regex       the compiled pattern; its scratch buffers are used.
  * @param[in]  _text        the subject; may be NULL when `_length` is 0.
@@ -292,9 +300,10 @@ d_regex_group_count(
  * @return D_REGEX_OK, a group-0 start of D_REGEX_NO_MATCH meaning no match;
  *         D_REGEX_ERR_SYNTAX for a NULL pattern or groups, a `_count` of 0,
  *         a NULL subject with a length, or `_from` past the end;
- *         D_REGEX_ERR_MEMORY when the pass's buffers cannot be had; and
- *         D_REGEX_ERR_BUDGET when the pass completes no parse within
- *         D_REGEX_BACKTRACK_MAX steps, though the match exists.
+ *         D_REGEX_ERR_MEMORY when the walk's buffers cannot be had; and,
+ *         for a pattern too large for the walk, D_REGEX_ERR_BUDGET when the
+ *         backtracking pass completes no parse within D_REGEX_BACKTRACK_MAX
+ *         steps, though the match exists.
  */
 enum dj_regex_status
 d_regex_search_groups(
