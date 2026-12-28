@@ -13,29 +13,38 @@
 #                  is lowered, so that a test can pass it
 #     stubs        neo4j_stubs_tests.c, over the layer built without its client
 #                  (D_CFG_NEO4J=0), linked with neither net nor TLS
-# and the others the C++ face's, neo4j_face.hpp, at each C++ standard, ISO
-# strict C++98 included, over the layer built as C:
+# the next two the C++ face's, neo4j_face.hpp, at each C++ standard, ISO strict
+# C++98 included, over the layer built as C:
 #     face         neo4j_face_tests.hpp's sections, over scripted servers in
 #                  memory; and neo4j_face_misuse.cpp, built once for each
 #                  misuse the face must refuse, from the level that refuses it,
 #                  which must fail in the face's words (check_misuse)
 #     face-server  neo4j_face_live_tests.cpp, against the server
-# `wire`, `stubs` and `face` need no server. The suites are DTest's: each is
-# built with its runner, in the CMake leaves (build/cmake/config/testing/
-# djinterp/modules/db/, c/neo4j/ and cpp/neo4j/), and DTest's C face, with
-# -pedantic-errors -Wall -Wextra -Wshadow -Werror, and run with --failures
-# --no-table, so that a failure's log ends with what failed.
+# and the last two core/db's, neo4j.hpp and neo4j_table.hpp, at each C++
+# standard from C++17, below which they compile to nothing:
+#     core         neo4j_connection_tests.hpp's and neo4j_table_tests.hpp's
+#                  sections, a program each, over scripted servers in memory
+#     core-server  neo4j_core_live_tests.cpp, against the server
+# `wire`, `stubs`, `face` and `core` need no server. The suites are DTest's:
+# each is built with its runner, in the CMake leaves (build/cmake/config/
+# testing/djinterp/modules/db/, c/neo4j/ and cpp/neo4j/), and DTest's C face,
+# core/db's its C++ face, with -pedantic-errors -Wall -Wextra -Wshadow -Werror,
+# and run with --failures --no-table, so that a failure's log ends with what
+# failed.
 #   TLS is OpenSSL's, found by pkg-config; without it, or with TLS=0, the
 # layer is built without TLS, and the tests of it are skipped, as the leaf has
 # them.
 #   Every compile defines _XOPEN_SOURCE=700, as the ladders do.
 #   Besides the layer and net, a suite links what they and DTest call: what
 # the build's djinterp_c_runtime, djinterp_c_filesys, djinterp_c_sync and
-# djinterp_c_test give the CMake leaves.
+# djinterp_c_test give the CMake leaves. DTest's C++ face reaches the compress
+# kernel too, which is built with no codec, so that no library need be there for
+# it but zlib, whose version it asks for where zlib.h is found.
 #
 #   usage:   scripts/ci/check_db_neo4j.sh
-#                [server | wire | stubs | face | face-server] ...
-#            (no argument: all five)
+#                [server | wire | stubs | face | face-server | core |
+#                 core-server] ...
+#            (no argument: all seven)
 #   env:     DJINTERP_TEST_NEO4J_URI, DJINTERP_TEST_NEO4J_USER,
 #            DJINTERP_TEST_NEO4J_PASSWORD
 #                          the server, as neo4j_tests.c reads them (default:
@@ -87,13 +96,16 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 if [[ $# -eq 0 ]]; then
-    set -- server wire stubs face face-server
+    set -- server wire stubs face face-server core core-server
 fi
 
 suites=tests/djinterp/modules/db/c/neo4j
 leaf=build/cmake/config/testing/djinterp/modules/db/c/neo4j
 face=tests/djinterp/modules/db/cpp/neo4j
 face_leaf=build/cmake/config/testing/djinterp/modules/db/cpp/neo4j
+db=src/djinterp/modules/db/cpp
+# core/db: its connections and statements, and Neo4j's over the layer
+core=("$db/database.cpp" "$db/database_statement.cpp" "$db/neo4j/neo4j.cpp")
 net=src/djinterp/modules/net/c
 layer=(src/djinterp/modules/db/c/neo4j/neo4j_*.c
        src/djinterp/modules/db/c/db_common.c
@@ -120,6 +132,10 @@ support=(src/djinterp/modules/test/c/test_suite.c
          src/djinterp/c/text/unicode/utf.c
          src/djinterp/c/util/sink_common.c
          src/djinterp/c/sync/dmutex.c)
+# what DTest's C++ face calls besides
+support_cxx=(src/djinterp/c/util/compress/compress_common.c
+             src/djinterp/env/util/compress/env_compress.c)
+no_codecs=(-DD_CFG_COMPRESS_ALL=0)
 warnings=(-pedantic-errors -Wall -Wextra -Wshadow -Werror -Werror=undef)
 passed=0
 failed=0
@@ -321,6 +337,51 @@ run_face() {
     fi
 }
 
+# run_core <c++ compiler> <c++ standard> <suite> <directory>
+#   builds core/db's suites of one word over the directory's C objects, each a
+# program of its own, runs them, and reports; below C++17 there are none.
+run_core() {
+    local cxx="$1" std="$2" suite="$3" out="$4" db_out="$tmp/$1-$2-db"
+    local units=(connection table) unit name own binary log zlib=""
+
+    [[ $(year_of "$std") -lt 2017 ]] && return 0
+    [[ "$suite" == core-server ]] && units=(core_live)
+    printf '#include <zlib.h>\n' | "$cxx" -E -x c++ - > /dev/null 2>&1 &&
+        zlib=-lz
+
+    # core/db once for both words, and what DTest's C++ face links
+    if [[ ! -d "$db_out" ]] &&
+       ! compile "$cxx" "$std" "$db_out" -- "${core[@]}"; then
+        report FAIL "suite=$suite cxx=$cxx std=$std (core/db)" \
+               "$db_out/build.log"
+        return
+    fi
+
+    for unit in "${units[@]}"; do
+        name="suite=$suite cxx=$cxx std=$std $unit"
+        own="$tmp/$cxx-$std-$suite-$unit"
+        binary="$tmp/neo4j-$suite-$unit-$cxx-$std$exe"
+        log="$tmp/neo4j-$suite-$unit-$cxx-$std.log"
+
+        if ! compile "$cxx" "$std" "$own" "${no_codecs[@]}" -- \
+                     "$face/neo4j_${unit}_tests"*.cpp \
+                     "$face_leaf/neo4j_${unit}_tests_runner.cpp"; then
+            report FAIL "$name (its build)" "$own/build.log"
+            continue
+        fi
+
+        if "$cxx" $extra "$own"/*.o "$db_out"/*.o "$out/layer"/*.o \
+               "$out/client"/*.o "$out/support"/*.o "$out/support_cxx"/*.o \
+               $tls_libs $zlib $libs -o "$binary" > "$log" 2>&1 &&
+           $runner "$binary" --failures --no-table >> "$log" 2>&1; then
+            report PASS "$name: $(sed -n 's/^Assertions: //p' "$log" |
+                                  tr -d '\r')"
+        else
+            report FAIL "$name" "$log"
+        fi
+    done
+}
+
 # misuse_case <c++ compiler> <c++ standard> <n> <from year> <words> [<flag> ...]
 #   builds neo4j_face_misuse.cpp with misuse <n>, from the level it is refused
 # at, and passes when the build fails and its log has one of the words, parted
@@ -381,10 +442,10 @@ cxx_suites=()
 for suite in "$@"; do
     case "$suite" in
         server|wire|stubs) c_suites+=("$suite") ;;
-        face|face-server)  cxx_suites+=("$suite") ;;
+        face|face-server|core|core-server) cxx_suites+=("$suite") ;;
         *)
-            echo "no such suite: $suite (server, wire, stubs, face or" \
-                 "face-server)" >&2
+            echo "no such suite: $suite (server, wire, stubs, face," \
+                 "face-server, core or core-server)" >&2
             exit 2
             ;;
     esac
@@ -433,6 +494,8 @@ for cxx in $cxx_compilers; do
     if ! compile "$cc" c99 "$out/support" -- "${support[@]}" ||
        ! compile "$cc" c99 "$out/client" \
                  "${tls_flags[@]+"${tls_flags[@]}"}" -- "${client[@]}" ||
+       ! compile "$cc" c99 "$out/support_cxx" "${no_codecs[@]}" -- \
+                 "${support_cxx[@]}" ||
        ! compile "$cc" c99 "$out/layer" "${tls_flags[@]+"${tls_flags[@]}"}" \
                  -- "${layer[@]}" "$suites/neo4j_wire_tests_support.c"; then
         for log in "$out"/*/build.log; do
@@ -448,6 +511,10 @@ for cxx in $cxx_compilers; do
         fi
 
         for suite in "${cxx_suites[@]}"; do
+            if [[ "$suite" == core* ]]; then
+                run_core "$cxx" "$std" "$suite" "$out"
+                continue
+            fi
             run_face "$cxx" "$std" "$suite" "$out"
             [[ "$suite" == face ]] && check_misuse "$cxx" "$std"
         done

@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -48,10 +48,11 @@ TABLE OF CONTENTS
          5.  D_KEYWORD_MARIADB
          6.  D_KEYWORD_MONGODB
          7.  D_KEYWORD_MYSQL
-         8.  D_KEYWORD_ORACLE
-         9.  D_KEYWORD_POSTGRES
-         10. D_KEYWORD_REDIS
-         11. D_KEYWORD_SQLITE
+         8.  D_KEYWORD_NEO4J
+         9.  D_KEYWORD_ORACLE
+         10. D_KEYWORD_POSTGRES
+         11. D_KEYWORD_REDIS
+         12. D_KEYWORD_SQLITE
     2.  Vendor namespaces
          1.  NS_ARANGODB
          2.  NS_CASSANDRA
@@ -60,10 +61,11 @@ TABLE OF CONTENTS
          5.  NS_MARIADB
          6.  NS_MONGODB
          7.  NS_MYSQL
-         8.  NS_ORACLE
-         9.  NS_POSTGRES
-         10. NS_REDIS
-         11. NS_SQLITE
+         8.  NS_NEO4J
+         9.  NS_ORACLE
+         10. NS_POSTGRES
+         11. NS_REDIS
+         12. NS_SQLITE
 */
 
 #ifndef DJINTERP_DB_COMMON_HPP
@@ -127,26 +129,32 @@ TABLE OF CONTENTS
 #define D_KEYWORD_MYSQL             mysql
 
 // 1.1.8
+// D_KEYWORD_NEO4J
+//   keyword: resolves to `neo4j`.
+// Used for Neo4j: its layer's identifiers, macros, and namespace (NS_NEO4J).
+#define D_KEYWORD_NEO4J             neo4j
+
+// 1.1.9
 // D_KEYWORD_ORACLE
 //   keyword: resolves to `oracle`.
 // Used for Oracle Database: its layer's identifiers, macros, and namespace
 // (NS_ORACLE).
 #define D_KEYWORD_ORACLE            oracle
 
-// 1.1.9
+// 1.1.10
 // D_KEYWORD_POSTGRES
 //   keyword: resolves to `postgres`.
 // Used for PostgreSQL: its layer's identifiers, macros, and namespace
 // (NS_POSTGRES).
 #define D_KEYWORD_POSTGRES          postgres
 
-// 1.1.10
+// 1.1.11
 // D_KEYWORD_REDIS
 //   keyword: resolves to `redis`.
 // Used for Redis: its layer's identifiers, macros, and namespace (NS_REDIS).
 #define D_KEYWORD_REDIS             redis
 
-// 1.1.11
+// 1.1.12
 // D_KEYWORD_SQLITE
 //   keyword: resolves to `sqlite`.
 // Used for SQLite: its layer's identifiers, macros, and namespace (NS_SQLITE).
@@ -197,24 +205,30 @@ TABLE OF CONTENTS
 #define NS_MYSQL                    D_NAMESPACE(D_KEYWORD_MYSQL)
 
 // 1.2.8
+// NS_NEO4J
+//   namespace: the `neo4j` namespace, Neo4j's layer. Nest it inside NS_DB and
+// close it with NS_END.
+#define NS_NEO4J                    D_NAMESPACE(D_KEYWORD_NEO4J)
+
+// 1.2.9
 // NS_ORACLE
 //   namespace: the `oracle` namespace, Oracle Database's layer. Nest it inside
 // NS_DB and close it with NS_END.
 #define NS_ORACLE                   D_NAMESPACE(D_KEYWORD_ORACLE)
 
-// 1.2.9
+// 1.2.10
 // NS_POSTGRES
 //   namespace: the `postgres` namespace, PostgreSQL's layer. Nest it inside
 // NS_DB and close it with NS_END.
 #define NS_POSTGRES                 D_NAMESPACE(D_KEYWORD_POSTGRES)
 
-// 1.2.10
+// 1.2.11
 // NS_REDIS
 //   namespace: the `redis` namespace, Redis's layer. Nest it inside NS_DB and
 // close it with NS_END.
 #define NS_REDIS                    D_NAMESPACE(D_KEYWORD_REDIS)
 
-// 1.2.11
+// 1.2.12
 // NS_SQLITE
 //   namespace: the `sqlite` namespace, SQLite's layer. Nest it inside NS_DB and
 // close it with NS_END.

@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -198,7 +198,7 @@ NS_DB
 // DDatabaseType
 //   enum: a database vendor. The values are identifiers, not bit flags: for
 // compile-time flag queries, env_db.h's D_ENV_DB_FLAG_* macros. MSSQL,
-// Firebase, CouchDB and Neo4j are reserved: no connection stands behind them.
+// Firebase and CouchDB are reserved: no connection stands behind them.
 enum class DDatabaseType : re_std::uint16_t
 {
     unknown    = 0x00,

@@ -27,7 +27,9 @@
 *                       statement_face::statement_connection() returns it
 *     utc_offset        what follows a point in time bound as text: "+00:00"
 *                       where the database reads an offset, "" where it reads
-*                       a UTC date and time as it is
+*                       a UTC date and time as it is; not read where the
+*                       statement's class binds one itself, by a member
+*                       bind_time_point, as Neo4j's does
 *     connection_lost   static, noexcept: whether a result means the database
 *                       dropped the connection
 *     fail              static: the failure for a failed call, given the
@@ -84,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_statement.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -119,6 +121,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <chrono>       // std::chrono::system_clock
 #include <cstddef>      // std::size_t
 #include <memory>       // std::shared_ptr, std::unique_ptr
 #include <optional>     // std::optional
@@ -736,11 +739,12 @@ public:
 
     /**
      * @brief Binds a value of any of value's types: NULL, a boolean, an
-     *        integer, a double, text, bytes, or a point in time, as text.
+     *        integer, a double, text, bytes, or a point in time.
      *
      * @note A point in time is bound as value_to_string writes it, its UTC
      *       date and time, followed by the layer's utc_offset: "+00:00" for
-     *       PostgreSQL, nothing for SQLite, MariaDB and MySQL. A MySQL or
+     *       PostgreSQL, nothing for SQLite, MariaDB and MySQL. Neo4j's
+     *       statement binds it as one, a ZONED DATETIME in UTC. A MySQL or
      *       MariaDB TIMESTAMP column reads it in the session's time zone, so
      *       a program that stores points in time there sets time_zone to
      *       '+00:00' first.
@@ -1010,6 +1014,19 @@ private:
 
 // 3.2    Definitions
 //------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // bind_time_point_t
+    //   type: the call by which a statement's class binds a point in time as
+    // one, where it can, rather than as text.
+    template<typename Face>
+    using bind_time_point_t =
+        decltype(std::declval<Face&>().bind_time_point(
+            std::declval<std::size_t>(),
+            std::declval<std::chrono::system_clock::time_point>()));
+
+NS_END  // internal
+
 // DPreparedStatement's members, which every vendor instantiates for its
 // layer; each vendor's source instantiates its own explicitly, and its
 // header declares that instantiation extern.
@@ -1202,7 +1219,7 @@ DResult<void> DPreparedStatement<Layer>::bind_value(
 )
 {
     return std::visit(
-        [this, _index, &_value](const auto& _held) -> DResult<void>
+        [this, _index](const auto& _held) -> DResult<void>
         {
             using held_type = std::decay_t<decltype(_held)>;
 
@@ -1236,10 +1253,25 @@ DResult<void> DPreparedStatement<Layer>::bind_value(
             {
                 return bind_binary(_index, _held);
             }
+            else if constexpr (is_detected_v<internal::bind_time_point_t,
+                                             statement_face>)
+            {
+                DResult<void> ready = m_require_bindable("bind_value");
+
+                // an open statement, whose stream is not being read
+                if (!ready)
+                {
+                    return ready;
+                }
+
+                return m_check(m_statement.bind_time_point(_index,
+                                                           _held),
+                               "bind_value");
+            }
             else
             {
                 return bind_string(_index,
-                                   value_to_string(_value) +
+                                   value_to_string(DValue(_held)) +
                                        Layer::utc_offset);
             }
         },

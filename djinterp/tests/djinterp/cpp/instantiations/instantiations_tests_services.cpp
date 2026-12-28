@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                    instantiations_tests_services.cpp
 *
-*   15 class templates of the db and net modules, each made whole for one set
+*   16 class templates of the db and net modules, each made whole for one set
 * of arguments, so that every member of it is compiled, whether or not
 * another suite calls it.
 *
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/instantiations/instantiations_tests_services.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./instantiations_tests.hpp"
 // djinterp
@@ -23,6 +23,7 @@
 #include "../../../../inc/djinterp/modules/db/cpp/mariadb/mariadb_table.hpp"
 #include "../../../../inc/djinterp/modules/db/cpp/mongodb/mongodb_table.hpp"
 #include "../../../../inc/djinterp/modules/db/cpp/mysql/mysql_table.hpp"
+#include "../../../../inc/djinterp/modules/db/cpp/neo4j/neo4j_table.hpp"
 #include "../../../../inc/djinterp/modules/db/cpp/postgres/postgres_table.hpp"
 #include "../../../../inc/djinterp/modules/db/cpp/redis/redis_table.hpp"
 #include "../../../../inc/djinterp/modules/db/cpp/sqlite/sqlite_table.hpp"
@@ -56,6 +57,9 @@ template class djinterp::db::mongodb::DMongoTable<>;
 
 // djinterp/modules/db/cpp/mysql/mysql_table.hpp
 template class djinterp::db::mysql::DMysqlTable<>;
+
+// djinterp/modules/db/cpp/neo4j/neo4j_table.hpp
+template class djinterp::db::neo4j::DNeo4jTable<>;
 
 // djinterp/modules/db/cpp/postgres/postgres_table.hpp
 template class djinterp::db::postgres::DPostgresTable<>;
