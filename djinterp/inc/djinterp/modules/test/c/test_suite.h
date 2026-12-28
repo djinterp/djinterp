@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -131,6 +131,8 @@ TABLE OF CONTENTS
          3.  D_TEST_SUITE_TIMEOUT_ISOLATE
          4.  D_TEST_SUITE_HAS_WATCHDOG
          5.  D_TEST_SUITE_HAS_ISOLATE
+         6.  D_TEST_SUITE_HAS_JOBS
+         7.  D_TEST_SUITE_HAS_JOB_THREADS
     8.  Hooks
          1.  D_TEST_SUITE_HOOK_SKIP
          2.  D_TEST_SUITE_HOOK_FAIL
@@ -265,6 +267,7 @@ TABLE OF CONTENTS
                                                    // D_TEST_EVENT_*
 #include "./test_fake.h"                           // D_TEST_FAKE_VOID
 #include "./test_fixture.h"                        // D_TEST_FIXTURE
+#include "./test_jobs.h"                           // D_TEST_JOBS_POOL
 #include "./test_kit.h"                            // D_TEST_PLAN
 #include "./test_marks.h"                          // D_TEST_XFAIL
 #include "./test_match.h"                          // D_TEST_EXPECT_NEAR_DBL
@@ -470,6 +473,44 @@ struct dj_ostream;
 #else
     #define D_TEST_SUITE_HAS_ISOLATE  0
 #endif
+
+// 1.7.6
+// D_INTERNAL_TEST_SUITE_SEES_POSIX
+//   constant: 1 when the system's headers show their POSIX calls: a level is
+// named (_POSIX_C_SOURCE, _XOPEN_SOURCE and their kin, which glibc's
+// <features.h> names itself outside a strict ISO level), or the system
+// shows them by default, as Apple's, the BSDs' and Android's do.
+#if ( defined(_POSIX_C_SOURCE) || defined(_XOPEN_SOURCE)  ||                  \
+      defined(_POSIX_SOURCE)   || defined(_GNU_SOURCE)    ||                  \
+      defined(_DEFAULT_SOURCE) || defined(_BSD_SOURCE)    ||                  \
+      defined(__APPLE__)       || defined(__FreeBSD__)    ||                  \
+      defined(__NetBSD__)      || defined(__OpenBSD__)    ||                  \
+      defined(__DragonFly__)   || defined(__ANDROID__) )
+    #define D_INTERNAL_TEST_SUITE_SEES_POSIX  1
+#else
+    #define D_INTERNAL_TEST_SUITE_SEES_POSIX  0
+#endif
+
+// D_TEST_SUITE_HAS_JOBS
+//   constant: 1 when worker processes are built for a run's jobs
+// (test_jobs.h): asked for (D_CFG_TEST_JOBS_PROCESSES, the default), on a
+// system that forks (the Unix, Apple and BSD systems, and Android), whose
+// headers show their POSIX calls. A strict ISO build on Linux names its
+// level, as djinterp's own build does (_XOPEN_SOURCE=700). Elsewhere, and on
+// Windows and WebAssembly, a run takes one job and says why.
+#if ( (D_INTERNAL_TEST_SUITE_JOBS_PROCESSES != 0)       &&                    \
+      (D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID))  &&                    \
+      (D_INTERNAL_TEST_SUITE_SEES_POSIX) )
+    #define D_TEST_SUITE_HAS_JOBS  1
+#else
+    #define D_TEST_SUITE_HAS_JOBS  0
+#endif
+
+// 1.7.7
+// D_TEST_SUITE_HAS_JOB_THREADS
+//   constant: 1 when threads are built for a run's jobs (test_jobs.h); none
+// are yet, so a run that asks for them takes one job and says so.
+#define D_TEST_SUITE_HAS_JOB_THREADS  0
 
 // 1.8    Hooks
 //------------------------------------------------------------------------------
@@ -1631,10 +1672,11 @@ d_test_suite_take_stop(void);
     // report_junit, report_tap, report_json, state, rerun_failed,
     // failed_first, value_width, xpass_fails, each, snapshot,
     // snapshot_path, snapshot_redact, retries, flaky_fails, quarantine,
-    // assume, deny, unknown_probe_fails and list_probes.
+    // assume, deny, unknown_probe_fails, list_probes, jobs, jobs_mode,
+    // jobs_report and jobs_order.
     // A time limit's mode the build has not got is an unbuilt value: binding
     // it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  43u
+    #define D_TEST_SUITE_ENV_VAR_COUNT  47u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

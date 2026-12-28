@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -21,14 +21,6 @@
 #include <stdlib.h>  // free
 #include <string.h>  // strcmp
 
-
-// D_TESTS_TEST_SUITE_MEM_DIR
-//   constant: where the inner runs write their reports and state files.
-#if defined(D_TEST_OUTPUT_DIR)
-    #define D_TESTS_TEST_SUITE_MEM_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_MEM_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
 
 // the inner tests: each says it ran, in order; two fail when asked
 //------------------------------------------------------------------------------
@@ -179,11 +171,9 @@ d_internal_tests_mem_path(
     const char* _name
 )
 {
-    (void)snprintf(_path,
-                   _size,
-                   "%s/%s",
-                   D_TESTS_TEST_SUITE_MEM_DIR,
-                   _name);
+    (void)d_tests_test_suite_path(_path,
+                                  _size,
+                                  _name);
 
     return;
 }

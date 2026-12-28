@@ -9,15 +9,40 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
 // std
-#include <stdio.h>   // FILE, tmpfile, tmpfile_s, fopen, fopen_s, fread
+#include <stdio.h>   // FILE, tmpfile(_s), fopen(_s), fread, snprintf
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // strstr
 
+
+// D_TESTS_TEST_SUITE_PID
+//   macro: the process's id where a run's tests can run in workers
+// (test_jobs.h), which are never Windows'; 0 elsewhere.
+#if D_TEST_SUITE_HAS_JOBS
+    #if !defined(_WIN32)
+        // posix
+        #include <unistd.h>  // getpid
+
+        #define D_TESTS_TEST_SUITE_PID() ((long)getpid())
+    #endif  // !_WIN32
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+#ifndef D_TESTS_TEST_SUITE_PID
+    #define D_TESTS_TEST_SUITE_PID() 0L
+#endif  // D_TESTS_TEST_SUITE_PID
+
+// D_TESTS_TEST_SUITE_SCRATCH_DIR
+//   constant: where the tests write their scratch files: the leaf's output
+// directory when the build gives one, else the working directory.
+#if defined(D_TEST_OUTPUT_DIR)
+    #define D_TESTS_TEST_SUITE_SCRATCH_DIR D_TEST_OUTPUT_DIR
+#else
+    #define D_TESTS_TEST_SUITE_SCRATCH_DIR "."
+#endif  // D_TEST_OUTPUT_DIR
 
 /*
 d_tests_test_suite_scratch
@@ -41,6 +66,34 @@ d_tests_test_suite_scratch(void)
 #else
     return tmpfile();
 #endif  // _MSC_VER
+}
+
+/*
+d_tests_test_suite_path
+  Where a run's tests can run in worker processes, two tests that write a
+file of the same name may run at once, one in each; led by the process's
+id, the names keep apart. A worker runs its tests one at a time.
+*/
+int
+d_tests_test_suite_path(
+    char*       _path,
+    size_t      _size,
+    const char* _name
+)
+{
+    const long pid = D_TESTS_TEST_SUITE_PID();
+
+    return (pid != 0) ? snprintf(_path,
+                                 _size,
+                                 "%s/%ld_%s",
+                                 D_TESTS_TEST_SUITE_SCRATCH_DIR,
+                                 pid,
+                                 _name)
+                      : snprintf(_path,
+                                 _size,
+                                 "%s/%s",
+                                 D_TESTS_TEST_SUITE_SCRATCH_DIR,
+                                 _name);
 }
 
 /*

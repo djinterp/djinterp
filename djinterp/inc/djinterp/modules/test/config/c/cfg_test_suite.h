@@ -50,7 +50,8 @@
 * it goes, colour and timing, stopping early, repeating, the update mode, time
 * limits and whether the watchdog and isolation are built, listeners and hooks,
 * paused tests, array diffs, the debugger stop, kept temporary directories,
-* unchecked exception and ending checks, and the test djin.
+* unchecked exception and ending checks, a run's jobs and whether worker
+* processes are built, and the test djin.
 *
 *
 * requires:  C99   <--> C23, or
@@ -58,7 +59,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -621,6 +622,69 @@
     #error "D_CFG_TEST_UNKNOWN_PROBE_FAILS must be 0 (unsupported) or 1 (fails)"
 #endif
 
+// D_CFG_TEST_JOBS
+//   brief: how many spec tests a run runs at a time (test_jobs.h): 1, the
+// default, for one; 0 for as many as the machine has cores; at most 256.
+#ifndef D_CFG_TEST_JOBS
+    #define D_CFG_TEST_JOBS 1
+#endif  // D_CFG_TEST_JOBS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_JOBS) < 0) ||                                    \
+      (D_CFG_NORM(D_CFG_TEST_JOBS) > 256) )
+    #error "D_CFG_TEST_JOBS must be 0 (the machine's cores) to 256"
+#endif
+
+// D_CFG_TEST_JOBS_MODE
+//   brief: how a run's jobs run (test_jobs.h): 0 the default, a pool of
+// worker processes where the platform can fork; 1 a pool of worker
+// processes; 2 a child process for each test; 3 threads.
+#ifndef D_CFG_TEST_JOBS_MODE
+    #define D_CFG_TEST_JOBS_MODE 0
+#endif  // D_CFG_TEST_JOBS_MODE
+
+#if ( (D_CFG_NORM(D_CFG_TEST_JOBS_MODE) < 0) ||                               \
+      (D_CFG_NORM(D_CFG_TEST_JOBS_MODE) > 3) )
+    #error "D_CFG_TEST_JOBS_MODE must be 0 (auto), 1 (pool), 2 (child) or 3"
+#endif
+
+// D_CFG_TEST_JOBS_REPORT
+//   brief: how a run's jobs are told (test_jobs.h): 0, the default, in the
+// run's order; 1 as they end.
+#ifndef D_CFG_TEST_JOBS_REPORT
+    #define D_CFG_TEST_JOBS_REPORT 0
+#endif  // D_CFG_TEST_JOBS_REPORT
+
+#if ( (D_CFG_NORM(D_CFG_TEST_JOBS_REPORT) < 0) ||                             \
+      (D_CFG_NORM(D_CFG_TEST_JOBS_REPORT) > 1) )
+    #error "D_CFG_TEST_JOBS_REPORT must be 0 (ordered) or 1 (ended)"
+#endif
+
+// D_CFG_TEST_JOBS_ORDER
+//   brief: the order a run's jobs are handed out in, within a block
+// (test_jobs.h): 0, the default, the longest first by the state file's last
+// times; 1 the run's order.
+#ifndef D_CFG_TEST_JOBS_ORDER
+    #define D_CFG_TEST_JOBS_ORDER 0
+#endif  // D_CFG_TEST_JOBS_ORDER
+
+#if ( (D_CFG_NORM(D_CFG_TEST_JOBS_ORDER) < 0) ||                              \
+      (D_CFG_NORM(D_CFG_TEST_JOBS_ORDER) > 1) )
+    #error "D_CFG_TEST_JOBS_ORDER must be 0 (longest) or 1 (run)"
+#endif
+
+// D_CFG_TEST_JOBS_PROCESSES
+//   brief: build worker processes for a run's jobs (1, the default), or
+// leave them out (0). Only where fork exists: on Windows they are never
+// built.
+#ifndef D_CFG_TEST_JOBS_PROCESSES
+    #define D_CFG_TEST_JOBS_PROCESSES 1
+#endif  // D_CFG_TEST_JOBS_PROCESSES
+
+#if ( (D_CFG_NORM(D_CFG_TEST_JOBS_PROCESSES) < 0) ||                          \
+      (D_CFG_NORM(D_CFG_TEST_JOBS_PROCESSES) > 1) )
+    #error "D_CFG_TEST_JOBS_PROCESSES must be 0 or 1"
+#endif
+
 // D_CFG_TEST_FAKE_HISTORY
 //   brief: the calls a fake's argument and result histories keep
 // (test_fake.h). Default 50; 1 to 65536. Set once for every source.
@@ -862,6 +926,29 @@
 //   brief: the resolved verdict on a test that asks for an unknown probe.
 #define D_INTERNAL_TEST_SUITE_UNKNOWN_PROBE_FAILS                              \
     D_CFG_NORM(D_CFG_TEST_UNKNOWN_PROBE_FAILS)
+
+// D_INTERNAL_TEST_SUITE_JOBS
+//   brief: the resolved count of jobs; 0 for the machine's cores.
+#define D_INTERNAL_TEST_SUITE_JOBS            D_CFG_NORM(D_CFG_TEST_JOBS)
+
+// D_INTERNAL_TEST_SUITE_JOBS_MODE
+//   brief: the resolved mode of a run's jobs.
+#define D_INTERNAL_TEST_SUITE_JOBS_MODE       D_CFG_NORM(D_CFG_TEST_JOBS_MODE)
+
+// D_INTERNAL_TEST_SUITE_JOBS_REPORT
+//   brief: the resolved way a run's jobs are told.
+#define D_INTERNAL_TEST_SUITE_JOBS_REPORT                                      \
+    D_CFG_NORM(D_CFG_TEST_JOBS_REPORT)
+
+// D_INTERNAL_TEST_SUITE_JOBS_ORDER
+//   brief: the resolved hand-out order of a run's jobs.
+#define D_INTERNAL_TEST_SUITE_JOBS_ORDER      D_CFG_NORM(D_CFG_TEST_JOBS_ORDER)
+
+// D_INTERNAL_TEST_SUITE_JOBS_PROCESSES
+//   brief: whether worker processes are asked for; test_suite.h builds them
+// only where fork exists.
+#define D_INTERNAL_TEST_SUITE_JOBS_PROCESSES                                   \
+    D_CFG_NORM(D_CFG_TEST_JOBS_PROCESSES)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

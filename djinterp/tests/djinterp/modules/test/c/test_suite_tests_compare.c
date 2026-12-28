@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_compare.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -22,14 +22,6 @@
 #include <stdlib.h>  // free
 #include <string.h>  // strcmp, strlen, strstr
 
-
-// D_TESTS_TEST_SUITE_COMPARE_DIR
-//   constant: where the inner runs write their streams.
-#if defined(D_TEST_OUTPUT_DIR)
-    #define D_TESTS_TEST_SUITE_COMPARE_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_COMPARE_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
 
 // a sink that keeps the last check it took
 //------------------------------------------------------------------------------
@@ -635,11 +627,9 @@ d_tests_test_suite_compare_outputs(void)
 
     for (size_t i = 0; i < 3u; i++)
     {
-        (void)snprintf(paths[i],
-                       sizeof(paths[i]),
-                       "%s/%s",
-                       D_TESTS_TEST_SUITE_COMPARE_DIR,
-                       names[i]);
+        (void)d_tests_test_suite_path(paths[i],
+                                      sizeof(paths[i]),
+                                      names[i]);
     }
 
     D_TEST_EXPECT(d_test_suite_report_json(s, paths[0]));

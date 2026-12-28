@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_machine_tests.h"  // corresponding header
 
@@ -60,7 +60,8 @@
         "each",         "snapshot",        "snapshot_path",
         "snapshot_redact", "retries",      "flaky_fails",  "quarantine",
         "assume",       "deny",            "unknown_probe_fails",
-        "list_probes"
+        "list_probes",  "jobs",            "jobs_mode",    "jobs_report",
+        "jobs_order"
     };
 
     /**
@@ -186,14 +187,18 @@
                       _b->deny))                               &&
                  (_a->unknown_probe_fails ==
                       _b->unknown_probe_fails)                 &&
-                 (_a->list_probes == _b->list_probes) );
+                 (_a->list_probes == _b->list_probes)          &&
+                 (_a->jobs == _b->jobs)                        &&
+                 (_a->jobs_mode == _b->jobs_mode)              &&
+                 (_a->jobs_report == _b->jobs_report)          &&
+                 (_a->jobs_order == _b->jobs_order) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 43 rows, named as the options' members, in the documented order
+      - 47 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list, rerun_failed and list_probes have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -210,7 +215,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 43u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 47u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -270,6 +275,21 @@
                        (int64_t)D_INTERNAL_TEST_SUITE_RETRIES);
         D_TEST_REQUIRE(vars[37].integer ==
                        (int64_t)D_INTERNAL_TEST_SUITE_FLAKY_FAILS);
+
+        // the jobs: 0 to 256, the three choices' names, each its knob's
+        D_TEST_REQUIRE( (vars[43].minimum == 0) &&
+                        (vars[43].maximum == 256) );
+        D_TEST_REQUIRE(vars[43].integer ==
+                       (int64_t)D_INTERNAL_TEST_SUITE_JOBS);
+        D_TEST_REQUIRE( (vars[44].name_count == 4u) &&
+                        (vars[44].integer ==
+                         (int64_t)D_INTERNAL_TEST_SUITE_JOBS_MODE) );
+        D_TEST_REQUIRE( (vars[45].name_count == 2u) &&
+                        (vars[45].integer ==
+                         (int64_t)D_INTERNAL_TEST_SUITE_JOBS_REPORT) );
+        D_TEST_REQUIRE( (vars[46].name_count == 2u) &&
+                        (vars[46].integer ==
+                         (int64_t)D_INTERNAL_TEST_SUITE_JOBS_ORDER) );
 
         D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
                                                                  &storage,
@@ -364,7 +384,9 @@
             "retries=3",            "flaky_fails=true",
             "quarantine=net/*",     "assume=gpu,ipv6",
             "deny=root",            "unknown_probe_fails=true",
-            "list_probes=true"
+            "list_probes=true",     "jobs=0",
+            "jobs_mode=child",      "jobs_report=ended",
+            "jobs_order=run"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -439,6 +461,10 @@
         D_TEST_REQUIRE(strcmp(read.deny, "root") == 0);
         D_TEST_REQUIRE(read.unknown_probe_fails);
         D_TEST_REQUIRE(read.list_probes);
+        D_TEST_REQUIRE(read.jobs == (size_t)D_TEST_JOBS_CORES);
+        D_TEST_REQUIRE(read.jobs_mode == D_TEST_JOBS_CHILD);
+        D_TEST_REQUIRE(read.jobs_report == D_TEST_JOBS_ENDED);
+        D_TEST_REQUIRE(read.jobs_order == D_TEST_JOBS_RUN);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

@@ -64,6 +64,7 @@ TABLE OF CONTENTS
     23. Fakes
     24. Fixtures
     25. Probes
+    26. Jobs
 3.  SPEC
     ----
     1.  The provider
@@ -96,8 +97,15 @@ D_EXTERN_C_BEGIN
 // d_tests_test_suite_read_file reads a file whole into a buffer the caller
 // frees, or answers NULL;
 // d_tests_test_suite_run_row runs one spec row as a one-block module in a
-// quiet inner suite, with an optional filter, and returns the report.
+// quiet inner suite, with an optional filter, and returns the report;
+// d_tests_test_suite_path writes a scratch file's path in the leaf's output
+// directory, the name led by the process's id where a run's tests can run in
+// workers (test_jobs.h), and answers as snprintf does.
 FILE*                 d_tests_test_suite_scratch(void);
+
+int                   d_tests_test_suite_path(char*       _path,
+                                              size_t      _size,
+                                              const char* _name);
 
 struct dj_test_suite* d_tests_test_suite_quiet(int    _show,
                                                FILE** _stream);
@@ -449,6 +457,18 @@ bool d_tests_test_suite_probe_forced(void);
 bool d_tests_test_suite_probe_tests(void);
 
 bool d_tests_test_suite_probe_list(void);
+
+// 2.26   Jobs
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_jobs_count(void);
+
+bool d_tests_test_suite_jobs_flags(void);
+
+bool d_tests_test_suite_jobs_pool(void);
+
+bool d_tests_test_suite_jobs_child(void);
+
+bool d_tests_test_suite_jobs_told(void);
 
 
 //==============================================================================
@@ -909,6 +929,23 @@ dj_internal_tests_test_suite_probe_rows[] =
                 "--list-probes")
 };
 
+// dj_internal_tests_test_suite_jobs_rows
+//   constant: the jobs block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_jobs_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_jobs_count,
+                "how many jobs a run takes, and why one"),
+    D_TEST_CASE(d_tests_test_suite_jobs_flags,
+                "--jobs, --jobs-mode, --jobs-report, --jobs-order"),
+    D_TEST_CASE(d_tests_test_suite_jobs_pool,
+                "a pool of workers: verdicts, crashes, limits, teardowns"),
+    D_TEST_CASE(d_tests_test_suite_jobs_child,
+                "a child process for each test"),
+    D_TEST_CASE(d_tests_test_suite_jobs_told,
+                "a jobs run told as its tests end, and stopped")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1052,7 +1089,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "capability probes, and the tests they keep from running",
       dj_internal_tests_test_suite_probe_rows,
       sizeof(dj_internal_tests_test_suite_probe_rows) /
-          sizeof(dj_internal_tests_test_suite_probe_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_probe_rows[0]) },
+    { "jobs",
+      "a run's tests side by side",
+      dj_internal_tests_test_suite_jobs_rows,
+      sizeof(dj_internal_tests_test_suite_jobs_rows) /
+          sizeof(dj_internal_tests_test_suite_jobs_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_flaky.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -168,15 +168,9 @@ d_internal_tests_flaky_path(
     const char* _name
 )
 {
-    (void)snprintf(_out,
-                   _size,
-                   "%s/%s",
-#if defined(D_TEST_OUTPUT_DIR)
-                   D_TEST_OUTPUT_DIR,
-#else
-                   ".",
-#endif  // D_TEST_OUTPUT_DIR
-                   _name);
+    (void)d_tests_test_suite_path(_out,
+                                  _size,
+                                  _name);
 
     return;
 }

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_selection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -23,14 +23,6 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
-// D_TESTS_TEST_SUITE_SEL_DIR
-//   constant: where the inner runs write their reports.
-#if defined(D_TEST_OUTPUT_DIR)
-    #define D_TESTS_TEST_SUITE_SEL_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_SEL_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
 
 // the inner tests: each says it ran, in order
 //------------------------------------------------------------------------------
@@ -149,11 +141,9 @@ d_internal_tests_sel_run(
     char* argv[12]    = {NULL};
     int   argc        = 0;
 
-    (void)snprintf(path,
-                   sizeof(path),
-                   "%s/%s",
-                   D_TESTS_TEST_SUITE_SEL_DIR,
-                   "dtest_selection.txt");
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_selection.txt");
     (void)snprintf(output,
                    sizeof(output),
                    "--output=%s",

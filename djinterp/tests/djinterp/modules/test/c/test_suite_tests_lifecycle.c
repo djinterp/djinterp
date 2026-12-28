@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_lifecycle.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -21,15 +21,6 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
 
-
-// D_TESTS_TEST_SUITE_LIFE_DIR
-//   constant: where the JUnit cases write their reports: the leaf's output
-// directory when the build gives one, else the working directory.
-#ifdef D_TEST_OUTPUT_DIR
-    #define D_TESTS_TEST_SUITE_LIFE_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_LIFE_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
 
 // D_TESTS_TEST_SUITE_LIFE_MAX
 //   constant: the events a recorder keeps.
@@ -1138,11 +1129,9 @@ d_internal_tests_test_suite_life_path(
     const char* _name
 )
 {
-    const int length = snprintf(_path,
-                                _size,
-                                "%s/%s",
-                                D_TESTS_TEST_SUITE_LIFE_DIR,
-                                _name);
+    const int length = d_tests_test_suite_path(_path,
+                                               _size,
+                                               _name);
 
     return ( (length > 0) &&
              ((size_t)length < _size) );

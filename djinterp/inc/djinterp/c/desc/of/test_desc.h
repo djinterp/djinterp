@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -214,6 +214,10 @@ struct dj_test_desc_options_record
     const char*   deny;
     bool          unknown_probe_fails;
     bool          list_probes;
+    size_t        jobs;
+    int           jobs_mode;
+    int           jobs_report;
+    int           jobs_order;
 };
 
 // dj_test_desc_case_record
@@ -367,6 +371,10 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, deny),
         D_TEST_DESC_ROW(dj_test_suite_options, options, unknown_probe_fails),
         D_TEST_DESC_ROW(dj_test_suite_options, options, list_probes),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, jobs),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_mode),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_report),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, jobs_order),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

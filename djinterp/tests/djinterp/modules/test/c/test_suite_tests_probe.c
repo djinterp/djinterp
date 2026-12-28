@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_probe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -182,15 +182,9 @@ d_internal_tests_probe_run(
     char  output[600] = {0};
     char* argv[6]     = {NULL};
 
-    (void)snprintf(path,
-                   sizeof(path),
-                   "%s/dtest_probe.txt",
-#if defined(D_TEST_OUTPUT_DIR)
-                   D_TEST_OUTPUT_DIR
-#else
-                   "."
-#endif  // D_TEST_OUTPUT_DIR
-                   );
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_probe.txt");
     (void)snprintf(output,
                    sizeof(output),
                    "--output=%s",

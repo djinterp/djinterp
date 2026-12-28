@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -20,15 +20,6 @@
 #include <stdlib.h>  // free
 #include <string.h>  // strcmp, strlen
 
-
-// D_TESTS_TEST_SUITE_SET_DIR
-//   constant: where the update and repeat cases write their files: the leaf's
-// output directory when the build gives one, else the working directory.
-#ifdef D_TEST_OUTPUT_DIR
-    #define D_TESTS_TEST_SUITE_SET_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_SET_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
 
 /**
  * @brief A quiet inner suite with options of the caller's.
@@ -74,11 +65,9 @@ d_internal_tests_test_suite_set_path(
     const char* _name
 )
 {
-    const int written = snprintf(_path,
-                                 _size,
-                                 "%s/%s",
-                                 D_TESTS_TEST_SUITE_SET_DIR,
-                                 _name);
+    const int written = d_tests_test_suite_path(_path,
+                                                _size,
+                                                _name);
 
     return ( (written > 0) &&
              ((size_t)written < _size) );

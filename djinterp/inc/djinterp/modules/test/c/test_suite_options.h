@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -152,6 +152,12 @@ struct dj_ostream;
 // (--assume, --deny); unknown_probe_fails fails a test that asks for a name
 // no probe has (--unknown-probe=fail); list_probes prints every probe's
 // answer and runs no test (--list-probes); test_probe.h.
+//   jobs is how many spec tests run at a time (--jobs), D_TEST_JOBS_CORES
+// for as many as the machine has cores; jobs_mode how they run
+// (D_TEST_JOBS_*: auto, pool, child or thread, --jobs-mode), jobs_report
+// how they are told (in the run's order or as they end, --jobs-report), and
+// jobs_order the order they are handed out in (the longest first or the
+// run's, --jobs-order); test_jobs.h.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -205,6 +211,10 @@ struct dj_test_suite_options
     const char*        deny;             // probes held not to; may be NULL
     bool               unknown_probe_fails;  // asking an unknown one fails
     bool               list_probes;      // print the probes, run no test
+    size_t             jobs;             // tests at a time; 0 the cores
+    int                jobs_mode;        // D_TEST_JOBS_AUTO and the rest
+    int                jobs_report;      // D_TEST_JOBS_ORDERED or _ENDED
+    int                jobs_order;       // D_TEST_JOBS_LONGEST or _RUN
 };
 
 

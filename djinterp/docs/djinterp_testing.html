@@ -3419,6 +3419,84 @@ asks for it fails instead, so a typed name is caught.</p>
 the names a list holds that no probe has, and runs no test. The C++
 face's runner asks the same probes the same way. The probes are not
 thread-safe: a test's threads leave the asking to it.</p>
+<h3 id="1226-jobs-tests-side-by-side">12.26 Jobs: tests side by side</h3>
+<p><code>test_jobs.h</code>, which <code>test_suite.h</code> includes,
+runs a run's spec tests side by side, in worker processes, and reports
+them as one run.</p>
+<pre><code>./my_tests --jobs=auto
+./my_tests --jobs=4 --jobs-mode=child --jobs-report=ended
+
+static const struct dj_test_case_spec rows[] =
+{
+    D_TEST_CASE_TAGS(tests_port_bind, &quot;binds the fixed port&quot;,
+                     &quot;serial&quot;)
+};</code></pre>
+<p><strong>How many.</strong> <code>--jobs=N</code> (<code>jobs</code>,
+<code>D_CFG_TEST_JOBS</code>, 1 by default) runs N tests at a time, at
+most 256, and <code>--jobs=auto</code> (<code>D_TEST_JOBS_CORES</code>,
+0) as many as the machine has cores, <code>d_test_cores()</code>. One is
+the default, so a run is as it was until it asks; a build that wants more
+by default sets the knob. <code>d_test_jobs</code> says how many a run's
+options take, in which mode, and why one when they ask for more: a
+listing (<code>--list</code>, <code>--list-probes</code>),
+<code>--break</code>, or a mode the build leaves out. Such a run says so
+first and runs one test at a time.</p>
+<p><strong>How they run.</strong> <code>--jobs-mode=</code>
+(<code>jobs_mode</code>, <code>D_CFG_TEST_JOBS_MODE</code>):
+<code>pool</code> (<code>D_TEST_JOBS_POOL</code>), worker processes forked
+once, each handed a test at a time; <code>child</code>
+(<code>D_TEST_JOBS_CHILD</code>), a process for each test, N at a time,
+which costs a fork and its module's and block's hooks for every test;
+<code>thread</code> (<code>D_TEST_JOBS_THREAD</code>), threads of the one
+process, which no build has yet, so such a run takes one job and says so;
+and <code>auto</code>, the default, a pool where the platform can fork.
+Worker processes are built on a system that forks: the Unix, Apple and
+BSD systems, and Android (<code>D_TEST_SUITE_HAS_JOBS</code>;
+<code>D_CFG_TEST_JOBS_PROCESSES</code> 0 leaves them out). On Windows and
+WebAssembly a run takes one job.</p>
+<p><strong>Hooks.</strong> Any test goes to any worker. A worker runs a
+module's and a block's setup before the first test it takes from them,
+and their teardown when it is done with them, so each runs once in each
+worker that takes a test of theirs; each worker holds its own run
+fixtures (12.24); a test's <code>before_each</code> and
+<code>after_each</code> run around it, as ever. A teardown's failure
+fails the last test its worker ran under it. A test, a block or a module
+tagged <code>serial</code> (<code>D_TEST_JOBS_SERIAL</code>) runs alone:
+it waits for every other test to end, and none starts beside it.</p>
+<p><strong>Files.</strong> Tests side by side share the machine, so a
+test that writes a fixed path, takes a fixed port or changes the process
+beyond its scope is tagged <code>serial</code>, or writes under its own
+directory: <code>d_test_temp_dir()</code> (12.9) is a test's own in every
+mode, since each worker makes its tests' directories in one of its own,
+inside the run's. <code>--keep-temp</code> keeps them as a run of one
+does; when a worker is lost, its directory is kept with the test it lost
+where the run keeps a failure's, and the test's note names it.</p>
+<p><strong>The order.</strong> Tests are handed out a module and a block
+at a time, in the run's order (its shuffle and its failures first
+included), so a worker never goes back to a block it has left. Within a
+block, <code>--jobs-order=longest</code> (<code>jobs_order</code>,
+<code>D_CFG_TEST_JOBS_ORDER</code>, the default) hands out the longest
+first by the state file's last times (12.12), where the run keeps one,
+and <code>run</code> keeps the run's order.</p>
+<p><strong>The report.</strong> <code>--jobs-report=ordered</code>
+(<code>jobs_report</code>, <code>D_CFG_TEST_JOBS_REPORT</code>, the
+default) tells each test to the report, the listeners and the streams in
+the run's order, once those before it are told, so a run of jobs reads,
+compares and parses as a run of one does; <code>ended</code> tells each
+as it ends, its block's heading again wherever its tests are told apart.
+A test's checks, notes, skips, marks, outcome, attempts and time are its
+worker's, carried back as the isolate mode carries a child's; a note its
+module's or block's setup made in a worker is the first test's that
+worker ran under it.</p>
+<p><strong>Limits, crashes and stops.</strong> A worker tells the run
+when its test's function, and each attempt of it, starts and returns, so
+a test past its limit is killed with its worker (<code>timed out: killed
+at its N ms limit</code>), and a crash ends one test (<code>crashed:
+signal N</code>); a new worker takes the next. A stop
+(<code>--stop-on-failure</code>, <code>--max-failures</code>, or a test
+that stops the run) hands out no more: the tests already running end and
+are told, and those it did not reach are not run. Imperative suites,
+whose code opens its own tests, take one job.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3717,7 +3795,21 @@ Added 2027-01-01 (12.25), by the owner's ruling of 2026-12-23:
 rows of those names, <code>--assume</code>, <code>--deny</code>,
 <code>--unknown-probe</code> and <code>--list-probes</code>, and
 <code>D_CFG_TEST_ASSUME</code>, <code>_DENY</code> and
-<code>_UNKNOWN_PROBE_FAILS</code>.</p>
+<code>_UNKNOWN_PROBE_FAILS</code>.
+Added 2027-01-01 (12.26), by the owner's ruling of 2026-12-24:
+<code>test_jobs.h</code>'s <code>D_TEST_JOBS_CORES</code>,
+<code>_MAX</code>, <code>_AUTO</code>, <code>_POOL</code>,
+<code>_CHILD</code>, <code>_THREAD</code>, <code>_ORDERED</code>,
+<code>_ENDED</code>, <code>_LONGEST</code>, <code>_RUN</code> and
+<code>_SERIAL</code>, <code>d_test_cores</code> and
+<code>d_test_jobs</code>; <code>D_TEST_SUITE_HAS_JOBS</code> and
+<code>D_TEST_SUITE_HAS_JOB_THREADS</code>; the options'
+<code>jobs</code>, <code>jobs_mode</code>, <code>jobs_report</code> and
+<code>jobs_order</code>, the djin's rows of those names,
+<code>--jobs</code>, <code>--jobs-mode</code>, <code>--jobs-report</code>
+and <code>--jobs-order</code>, and <code>D_CFG_TEST_JOBS</code>,
+<code>_JOBS_MODE</code>, <code>_JOBS_REPORT</code>,
+<code>_JOBS_ORDER</code> and <code>_JOBS_PROCESSES</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>

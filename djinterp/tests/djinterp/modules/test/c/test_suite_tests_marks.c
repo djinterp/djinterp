@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_marks.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -133,15 +133,9 @@ d_internal_tests_marks_run(
     char* argv[12]    = {NULL};
     int   argc        = 0;
 
-    (void)snprintf(path,
-                   sizeof(path),
-                   "%s/%s",
-#if defined(D_TEST_OUTPUT_DIR)
-                   D_TEST_OUTPUT_DIR,
-#else
-                   ".",
-#endif  // D_TEST_OUTPUT_DIR
-                   "dtest_marks.txt");
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_marks.txt");
     (void)snprintf(output,
                    sizeof(output),
                    "--output=%s",

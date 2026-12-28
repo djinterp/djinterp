@@ -20,3 +20,18 @@ djinterp_add_test_executable(c_test_suite_tests
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")
+
+#   The same suite in jobs, four tests at a time (test_jobs.h), where the
+# platform forks workers; elsewhere it runs one at a time and says why. Its
+# tests keep their files and directories apart, so its verdicts are those of
+# the run one at a time.
+if (BUILD_TESTING)
+    add_test(NAME              c_test_suite_tests_jobs
+             COMMAND           c_test_suite_tests --jobs=4
+             WORKING_DIRECTORY "$<TARGET_FILE_DIR:c_test_suite_tests>")
+    get_test_property(c_test_suite_tests LABELS _labels)
+    if (_labels)
+        set_tests_properties(c_test_suite_tests_jobs PROPERTIES
+                             LABELS "${_labels}")
+    endif()
+endif()

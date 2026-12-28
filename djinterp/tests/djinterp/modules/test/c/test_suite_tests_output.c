@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_output.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -123,11 +123,9 @@ d_internal_tests_test_suite_out_path(
     const char* _name
 )
 {
-    const int written = snprintf(_path,
-                                 _size,
-                                 "%s/%s",
-                                 D_TESTS_TEST_SUITE_OUT_DIR,
-                                 _name);
+    const int written = d_tests_test_suite_path(_path,
+                                                _size,
+                                                _name);
 
     return ( (written > 0) &&
              ((size_t)written < _size) );

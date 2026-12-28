@@ -23,14 +23,6 @@
 #include <string.h>  // strcmp, strlen, strncmp
 
 
-// D_TESTS_TEST_SUITE_STREAM_DIR
-//   constant: where the inner runs write their streams.
-#if defined(D_TEST_OUTPUT_DIR)
-    #define D_TESTS_TEST_SUITE_STREAM_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_STREAM_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
-
 // whether a text starts with a prefix
 static bool
 d_internal_tests_stream_starts(
@@ -173,11 +165,9 @@ d_internal_tests_stream_run_of(
     char  flag[600] = {0};
     char* argv[4]   = { "tests", "--output=none", flag, NULL };
 
-    (void)snprintf(path,
-                   sizeof(path),
-                   "%s/%s",
-                   D_TESTS_TEST_SUITE_STREAM_DIR,
-                   "dtest_stream.txt");
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_stream.txt");
     (void)snprintf(flag,
                    sizeof(flag),
                    "%s=%s",
@@ -416,11 +406,9 @@ d_tests_test_suite_streams_imperative(void)
                                  &stream);
 
     D_TEST_REQUIRE(suite != NULL);
-    (void)snprintf(path,
-                   sizeof(path),
-                   "%s/%s",
-                   D_TESTS_TEST_SUITE_STREAM_DIR,
-                   "dtest_stream_imp.txt");
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_stream_imp.txt");
 #if D_INTERNAL_TEST_SUITE_LISTENERS
     D_TEST_EXPECT(d_test_suite_report_tap(suite,
                                           path));
