@@ -2,9 +2,8 @@
 # (header-only module, no src/).
 #
 #   One executable for DLinkedList: its public members over every shape.
-# The section TUs follow the "linked_list_tests_<section>.cpp" convention, so
-# a prefix-scoped glob picks them up and never djinterp-list-tests.cpp beside
-# them; the runner beside this file owns main().
+# The section TUs follow the "linked_list_tests_<section>.cpp" convention, and
+# a prefix-scoped glob picks them up; the runner beside this file owns main().
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/container/list")
 

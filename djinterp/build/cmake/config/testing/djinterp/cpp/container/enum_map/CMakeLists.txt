@@ -3,8 +3,8 @@
 #
 #   One executable for enum_map.hpp: its construction, insertion, lookup and
 # erasure.  The section TUs follow the "enum_map_tests_<section>.cpp"
-# convention, so a prefix-scoped glob picks them up and never the retired
-# djinterp-map-tests.cpp beside them; the runner beside this file owns main().
+# convention, and a prefix-scoped glob picks them up; the runner beside this
+# file owns main().
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/container/map")
 
