@@ -1,8 +1,6 @@
 # djinterp style punch list: file<TAB>code<TAB>count, written by scripts/ci/check_style.py --write-known
 build/cmake/config/testing/djinterp/cpp/filesys/file_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/cpp/sync/atomic/atomic_tests_runner.cpp	B	1
-build/cmake/config/testing/djinterp/cpp/util/metadata/metadata_concepts/metadata_concepts_tests_runner.cpp	B	1
-build/cmake/config/testing/djinterp/cpp/util/metadata/metadata_traits/metadata_traits_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/parse/cpp/parse/parse_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/parsegen/cpp/vparse/vparse/vparse_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/output/test_report/test_report_tests_runner.cpp	B	1

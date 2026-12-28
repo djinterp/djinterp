@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -54,7 +54,8 @@ TABLE OF CONTENTS
 #endif  // DTEST_SPEC_MODE
                                                        // the traits cross-check
 // djinterp [test]
-#include "./sort_support.hpp"  // DKeyedValue, keyed_value_less, shape_descending
+#include "./sort_support.hpp"  // DKeyedValue, keyed_value_less,
+                               // shape_descending
 
 NS_DJINTERP
 

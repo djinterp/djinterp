@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"               // the module under test (+ internal)
+#include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"  // the module under test (+ internal)
 #include "../../../../../inc/djinterp/modules/test/cpp/archive/test_archive.hpp"  // shared archive verifiers
 
 

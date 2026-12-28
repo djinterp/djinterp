@@ -13,11 +13,8 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-
-// std
-// djinterp
 #include "./compress_tests.hpp"  // corresponding header
 
 

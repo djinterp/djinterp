@@ -10,18 +10,23 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/sort/selection_sort/selection_sort_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #define DTEST_SPEC_MODE   // suite exposes its spec provider, not its fixtures
 
 // std
-#include <string>
-// djinterp [test]
-#include "selection_sort_tests.hpp"
+#include <string>  // std::string
+// djinterp
+#include "selection_sort_tests.hpp"  // the suite's spec
 
 
-int main()
+/*
+main
+  The runner: the suite's spec, run with its report's options.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

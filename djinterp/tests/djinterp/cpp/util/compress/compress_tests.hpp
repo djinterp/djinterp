@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 // std
 #include <cstdio>  // std::printf
 // djinterp
-#include "../../../../../inc/djinterp/cpp/util/compress/compress.hpp"               // the facade under test
+#include "../../../../../inc/djinterp/cpp/util/compress/compress.hpp"  // the facade under test
 #include "../../../../../inc/djinterp/modules/test/cpp/compress/test_compress.hpp"  // shared compression-testing helpers
 
 

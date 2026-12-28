@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/bubble_sort_tests_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./bubble_sort_tests.hpp"  // corresponding header
 // std
@@ -15,8 +15,6 @@
 #include <functional>  // std::less
 #include <vector>      // std::vector
 
-
-// djinterp [test]
 
 NS_DJINTERP
 NS_TESTING

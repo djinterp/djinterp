@@ -12,14 +12,15 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_beside.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
 #include <type_traits>  // std::is_same
 #include <utility>      // std::declval
 // djinterp
-#include "../../../../../inc/djinterp/cpp/filesys/file_stat.hpp"  // status, DFileStatus
+#include "../../../../../inc/djinterp/cpp/filesys/file_stat.hpp"  // status,
+                                                                  // DFileStatus
 
 
 NS_DJINTERP

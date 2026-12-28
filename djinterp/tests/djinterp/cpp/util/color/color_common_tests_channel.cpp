@@ -10,12 +10,12 @@
 * path:      /tests/djinterp/cpp/util/color/color_common_tests_channel.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./color_common_tests.hpp"  // corresponding header
 // std
 #include <limits>       // std::numeric_limits
-#include <type_traits>  // std::is_same, std::is_integral, std::is_same
+#include <type_traits>  // std::is_same, std::is_integral
 // djinterp
 #include "../../../../../inc/djinterp/c/util/color/color_rgb.h"  // dj_color_rgb
 

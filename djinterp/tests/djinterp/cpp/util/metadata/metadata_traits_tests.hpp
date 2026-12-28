@@ -59,7 +59,7 @@
 * path:      /tests/djinterp/cpp/util/metadata/metadata_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -90,8 +90,9 @@ V.    spec provider         (metadata_traits_spec)
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"              // the module under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"    // hostile type zoo, quantifiers
+#include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"  // the module under test
+#include "djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo,
+                                                      // quantifiers
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module

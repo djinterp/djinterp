@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_monoid_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -43,7 +43,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <functional>   // std::less
-#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
+#include <type_traits>  // std::is_same, std::is_convertible
 #include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the

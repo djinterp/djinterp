@@ -6,13 +6,12 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_selector.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// std
-#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
-// djinterp
-// djinterp [test]
 #include "./sort_dispatch_tests.hpp"  // corresponding header
+// std
+#include <type_traits>  // std::is_same, std::is_convertible
+
 
 NS_DJINTERP
 NS_TESTING

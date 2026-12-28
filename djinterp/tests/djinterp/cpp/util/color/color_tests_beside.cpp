@@ -19,18 +19,18 @@
 
 // djinterp: two of the headers the umbrella gathers, BEFORE it ...
 // std
-#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
+#include <type_traits>  // std::is_same, std::is_base_of
 // djinterp
 #include "../../../../../inc/djinterp/cpp/util/color/color_cmyk.hpp"  // DCmyk
 #include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"  // the facade
 // ... the umbrella, through the suite header ...
 // ... and three more, AFTER it
-#include "../../../../../inc/djinterp/cpp/util/color/color_hsl.hpp"  // DHsl
+#include "../../../../../inc/djinterp/cpp/util/color/color_hsl.hpp"    // DHsl
 #include "../../../../../inc/djinterp/cpp/util/color/color_ycbcr.hpp"  // DYcbcr
 #include "../../../../../inc/djinterp/c/util/color/color.h"  // the C operations
 // the two layers that include the umbrella (each empty below C++17)
 #include "../../../../../inc/djinterp/cpp/util/pdf/pdf_primitives.hpp"  // DPdfColor
-#include "../../../../../inc/djinterp/cpp/text/css/css.hpp"             // css::to_css_color
+#include "../../../../../inc/djinterp/cpp/text/css/css.hpp"  // css::to_css_color
 
 NS_DJINTERP
 NS_TESTING

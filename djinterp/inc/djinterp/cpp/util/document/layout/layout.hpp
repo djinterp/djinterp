@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -99,8 +99,7 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../../djinterp.hpp"                 // framework root
-#include "../../../../modules/parse/cpp/expression/expression.hpp"      // DExpression, DExprLayer,
-                                                                        // expr_leaf/apply, DAnnotatedExpression
+#include "../../../../modules/parse/cpp/expression/expression.hpp"  // DExpression, DExprLayer, expr_leaf/apply, DAnnotatedExpression
 #include "../../../../modules/parse/cpp/expression/expression_ops.hpp"  // evaluate (for annotate)
 #include "../../../functional/cofree.hpp"  // annotated_cata + env-pair wiring
 #include "../templates/document_attributes.hpp"  // DDocAttributes

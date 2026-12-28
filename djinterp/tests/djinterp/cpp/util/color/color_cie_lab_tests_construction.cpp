@@ -6,11 +6,11 @@
 * path:      /tests/djinterp/cpp/util/color/color_cie_lab_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./color_cie_lab_tests.hpp"  // corresponding header
 // std
-#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
+#include <type_traits>  // std::is_same, std::is_base_of
 
 
 NS_DJINTERP

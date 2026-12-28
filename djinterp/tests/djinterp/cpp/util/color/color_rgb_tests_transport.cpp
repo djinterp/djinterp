@@ -6,12 +6,12 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests_transport.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./color_rgb_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 
 
 NS_DJINTERP

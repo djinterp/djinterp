@@ -6,16 +6,15 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./sort_dispatch_tests.hpp"  // corresponding header
 // std
 #include <algorithm>   // std::stable_sort
 #include <cstddef>     // std::size_t
 #include <functional>  // std::less, std::greater
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_dispatch_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING

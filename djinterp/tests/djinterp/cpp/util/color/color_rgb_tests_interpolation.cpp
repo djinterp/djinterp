@@ -17,7 +17,7 @@
 
 #include "./color_rgb_tests.hpp"  // corresponding header
 // std
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 
 
 NS_DJINTERP

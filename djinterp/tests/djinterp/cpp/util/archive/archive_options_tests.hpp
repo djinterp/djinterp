@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -65,9 +65,9 @@ TABLE OF CONTENTS
 #include <cstdio>   // std::printf
 #include <string>   // std::string
 // djinterp
-#include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"                       // facade (pulls the options)
+#include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"  // facade (pulls the options)
 #include "../../../../../inc/djinterp/modules/test/cpp/archive/test_archive_options.hpp"  // shared option comparators
-#include "../../../../../inc/djinterp/modules/test/cpp/archive/test_archive.hpp"          // shared archive verifiers
+#include "../../../../../inc/djinterp/modules/test/cpp/archive/test_archive.hpp"  // shared archive verifiers
 
 
 NS_DJINTERP

@@ -6,16 +6,15 @@
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests_apply.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./quick_sort_tests.hpp"  // corresponding header
 // std
 #include <algorithm>   // std::stable_sort
 #include <cstddef>     // std::size_t
 #include <functional>  // std::less
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./quick_sort_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING

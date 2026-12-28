@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <cstring>      // std::strcmp
 #include <functional>   // std::less
-#include <type_traits>  // std::is_same, std::is_same, std::underlying_type
+#include <type_traits>  // std::is_same, std::underlying_type
 #include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the

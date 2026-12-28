@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/output/output_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./output_stream_tests.hpp"  // corresponding header
 // std
@@ -34,7 +34,7 @@
 #include "../../../../../inc/djinterp/cpp/util/output/output_stream.hpp"  // DOutputStream
 #include "../../../../../inc/djinterp/cpp/util/output/output_stream_std.hpp"  // DOutputStreambuf
 #include "../../../../../inc/djinterp/cpp/text/output_format.hpp"  // doubles
-#include "../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../inc/djinterp/c/dstring.h"                 // dj_string
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     #include "../../../../../inc/djinterp/cpp/text/writer.hpp"  // make_writer
 #endif

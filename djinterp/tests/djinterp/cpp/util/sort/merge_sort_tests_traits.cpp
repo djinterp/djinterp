@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./merge_sort_tests.hpp"  // corresponding header
 // std
@@ -15,8 +15,6 @@
 #include <type_traits>  // std::integral_constant
 #include <vector>       // std::vector
 
-
-// djinterp [test]
 
 NS_DJINTERP
 NS_TESTING
