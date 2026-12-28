@@ -148,6 +148,10 @@ struct dj_ostream;
 // that then passes is flaky, and passes the run unless flaky_fails says
 // (--flaky=fail). quarantine, patterns as filter's, names tests whose
 // failures do not fail the run (--quarantine); test_marks.h.
+//   assume and deny name the probes a run holds to hold and not to
+// (--assume, --deny); unknown_probe_fails fails a test that asks for a name
+// no probe has (--unknown-probe=fail); list_probes prints every probe's
+// answer and runs no test (--list-probes); test_probe.h.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -197,6 +201,10 @@ struct dj_test_suite_options
     bool               flaky_fails;      // a flaky test fails the run
     const char*        quarantine;       // tests whose failures do not
                                          // count; may be NULL
+    const char*        assume;           // probes held to hold; may be NULL
+    const char*        deny;             // probes held not to; may be NULL
+    bool               unknown_probe_fails;  // asking an unknown one fails
+    bool               list_probes;      // print the probes, run no test
 };
 
 

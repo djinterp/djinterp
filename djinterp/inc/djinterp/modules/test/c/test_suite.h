@@ -268,6 +268,7 @@ TABLE OF CONTENTS
 #include "./test_kit.h"                            // D_TEST_PLAN
 #include "./test_marks.h"                          // D_TEST_XFAIL
 #include "./test_match.h"                          // D_TEST_EXPECT_NEAR_DBL
+#include "./test_probe.h"                          // D_TEST_PROBE
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
 #include "./test_snapshot.h"                       // D_TEST_REQUIRE_SNAPSHOT
@@ -1629,10 +1630,11 @@ d_test_suite_take_stop(void);
     // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
     // report_junit, report_tap, report_json, state, rerun_failed,
     // failed_first, value_width, xpass_fails, each, snapshot,
-    // snapshot_path, snapshot_redact, retries, flaky_fails and quarantine.
+    // snapshot_path, snapshot_redact, retries, flaky_fails, quarantine,
+    // assume, deny, unknown_probe_fails and list_probes.
     // A time limit's mode the build has not got is an unbuilt value: binding
     // it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  39u
+    #define D_TEST_SUITE_ENV_VAR_COUNT  43u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

@@ -51,6 +51,7 @@
 #include "../../../../../inc/djinterp/c/dtime.h"  // d_sleep_ms
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal, d_file_dup_fd
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create, d_dir_remove_all
+#include "../../../../../inc/djinterp/c/filesys/file_link.h"  // d_file_symlink
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename, d_file_remove
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
@@ -122,6 +123,123 @@
 // traced; 0 elsewhere, and at a strict POSIX level there.
 #ifndef D_INTERNAL_TEST_SUITE_ASKS_TRACER
     #define D_INTERNAL_TEST_SUITE_ASKS_TRACER 0
+#endif
+// the probes (section 24): POSIX's sockets and the process's identity; or
+// Winsock's types, whose calls, with advapi32's, are loaded as a probe asks,
+// so no program links them
+#if ( ( defined(__unix__) || defined(__APPLE__) ) &&                          \
+      !defined(__wasi__) )
+    // posix
+    #include <netinet/in.h>  // struct sockaddr_in, struct sockaddr_in6
+    #include <sys/socket.h>  // socket, bind, AF_INET, AF_INET6, SOCK_STREAM
+    #include <unistd.h>      // geteuid, _POSIX_THREADS
+    #define D_INTERNAL_TEST_PROBE_POSIX 1
+#elif defined(_WIN32)
+    // windows
+    #include <winsock2.h>  // SOCKET, WSADATA, AF_INET, AF_INET6, SOCK_STREAM
+    #include <ws2tcpip.h>  // struct sockaddr_in6
+    #define D_INTERNAL_TEST_PROBE_WIN32 1
+#endif
+
+// D_INTERNAL_TEST_PROBE_POSIX, D_INTERNAL_TEST_PROBE_WIN32
+//   constants: 1 for the probes' platform, POSIX's or Windows's.
+#ifndef D_INTERNAL_TEST_PROBE_POSIX
+    #define D_INTERNAL_TEST_PROBE_POSIX 0
+#endif
+#ifndef D_INTERNAL_TEST_PROBE_WIN32
+    #define D_INTERNAL_TEST_PROBE_WIN32 0
+#endif
+
+// D_INTERNAL_TEST_PROBE_THREADS
+//   constant: 1 where the platform has threads: what the threads probe says
+// where the build has no thread of its own to start.
+#if D_INTERNAL_TEST_PROBE_WIN32
+    #define D_INTERNAL_TEST_PROBE_THREADS 1
+#elif ( D_INTERNAL_TEST_PROBE_POSIX &&                                        \
+        defined(_POSIX_THREADS) )
+    #if (_POSIX_THREADS > 0)
+        #define D_INTERNAL_TEST_PROBE_THREADS 1
+    #endif
+#endif
+#ifndef D_INTERNAL_TEST_PROBE_THREADS
+    #define D_INTERNAL_TEST_PROBE_THREADS 0
+#endif
+
+// D_INTERNAL_TEST_PROBE_FORK
+//   constant: 1 where a process can fork.
+#if ( D_INTERNAL_TEST_PROBE_POSIX &&                                          \
+      !defined(__EMSCRIPTEN__) )
+    #define D_INTERNAL_TEST_PROBE_FORK 1
+#else
+    #define D_INTERNAL_TEST_PROBE_FORK 0
+#endif
+
+// D_INTERNAL_TEST_PROBE_IS_*
+//   constants: 1 for what the build is for, and what compiled it.
+#if defined(_WIN32)
+    #define D_INTERNAL_TEST_PROBE_IS_WINDOWS 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_WINDOWS 0
+#endif
+#if defined(__linux__)
+    #define D_INTERNAL_TEST_PROBE_IS_LINUX 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_LINUX 0
+#endif
+#if ( defined(__APPLE__) &&                                                   \
+      defined(__MACH__) )
+    #define D_INTERNAL_TEST_PROBE_IS_MACOS 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_MACOS 0
+#endif
+#if ( defined(__FreeBSD__)  ||                                                \
+      defined(__NetBSD__)   ||                                                \
+      defined(__OpenBSD__)  ||                                                \
+      defined(__DragonFly__) )
+    #define D_INTERNAL_TEST_PROBE_IS_BSD 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_BSD 0
+#endif
+#if defined(__clang__)
+    #define D_INTERNAL_TEST_PROBE_IS_CLANG 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_CLANG 0
+#endif
+#if ( defined(__GNUC__) &&                                                    \
+      !defined(__clang__) )
+    #define D_INTERNAL_TEST_PROBE_IS_GCC 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_GCC 0
+#endif
+#if ( defined(_MSC_VER) &&                                                    \
+      !defined(__clang__) )
+    #define D_INTERNAL_TEST_PROBE_IS_MSVC 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_MSVC 0
+#endif
+#if ( defined(__x86_64__) ||                                                  \
+      defined(_M_X64) )
+    #define D_INTERNAL_TEST_PROBE_IS_X86_64 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_X86_64 0
+#endif
+#if ( defined(__i386__) ||                                                    \
+      defined(_M_IX86) )
+    #define D_INTERNAL_TEST_PROBE_IS_X86 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_X86 0
+#endif
+#if ( defined(__aarch64__) ||                                                 \
+      defined(_M_ARM64) )
+    #define D_INTERNAL_TEST_PROBE_IS_ARM64 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_ARM64 0
+#endif
+#if ( defined(__arm__) ||                                                     \
+      defined(_M_ARM) )
+    #define D_INTERNAL_TEST_PROBE_IS_ARM 1
+#else
+    #define D_INTERNAL_TEST_PROBE_IS_ARM 0
 #endif
 // the leak checkers: valgrind's client requests, where the build had them
 // at hand, and LeakSanitizer's own check, where it is linked
@@ -233,6 +351,7 @@ struct dj_test_suite_node
     size_t        attempts;       // the runs it took past its first
     bool          after_each_done;  // its after_each ran between attempts
     bool          unresolved;     // a fixture it asked for could not be up
+    bool          unmet;          // a probe its tags ask for does not hold
 };
 
 // dj_test_suite_listener
@@ -565,6 +684,23 @@ bool
 d_internal_test_suite_settle_quarantine(
     struct dj_test_suite* _suite,
     size_t                _index
+);
+
+// a test's probes, defined in section 24, which a test's start asks; and
+// their listing, which --list-probes prints
+static
+bool
+d_internal_test_suite_probes_met(
+    struct dj_test_suite* _suite,
+    size_t                _index
+);
+
+struct dj_test_suite_out;
+
+static
+void
+d_internal_test_suite_list_probes(
+    const struct dj_test_suite_out* _out
 );
 
 // a check's values, kept and cut, and their lines, defined in section 15
@@ -2127,6 +2263,39 @@ d_internal_test_suite_unpicked(
 }
 
 /**
+ * @brief Whether a test is kept from running before its hooks: guarded by a
+ *        failed setup, skipped naming it or failed; or held back by a probe
+ *        its tags ask for, unsupported or failed (section 24).
+ *
+ * @param[in,out] _suite  the suite, with the test just appended and open.
+ * @param[in]     _index  the test.
+ * @param[in]     _guard  a failed setup's text, or `NULL`.
+ * @return `true` when the test is kept, and told as started.
+ */
+static
+bool
+d_internal_test_suite_kept(
+    struct dj_test_suite* _suite,
+    size_t                _index,
+    const char*           _guard
+)
+{
+    // a test a failed setup guards: skipped, naming it, or failed
+    if (_guard)
+    {
+        d_internal_test_suite_guard_test(_suite,
+                                         _index,
+                                         _guard);
+
+        return true;
+    }
+
+    // a probe its tags ask for that does not hold: unsupported, or failed
+    return !d_internal_test_suite_probes_met(_suite,
+                                             _index);
+}
+
+/**
  * @brief Opens a test's state: paused, not run, guarded by a failed setup,
  *        or running, with its clock, its limit and the block's before_each.
  *
@@ -2185,13 +2354,12 @@ d_internal_test_suite_begin_test(
         return;
     }
 
-    // a test a failed setup guards: skipped, naming it, or failed
-    if (guard)
+    // a test a failed setup guards, or a probe its tags ask for does not
+    // hold for: skipped or failed, before its hooks run
+    if (d_internal_test_suite_kept(_suite,
+                                   _index,
+                                   guard))
     {
-        d_internal_test_suite_guard_test(_suite,
-                                         _index,
-                                         guard);
-
         return;
     }
 
@@ -2504,10 +2672,14 @@ d_internal_test_suite_open(
     _suite->open_last = index;
     _suite->node_count++;
 
-    // the session starts with its first node
+    // the session starts with its first node, the probes' forced answers as
+    // the run gives them (test_probe.h)
     if (!_suite->started)
     {
         _suite->started = true;
+        (void)d_test_probes_configure(_suite->options.assume,
+                                      _suite->options.deny,
+                                      _suite->options.unknown_probe_fails);
         d_internal_test_suite_fire(_suite,
                                    D_TEST_EVENT_SESSION_START,
                                    NULL);
@@ -3416,6 +3588,13 @@ d_test_suite_options_init(
     _options->flaky_fails     = (D_INTERNAL_TEST_SUITE_FLAKY_FAILS != 0);
     _options->quarantine      = D_CFG_TEST_QUARANTINE;
 
+    // the probes' forced answers, and what asking an unknown one does
+    _options->assume              = D_CFG_TEST_ASSUME;
+    _options->deny                = D_CFG_TEST_DENY;
+    _options->unknown_probe_fails =
+        (D_INTERNAL_TEST_SUITE_UNKNOWN_PROBE_FAILS != 0);
+    _options->list_probes         = false;
+
     return;
 }
 
@@ -3449,8 +3628,36 @@ d_internal_test_suite_synopsis(
         "          [--value-width=N] [--xpass=WHAT] [--each=HOW]\n"
         "          [--snapshot=MODE] [--snapshot-path=TEMPLATE]\n"
         "          [--snapshot-redact=RULES] [--retries=N]\n"
-        "          [--flaky=WHAT] [--quarantine=LIST] [--help]\n",
+        "          [--flaky=WHAT] [--quarantine=LIST] [--assume=LIST]\n"
+        "          [--deny=LIST] [--unknown-probe=WHAT] [--list-probes]\n"
+        "          [--help]\n",
         (_program) ? _program : "tests");
+
+    return;
+}
+
+/**
+ * @brief Prints the flags of a run's probes (test_probe.h), the end of a
+ *        runner's usage.
+ *
+ * @param[in] _out  where to print them.
+ */
+static
+void
+d_internal_test_suite_usage_probes(
+    const struct dj_test_suite_out* _out
+)
+{
+    d_internal_test_suite_out_puts(
+        _out,
+        "  --assume=LIST       probes held to hold, names separated by\n"
+        "                      commas, a name no probe has among them\n"
+        "  --deny=LIST         probes held not to hold; it wins where\n"
+        "                      --assume names one too\n"
+        "  --unknown-probe=W   unsupported (the default) or fail: what a\n"
+        "                      test that asks for an unknown probe is\n"
+        "  --list-probes       print every probe's answer and why, and\n"
+        "                      run no test\n");
 
     return;
 }
@@ -3559,6 +3766,7 @@ d_internal_test_suite_usage(
         "                      wiki or xml; a builder writes PDF\n"
         "  --split=HOW         whole-run (the default) or per-module\n"
         "  --output-file=PATH  the document's path, or its container's\n");
+    d_internal_test_suite_usage_probes(_out);
 
     return;
 }
@@ -3977,6 +4185,73 @@ d_internal_test_suite_parse_memory_setting(
 }
 
 /**
+ * @brief Reads one of the run's settings for its probes (test_probe.h): the
+ *        names held to hold and not to, what asking an unknown one does,
+ *        and the listing.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_probes(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // the probes held to hold
+    if (strncmp(_arg,
+                "--assume=",
+                9) == 0)
+    {
+        _options->assume = _arg + 9;
+
+        return 1;
+    }
+
+    // and those held not to
+    if (strncmp(_arg,
+                "--deny=",
+                7) == 0)
+    {
+        _options->deny = _arg + 7;
+
+        return 1;
+    }
+
+    // what a test that asks for a name no probe has is
+    if (strncmp(_arg,
+                "--unknown-probe=",
+                16) == 0)
+    {
+        const bool fails       = (strcmp(_arg + 16,
+                                         "fail") == 0);
+        const bool unsupported = (strcmp(_arg + 16,
+                                         "unsupported") == 0);
+
+        _options->unknown_probe_fails = (fails) ? true
+                                      : (unsupported) ? false
+                                      : _options->unknown_probe_fails;
+
+        return ( (fails) ||
+                 (unsupported) ) ? 1 : 0;
+    }
+
+    // every probe's answer, and no test
+    if (strcmp(_arg,
+               "--list-probes") == 0)
+    {
+        _options->list_probes = true;
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads one of the run's settings for flaky tests (test_marks.h):
  *        the retries, the flaky verdict, the quarantine.
  *
@@ -4041,7 +4316,8 @@ d_internal_test_suite_parse_flaky(
         return 1;
     }
 
-    return -1;
+    return d_internal_test_suite_parse_probes(_options,
+                                              _arg);
 }
 
 /**
@@ -4743,8 +5019,10 @@ d_test_suite_set_options(
 
     _suite->options = *_options;
 
-    // a list runs quietly: nothing told, nothing stopped in, no leak judged
-    if (_suite->options.list)
+    // a list runs quietly: nothing told, nothing stopped in, no leak judged;
+    // so does a listing of the probes
+    if ( (_suite->options.list) ||
+         (_suite->options.list_probes) )
     {
         _suite->options.listeners    = false;
         _suite->options.break_on     = D_TEST_SUITE_BREAK_NEVER;
@@ -5304,9 +5582,10 @@ d_internal_test_suite_count_values(
 
     struct dj_test_suite_node* test = &_suite->nodes[_suite->open_test];
 
-    // a test the run did not reach, or a paused one, counts nothing
-    if ( (test->not_run) ||
-         (test->paused) )
+    // a test not reached, a paused one, and one a probe keeps, count nothing
+    if ( (test->not_run)  ||
+         (test->paused)   ||
+         (test->unmet) )
     {
         return _result;
     }
@@ -6545,11 +6824,12 @@ d_internal_test_suite_run_case(
         &_suite->nodes[_suite->open_test];
     struct dj_internal_test_suite_attempt  at;
 
-    // a test the run did not reach, a paused one, and one a failed hook
-    // guards, run nothing
+    // a test the run did not reach, a paused one, one a failed hook guards,
+    // and one a probe keeps from running, run nothing
     if ( (test->not_run)  ||
          (test->paused)   ||
-         (test->guarded) )
+         (test->guarded)  ||
+         (test->unmet) )
     {
         d_internal_test_suite_close_test(_suite);
 
@@ -8621,8 +8901,19 @@ d_test_suite_run(
                                 out.now_ns,
                                 &summary);
 
-    // a list names the tests in place of the report
-    const int code = (_suite->options.list)
+    // a listing of the probes, or a list naming the tests, in place of the
+    // report
+    if (_suite->options.list_probes)
+    {
+        d_internal_test_suite_list_probes(&out);
+    }
+
+    const int code = (_suite->options.list_probes)
+                         ? ( ( (opened) &&
+                               (!_suite->error) )
+                                 ? D_TEST_SUITE_EXIT_PASSED
+                                 : D_TEST_SUITE_EXIT_ERROR )
+                     : (_suite->options.list)
                          ? d_internal_test_suite_list_nodes(_suite,
                                                             &out,
                                                             opened)
@@ -11629,6 +11920,35 @@ d_internal_test_suite_save_state(
     return code;
 }
 
+/**
+ * @brief A run that lists its probes: their forced answers set as the
+ *        options say, each probe's answer printed where the report goes,
+ *        and no test run (test_probe.h).
+ *
+ * @param[in]     _options  the run's options.
+ * @param[in,out] _out      the destination, closed here.
+ * @param[in]     _state    the state file's results, freed here; may be
+ *                          `NULL`.
+ * @return D_TEST_SUITE_EXIT_PASSED.
+ */
+static
+int
+d_internal_test_suite_probes_listed(
+    const struct dj_test_suite_options* _options,
+    struct dj_test_suite_out*           _out,
+    struct dj_test_state*               _state
+)
+{
+    (void)d_test_probes_configure(_options->assume,
+                                  _options->deny,
+                                  _options->unknown_probe_fails);
+    d_internal_test_suite_list_probes(_out);
+    d_test_state_free(_state);
+    d_internal_test_suite_out_close(_out);
+
+    return D_TEST_SUITE_EXIT_PASSED;
+}
+
 /*
 d_test_run_modules
   Every module is added even after one fails to record, so the report shows
@@ -11685,6 +12005,14 @@ d_test_run_modules(
         d_internal_test_suite_out_close(&out);
 
         return D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    // a listing of the probes runs no test either (test_probe.h)
+    if (options.list_probes)
+    {
+        return d_internal_test_suite_probes_listed(&options,
+                                                   &out,
+                                                   state);
     }
 
     // a list names the tests, in the first run's order, and runs none
@@ -13839,7 +14167,23 @@ d_test_suite_take_stop(void)
         D_OPTION_ENV_TEXT_KNOB("quarantine",
                                D_CFG_TEST_QUARANTINE,
                                "the tests whose failures do not fail the "
-                               "run, as a filter's patterns")
+                               "run, as a filter's patterns"),
+        D_OPTION_ENV_TEXT_KNOB("assume",
+                               D_CFG_TEST_ASSUME,
+                               "the probes held to hold, names separated "
+                               "by commas"),
+        D_OPTION_ENV_TEXT_KNOB("deny",
+                               D_CFG_TEST_DENY,
+                               "the probes held not to hold; it wins over "
+                               "assume"),
+        D_OPTION_ENV_BOOL_KNOB("unknown_probe_fails",
+                               D_CFG_TEST_UNKNOWN_PROBE_FAILS,
+                               "a test that asks for a name no probe has "
+                               "fails"),
+        D_OPTION_ENV_BOOL("list_probes",
+                          0,
+                          "print every probe's answer and why, and run "
+                          "no test")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -14344,6 +14688,26 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "quarantine",
                                     _out->quarantine);
+        _out->assume          = d_internal_test_suite_env_text_or(
+                                    _env,
+                                    _scope,
+                                    "assume",
+                                    _out->assume);
+        _out->deny            = d_internal_test_suite_env_text_or(
+                                    _env,
+                                    _scope,
+                                    "deny",
+                                    _out->deny);
+        _out->unknown_probe_fails = d_internal_test_suite_env_bool(
+                                        _env,
+                                        _scope,
+                                        "unknown_probe_fails",
+                                        _out->unknown_probe_fails);
+        _out->list_probes     = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "list_probes",
+                                    _out->list_probes);
 
         // a width too narrow for a cut's marks is the narrowest that fits
         if ( (_out->value_width != 0u) &&
@@ -23458,6 +23822,1861 @@ d_test_fixtures_unwind(
         dj_internal_test_fixture_top = one->below;
         d_internal_test_fixture_down(one);
     }
+
+    return;
+}
+
+
+//==============================================================================
+// 24. CAPABILITY PROBES
+//==============================================================================
+
+// dj_internal_test_probe_first, dj_internal_test_probe_last
+//   variables: the probes the run holds, in the order they were entered.
+static struct dj_test_probe* dj_internal_test_probe_first = NULL;
+static struct dj_test_probe* dj_internal_test_probe_last  = NULL;
+
+// dj_internal_test_probe_assume, dj_internal_test_probe_deny
+//   variables: the run's forced answers, copied; NULL for none.
+static char* dj_internal_test_probe_assume = NULL;
+static char* dj_internal_test_probe_deny   = NULL;
+
+// dj_internal_test_probe_unknown_fails
+//   variable: whether a test that asks for an unknown name fails.
+static bool dj_internal_test_probe_unknown_fails =
+    (D_INTERNAL_TEST_SUITE_UNKNOWN_PROBE_FAILS != 0);
+
+// dj_internal_test_probe_unknown
+//   variable: the reason of the last answer to a name no probe has.
+static char dj_internal_test_probe_unknown[D_TEST_PROBE_WHY_SIZE] = {0};
+
+// D_INTERNAL_TEST_PROBE_NAME_MAX
+//   constant: the longest name a probe may have.
+#define D_INTERNAL_TEST_PROBE_NAME_MAX  63u
+
+// dj_internal_test_probe_fixed
+//   struct: a built-in probe whose answer the build fixes: whether it holds,
+// and what each answer says.
+struct dj_internal_test_probe_fixed
+{
+    bool        holds;
+    const char* yes;
+    const char* no;
+};
+
+/**
+ * @brief Writes a probe's reason, cut to its room.
+ *
+ * @param[out] _why   the room.
+ * @param[in]  _size  its size.
+ * @param[in]  _text  the reason.
+ */
+static
+void
+d_internal_test_probe_say(
+    char*       _why,
+    size_t      _size,
+    const char* _text
+)
+{
+    // no room to write in
+    if ( (!_why) ||
+         (_size == 0u) )
+    {
+        return;
+    }
+
+    (void)snprintf(_why,
+                   _size,
+                   "%s",
+                   (_text) ? _text : "");
+
+    return;
+}
+
+/**
+ * @brief Writes a probe's reason for a call that failed: the call and what
+ *        errno says.
+ *
+ * @param[out] _why    the room.
+ * @param[in]  _size   its size.
+ * @param[in]  _call   the call, as "bind".
+ * @param[in]  _error  errno, as the call left it.
+ */
+static
+void
+d_internal_test_probe_failed(
+    char*       _why,
+    size_t      _size,
+    const char* _call,
+    int         _error
+)
+{
+    char reason[96] = {0};
+
+    d_internal_test_suite_reason(_error,
+                                 reason,
+                                 sizeof(reason));
+    (void)snprintf(_why,
+                   _size,
+                   "%s: %s",
+                   _call,
+                   reason);
+
+    return;
+}
+
+/**
+ * @brief A built-in probe the build answers: its context's.
+ *
+ * @param[in]  _context  its struct dj_internal_test_probe_fixed.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether it holds.
+ */
+static
+bool
+d_internal_test_probe_fixed(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    const struct dj_internal_test_probe_fixed* const fixed =
+        (const struct dj_internal_test_probe_fixed*)_context;
+
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (fixed->holds) ? fixed->yes : fixed->no);
+
+    return fixed->holds;
+}
+
+#if D_TEST_SUITE_HAS_WATCHDOG
+    /**
+     * @brief The thread the threads probe starts: it returns at once.
+     *
+     * @param[in] _arg  nothing.
+     * @return D_THREAD_SUCCESS.
+     */
+    static
+    dj_thread_result_t
+    d_internal_test_probe_thread(
+        void* _arg
+    )
+    {
+        (void)_arg;
+
+        return D_THREAD_SUCCESS;
+    }
+#endif  // D_TEST_SUITE_HAS_WATCHDOG
+
+/**
+ * @brief The threads probe: a thread starts and is joined, where the build
+ *        has the watchdog's threads; else what the platform says.
+ *
+ * @param[in]  _context  nothing.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether a thread can be started.
+ */
+static
+bool
+d_internal_test_probe_threads(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    (void)_context;
+
+#if D_TEST_SUITE_HAS_WATCHDOG
+    dj_thread_t thread;
+
+    // one started, then joined
+    if (d_thread_create(&thread,
+                        d_internal_test_probe_thread,
+                        NULL) != 0)
+    {
+        d_internal_test_probe_say(_why,
+                                  _size,
+                                  "d_thread_create could not start one");
+
+        return false;
+    }
+
+    (void)d_thread_join(thread,
+                        NULL);
+    d_internal_test_probe_say(_why,
+                              _size,
+                              "a thread started and was joined");
+
+    return true;
+#else
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (D_INTERNAL_TEST_PROBE_THREADS)
+                                  ? "the platform has threads"
+                                  : "the platform has no threads");
+
+    return (D_INTERNAL_TEST_PROBE_THREADS != 0);
+#endif  // D_TEST_SUITE_HAS_WATCHDOG
+}
+
+#if D_INTERNAL_TEST_PROBE_WIN32
+    // fn_test_probe_wsa_startup, ..._cleanup, ..._socket, ..._bind,
+    // ..._close, ..._error
+    //   function pointers: Winsock's calls, taken from ws2_32.dll as a probe
+    // asks, so no program links it.
+    typedef int    (WSAAPI* fn_test_probe_wsa_startup)(WORD, LPWSADATA);
+    typedef int    (WSAAPI* fn_test_probe_wsa_cleanup)(void);
+    typedef SOCKET (WSAAPI* fn_test_probe_wsa_socket)(int, int, int);
+    typedef int    (WSAAPI* fn_test_probe_wsa_bind)(SOCKET,
+                                                    const struct sockaddr*,
+                                                    int);
+    typedef int    (WSAAPI* fn_test_probe_wsa_close)(SOCKET);
+    typedef int    (WSAAPI* fn_test_probe_wsa_error)(void);
+
+    /**
+     * @brief Binds a TCP socket of a family to its loopback address, through
+     *        Winsock loaded for the ask.
+     *
+     * @param[in]  _family   AF_INET or AF_INET6.
+     * @param[in]  _address  the address, its family's sockaddr.
+     * @param[in]  _length   its size.
+     * @param[out] _why      receives the reason.
+     * @param[in]  _size     the room at `_why`.
+     * @return whether it bound.
+     */
+    static
+    bool
+    d_internal_test_probe_bind_at(
+        int                    _family,
+        const struct sockaddr* _address,
+        int                    _length,
+        char*                  _why,
+        size_t                 _size
+    )
+    {
+        HMODULE const ws   = LoadLibraryA("ws2_32.dll");
+        bool          held = false;
+
+        // no Winsock
+        if (!ws)
+        {
+            d_internal_test_probe_say(_why,
+                                      _size,
+                                      "ws2_32.dll could not be loaded");
+
+            return false;
+        }
+
+        const fn_test_probe_wsa_startup startup =
+            (fn_test_probe_wsa_startup)(void (*)(void))GetProcAddress(
+                ws, "WSAStartup");
+        const fn_test_probe_wsa_cleanup cleanup =
+            (fn_test_probe_wsa_cleanup)(void (*)(void))GetProcAddress(
+                ws, "WSACleanup");
+        const fn_test_probe_wsa_socket make =
+            (fn_test_probe_wsa_socket)(void (*)(void))GetProcAddress(
+                ws, "socket");
+        const fn_test_probe_wsa_bind bind_to =
+            (fn_test_probe_wsa_bind)(void (*)(void))GetProcAddress(
+                ws, "bind");
+        const fn_test_probe_wsa_close close_one =
+            (fn_test_probe_wsa_close)(void (*)(void))GetProcAddress(
+                ws, "closesocket");
+        const fn_test_probe_wsa_error error =
+            (fn_test_probe_wsa_error)(void (*)(void))GetProcAddress(
+                ws, "WSAGetLastError");
+        WSADATA data;
+
+        // every call found, and Winsock started
+        if ( (startup)    &&
+             (cleanup)    &&
+             (make)       &&
+             (bind_to)    &&
+             (close_one)  &&
+             (error)      &&
+             (startup(MAKEWORD(2, 2), &data) == 0) )
+        {
+            const SOCKET one = make(_family, SOCK_STREAM, 0);
+
+            held = ( (one != INVALID_SOCKET) &&
+                     (bind_to(one, _address, _length) == 0) );
+
+            // bound, or Winsock's error
+            if (held)
+            {
+                d_internal_test_probe_say(_why,
+                                          _size,
+                                          "a TCP socket bound its loopback "
+                                          "address");
+            }
+            else
+            {
+                (void)snprintf(_why,
+                               _size,
+                               "socket or bind failed: WSA error %d",
+                               error());
+            }
+
+            // the socket, then Winsock
+            if (one != INVALID_SOCKET)
+            {
+                (void)close_one(one);
+            }
+
+            (void)cleanup();
+        }
+        else
+        {
+            d_internal_test_probe_say(_why,
+                                      _size,
+                                      "Winsock could not be started");
+        }
+
+        (void)FreeLibrary(ws);
+
+        return held;
+    }
+#elif D_INTERNAL_TEST_PROBE_POSIX
+    /**
+     * @brief Binds a TCP socket of a family to its loopback address.
+     *
+     * @param[in]  _family   AF_INET or AF_INET6.
+     * @param[in]  _address  the address, its family's sockaddr.
+     * @param[in]  _length   its size.
+     * @param[out] _why      receives the reason.
+     * @param[in]  _size     the room at `_why`.
+     * @return whether it bound.
+     */
+    static
+    bool
+    d_internal_test_probe_bind_at(
+        int                    _family,
+        const struct sockaddr* _address,
+        int                    _length,
+        char*                  _why,
+        size_t                 _size
+    )
+    {
+        const int one = socket(_family,
+                               SOCK_STREAM,
+                               0);
+
+        // no socket of the family
+        if (one < 0)
+        {
+            d_internal_test_probe_failed(_why,
+                                         _size,
+                                         "socket",
+                                         errno);
+
+            return false;
+        }
+
+        const int bound = bind(one,
+                               _address,
+                               (socklen_t)_length);
+        const int error = errno;
+
+        (void)d_file_close_fd(one);
+
+        // the address taken, or refused
+        if (bound != 0)
+        {
+            d_internal_test_probe_failed(_why,
+                                         _size,
+                                         "bind",
+                                         error);
+
+            return false;
+        }
+
+        d_internal_test_probe_say(_why,
+                                  _size,
+                                  "a TCP socket bound its loopback address");
+
+        return true;
+    }
+#endif  // the sockets
+
+/**
+ * @brief The ipv4 and ipv6 probes: a TCP socket binds to 127.0.0.1, or to
+ *        ::1, at a port the system picks.
+ *
+ * @param[in]  _context  a pointer to its family's flag: 6 for IPv6.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether it bound.
+ */
+static
+bool
+d_internal_test_probe_loopback(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    const bool six = (*(const int*)_context == 6);
+
+#if ( D_INTERNAL_TEST_PROBE_WIN32 || D_INTERNAL_TEST_PROBE_POSIX )
+    // IPv6's ::1
+    if (six)
+    {
+        struct sockaddr_in6 at;
+
+        memset(&at,
+               0,
+               sizeof(at));
+        at.sin6_family           = AF_INET6;
+        at.sin6_addr.s6_addr[15] = 1u;
+
+        return d_internal_test_probe_bind_at(AF_INET6,
+                                             (const struct sockaddr*)&at,
+                                             (int)sizeof(at),
+                                             _why,
+                                             _size);
+    }
+
+    struct sockaddr_in at;
+
+    // IPv4's 127.0.0.1, written byte by byte, in network order
+    memset(&at,
+           0,
+           sizeof(at));
+    at.sin_family                     = AF_INET;
+    ((unsigned char*)&at.sin_addr)[0] = 127u;
+    ((unsigned char*)&at.sin_addr)[3] = 1u;
+
+    return d_internal_test_probe_bind_at(AF_INET,
+                                         (const struct sockaddr*)&at,
+                                         (int)sizeof(at),
+                                         _why,
+                                         _size);
+#else
+    (void)six;
+    d_internal_test_probe_say(_why,
+                              _size,
+                              "the build has no sockets");
+
+    return false;
+#endif  // the sockets
+}
+
+/**
+ * @brief A path in the temporary directory, its name made from `_name` and
+ *        six characters a new file takes: the file made, then closed.
+ *
+ * @param[out] _path  receives the path.
+ * @param[in]  _size  its room.
+ * @param[in]  _name  the name's start.
+ * @param[out] _why   receives the reason when no file could be made.
+ * @param[in]  _room  the room at `_why`.
+ * @return `true` when the file was made; the caller removes it.
+ */
+static
+bool
+d_internal_test_probe_temp_file(
+    char*       _path,
+    size_t      _size,
+    const char* _name,
+    char*       _why,
+    size_t      _room
+)
+{
+    char dir[512]  = {0};
+    char name[64]  = {0};
+
+    // the directory
+    if (!d_dir_temp(dir,
+                    sizeof(dir)))
+    {
+        d_internal_test_probe_failed(_why,
+                                     _room,
+                                     "d_dir_temp",
+                                     errno);
+
+        return false;
+    }
+
+    (void)snprintf(name,
+                   sizeof(name),
+                   "%sXXXXXX",
+                   _name);
+
+    // the path, then the file
+    if (!d_dir_entry_path(_path,
+                          _size,
+                          dir,
+                          name))
+    {
+        d_internal_test_probe_failed(_why,
+                                     _room,
+                                     "d_dir_entry_path",
+                                     errno);
+
+        return false;
+    }
+
+    const int fd = d_file_temp_create(_path);
+
+    // no file made
+    if (fd < 0)
+    {
+        d_internal_test_probe_failed(_why,
+                                     _room,
+                                     "d_file_temp_create",
+                                     errno);
+
+        return false;
+    }
+
+    (void)d_file_close_fd(fd);
+
+    return true;
+}
+
+/**
+ * @brief The temp_dir probe: a file can be made, and removed, in the
+ *        temporary directory.
+ *
+ * @param[in]  _context  nothing.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether it could.
+ */
+static
+bool
+d_internal_test_probe_temp_dir(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    char path[600] = {0};
+
+    (void)_context;
+
+    // a file made, then removed
+    if (!d_internal_test_probe_temp_file(path,
+                                         sizeof(path),
+                                         "dtest_probe_",
+                                         _why,
+                                         _size))
+    {
+        return false;
+    }
+
+    (void)d_file_remove(path);
+    d_internal_test_probe_say(_why,
+                              _size,
+                              "a file was made in the temporary directory");
+
+    return true;
+}
+
+/**
+ * @brief The case_sensitive_fs probe: a file made in the temporary
+ *        directory is not found under its name in capitals.
+ *
+ * @param[in]  _context  nothing.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether the names differ.
+ */
+static
+bool
+d_internal_test_probe_case(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    char         path[600]  = {0};
+    char         upper[600] = {0};
+    const size_t fixed      = strlen("dtest_probe_case_");
+    size_t       start      = 0u;
+
+    (void)_context;
+
+    // a file to look for
+    if (!d_internal_test_probe_temp_file(path,
+                                         sizeof(path),
+                                         "dtest_probe_case_",
+                                         _why,
+                                         _size))
+    {
+        return false;
+    }
+
+    memcpy(upper,
+           path,
+           sizeof(path));
+    start = strlen(upper) - 6u - fixed;
+
+    // its name's fixed part in capitals; the suffix has no capitals
+    for (size_t i = start; i < start + fixed; i++)
+    {
+        upper[i] = ( (upper[i] >= 'a') &&
+                     (upper[i] <= 'z') )
+                       ? (char)(upper[i] - 'a' + 'A')
+                       : upper[i];
+    }
+
+    const bool found = (d_file_exists(upper) != 0);
+
+    (void)d_file_remove(path);
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (found) ? "a name in capitals finds the same file"
+                                      : "a name in capitals finds no file");
+
+    return !found;
+}
+
+/**
+ * @brief The symlinks probe: a symbolic link to a file can be made in the
+ *        temporary directory.
+ *
+ * @param[in]  _context  nothing.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether it could.
+ */
+static
+bool
+d_internal_test_probe_symlinks(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    (void)_context;
+
+#if D_FILE_LINK_IS_AVAILABLE
+    char path[600] = {0};
+    char link[610] = {0};
+
+    // a file to point at
+    if (!d_internal_test_probe_temp_file(path,
+                                         sizeof(path),
+                                         "dtest_probe_link_",
+                                         _why,
+                                         _size))
+    {
+        return false;
+    }
+
+    (void)snprintf(link,
+                   sizeof(link),
+                   "%s.lnk",
+                   path);
+
+    const bool made  = (d_file_symlink(path,
+                                       link) == 0);
+    const int  error = errno;
+    const bool is    = ( (made) &&
+                         (d_file_is_symlink(link) != 0) );
+
+    // the link, then the file
+    if (made)
+    {
+        (void)d_file_remove(link);
+    }
+
+    (void)d_file_remove(path);
+
+    // made, or refused
+    if (!made)
+    {
+        d_internal_test_probe_failed(_why,
+                                     _size,
+                                     "d_file_symlink",
+                                     error);
+
+        return false;
+    }
+
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (is) ? "a link was made and read as one"
+                                   : "a link was made but is not read as one");
+
+    return is;
+#else
+    d_internal_test_probe_say(_why,
+                              _size,
+                              "the build has no symbolic links");
+
+    return false;
+#endif  // D_FILE_LINK_IS_AVAILABLE
+}
+
+#if D_INTERNAL_TEST_PROBE_WIN32
+    // fn_test_probe_open_token, fn_test_probe_token_info
+    //   function pointers: advapi32's calls, taken as the root probe asks.
+    typedef BOOL (WINAPI* fn_test_probe_open_token)(HANDLE, DWORD, PHANDLE);
+    typedef BOOL (WINAPI* fn_test_probe_token_info)(HANDLE,
+                                                    TOKEN_INFORMATION_CLASS,
+                                                    LPVOID,
+                                                    DWORD,
+                                                    PDWORD);
+#endif  // D_INTERNAL_TEST_PROBE_WIN32
+
+/**
+ * @brief The root probe: the process runs as root (its effective user id is
+ *        0), or, on Windows, with an elevated token.
+ *
+ * @param[in]  _context  nothing.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether it does.
+ */
+static
+bool
+d_internal_test_probe_root(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    bool root = false;
+
+    (void)_context;
+
+#if D_INTERNAL_TEST_PROBE_WIN32
+    HMODULE const    advapi = LoadLibraryA("advapi32.dll");
+    HANDLE           token  = NULL;
+    TOKEN_ELEVATION  raised;
+    DWORD            got    = 0;
+
+    // the token's elevation, asked through advapi32
+    if (advapi)
+    {
+        const fn_test_probe_open_token open_token =
+            (fn_test_probe_open_token)(void (*)(void))GetProcAddress(
+                advapi, "OpenProcessToken");
+        const fn_test_probe_token_info token_info =
+            (fn_test_probe_token_info)(void (*)(void))GetProcAddress(
+                advapi, "GetTokenInformation");
+
+        memset(&raised,
+               0,
+               sizeof(raised));
+
+        if ( (open_token)  &&
+             (token_info)  &&
+             (open_token(GetCurrentProcess(), TOKEN_QUERY, &token)) )
+        {
+            root = ( (token_info(token,
+                                 TokenElevation,
+                                 &raised,
+                                 (DWORD)sizeof(raised),
+                                 &got)) &&
+                     (raised.TokenIsElevated != 0) );
+            (void)CloseHandle(token);
+        }
+
+        (void)FreeLibrary(advapi);
+    }
+
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (root) ? "the process's token is elevated"
+                                     : "the process's token is not elevated");
+#elif D_INTERNAL_TEST_PROBE_POSIX
+    root = (geteuid() == 0);
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (root) ? "the effective user id is 0"
+                                     : "the effective user id is not 0");
+#else
+    d_internal_test_probe_say(_why,
+                              _size,
+                              "the build cannot ask who runs it");
+#endif  // the platform
+
+    return root;
+}
+
+/**
+ * @brief The terminal probe: the standard output is a terminal, as
+ *        d_file_is_terminal says.
+ *
+ * @param[in]  _context  nothing.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether it is.
+ */
+static
+bool
+d_internal_test_probe_terminal(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    const bool is = (d_file_is_terminal(1) == 1);
+
+    (void)_context;
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (is) ? "the standard output is a terminal"
+                                   : "the standard output is not a terminal");
+
+    return is;
+}
+
+/**
+ * @brief The debugger probe: a debugger is attached, as
+ *        d_test_suite_debugger_attached says.
+ *
+ * @param[in]  _context  nothing.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether one is.
+ */
+static
+bool
+d_internal_test_probe_debugger(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    const bool is = d_test_suite_debugger_attached();
+
+    (void)_context;
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (is) ? "a debugger is attached"
+                                   : "no debugger is attached");
+
+    return is;
+}
+
+/**
+ * @brief The 32bit and 64bit probes: a pointer's width.
+ *
+ * @param[in]  _context  a pointer to the width asked, in bits.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether a pointer is that wide.
+ */
+static
+bool
+d_internal_test_probe_bits(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    const size_t bits = sizeof(void*) * 8u;
+
+    (void)snprintf(_why,
+                   _size,
+                   "pointers are %lu bits",
+                   (unsigned long)bits);
+
+    return (bits == (size_t)*(const int*)_context);
+}
+
+/**
+ * @brief The little_endian and big_endian probes: the order of a word's
+ *        bytes in memory.
+ *
+ * @param[in]  _context  a pointer to 1 for little-endian, 2 for big-endian.
+ * @param[out] _why      receives its reason.
+ * @param[in]  _size     the room at `_why`.
+ * @return whether the processor's order is the one asked.
+ */
+static
+bool
+d_internal_test_probe_endian(
+    void*  _context,
+    char*  _why,
+    size_t _size
+)
+{
+    const unsigned int  word  = 1u;
+    const unsigned char first = *(const unsigned char*)&word;
+    const int           order = (first == 1u) ? 1 : 2;
+
+    d_internal_test_probe_say(_why,
+                              _size,
+                              (order == 1) ? "the low byte comes first"
+                                           : "the high byte comes first");
+
+    return (order == *(const int*)_context);
+}
+
+// the built-in probes' contexts: the build's facts, and the widths, orders
+// and families asked
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_fork =
+    { (D_INTERNAL_TEST_PROBE_FORK != 0),
+      "the platform has fork", "the platform has no fork" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_isolate =
+    { (D_TEST_SUITE_HAS_ISOLATE != 0),
+      "the isolate mode is built", "the isolate mode is not built" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_windows =
+    { (D_INTERNAL_TEST_PROBE_IS_WINDOWS != 0),
+      "the build is for Windows", "the build is not for Windows" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_posix =
+    { (D_INTERNAL_TEST_PROBE_POSIX != 0),
+      "the build is for a POSIX system", "the build is not for POSIX" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_linux =
+    { (D_INTERNAL_TEST_PROBE_IS_LINUX != 0),
+      "the build is for Linux", "the build is not for Linux" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_macos =
+    { (D_INTERNAL_TEST_PROBE_IS_MACOS != 0),
+      "the build is for macOS", "the build is not for macOS" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_bsd =
+    { (D_INTERNAL_TEST_PROBE_IS_BSD != 0),
+      "the build is for a BSD", "the build is not for a BSD" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_gcc =
+    { (D_INTERNAL_TEST_PROBE_IS_GCC != 0),
+      "GCC compiled it", "GCC did not compile it" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_clang =
+    { (D_INTERNAL_TEST_PROBE_IS_CLANG != 0),
+      "Clang compiled it", "Clang did not compile it" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_msvc =
+    { (D_INTERNAL_TEST_PROBE_IS_MSVC != 0),
+      "MSVC compiled it", "MSVC did not compile it" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_x86 =
+    { (D_INTERNAL_TEST_PROBE_IS_X86 != 0),
+      "the build is for 32-bit x86", "the build is not for 32-bit x86" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_x86_64 =
+    { (D_INTERNAL_TEST_PROBE_IS_X86_64 != 0),
+      "the build is for x86-64", "the build is not for x86-64" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_arm =
+    { (D_INTERNAL_TEST_PROBE_IS_ARM != 0),
+      "the build is for 32-bit ARM", "the build is not for 32-bit ARM" };
+static struct dj_internal_test_probe_fixed dj_internal_test_probe_arm64 =
+    { (D_INTERNAL_TEST_PROBE_IS_ARM64 != 0),
+      "the build is for ARM64", "the build is not for ARM64" };
+static int dj_internal_test_probe_four  = 4;
+static int dj_internal_test_probe_six   = 6;
+static int dj_internal_test_probe_32    = 32;
+static int dj_internal_test_probe_64    = 64;
+static int dj_internal_test_probe_low   = 1;
+static int dj_internal_test_probe_high  = 2;
+
+// D_INTERNAL_TEST_PROBE_ROW
+//   macro: a built-in probe's row: its name, what it tells, its question
+// and its context.
+#define D_INTERNAL_TEST_PROBE_ROW(_name, _brief, _fn, _context)               \
+    { (_name), (_brief), (_fn), (_context), NULL, D_TEST_PROBE_UNASKED,       \
+      D_TEST_PROBE_ASKED, { 0 }, true }
+
+// dj_internal_test_probes
+//   variable: DTest's own probes, test_probe.h's section 1.4.
+static struct dj_test_probe dj_internal_test_probes[] =
+{
+    D_INTERNAL_TEST_PROBE_ROW("threads",
+                              "a thread can be started",
+                              d_internal_test_probe_threads, NULL),
+    D_INTERNAL_TEST_PROBE_ROW("fork",
+                              "a process can fork",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_fork),
+    D_INTERNAL_TEST_PROBE_ROW("isolate",
+                              "the isolate mode is built",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_isolate),
+    D_INTERNAL_TEST_PROBE_ROW("ipv4",
+                              "a TCP socket binds to 127.0.0.1",
+                              d_internal_test_probe_loopback,
+                              &dj_internal_test_probe_four),
+    D_INTERNAL_TEST_PROBE_ROW("ipv6",
+                              "a TCP socket binds to ::1",
+                              d_internal_test_probe_loopback,
+                              &dj_internal_test_probe_six),
+    D_INTERNAL_TEST_PROBE_ROW("symlinks",
+                              "a symbolic link can be made",
+                              d_internal_test_probe_symlinks, NULL),
+    D_INTERNAL_TEST_PROBE_ROW("case_sensitive_fs",
+                              "the temporary directory tells case apart",
+                              d_internal_test_probe_case, NULL),
+    D_INTERNAL_TEST_PROBE_ROW("temp_dir",
+                              "a file can be made in the temporary directory",
+                              d_internal_test_probe_temp_dir, NULL),
+    D_INTERNAL_TEST_PROBE_ROW("root",
+                              "the process runs as root or an elevated "
+                              "administrator",
+                              d_internal_test_probe_root, NULL),
+    D_INTERNAL_TEST_PROBE_ROW("terminal",
+                              "the standard output is a terminal",
+                              d_internal_test_probe_terminal, NULL),
+    D_INTERNAL_TEST_PROBE_ROW("debugger",
+                              "a debugger is attached",
+                              d_internal_test_probe_debugger, NULL),
+    D_INTERNAL_TEST_PROBE_ROW("windows",
+                              "the build is for Windows",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_windows),
+    D_INTERNAL_TEST_PROBE_ROW("posix",
+                              "the build is for a POSIX system",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_posix),
+    D_INTERNAL_TEST_PROBE_ROW("linux",
+                              "the build is for Linux",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_linux),
+    D_INTERNAL_TEST_PROBE_ROW("macos",
+                              "the build is for macOS",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_macos),
+    D_INTERNAL_TEST_PROBE_ROW("bsd",
+                              "the build is for a BSD",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_bsd),
+    D_INTERNAL_TEST_PROBE_ROW("gcc",
+                              "GCC compiled it",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_gcc),
+    D_INTERNAL_TEST_PROBE_ROW("clang",
+                              "Clang compiled it",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_clang),
+    D_INTERNAL_TEST_PROBE_ROW("msvc",
+                              "MSVC compiled it",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_msvc),
+    D_INTERNAL_TEST_PROBE_ROW("x86",
+                              "the processor is 32-bit x86",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_x86),
+    D_INTERNAL_TEST_PROBE_ROW("x86_64",
+                              "the processor is x86-64",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_x86_64),
+    D_INTERNAL_TEST_PROBE_ROW("arm",
+                              "the processor is 32-bit ARM",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_arm),
+    D_INTERNAL_TEST_PROBE_ROW("arm64",
+                              "the processor is ARM64",
+                              d_internal_test_probe_fixed,
+                              &dj_internal_test_probe_arm64),
+    D_INTERNAL_TEST_PROBE_ROW("32bit",
+                              "pointers are 32 bits",
+                              d_internal_test_probe_bits,
+                              &dj_internal_test_probe_32),
+    D_INTERNAL_TEST_PROBE_ROW("64bit",
+                              "pointers are 64 bits",
+                              d_internal_test_probe_bits,
+                              &dj_internal_test_probe_64),
+    D_INTERNAL_TEST_PROBE_ROW("little_endian",
+                              "the processor is little-endian",
+                              d_internal_test_probe_endian,
+                              &dj_internal_test_probe_low),
+    D_INTERNAL_TEST_PROBE_ROW("big_endian",
+                              "the processor is big-endian",
+                              d_internal_test_probe_endian,
+                              &dj_internal_test_probe_high)
+};
+
+// D_INTERNAL_TEST_PROBE_BUILT_IN
+//   constant: how many probes DTest has of its own.
+#define D_INTERNAL_TEST_PROBE_BUILT_IN                                         \
+    (sizeof(dj_internal_test_probes) / sizeof(dj_internal_test_probes[0]))
+
+/**
+ * @brief Whether a text is a probe's name: 1 to 63 letters, digits, '_',
+ *        '-' and '.'.
+ *
+ * @param[in] _name  the text; may be `NULL`.
+ * @return `true` when it is one.
+ */
+static
+bool
+d_internal_test_probe_named(
+    const char* _name
+)
+{
+    size_t length = 0u;
+
+    // nothing
+    if ( (!_name) ||
+         (_name[0] == '\0') )
+    {
+        return false;
+    }
+
+    // each character one a name may hold
+    for (length = 0u; _name[length] != '\0'; length++)
+    {
+        const char c = _name[length];
+
+        if ( (!( (c >= 'a') && (c <= 'z') ))  &&
+             (!( (c >= 'A') && (c <= 'Z') ))  &&
+             (!( (c >= '0') && (c <= '9') ))  &&
+             (c != '_')                       &&
+             (c != '-')                       &&
+             (c != '.') )
+        {
+            return false;
+        }
+    }
+
+    return (length <= D_INTERNAL_TEST_PROBE_NAME_MAX);
+}
+
+/*
+d_test_probe_add
+  A probe entered twice is held once; a second probe of a name is refused.
+*/
+bool
+d_test_probe_add(
+    struct dj_test_probe* _probe
+)
+{
+    // parameter validation
+    if ( (!_probe) ||
+         (!d_internal_test_probe_named(_probe->name)) )
+    {
+        return false;
+    }
+
+    // already held
+    if (_probe->entered)
+    {
+        return true;
+    }
+
+    // a name another probe has
+    if (d_test_probe_find(_probe->name))
+    {
+        return false;
+    }
+
+    _probe->next    = NULL;
+    _probe->answer  = D_TEST_PROBE_UNASKED;
+    _probe->source  = D_TEST_PROBE_ASKED;
+    _probe->why[0]  = '\0';
+    _probe->entered = true;
+
+    // last in the run's order
+    if (dj_internal_test_probe_last)
+    {
+        dj_internal_test_probe_last->next = _probe;
+    }
+    else
+    {
+        dj_internal_test_probe_first = _probe;
+    }
+
+    dj_internal_test_probe_last = _probe;
+
+    return true;
+}
+
+/*
+d_test_probe_find
+  DTest's own first, so a test's probe cannot hide one of them.
+*/
+struct dj_test_probe*
+d_test_probe_find(
+    const char* _name
+)
+{
+    // parameter validation
+    if (!_name)
+    {
+        return NULL;
+    }
+
+    // DTest's own
+    for (size_t i = 0u; i < D_INTERNAL_TEST_PROBE_BUILT_IN; i++)
+    {
+        if (strcmp(dj_internal_test_probes[i].name,
+                   _name) == 0)
+        {
+            return &dj_internal_test_probes[i];
+        }
+    }
+
+    // the run's, as entered
+    for (struct dj_test_probe* one = dj_internal_test_probe_first;
+         one;
+         one = one->next)
+    {
+        if (strcmp(one->name,
+                   _name) == 0)
+        {
+            return one;
+        }
+    }
+
+    return NULL;
+}
+
+/*
+d_test_probe_next
+  DTest's own are an array; the run's a list after them.
+*/
+struct dj_test_probe*
+d_test_probe_next(
+    const struct dj_test_probe* _after
+)
+{
+    const struct dj_test_probe* const first = &dj_internal_test_probes[0];
+    const struct dj_test_probe* const last  =
+        &dj_internal_test_probes[D_INTERNAL_TEST_PROBE_BUILT_IN - 1u];
+
+    // the first of DTest's own
+    if (!_after)
+    {
+        return &dj_internal_test_probes[0];
+    }
+
+    // within DTest's own: the next, or the run's first
+    if ( (_after >= first) &&
+         (_after <= last) )
+    {
+        return (_after < last)
+                   ? &dj_internal_test_probes[(size_t)(_after - first) + 1u]
+                   : dj_internal_test_probe_first;
+    }
+
+    return _after->next;
+}
+
+/**
+ * @brief Answers a probe, once: the run's lists first, the deny list over
+ *        the assume list; else its question.
+ *
+ * @param[in,out] _probe  the probe, unasked.
+ */
+static
+void
+d_internal_test_probe_ask(
+    struct dj_test_probe* _probe
+)
+{
+    const size_t length = strlen(_probe->name);
+
+    // denied, or assumed
+    if (d_test_has_tag(dj_internal_test_probe_deny,
+                       _probe->name,
+                       length))
+    {
+        _probe->answer = D_TEST_PROBE_NO;
+        _probe->source = D_TEST_PROBE_DENIED;
+        d_internal_test_probe_say(_probe->why,
+                                  sizeof(_probe->why),
+                                  "--deny names it");
+
+        return;
+    }
+
+    if (d_test_has_tag(dj_internal_test_probe_assume,
+                       _probe->name,
+                       length))
+    {
+        _probe->answer = D_TEST_PROBE_YES;
+        _probe->source = D_TEST_PROBE_ASSUMED;
+        d_internal_test_probe_say(_probe->why,
+                                  sizeof(_probe->why),
+                                  "--assume names it");
+
+        return;
+    }
+
+    _probe->why[0] = '\0';
+
+    const bool holds = (_probe->probe)
+                           ? _probe->probe(_probe->context,
+                                           _probe->why,
+                                           sizeof(_probe->why))
+                           : false;
+
+    _probe->why[sizeof(_probe->why) - 1u] = '\0';
+    _probe->answer = (holds) ? D_TEST_PROBE_YES : D_TEST_PROBE_NO;
+    _probe->source = D_TEST_PROBE_ASKED;
+
+    // a question that said nothing
+    if (_probe->why[0] == '\0')
+    {
+        d_internal_test_probe_say(_probe->why,
+                                  sizeof(_probe->why),
+                                  (holds) ? "it holds" : "it does not hold");
+    }
+
+    return;
+}
+
+/*
+d_test_probe_answer
+  A name no probe has is answered each time it is asked, from the lists.
+*/
+int
+d_test_probe_answer(
+    const char*  _name,
+    const char** _why
+)
+{
+    struct dj_test_probe* const probe = d_test_probe_find(_name);
+
+    // a name no probe has: the lists', else no
+    if (!probe)
+    {
+        const size_t length  = (_name) ? strlen(_name) : 0u;
+        const bool   denied  = d_test_has_tag(dj_internal_test_probe_deny,
+                                              _name,
+                                              length);
+        const bool   assumed = ( (!denied) &&
+                                 (d_test_has_tag(dj_internal_test_probe_assume,
+                                                 _name,
+                                                 length)) );
+
+        d_internal_test_probe_say(dj_internal_test_probe_unknown,
+                                  sizeof(dj_internal_test_probe_unknown),
+                                  (denied)    ? "--deny names it"
+                                  : (assumed) ? "--assume names it"
+                                              : "no probe of that name");
+
+        if (_why)
+        {
+            *_why = dj_internal_test_probe_unknown;
+        }
+
+        return (assumed) ? D_TEST_PROBE_YES : D_TEST_PROBE_NO;
+    }
+
+    // asked at its first ask in the run
+    if (probe->answer == D_TEST_PROBE_UNASKED)
+    {
+        d_internal_test_probe_ask(probe);
+    }
+
+    if (_why)
+    {
+        *_why = probe->why;
+    }
+
+    return probe->answer;
+}
+
+/**
+ * @brief Whether one ask holds, as a `requires:` tag or
+ *        D_TEST_REQUIRES_PROBE puts it: a name, or "!" and a name.
+ *
+ * @param[in]  _ask     the ask, not terminated.
+ * @param[in]  _length  its length.
+ * @param[out] _why     receives, when it does not hold, "requires ASK: "
+ *                      and the probe's reason; may be `NULL`.
+ * @param[in]  _size    the room at `_why`.
+ * @param[out] _fails   receives whether the test is to fail: a name no
+ *                      probe has, where the run says so.
+ * @return `true` when it holds.
+ */
+static
+bool
+d_internal_test_probe_met(
+    const char* _ask,
+    size_t      _length,
+    char*       _why,
+    size_t      _size,
+    bool*       _fails
+)
+{
+    const bool   negated = ( (_length > 0u) &&
+                             (_ask[0] == '!') );
+    const size_t start   = (negated) ? 1u : 0u;
+    char         name[D_INTERNAL_TEST_PROBE_NAME_MAX + 2u] = {0};
+    const char*  reason  = NULL;
+
+    *_fails = false;
+
+    // a name too long to be one is no probe's
+    if (_length - start > D_INTERNAL_TEST_PROBE_NAME_MAX + 1u)
+    {
+        _length = start + D_INTERNAL_TEST_PROBE_NAME_MAX + 1u;
+    }
+
+    memcpy(name,
+           _ask + start,
+           _length - start);
+
+    const int  answer = d_test_probe_answer(name,
+                                            &reason);
+    const bool known  = ( (d_test_probe_find(name) != NULL)  ||
+                          (d_test_has_tag(dj_internal_test_probe_assume,
+                                          name,
+                                          strlen(name)))     ||
+                          (d_test_has_tag(dj_internal_test_probe_deny,
+                                          name,
+                                          strlen(name))) );
+    const bool holds  = (negated) ? (answer != D_TEST_PROBE_YES)
+                                  : (answer == D_TEST_PROBE_YES);
+
+    // held, and asked of a name the run knows or need not
+    if ( (holds) &&
+         ( (known) ||
+           (!dj_internal_test_probe_unknown_fails) ) )
+    {
+        return true;
+    }
+
+    *_fails = ( (!known) &&
+                (dj_internal_test_probe_unknown_fails) );
+
+    if ( (_why) &&
+         (_size != 0u) )
+    {
+        (void)snprintf(_why,
+                       _size,
+                       "requires %s%s: %s",
+                       (negated) ? "!" : "",
+                       name,
+                       (holds) ? "no probe of that name"
+                               : reason);
+    }
+
+    return false;
+}
+
+/*
+d_test_probe_holds
+  "!name" is whether the probe does not hold.
+*/
+bool
+d_test_probe_holds(
+    const char* _name
+)
+{
+    bool fails = false;
+
+    return ( (_name) &&
+             (d_internal_test_probe_met(_name,
+                                        strlen(_name),
+                                        NULL,
+                                        0u,
+                                        &fails)) );
+}
+
+/*
+d_test_probe_require
+  An unknown name fails the test where the run says so; else, unsupported.
+*/
+bool
+d_test_probe_require(
+    const char* _name
+)
+{
+    char why[D_TEST_PROBE_WHY_SIZE + D_INTERNAL_TEST_PROBE_NAME_MAX + 16u] =
+        {0};
+    bool fails = false;
+
+    // held
+    if ( (_name) &&
+         (d_internal_test_probe_met(_name,
+                                    strlen(_name),
+                                    why,
+                                    sizeof(why),
+                                    &fails)) )
+    {
+        return true;
+    }
+
+    // failed, a name no probe has; or unsupported
+    if (fails)
+    {
+        (void)d_internal_test_suite_count(dj_internal_test_suite_current,
+                                          false,
+                                          why,
+                                          NULL,
+                                          NULL,
+                                          0);
+    }
+    else
+    {
+        (void)d_test_suite_unsupported(NULL,
+                                       (_name) ? why : "requires no probe");
+    }
+
+    return false;
+}
+
+/*
+d_test_probes_forget
+  Every probe is asked again at its next ask.
+*/
+void
+d_test_probes_forget(void)
+{
+    // each probe, DTest's own and the run's
+    for (struct dj_test_probe* one = d_test_probe_next(NULL);
+         one;
+         one = d_test_probe_next(one))
+    {
+        one->answer = D_TEST_PROBE_UNASKED;
+        one->source = D_TEST_PROBE_ASKED;
+        one->why[0] = '\0';
+    }
+
+    return;
+}
+
+/**
+ * @brief A copy of a run's list, or `NULL` for an empty one.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in]  _list  the list; may be `NULL`.
+ * @param[out] _lost  set when the list was not empty and no memory was had.
+ * @return the copy, or `NULL`.
+ */
+static
+char*
+d_internal_test_probe_copy(
+    const char* _list,
+    bool*       _lost
+)
+{
+    // nothing to keep
+    if ( (!_list) ||
+         (_list[0] == '\0') )
+    {
+        return NULL;
+    }
+
+    const size_t length = strlen(_list);
+    char* const  copy   = (char*)malloc(length + 1u);
+
+    // no memory
+    if (!copy)
+    {
+        *_lost = true;
+
+        return NULL;
+    }
+
+    memcpy(copy,
+           _list,
+           length + 1u);
+
+    return copy;
+}
+
+/**
+ * @brief Whether a run's list is the one held: both empty, or the same.
+ *
+ * @param[in] _held  the list held; may be `NULL`.
+ * @param[in] _list  the run's; may be `NULL`.
+ * @return `true` when they are the same.
+ */
+static
+bool
+d_internal_test_probe_same(
+    const char* _held,
+    const char* _list
+)
+{
+    const char* const held = (_held) ? _held : "";
+    const char* const list = (_list) ? _list : "";
+
+    return (strcmp(held,
+                   list) == 0);
+}
+
+/*
+d_test_probes_configure
+  The same lists keep the answers, so a run built again for each repeat asks
+each probe once.
+*/
+bool
+d_test_probes_configure(
+    const char* _assume,
+    const char* _deny,
+    bool        _unknown_fails
+)
+{
+    dj_internal_test_probe_unknown_fails = _unknown_fails;
+
+    // the same lists: the answers stand
+    if ( (d_internal_test_probe_same(dj_internal_test_probe_assume,
+                                     _assume)) &&
+         (d_internal_test_probe_same(dj_internal_test_probe_deny,
+                                     _deny)) )
+    {
+        return true;
+    }
+
+    bool lost = false;
+
+    free(dj_internal_test_probe_assume);
+    free(dj_internal_test_probe_deny);
+    dj_internal_test_probe_assume = d_internal_test_probe_copy(_assume,
+                                                               &lost);
+    dj_internal_test_probe_deny   = d_internal_test_probe_copy(_deny,
+                                                               &lost);
+    d_test_probes_forget();
+
+    // a list given that could not be kept: none forced
+    if (lost)
+    {
+        free(dj_internal_test_probe_assume);
+        free(dj_internal_test_probe_deny);
+        dj_internal_test_probe_assume = NULL;
+        dj_internal_test_probe_deny   = NULL;
+
+        return false;
+    }
+
+    return true;
+}
+
+/*
+d_test_probes_met
+  Each word of the tags that starts "requires:" is an ask; the first that
+does not hold answers.
+*/
+bool
+d_test_probes_met(
+    const char* _tags,
+    char*       _why,
+    size_t      _size,
+    bool*       _fails
+)
+{
+    const char* at    = _tags;
+    bool        fails = false;
+
+    if (_fails)
+    {
+        *_fails = false;
+    }
+
+    // no tags
+    if (!at)
+    {
+        return true;
+    }
+
+    // each word, between spaces and commas
+    while (*at != '\0')
+    {
+        const char* end = at;
+
+        while ( (*end != '\0')  &&
+                (*end != ' ')   &&
+                (*end != ',') )
+        {
+            end++;
+        }
+
+        const size_t length = (size_t)(end - at);
+
+        // an ask that does not hold
+        if ( (length > 9u)      &&
+             (strncmp(at,
+                      "requires:",
+                      9) == 0)  &&
+             (!d_internal_test_probe_met(at + 9,
+                                         length - 9u,
+                                         _why,
+                                         _size,
+                                         &fails)) )
+        {
+            if (_fails)
+            {
+                *_fails = fails;
+            }
+
+            return false;
+        }
+
+        at = (*end != '\0') ? end + 1 : end;
+    }
+
+    return true;
+}
+
+/*
+d_internal_test_suite_probes_met
+  The test is told as it starts, and runs nothing; its later checks count
+nothing, so an imperative test's code, which runs regardless, says nothing.
+*/
+static
+bool
+d_internal_test_suite_probes_met(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    char why[D_TEST_PROBE_WHY_SIZE + D_INTERNAL_TEST_PROBE_NAME_MAX + 16u] =
+        {0};
+    bool fails = false;
+
+    // every ask holds, or there is none
+    if (d_test_probes_met(_suite->nodes[_index].tags,
+                          why,
+                          sizeof(why),
+                          &fails))
+    {
+        return true;
+    }
+
+    // unsupported, its reason the probe's
+    if (!fails)
+    {
+        (void)d_internal_test_suite_mark(_suite,
+                                         D_TEST_MARK_UNSUPPORTED,
+                                         why);
+    }
+
+    d_internal_test_suite_fire_node(_suite,
+                                    D_TEST_EVENT_TEST_START,
+                                    _index);
+
+    // or failed: a name no probe has, where the run says so
+    if (fails)
+    {
+        (void)d_internal_test_suite_count(_suite,
+                                          false,
+                                          why,
+                                          NULL,
+                                          NULL,
+                                          0);
+    }
+
+    _suite->nodes[_index].unmet = true;
+
+    return false;
+}
+
+/**
+ * @brief Prints one probe's answer: its name, its answer, and why.
+ *
+ * @param[in] _out     the destination.
+ * @param[in] _name    the name.
+ * @param[in] _answer  "yes", "no", "assumed" or "denied".
+ * @param[in] _why     why.
+ */
+static
+void
+d_internal_test_suite_probe_line(
+    const struct dj_test_suite_out* _out,
+    const char*                     _name,
+    const char*                     _answer,
+    const char*                     _why
+)
+{
+    d_internal_test_suite_out_printf(_out,
+                                     "%-18s %-8s %s\n",
+                                     _name,
+                                     _answer,
+                                     (_why) ? _why : "");
+
+    return;
+}
+
+/**
+ * @brief Prints the names a run's list holds that no probe has.
+ *
+ * @param[in] _out     the destination.
+ * @param[in] _list    the list; may be `NULL`.
+ * @param[in] _answer  "assumed" or "denied".
+ * @param[in] _skip    a list whose names are printed already; may be `NULL`.
+ */
+static
+void
+d_internal_test_suite_probe_listed(
+    const struct dj_test_suite_out* _out,
+    const char*                     _list,
+    const char*                     _answer,
+    const char*                     _skip
+)
+{
+    const char* at = _list;
+
+    // each word of the list
+    while ( (at) &&
+            (*at != '\0') )
+    {
+        const char* end = at;
+        char        name[D_INTERNAL_TEST_PROBE_NAME_MAX + 1u] = {0};
+
+        while ( (*end != '\0')  &&
+                (*end != ' ')   &&
+                (*end != ',') )
+        {
+            end++;
+        }
+
+        const size_t length = (size_t)(end - at);
+
+        // a name, no probe's, not printed already
+        if ( (length > 0u)                                   &&
+             (length <= D_INTERNAL_TEST_PROBE_NAME_MAX) )
+        {
+            memcpy(name,
+                   at,
+                   length);
+
+            if ( (!d_test_probe_find(name)) &&
+                 (!d_test_has_tag(_skip,
+                                  name,
+                                  length)) )
+            {
+                d_internal_test_suite_probe_line(_out,
+                                                 name,
+                                                 _answer,
+                                                 "no probe of that name");
+            }
+        }
+
+        at = (*end != '\0') ? end + 1 : end;
+    }
+
+    return;
+}
+
+/*
+d_internal_test_suite_list_probes
+  Every probe is asked, as a test asking it would ask it.
+*/
+static
+void
+d_internal_test_suite_list_probes(
+    const struct dj_test_suite_out* _out
+)
+{
+    d_internal_test_suite_out_printf(_out,
+                                     "== probes ==\n");
+
+    // each probe, DTest's own first
+    for (struct dj_test_probe* one = d_test_probe_next(NULL);
+         one;
+         one = d_test_probe_next(one))
+    {
+        const char* why    = NULL;
+        const int   answer = d_test_probe_answer(one->name,
+                                                 &why);
+
+        d_internal_test_suite_probe_line(
+            _out,
+            one->name,
+            (one->source == D_TEST_PROBE_DENIED)    ? "denied"
+            : (one->source == D_TEST_PROBE_ASSUMED) ? "assumed"
+            : (answer == D_TEST_PROBE_YES)          ? "yes"
+                                                    : "no",
+            why);
+    }
+
+    // the lists' names no probe has, the deny list's over the other's
+    d_internal_test_suite_probe_listed(_out,
+                                       dj_internal_test_probe_deny,
+                                       "denied",
+                                       NULL);
+    d_internal_test_suite_probe_listed(_out,
+                                       dj_internal_test_probe_assume,
+                                       "assumed",
+                                       dj_internal_test_probe_deny);
 
     return;
 }

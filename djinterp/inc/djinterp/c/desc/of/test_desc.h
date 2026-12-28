@@ -210,6 +210,10 @@ struct dj_test_desc_options_record
     size_t        retries;
     bool          flaky_fails;
     const char*   quarantine;
+    const char*   assume;
+    const char*   deny;
+    bool          unknown_probe_fails;
+    bool          list_probes;
 };
 
 // dj_test_desc_case_record
@@ -359,6 +363,10 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, retries),
         D_TEST_DESC_ROW(dj_test_suite_options, options, flaky_fails),
         D_TEST_DESC_ROW(dj_test_suite_options, options, quarantine),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, assume),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, deny),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, unknown_probe_fails),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, list_probes),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

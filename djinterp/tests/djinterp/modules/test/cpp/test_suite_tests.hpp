@@ -44,6 +44,7 @@ TABLE OF CONTENTS
     14. Retries and quarantine
     15. Fakes
     16. Fixtures
+    17. Probes
 3.  SPEC
     ----
     1.  The provider
@@ -292,6 +293,10 @@ bool tests_suite_fake_cpp_runner();
 //------------------------------------------------------------------------------
 bool tests_suite_fixture_cpp_scopes();
 
+// 2.17   Probes
+//------------------------------------------------------------------------------
+bool tests_suite_probe_cpp_tests();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -488,6 +493,14 @@ suite_spec()
                 {
                     D_TEST_CASE(tests_suite_fixture_cpp_scopes,
                                 "fixtures in their scopes, and unresolved")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "probe",
+                "test_probe.h's probes under the runner",
+                {
+                    D_TEST_CASE(tests_suite_probe_cpp_tests,
+                                "tests a probe keeps from running")
                 }
             }
         }

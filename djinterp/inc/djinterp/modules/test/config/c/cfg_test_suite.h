@@ -594,6 +594,33 @@
     #define D_CFG_TEST_QUARANTINE ""
 #endif  // D_CFG_TEST_QUARANTINE
 
+// D_CFG_TEST_ASSUME
+//   brief: the probes a run holds to hold before any is asked, a string of
+// names separated by spaces or commas (test_probe.h). Default "", none.
+#ifndef D_CFG_TEST_ASSUME
+    #define D_CFG_TEST_ASSUME ""
+#endif  // D_CFG_TEST_ASSUME
+
+// D_CFG_TEST_DENY
+//   brief: the probes a run holds not to hold, as D_CFG_TEST_ASSUME's; it
+// wins where both name one (test_probe.h). Default "", none.
+#ifndef D_CFG_TEST_DENY
+    #define D_CFG_TEST_DENY ""
+#endif  // D_CFG_TEST_DENY
+
+// D_CFG_TEST_UNKNOWN_PROBE_FAILS
+//   brief: whether a test that asks for a name no probe has, and neither
+// list names, fails rather than being unsupported (test_probe.h). Default 0,
+// unsupported.
+#ifndef D_CFG_TEST_UNKNOWN_PROBE_FAILS
+    #define D_CFG_TEST_UNKNOWN_PROBE_FAILS 0
+#endif  // D_CFG_TEST_UNKNOWN_PROBE_FAILS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_UNKNOWN_PROBE_FAILS) < 0) ||                     \
+      (D_CFG_NORM(D_CFG_TEST_UNKNOWN_PROBE_FAILS) > 1) )
+    #error "D_CFG_TEST_UNKNOWN_PROBE_FAILS must be 0 (unsupported) or 1 (fails)"
+#endif
+
 // D_CFG_TEST_FAKE_HISTORY
 //   brief: the calls a fake's argument and result histories keep
 // (test_fake.h). Default 50; 1 to 65536. Set once for every source.
@@ -830,6 +857,11 @@
 // D_INTERNAL_TEST_SUITE_FAKE_RESET
 //   brief: the resolved choice of the runners' reset of the fakes.
 #define D_INTERNAL_TEST_SUITE_FAKE_RESET      D_CFG_NORM(D_CFG_TEST_FAKE_RESET)
+
+// D_INTERNAL_TEST_SUITE_UNKNOWN_PROBE_FAILS
+//   brief: the resolved verdict on a test that asks for an unknown probe.
+#define D_INTERNAL_TEST_SUITE_UNKNOWN_PROBE_FAILS                              \
+    D_CFG_NORM(D_CFG_TEST_UNKNOWN_PROBE_FAILS)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

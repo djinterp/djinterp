@@ -3326,6 +3326,85 @@ its teardown is not called.</p>
 torn down as its test ends, since nothing outlives the child; a wider
 fixture is then set up in each child that asks. The fixtures are not
 thread-safe: a test's threads leave the asking to it.</p>
+<h3 id="1225-capability-probes">12.25 Capability probes</h3>
+<p><code>test_probe.h</code>, which <code>test_suite.h</code> includes,
+gives a run named questions about what the build and its host can do,
+each answered once in a run, which tests ask before they run.</p>
+<pre><code>static bool
+probe_gpu(void* _context, char* _why, size_t _size)
+{
+    (void)_context;
+
+    return gpu_open_any(_why, _size);
+}
+
+D_TEST_PROBE(gpu, probe_gpu, NULL, &quot;a GPU this process can open&quot;)
+
+D_TEST(render, frame, &quot;a frame renders&quot;)
+{
+    D_TEST_REQUIRES_PROBE(gpu);
+    D_TEST_REQUIRE(render_frame() == 0);
+
+    return true;
+}
+
+static const struct dj_test_case_spec rows[] =
+{
+    D_TEST_CASE_TAGS(tests_dual_stack, &quot;both families&quot;,
+                     &quot;requires:ipv6 requires:!windows&quot;)
+};</code></pre>
+<p><strong>DTest's own.</strong> <code>threads</code>, <code>fork</code>,
+<code>isolate</code> (the isolate mode is built), <code>ipv4</code> and
+<code>ipv6</code> (a TCP socket binds to <code>127.0.0.1</code>, or to
+<code>::1</code>), <code>symlinks</code>, <code>case_sensitive_fs</code>
+and <code>temp_dir</code> (a link, two names that differ by case, and a
+file, in the temporary directory), <code>root</code> (root, or an
+elevated administrator), <code>terminal</code> (the standard output)
+and <code>debugger</code>; and the build's own facts:
+<code>windows</code>, <code>posix</code>, <code>linux</code>,
+<code>macos</code>, <code>bsd</code>, <code>gcc</code>,
+<code>clang</code>, <code>msvc</code>, <code>x86</code>,
+<code>x86_64</code>, <code>arm</code>, <code>arm64</code>,
+<code>32bit</code>, <code>64bit</code>, <code>little_endian</code> and
+<code>big_endian</code>. On Windows the sockets and the token are asked
+through Winsock and advapi32, loaded for the ask, so a program links
+neither.</p>
+<p><strong>A test's own.</strong> <code>D_TEST_PROBE(name, fn, context,
+brief)</code> defines one at file scope, <code>name_probe</code>,
+entered as the program starts; one made at run time, or on a toolchain
+with no constructor form, is entered with <code>d_test_probe_add</code>,
+which refuses a name another probe has, DTest's own among them. Its
+question, an <code>fn_test_probe</code>, says whether the capability is
+here, and may say why into the room it is given.</p>
+<p><strong>Asking.</strong> A tag on a test, its block or its module,
+<code>requires:NAME</code>, or <code>requires:!NAME</code> for a probe
+that must not hold, is asked as the test starts: where it does not hold
+the test is unsupported (12.18), skipped before its hooks run, its reason
+<code>unsupported: requires NAME:</code> and the probe's. In a body,
+<code>D_TEST_REQUIRES_PROBE(name)</code> ends the test the same way; in
+plain code, <code>d_test_probe_holds(&quot;name&quot;)</code> and
+<code>d_test_probe_answer</code> say what a probe answers. Each probe's
+question runs once in a run, at its first ask, and its answer is kept;
+<code>d_test_probes_forget</code> forgets every answer. An imperative
+suite's test, whose code runs whatever its tags say, counts none of its
+checks.</p>
+<p><strong>Forcing answers.</strong> <code>--assume=LIST</code>
+(<code>assume</code>, <code>D_CFG_TEST_ASSUME</code>) holds the probes it
+names to hold, and <code>--deny=LIST</code> (<code>deny</code>,
+<code>D_CFG_TEST_DENY</code>) not to, before their questions run; a name
+no probe has may be among them, so a CI job can say what it knows, and
+<code>--deny</code> wins where both name one. A name no probe has, and
+neither list names, does not hold; with <code>--unknown-probe=fail</code>
+(<code>unknown_probe_fails</code>,
+<code>D_CFG_TEST_UNKNOWN_PROBE_FAILS</code>, 0 by default) the test that
+asks for it fails instead, so a typed name is caught.</p>
+<p><strong>Listing.</strong> <code>--list-probes</code>
+(<code>list_probes</code>) prints each probe's name, its answer
+(<code>yes</code>, <code>no</code>, <code>assumed</code> or
+<code>denied</code>) and why, DTest's own first, then the tests', then
+the names a list holds that no probe has, and runs no test. The C++
+face's runner asks the same probes the same way. The probes are not
+thread-safe: a test's threads leave the asking to it.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3607,7 +3686,24 @@ dj_test_fixture</code> and <code>name_fixture</code>,
 <code>_unwind</code>; <code>test_marks.h</code>'s
 <code>D_TEST_MARK_UNRESOLVED</code> and
 <code>D_TEST_OUTCOME_UNRESOLVED</code>; and the summary's
-<code>tests_unresolved</code>.</p>
+<code>tests_unresolved</code>.
+Added 2027-01-01 (12.25), by the owner's ruling of 2026-12-23:
+<code>test_probe.h</code>'s <code>D_TEST_PROBE_UNASKED</code>,
+<code>_NO</code> and <code>_YES</code>, <code>D_TEST_PROBE_ASKED</code>,
+<code>_ASSUMED</code> and <code>_DENIED</code>,
+<code>D_TEST_PROBE_WHY_SIZE</code>, the built-in probes' names of 12.25,
+<code>fn_test_probe</code>, <code>struct dj_test_probe</code> and
+<code>name_probe</code>, <code>D_TEST_PROBE</code>,
+<code>D_TEST_REQUIRES_PROBE</code>, <code>d_test_probe_add</code>,
+<code>_find</code>, <code>_next</code>, <code>_answer</code>,
+<code>_holds</code> and <code>_require</code>, and
+<code>d_test_probes_forget</code>, <code>_configure</code> and
+<code>_met</code>; the options' <code>assume</code>, <code>deny</code>,
+<code>unknown_probe_fails</code> and <code>list_probes</code>, the djin's
+rows of those names, <code>--assume</code>, <code>--deny</code>,
+<code>--unknown-probe</code> and <code>--list-probes</code>, and
+<code>D_CFG_TEST_ASSUME</code>, <code>_DENY</code> and
+<code>_UNKNOWN_PROBE_FAILS</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -3684,7 +3780,13 @@ Added 2027-01-01 (12.22), by the same ruling: <code>DTestRun</code>'s
 <code>attempts</code>; the options <code>retries</code>,
 <code>flaky_fails</code> and <code>quarantine</code>, and
 <code>run_retries</code>, <code>run_flaky_fails</code> and
-<code>run_quarantine</code>.</p>
+<code>run_quarantine</code>.
+Added 2027-01-01 (12.25), by the owner's ruling of 2026-12-23: the
+options <code>assume</code>, <code>deny</code>,
+<code>unknown_probe_fails</code> and <code>list_probes</code>, and
+<code>run_assume</code>, <code>run_deny</code>,
+<code>run_unknown_probe_fails</code> and
+<code>run_list_probes</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

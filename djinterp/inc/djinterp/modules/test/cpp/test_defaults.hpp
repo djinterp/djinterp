@@ -3949,6 +3949,41 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Whether a test's tags, its block's and module's with them, ask
+     *        only for probes that hold (c/test_probe.h).
+     *
+     * @warning Allocates.
+     *
+     * @param[in]  _test   the test's row.
+     * @param[in]  _scope  where it runs.
+     * @param[out] _why    receives, when one does not, its reason.
+     * @param[in]  _size   the room at `_why`.
+     * @param[out] _fails  receives whether the test is to fail rather than
+     *                     be unsupported: a name no probe has, where the run
+     *                     says so.
+     * @return `true` when every one holds, or the tags ask for none.
+     */
+    inline
+    bool
+    test_probes_met(
+        const DTestSpec&  _test,
+        const DTestScope& _scope,
+        char*             _why,
+        std::size_t       _size,
+        bool&             _fails
+    )
+    {
+        const std::string tags = test_tags(_scope.module->tags,
+                                           _scope.block->tags,
+                                           _test.tags);
+
+        return d_test_probes_met(tags.c_str(),
+                                 _why,
+                                 _size,
+                                 &_fails);
+    }
+
+    /**
      * @brief Starts one test as a run starts it, as the C face's suite does:
      *        paused, not run after a stop, guarded by a failed setup, failed
      *        for want of a function, or run (test_run_guarded); each told to
@@ -3984,6 +4019,9 @@ NS_INTERNAL
         uint64_t&                 _elapsed
     )
     {
+        char why[D_TEST_PROBE_WHY_SIZE + 96] = {0};
+        bool fails                           = false;
+
         // a paused run: left out, or skipped "paused"; no clock runs
         if (d_test_suite_paused(nullptr))
         {
@@ -4031,6 +4069,35 @@ NS_INTERNAL
                               nullptr,
                               nullptr,
                               0);
+            }
+        }
+        // a test a probe its tags ask for does not hold for: unsupported,
+        // or failed, before its hooks run (c/test_probe.h)
+        else if (!test_probes_met(_test,
+                                  _scope,
+                                  why,
+                                  sizeof(why),
+                                  fails))
+        {
+            test_tell(_control,
+                      D_TEST_EVENT_TEST_START,
+                      &_view);
+
+            // failed, a name no probe has where the run says so; else
+            // unsupported, its reason the probe's
+            if (fails)
+            {
+                test_run_fail(_tally,
+                              why,
+                              nullptr,
+                              nullptr,
+                              0);
+            }
+            else
+            {
+                test_run_mark(&_tally,
+                              D_TEST_MARK_UNSUPPORTED,
+                              why);
             }
         }
         // a row with no function fails its test
@@ -4601,8 +4668,10 @@ NS_INTERNAL
                           0);
         }
 
-        // a test that ran as its marks say (c/test_marks.h)
-        if (ran)
+        // a test that ran as its marks say (c/test_marks.h), and one a
+        // probe kept from running, unsupported (c/test_probe.h)
+        if ( (ran) ||
+             (tally.unsupported) )
         {
             test_run_settle(tally);
         }
@@ -5117,6 +5186,12 @@ run_module_tests(
 
     // a stop left from before is not this run's
     (void)d_test_suite_take_stop();
+
+    // the probes' forced answers, as the options give them; the same lists
+    // keep the answers (c/test_probe.h)
+    (void)d_test_probes_configure(run_assume(_opts).c_str(),
+                                  run_deny(_opts).c_str(),
+                                  run_unknown_probe_fails(_opts));
 
     // which tests the filter selects; with none, nothing to open
     if (!internal::test_select(run,
@@ -7985,6 +8060,109 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Prints the names a run's list holds that no probe has, as
+     *        list_probes gives them.
+     *
+     * @param[in] _opts    the options: where the report goes.
+     * @param[in] _list    the list.
+     * @param[in] _answer  "assumed" or "denied".
+     * @param[in] _skip    a list whose names are printed already.
+     */
+    inline
+    void
+    list_probes_named(
+        const DTestOptionSet& _opts,
+        const std::string&    _list,
+        const char*           _answer,
+        const std::string&    _skip
+    )
+    {
+        std::size_t at = 0;
+
+        // each word of the list
+        while (at < _list.size())
+        {
+            const std::size_t end  = _list.find_first_of(" ,",
+                                                         at);
+            const std::string name = _list.substr(at,
+                                                  (end == std::string::npos)
+                                                      ? std::string::npos
+                                                      : end - at);
+
+            // a name, no probe's, not printed already
+            if ( (!name.empty())                               &&
+                 (d_test_probe_find(name.c_str()) == nullptr)  &&
+                 (!d_test_has_tag(_skip.c_str(),
+                                  name.c_str(),
+                                  name.size())) )
+            {
+                write_reportf(_opts,
+                              stdout,
+                              "%-18s %-8s %s\n",
+                              name.c_str(),
+                              _answer,
+                              "no probe of that name");
+            }
+
+            at = (end == std::string::npos) ? _list.size() : end + 1;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Prints every probe's answer and why, a probe a line, where the
+     *        report goes, and runs no test, as the C face's --list-probes
+     *        does (c/test_probe.h): DTest's own first, then those the run
+     *        holds, then the names the run's lists hold that no probe has.
+     *
+     * @param[in] _opts  the options: the lists, and where the report goes.
+     */
+    inline
+    void
+    list_probes(
+        const DTestOptionSet& _opts
+    )
+    {
+        dj_test_probe* one = d_test_probe_next(nullptr);
+
+        write_reportf(_opts,
+                      stdout,
+                      "== probes ==\n");
+
+        // each probe, asked as a test asking it would ask it
+        for (; one != nullptr; one = d_test_probe_next(one))
+        {
+            const char* why    = nullptr;
+            const int   answer = d_test_probe_answer(one->name,
+                                                     &why);
+
+            write_reportf(_opts,
+                          stdout,
+                          "%-18s %-8s %s\n",
+                          one->name,
+                          (one->source == D_TEST_PROBE_DENIED)    ? "denied"
+                          : (one->source == D_TEST_PROBE_ASSUMED) ? "assumed"
+                          : (answer == D_TEST_PROBE_YES)          ? "yes"
+                                                                  : "no",
+                          (why != nullptr) ? why : "");
+        }
+
+        // the lists' names no probe has, the deny list's over the other's
+        list_probes_named(_opts,
+                          run_deny(_opts),
+                          "denied",
+                          std::string());
+        list_probes_named(_opts,
+                          run_assume(_opts),
+                          "assumed",
+                          run_deny(_opts));
+        flush_report(_opts);
+
+        return;
+    }
+
+    /**
      * @brief Runs a run's modules once, told as a session to the listeners
      *        and to the JUnit report, then shows them (run_views).
      *
@@ -8229,6 +8407,20 @@ NS_INTERNAL
                          run_state(_opts).c_str());
 
             return D_TEST_SUITE_EXIT_ERROR;
+        }
+
+        // the probes' forced answers, as the run gives them
+        // (c/test_probe.h); a listing of them runs no test
+        (void)d_test_probes_configure(run_assume(_opts).c_str(),
+                                      run_deny(_opts).c_str(),
+                                      run_unknown_probe_fails(_opts));
+
+        if (run_list_probes(_opts))
+        {
+            list_probes(_opts);
+            d_test_state_free(state);
+
+            return 0;
         }
 
         // a list names the tests, in the first run's order, and runs none
@@ -8842,6 +9034,10 @@ NS_INTERNAL
         c.retries         = run_retries(_opts);
         c.flaky_fails     = run_flaky_fails(_opts);
         c.quarantine      = run_quarantine(_opts).c_str();
+        c.assume          = run_assume(_opts).c_str();
+        c.deny            = run_deny(_opts).c_str();
+        c.list_probes     = run_list_probes(_opts);
+        c.unknown_probe_fails = run_unknown_probe_fails(_opts);
 
         return c;
     }
@@ -8930,6 +9126,20 @@ NS_INTERNAL
         {
             _opts.quarantine = _c.quarantine;
         }
+
+        // the probes' forced answers, an unknown one's verdict, the listing
+        if (_c.assume != nullptr)
+        {
+            _opts.assume = _c.assume;
+        }
+
+        if (_c.deny != nullptr)
+        {
+            _opts.deny = _c.deny;
+        }
+
+        _opts.unknown_probe_fails = _c.unknown_probe_fails;
+        _opts.list_probes         = _c.list_probes;
 
         // the filter, copied
         if (_c.filter != nullptr)

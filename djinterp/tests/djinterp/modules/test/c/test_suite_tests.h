@@ -63,6 +63,7 @@ TABLE OF CONTENTS
     22. Retries and quarantine
     23. Fakes
     24. Fixtures
+    25. Probes
 3.  SPEC
     ----
     1.  The provider
@@ -436,6 +437,18 @@ bool d_tests_test_suite_fake_runner(void);
 bool d_tests_test_suite_fixture_scopes(void);
 
 bool d_tests_test_suite_fixture_unresolved(void);
+
+// 2.25   Probes
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_probe_built_in(void);
+
+bool d_tests_test_suite_probe_own(void);
+
+bool d_tests_test_suite_probe_forced(void);
+
+bool d_tests_test_suite_probe_tests(void);
+
+bool d_tests_test_suite_probe_list(void);
 
 
 //==============================================================================
@@ -879,6 +892,23 @@ dj_internal_tests_test_suite_fixture_rows[] =
                 "tests a fixture could not be up for")
 };
 
+// dj_internal_tests_test_suite_probe_rows
+//   constant: the probes block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_probe_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_probe_built_in,
+                "DTest's own probes and their answers"),
+    D_TEST_CASE(d_tests_test_suite_probe_own,
+                "a test's own probe, asked once a run"),
+    D_TEST_CASE(d_tests_test_suite_probe_forced,
+                "the run's forced answers"),
+    D_TEST_CASE(d_tests_test_suite_probe_tests,
+                "the tests a probe keeps from running"),
+    D_TEST_CASE(d_tests_test_suite_probe_list,
+                "--list-probes")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1017,7 +1047,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "named fixtures in their scopes, and unresolved tests",
       dj_internal_tests_test_suite_fixture_rows,
       sizeof(dj_internal_tests_test_suite_fixture_rows) /
-          sizeof(dj_internal_tests_test_suite_fixture_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_fixture_rows[0]) },
+    { "probe",
+      "capability probes, and the tests they keep from running",
+      dj_internal_tests_test_suite_probe_rows,
+      sizeof(dj_internal_tests_test_suite_probe_rows) /
+          sizeof(dj_internal_tests_test_suite_probe_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

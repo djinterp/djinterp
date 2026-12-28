@@ -58,7 +58,9 @@
         "report_junit", "report_tap",      "report_json",  "state",
         "rerun_failed", "failed_first",    "value_width",  "xpass_fails",
         "each",         "snapshot",        "snapshot_path",
-        "snapshot_redact", "retries",      "flaky_fails",  "quarantine"
+        "snapshot_redact", "retries",      "flaky_fails",  "quarantine",
+        "assume",       "deny",            "unknown_probe_fails",
+        "list_probes"
     };
 
     /**
@@ -175,16 +177,25 @@
                  (_a->flaky_fails == _b->flaky_fails)          &&
                  (d_internal_tests_test_suite_machine_text_eq(
                       _a->quarantine,
-                      _b->quarantine)) );
+                      _b->quarantine))                         &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->assume,
+                      _b->assume))                             &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->deny,
+                      _b->deny))                               &&
+                 (_a->unknown_probe_fails ==
+                      _b->unknown_probe_fails)                 &&
+                 (_a->list_probes == _b->list_probes) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 39 rows, named as the options' members, in the documented order
+      - 43 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
-        texts, listeners, list and rerun_failed have no knob
+        texts, listeners, list, rerun_failed and list_probes have no knob
       - the seed takes 0 to 4294967295, its default the knob's
       - the ranges and the choices' names are the command line's
       - timeout_mode lists the modes built, and the rest as unbuilt
@@ -199,17 +210,18 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 39u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 43u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
         {
-            const bool unknobbed = ( (i == 2u)   ||
-                                     (i == 3u)   ||
-                                     (i == 14u)  ||
-                                     (i == 21u)  ||
+            const bool unknobbed = ( (i == 2u)       ||
+                                     (i == 3u)       ||
+                                     (i == 14u)      ||
+                                     (i == 21u)      ||
                                      ( (i >= 24u) &&
-                                       (i <= 28u) ) );
+                                       (i <= 28u) )  ||
+                                     (i == 42u) );
 
             D_TEST_REQUIRE(
                 strcmp(vars[i].name,
@@ -350,7 +362,9 @@
             "each=loop",            "snapshot=pending",
             "snapshot_path={name}", "snapshot_redact=#=N",
             "retries=3",            "flaky_fails=true",
-            "quarantine=net/*"
+            "quarantine=net/*",     "assume=gpu,ipv6",
+            "deny=root",            "unknown_probe_fails=true",
+            "list_probes=true"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -421,6 +435,10 @@
         D_TEST_REQUIRE(read.retries == 3u);
         D_TEST_REQUIRE(read.flaky_fails);
         D_TEST_REQUIRE(strcmp(read.quarantine, "net/*") == 0);
+        D_TEST_REQUIRE(strcmp(read.assume, "gpu,ipv6") == 0);
+        D_TEST_REQUIRE(strcmp(read.deny, "root") == 0);
+        D_TEST_REQUIRE(read.unknown_probe_fails);
+        D_TEST_REQUIRE(read.list_probes);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

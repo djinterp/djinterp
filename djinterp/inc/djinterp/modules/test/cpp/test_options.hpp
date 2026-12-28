@@ -1077,6 +1077,10 @@ enum class DTestOption
     retries,          // field<std::size_t>    (more runs of a failing test)
     flaky_fails,      // field<bool>           (a flaky test fails the run)
     quarantine,       // field<std::string>    (failures that count not)
+    assume,           // field<std::string>    (probes held to hold)
+    deny,             // field<std::string>    (probes held not to)
+    unknown_probe_fails,  // field<bool>       (asking an unknown one fails)
+    list_probes,      // field<bool>           (print the probes, run none)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1202,6 +1206,10 @@ struct DTestOptionSet
           retries(static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_RETRIES)),
           flaky_fails(D_INTERNAL_TEST_SUITE_FLAKY_FAILS != 0),
           quarantine(D_CFG_TEST_QUARANTINE),
+          assume(D_CFG_TEST_ASSUME),
+          deny(D_CFG_TEST_DENY),
+          unknown_probe_fails(D_INTERNAL_TEST_SUITE_UNKNOWN_PROBE_FAILS != 0),
+          list_probes(false),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1304,6 +1312,10 @@ struct DTestOptionSet
     std::size_t             retries;          // retries
     bool                    flaky_fails;      // flaky_fails
     std::string             quarantine;       // quarantine
+    std::string             assume;           // assume
+    std::string             deny;             // deny
+    bool                    unknown_probe_fails;  // unknown_probe_fails
+    bool                    list_probes;      // list_probes
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1498,6 +1510,18 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(quarantine,
                          quarantine,
                          std::string)
+    D_INTERNAL_TEST_SLOT(assume,
+                         assume,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(deny,
+                         deny,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(unknown_probe_fails,
+                         unknown_probe_fails,
+                         bool)
+    D_INTERNAL_TEST_SLOT(list_probes,
+                         list_probes,
+                         bool)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1751,6 +1775,22 @@ D_INTERNAL_TEST_RO(run_quarantine,
                    DTestOption::quarantine,
                    quarantine,
                    std::string)
+D_INTERNAL_TEST_RO(run_assume,
+                   DTestOption::assume,
+                   assume,
+                   std::string)
+D_INTERNAL_TEST_RO(run_deny,
+                   DTestOption::deny,
+                   deny,
+                   std::string)
+D_INTERNAL_TEST_RO(run_unknown_probe_fails,
+                   DTestOption::unknown_probe_fails,
+                   unknown_probe_fails,
+                   bool)
+D_INTERNAL_TEST_RO(run_list_probes,
+                   DTestOption::list_probes,
+                   list_probes,
+                   bool)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,
