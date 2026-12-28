@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -844,7 +844,8 @@ private:
      * @brief Gives the DTestStatus of a DBasicTest's numeric status code.
      *
      * @param[in] _raw  the status code (re_std::uint8_t by default).
-     * @return the status; pending for a code out of range.
+     * @return the status, a code from 5 to 9 being xfail to unresolved by
+     *         its number; pending for a code out of range.
      */
     static
     DTestStatus m_to_test_status(
@@ -864,12 +865,23 @@ private:
             case DBasicTest::status_error:
                 return DTestStatus::error;
             default:
-                return DTestStatus::pending;
+                break;
         }
+
+        // a code past error is the DTestStatus of its number, xfail to
+        // unresolved, as the tree counts it; past those, pending
+        return ( (static_cast<int>(_raw) >=
+                  static_cast<int>(DTestStatus::xfail))      &&
+                 (static_cast<int>(_raw) <=
+                  static_cast<int>(DTestStatus::unresolved)) )
+                   ? static_cast<DTestStatus>(static_cast<int>(_raw))
+                   : DTestStatus::pending;
     }
 
     /**
-     * @brief Fires the event of `_status`, when a listener is bound for it.
+     * @brief Fires the event of `_status`, when a listener is bound for it: an
+     *        xpass and a flaky node a pass's, an xfail, a quarantined and an
+     *        unresolved one a skip's, as the C face tells them.
      *
      * @param[in] _obj     the node.
      * @param[in] _status  its status; pending fires nothing.
@@ -882,6 +894,8 @@ private:
         switch (_status)
         {
             case DTestStatus::passed:
+            case DTestStatus::xpass:
+            case DTestStatus::flaky:
                 m_fire_if_listened<DOnTestPassed>(_obj);
                 break;
 
@@ -890,6 +904,9 @@ private:
                 break;
 
             case DTestStatus::skipped:
+            case DTestStatus::xfail:
+            case DTestStatus::quarantined:
+            case DTestStatus::unresolved:
                 m_fire_if_listened<DOnTestSkipped>(_obj);
                 break;
 
@@ -930,7 +947,9 @@ private:
     }
 
     /**
-     * @brief Counts a status seen, and the total.
+     * @brief Counts a status seen, and the total: an xpass and a flaky node
+     *        among the passed, an xfail, a quarantined and an unresolved one
+     *        among the skipped.
      *
      * @param[in] _status  the status.
      */
@@ -941,6 +960,8 @@ private:
         switch (_status)
         {
             case DTestStatus::passed:
+            case DTestStatus::xpass:
+            case DTestStatus::flaky:
                 ++m_result.passed;
                 break;
 
@@ -949,6 +970,9 @@ private:
                 break;
 
             case DTestStatus::skipped:
+            case DTestStatus::xfail:
+            case DTestStatus::quarantined:
+            case DTestStatus::unresolved:
                 ++m_result.skipped;
                 break;
 

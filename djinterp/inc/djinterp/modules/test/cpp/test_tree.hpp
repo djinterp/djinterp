@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -458,13 +458,14 @@ public:
     }
 
     /**
-     * @brief Counts the nodes that passed.
+     * @brief Counts the nodes that passed: passed, and xpass and flaky,
+     *        which count as passed.
      *
      * @return the count.
      */
     size_type count_passed() const
     {
-        return count_by_status(DTestStatus::passed);
+        return m_count_family(&test_status_passes);
     }
 
     /**
@@ -478,13 +479,14 @@ public:
     }
 
     /**
-     * @brief Counts the nodes skipped.
+     * @brief Counts the nodes skipped: skipped, and xfail, quarantined and
+     *        unresolved, which count as skipped.
      *
      * @return the count.
      */
     size_type count_skipped() const
     {
-        return count_by_status(DTestStatus::skipped);
+        return m_count_family(&test_status_skips);
     }
 
     /**
@@ -606,6 +608,45 @@ private:
     ) const
     {
         return true;
+    }
+
+    // 1.1.8
+    // Counting a family of statuses
+
+    /**
+     * @brief Counts the forest's nodes whose status is one of a family, in
+     *        one walk.
+     *
+     * @param[in] _member  says whether a status is one of the family:
+     *                     test_status_passes or test_status_skips.
+     * @return the count.
+     *
+     * Statuses compare as numbers, as in count_by_status, so a node of any
+     * status type that converts to int is read as the DTestStatus of its
+     * number.
+     */
+    size_type m_count_family(
+        bool (*_member)(DTestStatus)
+    ) const
+    {
+        size_type count = 0;
+
+        // every node in the forest, in walk order
+        for (auto it = m_forest.begin();
+             it != m_forest.end();
+             ++it)
+        {
+            const DTestStatus status =
+                static_cast<DTestStatus>(static_cast<int>(it->status()));
+
+            // a node whose status is one of the family
+            if (_member(status))
+            {
+                ++count;
+            }
+        }
+
+        return count;
     }
 
     kind_container_type       m_kinds;   // the kinds, beside the tree

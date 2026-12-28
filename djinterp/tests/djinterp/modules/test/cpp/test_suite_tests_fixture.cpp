@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests_fixture.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.hpp"  // corresponding header
 
@@ -105,8 +105,9 @@ tests_suite_fixture_cpp_scopes
   Tests the following:
   - a test's fixture is set up for each test that asks and torn down as it
     ends; a block's, once, and torn down as the block ends
-  - a test whose fixture could not be up is skipped, unresolved, its reason
-    the fixture's, its later checks never run
+  - a test whose fixture could not be up is skipped as unresolved
+    (DTestStatus::unresolved), its reason the fixture's, its later checks
+    never run
 */
 bool
 tests_suite_fixture_cpp_scopes()
@@ -149,7 +150,7 @@ tests_suite_fixture_cpp_scopes()
     D_TEST_EXPECT( (suite_inner_fixture_counts[2] == 1u) &&
                    (suite_inner_fixture_counts[3] == 1u) );
     D_TEST_EXPECT(run.blocks[0][2].status ==
-                  ::djinterp::test::DTestStatus::skipped);
+                  ::djinterp::test::DTestStatus::unresolved);
     D_TEST_EXPECT(run.blocks[0][2].outcome == D_TEST_OUTCOME_UNRESOLVED);
     D_TEST_EXPECT(run.blocks[0][2].skip_reason ==
                   "unresolved: no fixture named tests_suite_fixture_nothing");

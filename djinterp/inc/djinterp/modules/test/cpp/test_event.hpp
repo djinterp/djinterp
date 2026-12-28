@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -208,7 +208,8 @@ D_EVENT(DOnTestEnd,
 // 2.4    A test's status
 //------------------------------------------------------------------------------
 // DOnTestPassed
-//   event: a leaf came to DTestStatus::passed. Payload: the node.
+//   event: a leaf came to DTestStatus::passed, or to xpass or flaky, which
+// count as passed. Payload: the node.
 D_EVENT(DOnTestPassed,
         D_TEST_EVENT_NAME_TEST_PASSED,
         const DBasicTest*);
@@ -220,7 +221,8 @@ D_EVENT(DOnTestFailed,
         const DBasicTest*);
 
 // DOnTestSkipped
-//   event: a leaf came to DTestStatus::skipped. Payload: the node.
+//   event: a leaf came to DTestStatus::skipped, or to xfail, quarantined or
+// unresolved, which count as skipped. Payload: the node.
 D_EVENT(DOnTestSkipped,
         D_TEST_EVENT_NAME_TEST_SKIPPED,
         const DBasicTest*);

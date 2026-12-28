@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -55,6 +55,8 @@ TABLE OF CONTENTS
 3.  STATUS
     ------
     1.  DTestStatus
+    2.  test_status_skips
+    3.  test_status_passes
 4.  EVENTS
     ------
     1.  DTestEventId
@@ -174,14 +176,69 @@ using DTestMetadata = DBasicMetadata<>;
 //   enum: where a test object's evaluation stands. A test object goes from
 // `pending` to `passed` or `failed` when it is evaluated; `skipped` means it
 // was left out on purpose, and `error` that its evaluation could not finish.
+//   The five after them say how a test a run ran came out where `passed`,
+// `failed` and `skipped` alone do not: `xfail`, a failure that was expected;
+// `xpass`, a pass that was not, which the run lets through; `flaky`, a pass
+// after a failed attempt, which the run lets through; `quarantined`, a failure
+// in quarantine; and `unresolved`, a test whose fixture could not be up. The
+// C face says the same five by its outcomes (D_TEST_OUTCOME_XFAIL and the
+// rest). An xfail, a quarantined and an unresolved test count as skipped, an
+// xpass and a flaky one as passed (test_status_skips, test_status_passes);
+// one the run does not let through is `failed`.
 enum class DTestStatus
 {
-    passed  = 0,
-    failed  = 1,
-    skipped = 2,
-    pending = 3,
-    error   = 4
+    passed      = 0,
+    failed      = 1,
+    skipped     = 2,
+    pending     = 3,
+    error       = 4,
+    xfail       = 5,
+    xpass       = 6,
+    flaky       = 7,
+    quarantined = 8,
+    unresolved  = 9
 };
+
+// 3.2    test_status_skips
+//------------------------------------------------------------------------------
+/**
+ * @brief Says whether a status counts as skipped: neither passed nor failed.
+ *
+ * @param[in] _status  the status.
+ * @return `true` for skipped, xfail, quarantined and unresolved.
+ */
+D_CONSTEXPR
+inline
+bool
+test_status_skips(
+    DTestStatus _status
+) D_NOEXCEPT
+{
+    return ( (_status == DTestStatus::skipped)      ||
+             (_status == DTestStatus::xfail)        ||
+             (_status == DTestStatus::quarantined)  ||
+             (_status == DTestStatus::unresolved) );
+}
+
+// 3.3    test_status_passes
+//------------------------------------------------------------------------------
+/**
+ * @brief Says whether a status counts as passed.
+ *
+ * @param[in] _status  the status.
+ * @return `true` for passed, xpass and flaky.
+ */
+D_CONSTEXPR
+inline
+bool
+test_status_passes(
+    DTestStatus _status
+) D_NOEXCEPT
+{
+    return ( (_status == DTestStatus::passed)  ||
+             (_status == DTestStatus::xpass)   ||
+             (_status == DTestStatus::flaky) );
+}
 
 
 //==============================================================================

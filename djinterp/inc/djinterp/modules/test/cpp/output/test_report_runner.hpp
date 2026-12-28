@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -1680,7 +1680,10 @@ private:
      * @param[in] _status   the status.
      * @param[in] _not_run  whether the run stopped before the row.
      * @return [PASS], [FAIL] (failed or errored), [SKIP], [NOT RUN] for a
-     *         row the run stopped before, or [....] while pending.
+     *         row the run stopped before, or [....] while pending; [XFAIL],
+     *         [XPASS], [FLAKY], [QUARANTINED] and [UNRESOLVED] in a skip's
+     *         colour, as the C face paints them, an unexpected or a flaky
+     *         pass among them.
      */
     std::string m_status_symbol(
         DTestStatus _status,
@@ -1707,6 +1710,41 @@ private:
             case DTestStatus::skipped:
             {
                 return m_paint("[SKIP]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::xpass:
+            {
+                return m_paint("[XPASS]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::flaky:
+            {
+                return m_paint("[FLAKY]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::xfail:
+            {
+                return m_paint("[XFAIL]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::quarantined:
+            {
+                return m_paint("[QUARANTINED]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::unresolved:
+            {
+                return m_paint("[UNRESOLVED]",
                                false,
                                true);
             }

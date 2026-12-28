@@ -1004,6 +1004,15 @@ character or a wide emoji takes two columns, a combining mark, a
 variation selector or a zero-width joiner none, and anything else one.
 Both faces count alike, through the C face's
 <code>d_internal_test_suite_display_width</code>.</p>
+<p>A test's <code>RESULT</code> cell is the C face's word for it:
+<code>PASS</code>, <code>FAIL</code>, <code>SKIP</code> or
+<code>NOT RUN</code>, and for a marked, retried, quarantined or
+unresolved test <code>XFAIL</code>, <code>XPASS</code>,
+<code>FLAKY</code>, <code>QUARANTINED</code> or
+<code>UNRESOLVED</code>, as <code>DTestStatus</code> has it (added
+2027-01-01, by the owner's ruling of 2026-12-24). The report table's
+cell also takes <code>ERROR</code> and <code>PENDING</code>. A parser
+reads each word back as the string it is.</p>
 <h3 id="83-the-report-model-the-data-the-pipeline-builds">8.3 The report
 model (the data the pipeline builds)</h3>
 <p><code>test_report.hpp</code> defines the tree the builder fills and
@@ -1424,8 +1433,13 @@ event substrate under <code>inc/djinterp/cpp/event/</code>.</p>
 every other module builds on: <code>test_type_id</code> (the kind id),
 <code>test_callable_id</code> (1-based, <code>k_no_callable = 0</code>
 sentinel), the <code>DTestStatus</code> enum (<code>passed</code> /
-<code>failed</code> / <code>skipped</code> / <code>error</code> /
-<code>pending</code>), the <code>test_event</code> record, and the
+<code>failed</code> / <code>skipped</code> / <code>pending</code> /
+<code>error</code>, and from 2027-01-01 <code>xfail</code> /
+<code>xpass</code> / <code>flaky</code> / <code>quarantined</code> /
+<code>unresolved</code>, the C face's outcomes, which
+<code>test_status_skips</code> and <code>test_status_passes</code> sort
+into the skips and the passes), the <code>test_event</code> record, and
+the
 <code>D_TEST_CONSTEXPR</code> / <code>D_TEST_STATIC_CONSTEXPR</code>
 language-level macros.</p></li>
 <li><p><strong><code>test_kind.hpp</code></strong> — the ranked
@@ -3786,10 +3800,17 @@ options <code>assume</code>, <code>deny</code>,
 <code>unknown_probe_fails</code> and <code>list_probes</code>, and
 <code>run_assume</code>, <code>run_deny</code>,
 <code>run_unknown_probe_fails</code> and
-<code>run_list_probes</code>.</p>
+<code>run_list_probes</code>.
+Added 2027-01-01 (10.1), by the owner's ruling of 2026-12-24:
+<code>DTestStatus</code>'s <code>xfail</code>, <code>xpass</code>,
+<code>flaky</code>, <code>quarantined</code> and
+<code>unresolved</code>, and <code>test_status_skips</code> and
+<code>test_status_passes</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
-with C++'s <code>DTestStatus</code> over the same values), and the
+with C++'s <code>DTestStatus</code> over the same values; its values
+from 5 on are the C face's outcomes, which the C vocabulary leaves to
+<code>D_TEST_OUTCOME_*</code>), and the
 counters of 13.1. The field-form tally that stood here until 2026-11-09
 (<code>dj_test_counter</code> with four <code>size_t</code> fields,
 <code>d_test_counter_reset</code> and <code>_add</code>, style #79) is

@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -401,8 +401,10 @@ struct DPrintContext
     /**
      * @brief Counts a node of status `_status`, and the total.
      *
-     * @param[in] _status  its status; any value past pending counts as an
-     *                     error.
+     * @param[in] _status  its status: an xpass or a flaky node counts as
+     *                     passed, an xfail, a quarantined or an unresolved one
+     *                     as skipped, and error, or any value out of range, as
+     *                     an error.
      */
     void accumulate(
         DTestStatus _status
@@ -410,37 +412,27 @@ struct DPrintContext
     {
         ++total;
 
-        switch (static_cast<int>(_status))
+        // passed, and the two that count as passed
+        if (test_status_passes(_status))
         {
-            case 0:
-            {
-                ++passed;
-                break;
-            }
-
-            case 1:
-            {
-                ++failed;
-                break;
-            }
-
-            case 2:
-            {
-                ++skipped;
-                break;
-            }
-
-            case 3:
-            {
-                ++pending;
-                break;
-            }
-
-            default:
-            {
-                ++errors;
-                break;
-            }
+            ++passed;
+        }
+        // skipped, and the three that count as skipped
+        else if (test_status_skips(_status))
+        {
+            ++skipped;
+        }
+        else if (_status == DTestStatus::failed)
+        {
+            ++failed;
+        }
+        else if (_status == DTestStatus::pending)
+        {
+            ++pending;
+        }
+        else
+        {
+            ++errors;
         }
 
         return;
@@ -2146,7 +2138,9 @@ private:
      * @brief Gives a status's default symbol, bracketed capitals.
      *
      * @param[in] _s  the status.
-     * @return "[PASS]", "[FAIL]", "[SKIP]", "[....]" (pending) or "[ERR!]";
+     * @return "[PASS]", "[FAIL]", "[SKIP]", "[....]" (pending) or "[ERR!]",
+     *         or the outcome's word as the C face prints it ("[XFAIL]",
+     *         "[XPASS]", "[FLAKY]", "[QUARANTINED]", "[UNRESOLVED]");
      *         "[????]" for a value out of range.
      */
     static
@@ -2181,6 +2175,31 @@ private:
                 return "[ERR!]";
             }
 
+            case 5:
+            {
+                return "[XFAIL]";
+            }
+
+            case 6:
+            {
+                return "[XPASS]";
+            }
+
+            case 7:
+            {
+                return "[FLAKY]";
+            }
+
+            case 8:
+            {
+                return "[QUARANTINED]";
+            }
+
+            case 9:
+            {
+                return "[UNRESOLVED]";
+            }
+
             default:
             {
                 return "[????]";
@@ -2192,8 +2211,9 @@ private:
      * @brief Gives a status's default word, in lower case.
      *
      * @param[in] _s  the status.
-     * @return "passed", "failed", "skipped", "pending" or "error"; "unknown"
-     *         for a value out of range.
+     * @return "passed", "failed", "skipped", "pending", "error", "xfail",
+     *         "xpass", "flaky", "quarantined" or "unresolved"; "unknown" for a
+     *         value out of range.
      */
     static
     std::string m_default_status_string(
@@ -2225,6 +2245,31 @@ private:
             case 4:
             {
                 return "error";
+            }
+
+            case 5:
+            {
+                return "xfail";
+            }
+
+            case 6:
+            {
+                return "xpass";
+            }
+
+            case 7:
+            {
+                return "flaky";
+            }
+
+            case 8:
+            {
+                return "quarantined";
+            }
+
+            case 9:
+            {
+                return "unresolved";
             }
 
             default:
@@ -2272,16 +2317,18 @@ private:
         std::size_t _depth
     ) const
     {
-        // passing nodes, when they are not printed
+        // passing nodes, xpass and flaky among them, when they are not
+        // printed
         if ( (!m_print_passing) &&
-             (_status == DTestStatus::passed) )
+             (test_status_passes(_status)) )
         {
             return false;
         }
 
-        // skipped nodes, when they are not printed
+        // skipped nodes, xfail, quarantined and unresolved among them, when
+        // they are not printed
         if ( (!m_print_skipped) &&
-             (_status == DTestStatus::skipped) )
+             (test_status_skips(_status)) )
         {
             return false;
         }

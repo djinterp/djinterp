@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_common_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.06.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_COMMON_TESTS_
@@ -92,6 +92,8 @@ bool tests_k_no_callable();
 // II.  STATUS CLASSIFICATION
 bool tests_test_status();
 
+bool tests_test_status_families();
+
 // III. EVENT SYSTEM
 bool tests_test_event_id();
 
@@ -143,9 +145,14 @@ dt::DModuleSpec common_spec()
                 {
                     { "tests_test_status",
                       "DTestStatus enumerates the terminal states (passed / "
-                      "failed / skipped / error / pending) with their "
+                      "failed / skipped / pending / error, then xfail / "
+                      "xpass / flaky / quarantined / unresolved) with their "
                       "documented underlying values",
                       &tests_test_status },
+                    { "tests_test_status_families",
+                      "test_status_skips and test_status_passes sort each "
+                      "status into the skips or the passes, or neither",
+                      &tests_test_status_families },
                 }
             },
             dt::DBlockSpec{

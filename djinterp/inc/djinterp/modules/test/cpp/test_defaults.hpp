@@ -104,7 +104,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -960,7 +960,9 @@ struct DModuleSpec
 //------------------------------------------------------------------------------
 // DTestRun
 //   struct: what one run of a test function gave: its status (passed, failed
-// or skipped), the checks it made, counted as the C face counts them, how
+// or skipped, or what a mark, a retry, a quarantine or a fixture made of it:
+// xfail, xpass, flaky, quarantined or unresolved, in the C face's verdict
+// order), the checks it made, counted as the C face counts them, how
 // many of those failed, and what it said, in order (each failed check as
 // "FAIL file:line: text", a skip's reason, its notes). run_test makes one,
 // and every view of a run is built from these, so a test runs once. A timed
@@ -973,12 +975,13 @@ struct DTestRun
     /**
      * @brief Says whether the test passed.
      *
-     * @return `true` when its status is passed.
+     * @return `true` when its status is passed, or xpass or flaky, which the
+     *         run let through as passes.
      */
     D_NODISCARD
     bool passed() const D_NOEXCEPT
     {
-        return (status == DTestStatus::passed);
+        return test_status_passes(status);
     }
 
     DTestStatus              status         = DTestStatus::pending;
@@ -2388,8 +2391,84 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Gives the status a test's skip, failed checks and outcome make,
+     *        in the order of the C face's verdict: a skip first, told by its
+     *        outcome; then a failed check; then a pass, told by its outcome.
+     *
+     * @param[in] _skipped        whether the test was skipped.
+     * @param[in] _checks_failed  how many of its checks failed.
+     * @param[in] _outcome        its outcome, a D_TEST_OUTCOME_*.
+     * @return xfail, quarantined or unresolved for a skip with that outcome,
+     *         else skipped; failed for a failed check, whatever the outcome
+     *         (an unexpected pass or a flaky test the run does not let
+     *         through has failed one); xpass or flaky for a pass with that
+     *         outcome, else passed. Not applying here is told as skipped.
+     */
+    D_NODISCARD
+    inline
+    DTestStatus
+    test_run_status(
+        bool        _skipped,
+        std::size_t _checks_failed,
+        int         _outcome
+    ) D_NOEXCEPT
+    {
+        // a skip, as its outcome tells it
+        if (_skipped)
+        {
+            switch (_outcome)
+            {
+                case D_TEST_OUTCOME_XFAIL:
+                {
+                    return DTestStatus::xfail;
+                }
+
+                case D_TEST_OUTCOME_QUARANTINED:
+                {
+                    return DTestStatus::quarantined;
+                }
+
+                case D_TEST_OUTCOME_UNRESOLVED:
+                {
+                    return DTestStatus::unresolved;
+                }
+
+                default:
+                {
+                    return DTestStatus::skipped;
+                }
+            }
+        }
+
+        // a failed check fails the test, whatever its outcome
+        if (_checks_failed != 0)
+        {
+            return DTestStatus::failed;
+        }
+
+        // a pass, as its outcome tells it
+        switch (_outcome)
+        {
+            case D_TEST_OUTCOME_XPASS:
+            {
+                return DTestStatus::xpass;
+            }
+
+            case D_TEST_OUTCOME_FLAKY:
+            {
+                return DTestStatus::flaky;
+            }
+
+            default:
+            {
+                return DTestStatus::passed;
+            }
+        }
+    }
+
+    /**
      * @brief Moves a tally's counts, lines and skip into `_run`, and gives it
-     *        the status they make.
+     *        the status they make (test_run_status).
      *
      * @param[in,out] _run    the run.
      * @param[in,out] _tally  the tally; its lines are moved out.
@@ -2413,9 +2492,9 @@ NS_INTERNAL
             _run.skip_reason = _tally.reason;
         }
 
-        _run.status   = (_tally.skipped)          ? DTestStatus::skipped
-                      : (_run.checks_failed != 0) ? DTestStatus::failed
-                                                  : DTestStatus::passed;
+        _run.status   = test_run_status(_tally.skipped,
+                                        _run.checks_failed,
+                                        _tally.outcome);
         _run.outcome  = _tally.outcome;
         _run.attempts = _tally.attempts;
 
@@ -3922,7 +4001,7 @@ NS_INTERNAL
         // how it ended, told
         _view.checks        = _run.checks;
         _view.checks_failed = _run.checks_failed;
-        _view.skipped       = ( (_run.status == DTestStatus::skipped) ||
+        _view.skipped       = ( (test_status_skips(_run.status)) ||
                                 (_run.not_run) );
         _view.skip_reason   = (_run.not_run)            ? "not run"
                             : (_run.skip_reason.empty()) ? nullptr
@@ -4745,8 +4824,7 @@ NS_INTERNAL
         DTestRunControl&                _control
     )
     {
-        const bool               passed = (_run.status ==
-                                           DTestStatus::passed);
+        const bool               passed = _run.passed();
         dj_test_suite_event_node view   = _view;
 
         ++_run.checks;
@@ -6718,6 +6796,71 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Gives a run's verdict word, as the C face's report and table
+     *        print a test's.
+     *
+     * @param[in] _run  the run.
+     * @return "NOT RUN" for a test the run stopped before; for a skip,
+     *         "XFAIL", "QUARANTINED", "UNRESOLVED" or "SKIP"; for a pass,
+     *         "XPASS", "FLAKY" or "PASS"; and "FAIL" for the rest.
+     */
+    inline
+    const char*
+    run_verdict_word_helper(
+        const DTestRun& _run
+    ) D_NOEXCEPT
+    {
+        // a test the run did not reach has no verdict of its own
+        if (_run.not_run)
+        {
+            return "NOT RUN";
+        }
+
+        switch (_run.status)
+        {
+            case DTestStatus::skipped:
+            {
+                return "SKIP";
+            }
+
+            case DTestStatus::xfail:
+            {
+                return "XFAIL";
+            }
+
+            case DTestStatus::quarantined:
+            {
+                return "QUARANTINED";
+            }
+
+            case DTestStatus::unresolved:
+            {
+                return "UNRESOLVED";
+            }
+
+            case DTestStatus::passed:
+            {
+                return "PASS";
+            }
+
+            case DTestStatus::xpass:
+            {
+                return "XPASS";
+            }
+
+            case DTestStatus::flaky:
+            {
+                return "FLAKY";
+            }
+
+            default:
+            {
+                return "FAIL";
+            }
+        }
+    }
+
+    /**
      * @brief Gives a module run's table rows: for each test the filter
      *        selected, its result, its number, its name, its descriptor and
      *        its time.
@@ -6772,10 +6915,7 @@ NS_INTERNAL
                 _timed = ( (_timed) ||
                            (r.timed) );
                 rows.push_back(std::vector<std::string>{
-                    (r.not_run)                         ? "NOT RUN"
-                    : (r.status == DTestStatus::skipped) ? "SKIP"
-                    : r.passed()                         ? "PASS"
-                                                         : "FAIL",
+                    run_verdict_word_helper(r),
                     std::to_string(n),
                     pipe_escape(report_text(t.name)),
                     pipe_escape(report_text(t.descriptor)),
@@ -6845,8 +6985,9 @@ NS_INTERNAL
      * @brief Gives a report status as the table's word.
      *
      * @param[in] _s  the status.
-     * @return "PASS", "FAIL", "SKIP", "ERROR" or, for pending and the rest,
-     *         "PENDING".
+     * @return "PASS", "FAIL", "SKIP", "ERROR", an outcome's word as the C face
+     *         prints it ("XFAIL", "XPASS", "FLAKY", "QUARANTINED",
+     *         "UNRESOLVED") or, for pending and the rest, "PENDING".
      */
     inline
     const char*
@@ -6874,6 +7015,31 @@ NS_INTERNAL
             case DTestStatus::error:
             {
                 return "ERROR";
+            }
+
+            case DTestStatus::xfail:
+            {
+                return "XFAIL";
+            }
+
+            case DTestStatus::xpass:
+            {
+                return "XPASS";
+            }
+
+            case DTestStatus::flaky:
+            {
+                return "FLAKY";
+            }
+
+            case DTestStatus::quarantined:
+            {
+                return "QUARANTINED";
+            }
+
+            case DTestStatus::unresolved:
+            {
+                return "UNRESOLVED";
             }
 
             default:
@@ -7166,9 +7332,9 @@ NS_INTERNAL
 
     /**
      * @brief Adds a module run's counts to a C face summary, as the C face
-     *        counts its own: the tests the filter selected, by verdict, their
-     *        checks, the checks that rewrote their expected text, and their
-     *        time.
+     *        counts its own: the tests the filter selected, by verdict and
+     *        by outcome (test_marks.h), their checks, the checks that
+     *        rewrote their expected text, and their time.
      *
      * @param[in]     _run      the module's run.
      * @param[in,out] _summary  the summary.
@@ -7206,19 +7372,35 @@ NS_INTERNAL
                 _summary.checks_updated += r.checks_updated;
                 _summary.elapsed_ns     += r.elapsed_ns;
 
-                // by verdict
+                // by verdict; a skip of any kind is a skip, its outcome
+                // counted with it
                 if (r.not_run)
                 {
                     ++_summary.tests_not_run;
                 }
-                else if (r.status == DTestStatus::skipped)
+                else if (test_status_skips(r.status))
                 {
                     ++_summary.tests_skipped;
+                    _summary.tests_xfail +=
+                        (r.outcome == D_TEST_OUTCOME_XFAIL) ? 1u : 0u;
+                    _summary.tests_unsup +=
+                        (r.outcome == D_TEST_OUTCOME_UNSUPPORTED) ? 1u : 0u;
+                    _summary.tests_quarantined +=
+                        (r.outcome == D_TEST_OUTCOME_QUARANTINED) ? 1u : 0u;
                 }
                 else if (r.status == DTestStatus::failed)
                 {
                     ++_summary.tests_failed;
                 }
+
+                // an unexpected pass, a flaky test, failed or let through,
+                // and an unresolved one, skipped or failed
+                _summary.tests_xpass +=
+                    (r.outcome == D_TEST_OUTCOME_XPASS) ? 1u : 0u;
+                _summary.tests_flaky +=
+                    (r.outcome == D_TEST_OUTCOME_FLAKY) ? 1u : 0u;
+                _summary.tests_unresolved +=
+                    (r.outcome == D_TEST_OUTCOME_UNRESOLVED) ? 1u : 0u;
             }
         }
 
@@ -7226,7 +7408,8 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Adds one run's summary to the runs' total.
+     * @brief Adds one run's summary to the runs' total, its outcomes'
+     *        counts with the rest.
      *
      * @param[in,out] _total    the total.
      * @param[in]     _summary  the run's summary.
@@ -7247,6 +7430,12 @@ NS_INTERNAL
         _total.checks_failed  += _summary.checks_failed;
         _total.checks_updated += _summary.checks_updated;
         _total.elapsed_ns     += _summary.elapsed_ns;
+        _total.tests_xfail    += _summary.tests_xfail;
+        _total.tests_xpass    += _summary.tests_xpass;
+        _total.tests_unsup    += _summary.tests_unsup;
+        _total.tests_flaky    += _summary.tests_flaky;
+        _total.tests_quarantined += _summary.tests_quarantined;
+        _total.tests_unresolved  += _summary.tests_unresolved;
 
         return;
     }
@@ -7427,10 +7616,10 @@ NS_INTERNAL
                 {
                     const DTestRun& r = _runs[m].blocks[bi][ti];
 
-                    // neither passed nor failed
+                    // neither passed nor failed: a skip of any kind
                     if ( (!r.selected)  ||
                          (r.not_run)    ||
-                         (r.status == DTestStatus::skipped) )
+                         (test_status_skips(r.status)) )
                     {
                         continue;
                     }

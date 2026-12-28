@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests_flaky.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.hpp"  // corresponding header
 
@@ -141,9 +141,10 @@ tests_suite_flaky_cpp_retries
   Retries under the C++ face's runner.
   Tests the following:
   - without retries a failing test runs once
-  - with retries, one that fails once and then passes passes, flaky, its
-    attempts counted, its note naming its first failure; each attempt has
-    its own before_each and after_each
+  - with retries, one that fails once and then passes passes as flaky
+    (DTestStatus::flaky, which counts as passed), its attempts counted, its
+    note naming its first failure; each attempt has its own before_each and
+    after_each
   - one that fails each time runs every attempt, and fails, saying so
   - with flaky_fails, the flaky test fails with a check of its own
 */
@@ -167,7 +168,8 @@ tests_suite_flaky_cpp_retries()
 
     const DModuleRun again = suite_inner_flaky_run(opts);
 
-    D_TEST_EXPECT(again.blocks[0][0].status == DTestStatus::passed);
+    D_TEST_EXPECT(again.blocks[0][0].status == DTestStatus::flaky);
+    D_TEST_EXPECT(again.blocks[0][0].passed());
     D_TEST_EXPECT(again.blocks[0][0].outcome == D_TEST_OUTCOME_FLAKY);
     D_TEST_EXPECT(again.blocks[0][0].attempts == 1u);
     D_TEST_EXPECT(suite_inner_flaky_said(again.blocks[0][0],
@@ -204,8 +206,9 @@ tests_suite_flaky_cpp_retries()
 tests_suite_flaky_cpp_quarantine
   A quarantine under the C++ face's runner.
   Tests the following:
-  - a failure in quarantine is skipped, "quarantined:" and its first failed
-    check, its outcome quarantined, its failed check still counted
+  - a failure in quarantine is skipped as quarantined
+    (DTestStatus::quarantined), "quarantined:" and its first failed check,
+    its outcome quarantined, its failed check still counted
   - a test in quarantine that passes, passes
   - the C face's options carry the three settings both ways
 */
@@ -222,7 +225,7 @@ tests_suite_flaky_cpp_quarantine()
 
     const DModuleRun held = suite_inner_flaky_run(opts);
 
-    D_TEST_EXPECT(held.blocks[0][1].status == DTestStatus::skipped);
+    D_TEST_EXPECT(held.blocks[0][1].status == DTestStatus::quarantined);
     D_TEST_EXPECT(held.blocks[0][1].outcome == D_TEST_OUTCOME_QUARANTINED);
     D_TEST_EXPECT(held.blocks[0][1].skip_reason.rfind(
                       "quarantined: suite_inner_flaky_runs[1] == 0u at ",
@@ -233,7 +236,7 @@ tests_suite_flaky_cpp_quarantine()
 
     const DModuleRun both = suite_inner_flaky_run(opts);
 
-    D_TEST_EXPECT(both.blocks[0][0].status == DTestStatus::passed);
+    D_TEST_EXPECT(both.blocks[0][0].status == DTestStatus::flaky);
     D_TEST_EXPECT(both.blocks[0][0].outcome == D_TEST_OUTCOME_FLAKY);
     D_TEST_EXPECT(both.blocks[0][1].outcome == D_TEST_OUTCOME_QUARANTINED);
 

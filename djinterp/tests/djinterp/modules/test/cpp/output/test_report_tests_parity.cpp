@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 // std
@@ -124,10 +124,17 @@ bool parity_fail(std::size_t _run, const char* _what, std::size_t _c,
         }                                                                      \
     } while (0)
 
+// parity_status_unnamed
+//   constant: a status neither tier names: past DTestStatus's last value,
+// unresolved, which the C++ tier names and C's dj_test_status does not.
+const int parity_status_unnamed =
+    static_cast<int>(dt::DTestStatus::unresolved) + 1;
+
 // parity_fill_unit
-//   one random unit in each tier: rows of every status (and one no status
-// names), detail, counted rows with what they said, results, and a verdict
-// pinned or assigned at a random step.
+//   one random unit in each tier: rows of every status both tiers name (and
+// one neither names, past DTestStatus's last, which C's five do not reach),
+// detail, counted rows with what they said, results, and a verdict pinned or
+// assigned at a random step.
 bool parity_fill_unit(parity_rng& _rng, dt::DReportUnit& _cpp,
                       struct dj_test_report_unit* _c)
 {
@@ -135,7 +142,9 @@ bool parity_fill_unit(parity_rng& _rng, dt::DReportUnit& _cpp,
 
     for (std::size_t i = 0; i < rows; ++i)
     {
-        const int         status = static_cast<int>(_rng.below(6));
+        const int         drawn  = static_cast<int>(_rng.below(6));
+        const int         status = (drawn == 5) ? parity_status_unnamed
+                                                : drawn;
         const std::string desc   = parity_text(_rng);
         const std::size_t kind   = _rng.below(5);
 

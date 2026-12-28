@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -257,6 +257,10 @@ bool tests_suite_kit_static();
 //------------------------------------------------------------------------------
 bool tests_suite_marks_cpp_run();
 
+bool tests_suite_marks_cpp_verdicts();
+
+bool tests_suite_marks_cpp_words();
+
 bool tests_suite_marks_cpp_tags();
 
 // 2.11   Cases from a table
@@ -433,6 +437,12 @@ suite_spec()
                 {
                     D_TEST_CASE(tests_suite_marks_cpp_run,
                                 "xfail, xpass and unsupported, by sink"),
+                    D_TEST_CASE(tests_suite_marks_cpp_verdicts,
+                                "a run's status and word, in the C face's "
+                                "order"),
+                    D_TEST_CASE(tests_suite_marks_cpp_words,
+                                "the marks' statuses, table words and "
+                                "counts in a module's run"),
                     D_TEST_CASE(tests_suite_marks_cpp_tags,
                                 "a spec's tags, and the filter's tag:")
                 }

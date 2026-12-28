@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_content.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -166,8 +166,9 @@ content_key_unit(
  * @brief Gives a check's status as a short column token.
  *
  * @param[in] _status  the status.
- * @return "PASS", "FAIL", "SKIP", "....." for pending, or "ERROR"; "?" for
- *         none of them.
+ * @return "PASS", "FAIL", "SKIP", "....." for pending, or "ERROR", or an
+ *         outcome's word as the C face prints it ("XFAIL", "XPASS", "FLAKY",
+ *         "QUARANTINED", "UNRESOLVED"); "?" for none of them.
  */
 D_NODISCARD inline
 const char*
@@ -201,6 +202,31 @@ status_text(
         {
             return "ERROR";
         }
+
+        case DTestStatus::xfail:
+        {
+            return "XFAIL";
+        }
+
+        case DTestStatus::xpass:
+        {
+            return "XPASS";
+        }
+
+        case DTestStatus::flaky:
+        {
+            return "FLAKY";
+        }
+
+        case DTestStatus::quarantined:
+        {
+            return "QUARANTINED";
+        }
+
+        case DTestStatus::unresolved:
+        {
+            return "UNRESOLVED";
+        }
     }
 
     return "?";
@@ -212,7 +238,9 @@ status_text(
  *        without one ignores it, which is the whole of the hints' contract.
  *
  * @param[in] _status  the status.
- * @return "verdict.pass" and the rest; "" for none of them.
+ * @return "verdict.pass" and the rest; an xfail, an xpass, a flaky, a
+ *         quarantined and an unresolved check wear a skip's, as the C face's
+ *         console paints them; "" for none of them.
  */
 D_NODISCARD inline
 const char*
@@ -233,6 +261,11 @@ status_style(
         }
 
         case DTestStatus::skipped:
+        case DTestStatus::xfail:
+        case DTestStatus::xpass:
+        case DTestStatus::flaky:
+        case DTestStatus::quarantined:
+        case DTestStatus::unresolved:
         {
             return "verdict.skip";
         }

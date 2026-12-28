@@ -102,7 +102,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -1501,7 +1501,9 @@ private:
 
     /**
      * @brief Fires the one event of `_status`, and counts it when it passed or
-     *        failed; `pending`, a test not yet written, has no event.
+     *        failed; `pending`, a test not yet written, has no event. An
+     *        xpass and a flaky leaf fire and count as passed, and an xfail, a
+     *        quarantined and an unresolved one fire as skipped.
      *
      * @param[in,out] _node    the leaf.
      * @param[in]     _status  its status.
@@ -1518,6 +1520,8 @@ private:
         switch (_status)
         {
             case DTestStatus::passed:
+            case DTestStatus::xpass:
+            case DTestStatus::flaky:
                 m_safe_fire<DOnTestPassed>(&_node);
                 ++_passed;
                 break;
@@ -1528,6 +1532,9 @@ private:
                 break;
 
             case DTestStatus::skipped:
+            case DTestStatus::xfail:
+            case DTestStatus::quarantined:
+            case DTestStatus::unresolved:
                 m_safe_fire<DOnTestSkipped>(&_node);
                 break;
 
