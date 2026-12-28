@@ -1,31 +1,30 @@
 /*******************************************************************************
 * djinterp [text]                                          font_tests_traits.cpp
 *
+*   Section 10, subsections 10.1 and 10.2: the expression detectors and the
+* individual capability traits.
+*
+*   These traits are STRUCTURAL.  They ask "does this type have a member
+* called `underline`?", not "does this type derive from DFont<>?".  That is
+* the whole point - an adapter must be able to accept a Win32 LOGFONT, a
+* fontconfig pattern, or a bespoke struct, none of which has ever heard of
+* font.hpp.  So the tests here drive the traits from BOTH sides: DFont<>
+* across its feature lattice, and duck-typed probes that share nothing with
+* it but a member name.
+*
+*   The probes also witness things a DFont<> structurally CANNOT.  Two traits
+* are conjunctions (has_font_background, has_font_script_hint) and two are
+* disjunctions (has_font_decorations, has_font_backend_handles); a DFont<>
+* always gets a whole mixin or none of it, so only a hand-built half-mixin
+* can tell a conjunction from a single detector.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_traits.cpp
-//   Section 10, subsections 10.1 and 10.2: the expression detectors and the
-// individual capability traits.
-//
-//   These traits are STRUCTURAL.  They ask "does this type have a member
-// called `underline`?", not "does this type derive from DFont<>?".  That is
-// the whole point - an adapter must be able to accept a Win32 LOGFONT, a
-// fontconfig pattern, or a bespoke struct, none of which has ever heard of
-// font.hpp.  So the tests here drive the traits from BOTH sides: DFont<>
-// across its feature lattice, and duck-typed probes that share nothing with
-// it but a member name.
-//
-//   The probes also witness things a DFont<> structurally CANNOT.  Two traits
-// are conjunctions (has_font_background, has_font_script_hint) and two are
-// disjunctions (has_font_decorations, has_font_backend_handles); a DFont<>
-// always gets a whole mixin or none of it, so only a hand-built half-mixin
-// can tell a conjunction from a single detector.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <string>       // std::string

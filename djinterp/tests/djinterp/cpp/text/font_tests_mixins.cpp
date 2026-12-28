@@ -1,24 +1,23 @@
 /*******************************************************************************
 * djinterp [text]                                          font_tests_mixins.cpp
 *
+*   Section 7: the font_mixin EBO layer.  Every optional capability is a
+* template <bool _Enable> struct whose false face is empty; the header's
+* central promise - "disabled capabilities consume zero bytes" - lives or
+* dies here.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_mixins.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_mixins.cpp
-//   Section 7: the font_mixin EBO layer.  Every optional capability is a
-// template <bool _Enable> struct whose false face is empty; the header's
-// central promise - "disabled capabilities consume zero bytes" - lives or
-// dies here.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 
 

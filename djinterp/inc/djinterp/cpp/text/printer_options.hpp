@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/text/printer_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -56,8 +56,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../djinterp.hpp"   // framework root
-#include "./xml/xml.hpp"     // DXmlString, D_XML_DEFAULT_INDENT
+#include "../djinterp.hpp"  // framework root
+#include "./xml/xml.hpp"    // DXmlString, D_XML_DEFAULT_INDENT
 
 
 NS_DJINTERP

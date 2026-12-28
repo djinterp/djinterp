@@ -1,26 +1,25 @@
 /*******************************************************************************
 * djinterp [text]                                        font_tests_concepts.cpp
 *
+*   Section 11: the concept face.  Every concept in the header is a thin
+* wrapper over a section-10 trait (`concept X = has_font_Y<T>::value`), so
+* the job here is twofold: confirm each concept agrees with the trait it
+* wraps, and confirm the concepts actually CONSTRAIN - that a constrained
+* overload is chosen for a satisfying type and rejected for a failing one.
+*
+*   The whole section is gated on __cpp_concepts, exactly as the header is.
+* Under a pre-C++20 compiler the runner still links: the bodies collapse to
+* a single assertion recording that the concept face is correctly absent, so
+* the suite has the same shape on both faces and the C++17 build is not
+* silently missing a module.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_concepts.cpp
-//   Section 11: the concept face.  Every concept in the header is a thin
-// wrapper over a section-10 trait (`concept X = has_font_Y<T>::value`), so
-// the job here is twofold: confirm each concept agrees with the trait it
-// wraps, and confirm the concepts actually CONSTRAIN - that a constrained
-// overload is chosen for a satisfying type and rejected for a failing one.
-//
-//   The whole section is gated on __cpp_concepts, exactly as the header is.
-// Under a pre-C++20 compiler the runner still links: the bodies collapse to
-// a single assertion recording that the concept face is correctly absent, so
-// the suite has the same shape on both faces and the C++17 build is not
-// silently missing a module.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <string>  // std::string

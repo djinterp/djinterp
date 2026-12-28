@@ -1,21 +1,20 @@
 /*******************************************************************************
 * djinterp [text]                                   font_tests_feature_flags.cpp
 *
+*   Section 1: DFontFeat, operator|, has_ff.  The bits gate every mixin in
+* the header, so their values are load-bearing ABI, not decoration.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_feature_flags.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_feature_flags.cpp
-//   Section 1: DFontFeat, operator|, has_ff.  The bits gate every mixin in
-// the header, so their values are load-bearing ABI, not decoration.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::is_same, std::integral_constant, std::is_same
+#include <type_traits>  // std::is_same, std::integral_constant
 
 
 NS_DJINTERP

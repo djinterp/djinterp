@@ -12,14 +12,14 @@
 * path:      /tests/djinterp/cpp/text/html_tests_detached.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./html_tests.hpp"  // corresponding header
 // std
 #include <string>  // std::string
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <type_traits>  // std::false_type, std::true_type
-    #include <utility>  // std::declval, std::move
+    #include <utility>      // std::declval, std::move
 #endif
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/html/html_template.hpp"  // tree

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/text_core_tests_template.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./text_core_tests.hpp"  // corresponding header
 // std
@@ -30,7 +30,7 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/cpp/text/text_align.hpp"  // DTextAlignment
-#include "../../../../inc/djinterp/cpp/text/text_pattern.hpp"  // DTextPattern
+#include "../../../../inc/djinterp/cpp/text/text_pattern.hpp"   // DTextPattern
 #include "../../../../inc/djinterp/cpp/text/text_template.hpp"  // DTextTemplate
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t

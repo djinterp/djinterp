@@ -1,17 +1,16 @@
 /*******************************************************************************
 * djinterp [text]                                     font_tests_value_types.cpp
 *
+*   Sections 3-6: the plain value types - DFontColor, the OpenType tag
+* packing, DOpentypeFeature, DVariableAxis, and DFontFamilyInfo.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_value_types.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_value_types.cpp
-//   Sections 3-6: the plain value types - DFontColor, the OpenType tag
-// packing, DOpentypeFeature, DVariableAxis, and DFontFamilyInfo.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t

@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -89,7 +89,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"     // framework root
+#include "../../djinterp.hpp"    // framework root
 #include "./markdown_codes.hpp"  // its enums' values
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t

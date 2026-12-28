@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/text/writer_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./writer_stream_tests.hpp"  // corresponding header
 // std
@@ -41,8 +41,10 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/env/env.h"         // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    #include "../../../../inc/djinterp/cpp/text/printer.hpp"  // DFilePrinter, node_to_string
-    #include "../../../../inc/djinterp/cpp/text/writer.hpp"  // the sinks, the writers
+    #include "../../../../inc/djinterp/cpp/text/printer.hpp"  // DFilePrinter,
+                                                              // node_to_string
+    #include "../../../../inc/djinterp/cpp/text/writer.hpp"   // the sinks,
+                                                              // the writers
     #include "../../../../inc/djinterp/cpp/util/output/output_stream.hpp"  // DOutputStream
     #include "../../../../inc/djinterp/cpp/util/document/document.hpp"  // DXmlDocument
     #include "../../../../inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp"  // DMarkdownDocumentRenderer

@@ -1,29 +1,28 @@
 /*******************************************************************************
 * djinterp [text]                                      font_tests_composites.cpp
 *
+*   Section 10, subsections 10.3 and 10.4: the composite profile traits
+* (is_font_like and the is_font_with_* / is_font_* gates built on it) and the
+* enable_if_* SFINAE helpers.
+*
+*   is_font_like is the floor: family + size + weight + slant.  Every
+* composite ANDs that floor with one capability trait, so each is really
+* two claims - "font-like" and "has the capability" - and both must be
+* tested.  The duck probes carry the capability WITHOUT the floor
+* (duck_underline_only has an underline but no family), which is the only
+* way to prove the AND is load-bearing rather than decorative.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_composites.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_composites.cpp
-//   Section 10, subsections 10.3 and 10.4: the composite profile traits
-// (is_font_like and the is_font_with_* / is_font_* gates built on it) and the
-// enable_if_* SFINAE helpers.
-//
-//   is_font_like is the floor: family + size + weight + slant.  Every
-// composite ANDs that floor with one capability trait, so each is really
-// two claims - "font-like" and "has the capability" - and both must be
-// tested.  The duck probes carry the capability WITHOUT the floor
-// (duck_underline_only has an underline but no family), which is the only
-// way to prove the AND is load-bearing rather than decorative.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
+#include <type_traits>  // std::is_same, std::is_base_of
 #include <vector>       // std::vector
 
 

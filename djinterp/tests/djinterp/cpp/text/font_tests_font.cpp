@@ -1,22 +1,21 @@
 /*******************************************************************************
 * djinterp [text]                                            font_tests_font.cpp
 *
+*   Section 8: DFont<Feat, ColorType> itself - the always-present core, the
+* seventeen static has_* gates, empty(), the constructor set, and value
+* semantics.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_font.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_font.cpp
-//   Section 8: DFont<Feat, ColorType> itself - the always-present core, the
-// seventeen static has_* gates, empty(), the constructor set, and value
-// semantics.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::integral_constant, std::is_same
+#include <type_traits>  // std::is_same, std::integral_constant
 #include <utility>      // std::move
 
 

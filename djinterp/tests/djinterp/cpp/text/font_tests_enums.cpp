@@ -1,23 +1,22 @@
 /*******************************************************************************
 * djinterp [text]                                           font_tests_enums.cpp
 *
+*   Section 2: DFontWeight, DFontSlant, DFontStretch, DFontSpacing,
+* DFontSizeUnit.  These enums are wire values - they mirror OS/2
+* usWeightClass and usWidthClass - so their numbers are a contract with
+* every backend, not an internal detail.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_enums.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_enums.cpp
-//   Section 2: DFontWeight, DFontSlant, DFontStretch, DFontSpacing,
-// DFontSizeUnit.  These enums are wire values - they mirror OS/2
-// usWeightClass and usWidthClass - so their numbers are a contract with
-// every backend, not an internal detail.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
+#include <type_traits>  // std::is_same, std::is_convertible
 
 
 NS_DJINTERP

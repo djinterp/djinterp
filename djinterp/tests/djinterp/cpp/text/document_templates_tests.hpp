@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/text/document_templates_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -51,10 +51,10 @@ TABLE OF CONTENTS
 // djinterp
 // djinterp (subframework under test)
 #include "../../../../inc/djinterp/cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
-#include "../../../../inc/djinterp/cpp/util/document/templates/document_renderer.hpp"    // DPlainDocumentRenderer
-#include "../../../../inc/djinterp/cpp/util/document/templates/document_table.hpp"       // DDocAttributes
-#include "../../../../inc/djinterp/cpp/util/document/templates/title_page.hpp"           // DTitlePage
-#include "../../../../inc/djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp"        // attr_has
+#include "../../../../inc/djinterp/cpp/util/document/templates/document_renderer.hpp"  // DPlainDocumentRenderer
+#include "../../../../inc/djinterp/cpp/util/document/templates/document_table.hpp"  // DDocAttributes
+#include "../../../../inc/djinterp/cpp/util/document/templates/title_page.hpp"  // DTitlePage
+#include "../../../../inc/djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp"  // attr_has
 
 namespace djinterp
 {

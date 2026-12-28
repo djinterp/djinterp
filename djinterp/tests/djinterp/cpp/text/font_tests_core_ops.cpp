@@ -1,23 +1,22 @@
 /*******************************************************************************
 * djinterp [text]                                        font_tests_core_ops.cpp
 *
+*   Section 9a: the free functions over the always-present core - family,
+* style name, size, size unit, the two-track weight (symbolic + numeric),
+* slant, and the bold / italic conveniences layered on top of them.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_core_ops.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_core_ops.cpp
-//   Section 9a: the free functions over the always-present core - family,
-// style name, size, size unit, the two-track weight (symbolic + numeric),
-// slant, and the bold / italic conveniences layered on top of them.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 
 
 NS_DJINTERP

@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -117,7 +117,7 @@ TABLE OF CONTENTS
 #include <ostream>      // std::ostream
 #include <sstream>      // std::ostringstream
 #include <string>       // std::string, std::to_string
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 #include <utility>      // std::move
 #include <vector>       // std::vector
 // djinterp

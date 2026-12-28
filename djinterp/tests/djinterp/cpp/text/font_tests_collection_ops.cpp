@@ -1,24 +1,23 @@
 /*******************************************************************************
 * djinterp [text]                                  font_tests_collection_ops.cpp
 *
+*   Section 9c: the free functions over the COLLECTION-shaped mixins -
+* the OpenType feature list, the variable-font axis list, the script hint
+* pair, and the backend handles.
+*
+*   These are the only operations in the header with real algorithmic
+* content: both list setters are UPSERTS (replace-in-place if the tag is
+* already present, append otherwise), and both getters return a sentinel
+* when the tag is absent.  Every one of those decisions has an edge, and
+* this section walks all of them.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_collection_ops.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_collection_ops.cpp
-//   Section 9c: the free functions over the COLLECTION-shaped mixins -
-// the OpenType feature list, the variable-font axis list, the script hint
-// pair, and the backend handles.
-//
-//   These are the only operations in the header with real algorithmic
-// content: both list setters are UPSERTS (replace-in-place if the tag is
-// already present, append otherwise), and both getters return a sentinel
-// when the tag is absent.  Every one of those decisions has an edge, and
-// this section walks all of them.
-
 #include "./font_tests.hpp"  // corresponding header
 
 

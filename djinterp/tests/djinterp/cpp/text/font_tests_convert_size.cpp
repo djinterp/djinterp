@@ -1,35 +1,34 @@
 /*******************************************************************************
 * djinterp [text]                                    font_tests_convert_size.cpp
 *
+*   Section 9d: fn_convert_size - the only function in the header with real
+* branching, and therefore the only one where "100% coverage" means
+* something arithmetic rather than structural.
+*
+*   The shape of the function is: an identity short-circuit, a switch that
+* normalises the source unit to POINTS, and a switch that projects points
+* onto the target unit.  Every arm of both switches is walked below, both
+* guard arms of the `_em_pts != 0` test are walked, and the two
+* device_units arms - which are EARLY RETURNS that bypass the arithmetic
+* entirely - get tests of their own, because they are the two places the
+* function deliberately does not convert at all.
+*
+*   The trailing `return _value` after the second switch is unreachable:
+* both switches enumerate every DFontSizeUnit and the second one returns
+* from each arm.  Reaching it would require passing a value outside the
+* enum, which is undefined behaviour, so it is not exercised.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_convert_size.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_convert_size.cpp
-//   Section 9d: fn_convert_size - the only function in the header with real
-// branching, and therefore the only one where "100% coverage" means
-// something arithmetic rather than structural.
-//
-//   The shape of the function is: an identity short-circuit, a switch that
-// normalises the source unit to POINTS, and a switch that projects points
-// onto the target unit.  Every arm of both switches is walked below, both
-// guard arms of the `_em_pts != 0` test are walked, and the two
-// device_units arms - which are EARLY RETURNS that bypass the arithmetic
-// entirely - get tests of their own, because they are the two places the
-// function deliberately does not convert at all.
-//
-//   The trailing `return _value` after the second switch is unreachable:
-// both switches enumerate every DFontSizeUnit and the second one returns
-// from each arm.  Reaching it would require passing a value outside the
-// enum, which is undefined behaviour, so it is not exercised.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 
 
 NS_DJINTERP

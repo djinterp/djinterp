@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/text/font.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -429,9 +429,11 @@ ot_tag(
     const char (&_s)[N]
 ) D_NOEXCEPT
 {
-    const std::string_view whole(_s, N);
+    const std::string_view whole(_s,
+                                 N);
 
-    return ot_tag(whole.substr(0u, whole.find('\0')));
+    return ot_tag(whole.substr(0u,
+                               whole.find('\0')));
 }
 
 /**

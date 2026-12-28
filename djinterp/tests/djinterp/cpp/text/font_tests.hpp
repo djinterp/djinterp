@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/text/font_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <string>       // std::string
-#include <type_traits>  // std::is_base_of, std::is_same, std::is_same
+#include <type_traits>  // std::is_base_of, std::is_same
 #include <vector>       // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/font.hpp"  // DFontWeight, DFont
