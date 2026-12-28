@@ -10,14 +10,14 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_us32
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"    // dj_timer_us32
 #include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // dj_timer_atomic_us32
 #include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // dj_timer_mutex_ns64
 #include "../../../../../inc/djinterp/c/util/timer/timer_event.h"  // dj_timer_event

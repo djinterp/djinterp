@@ -20,7 +20,7 @@
 #include <stdlib.h>  // calloc, free
 #include <string.h>  // memcmp, memcpy, memmove, memset
 // djinterp
-#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"    // dj_archive_entry
+#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // dj_archive_entry
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t

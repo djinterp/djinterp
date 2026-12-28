@@ -58,7 +58,7 @@
 #include "../../../../../inc/djinterp/config/c/util/archive/cfg_archive.h"  // D_INTERNAL_ARCHIVE_USE_CLOCK
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_codec_id
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../inc/djinterp/c/dbit.h"                           // little-endian loads and stores
+#include "../../../../../inc/djinterp/c/dbit.h"  // little-endian loads and stores
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, INT64_MAX
 

@@ -9,14 +9,14 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests_scalars.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./dvalue_tests.h"  // corresponding header
 
 // std
 #include <string.h>  // memcmp, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/util/dvalue.h"              // dj_value
+#include "../../../../../inc/djinterp/c/util/dvalue.h"  // dj_value
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_EXPECT
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_gzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -30,7 +30,8 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 #if D_INTERNAL_COMPRESS_DEFLATE
-    #include <zlib.h>  // deflate*, uInt: the byte zlib writes of its own choosing
+    #include <zlib.h>  // deflate*,
+                       // uInt: the byte zlib writes of its own choosing
 #endif
 
 

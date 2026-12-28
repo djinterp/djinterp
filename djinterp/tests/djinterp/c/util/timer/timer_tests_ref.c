@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_ref.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -23,7 +23,8 @@
 #include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // D_COUNTER_U16
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, UINT32_MAX
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
+                                                          // UINT32_MAX
 
 
 // D_INTERNAL_TESTS_MAKE

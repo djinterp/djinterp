@@ -19,7 +19,7 @@
 #include <stdlib.h>  // free
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"    // dj_archive_entry
+#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // dj_archive_entry
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
 
 

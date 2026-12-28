@@ -13,14 +13,14 @@
 * path:      /src/djinterp/c/util/counter/counter_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"     // framework root
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // dj_mutex_t
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_ref
 // re_std

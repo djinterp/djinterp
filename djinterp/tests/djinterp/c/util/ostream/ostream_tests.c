@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./ostream_tests.h"  // corresponding header
 // std
@@ -41,7 +41,7 @@
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // the kernel
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // dj_ostream
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // FILE*
-#include "../../../../../inc/djinterp/c/text/ostream_format.h"  // doubles
+#include "../../../../../inc/djinterp/c/text/ostream_format.h"        // doubles
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // spans, sinks
 #include "../../../../../inc/djinterp/c/dstring.h"  // dj_string
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_dup_fd

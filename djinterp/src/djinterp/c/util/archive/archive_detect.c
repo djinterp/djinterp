@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/archive/archive_detect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/archive/archive_detect.h"  // corresponding header
@@ -20,7 +20,7 @@
 #include <stddef.h>  // NULL, size_t
 #include <string.h>  // memcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"                     // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // d_format_signature_matches
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

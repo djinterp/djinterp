@@ -17,9 +17,9 @@
 * path:      /src/djinterp/c/util/ostream/ostream_string.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // corresponding header
 // std
 #include <errno.h>   // errno, ENOMEM
 #include <stddef.h>  // size_t

@@ -11,14 +11,14 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_pax.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, memcpy, memset
 // djinterp
-#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"    // dj_archive_entry
+#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // dj_archive_entry
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t

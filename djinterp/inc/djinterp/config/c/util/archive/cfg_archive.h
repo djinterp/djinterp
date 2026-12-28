@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/config/c/util/archive/cfg_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -404,8 +404,9 @@ TABLE OF CONTENTS
 //   resolved: as D_INTERNAL_ARCHIVE_CAN_WRITE_GZ: the same gzip stream reads.
 #define D_INTERNAL_ARCHIVE_CAN_READ_GZ  D_INTERNAL_ARCHIVE_CAN_WRITE_GZ
 
-//   tar.gz needs both halves, and the staging knob on top - three conditions,
-// resolved here so the module tests one symbol.
+// D_INTERNAL_ARCHIVE_CAN_WRITE_TGZ
+//   resolved: tar.gz needs both halves, and the staging knob on top - three
+// conditions, resolved here so the module tests one symbol.
 #define D_INTERNAL_ARCHIVE_CAN_WRITE_TGZ                                       \
     ( (D_INTERNAL_ARCHIVE_CAN_WRITE_TAR)  &&                                   \
       (D_INTERNAL_ARCHIVE_CAN_WRITE_GZ)   &&                                   \

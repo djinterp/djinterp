@@ -13,12 +13,12 @@
 * path:      /src/djinterp/c/util/counter/counter_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // corresponding header
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"      // framework root
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_type
 #include "../../../../../inc/djinterp/c/sync/datomic.h"  // d_atomic_init_uint8
 #include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
