@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/ninja/test_dninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"  // corresponding header
 // std
@@ -1194,6 +1194,7 @@ d_tests_load_refusals
   - what ninja refuses as it loads a build, refused in its words, with the
     file and the line it names
   - what a version of ninja reads differently from another
+  - a version longer than most, told whole
   - a warning for a file that asks for an older ninja
 */
 static
@@ -1240,6 +1241,10 @@ d_tests_load_refusals(void)
         { "ninja_required_version = 1.14\na = x$^y\n", "1.13.1",
           "ninja version (1.13.1) incompatible with build file "
           "ninja_required_version version (1.14)." },
+        { "ninja_required_version = 1.14\n",
+          "1.13.0.git.kitware.jobserver-pipe-1",
+          "ninja version (1.13.0.git.kitware.jobserver-pipe-1) incompatible "
+          "with build file ninja_required_version version (1.14)." },
         { "a = x$^y\n", "1.11.1",
           "build.ninja:1: bad $-escape (literal $ must be written as $$)" }
     };

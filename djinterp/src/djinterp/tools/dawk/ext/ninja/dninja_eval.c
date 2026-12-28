@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_eval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h"  // corresponding header
 // std
@@ -180,7 +180,7 @@ struct dj_ninja_graph
     size_t                   warning_count;
     size_t                   warning_capacity;
     char*                    directory;
-    char                     version[32];
+    char*                    version;
     int                      major;
     int                      minor;
     bool                     win32;
@@ -3342,13 +3342,11 @@ d_internal_begin(
                                   (_options->version) )
                                     ? _options->version : D_NINJA_VERSION;
 
-    (void)snprintf(graph->version,
-                   sizeof(graph->version),
-                   "%s",
-                   version);
-    d_internal_parse_version(graph->version,
+    d_internal_parse_version(version,
                              &graph->major,
                              &graph->minor);
+    graph->version   = d_internal_copy(version,
+                                       strlen(version));
     graph->win32     = ( (_options)        &&
                          (_options->win32) );
     graph->directory = ( (_options)            &&
@@ -3358,7 +3356,8 @@ d_internal_begin(
                            : NULL;
 
     // the top scope, phony in it, and the pools: "" and console
-    if ( ( (_options)             &&
+    if ( (!graph->version)                                   ||
+         ( (_options)             &&
            (_options->directory)  &&
            (!graph->directory) )                             ||
          (d_internal_new_env(graph,
@@ -3604,6 +3603,7 @@ d_ninja_graph_free(
     free(_graph->top_rules.items);
     free(_graph->warnings);
     free(_graph->directory);
+    free(_graph->version);
     free(_graph);
 
     return;
