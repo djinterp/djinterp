@@ -2,11 +2,11 @@
 * djinterp [functional]                               test_functional_parity.cpp
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /tests/djinterp/cpp/functional/test_functional_parity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 /*
 test_functional_parity.cpp
@@ -19,38 +19,30 @@ through the C++ face and through the C kernel and the results are compared
 byte for byte. A mismatch is a parity break; a compile failure on either side
 is a worse one.
 
-  COVERAGE IS PARTIAL, AND THE GAPS ARE DEFECTS IN THE C++ FORK, NOT OMISSIONS
-HERE. Of the eleven vocabulary rows, four cannot be compared because their C++
-headers do not compile in this corpus:
-    - producer.hpp   : two hard errors (see PARITY_NOTES.md D-1, D-2)
-    - transducer.hpp : includes functional_traits.hpp, absent from the corpus
-    - accumulator.hpp: same missing include
-    - the monoid newtypes are reachable only flat in `djinterp`, because
-      monoid.hpp never opens `namespace monoids`, so this file spells
-      them `djinterp::sum<...>` rather than `djinterp::monoids::sum<...>`.
-  What is compared here is the algebra (Semigroup, Monoid) and the fold, which
-is the layer every other row is specified over.
+  What is compared: the algebra (Semigroup, Monoid), the fold, the
+transducer stages and their composition, and the quantifiers. The monoid
+newtypes and the transducer factories are spelled flat in `djinterp`, where
+monoid.hpp and transducer.hpp declare them.
 
-  Build:
-    g++ -std=c++17 -Wall -Wextra -o test_parity test_functional_parity.cpp \
-        ../c/functional/reducer.c ../c/functional/semigroup.c \
-        ../c/functional/monoid.c ../c/functional/producer.c \
-        ../c/functional/transducer.c
+  Built and run by CTest, from the leaf functional/parity, with the C
+kernel's sources the comparisons call.
 */
 
+// std
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
+#include <cstring>  // std::memcmp
+#include <vector>   // std::vector
 // djinterp
-#include "../../../../inc/djinterp/cpp/functional/monoid.hpp"  // mconcat
-#include "../../../../inc/djinterp/cpp/functional/reduce.hpp"  // reduce_rt
+#include "../../../../inc/djinterp/cpp/functional/accumulator.hpp"  // any_match
+#include "../../../../inc/djinterp/cpp/functional/monoid.hpp"  // DSum, DAll
+#include "../../../../inc/djinterp/cpp/functional/reduce.hpp"       // reduce_rt
 #include "../../../../inc/djinterp/cpp/functional/transducer.hpp"  // transduce_into_vector
-#include "../../../../inc/djinterp/c/functional/monoid.h"  // dj_monoid
+#include "../../../../inc/djinterp/c/functional/monoid.h"           // dj_monoid
 #include "../../../../inc/djinterp/c/functional/reducer.h"  // d_fold_left
 #include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage
-#include "../../../../inc/djinterp/c/functional/producer.h"  // nothing named here
-
-#include <vector>  // std::vector
-#include <cstdio>  // std::printf, std::snprintf
-#include <cstring>  // std::memcmp
-#include <cmath>
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // intmax_t
 
 
 namespace
@@ -376,6 +368,17 @@ extern "C"
     }
 
     static
+    bool parity_pred_positive(
+        const void* _element,
+        void*       _context
+    )
+    {
+        (void)_context;
+
+        return ( (*(const intmax_t*)_element) > 0 );
+    }
+
+    static
     bool parity_transform_double(
         const void* _in,
         void*       _out,
@@ -428,7 +431,7 @@ namespace
     compare_transducer_chains
       Runs the same chains through both faces. The C++ factories are spelled
     flat in `djinterp`, not `djinterp::transducers`, because transducer.hpp
-    never opens that namespace (PARITY_NOTES D-2).
+    never opens that namespace.
     */
     void compare_transducer_chains(
         parity_tally& _tally
@@ -455,7 +458,7 @@ namespace
         cpp_out = djinterp::transduce_into_vector<intmax_t>(
             djinterp::compose(
                 djinterp::filter([](intmax_t _x) { return (_x % 2) == 0; }),
-                djinterp::take(3)), input);
+                djinterp::take_transducer(3)), input);
         stages[0] = d_transducer_filter(&parity_pred_even, NULL);
         stages[1] = d_transducer_take(3);
         written   = 0;
@@ -477,7 +480,7 @@ namespace
                "transducer: map | filter (stage order)");
 
         cpp_out = djinterp::transduce_into_vector<intmax_t>(
-            djinterp::drop(4), input);
+            djinterp::drop_transducer(4), input);
         stages[0] = d_transducer_drop(4);
         written   = 0;
         d_transduce_into_array(stages, 1, input.data(), input.size(),
@@ -486,7 +489,7 @@ namespace
                "transducer: drop");
 
         cpp_out = djinterp::transduce_into_vector<intmax_t>(
-            djinterp::take(0), input);
+            djinterp::take_transducer(0), input);
         stages[0] = d_transducer_take(0);
         written   = 0;
         d_transduce_into_array(stages, 1, input.data(), input.size(),
@@ -495,7 +498,7 @@ namespace
                "transducer: take(0) emits nothing");
 
         cpp_out = djinterp::transduce_into_vector<intmax_t>(
-            djinterp::take(99), input);
+            djinterp::take_transducer(99), input);
         stages[0] = d_transducer_take(99);
         written   = 0;
         d_transduce_into_array(stages, 1, input.data(), input.size(),
@@ -504,6 +507,75 @@ namespace
                "transducer: take beyond the source");
     }
 
+    /*
+    compare_quantifiers
+      Runs any, all and none through both faces: satisfied early, so that both
+    sides must stop; failing at once; holding throughout, so that neither may
+    stop; and over an empty range, where quantifiers most often disagree.
+    */
+    void compare_quantifiers(
+        parity_tally& _tally
+    )
+    {
+        std::vector<intmax_t> input;
+        std::vector<intmax_t> empty;
+        bool                  cpp_value;
+        bool                  c_value;
+
+        input = parity_sample_ten();
+
+        // any: satisfied at the second element
+        cpp_value = djinterp::any_match<intmax_t>(
+                        [](intmax_t _x) { return (_x % 2) == 0; }).run(input);
+        c_value   = d_reducer_any(input.data(), input.size(), sizeof(intmax_t),
+                                  &parity_pred_even, NULL);
+        record(_tally, (cpp_value == c_value), "quantifier: any");
+
+        // all: fails at the first element
+        cpp_value = djinterp::all_match<intmax_t>(
+                        [](intmax_t _x) { return (_x % 2) == 0; }).run(input);
+        c_value   = d_reducer_all(input.data(), input.size(), sizeof(intmax_t),
+                                  &parity_pred_even, NULL);
+        record(_tally, (cpp_value == c_value),
+               "quantifier: all (counterexample)");
+
+        // all: holds throughout
+        cpp_value = djinterp::all_match<intmax_t>(
+                        [](intmax_t _x) { return _x > 0; }).run(input);
+        c_value   = d_reducer_all(input.data(), input.size(), sizeof(intmax_t),
+                                  &parity_pred_positive, NULL);
+        record(_tally, (cpp_value == c_value), "quantifier: all (holds)");
+
+        cpp_value = djinterp::none_match<intmax_t>(
+                        [](intmax_t _x) { return (_x % 2) == 0; }).run(input);
+        c_value   = d_reducer_none(input.data(), input.size(),
+                                   sizeof(intmax_t), &parity_pred_even, NULL);
+        record(_tally, (cpp_value == c_value), "quantifier: none");
+
+        // the empty range
+        cpp_value = djinterp::all_match<intmax_t>(
+                        [](intmax_t _x) { return (_x % 2) == 0; }).run(empty);
+        c_value   = d_reducer_all(input.data(), 0, sizeof(intmax_t),
+                                  &parity_pred_even, NULL);
+        record(_tally, (cpp_value == c_value),
+               "quantifier: all over empty is vacuously true on both");
+
+        cpp_value = djinterp::any_match<intmax_t>(
+                        [](intmax_t _x) { return (_x % 2) == 0; }).run(empty);
+        c_value   = d_reducer_any(input.data(), 0, sizeof(intmax_t),
+                                  &parity_pred_even, NULL);
+        record(_tally, (cpp_value == c_value),
+               "quantifier: any over empty is false on both");
+
+        cpp_value = djinterp::none_match<intmax_t>(
+                        [](intmax_t _x) { return (_x % 2) == 0; }).run(empty);
+        c_value   = d_reducer_none(input.data(), 0, sizeof(intmax_t),
+                                   &parity_pred_even, NULL);
+        record(_tally, (cpp_value == c_value),
+               "quantifier: none over empty is vacuously true on both");
+
+        return;
+    }
 }
 
 int main(void)
@@ -514,40 +586,44 @@ int main(void)
     tally.m_agreed   = 0;
 
     std::printf("djinterp [functional] C / C++ differential parity\n");
-    std::printf("  algebra and fold (the layers whose C++ headers compile)\n");
+    std::printf("  algebra, fold, transducers and quantifiers\n");
 
     {
         struct dj_monoid m;
 
         m = d_monoid_sum_intmax();
-        compare_integer_monoid< djinterp::sum<intmax_t> >(tally, m, "sum");
+        compare_integer_monoid< djinterp::DSum<intmax_t> >(tally, m, "sum");
 
         m = d_monoid_product_intmax();
-        compare_integer_monoid< djinterp::product<intmax_t> >(tally, m,
-                                                              "product");
+        compare_integer_monoid< djinterp::DProduct<intmax_t> >(tally, m,
+                                                               "product");
         m = d_monoid_min_intmax();
-        compare_integer_monoid< djinterp::min<intmax_t> >(tally, m, "min");
+        compare_integer_monoid< djinterp::DMin<intmax_t> >(tally, m, "min");
 
         m = d_monoid_max_intmax();
-        compare_integer_monoid< djinterp::max<intmax_t> >(tally, m, "max");
+        compare_integer_monoid< djinterp::DMax<intmax_t> >(tally, m, "max");
 
         m = d_monoid_all();
-        compare_bool_monoid< djinterp::all >(tally, m, "all");
+        compare_bool_monoid< djinterp::DAll >(tally, m, "all");
 
         m = d_monoid_any();
-        compare_bool_monoid< djinterp::any >(tally, m, "any");
+        compare_bool_monoid< djinterp::DAny >(tally, m, "any");
 
         m = d_monoid_min_double();
-        compare_double_monoid< djinterp::min<double> >(tally, m, "min_double");
+        compare_double_monoid< djinterp::DMin<double> >(tally, m,
+                                                        "min_double");
 
         m = d_monoid_max_double();
-        compare_double_monoid< djinterp::max<double> >(tally, m, "max_double");
+        compare_double_monoid< djinterp::DMax<double> >(tally, m,
+                                                        "max_double");
 
         m = d_monoid_sum_double();
-        compare_double_monoid< djinterp::sum<double> >(tally, m, "sum_double");
+        compare_double_monoid< djinterp::DSum<double> >(tally, m,
+                                                        "sum_double");
     }
 
     compare_transducer_chains(tally);
+    compare_quantifiers(tally);
     compare_fold_driver(tally);
     compare_semigroup_without_identity(tally);
 
