@@ -50,7 +50,7 @@ struct dj_tests_test_suite_recorder
 
 // dj_internal_tests_test_suite_life
 //   variable: the hooks' and tests' counts, and what the hooks answer.
-static struct
+static D_TESTS_TEST_SUITE_PER_THREAD struct
 {
     int  setups;
     int  teardowns;

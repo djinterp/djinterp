@@ -22,6 +22,11 @@
 * nowhere, and reads each back. The settings block runs inner suites in
 * colour, timed, stopped early, repeated and updating expected files, and
 * reads what each did.
+*   Where the suite is built for worker threads (test_jobs.h), the blocks
+* whose tests use what the whole process shares (its environment and
+* directory, its output and endings, its leak checker, the defaults checks
+* take with no suite, fakes, fixtures, probes, and forks of its own) are
+* tagged serial, so a run in threads runs each of their tests alone.
 *
 *
 * requires:  C17
@@ -470,10 +475,35 @@ bool d_tests_test_suite_jobs_child(void);
 
 bool d_tests_test_suite_jobs_told(void);
 
+bool d_tests_test_suite_jobs_threads(void);
+
 
 //==============================================================================
 // 3.  SPEC
 //==============================================================================
+
+// D_TESTS_TEST_SUITE_PER_THREAD
+//   macro: makes a test file's own counter each thread's own where the suite
+// is built for worker threads, as DTest's own state is, so tests beside each
+// other in threads count apart; nothing elsewhere.
+#if D_TEST_SUITE_HAS_JOB_THREADS
+    #define D_TESTS_TEST_SUITE_PER_THREAD  D_THREAD_LOCAL
+#else
+    #define D_TESTS_TEST_SUITE_PER_THREAD
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+// D_TESTS_TEST_SUITE_SHARED
+//   constant: the tags of a block whose tests use what the whole process
+// shares: serial where the suite is built for worker threads, which would
+// otherwise run them beside others; none elsewhere, where each worker is a
+// process of its own.
+#if D_TEST_SUITE_HAS_JOB_THREADS
+    #define D_TESTS_TEST_SUITE_SHARED                                         \
+        NULL, NULL, NULL, NULL, D_TEST_JOBS_SERIAL
+#else
+    #define D_TESTS_TEST_SUITE_SHARED                                         \
+        NULL, NULL, NULL, NULL, NULL
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 // 3.1    The provider
 //------------------------------------------------------------------------------
@@ -943,7 +973,9 @@ dj_internal_tests_test_suite_jobs_rows[] =
     D_TEST_CASE(d_tests_test_suite_jobs_child,
                 "a child process for each test"),
     D_TEST_CASE(d_tests_test_suite_jobs_told,
-                "a jobs run told as its tests end, and stopped")
+                "a jobs run told as its tests end, and stopped"),
+    D_TEST_CASE(d_tests_test_suite_jobs_threads,
+                "worker threads: verdicts, each thread's own, refusals")
 };
 
 // dj_internal_tests_test_suite_life_rows
@@ -1004,7 +1036,8 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "colour, timing, stopping early, repeating and updating",
       dj_internal_tests_test_suite_settings_rows,
       sizeof(dj_internal_tests_test_suite_settings_rows) /
-          sizeof(dj_internal_tests_test_suite_settings_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_settings_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "lifecycle",
       "listeners, hooks, pausing, time limits, arrays and JUnit",
       dj_internal_tests_test_suite_life_rows,
@@ -1014,17 +1047,20 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "what a test changes, undone as it ends",
       dj_internal_tests_test_suite_scope_rows,
       sizeof(dj_internal_tests_test_suite_scope_rows) /
-          sizeof(dj_internal_tests_test_suite_scope_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_scope_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "endings",
       "a test's output, and how an expression ends",
       dj_internal_tests_test_suite_endings_rows,
       sizeof(dj_internal_tests_test_suite_endings_rows) /
-          sizeof(dj_internal_tests_test_suite_endings_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_endings_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "leaks",
       "memory a test leaked, where the run has a checker",
       dj_internal_tests_test_suite_leaks_rows,
       sizeof(dj_internal_tests_test_suite_leaks_rows) /
-          sizeof(dj_internal_tests_test_suite_leaks_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_leaks_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "selection",
       "which tests a run takes, and in what order",
       dj_internal_tests_test_suite_selection_rows,
@@ -1044,7 +1080,8 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "checks that keep both values",
       dj_internal_tests_test_suite_compare_rows,
       sizeof(dj_internal_tests_test_suite_compare_rows) /
-          sizeof(dj_internal_tests_test_suite_compare_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_compare_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "kit",
       "checks over time, a test's run and an action; static facts",
       dj_internal_tests_test_suite_kit_rows,
@@ -1064,7 +1101,8 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "snapshots: redacted, named by template, and kept as the mode says",
       dj_internal_tests_test_suite_snapshot_rows,
       sizeof(dj_internal_tests_test_suite_snapshot_rows) /
-          sizeof(dj_internal_tests_test_suite_snapshot_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_snapshot_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "match",
       "checks within a tolerance or of a shape",
       dj_internal_tests_test_suite_match_rows,
@@ -1079,22 +1117,26 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "fakes of functions, and their resets",
       dj_internal_tests_test_suite_fake_rows,
       sizeof(dj_internal_tests_test_suite_fake_rows) /
-          sizeof(dj_internal_tests_test_suite_fake_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_fake_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "fixture",
       "named fixtures in their scopes, and unresolved tests",
       dj_internal_tests_test_suite_fixture_rows,
       sizeof(dj_internal_tests_test_suite_fixture_rows) /
-          sizeof(dj_internal_tests_test_suite_fixture_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_fixture_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "probe",
       "capability probes, and the tests they keep from running",
       dj_internal_tests_test_suite_probe_rows,
       sizeof(dj_internal_tests_test_suite_probe_rows) /
-          sizeof(dj_internal_tests_test_suite_probe_rows[0]) },
+          sizeof(dj_internal_tests_test_suite_probe_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
     { "jobs",
       "a run's tests side by side",
       dj_internal_tests_test_suite_jobs_rows,
       sizeof(dj_internal_tests_test_suite_jobs_rows) /
-          sizeof(dj_internal_tests_test_suite_jobs_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_jobs_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED }
 };
 
 // dj_internal_tests_test_suite_module

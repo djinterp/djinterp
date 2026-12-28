@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/test/c/test_compare.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -606,6 +606,9 @@ d_test_suite_wants_values(
  * @param[in] _width  how much of a value to show; 0 is all of it.
  * @return the width it replaced; D_CFG_TEST_VALUE_WIDTH until a run sets
  *         one.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
  */
 size_t
 d_test_suite_set_value_width_default(

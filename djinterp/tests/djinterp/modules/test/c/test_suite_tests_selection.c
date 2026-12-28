@@ -29,11 +29,11 @@
 
 // dj_internal_tests_sel_ran
 //   variable: the inner tests that ran, by number, in the order they ran.
-static int dj_internal_tests_sel_ran[16];
+static D_TESTS_TEST_SUITE_PER_THREAD int dj_internal_tests_sel_ran[16];
 
 // dj_internal_tests_sel_count
 //   variable: how many have run.
-static size_t dj_internal_tests_sel_count = 0u;
+static D_TESTS_TEST_SUITE_PER_THREAD size_t dj_internal_tests_sel_count = 0u;
 
 // says that inner test _n ran
 static bool

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_snapshot.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -25,7 +25,8 @@
 
 // dj_internal_tests_snapshot_template
 //   variable: the inner suites' template, in the test's own directory.
-static char dj_internal_tests_snapshot_template[600] = {0};
+static D_TESTS_TEST_SUITE_PER_THREAD char
+    dj_internal_tests_snapshot_template[600] = {0};
 
 /**
  * @brief Runs an inner suite whose one test checks one snapshot, or two

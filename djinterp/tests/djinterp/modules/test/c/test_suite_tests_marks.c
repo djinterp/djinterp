@@ -25,7 +25,7 @@
 
 // dj_internal_tests_marks_ran
 //   variable: the inner tests that ran, as a bit each.
-static unsigned dj_internal_tests_marks_ran = 0u;
+static D_TESTS_TEST_SUITE_PER_THREAD unsigned dj_internal_tests_marks_ran = 0u;
 
 // expected to fail, and fails
 static bool

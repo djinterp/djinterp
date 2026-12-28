@@ -6,7 +6,10 @@
 * worker processes are built, a run in a pool and with a child for each test:
 * the same verdicts as one at a time, a crash and a test past its limit
 * ending one test each, a serial test, a teardown's failure, a stop, and the
-* report in the run's order or as the tests end.
+* report in the run's order or as the tests end; and, where worker threads
+* are built, a run in threads: the same verdicts, each thread's own state,
+* the process's things refused to a test beside others and a serial test's to
+* use, and a run asking for leak checks moved to worker processes.
 *
 *
 * requires:  C17
@@ -47,7 +50,11 @@ d_tests_test_suite_jobs_count
     with a reason
   - the machine's cores asked: as many, at most 256; 300 asked: 256
   - a listing, a list of probes and --break take one, saying why
-  - threads, which no build has yet, take one, saying why
+  - threads: four where they are built; else one, saying why; under
+    LeakSanitizer, worker processes where they are built, else one, saying
+    why either way
+  - threads with leak checks or isolation: worker processes where they are
+    built, else one, saying why either way
 */
 bool
 d_tests_test_suite_jobs_count(void)
@@ -56,6 +63,10 @@ d_tests_test_suite_jobs_count(void)
     char                         why[160] = {0};
     int                          mode     = -1;
     const size_t                 cores    = d_test_cores();
+    // under LeakSanitizer, a thread run takes worker processes
+    const bool                   moved    =
+        ( (D_TEST_SUITE_HAS_JOB_THREADS) &&
+          (d_test_leak_checker() == D_TEST_LEAK_LSAN) );
 
     D_TEST_EXPECT(cores >= 1u);
 
@@ -129,16 +140,49 @@ d_tests_test_suite_jobs_count(void)
     D_TEST_EXPECT(strstr(why, "--break") != NULL);
     options.break_on = D_TEST_SUITE_BREAK_NEVER;
 
-    // threads, not built
+    // threads, built or not; under LeakSanitizer, worker processes
     options.jobs_mode = D_TEST_JOBS_THREAD;
     D_TEST_EXPECT(d_test_jobs(&options,
                               &mode,
                               why,
                               sizeof(why)) ==
-                  ( (D_TEST_SUITE_HAS_JOB_THREADS) ? 4u : 1u ));
+                  ( ( (D_TEST_SUITE_HAS_JOB_THREADS) &&
+                      ( (!moved) ||
+                        (D_TEST_SUITE_HAS_JOBS) ) ) ? 4u : 1u ));
     D_TEST_EXPECT( (D_TEST_SUITE_HAS_JOB_THREADS) ||
-                   (strstr(why, "threads") != NULL) );
-    D_TEST_EXPECT(mode == D_TEST_JOBS_THREAD);
+                   (strstr(why, "thread") != NULL) );
+    D_TEST_EXPECT( (!moved) ||
+                   (strstr(why, "LeakSanitizer") != NULL) );
+    D_TEST_EXPECT(mode == ( ( (moved) &&
+                              (D_TEST_SUITE_HAS_JOBS) ) ? D_TEST_JOBS_POOL
+                                                        : D_TEST_JOBS_THREAD ));
+
+    // what threads cannot keep apart: worker processes, or one job
+    options.leak_check = true;
+    mode               = -1;
+
+    if (D_TEST_SUITE_HAS_JOB_THREADS)
+    {
+        D_TEST_EXPECT(d_test_jobs(&options,
+                                  &mode,
+                                  why,
+                                  sizeof(why)) ==
+                      ( (D_TEST_SUITE_HAS_JOBS) ? 4u : 1u ));
+        D_TEST_EXPECT(strstr(why, "leak checks") != NULL);
+        D_TEST_EXPECT( (!D_TEST_SUITE_HAS_JOBS) ||
+                       (mode == D_TEST_JOBS_POOL) );
+        options.leak_check   = false;
+        options.timeout_mode = D_TEST_SUITE_TIMEOUT_ISOLATE;
+        D_TEST_EXPECT(d_test_jobs(&options,
+                                  &mode,
+                                  why,
+                                  sizeof(why)) ==
+                      ( (D_TEST_SUITE_HAS_JOBS) ? 4u : 1u ));
+        D_TEST_EXPECT(strstr(why, "isolation") != NULL);
+        options.timeout_mode = D_TEST_SUITE_TIMEOUT_AFTER;
+    }
+
+    options.leak_check = false;
 
     return true;
 }
@@ -708,5 +752,329 @@ d_tests_test_suite_jobs_told(void)
     return true;
 }
 
-
 #endif  // D_TEST_SUITE_HAS_JOBS
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+
+// the inner tests, in threads
+//------------------------------------------------------------------------------
+
+// dj_internal_tests_jobs_here
+//   variable: a byte each thread has of its own; its address, in a note,
+// says which thread ran a test.
+static D_THREAD_LOCAL char dj_internal_tests_jobs_here = 0;
+
+// passes, saying which thread ran it, a worker thread beside others
+static bool
+d_internal_tests_jobs_mark(void)
+{
+    (void)D_TEST_NOTE("in thread %p.",
+                      (void*)&dj_internal_tests_jobs_here);
+    D_TEST_EXPECT(d_test_jobs_thread() == D_TEST_JOBS_BESIDE);
+
+    return true;
+}
+
+// fails, a check of its own
+static bool
+d_internal_tests_jobs_mark_fails(void)
+{
+    D_TEST_EXPECT(d_test_jobs_thread() == D_TEST_JOBS_NO_THREAD);
+
+    return true;
+}
+
+// a serial test: alone, and the environment its to change
+static bool
+d_internal_tests_jobs_mark_alone(void)
+{
+    D_TEST_EXPECT(d_test_jobs_thread() == D_TEST_JOBS_ALONE);
+    D_TEST_EXPECT(d_test_setenv("DTEST_JOBS_THREADS",
+                                "alone"));
+
+    return true;
+}
+
+// beside others: refused the environment and the snapshot redactions, so
+// it fails, saying why
+static bool
+d_internal_tests_jobs_mark_shares(void)
+{
+    (void)d_test_setenv("DTEST_JOBS_THREADS",
+                        "beside");
+    (void)d_test_snapshot_redact("beside",
+                                 "BESIDE");
+    d_test_snapshot_redact_clear();
+
+    return true;
+}
+
+static const struct dj_test_case_spec
+dj_internal_tests_jobs_thread_rows[] =
+{
+    D_TEST_CASE(d_internal_tests_jobs_mark, "passes"),
+    D_TEST_CASE(d_internal_tests_jobs_mark, "passes"),
+    D_TEST_CASE(d_internal_tests_jobs_mark, "passes"),
+    D_TEST_CASE(d_internal_tests_jobs_mark, "passes"),
+    D_TEST_CASE(d_internal_tests_jobs_mark_fails, "fails"),
+    D_TEST_CASE_TAGS(d_internal_tests_jobs_mark_alone, "runs alone",
+                     "serial"),
+    D_TEST_CASE(d_internal_tests_jobs_mark_shares, "refused the environment")
+};
+
+static const struct dj_test_block_spec
+dj_internal_tests_jobs_thread_blocks[] =
+{
+    { "work", "tests in threads", dj_internal_tests_jobs_thread_rows, 7u,
+      NULL, NULL, NULL, NULL, NULL }
+};
+
+static const struct dj_test_module_spec
+dj_internal_tests_jobs_thread_module =
+{
+    "threads", "the inner module", dj_internal_tests_jobs_thread_blocks, 1u,
+    NULL, NULL, NULL
+};
+
+static const struct dj_test_module_spec* const
+dj_internal_tests_jobs_thread_modules[] =
+{
+    &dj_internal_tests_jobs_thread_module
+};
+
+/**
+ * @brief Runs the inner module of threads' tests with flags, the report to a
+ *        scratch file, and gives back what it wrote.
+ *
+ * @param[in]  _flags  the flags; `NULL` last.
+ * @param[out] _code   receives the run's exit code.
+ * @return the report, the caller's to free; or `NULL`.
+ */
+static char*
+d_internal_tests_jobs_threads_run(
+    const char* const* _flags,
+    int*               _code
+)
+{
+    char  path[512]   = {0};
+    char  output[600] = {0};
+    char* argv[16]    = {NULL};
+    int   argc        = 0;
+
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_jobs_threads.txt");
+    (void)snprintf(output,
+                   sizeof(output),
+                   "--output=%s",
+                   path);
+    argv[argc++] = "tests";
+    argv[argc++] = output;
+    argv[argc++] = "--color=never";
+    argv[argc++] = "--checks";
+
+    for (size_t i = 0; ( (_flags[i]) && (argc < 15) ); i++)
+    {
+        argv[argc++] = (char*)_flags[i];
+    }
+
+    *_code = d_test_run_modules(argc,
+                                argv,
+                                "threads",
+                                dj_internal_tests_jobs_thread_modules,
+                                1u);
+
+    char* const text = d_tests_test_suite_read_file(path);
+
+    (void)remove(path);
+
+    return text;
+}
+
+/**
+ * @brief Counts the different threads a report's notes say ran its tests,
+ *        and whether one of them is this one.
+ *
+ * @param[in]  _report  the report.
+ * @param[out] _here    receives whether this thread ran one.
+ * @return how many.
+ */
+static size_t
+d_internal_tests_jobs_threads(
+    const char* _report,
+    bool*       _here
+)
+{
+    char        seen[16][40];
+    char        mine[40] = {0};
+    size_t      count    = 0;
+    const char* at       = _report;
+
+    (void)snprintf(mine,
+                   sizeof(mine),
+                   "%p",
+                   (void*)&dj_internal_tests_jobs_here);
+    *_here = false;
+
+    // each note's thread, each once
+    while ( (at) &&
+            ( (at = strstr(at, "in thread ")) != NULL ) )
+    {
+        char   one[40] = {0};
+        size_t n       = 0;
+
+        at += 10;
+
+        while ( (at[n] != '\0')  &&
+                (at[n] != '.')   &&
+                (n + 1u < sizeof(one)) )
+        {
+            one[n] = at[n];
+            n++;
+        }
+
+        bool new_one = true;
+
+        for (size_t i = 0; i < count; i++)
+        {
+            new_one = ( (new_one) &&
+                        (strcmp(seen[i], one) != 0) );
+        }
+
+        if ( (new_one) &&
+             (count < 16u) )
+        {
+            memcpy(seen[count++],
+                   one,
+                   sizeof(one));
+        }
+
+        *_here = ( (*_here) ||
+                   (strcmp(one, mine) == 0) );
+    }
+
+    return count;
+}
+
+/*
+d_tests_test_suite_jobs_threads
+  Worker threads.
+  Tests the following:
+  - the verdicts are a run one at a time's: four passes, a failure, the
+    serial test's pass, and the refused test's failure, saying why for the
+    environment and the snapshot redactions; the exit code the same
+  - more than one thread ran the tests, none of them this one; each knew it
+    ran beside others, and the serial test that it ran alone
+  - as the tests end, the same counts
+  - a run that asks for leak checks takes worker processes, where they are
+    built, saying why; else one job, saying why
+  - under LeakSanitizer, which checks the whole process, a run that asks for
+    threads takes worker processes, where they are built, saying why; else
+    one job, saying why; and nothing else here is threads'
+*/
+bool
+d_tests_test_suite_jobs_threads(void)
+{
+    static const char* const one[]     = { "--filter=threads/work/mark", NULL };
+    static const char* const threads[] = { "--jobs=3", "--jobs-mode=thread",
+                                           NULL };
+    static const char* const ended[]   = { "--jobs=3", "--jobs-mode=thread",
+                                           "--jobs-report=ended", NULL };
+    static const char* const leaks[]   = { "--filter=threads/work/mark",
+                                           "--jobs=2", "--jobs-mode=thread",
+                                           "--leak-check", NULL };
+    int                      code      = 0;
+    bool                     here      = false;
+    char*                    report    = d_internal_tests_jobs_threads_run(
+                                             threads,
+                                             &code);
+
+    D_TEST_REQUIRE(report != NULL);
+
+    // under LeakSanitizer: worker processes, else one job, saying why
+    if (d_test_leak_checker() == D_TEST_LEAK_LSAN)
+    {
+        D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                                  (D_TEST_SUITE_HAS_JOBS)
+                                                      ? "jobs:    in worker "
+                                                        "processes: "
+                                                        "LeakSanitizer"
+                                                      : "jobs:    one at a "
+                                                        "time: "
+                                                        "LeakSanitizer"));
+        free(report);
+
+        return true;
+    }
+
+    D_TEST_EXPECT(code == D_TEST_SUITE_EXIT_FAILED);
+    D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                              "  tests:   7 (5 passed, 2 "
+                                              "failed"));
+    D_TEST_EXPECT( (d_tests_test_suite_contains(report,
+                                                "[PASS] d_internal_tests_jobs_"
+                                                "mark_alone"))   &&
+                   (d_tests_test_suite_contains(report,
+                                                "[FAIL] d_internal_tests_jobs_"
+                                                "mark_shares"))  &&
+                   (d_tests_test_suite_contains(report,
+                                                "it changes the environment, "
+                                                "which is the whole "
+                                                "process's"))    &&
+                   (d_tests_test_suite_contains(report,
+                                                "it adds a snapshot "
+                                                "redaction"))    &&
+                   (d_tests_test_suite_contains(report,
+                                                "it clears the snapshot "
+                                                "redactions")) );
+
+    // the threads: two at least, not this one
+    D_TEST_EXPECT(d_internal_tests_jobs_threads(report,
+                                                &here) >= 2u);
+    D_TEST_EXPECT(!here);
+    free(report);
+
+    // one at a time: this thread, no worker
+    report = d_internal_tests_jobs_threads_run(one,
+                                               &code);
+    D_TEST_REQUIRE(report != NULL);
+    D_TEST_EXPECT(code == D_TEST_SUITE_EXIT_FAILED);
+    free(report);
+
+    // as they end
+    report = d_internal_tests_jobs_threads_run(ended,
+                                               &code);
+    D_TEST_REQUIRE(report != NULL);
+    D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                              "  tests:   7 (5 passed, 2 "
+                                              "failed"));
+    free(report);
+
+    // leak checks: the whole process's
+    report = d_internal_tests_jobs_threads_run(leaks,
+                                               &code);
+    D_TEST_REQUIRE(report != NULL);
+    D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                              (D_TEST_SUITE_HAS_JOBS)
+                                                  ? "jobs:    in worker "
+                                                    "processes: leak checks"
+                                                  : "jobs:    one at a time: "
+                                                    "leak checks"));
+    free(report);
+
+    return true;
+}
+
+#else
+
+// the run needs worker threads, which this build has not got
+bool
+d_tests_test_suite_jobs_threads(void)
+{
+    D_TEST_SKIP("no worker threads in this build (D_CFG_TEST_JOBS_THREADS)");
+
+    return true;
+}
+
+
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS

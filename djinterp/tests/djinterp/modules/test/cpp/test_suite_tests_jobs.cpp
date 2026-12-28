@@ -107,6 +107,170 @@ tests_suite_jobs_cpp_options()
     return true;
 }
 
+#if D_INTERNAL_TEST_JOBS_ANY
+
+// the inner runs' helpers, for worker processes and worker threads
+//------------------------------------------------------------------------------
+
+/**
+ * @brief A test row.
+ *
+ * @param[in] _name   its name.
+ * @param[in] _fn     its function.
+ * @param[in] _limit  its limit; 0 for the run's.
+ * @param[in] _tags   its tags, or `nullptr`.
+ * @return the row.
+ */
+static ::djinterp::test::DTestSpec
+suite_inner_jobs_row(
+    const char*                    _name,
+    ::djinterp::test::DTestFnPtr   _fn,
+    unsigned long                  _limit = 0,
+    const char*                    _tags  = nullptr
+)
+{
+    ::djinterp::test::DTestSpec row;
+
+    row.name       = _name;
+    row.fn         = _fn;
+    row.timeout_ms = _limit;
+    row.tags       = _tags;
+
+    return row;
+}
+
+// DSuiteInnerJobsTold
+//   struct: what the listeners were told: every event a line (its kind, its
+// node's path, id and counts, a skip, an outcome, or a failed check's text
+// and line; times left out, as they differ run to run), and the tests'
+// ends, in the order they were told.
+struct DSuiteInnerJobsTold
+{
+    std::vector<std::string> events;
+    std::vector<std::string> ended;
+};
+
+/**
+ * @brief Keeps a line for an event the listeners were told.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _context  the record.
+ * @param[in] _payload  the event.
+ * @return D_TEST_VERDICT_PASS.
+ */
+static int
+suite_inner_jobs_listen(
+    void*                        _context,
+    const dj_test_event_payload* _payload
+)
+{
+    DSuiteInnerJobsTold* const told = static_cast<DSuiteInnerJobsTold*>(
+                                          _context);
+    std::string                line = std::to_string(_payload->kind) + " ";
+
+    // a failed check: its test, its text and its line
+    if (_payload->kind == D_TEST_EVENT_CHECK_FAILED)
+    {
+        const dj_test_suite_event_check* const check =
+            static_cast<const dj_test_suite_event_check*>(_payload->context);
+
+        line += std::string(check->node->name) + " " + check->text + " " +
+                std::to_string(check->line);
+        told->events.push_back(line);
+
+        return D_TEST_VERDICT_PASS;
+    }
+
+    const dj_test_suite_event_node* const node =
+        static_cast<const dj_test_suite_event_node*>(_payload->context);
+    const std::string                     path =
+        std::string((node->block != nullptr) ? node->block : "") + "/" +
+        node->name;
+
+    line += path + " " + std::to_string(node->id) + " " +
+            std::to_string(node->checks) + "/" +
+            std::to_string(node->checks_failed) +
+            ((node->skipped) ? " skipped" : "") +
+            ((node->not_run) ? " not run" : "") + " " +
+            std::to_string(node->outcome);
+    told->events.push_back(line);
+
+    if (_payload->kind == D_TEST_EVENT_TEST_END)
+    {
+        told->ended.push_back(path);
+    }
+
+    return D_TEST_VERDICT_PASS;
+}
+
+/**
+ * @brief Runs a module with the options given, its listeners recording what
+ *        they are told.
+ *
+ * @param[in]  _module  the module.
+ * @param[in]  _opts    the options.
+ * @param[out] _told    what the listeners were told.
+ * @return its runs.
+ */
+static ::djinterp::test::DModuleRun
+suite_inner_jobs_run_module(
+    const ::djinterp::test::DModuleSpec&    _module,
+    const ::djinterp::test::DTestOptionSet& _opts,
+    DSuiteInnerJobsTold&                    _told
+)
+{
+    ::djinterp::test::DTestListeners  listeners;
+    ::djinterp::test::DTestRunControl control;
+
+    // every node's event and every failed check's: the kinds a run tells,
+    // each with its node as the context, or a failed check
+    for (int kind = D_TEST_EVENT_MODULE_START;
+         kind <= D_TEST_EVENT_CHECK_FAILED;
+         ++kind)
+    {
+        if ( (kind <= D_TEST_EVENT_TEST_SKIPPED) ||
+             (kind == D_TEST_EVENT_CHECK_FAILED) )
+        {
+            (void)listeners.on(kind,
+                               &suite_inner_jobs_listen,
+                               &_told);
+        }
+    }
+
+    control.listeners = &listeners;
+
+    return ::djinterp::test::run_module_tests(_module,
+                                              _opts,
+                                              control);
+}
+
+/**
+ * @brief Whether a run said a line holding `_part`.
+ *
+ * @param[in] _run   the run.
+ * @param[in] _part  the text.
+ * @return `true` when a line holds it.
+ */
+static bool
+suite_inner_jobs_said(
+    const ::djinterp::test::DTestRun& _run,
+    const std::string&                _part
+)
+{
+    for (const std::string& line : _run.said)
+    {
+        if (line.find(_part) != std::string::npos)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+#endif  // D_INTERNAL_TEST_JOBS_ANY
+
 #if D_TEST_SUITE_HAS_JOBS
 #if !defined(_WIN32)
 
@@ -197,33 +361,6 @@ suite_inner_jobs_hangs()
 }
 
 /**
- * @brief A test row.
- *
- * @param[in] _name   its name.
- * @param[in] _fn     its function.
- * @param[in] _limit  its limit; 0 for the run's.
- * @param[in] _tags   its tags, or `nullptr`.
- * @return the row.
- */
-static ::djinterp::test::DTestSpec
-suite_inner_jobs_row(
-    const char*                    _name,
-    ::djinterp::test::DTestFnPtr   _fn,
-    unsigned long                  _limit = 0,
-    const char*                    _tags  = nullptr
-)
-{
-    ::djinterp::test::DTestSpec row;
-
-    row.name       = _name;
-    row.fn         = _fn;
-    row.timeout_ms = _limit;
-    row.tags       = _tags;
-
-    return row;
-}
-
-/**
  * @brief The inner module: a block of work (passes, a failure, a skip and a
  *        serial test), one of lost tests (a crash, a hang past its limit,
  *        and a pass), and one whose teardown fails.
@@ -276,74 +413,8 @@ suite_inner_jobs_module()
     return module;
 }
 
-// DSuiteInnerJobsTold
-//   struct: what the listeners were told: every event a line (its kind, its
-// node's path, id and counts, a skip, an outcome, or a failed check's text
-// and line; times left out, as they differ run to run), and the tests'
-// ends, in the order they were told.
-struct DSuiteInnerJobsTold
-{
-    std::vector<std::string> events;
-    std::vector<std::string> ended;
-};
-
 /**
- * @brief Keeps a line for an event the listeners were told.
- *
- * @warning Allocates.
- *
- * @param[in] _context  the record.
- * @param[in] _payload  the event.
- * @return D_TEST_VERDICT_PASS.
- */
-static int
-suite_inner_jobs_listen(
-    void*                        _context,
-    const dj_test_event_payload* _payload
-)
-{
-    DSuiteInnerJobsTold* const told = static_cast<DSuiteInnerJobsTold*>(
-                                          _context);
-    std::string                line = std::to_string(_payload->kind) + " ";
-
-    // a failed check: its test, its text and its line
-    if (_payload->kind == D_TEST_EVENT_CHECK_FAILED)
-    {
-        const dj_test_suite_event_check* const check =
-            static_cast<const dj_test_suite_event_check*>(_payload->context);
-
-        line += std::string(check->node->name) + " " + check->text + " " +
-                std::to_string(check->line);
-        told->events.push_back(line);
-
-        return D_TEST_VERDICT_PASS;
-    }
-
-    const dj_test_suite_event_node* const node =
-        static_cast<const dj_test_suite_event_node*>(_payload->context);
-    const std::string                     path =
-        std::string((node->block != nullptr) ? node->block : "") + "/" +
-        node->name;
-
-    line += path + " " + std::to_string(node->id) + " " +
-            std::to_string(node->checks) + "/" +
-            std::to_string(node->checks_failed) +
-            ((node->skipped) ? " skipped" : "") +
-            ((node->not_run) ? " not run" : "") + " " +
-            std::to_string(node->outcome);
-    told->events.push_back(line);
-
-    if (_payload->kind == D_TEST_EVENT_TEST_END)
-    {
-        told->ended.push_back(path);
-    }
-
-    return D_TEST_VERDICT_PASS;
-}
-
-/**
- * @brief Runs the inner module with the options given, its listeners
- *        recording the order its tests end in.
+ * @brief Runs the inner module with the options given.
  *
  * @param[in]  _opts  the options.
  * @param[out] _told  what the listeners were told.
@@ -357,53 +428,10 @@ suite_inner_jobs_run(
 {
     static const ::djinterp::test::DModuleSpec module =
         suite_inner_jobs_module();
-    ::djinterp::test::DTestListeners           listeners;
-    ::djinterp::test::DTestRunControl          control;
 
-    // every node's event and every failed check's: the kinds a run tells,
-    // each with its node as the context, or a failed check
-    for (int kind = D_TEST_EVENT_MODULE_START;
-         kind <= D_TEST_EVENT_CHECK_FAILED;
-         ++kind)
-    {
-        if ( (kind <= D_TEST_EVENT_TEST_SKIPPED) ||
-             (kind == D_TEST_EVENT_CHECK_FAILED) )
-        {
-            (void)listeners.on(kind,
-                               &suite_inner_jobs_listen,
-                               &_told);
-        }
-    }
-
-    control.listeners = &listeners;
-
-    return ::djinterp::test::run_module_tests(module,
-                                              _opts,
-                                              control);
-}
-
-/**
- * @brief Whether a run said a line holding `_part`.
- *
- * @param[in] _run   the run.
- * @param[in] _part  the text.
- * @return `true` when a line holds it.
- */
-static bool
-suite_inner_jobs_said(
-    const ::djinterp::test::DTestRun& _run,
-    const std::string&                _part
-)
-{
-    for (const std::string& line : _run.said)
-    {
-        if (line.find(_part) != std::string::npos)
-        {
-            return true;
-        }
-    }
-
-    return false;
+    return suite_inner_jobs_run_module(module,
+                                       _opts,
+                                       _told);
 }
 
 /**
@@ -642,6 +670,245 @@ tests_suite_jobs_cpp_child()
 }
 
 #endif  // D_TEST_SUITE_HAS_JOBS
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+
+// the inner tests, in threads
+//------------------------------------------------------------------------------
+
+// suite_inner_jobs_here
+//   variable: a byte each thread has of its own; its address, in a note,
+// says which thread ran a test.
+static thread_local char suite_inner_jobs_here = 0;
+
+// passes, saying which thread ran it, a worker thread beside others
+static bool
+suite_inner_jobs_mark()
+{
+    (void)D_TEST_NOTE("in thread %p.",
+                      static_cast<void*>(&suite_inner_jobs_here));
+    D_TEST_EXPECT(d_test_jobs_thread() == D_TEST_JOBS_BESIDE);
+
+    return true;
+}
+
+// fails, a check of its own
+static bool
+suite_inner_jobs_mark_fails()
+{
+    D_TEST_EXPECT(d_test_jobs_thread() == D_TEST_JOBS_NO_THREAD);
+
+    return true;
+}
+
+// a serial test: alone, and the environment its to change
+static bool
+suite_inner_jobs_mark_alone()
+{
+    D_TEST_EXPECT(d_test_jobs_thread() == D_TEST_JOBS_ALONE);
+    D_TEST_EXPECT(d_test_setenv("DTEST_JOBS_THREADS_CPP",
+                                "alone"));
+
+    return true;
+}
+
+// beside others: refused the environment, so it fails, saying why
+static bool
+suite_inner_jobs_mark_shares()
+{
+    (void)d_test_setenv("DTEST_JOBS_THREADS_CPP",
+                        "beside");
+
+    return true;
+}
+
+/**
+ * @brief The inner module of threads' tests: four that say their thread, a
+ *        failure, a serial test and one refused the environment.
+ *
+ * @return the module.
+ */
+static ::djinterp::test::DModuleSpec
+suite_inner_jobs_thread_module()
+{
+    ::djinterp::test::DBlockSpec  work;
+    ::djinterp::test::DModuleSpec module;
+
+    work.name  = "work";
+    work.tests = { suite_inner_jobs_row("mark1",
+                                        &suite_inner_jobs_mark),
+                   suite_inner_jobs_row("mark2",
+                                        &suite_inner_jobs_mark),
+                   suite_inner_jobs_row("mark3",
+                                        &suite_inner_jobs_mark),
+                   suite_inner_jobs_row("mark4",
+                                        &suite_inner_jobs_mark),
+                   suite_inner_jobs_row("fails",
+                                        &suite_inner_jobs_mark_fails),
+                   suite_inner_jobs_row("alone",
+                                        &suite_inner_jobs_mark_alone,
+                                        0,
+                                        D_TEST_JOBS_SERIAL),
+                   suite_inner_jobs_row("shares",
+                                        &suite_inner_jobs_mark_shares) };
+    module.name   = "threads";
+    module.blocks = { work };
+
+    return module;
+}
+
+/**
+ * @brief Checks that a run of the options takes worker processes where they
+ *        are built, else one job, saying why, in the words given.
+ *
+ * @param[in]  _opts  the options, asking for threads.
+ * @param[in]  _jobs  the jobs they ask for.
+ * @param[in]  _why   words the reason holds.
+ */
+static void
+suite_inner_jobs_moved(
+    const ::djinterp::test::DTestOptionSet& _opts,
+    std::size_t                             _jobs,
+    const char*                             _why
+)
+{
+    ::djinterp::test::DTestJobsMode mode =
+        ::djinterp::test::DTestJobsMode::automatic;
+    std::string why{};
+
+    D_TEST_EXPECT(::djinterp::test::internal::test_jobs_count(_opts,
+                                                              mode,
+                                                              why) ==
+                  ( (D_TEST_SUITE_HAS_JOBS) ? _jobs : 1u ));
+    D_TEST_EXPECT(why.find(_why) != std::string::npos);
+    D_TEST_EXPECT( (!D_TEST_SUITE_HAS_JOBS) ||
+                   (mode == ::djinterp::test::DTestJobsMode::pool) );
+
+    return;
+}
+
+/*
+tests_suite_jobs_cpp_threads
+  Worker threads under the C++ face's runner.
+  Tests the following:
+  - each verdict: four passes, a failure, the serial test's pass, and the
+    refused test's failure, saying why
+  - more than one thread ran the tests, none of them this one; each knew it
+    ran beside others, and the serial test that it ran alone
+  - the listeners are told the tests' ends in the run's order, as a run one
+    at a time tells them
+  - a run that asks for leak checks takes worker processes, where they are
+    built, saying why; else one job, saying why
+  - under LeakSanitizer, which checks the whole process, a run that asks for
+    threads takes worker processes, where they are built, saying why; else
+    one job, saying why; and nothing else here is threads'
+*/
+bool
+tests_suite_jobs_cpp_threads()
+{
+    using ::djinterp::test::DModuleRun;
+    using ::djinterp::test::DTestJobsMode;
+    using ::djinterp::test::DTestOptionSet;
+    using ::djinterp::test::DTestStatus;
+
+    static const ::djinterp::test::DModuleSpec module =
+        suite_inner_jobs_thread_module();
+    DTestOptionSet      opts = ::djinterp::test::default_test_options();
+    DSuiteInnerJobsTold serial_told{};
+    DSuiteInnerJobsTold thread_told{};
+
+    const DModuleRun one = suite_inner_jobs_run_module(module,
+                                                       opts,
+                                                       serial_told);
+
+    opts.jobs      = 3u;
+    opts.jobs_mode = DTestJobsMode::thread;
+
+    // under LeakSanitizer: worker processes, else one job, saying why
+    if (d_test_leak_checker() == D_TEST_LEAK_LSAN)
+    {
+        suite_inner_jobs_moved(opts,
+                               3u,
+                               "LeakSanitizer");
+
+        return true;
+    }
+
+    const DModuleRun threads = suite_inner_jobs_run_module(module,
+                                                           opts,
+                                                           thread_told);
+
+    D_TEST_REQUIRE( (one.blocks.size() == 1u)      &&
+                    (threads.blocks.size() == 1u)  &&
+                    (threads.blocks[0].size() == 7u) );
+
+    std::size_t i = 0;
+
+    // each verdict
+    for (i = 0; i < 4u; ++i)
+    {
+        D_TEST_EXPECT(threads.blocks[0][i].status == DTestStatus::passed);
+    }
+
+    D_TEST_EXPECT(threads.blocks[0][4].status == DTestStatus::failed);
+    D_TEST_EXPECT(threads.blocks[0][5].status == DTestStatus::passed);
+    D_TEST_EXPECT(threads.blocks[0][6].status == DTestStatus::failed);
+    D_TEST_EXPECT(suite_inner_jobs_said(threads.blocks[0][6],
+                                        "it changes the environment, which "
+                                        "is the whole process's"));
+
+    // the threads: two at least, not this one
+    std::set<std::string> seen{};
+    char                  mine[40] = {0};
+
+    (void)std::snprintf(mine,
+                        sizeof(mine),
+                        "%p",
+                        static_cast<void*>(&suite_inner_jobs_here));
+
+    for (const ::djinterp::test::DTestRun& run : threads.blocks[0])
+    {
+        for (const std::string& line : run.said)
+        {
+            const std::size_t at = line.find("in thread ");
+
+            if (at != std::string::npos)
+            {
+                seen.insert(line.substr(at + 10,
+                                        line.find('.', at + 10) -
+                                            (at + 10)));
+            }
+        }
+    }
+
+    D_TEST_EXPECT(seen.size() >= 2u);
+    D_TEST_EXPECT(seen.count(mine) == 0u);
+
+    // the tests' ends, in the run's order
+    D_TEST_EXPECT(thread_told.ended == serial_told.ended);
+    D_TEST_EXPECT(thread_told.ended.size() == 7u);
+
+    // leak checks: the whole process's
+    opts.leak_check = true;
+    suite_inner_jobs_moved(opts,
+                           3u,
+                           "leak checks");
+
+    return true;
+}
+
+#else
+
+// the run needs worker threads, which this build has not got
+bool
+tests_suite_jobs_cpp_threads()
+{
+    D_TEST_SKIP("no worker threads in this build (D_CFG_TEST_JOBS_THREADS)");
+
+    return true;
+}
+
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
 NS_END  // testing
 NS_END  // djinterp

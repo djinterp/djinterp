@@ -51,7 +51,7 @@
 * limits and whether the watchdog and isolation are built, listeners and hooks,
 * paused tests, array diffs, the debugger stop, kept temporary directories,
 * unchecked exception and ending checks, a run's jobs and whether worker
-* processes are built, and the test djin.
+* processes and threads are built, and the test djin.
 *
 *
 * requires:  C99   <--> C23, or
@@ -685,6 +685,19 @@
     #error "D_CFG_TEST_JOBS_PROCESSES must be 0 or 1"
 #endif
 
+// D_CFG_TEST_JOBS_THREADS
+//   brief: build worker threads for a run's jobs (1), or leave them out (0,
+// the default). They need c/sync's threads, as the watchdog does, and a
+// compiler that keeps a variable each thread's own (D_THREAD_LOCAL).
+#ifndef D_CFG_TEST_JOBS_THREADS
+    #define D_CFG_TEST_JOBS_THREADS 0
+#endif  // D_CFG_TEST_JOBS_THREADS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_JOBS_THREADS) < 0) ||                            \
+      (D_CFG_NORM(D_CFG_TEST_JOBS_THREADS) > 1) )
+    #error "D_CFG_TEST_JOBS_THREADS must be 0 or 1"
+#endif
+
 // D_CFG_TEST_FAKE_HISTORY
 //   brief: the calls a fake's argument and result histories keep
 // (test_fake.h). Default 50; 1 to 65536. Set once for every source.
@@ -949,6 +962,12 @@
 // only where fork exists.
 #define D_INTERNAL_TEST_SUITE_JOBS_PROCESSES                                   \
     D_CFG_NORM(D_CFG_TEST_JOBS_PROCESSES)
+
+// D_INTERNAL_TEST_SUITE_JOBS_THREADS
+//   brief: whether worker threads are asked for; test_suite.h builds them
+// only where the compiler keeps a variable each thread's own.
+#define D_INTERNAL_TEST_SUITE_JOBS_THREADS                                     \
+    D_CFG_NORM(D_CFG_TEST_JOBS_THREADS)
 
 // D_INTERNAL_TEST_SUITE_POLL_MS
 //   brief: the resolved wait between two looks.

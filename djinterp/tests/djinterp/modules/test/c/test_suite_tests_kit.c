@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_kit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -25,7 +25,7 @@
 
 // dj_internal_tests_kit_looks
 //   variable: how many times the counting predicate has been asked.
-static int dj_internal_tests_kit_looks = 0;
+static D_TESTS_TEST_SUITE_PER_THREAD int dj_internal_tests_kit_looks = 0;
 
 // holds from its third look on
 static bool

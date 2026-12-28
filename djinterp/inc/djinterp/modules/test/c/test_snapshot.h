@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/modules/test/c/test_snapshot.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -198,6 +198,9 @@ d_test_snapshot_path(
  * @param[in] _replacement  what replaces a match; copied; `NULL` for "".
  * @return `true` when kept; `false` for a `NULL` or empty pattern, no
  *         memory, or D_TEST_SNAPSHOT_RULES_MAX rules already.
+ *
+ * The rules are the whole process's: a worker thread's test beside others is
+ * refused them, and fails, saying why (test_jobs.h).
  */
 bool
 d_test_snapshot_redact(
@@ -206,7 +209,8 @@ d_test_snapshot_redact(
 );
 
 /**
- * @brief Forgets the rules d_test_snapshot_redact added.
+ * @brief Forgets the rules d_test_snapshot_redact added; refused, as it is,
+ *        to a worker thread's test beside others.
  */
 void
 d_test_snapshot_redact_clear(void);
@@ -239,6 +243,9 @@ d_test_snapshot_redacted(
  * @param[in] _template  the path's template, or `NULL` for the default; it
  *                       must outlive its use.
  * @param[in] _rules     the rules, or `NULL`; they must outlive their use.
+ *
+ * The defaults are the whole process's: a worker thread's test beside others
+ * is refused them, and fails, saying why (test_jobs.h).
  */
 void
 d_test_suite_set_snapshot_default(

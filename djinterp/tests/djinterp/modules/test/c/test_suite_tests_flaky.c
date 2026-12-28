@@ -28,7 +28,8 @@
 
 // dj_internal_tests_flaky_runs
 //   variable: each inner test's runs, and its hooks', since the run began.
-static unsigned dj_internal_tests_flaky_runs[6] = {0u};
+static D_TESTS_TEST_SUITE_PER_THREAD unsigned
+    dj_internal_tests_flaky_runs[6] = {0u};
 
 // fails on its first run, passes after
 static bool

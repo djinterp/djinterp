@@ -85,7 +85,7 @@ D_TEST_PRODUCT(dj_internal_tests_each_pairs_of, dj_internal_tests_each_parts);
 
 // dj_internal_tests_each_seen
 //   variable: the cases the inner tests ran, a bit each.
-static unsigned dj_internal_tests_each_seen = 0u;
+static D_TESTS_TEST_SUITE_PER_THREAD unsigned dj_internal_tests_each_seen = 0u;
 
 // adds each pair; the third case's sum is wrong
 static bool

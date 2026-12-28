@@ -27,19 +27,19 @@
 
 // dj_internal_tests_mem_ran
 //   variable: the inner tests that ran, by number, in the order they ran.
-static int dj_internal_tests_mem_ran[16];
+static D_TESTS_TEST_SUITE_PER_THREAD int dj_internal_tests_mem_ran[16];
 
 // dj_internal_tests_mem_count
 //   variable: how many have run.
-static size_t dj_internal_tests_mem_count = 0u;
+static D_TESTS_TEST_SUITE_PER_THREAD size_t dj_internal_tests_mem_count = 0u;
 
 // dj_internal_tests_mem_fail
 //   variable: whether a2 and b2 fail.
-static bool dj_internal_tests_mem_fail = false;
+static D_TESTS_TEST_SUITE_PER_THREAD bool dj_internal_tests_mem_fail = false;
 
 // dj_internal_tests_mem_flaky
 //   variable: how often a1 has run; it fails on its first run of a pair.
-static size_t dj_internal_tests_mem_flaky = 0u;
+static D_TESTS_TEST_SUITE_PER_THREAD size_t dj_internal_tests_mem_flaky = 0u;
 
 // says that inner test _n ran, passing unless it is told to fail
 static bool

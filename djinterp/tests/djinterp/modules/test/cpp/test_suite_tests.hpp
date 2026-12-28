@@ -318,6 +318,8 @@ bool tests_suite_jobs_cpp_pool();
 
 bool tests_suite_jobs_cpp_child();
 
+bool tests_suite_jobs_cpp_threads();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -540,7 +542,10 @@ suite_spec()
                                 "a pool: verdicts, crashes, limits, "
                                 "teardowns"),
                     D_TEST_CASE(tests_suite_jobs_cpp_child,
-                                "a child for each test, and a stop")
+                                "a child for each test, and a stop"),
+                    D_TEST_CASE(tests_suite_jobs_cpp_threads,
+                                "worker threads: verdicts, each thread's "
+                                "own, refusals")
                 }
             }
         }

@@ -508,9 +508,17 @@ struct dj_ostream;
 
 // 1.7.7
 // D_TEST_SUITE_HAS_JOB_THREADS
-//   constant: 1 when threads are built for a run's jobs (test_jobs.h); none
-// are yet, so a run that asks for them takes one job and says so.
-#define D_TEST_SUITE_HAS_JOB_THREADS  0
+//   constant: 1 when worker threads are built for a run's jobs (test_jobs.h):
+// asked for (D_CFG_TEST_JOBS_THREADS), where the compiler keeps a variable
+// each thread's own (D_THREAD_LOCAL), which keeps DTest's own state apart in
+// each. A build that sets the knob links c/sync's threads. Elsewhere a run
+// that asks for threads takes one job and says why.
+#if ( (D_INTERNAL_TEST_SUITE_JOBS_THREADS != 0) &&                            \
+      (D_THREAD_LOCAL_AVAILABLE) )
+    #define D_TEST_SUITE_HAS_JOB_THREADS  1
+#else
+    #define D_TEST_SUITE_HAS_JOB_THREADS  0
+#endif
 
 // 1.8    Hooks
 //------------------------------------------------------------------------------
@@ -1541,6 +1549,9 @@ d_test_suite_check_updated(
  *
  * @param[in] _update  the mode; it starts as D_CFG_TEST_UPDATE.
  * @return the mode it replaced, for the caller to give back.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
  */
 bool
 d_test_suite_set_update_default(
@@ -1554,6 +1565,9 @@ d_test_suite_set_update_default(
  * @param[in] _count  the count, held to 1 to 64; it starts as
  *                    D_CFG_TEST_ARRAY_DIFFS.
  * @return the count it replaced, for the caller to give back.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
  */
 size_t
 d_test_suite_set_array_diffs_default(
@@ -2078,6 +2092,9 @@ d_test_suite_check_array_at(
  * @param[in] _when  D_TEST_SUITE_BREAK_*; it starts as D_CFG_TEST_BREAK, and
  *                   any other value is D_TEST_SUITE_BREAK_NEVER.
  * @return the setting it replaced, for the caller to give back.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
  */
 int
 d_test_suite_set_break_default(

@@ -13,6 +13,21 @@
 * the default, takes the pool where the platform can fork; where it cannot,
 * the run takes one job and says so, since threads change what a test may
 * share, and are for a run that asks for them.
+*   In threads, DTest's own state is each thread's own: its suite, the test it
+* runs, where that test's checks go, its scopes and their directories, and
+* its stack of fixtures set up. What is the whole process's stays shared:
+* fakes, fixtures' values, captured output and ending checks, snapshot
+* redactions, the defaults a runner sets for checks made with no suite, the
+* environment and the working directory. A test that uses them is tagged
+* serial, and runs alone; a test beside others is refused them, and fails,
+* saying why (d_test_jobs_refuses). A run that asks for leak checks or
+* isolation, or runs under LeakSanitizer, takes worker processes where they
+* are built, else one job, and says why: LeakSanitizer checks a child
+* process, such as an ending check's, as a process of one thread, and would
+* count what the other threads hold as leaked. No one can kill a thread: a
+* test past its limit fails when it returns, or ends the run there where the
+* run keeps a watchdog, and a crash ends the run. Threads are built with
+* D_CFG_TEST_JOBS_THREADS, which needs c/sync's threads.
 *   Any test goes to any worker. A worker runs a module's and a block's
 * setup before the first test it takes from them, and their teardown when
 * it is done with them; each worker holds its own run fixtures; a test's
@@ -54,9 +69,10 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_TEST_JOBS, D_CFG_TEST_JOBS_MODE, D_CFG_TEST_JOBS_REPORT and
-* D_CFG_TEST_JOBS_ORDER, in modules/test/config/c/cfg_test_suite.h: the
-* options' defaults: 1, auto, ordered and longest.
+*   The D_CFG_TEST_JOBS family, in modules/test/config/c/cfg_test_suite.h:
+* the options' defaults (one job, auto, ordered, longest), and whether worker
+* processes (built by default) and worker threads (left out by default) are
+* built.
 *
 *
 * requires:  C99   <--> C23, or
@@ -77,10 +93,14 @@ TABLE OF CONTENTS
     3.  How they are told
     4.  The order they are handed out
     5.  D_TEST_JOBS_SERIAL
+    6.  A worker thread
 2.  FUNCTIONS
     ---------
     1.  d_test_cores
     2.  d_test_jobs
+    3.  d_test_jobs_thread
+    4.  d_test_jobs_thread_set
+    5.  d_test_jobs_refuses
 */
 
 #ifndef DJINTERP_C_TEST_JOBS_H
@@ -155,6 +175,23 @@ TABLE OF CONTENTS
 // alone.
 #define D_TEST_JOBS_SERIAL  "serial"
 
+// 1.6    A worker thread
+//------------------------------------------------------------------------------
+// D_TEST_JOBS_NO_THREAD
+//   constant: a thread that runs no job of a run's: every thread, until a
+// runner says otherwise.
+#define D_TEST_JOBS_NO_THREAD  0
+
+// D_TEST_JOBS_BESIDE
+//   constant: a worker thread whose test runs beside others: the process's
+// things are refused it.
+#define D_TEST_JOBS_BESIDE     1
+
+// D_TEST_JOBS_ALONE
+//   constant: a worker thread whose test runs alone (serial): the process's
+// things are its to use.
+#define D_TEST_JOBS_ALONE      2
+
 
 //==============================================================================
 // 2.  FUNCTIONS
@@ -176,6 +213,42 @@ size_t d_test_jobs(const struct dj_test_suite_options* _options,
                    int*                                _mode,
                    char*                               _why,
                    size_t                              _size);
+
+// 2.3    d_test_jobs_thread
+//------------------------------------------------------------------------------
+/**
+ * @brief Says what the calling thread is to a run's jobs.
+ *
+ * @return D_TEST_JOBS_NO_THREAD, D_TEST_JOBS_BESIDE or D_TEST_JOBS_ALONE.
+ */
+int d_test_jobs_thread(void);
+
+// 2.4    d_test_jobs_thread_set
+//------------------------------------------------------------------------------
+/**
+ * @brief Says what the calling thread is to a run's jobs: a runner's worker
+ *        thread says so as it starts, and for each test whether it runs
+ *        alone; NO_THREAD as it ends. Where worker threads are not built,
+ *        the one value is every thread's.
+ *
+ * @param[in] _how  D_TEST_JOBS_NO_THREAD, D_TEST_JOBS_BESIDE or
+ *                  D_TEST_JOBS_ALONE.
+ * @return what it was.
+ */
+int d_test_jobs_thread_set(int _how);
+
+// 2.5    d_test_jobs_refuses
+//------------------------------------------------------------------------------
+/**
+ * @brief Refuses the running test a thing that is the whole process's, in a
+ *        worker thread whose test runs beside others: the test fails, the
+ *        failure naming `_what` and the serial tag. Anywhere else nothing
+ *        is refused.
+ *
+ * @param[in] _what  what the test does, as "it calls a fake".
+ * @return `true` when it was refused.
+ */
+bool d_test_jobs_refuses(const char* _what);
 
 D_EXTERN_C_END
 

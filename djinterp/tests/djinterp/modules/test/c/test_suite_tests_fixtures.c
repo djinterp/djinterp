@@ -68,11 +68,20 @@ d_tests_test_suite_scratch(void)
 #endif  // _MSC_VER
 }
 
+#if D_TEST_SUITE_HAS_JOB_THREADS
+// dj_internal_tests_test_suite_here
+//   variable: a byte each thread has of its own, whose address keeps apart
+// the scratch names of tests in worker threads beside each other.
+static D_THREAD_LOCAL char dj_internal_tests_test_suite_here = 0;
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
 /*
 d_tests_test_suite_path
   Where a run's tests can run in worker processes, two tests that write a
 file of the same name may run at once, one in each; led by the process's
-id, the names keep apart. A worker runs its tests one at a time.
+id, the names keep apart. A worker runs its tests one at a time. Worker
+threads share the process's id, so a worker thread's names take its own
+mark too.
 */
 int
 d_tests_test_suite_path(
@@ -82,6 +91,20 @@ d_tests_test_suite_path(
 )
 {
     const long pid = D_TESTS_TEST_SUITE_PID();
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+    // a worker thread's, apart from the threads beside it
+    if (d_test_jobs_thread() != D_TEST_JOBS_NO_THREAD)
+    {
+        return snprintf(_path,
+                        _size,
+                        "%s/%ld_%p_%s",
+                        D_TESTS_TEST_SUITE_SCRATCH_DIR,
+                        pid,
+                        (void*)&dj_internal_tests_test_suite_here,
+                        _name);
+    }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
 
     return (pid != 0) ? snprintf(_path,
                                  _size,

@@ -3421,8 +3421,8 @@ face's runner asks the same probes the same way. The probes are not
 thread-safe: a test's threads leave the asking to it.</p>
 <h3 id="1226-jobs-tests-side-by-side">12.26 Jobs: tests side by side</h3>
 <p><code>test_jobs.h</code>, which <code>test_suite.h</code> includes,
-runs a run's spec tests side by side, in worker processes, and reports
-them as one run.</p>
+runs a run's spec tests side by side, in worker processes or worker
+threads, and reports them as one run.</p>
 <pre><code>./my_tests --jobs=auto
 ./my_tests --jobs=4 --jobs-mode=child --jobs-report=ended
 
@@ -3448,8 +3448,8 @@ once, each handed a test at a time; <code>child</code>
 (<code>D_TEST_JOBS_CHILD</code>), a process for each test, N at a time,
 which costs a fork and its module's and block's hooks for every test;
 <code>thread</code> (<code>D_TEST_JOBS_THREAD</code>), threads of the one
-process, which no build has yet, so such a run takes one job and says so;
-and <code>auto</code>, the default, a pool where the platform can fork.
+process, where the build has them (below); and <code>auto</code>, the
+default, a pool where the platform can fork.
 Worker processes are built on a system that forks: the Unix, Apple and
 BSD systems, and Android (<code>D_TEST_SUITE_HAS_JOBS</code>;
 <code>D_CFG_TEST_JOBS_PROCESSES</code> 0 leaves them out). On Windows and
@@ -3490,9 +3490,10 @@ module's or block's setup made in a worker is the first test's that
 worker ran under it.</p>
 <p><strong>Limits, crashes and stops.</strong> A worker tells the run
 when its test's function, and each attempt of it, starts and returns, so
-a test past its limit is killed with its worker (<code>timed out: killed
-at its N ms limit</code>), and a crash ends one test (<code>crashed:
-signal N</code>); a new worker takes the next. A worker that cannot be
+a test past its limit is killed with its worker process (<code>timed out:
+killed at its N ms limit</code>), and a crash ends one test
+(<code>crashed: signal N</code>); a new worker takes the next. A worker
+thread's are below. A worker that cannot be
 started leaves its tests to the others, and a test none could take
 fails (<code>no worker could be started for it</code>). A stop
 (<code>--stop-on-failure</code>, <code>--max-failures</code>, or a test
@@ -3519,6 +3520,42 @@ worker just after the fork and <code>d_test_scope_worker_end</code> at its
 end, <code>d_test_scope_worker_lost</code> in the parent when a worker is
 gone, and <code>d_test_scope_workers_ended</code> once they all are
 (<code>test_scope.h</code>).</p>
+<p><strong>Threads.</strong> A build that sets
+<code>D_CFG_TEST_JOBS_THREADS</code> to 1 (0 by default) links c/sync's
+threads, as the watchdog's build does, and has worker threads where its
+compiler can give each thread a variable of its own
+(<code>D_THREAD_LOCAL</code>); <code>D_TEST_SUITE_HAS_JOB_THREADS</code>
+says whether it has them. Elsewhere a run that asks for threads takes one
+job and says why. In threads, DTest's own state is each thread's own: its
+suite, the test it runs, where that test's checks go, its scopes and
+their directories (a worker thread's own is <code>t</code> and its
+number, in the run's), and its stack of fixtures set up. What is the
+whole process's stays shared: fakes, fixtures' values, captured output
+and ending checks, snapshot redactions, the defaults a runner sets for
+checks made with no suite, the environment and the working directory. A
+test that uses them is tagged <code>serial</code>, and runs alone; a test
+beside others is refused them, and fails, saying why (<code>it changes
+the environment, which is the whole process's: in a run of worker
+threads, a test that does so is tagged serial</code>). Probes are asked
+one thread at a time. A run that asks for leak checks or isolation, or
+runs under LeakSanitizer, takes worker processes where they are built
+(<code>jobs:    in worker processes: leak checks count the whole
+process</code>), else one job, and says why: LeakSanitizer checks a child
+process, such as an ending check's, as a process of one thread, and would
+count what the other threads hold as leaked. No one can kill a thread: a
+test past its limit fails when it returns, as in the <code>after</code>
+mode, or, in the <code>watchdog</code> mode, ends the run as the watchdog
+does (12.8); a crash ends the run. A test's own counters, kept in a
+static, count apart in threads only if they are a thread's own too. Both
+faces' runners run them, the C++ face's in <code>std::thread</code>s; a
+runner of its own that starts worker threads says what each is
+(<code>d_test_jobs_thread_set</code> with
+<code>D_TEST_JOBS_BESIDE</code>, or <code>D_TEST_JOBS_ALONE</code> for a
+serial test; <code>d_test_jobs_thread</code> reads it), and gives each a
+directory of its own with <code>d_test_scope_run_dir</code>,
+<code>d_test_scope_thread_begin</code> and
+<code>d_test_scope_thread_end</code>; <code>d_test_jobs_refuses</code> is
+the refusal the process's things make.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3836,7 +3873,15 @@ Added 2027-01-01 (12.26), with the C++ face's jobs:
 <code>test_scope.h</code>'s <code>d_test_scope_worker_begin</code>,
 <code>d_test_scope_worker_end</code>,
 <code>d_test_scope_worker_lost</code> and
-<code>d_test_scope_workers_ended</code>.</p>
+<code>d_test_scope_workers_ended</code>.
+Added 2027-01-01 (12.26), by the owner's ruling of 2026-12-24 on worker
+threads: <code>test_jobs.h</code>'s <code>D_TEST_JOBS_NO_THREAD</code>,
+<code>_BESIDE</code> and <code>_ALONE</code>,
+<code>d_test_jobs_thread</code>, <code>d_test_jobs_thread_set</code> and
+<code>d_test_jobs_refuses</code>; <code>test_scope.h</code>'s
+<code>d_test_scope_run_dir</code>, <code>d_test_scope_thread_begin</code>
+and <code>d_test_scope_thread_end</code>; and
+<code>D_CFG_TEST_JOBS_THREADS</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
