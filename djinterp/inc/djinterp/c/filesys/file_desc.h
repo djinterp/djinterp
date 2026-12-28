@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/filesys/file_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -55,8 +55,16 @@ TABLE OF CONTENTS
 // std
 #include <stdio.h>  // FILE
 // djinterp
-#include "./file_common.h"                         // foundation, D_EXTERN_C_*
-#include "../../config/c/filesys/cfg_file_desc.h"  // module configuration
+#include "../djinterp.h"                             // framework root
+#include "./file_common.h"                           // foundation
+#include "../../config/c/filesys/cfg_file_desc.h"    // module configuration
+#include "../../config/cfg_common.h"                 // D_CFG_IS_ON
+#include "../../config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+#if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) ||                                   \
+      (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )
+    // platform
+    #include <fcntl.h>  // O_RDONLY, O_CREAT: the flags d_file_open takes
+#endif
 
 
 D_EXTERN_C_BEGIN

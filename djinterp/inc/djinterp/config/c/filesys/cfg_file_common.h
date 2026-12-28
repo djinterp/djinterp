@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/config/c/filesys/cfg_file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -160,6 +160,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_CONFIG_C_FILESYS_CFG_FILE_COMMON_H
 #define DJINTERP_CONFIG_C_FILESYS_CFG_FILE_COMMON_H 1
 
+// std
+#include <stdlib.h>  // malloc, realloc, free: the allocation knobs' defaults
 // djinterp
 #include "../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_NORM, D_CFG_TESTING
 #include "../../../env/env.h"  // D_ENV_* platform detection

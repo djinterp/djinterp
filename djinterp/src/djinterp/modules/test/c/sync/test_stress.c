@@ -34,6 +34,8 @@
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent.h"  // the run
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"      // dj_test_worker_fn
 #include "../../../../../../inc/djinterp/c/util/dhash.h"                     // d_hash_splitmix64_next
+#include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent_options.h"  // dj_test_concurrent_options
+#include "../../../../../../inc/djinterp/modules/test/c/sync/test_stress_options.h"  // dj_test_stress_options
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
 

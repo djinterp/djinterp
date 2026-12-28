@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/filesys/file_open.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_open.h"  // corresponding header
 // std
@@ -29,6 +29,14 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_open.h"  // D_INTERNAL_FILE_OPEN_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_WIN32
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // windows
+    #include <fcntl.h>  // _O_BINARY, _O_TEXT
+    #include <io.h>     // _setmode
+    #include <share.h>  // _SH_DENYRW, _SH_DENYWR, _SH_DENYNO, for _fsopen
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)

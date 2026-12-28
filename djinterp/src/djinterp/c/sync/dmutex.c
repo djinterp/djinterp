@@ -18,7 +18,28 @@
 #include "../../../../inc/djinterp/c/sync/dmutex.h"  // corresponding header
 
 // std
+#include <errno.h>   // EBUSY, ETIMEDOUT
 #include <stdlib.h>  // free, malloc
+#include <time.h>    // struct timespec, and POSIX's clock_gettime, nanosleep
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
+#if D_MUTEX_HAS_C11_THREADS
+    // std
+    #include <threads.h>  // mtx_lock, cnd_timedwait, thrd_create, call_once
+#endif  // D_MUTEX_HAS_C11_THREADS
+#if D_MUTEX_HAS_PTHREAD
+    // posix
+    #include <pthread.h>  // pthread_mutex_lock, pthread_cond_timedwait
+    #include <sched.h>    // sched_yield
+    #include <unistd.h>   // sysconf, _SC_NPROCESSORS_ONLN, _POSIX_TIMEOUTS
+#endif  // D_MUTEX_HAS_PTHREAD
+#if D_MUTEX_HAS_WINDOWS_THREADS
+    // djinterp
+    #include "../../../../inc/djinterp/c/sync/sync_windows.h"  // <windows.h> lean
+    // windows
+    #include <process.h>  // _beginthreadex, _endthreadex
+    #include <windows.h>  // AcquireSRWLockExclusive, SleepConditionVariableSRW
+#endif  // D_MUTEX_HAS_WINDOWS_THREADS
 
 
 // D_INTERNAL_MUTEX_HAS_TIMEOUTS

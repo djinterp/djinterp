@@ -29,6 +29,13 @@
 // djinterp
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_*
 #include "../../../../inc/djinterp/c/text/unicode/utf.h"                // text's codec
+#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_NORM
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <windows.h>  // CreateFileW, GetFileInformationByHandleEx
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 //==============================================================================

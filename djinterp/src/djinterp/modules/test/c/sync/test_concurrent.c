@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_concurrent.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent.h"  // corresponding header
@@ -32,6 +32,7 @@
 #include "../../../../../../inc/djinterp/c/sync/dcoord.h"                // dj_start_line
 #include "../../../../../../inc/djinterp/c/util/timer/timer.h"           // d_clock_ns
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"  // the group
+#include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent_options.h"  // dj_test_concurrent_options
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
 

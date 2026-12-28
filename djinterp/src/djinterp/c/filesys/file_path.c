@@ -29,6 +29,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_path.h"  // D_INTERNAL_FILE_PATH_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
 
 
 //==============================================================================

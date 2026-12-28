@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/filesys/file_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"  // corresponding header
 // std
@@ -27,6 +27,22 @@
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_desc.h"  // D_INTERNAL_FILE_DESC_*
 #include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>      // open, fcntl, O_CLOEXEC, F_DUPFD_CLOEXEC
+    #include <sys/ioctl.h>  // ioctl, TIOCGWINSZ, struct winsize
+    #include <unistd.h>     // close, dup, dup2, isatty
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <fcntl.h>    // _O_BINARY, _O_NOINHERIT, _O_U8TEXT
+    #include <io.h>       // _open, _wopen, _get_osfhandle, _dup, _close
+    #include <windows.h>  // GetFileType, SetHandleInformation, GetConsoleMode
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
@@ -41,12 +57,6 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 //   constant: the widest COLUMNS taken, as the argument parser and the command
 // line kit took it; a wider value is no width.
 #define D_INTERNAL_DESC_COLUMNS_MAX  10000u
-
-#if ( (!D_FILE_BACKEND_IS_STDC)  &&                                            \
-      (!D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )
-    // std
-    #include <sys/ioctl.h>  // ioctl, TIOCGWINSZ, struct winsize
-#endif
 
 #if !D_FILE_BACKEND_IS_STDC
 

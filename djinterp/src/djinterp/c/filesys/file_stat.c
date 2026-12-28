@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/filesys/file_stat.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"  // corresponding header
 // std
@@ -33,18 +33,35 @@
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_stat.h"  // D_INTERNAL_FILE_STAT_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
                                                      // uint32_t, uint64_t,
                                                      // INT32_MAX, UINT32_MAX
-// posix
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>     // AT_FDCWD, AT_SYMLINK_NOFOLLOW, for statx
+    #include <sys/stat.h>  // stat, lstat, fstat, chmod, S_ISDIR, statx
+    #include <unistd.h>    // access, F_OK, R_OK, W_OK, X_OK
+#endif  // D_CFG_FILE_HAS_POSIX
 #if (D_INTERNAL_FILE_STAT_STATX == 1)
+    // posix
     // makedev lives here on glibc. <sys/stat.h> only ever dragged it in
     // implicitly, and stopped doing so in 2.28 - the same release that added
     // statx - so a build new enough to have statx is exactly one that needs
     // this include.
     #include <sys/sysmacros.h>  // makedev
 #endif
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <io.h>         // _access, _waccess, _chmod, _wchmod
+    #include <sys/types.h>  // what <sys/stat.h> needs ahead of it
+    #include <sys/stat.h>   // _stat64, _wstat64, _fstat64
+    #include <windows.h>    // GetFileInformationByHandle, FILETIME
+#endif  // D_CFG_FILE_HAS_WIN32
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;

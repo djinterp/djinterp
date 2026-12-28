@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/filesys/file_pipe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_pipe.h"  // corresponding header
 // std
@@ -23,12 +23,14 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_pipe.h"  // D_INTERNAL_FILE_PIPE_*
-// posix
-#if ( (D_INTERNAL_FILE_HAS_PIPES == 1) &&                                      \
-      (!D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>     // fcntl, F_GETFD, F_SETFD, FD_CLOEXEC
     #include <sys/wait.h>  // the status tests: WIFEXITED, WEXITSTATUS,
                            // WIFSIGNALED, WTERMSIG
-#endif
+#endif  // D_CFG_FILE_HAS_POSIX
 
 #if (D_INTERNAL_FILE_HAS_PIPES == 1)
 

@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/filesys/file_stat.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -68,9 +68,12 @@ TABLE OF CONTENTS
 // std
 #include <stdio.h>   // FILE
 // djinterp
-#include "./file_common.h"                         // foundation, dj_stat32_t,
-                                                   // dj_stat64_t
-#include "../../config/c/filesys/cfg_file_stat.h"  // module configuration
+#include "../djinterp.h"                             // framework root
+#include "./file_common.h"                           // foundation, dj_stat32_t,
+                                                     // dj_stat64_t
+#include "../../config/c/filesys/cfg_file_stat.h"    // module configuration
+#include "../../config/c/filesys/cfg_file_common.h"  // D_FILE_64_IS_AVAILABLE,
+                                                     // D_FILE_WIDTH
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t
 

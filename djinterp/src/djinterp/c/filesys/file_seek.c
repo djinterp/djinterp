@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/filesys/file_seek.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_seek.h"  // corresponding header
 // std
@@ -28,8 +28,18 @@
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_descriptor_stream
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_seek.h"  // D_INTERNAL_FILE_SEEK_FLUSH
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // INT32_MAX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <unistd.h>  // ftruncate, off_t
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // windows
+    #include <io.h>  // _chsize_s
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)

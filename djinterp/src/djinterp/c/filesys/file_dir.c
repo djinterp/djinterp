@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/filesys/file_dir.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // corresponding header
 // std
@@ -33,20 +33,32 @@
 #include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // free, realpath
 #include <string.h>  // memcpy, memmove, memset, strlen
-#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
-    #include <fcntl.h>     // openat, O_DIRECTORY, O_NOFOLLOW, O_CLOEXEC
-    #include <sys/stat.h>  // fstatat, S_ISLNK
-    #include <unistd.h>    // unlinkat, close
-#endif
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*, d_internal_file_alloc
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
 #include "../../../../inc/djinterp/c/filesys/file_ops.h"     // d_file_unlink
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_nofollow64, d_dir_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_dir.h"  // D_INTERNAL_FILE_DIR_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                      // uint64_t, UINT32_MAX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <dirent.h>    // DIR, fdopendir, readdir, closedir, DT_*
+    #include <fcntl.h>     // open, openat, O_DIRECTORY, O_NOFOLLOW, AT_*
+    #include <sys/stat.h>  // mkdir, fstatat, S_ISDIR, S_ISLNK
+    #include <unistd.h>    // rmdir, unlinkat, getcwd, chdir, close
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <direct.h>   // _wmkdir, _wrmdir, _wgetcwd, _wchdir
+    #include <windows.h>  // FindFirstFileW, GetFullPathNameW, CreateFileW
+#endif  // D_CFG_FILE_HAS_WIN32
+
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;

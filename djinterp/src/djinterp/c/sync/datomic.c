@@ -11,9 +11,23 @@
 * path:      /src/djinterp/c/sync/datomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/datomic.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
+// djinterp
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#if D_ATOMIC_USE_STDATOMIC
+    // std
+    #include <stdatomic.h>  // atomic_load_explicit, atomic_compare_exchange_*
+#elif D_ATOMIC_USE_WINDOWS
+    // djinterp
+    #include "../../../../inc/djinterp/c/sync/sync_windows.h"  // <windows.h> lean
+    // windows
+    #include <intrin.h>   // _InterlockedExchange8, _InterlockedAnd8
+    #include <windows.h>  // InterlockedCompareExchange64, MemoryBarrier
+#endif  // D_ATOMIC_USE_STDATOMIC
 
 
 //==============================================================================

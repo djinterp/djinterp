@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/c/memory/dmemory_tests_special.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free, malloc
+#include <string.h>  // memset
 // djinterp
 #include "./dmemory_tests.h"
 

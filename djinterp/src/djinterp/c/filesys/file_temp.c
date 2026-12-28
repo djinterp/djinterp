@@ -35,9 +35,25 @@
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_temp.h"  // D_INTERNAL_FILE_TEMP_*
 #include "../../../../inc/djinterp/c/util/dhash.h"           // d_hash_splitmix64_next
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+#include "../../../../inc/djinterp/env/env.h"  // D_ENV_COMPILER_MSVC_FAMILY
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, uintptr_t,
                                                      // UINT64_C
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>   // O_CREAT, O_EXCL, O_RDWR
+    #include <unistd.h>  // getpid
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <fcntl.h>    // O_CREAT, O_EXCL, O_RDWR
+    #include <windows.h>  // GetTempPathW, QueryPerformanceCounter
+#endif  // D_CFG_FILE_HAS_WIN32
+
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;

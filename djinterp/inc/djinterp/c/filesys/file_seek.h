@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/filesys/file_seek.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -54,9 +54,12 @@ TABLE OF CONTENTS
 // std
 #include <stdio.h>  // FILE, and the whences SEEK_SET, SEEK_CUR, SEEK_END
 // djinterp
-#include "./file_common.h"                         // foundation, dj_off32_t,
-                                                   // dj_off64_t
-#include "../../config/c/filesys/cfg_file_seek.h"  // module configuration
+#include "../djinterp.h"                             // framework root
+#include "./file_common.h"                           // foundation, dj_off32_t,
+                                                     // dj_off64_t
+#include "../../config/c/filesys/cfg_file_seek.h"    // module configuration
+#include "../../config/c/filesys/cfg_file_common.h"  // D_FILE_64_IS_AVAILABLE,
+                                                     // D_FILE_WIDTH
 
 
 D_EXTERN_C_BEGIN

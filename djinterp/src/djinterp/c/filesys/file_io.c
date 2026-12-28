@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/filesys/file_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_io.h"  // corresponding header
 // std
@@ -31,6 +31,7 @@
 #include <stdio.h>   // FILE, fread, fwrite, fseek, ftell, rename, remove
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
+#include "../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*, d_internal_file_alloc
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_open, d_file_close_fd
 #include "../../../../inc/djinterp/c/filesys/file_open.h"    // d_file_open_stream, d_file_close_stream
@@ -40,8 +41,21 @@
 #include "../../../../inc/djinterp/c/filesys/file_sync.h"    // d_internal_file_sync_raw
 #include "../../../../inc/djinterp/c/filesys/file_temp.h"    // d_internal_file_temp_create
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_INTERNAL_FILE_READ_*, _WRITE_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON, D_CFG_IS_OFF
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>     // O_CREAT, O_TRUNC, posix_fadvise, posix_fallocate
+    #include <sys/stat.h>  // S_ISREG
+    #include <unistd.h>    // read, write, pread, pwrite
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // windows
+    #include <fcntl.h>  // O_CREAT, O_TRUNC, O_APPEND
+    #include <io.h>     // _read, _write, _lseeki64
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)

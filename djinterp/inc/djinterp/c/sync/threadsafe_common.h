@@ -56,8 +56,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_SYNC_THREADSAFE_COMMON_H 1
 
 // djinterp
-#include "./datomic.h"  // dj_atomic_uint32, D_MEMORY_ORDER_*
-#include "./dmutex.h"   // D_MUTEX_SUCCESS, D_MUTEX_BUSY
+#include "../djinterp.h"  // framework root
+#include "./datomic.h"    // dj_atomic_uint32, D_MEMORY_ORDER_*
+#include "./dmutex.h"     // D_MUTEX_SUCCESS, D_MUTEX_BUSY
 
 
 D_EXTERN_C_BEGIN

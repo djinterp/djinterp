@@ -9,13 +9,14 @@
 * path:      /tests/djinterp/c/filesys/dfile_tests_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "./dfile_tests.h"
 
 // std
 #include <stdlib.h>  // free
+#include <string.h>  // strlen, memset, strcmp
 // djinterp
 #include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup, d_setenv
 

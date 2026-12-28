@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_race.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_race.h"  // corresponding header
@@ -30,6 +30,9 @@
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent.h"  // the run
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_stress.h"      // the probe's runs
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"      // dj_test_predicate_fn
+#include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent_options.h"  // dj_test_concurrent_options
+#include "../../../../../../inc/djinterp/modules/test/c/sync/test_race_options.h"  // dj_test_race_probe_options
+#include "../../../../../../inc/djinterp/modules/test/c/sync/test_stress_options.h"  // dj_test_stress_options
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
 

@@ -11,9 +11,11 @@
 * path:      /src/djinterp/c/container/tree/file/file_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/container/tree/file/file_tree.h"  // corresponding header
+// std
+#include <string.h>  // strcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/dckdint.h"    // d_ckd_mul
 #include "../../../../../../inc/djinterp/c/string_fn.h"  // d_strdup, d_strtok_r

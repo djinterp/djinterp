@@ -53,7 +53,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "./file_common.h"                         // foundation, D_EXTERN_C_*
+#include "../djinterp.h"                           // framework root
+#include "./file_common.h"                         // foundation
 #include "../../config/c/filesys/cfg_file_path.h"  // module configuration
 
 

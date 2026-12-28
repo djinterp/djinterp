@@ -84,7 +84,10 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../djinterp.h"  // framework root
+#include "../djinterp.h"                // framework root
+#include "../../env/env.h"              // D_ENV_LANG_IS_C11_OR_HIGHER
+#include "../../env/c/env_c_lib.h"      // D_ENV_C_HAS_STDATOMIC
+#include "../../env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t to uint64_t
 
@@ -151,8 +154,10 @@ TABLE OF CONTENTS
 
 // 1.2    Includes
 //------------------------------------------------------------------------------
-// the backend's own header; C++'s names are brought in, so one spelling
-// serves both languages
+// the backend's own header, for the types below; C++'s names are brought
+// in, so one spelling serves both languages. The Windows backend's types are
+// volatile scalars, which need no header: datomic.c includes what its calls
+// need
 #if D_ATOMIC_USE_STDATOMIC
     #ifdef __cplusplus
         // std
@@ -176,15 +181,6 @@ TABLE OF CONTENTS
         // std
         #include <stdatomic.h>  // _Atomic, atomic_*, memory_order
     #endif  // __cplusplus
-#elif D_ATOMIC_USE_WINDOWS
-    // WIN32_LEAN_AND_MEAN
-    //   macro: keeps <windows.h> to its core, unless the user chose first.
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif  // WIN32_LEAN_AND_MEAN
-    // windows
-    #include <windows.h>  // the Interlocked* functions
-    #include <intrin.h>   // their intrinsics
 #endif  // D_ATOMIC_USE_STDATOMIC
 
 // C linkage from here: the backend selection above is macros only, and the

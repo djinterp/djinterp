@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_link.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_link.h"  // corresponding header
 // std
@@ -22,13 +22,28 @@
 #include <stddef.h>  // NULL, size_t
 #include <string.h>  // memcpy, strlen
 // djinterp
+#include "../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"     // d_dir_entry_path
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_dirname, d_path_root_length
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_dir_exists, d_file_mode_nofollow
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_link.h"  // D_INTERNAL_FILE_LINK_UNPRIV
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <sys/stat.h>  // S_ISLNK
+    #include <unistd.h>    // readlink, symlink
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // the SDK's fallbacks
+    // windows
+    #include <windows.h>   // CreateSymbolicLinkW, DeviceIoControl, CreateFileW
+    #include <winioctl.h>  // FSCTL_GET_REPARSE_POINT
+#endif  // D_CFG_FILE_HAS_WIN32
 
 #if (D_INTERNAL_FILE_HAS_SYMLINKS == 1)
 
