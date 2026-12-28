@@ -9,12 +9,12 @@
 *     section in compose.hpp            test .cpp file
 *     -------------------------------   ------------------------------
 *     0.  predicate traits / concepts   compose_tests_traits.cpp
-*     II. compose / pipe / transformer  compose_tests_composition.cpp
-*     III.variadic compose_all/pipe_all compose_tests_variadic.cpp
-*     IV. partial_back                  compose_tests_partial.cpp
-*     V.  tap                           compose_tests_tap.cpp
-*     VI. memoize                       compose_tests_memoize.cpp
-*     VII.fix                           compose_tests_fix.cpp
+*     2.  compose / pipe / transformer  compose_tests_composition.cpp
+*     3. variadic compose_all/pipe_all compose_tests_variadic.cpp
+*     4.  partial_back                  compose_tests_partial.cpp
+*     5.  tap                           compose_tests_tap.cpp
+*     6.  memoize                       compose_tests_memoize.cpp
+*     7. fix                            compose_tests_fix.cpp
 *
 *   The compile-time trait/concept checks (section 0) live almost
 * entirely in static_asserts within compose_tests_traits.cpp; the
@@ -35,16 +35,27 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SHARED HELPER CALLABLES
+    -----------------------
+2.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+3.  MODULE WIRING
+    -------------
+*/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_COMPOSE_
 #define DJINTERP_TESTING_FUNCTIONAL_COMPOSE_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>   // std::printf
 #include <cstddef>  // std::size_t
-#include <string>  // std::string, std::to_string
+#include <string>   // std::string, std::to_string
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -150,9 +161,10 @@ void run_unit_test(
 #define D_COMPOSE_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED HELPER CALLABLES                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED HELPER CALLABLES
+//==============================================================================
 //   Small stateless function objects and free functions used across the
 // section translation units.  Kept header-only: every entity is either a
 // type or an `inline` function, so multiple .cpp files may include this
@@ -285,9 +297,10 @@ int free_add_one(
 }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 //   One section function per like-group semantic section of compose.hpp.
 // Each is defined in its own .cpp and matches the framework's section
 // signature `void(test::DTestHandler&)`.
@@ -302,9 +315,10 @@ bool compose_tests_fix();
 
 bool test_parity_c_kernel();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. MODULE WIRING                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  MODULE WIRING
+//==============================================================================
 //   The module identity constant and the run_all entry point that
 // schedules every section in document order.  Defined in
 // compose_tests_runner.cpp.
@@ -343,7 +357,7 @@ compose_spec()
                 "Composition",
                 {
                     { "compose_tests_composition",
-                      "Exercises compose.hpp Section II (compose / pipe / "
+                      "Exercises compose.hpp Section 2 (compose / pipe / "
                       "compose_transformer)",
                       &compose_tests_composition },
                 }
@@ -353,7 +367,7 @@ compose_spec()
                 "Variadic",
                 {
                     { "compose_tests_variadic",
-                      "Exercises compose.hpp Section III (compose_all / "
+                      "Exercises compose.hpp Section 3 (compose_all / "
                       "pipe_all)",
                       &compose_tests_variadic },
                 }
@@ -363,7 +377,7 @@ compose_spec()
                 "Partial",
                 {
                     { "compose_tests_partial",
-                      "Exercises compose.hpp Section IV (partial_back)",
+                      "Exercises compose.hpp Section 4 (partial_back)",
                       &compose_tests_partial },
                 }
             },
@@ -372,7 +386,7 @@ compose_spec()
                 "Tap",
                 {
                     { "compose_tests_tap",
-                      "Exercises compose.hpp Section V (tap)",
+                      "Exercises compose.hpp Section 5 (tap)",
                       &compose_tests_tap },
                 }
             },
@@ -381,7 +395,7 @@ compose_spec()
                 "Memoize",
                 {
                     { "compose_tests_memoize",
-                      "Exercises compose.hpp Section VI (memoize)",
+                      "Exercises compose.hpp Section 6 (memoize)",
                       &compose_tests_memoize },
                 }
             },
@@ -390,7 +404,7 @@ compose_spec()
                 "Fix",
                 {
                     { "compose_tests_fix",
-                      "Exercises compose.hpp Section VII (fix)",
+                      "Exercises compose.hpp Section 7 (fix)",
                       &compose_tests_fix },
                 }
             },

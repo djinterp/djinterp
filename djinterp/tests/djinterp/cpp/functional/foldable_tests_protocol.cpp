@@ -14,9 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -88,10 +92,14 @@ tests_is_foldable_cvref_decays
 static
 bool tests_is_foldable_cvref_decays()
 {
-    const bool as_const_ref  = ::djinterp::is_foldable< const std::vector<int>& >::value;
-    const bool as_rvalue_ref = ::djinterp::is_foldable< std::vector<int>&& >::value;
-    const bool as_volatile   = ::djinterp::is_foldable< volatile std::vector<int> >::value;
-    const bool seq_const_ref = ::djinterp::is_foldable< const seq<char>& >::value;
+    const bool as_const_ref  =
+        ::djinterp::is_foldable< const std::vector<int>& >::value;
+    const bool as_rvalue_ref =
+        ::djinterp::is_foldable< std::vector<int>&& >::value;
+    const bool as_volatile   =
+        ::djinterp::is_foldable< volatile std::vector<int> >::value;
+    const bool seq_const_ref =
+        ::djinterp::is_foldable< const seq<char>& >::value;
 
     return ( as_const_ref   &&
              as_rvalue_ref  &&
@@ -117,7 +125,8 @@ bool tests_value_type_vector()
                       int >::value;
 
     const bool str_elem =
-        std::is_same< ::djinterp::foldable_value_type_t< std::vector<std::string> >,
+        std::is_same< ::djinterp::foldable_value_type_t<
+                          std::vector<std::string> >,
                       std::string >::value;
 
     return (int_elem && str_elem);
@@ -161,7 +170,8 @@ tests_value_type_present_absent
 static
 bool tests_value_type_present_absent()
 {
-    const bool present_vector = has_traits_value_type< std::vector<int> >::value;
+    const bool present_vector =
+        has_traits_value_type< std::vector<int> >::value;
     const bool present_seq    = has_traits_value_type< seq<int> >::value;
     const bool absent_int     = has_traits_value_type< int >::value;
     const bool absent_string  = has_traits_value_type< std::string >::value;

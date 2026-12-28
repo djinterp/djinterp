@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                pipeline_tests_traits.cpp
 *
-* SFINAE structural trait & concept tests for pipeline.hpp section III:
+* SFINAE structural trait & concept tests for pipeline.hpp section 3:
 *   is_pipeline, pipeline_value_type, is_pipeline_mapper, is_pipeline_predicate,
 *   the variable-template shorthands, and the C++20 concept parallels
 *   (pipeline_type / pipeline_mapper_for / pipeline_predicate_for).
@@ -15,13 +15,13 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "./pipeline_tests.hpp"  // the suite's declarations
 

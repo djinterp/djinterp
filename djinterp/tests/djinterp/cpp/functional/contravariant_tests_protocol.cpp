@@ -6,8 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::nullptr_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::true_type, std::decay
 // djinterp
 #include "contravariant_tests.hpp"  // the suite's declarations
 
@@ -40,18 +44,23 @@ bool tests_contravariant_traits_registration_members()
     D_CV_CHECK(std::is_same<ct_traits::value_type, long>::value);
 
     // the marker is present and affirmative on every canonical instance
-    D_CV_CHECK(std::is_same<show_traits::is_specialized, std::true_type>::value);
-    D_CV_CHECK(std::is_same<pred_traits::is_specialized, std::true_type>::value);
-    D_CV_CHECK(std::is_same<sink_traits::is_specialized, std::true_type>::value);
+    D_CV_CHECK(std::is_same<show_traits::is_specialized,
+                            std::true_type>::value);
+    D_CV_CHECK(std::is_same<pred_traits::is_specialized,
+                            std::true_type>::value);
+    D_CV_CHECK(std::is_same<sink_traits::is_specialized,
+                            std::true_type>::value);
     D_CV_CHECK(std::is_same<ct_traits::is_specialized, std::true_type>::value);
 
     // the second parameter defaults to void: both spellings are one type
-    D_CV_CHECK((std::is_same<contravariant_traits< to_string_of<long> >,
-                             contravariant_traits< to_string_of<long>, void > >::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_traits< to_string_of<long> >,
+                    contravariant_traits< to_string_of<long>, void > >::value));
 
     // an element-type change is a different specialization
-    D_CV_CHECK(!(std::is_same<contravariant_traits< to_string_of<long> >,
-                              contravariant_traits< to_string_of<int> > >::value));
+    D_CV_CHECK(!(std::is_same<
+                     contravariant_traits< to_string_of<long> >,
+                     contravariant_traits< to_string_of<int> > >::value));
 
     return true;
 }
@@ -78,7 +87,8 @@ bool tests_contravariant_traits_rebind_shape()
                              predicate_of<std::string> >::value));
 
     // rebind at the instance's own element type is the identity
-    D_CV_CHECK((std::is_same<show_traits::rebind<long>, to_string_of<long> >::value));
+    D_CV_CHECK((std::is_same<show_traits::rebind<long>,
+                             to_string_of<long> >::value));
 
     // distinct targets give distinct types
     D_CV_CHECK(!(std::is_same<show_traits::rebind<int>,
@@ -165,7 +175,8 @@ bool tests_contravariant_rejects_unregistered_types()
     D_CV_CHECK(!is_contravariant< predicate_of<long>* >::value);
 
     // the trait itself is a description of a context, not a context
-    D_CV_CHECK(!is_contravariant< contravariant_traits< to_string_of<long> > >::value);
+    D_CV_CHECK(
+        !is_contravariant< contravariant_traits< to_string_of<long> > >::value);
 
     // a registration without the marker is not detected
     D_CV_CHECK(!is_contravariant<value_only>::value);
@@ -234,7 +245,8 @@ bool tests_contravariant_detection_decays_arrays_and_functions()
     D_CV_CHECK(!is_contravariant<const show_type[3]>::value);
 
     // and the decayed pointer really is what is being asked about
-    D_CV_CHECK((std::is_same<std::decay<show_type[3]>::type, show_type*>::value));
+    D_CV_CHECK((std::is_same<std::decay<show_type[3]>::type,
+                             show_type*>::value));
 
     // function types decay to function pointers
     D_CV_CHECK(!is_contravariant<void(long)>::value);
@@ -316,8 +328,9 @@ bool tests_contravariant_enable_hook_specialization()
                              int>::value));
 
     // named and hook specializations resolve independently
-    D_CV_CHECK((std::is_same<contravariant_traits< to_string_of<int> >::value_type,
-                             int>::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_traits< to_string_of<int> >::value_type,
+                    int>::value));
     D_CV_CHECK(is_contravariant< to_string_of<int> >::value);
 
     return true;
@@ -370,8 +383,9 @@ bool tests_contravariant_marker_must_be_value_initializable()
     // the registration is there: its members resolve
     D_CV_CHECK((std::is_same<contravariant_traits<DHostileMarked>::value_type,
                              int>::value));
-    D_CV_CHECK((std::is_same<contravariant_traits<DHostileMarked>::is_specialized,
-                             no_default>::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_traits<DHostileMarked>::is_specialized,
+                    no_default>::value));
 
     // yet detection is false, because is_specialized{} is ill-formed
     D_CV_CHECK(!is_contravariant<DHostileMarked>::value);

@@ -6,29 +6,29 @@
 * functional dataflow roles (producer / consumer / view).  One declaration group
 * per section of the module under test:
 *
-*     structural_traits_tests_members.cpp   - I.   has_match_result_type,
+*     structural_traits_tests_members.cpp   - 1.   has_match_result_type,
 *                                                    has_find_method
-*     structural_traits_tests_arity.cpp     - II.  the arity trilogy
+*     structural_traits_tests_arity.cpp     - 2.  the arity trilogy
 *                                                    (nullary / unary / binary)
-*     structural_traits_tests_optional.cpp  - III. DProducesOptionalLike,
+*     structural_traits_tests_optional.cpp  - 3. DProducesOptionalLike,
 *                                                    is_unfold_step
-*     structural_traits_tests_aliases.cpp   - IV.  the _v shorthands (C++14+)
-*     structural_traits_tests_concepts.cpp  - V.   BinaryCallable, Reducer,
+*     structural_traits_tests_aliases.cpp   - 4.  the _v shorthands (C++14+)
+*     structural_traits_tests_concepts.cpp  - 5.   BinaryCallable, Reducer,
 *                                                    Transducer, UnfoldStep
 *
-*   FIXTURES.  Every trait here is a SFINAE probe of one exact expression, so the
-* fixtures are chosen to pin each probe from every side it can be got at.
+*   FIXTURES.  Every trait here is a SFINAE probe of one exact expression, so
+* the fixtures are chosen to pin each probe from every side it can be got at.
 *
 *   The arity trilogy probes `declval<T&>()` - a MUTABLE lvalue.  Four fixtures
 * determine that expression uniquely and admit no other: DConstStep (a const
 * operator(), accepted), DMutStep (a NON-const one, accepted - so the probe is
-* not `const T&`), DLrefStep (an &-qualified one, accepted - so it is an lvalue),
-* and DRrefStep (an &&-qualified one, REJECTED - so it is not `T&&`).  The
-* mutable half is load-bearing, not incidental: a pull source advances on every
-* call and a tallying reducer accumulates, so both must have a non-const
-* operator().  Note this is the OPPOSITE of functional_traits' is_callable, which
-* probes a const lvalue - and note has_find_method, in this same header, probes
-* `declval<const T&>()` too.
+* not `const T&`), DLrefStep (an &-qualified one, accepted - so it is an
+* lvalue), and DRrefStep (an &&-qualified one, REJECTED - so it is not `T&&`).
+* The mutable half is load-bearing, not incidental: a pull source advances on
+* every call and a tallying reducer accumulates, so both must have a non-const
+* operator().  Note this is the OPPOSITE of functional_traits' is_callable,
+* which probes a const lvalue - and note has_find_method, in this same header,
+* probes `declval<const T&>()` too.
 *
 *   has_find_method converts the result with static_cast<bool>, an EXPLICIT
 * conversion, so DPatExplicit (whose find returns a type with an explicit
@@ -48,7 +48,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -57,21 +57,21 @@ TABLE OF CONTENTS
 0.    FIXTURES  (patterns, callables by arity and qualifier, sources, steps)
       ----------------------------------------------------------------------
 
-I.    MEMBER DETECTION   (has_match_result_type, has_find_method)
+1.  MEMBER DETECTION   (has_match_result_type, has_find_method)
       -----------------------------------------------------------
 
-II.   ARITY TRILOGY      (is_nullary_callable, is_unary_callable,
+2.  ARITY TRILOGY      (is_nullary_callable, is_unary_callable,
       -----------------------------------------------------------
 
       is_binary_callable)
 
-III.  OPTIONAL-LIKE      (DProducesOptionalLike, is_unfold_step)
+3.  OPTIONAL-LIKE      (DProducesOptionalLike, is_unfold_step)
       -----------------------------------------------------------
 
-IV.   CONVENIENCE ALIASES(the _v shorthands)
+4.  CONVENIENCE ALIASES(the _v shorthands)
       --------------------------------------
 
-V.    PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
+5.  PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
       --------------------------------------------------------------------
 */
 
@@ -80,8 +80,7 @@ V.    PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
 
 // std
 #include <cstddef>  // std::size_t
-#include <string>  // std::string
-#include <type_traits>
+#include <string>   // std::string
 // djinterp
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
@@ -217,7 +216,9 @@ struct DPatInt
 //                callable with the probe's lvalues, so accepted.
 struct DPatByvalue
 {
-    bool find(const std::string&, std::size_t, const int&) const { return true; }
+    bool find(const std::string&,
+              std::size_t,
+              const int&) const { return true; }
 };
 
 // DPatArity:     find takes two arguments.
@@ -558,7 +559,7 @@ int which_unfold(_Type) { return 0; }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 ///////////////////////////////////////////////////////////////////////////////
-///             I.    MEMBER DETECTION                                      ///
+///             1.    MEMBER DETECTION                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_has_match_result_type_positive();
@@ -573,7 +574,7 @@ bool tests_has_find_method_parameter_binding();
 bool tests_has_find_method_cvref();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             II.   ARITY TRILOGY                                         ///
+///             2.    ARITY TRILOGY                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_is_nullary_callable_positive();
@@ -588,7 +589,7 @@ bool tests_arity_type_decay();
 bool tests_arity_trilogy_exclusive();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             III.  OPTIONAL-LIKE                                         ///
+///             3.    OPTIONAL-LIKE                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_produces_optional_like_positive();
@@ -603,7 +604,7 @@ bool tests_is_unfold_step_unfold_protocol();
 bool tests_optional_like_nullary_vs_unary();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             IV.   CONVENIENCE ALIASES                                   ///
+///             4.    CONVENIENCE ALIASES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_has_match_result_type_v_agrees();
@@ -614,7 +615,7 @@ bool tests_aliases_are_constant_expressions();
 bool tests_aliases_gating();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             V.    PROTOCOL CONCEPTS                                     ///
+///             5.    PROTOCOL CONCEPTS                                     ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_concept_binary_callable_mirrors();

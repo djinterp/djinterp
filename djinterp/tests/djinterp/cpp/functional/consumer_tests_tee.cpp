@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                   consumer_tests_tee.cpp
 *
-*   Tests for consumer.hpp Section II tee: variadic broadcast.  Covers
+*   Tests for consumer.hpp Section 2 tee: variadic broadcast.  Covers
 * the single-consumer degenerate case, two- and three-way broadcast,
 * invocation order across the inner consumers, and broadcast to
 * heterogeneous sink types.
@@ -11,13 +11,12 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_tee.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <sstream>  // std::ostringstream
-#include <string>
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "consumer_tests.hpp"  // the suite's declarations
 
@@ -59,7 +58,7 @@ namespace {
 
 /*
 consumer_tests_tee
-  Exercises consumer.hpp Section II tee (broadcast).
+  Exercises consumer.hpp Section 2 tee (broadcast).
   Tests the following:
   - tee with a single consumer degenerates to that consumer
   - tee with two consumers broadcasts every value to both

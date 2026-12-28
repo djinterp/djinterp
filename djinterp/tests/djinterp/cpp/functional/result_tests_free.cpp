@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                    result_tests_free.cpp
 *
-* Free-function helper tests for result.hpp section VI:
+* Free-function helper tests for result.hpp section 6:
 *   test_collect - container of DResult<T, E> -> DResult<vector<T>, E>: ok iff
 *                   every element is ok, else the first err (short-circuit).
 *   test_combine - combine two results via a binary function; ok iff both
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_free.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

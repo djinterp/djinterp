@@ -28,7 +28,7 @@
 *   SPEC PROVIDER (DTEST_SPEC_MODE):
 *   Defining DTEST_SPEC_MODE before including this header additionally pulls in
 * the DTest authoring surface (test_defaults.hpp) and exposes comparator_spec()
-* (section IV) - the five sections as a DModuleSpec: one block per section, one
+* (section 4) - the five sections as a DModuleSpec: one block per section, one
 * DTestSpec per predicate, each stamped with a name and the one-line descriptor
 * lifted from its section .cpp. run_module() lowers that spec into the six-kind
 * tree and projects it onto the report / PDF. That surface, and the enriched
@@ -45,32 +45,29 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    HELPERS
-      -------
-      1.    D_INTERNAL_CMP_CHECK            (early-return assertion)
-      2.    record / get_rank / get_id      (key-based fixtures)
-      3.    rank_of                          (free key function)
-      4.    asc_int / desc_int               (raw binary comparators)
-
-II.   PER-SECTION TEST DECLARATIONS
-      -----------------------------
-      1.    primitive       (natural / by_key / by_member / by_function)
-      2.    combinators     (reversed / then / lifted)
-      3.    pipeline        (operator| with then_adapter / reversed_adapter)
-      4.    predicates      (equal_under / less_than / greater_than)
-      5.    traits          (is_comparator / is_*_predicate / concepts)
-
-III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
-      -------------------------------------
-
-IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: comparator_spec)
-      ----------------------------------------------------------------------
+1.  HELPERS
+    -------
+    1.  D_INTERNAL_CMP_CHECK            (early-return assertion)
+    2.  record / get_rank / get_id      (key-based fixtures)
+    3.  rank_of                          (free key function)
+    4.  asc_int / desc_int               (raw binary comparators)
+2.  PER-SECTION TEST DECLARATIONS
+    -----------------------------
+    1.  primitive       (natural / by_key / by_member / by_function)
+    2.  combinators     (reversed / then / lifted)
+    3.  pipeline        (operator| with then_adapter / reversed_adapter)
+    4.  predicates      (equal_under / less_than / greater_than)
+    5.  traits          (is_comparator / is_*_predicate / concepts)
+3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+    -------------------------------------
+4.  SPEC PROVIDER                       (DTEST_SPEC_MODE: comparator_spec)
+    ----------------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_COMPARATOR_
@@ -80,20 +77,20 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: comparator_spec)
 #include "../../../../inc/djinterp/cpp/functional/comparator.hpp"  // the header under test
 
 #ifdef DTEST_SPEC_MODE
-    // The enriched runner defines DTEST_SPEC_MODE and consumes comparator_spec()
-    // (section IV). Pull in the DTest authoring surface: DModuleSpec /
-    // DBlockSpec / DTestSpec, build_enriched_tree, run_module, and the
-    // DTestOptionSet the runner configures. Resolved via the djinterp include
-    // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
-    // against. This is the one C++11+ dependency in the file; gating it here
-    // keeps the C++98-subset section builds - which never define
+    // The enriched runner defines DTEST_SPEC_MODE and consumes
+    // comparator_spec() (section 4). Pull in the DTest authoring surface:
+    // DModuleSpec / DBlockSpec / DTestSpec, build_enriched_tree, run_module,
+    // and the DTestOptionSet the runner configures. Resolved via the djinterp
+    // include root, the same root the runners' <djinterp/cpp/djinterp.hpp>
+    // resolves against. This is the one C++11+ dependency in the file; gating
+    // it here keeps the C++98-subset section builds - which never define
     // DTEST_SPEC_MODE - free of the framework, preserving the dual-standard
     // contract above.
-#   include <djinterp/modules/test/cpp/test_defaults.hpp>
+#   include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////
-///                I.   HELPERS                                              ///
+///                1.   HELPERS                                              ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // D_INTERNAL_CMP_CHECK
@@ -192,7 +189,7 @@ struct desc_int
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-///                II.  PER-SECTION TEST DECLARATIONS                        ///
+///                2.   PER-SECTION TEST DECLARATIONS                        ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // 1.  primitive
@@ -243,7 +240,7 @@ bool test_traits_value_aliases();
 bool test_traits_concepts();
 
 ///////////////////////////////////////////////////////////////////////////////
-///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
+///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool run_primitive_tests();
@@ -267,14 +264,14 @@ bool run_all_comparator_tests()
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
+///                4.   SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #ifdef DTEST_SPEC_MODE
 
 // comparator_spec
 //   function: the suite as plain data for the enriched runner. Each of the
-// five sections becomes one DBlockSpec; each predicate declared in section II
+// five sections becomes one DBlockSpec; each predicate declared in section 2
 // becomes one DTestSpec carrying a name (the predicate's identifier minus the
 // test_ prefix) and the one-line descriptor lifted verbatim from its section
 // .cpp. run_module() lowers this into the six-kind tree and drives the report
@@ -295,13 +292,17 @@ dt::DModuleSpec comparator_spec()
                 "natural / by_key / by_member / by_function",
                 {
                     { "primitive_natural_orders",        "Verifies the natural (operator<) comparator over a built-in type.",       &test_primitive_natural_orders },
-                    { "primitive_natural_strictness",    "Confirms the natural comparator is irreflexive.",                         &test_primitive_natural_strictness },
+                    { "primitive_natural_strictness",
+                      "Confirms the natural comparator is irreflexive.",
+                      &test_primitive_natural_strictness },
                     { "primitive_by_key_functor",        "Verifies by_key builds a comparator from a key-extracting functor.",      &test_primitive_by_key_functor },
                     { "primitive_by_key_function_pointer", "Confirms by_key accepts a plain function (pointer) as its key.",         &test_primitive_by_key_function_pointer },
                     { "primitive_by_member_primary",     "Verifies by_member builds a comparator from a pointer-to-data-member.",   &test_primitive_by_member_primary },
                     { "primitive_by_member_secondary",   "Confirms by_member targets the named member specifically (orders by id).", &test_primitive_by_member_secondary },
                     { "primitive_by_function",           "Verifies by_function wraps an arbitrary binary callable as a comparator.", &test_primitive_by_function },
-                    { "primitive_by_function_equiv",     "Confirms by_function is a transparent pass-through.",                      &test_primitive_by_function_equiv }
+                    { "primitive_by_function_equiv",
+                      "Confirms by_function is a transparent pass-through.",
+                      &test_primitive_by_function_equiv }
                 }
             },
             dt::DBlockSpec{ "combinators",
@@ -333,7 +334,9 @@ dt::DModuleSpec comparator_spec()
                     { "predicates_equal_under_by_key", "Confirms equal_under composes over a key-based comparator.",               &test_predicates_equal_under_by_key },
                     { "predicates_less_than",          "Verifies less_than binds the second operand of a comparator.",            &test_predicates_less_than },
                     { "predicates_greater_than",       "Verifies greater_than binds the first operand of a comparator.",          &test_predicates_greater_than },
-                    { "predicates_boundary",           "Exercises the exact boundary of the one-sided binders.",                  &test_predicates_boundary },
+                    { "predicates_boundary",
+                      "Exercises the exact boundary of the one-sided binders.",
+                      &test_predicates_boundary },
                     { "predicates_with_reversed",      "Confirms the binders carry whatever ordering the comparator defines.",    &test_predicates_with_reversed }
                 }
             },

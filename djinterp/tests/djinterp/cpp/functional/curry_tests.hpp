@@ -20,20 +20,18 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SHARED HELPER CALLABLES
-      -----------------------
-
-II.   SECTION FUNCTION DECLARATIONS
-      -----------------------------
-
-III.  MODULE ENTRY POINTS
-      -------------------
+1.  SHARED HELPER CALLABLES
+    -----------------------
+2.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+3.  MODULE ENTRY POINTS
+    -------------------
 */
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_CURRY_
@@ -41,8 +39,6 @@ III.  MODULE ENTRY POINTS
 
 // std
 #include <cstdio>  // std::printf
-#include <cstddef>
-#include <string>
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -147,9 +143,10 @@ void run_unit_test(
 #define D_CURRY_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED HELPER CALLABLES                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED HELPER CALLABLES
+//==============================================================================
 //   Named function objects (rather than lambdas) so the same types can be used
 // in both runtime invocations and unevaluated trait contexts at every
 // supported language standard.  Each carries an explicit, fixed arity so the
@@ -324,9 +321,10 @@ struct DReturnsPointer
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 //   One function per like-group semantic section of curry.hpp.  No comments
 // adorn these declarations per the project style guide; see the matching
 // definition in each section's .cpp for the per-function scope description.
@@ -346,9 +344,10 @@ bool test_identity();
 bool test_always_constant();
 bool test_never();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. MODULE ENTRY POINTS                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  MODULE ENTRY POINTS
+//==============================================================================
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

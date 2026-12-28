@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  consumer_tests_flow.cpp
 *
-*   Tests for consumer.hpp Section II stateful flow combinators:
+*   Tests for consumer.hpp Section 2 stateful flow combinators:
 * batched (fire every N-th input), take (first N then ignore), and drop
 * (skip first N then forward).  These carry mutable per-instance state,
 * so the edge cases around the stride/limit boundaries and the zero
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_flow.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -26,7 +26,7 @@ NS_TESTING
 
 /*
 consumer_tests_flow
-  Exercises consumer.hpp Section II flow combinators (batched/take/drop).
+  Exercises consumer.hpp Section 2 flow combinators (batched/take/drop).
   Tests the following:
   - batched fires on every stride-th input, dropping intermediates
   - batched with stride 1 forwards every input

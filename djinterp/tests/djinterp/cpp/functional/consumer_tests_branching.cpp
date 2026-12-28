@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             consumer_tests_branching.cpp
 *
-*   Tests for consumer.hpp Section II branching combinators: conditional
+*   Tests for consumer.hpp Section 2 branching combinators: conditional
 * (route on a predicate) and fallback (try primary, on exception run
 * secondary).  Covers true/false routing, the all-true and all-false
 * boundaries, single-evaluation of the predicate, the no-throw path of
@@ -12,11 +12,12 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_branching.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp
 #include "consumer_tests.hpp"  // the suite's declarations
 
@@ -56,7 +57,7 @@ namespace {
 
 /*
 consumer_tests_branching
-  Exercises consumer.hpp Section II branching (conditional, fallback).
+  Exercises consumer.hpp Section 2 branching (conditional, fallback).
   Tests the following:
   - conditional routes true-predicate inputs to the if_true consumer
   - conditional routes false-predicate inputs to the if_false consumer

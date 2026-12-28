@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                compose_tests_memoize.cpp
 *
-*   Tests for compose.hpp Section VI: memoize, the caching wrapper for a
+*   Tests for compose.hpp Section 6: memoize, the caching wrapper for a
 * pure unary function.  Covers correct results, caching (the wrapped
 * function runs once per distinct input), cache growth across distinct
 * inputs, cache_size reporting, clear_cache, recomputation after a
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_memoize.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -43,7 +43,7 @@ namespace {
 
 /*
 compose_tests_memoize
-  Exercises compose.hpp Section VI (memoize).
+  Exercises compose.hpp Section 6 (memoize).
   Tests the following:
   - the wrapped function produces correct results
   - a repeated input is served from cache (underlying fn runs once)

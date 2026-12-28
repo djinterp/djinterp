@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/maybe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -94,8 +94,7 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../djinterp.hpp"      // framework root
-#include "../meta/kv_pair.hpp"  // DKvPair (the unfold step's (value, next)
-                                // pairing)
+#include "../meta/kv_pair.hpp"  // DKvPair: an unfold step's (value, next)
 #include "./monad.hpp"          // monad_traits
 #include "./foldable.hpp"       // fold_left, foldable_traits
 

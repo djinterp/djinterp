@@ -13,9 +13,12 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "alternative_tests.hpp"  // the suite's declarations
 
@@ -72,10 +75,13 @@ tests_is_alternative_cvref_decays
 static
 bool tests_is_alternative_cvref_decays()
 {
-    const bool as_const_ref  = ::djinterp::is_alternative< const opt<int>& >::value;
+    const bool as_const_ref  =
+        ::djinterp::is_alternative< const opt<int>& >::value;
     const bool as_rvalue_ref = ::djinterp::is_alternative< opt<int>&& >::value;
-    const bool as_volatile   = ::djinterp::is_alternative< volatile opt<int> >::value;
-    const bool str_const_ref = ::djinterp::is_alternative< const opt<std::string>& >::value;
+    const bool as_volatile   =
+        ::djinterp::is_alternative< volatile opt<int> >::value;
+    const bool str_const_ref =
+        ::djinterp::is_alternative< const opt<std::string>& >::value;
 
     return ( as_const_ref   &&
              as_rvalue_ref  &&
@@ -93,10 +99,14 @@ tests_protocol_orthogonality
 static
 bool tests_protocol_orthogonality()
 {
-    const bool opt_is_alt   = ::djinterp::is_alternative< opt<int> >::value;   // true
-    const bool opt_not_fold = ::djinterp::is_foldable< opt<int> >::value;      // false
-    const bool bag_is_fold  = ::djinterp::is_foldable< bag<int> >::value;      // true
-    const bool bag_not_alt  = ::djinterp::is_alternative< bag<int> >::value;   // false
+    // true
+    const bool opt_is_alt   = ::djinterp::is_alternative< opt<int> >::value;
+    // false
+    const bool opt_not_fold = ::djinterp::is_foldable< opt<int> >::value;
+    // true
+    const bool bag_is_fold  = ::djinterp::is_foldable< bag<int> >::value;
+    // false
+    const bool bag_not_alt  = ::djinterp::is_alternative< bag<int> >::value;
 
     return ( opt_is_alt       &&
              (!opt_not_fold)  &&
@@ -131,8 +141,8 @@ bool tests_alt_value_type_opt()
 /*
 tests_alt_value_type_decays
   Tests the following:
-  - alternative_value_type_t decays its argument, so a cv / reference form yields
-    the same inner type as the bare form.
+  - alternative_value_type_t decays its argument, so a cv / reference form
+    yields the same inner type as the bare form.
 */
 static
 bool tests_alt_value_type_decays()
@@ -155,7 +165,8 @@ bool tests_value_type_present_absent()
     const bool present_opt   = has_alt_value_type< opt<int> >::value;
     const bool absent_int    = has_alt_value_type< int >::value;
     const bool absent_string = has_alt_value_type< std::string >::value;
-    const bool absent_bag    = has_alt_value_type< bag<int> >::value;   // foldable, not alt
+    // foldable, not alt
+    const bool absent_bag    = has_alt_value_type< bag<int> >::value;
 
     return ( present_opt       &&
              (!absent_int)     &&
@@ -173,7 +184,8 @@ tests_alt_traits_markers
   - the opt<T> instance publishes is_specialized == true_type and value_type ==
     the inner type,
   - and its empty()/choice() static operations behave (empty is disengaged;
-    choice keeps the first engaged operand), the fixture the generic ops rely on.
+    choice keeps the first engaged operand), the fixture the generic ops rely
+    on.
 */
 static
 bool tests_alt_traits_markers()

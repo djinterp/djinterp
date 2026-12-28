@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                          interpolate_tests_recursive.cpp
 *
-* Section VI - DRecursiveResolver / recursive: expand a resolved VALUE that is
+* Section 6 - DRecursiveResolver / recursive: expand a resolved VALUE that is
 * itself a template.  Verifies flat (no-nesting) values, one/multi level
 * nesting, the depth bound (budget 0 and 1, and a self-referential binding that
 * terminates with the placeholder intact), partial nested expansion, a miss
@@ -13,9 +13,12 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_recursive.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -179,7 +182,9 @@ dt::DBlockSpec recursive_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "recursive", "recursive expansion (requires C++17)", {} };
+    return dt::DBlockSpec{ "recursive",
+                           "recursive expansion (requires C++17)",
+                           {} };
 #endif
 }
 

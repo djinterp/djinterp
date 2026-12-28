@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                    compose_tests_fix.cpp
 *
-*   Tests for compose.hpp Section VII: fix, the Y-combinator for
+*   Tests for compose.hpp Section 7: fix, the Y-combinator for
 * recursive lambdas.  The combinator itself is available on the C++11
 * baseline, but the ergonomic call form passes a generic ([](auto&
 * self, ...)) lambda, which is a C++14 feature.  This file therefore
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_fix.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -46,7 +46,7 @@ namespace {
 
 /*
 compose_tests_fix
-  Exercises compose.hpp Section VII (fix).
+  Exercises compose.hpp Section 7 (fix).
   Tests the following:
   - a recursive factorial via a C++11-safe functor body (all standards)
   - the factorial base case (n <= 1) returns 1

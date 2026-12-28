@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                    cofree_tests_type.cpp
 *
-*   Section I of the cofree.hpp suite: the cofree<F, A> type itself.  Covers the
+*   Section 1 of the cofree.hpp suite: the cofree<F, A> type itself.  Covers the
 * public default constructor (needed because duplicate yields a cofree whose
 * head is itself a cofree), the make factory, the head / unwrap accessors and
 * their reference-returning signatures, the value_type / layer_type member
@@ -12,9 +12,14 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_type.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <memory>       // std::make_shared, std::shared_ptr
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "cofree_tests.hpp"  // the suite's declarations
 
@@ -126,7 +131,8 @@ static
 bool tests_head_returns_const_ref()
 {
     return std::is_same<
-        decltype(std::declval< const ::djinterp::DCofree< opt, int >& >().head()),
+        decltype(std::declval< const ::djinterp::DCofree< opt,
+                                                          int >& >().head()),
         const int& >::value;
 }
 
@@ -139,7 +145,8 @@ static
 bool tests_unwrap_returns_const_ref()
 {
     return std::is_same<
-        decltype(std::declval< const ::djinterp::DCofree< opt, int >& >().unwrap()),
+        decltype(std::declval< const ::djinterp::DCofree< opt,
+                                                          int >& >().unwrap()),
         const ::djinterp::DCofree< opt, int >::layer_type& >::value;
 }
 
@@ -151,7 +158,7 @@ dt::DBlockSpec cofree_type_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "I. the cofree type";
+    block.name       = "1. the cofree type";
     block.descriptor =
         "default ctor, make, head/unwrap accessors, member typedefs";
 

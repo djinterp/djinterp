@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  view_tests_pipeline.cpp
 *
-* Pipeline operator tests (section VI): operator| for view|adapter and
+* Pipeline operator tests (section 6): operator| for view|adapter and
 * container|adapter, plus multi-stage chaining.
 *
 *   test_pipeline_view_adapter  - a view on the left of | feeds an adapter.
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

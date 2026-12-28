@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -29,9 +29,10 @@ D_RESULT_DECLARE(dj_parity_result_int, int, int);
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   THE CASES, AND EACH FACE'S CALLABLES                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  THE CASES, AND EACH FACE'S CALLABLES
+//==============================================================================
 
 namespace
 {
@@ -163,9 +164,10 @@ namespace
 
 }   // namespace
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  THE SECTION                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  THE SECTION
+//==============================================================================
 
 /*
 test_parity_c_kernel
@@ -223,7 +225,10 @@ bool test_parity_c_kernel()
         D_RESULT_CHECK(same(out, r.map_err([](const int& _e) { return -_e; })));
 
         // bind
-        D_RESULT_CHECK(d_result_bind(&in_view, &out_view, &c_half_if_even, NULL));
+        D_RESULT_CHECK(d_result_bind(&in_view,
+                                     &out_view,
+                                     &c_half_if_even,
+                                     NULL));
         D_RESULT_CHECK(same(out,
                             r.and_then([](const int& _v)
                             {

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -48,8 +48,10 @@ static_assert(is_predicate_nor<nor_t>::value,   "nor_t is a predicate_nor");
 static_assert(!is_predicate_or<and_t>::value,   "and_t is not a predicate_or");
 static_assert(!is_predicate_and<or_t>::value,   "or_t is not a predicate_and");
 static_assert(!is_predicate_and<xor_t>::value,  "xor_t is not a predicate_and");
-static_assert(!is_predicate_nand<nor_t>::value, "nor_t is not a predicate_nand");
-static_assert(!is_predicate_nor<nand_t>::value, "nand_t is not a predicate_nor");
+static_assert(!is_predicate_nand<nor_t>::value,
+              "nor_t is not a predicate_nand");
+static_assert(!is_predicate_nor<nand_t>::value,
+              "nand_t is not a predicate_nor");
 static_assert(!is_predicate_not<and_t>::value,  "and_t is not a predicate_not");
 
 // ---- non-combinator types are rejected by every structural trait ----

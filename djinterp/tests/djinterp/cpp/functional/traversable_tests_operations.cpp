@@ -6,17 +6,17 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_operations.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  traversable_tests_operations.cpp
-//   Section II - traverse (the one obligation, delegated) and sequence
+//   Section 2 - traverse (the one obligation, delegated) and sequence
 //   (traverse with the identity function).
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::declval
-#include <utility>  // std::declval, std::move
-#include <vector>  // std::vector
+#include <utility>      // std::declval, std::move
+#include <vector>       // std::vector
 // djinterp
 #include "traversable_tests.hpp"  // the suite's declarations
 
@@ -72,10 +72,11 @@ bool tests_traverse_delegates_to_the_instance()
 /*
 tests_traverse_over_the_maybe_structure
   For a shape-preserving structure the result is F<T<B>>: the effect is hoisted
-  OUT and the structure is preserved INSIDE it - the header's own summary of what
-  traversal is for.
+  OUT and the structure is preserved INSIDE it - the header's own summary of
+  what traversal is for.
   Tests the following:
-  - traversing just(4) with an effectful function yields the effect around a just
+  - traversing just(4) with an effectful function yields the effect around a
+    just
   - the shape is preserved, not materialised into a vector
 */
 bool tests_traverse_over_the_maybe_structure()
@@ -103,11 +104,12 @@ bool tests_traverse_over_the_maybe_structure()
 tests_traverse_empty_recovers_the_effect_from_the_type
   The subtlest claim in the header, and the reason traverse works at all on an
   empty structure: F cannot be deduced from a VALUE, because an empty structure
-  never calls f. It is recovered from the TYPE of f's result, and the empty shape
-  is injected with pure.
+  never calls f. It is recovered from the TYPE of f's result, and the empty
+  shape is injected with pure.
   Tests the following:
   - traversing an empty maybe calls f ZERO times
-  - yet the result type is still the full F<T<B>>, with F taken from f's signature
+  - yet the result type is still the full F<T<B>>, with F taken from f's
+    signature
   - the value is pure(nothing) - a SUCCESSFUL effect over an empty shape
   - the same holds for the empty vector
 */
@@ -250,9 +252,9 @@ bool tests_traverse_forwarding()
 /*
 tests_traverse_constexpr
   DUAL DOMAIN. traverse and sequence are D_CONSTEXPR and fold wherever the
-  instance and the effect do. The maybe structure over these literal-type effects
-  folds at compile time; the vector instance materialises a std::vector and so
-  runs at runtime (as the header's tier note allows).
+  instance and the effect do. The maybe structure over these literal-type
+  effects folds at compile time; the vector instance materialises a std::vector
+  and so runs at runtime (as the header's tier note allows).
   Tests the following:
   - traverse and sequence over the maybe structure fold inside static_assert,
     including the empty case
@@ -269,7 +271,8 @@ bool tests_traverse_constexpr()
                   "a failed effect folds");
 
     // sequence, likewise.
-    static_assert(traverse_sequence(just(boxed(7))).value.get() == 7, "sequence");
+    static_assert(traverse_sequence(just(boxed(7))).value.get() == 7,
+                  "sequence");
 
     // runtime: the other half of the dual domain.
     bool ok = true;
@@ -298,7 +301,8 @@ bool tests_sequence_is_traverse_with_identity()
     ok = ok && (traverse_sequence(just(boxed(7))).value.get() ==
                 traverse(just(boxed(7)), id).value.get());
     static_assert(std::is_same<
-        decltype(traverse_sequence(std::declval<const DTmaybe<DTbox<int> >&>())),
+        decltype(
+            traverse_sequence(std::declval<const DTmaybe<DTbox<int> >&>())),
         decltype(traverse(std::declval<const DTmaybe<DTbox<int> >&>(),
                           internal::traversable_identity_helper()))>::value,
         "same type, maybe");
@@ -307,9 +311,12 @@ bool tests_sequence_is_traverse_with_identity()
     std::vector<DTbox<int> > vs;
     vs.push_back(boxed(1));
     vs.push_back(boxed(2));
-    ok = ok && (traverse_sequence(vs).value.size() == traverse(vs, id).value.size());
+    ok =
+        ok && (traverse_sequence(vs).value.size() == traverse(vs,
+                                                              id).value.size());
     static_assert(std::is_same<
-        decltype(traverse_sequence(std::declval<const std::vector<DTbox<int> >&>())),
+        decltype(
+            traverse_sequence(std::declval<const std::vector<DTbox<int> >&>())),
         decltype(traverse(std::declval<const std::vector<DTbox<int> >&>(),
                           internal::traversable_identity_helper()))>::value,
         "same type, vector");
@@ -319,8 +326,8 @@ bool tests_sequence_is_traverse_with_identity()
 
 /*
 tests_sequence_inverts_the_nesting
-  The whole point: sequence turns a structure OF effects inside out into an effect
-  OF a structure - T<F<A>> becomes F<T<A>>.
+  The whole point: sequence turns a structure OF effects inside out into an
+  effect OF a structure - T<F<A>> becomes F<T<A>>.
   Tests the following:
   - tmaybe<tbox<int>> becomes tbox<tmaybe<int>>
   - vector<tbox<int>> becomes tbox<vector<int>>, with the elements in order
@@ -354,8 +361,8 @@ bool tests_sequence_inverts_the_nesting()
 
 /*
 tests_sequence_is_all_or_nothing
-  The header's second USAGE example: sequencing a vector of maybes yields a value
-  only if EVERY element was one.
+  The header's second USAGE example: sequencing a vector of maybes yields a
+  value only if EVERY element was one.
   Tests the following:
   - all present: just(the whole vector), in order
   - one absent (head, middle, or tail): nothing
@@ -421,7 +428,8 @@ bool tests_sequence_empty()
     ok = ok && (s.get().empty());
 
     // an empty maybe of effects: the effect succeeds over an empty shape.
-    const DTmaybe<DTmaybe<int> > m = traverse_sequence(nothing<DTmaybe<int> >());
+    const DTmaybe<DTmaybe<int> > m =
+        traverse_sequence(nothing<DTmaybe<int> >());
     ok = ok && (m.has());              // the effect SUCCEEDED
     ok = ok && (!m.get().has());       // over an empty shape
 
@@ -448,24 +456,27 @@ bool tests_law_traverse_is_sequence_after_map()
 
     // present.
     const DTbox<DTmaybe<int> > lhs = traverse(just(4), to_box());
-    const DTbox<DTmaybe<int> > rhs = traverse_sequence(functor_map(just(4), to_box()));
+    const DTbox<DTmaybe<int> > rhs = traverse_sequence(functor_map(just(4),
+                                                                   to_box()));
     ok = ok && (lhs.value.has() == rhs.value.has());
     ok = ok && (lhs.value.get() == rhs.value.get());
-    static_assert(std::is_same<decltype(traverse(just(4), to_box())),
-                               decltype(traverse_sequence(functor_map(just(4),
-                                                             to_box())))>::value,
-                  "the same type");
+    static_assert(
+        std::is_same<decltype(traverse(just(4), to_box())),
+                     decltype(traverse_sequence(functor_map(just(4),
+                                                            to_box())))>::value,
+        "the same type");
 
     // empty: both sides inject the empty shape with pure.
     const DTbox<DTmaybe<int> > le = traverse(nothing<int>(), to_box());
-    const DTbox<DTmaybe<int> > re = traverse_sequence(functor_map(nothing<int>(),
-                                                       to_box()));
+    const DTbox<DTmaybe<int> > re =
+        traverse_sequence(functor_map(nothing<int>(), to_box()));
     ok = ok && (le.value.has() == re.value.has());
     ok = ok && (!le.value.has());
 
     // a failing effect: both sides fail.
     ok = ok && (traverse(just(-1), pos_or_nothing()).has() ==
-                traverse_sequence(functor_map(just(-1), pos_or_nothing())).has());
+                traverse_sequence(functor_map(just(-1),
+                                              pos_or_nothing())).has());
     ok = ok && (!traverse(just(-1), pos_or_nothing()).has());
 
     // and it folds at compile time.

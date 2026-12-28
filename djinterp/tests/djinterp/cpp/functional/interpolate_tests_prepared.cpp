@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                           interpolate_tests_prepared.cpp
 *
-* Section VIII - DPreparedInterpolation: scan ONCE into a shared piece cache
+* Section 8 - DPreparedInterpolation: scan ONCE into a shared piece cache
 * and replay it every render.  Verifies the mirrored builder surface (identity,
 * frame, interpolate_if, recursive, conversion, accessors), the hot-path
 * resolver-argument terminals (str(resolver) / into(sink, resolver)) reused
@@ -14,9 +14,12 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_prepared.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -30,7 +33,8 @@ NS_TESTING
 bool test_prepared_identity()
 {
     D_INTERP_CHECK(::djinterp::prepare<char>(sv("{a}")).str() == "{a}");
-    D_INTERP_CHECK(::djinterp::prepare<char>(sv("{a}")).template_view() == "{a}");
+    D_INTERP_CHECK(::djinterp::prepare<char>(sv("{a}")).template_view() ==
+                   "{a}");
 
     return true;
 }
@@ -192,7 +196,9 @@ dt::DBlockSpec prepared_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "prepared", "prepared templates (requires C++17)", {} };
+    return dt::DBlockSpec{ "prepared",
+                           "prepared templates (requires C++17)",
+                           {} };
 #endif
 }
 

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             result_tests_combinators.cpp
 *
-* Combinator-factory / pipeline tests for result.hpp section IV:
+* Combinator-factory / pipeline tests for result.hpp section 4:
 *   test_combinators - or_value_with, map_err_with, unwrap_with, all driven
 *                       through operator| against a result.
 *
@@ -10,13 +10,13 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <cstddef>  // std::size_t
+#include <cstddef>    // std::size_t
 #include <stdexcept>  // std::runtime_error
-#include <string>  // std::string
+#include <string>     // std::string
 // djinterp
 #include "./result_tests.hpp"  // the suite's declarations
 

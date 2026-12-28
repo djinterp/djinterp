@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            foldable_tests_predicates.cpp
 *
-*   Section II.7 of the foldable.hpp suite: fold_any (existential) and fold_all
+*   Section 2.7 of the foldable.hpp suite: fold_any (existential) and fold_all
 * (universal).  Covers a matching element, no match, the empty foldable (any is
 * false; all is vacuously true), the bool-conversion of a non-bool predicate
 * result, the non-std seq<T> fixture, and the visitation behaviour.
@@ -21,9 +21,11 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_predicates.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <vector>  // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -416,7 +418,7 @@ dt::DBlockSpec foldable_predicate_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.7 fold_any / fold_all";
+    block.name       = "2.7 fold_any / fold_all";
     block.descriptor =
         "existential / universal reductions, empties, and visitation";
 

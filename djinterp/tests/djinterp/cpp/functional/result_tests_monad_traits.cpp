@@ -2,7 +2,7 @@
 * djinterp [functional]                            result_tests_monad_traits.cpp
 *
 * Tests for the monad_traits<DResult<_T, _E>> specialization defined in
-* result.hpp section V. The generic monad protocol (monad_bind / map_with /
+* result.hpp section 5. The generic monad protocol (monad_bind / map_with /
 * ... in monad.hpp) is covered by the monad module's own suite; here we test
 * only the specialization's own surface as declared in result.hpp:
 *   value_type, error_type, rebind, is_specialized, unit, and bind.
@@ -12,11 +12,11 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_monad_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
 #include "./result_tests.hpp"  // the suite's declarations

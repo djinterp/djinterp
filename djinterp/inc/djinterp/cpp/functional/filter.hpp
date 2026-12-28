@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/functional/filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1549,7 +1549,7 @@ using filterable_value_t =
 
 
 //==============================================================================
-// 10.  FILTER STRUCTURAL TRAITS & CONCEPTS
+// 10. FILTER STRUCTURAL TRAITS & CONCEPTS
 //==============================================================================
 //   Where section 9 answers "is this CONTAINER filterable?", this section
 // answers "is this type one of the filter module's own shapes?": a filter

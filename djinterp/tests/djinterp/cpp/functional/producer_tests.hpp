@@ -37,16 +37,27 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ASSERTION BRIDGE
+    ----------------
+2.  SHARED HELPER TYPES
+    -------------------
+3.  PER-SECTION TEST ENTRY POINTS
+    -----------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_PRODUCER_TESTS_
 #define DJINTERP_FUNCTIONAL_PRODUCER_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
-#include <cstddef>
-#include <vector>  // std::vector
+#include <cstdio>   // std::printf
+#include <utility>  // std::pair, std::make_pair
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -164,9 +175,10 @@ void run_unit_test(
 #define D_PRODUCER_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   ASSERTION BRIDGE                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ASSERTION BRIDGE
+//==============================================================================
 
 // D_TEST_CHECK
 //   macro: records one boolean check against the DTest handler `_h`, using
@@ -178,9 +190,10 @@ void run_unit_test(
 #define D_TEST_CHECK(_h, ...)                                                 \
     ::djinterp::test::record_assertion((_h), (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SHARED HELPER TYPES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SHARED HELPER TYPES
+//==============================================================================
 // Plain function objects (not lambdas) so they are nameable in trait checks
 // and behave identically across C++11 through C++20.
 
@@ -325,12 +338,14 @@ struct DUnfoldCountdown
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. PER-SECTION TEST ENTRY POINTS                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PER-SECTION TEST ENTRY POINTS
+//==============================================================================
 // Each section has the framework's leaf signature void(test::DTestHandler&) and
-// records its findings with D_TEST_CHECK (test::record_assertion), so the totals
-// roll up through the runner exactly like every other run_session module.
+// records its findings with D_TEST_CHECK (test::record_assertion), so the
+// totals roll up through the runner exactly like every other run_session
+// module.
 
 // DProducerStep<T>, make_step, no_step
 bool test_producer_step();

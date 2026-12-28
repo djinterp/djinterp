@@ -6,13 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_aliases.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_aliases.cpp
-//   Section III - the _v variable-template shorthands (C++14+).
+//   Section 3 - the _v variable-template shorthands (C++14+).
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::integral_constant, std::is_same
 // djinterp
 #include "functional_common_tests.hpp"  // the suite's declarations

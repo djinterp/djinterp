@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             alternative_tests_aempty.cpp
 *
-*   Section II.1 of the alternative.hpp suite: aempty, the empty / failure
+*   Section 2.1 of the alternative.hpp suite: aempty, the empty / failure
 * element of an alternative (the type supplied explicitly, as with mempty).
 * Covers the disengaged value it returns for more than one element type, its
 * delegation to the instance's empty(), and the identity of its result type.
@@ -12,9 +12,12 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_aempty.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "alternative_tests.hpp"  // the suite's declarations
 
@@ -59,7 +62,8 @@ static
 bool tests_aempty_matches_trait_empty()
 {
     const opt<int> viaFree  = ::djinterp::aempty< opt<int> >();
-    const opt<int> viaTrait = ::djinterp::alternative_traits< opt<int> >::empty();
+    const opt<int> viaTrait =
+        ::djinterp::alternative_traits< opt<int> >::empty();
 
     return (viaFree == viaTrait);
 }
@@ -101,7 +105,7 @@ dt::DBlockSpec alternative_aempty_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 aempty";
+    block.name       = "2.1 aempty";
     block.descriptor =
         "the empty / failure element: value, delegation, type identity";
 

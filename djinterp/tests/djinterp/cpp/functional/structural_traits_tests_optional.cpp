@@ -6,15 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_optional.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_optional.cpp
-//   Section III - DProducesOptionalLike and is_unfold_step: the pull-based
+//   Section 3 - DProducesOptionalLike and is_unfold_step: the pull-based
 //   source protocols (bool-testable AND dereferenceable).
 
 // std
 #include <string>  // std::string
-#include <type_traits>
 // djinterp
 #include "structural_traits_tests.hpp"  // the suite's declarations
 
@@ -77,9 +76,9 @@ bool tests_produces_optional_like_requires_bool()
 
 /*
 tests_produces_optional_like_requires_deref
-  The other half. A result that is bool-testable but NOT dereferenceable fails on
-  the "give me the value" half - so a plain int-yielding source, which would pass
-  a bool-only check, is correctly refused.
+  The other half. A result that is bool-testable but NOT dereferenceable fails
+  on the "give me the value" half - so a plain int-yielding source, which would
+  pass a bool-only check, is correctly refused.
   Tests the following:
   - a source yielding int is rejected
   - it is nullary, and its result is bool-testable (so only deref is missing)
@@ -186,7 +185,8 @@ bool tests_is_unfold_step_negative()
 {
     bool ok = true;
 
-    ok = ok && (!is_unfold_step<DStepPlain, int>::value);       // not optional-like
+    // not optional-like
+    ok = ok && (!is_unfold_step<DStepPlain, int>::value);
     ok = ok && (!is_unfold_step<step_count, std::string>::value); // wrong state
     ok = ok && (!is_unfold_step<not_callable, int>::value);
     ok = ok && (!is_unfold_step<int, int>::value);
@@ -250,10 +250,10 @@ bool tests_is_unfold_step_unfold_protocol()
 
 /*
 tests_optional_like_nullary_vs_unary
-  The two traits are the nullary and the unary halves of one idea, and they do not
-  overlap: a source is not an unfold step and an unfold step is not a source.
-  clean_t on the state means its cv-ref spellings collapse, as elsewhere.
-  Tests the following:
+  The two traits are the nullary and the unary halves of one idea, and they do
+  not overlap: a source is not an unfold step and an unfold step is not a
+  source. clean_t on the state means its cv-ref spellings collapse, as
+  elsewhere. Tests the following:
   - each fixture is recognised by exactly one of the two
   - int, int&, and const int& all give the same answer for the state
 */

@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [functional]                               cofree_tests_recursion.cpp
 *
-*   Sections IV-VI of the cofree.hpp suite: the RECURSION face of cofree, merged
+*   Sections 4-6 of the cofree.hpp suite: the RECURSION face of cofree, merged
 * into the header so a translation unit that sees cofree.hpp sees the fold too.
-* Section IV is DEnvLayer<B, F, X> - the environment pairing B x F<X> that is
+* Section 4 is DEnvLayer<B, F, X> - the environment pairing B x F<X> that is
 * cofree's base functor - and its Functor instance, which maps the recursive
-* holes while leaving the annotation alone.  Section V registers
+* holes while leaving the annotation alone.  Section 5 registers
 * recursive_traits<cofree<F, B>> over that base, so the universal cata peels a
-* cofree.  Section VI is annotated_cata, the binary-algebra face that hands an
+* cofree.  Section 6 is annotated_cata, the binary-algebra face that hands an
 * algebra a node's annotation and its ALREADY-FOLDED children side by side.
 *
 *   THE REGISTRATION TEST IS A REGRESSION TEST.  is_recursive<cofree<opt,int>>
@@ -28,9 +28,14 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_recursion.cpp
 * link(s):   ch-recursion.tex
 * author(s): djinterp DTest suite                            created: 2026.07.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
 // djinterp
 #include "cofree_tests.hpp"  // the suite's declarations
 
@@ -40,9 +45,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  DEnvLayer AND ITS FUNCTOR                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  DEnvLayer AND ITS FUNCTOR
+//==============================================================================
 
 /*
 tests_env_layer_is_functor
@@ -157,9 +163,10 @@ bool tests_env_layer_map_result_type()
         ::djinterp::DEnvLayer< int, opt, std::string > >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   RECURSION REGISTRATION                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  RECURSION REGISTRATION
+//==============================================================================
 
 /*
 tests_is_recursive_cofree
@@ -270,9 +277,10 @@ bool tests_project_leaf()
              (!peeled.m_layer.m_has) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.  ANNOTATED FOLD                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  ANNOTATED FOLD
+//==============================================================================
 
 /*
 tests_annotated_cata_sum
@@ -445,11 +453,11 @@ dt::DBlockSpec cofree_recursion_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "IV-VI. env_layer / recursion / annotated_cata";
+    block.name       = "4-6. env_layer / recursion / annotated_cata";
     block.descriptor =
         "annotated base functor; recursive_traits registration; annotated fold";
 
-    // - IV. DEnvLayer and its Functor -
+    // - 4. DEnvLayer and its Functor -
 
     block.tests.push_back(dt::DTestSpec{
         "is_functor: env_layer",
@@ -481,7 +489,7 @@ dt::DBlockSpec cofree_recursion_block()
         "env_layer<B, F, mapped hole>",
         &tests_env_layer_map_result_type });
 
-    // - V. recursion registration -
+    // - 5. recursion registration -
 
     block.tests.push_back(dt::DTestSpec{
         "is_recursive: cofree (from cofree.hpp alone)",
@@ -513,7 +521,7 @@ dt::DBlockSpec cofree_recursion_block()
         "annotation plus an empty layer",
         &tests_project_leaf });
 
-    // - VI. annotated fold -
+    // - 6. annotated fold -
 
     block.tests.push_back(dt::DTestSpec{
         "annotated_cata: sum of heads",

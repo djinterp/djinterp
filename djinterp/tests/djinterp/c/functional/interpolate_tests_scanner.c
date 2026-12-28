@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_scanner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <string.h>  // strcmp, memcmp
@@ -556,7 +556,7 @@ d_tests_interp_sigil_scanner(
 
 /*
 d_tests_interp_scanner_all
-  Section I: the scanners.
+  Section 1: the scanners.
 */
 bool
 d_tests_interp_scanner_all(

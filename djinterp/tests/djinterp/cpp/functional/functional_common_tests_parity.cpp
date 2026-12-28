@@ -18,11 +18,11 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <cstddef>  // std::size_t
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same
 // djinterp
 #include "./functional_common_tests.hpp"  // the suite's declarations
@@ -59,17 +59,34 @@ bool tests_parity_c_kernel()
                              bool>::value);
 
     // success flags
-    ok = ok && (std::is_same<callable_result_t<fn_transformer, in_t, out_t, out_t>,
+    ok = ok && (std::is_same<callable_result_t<fn_transformer,
+                                               in_t,
+                                               out_t,
+                                               out_t>,
                              bool>::value);
     ok = ok && (std::is_same<callable_result_t<fn_producer, out_t, out_t>,
                              bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_accumulator, out_t, in_t, out_t>,
+    ok = ok && (std::is_same<callable_result_t<fn_accumulator,
+                                               out_t,
+                                               in_t,
+                                               out_t>,
                              bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_reducer, in_t, in_t, out_t, out_t>,
+    ok = ok && (std::is_same<callable_result_t<fn_reducer,
+                                               in_t,
+                                               in_t,
+                                               out_t,
+                                               out_t>,
                              bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_unary_operation, in_t, out_t, out_t>,
+    ok = ok && (std::is_same<callable_result_t<fn_unary_operation,
+                                               in_t,
+                                               out_t,
+                                               out_t>,
                              bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_binary_operation, in_t, in_t, out_t, out_t>,
+    ok = ok && (std::is_same<callable_result_t<fn_binary_operation,
+                                               in_t,
+                                               in_t,
+                                               out_t,
+                                               out_t>,
                              bool>::value);
     ok = ok && (std::is_same<callable_result_t<fn_copy, out_t, in_t, out_t>,
                              bool>::value);

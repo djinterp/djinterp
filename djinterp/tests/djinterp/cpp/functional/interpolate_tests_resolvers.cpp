@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                          interpolate_tests_resolvers.cpp
 *
-* Section III (leaf resolvers) - DEmptyResolver (identity: everything misses),
+* Section 3 (leaf resolvers) - DEmptyResolver (identity: everything misses),
 * DMapResolver (linear {key,value} lookup; a miss is a real miss), and
 * DLookupResolver (adapt an always-hit callable, owning its produced value),
 * plus the bindings / lookup factories and the resolvers' value types.
@@ -11,9 +11,12 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_resolvers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 

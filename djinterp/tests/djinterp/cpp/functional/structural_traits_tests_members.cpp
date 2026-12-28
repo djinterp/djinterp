@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_members.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_members.cpp
-//   Section I - has_match_result_type and has_find_method: the pattern
+//   Section 1 - has_match_result_type and has_find_method: the pattern
 //   protocol's structural shapes, made machine-checkable.
 
 // std
-#include <cstddef>  // std::size_t
-#include <string>  // std::string
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
 #include <type_traits>  // std::is_convertible
 // djinterp
 #include "structural_traits_tests.hpp"  // the suite's declarations
@@ -246,8 +246,8 @@ bool tests_has_find_method_parameter_binding()
 
 /*
 tests_has_find_method_cvref
-  clean_t is applied to all three parameters, so cv-ref spellings of the pattern,
-  the input, and the result all resolve to the same query.
+  clean_t is applied to all three parameters, so cv-ref spellings of the
+  pattern, the input, and the result all resolve to the same query.
   Tests the following:
   - reference and const forms of each of the three agree with the plain form
 */

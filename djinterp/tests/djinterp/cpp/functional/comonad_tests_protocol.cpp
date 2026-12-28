@@ -15,11 +15,14 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <vector>  // std::vector
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -111,10 +114,14 @@ tests_is_comonad_cvref_decays
 static
 bool tests_is_comonad_cvref_decays()
 {
-    const bool pair_const_ref = ::djinterp::is_comonad< const std::pair<std::string, int>& >::value;
-    const bool pair_rvalue    = ::djinterp::is_comonad< std::pair<std::string, int>&& >::value;
-    const bool kv_volatile    = ::djinterp::is_comonad< volatile ::djinterp::DKvPair<int, int> >::value;
-    const bool ident_cref     = ::djinterp::is_comonad< const ident<int>& >::value;
+    const bool pair_const_ref =
+        ::djinterp::is_comonad< const std::pair<std::string, int>& >::value;
+    const bool pair_rvalue    =
+        ::djinterp::is_comonad< std::pair<std::string, int>&& >::value;
+    const bool kv_volatile    =
+        ::djinterp::is_comonad< volatile ::djinterp::DKvPair<int, int> >::value;
+    const bool ident_cref     =
+        ::djinterp::is_comonad< const ident<int>& >::value;
 
     return ( pair_const_ref  &&
              pair_rvalue     &&
@@ -137,10 +144,12 @@ static
 bool tests_value_type_pair_is_second()
 {
     const bool a =
-        std::is_same< ::djinterp::comonad_value_type_t< std::pair<std::string, int> >,
+        std::is_same< ::djinterp::comonad_value_type_t< std::pair<std::string,
+                                                                  int> >,
                       int >::value;
     const bool b =
-        std::is_same< ::djinterp::comonad_value_type_t< std::pair<int, std::string> >,
+        std::is_same< ::djinterp::comonad_value_type_t<
+                          std::pair<int, std::string> >,
                       std::string >::value;
 
     return (a && b);
@@ -155,7 +164,8 @@ tests_value_type_kv_is_value
 static
 bool tests_value_type_kv_is_value()
 {
-    return std::is_same< ::djinterp::comonad_value_type_t< ::djinterp::DKvPair<int, double> >,
+    return std::is_same< ::djinterp::comonad_value_type_t<
+                             ::djinterp::DKvPair<int, double> >,
                          double >::value;
 }
 
@@ -193,8 +203,10 @@ tests_co_value_type_present_absent
 static
 bool tests_co_value_type_present_absent()
 {
-    const bool present_pair  = has_co_value_type< std::pair<std::string, int> >::value;
-    const bool present_kv    = has_co_value_type< ::djinterp::DKvPair<int, int> >::value;
+    const bool present_pair  = has_co_value_type< std::pair<std::string,
+                                                            int> >::value;
+    const bool present_kv    =
+        has_co_value_type< ::djinterp::DKvPair<int, int> >::value;
     const bool present_ident = has_co_value_type< ident<int> >::value;
     const bool absent_int    = has_co_value_type< int >::value;
     const bool absent_vec    = has_co_value_type< std::vector<int> >::value;

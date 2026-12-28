@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            foldable_tests_fold_right.cpp
 *
-*   Section II.2 of the foldable.hpp suite: fold_right, derived by materializing
+*   Section 2.2 of the foldable.hpp suite: fold_right, derived by materializing
 * the foldable (fold_to_vector) and folding the buffer in reverse.  Covers the
 * empty and non-empty cases, RIGHT association (distinguished from the left fold
 * by a non-commutative reducer), the reduction-order the reversed walk implies
@@ -14,9 +14,12 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_right.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -336,7 +339,7 @@ dt::DBlockSpec foldable_fold_right_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.2 fold_right";
+    block.name       = "2.2 fold_right";
     block.descriptor =
         "right fold via materialize + reverse: association, order, rvalue init";
 

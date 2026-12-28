@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                   maybe_tests_traits.cpp
 *
-* Predicate & structural trait tests for maybe.hpp section II:
+* Predicate & structural trait tests for maybe.hpp section 2:
 *   is_maybe<T>, is_maybe_predicate<P, T>, the variable-template shorthands
 *   (is_maybe_v / is_maybe_predicate_v), and the C++20 concept parallels
 *   (maybe_type / maybe_predicate_for).
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

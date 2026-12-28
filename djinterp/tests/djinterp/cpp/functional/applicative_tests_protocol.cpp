@@ -14,9 +14,12 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "applicative_tests.hpp"  // the suite's declarations
 
@@ -89,10 +92,13 @@ tests_is_applicative_cvref_decays
 static
 bool tests_is_applicative_cvref_decays()
 {
-    const bool box_const_ref = ::djinterp::is_applicative< const box<int>& >::value;
+    const bool box_const_ref =
+        ::djinterp::is_applicative< const box<int>& >::value;
     const bool box_rvalue    = ::djinterp::is_applicative< box<int>&& >::value;
-    const bool ident_volatile= ::djinterp::is_applicative< volatile ident<int> >::value;
-    const bool ident_cref    = ::djinterp::is_applicative< const ident<double>& >::value;
+    const bool ident_volatile=
+        ::djinterp::is_applicative< volatile ident<int> >::value;
+    const bool ident_cref    =
+        ::djinterp::is_applicative< const ident<double>& >::value;
 
     return ( box_const_ref   &&
              box_rvalue      &&
@@ -110,17 +116,23 @@ tests_protocol_orthogonality
 static
 bool tests_protocol_orthogonality()
 {
-    const bool box_monad = ::djinterp::is_monad< box<int> >::value;        // true
-    const bool box_func  = ::djinterp::is_functor< box<int> >::value;      // true
-    const bool box_appl  = ::djinterp::is_applicative< box<int> >::value;  // true
+    // true
+    const bool box_monad = ::djinterp::is_monad< box<int> >::value;
+    // true
+    const bool box_func  = ::djinterp::is_functor< box<int> >::value;
+    // true
+    const bool box_appl  = ::djinterp::is_applicative< box<int> >::value;
 
-    const bool id_monad  = ::djinterp::is_monad< ident<int> >::value;      // false
-    const bool id_func   = ::djinterp::is_functor< ident<int> >::value;    // true
-    const bool id_appl   = ::djinterp::is_applicative< ident<int> >::value;// true
+    // false
+    const bool id_monad  = ::djinterp::is_monad< ident<int> >::value;
+    // true
+    const bool id_func   = ::djinterp::is_functor< ident<int> >::value;
+    // true
+    const bool id_appl   = ::djinterp::is_applicative< ident<int> >::value;
 
-    const bool int_monad = ::djinterp::is_monad< int >::value;             // false
-    const bool int_func  = ::djinterp::is_functor< int >::value;           // false
-    const bool int_appl  = ::djinterp::is_applicative< int >::value;       // false
+    const bool int_monad = ::djinterp::is_monad< int >::value;        // false
+    const bool int_func  = ::djinterp::is_functor< int >::value;      // false
+    const bool int_appl  = ::djinterp::is_applicative< int >::value;  // false
 
     return ( box_monad && box_func && box_appl  &&
              (!id_monad) && id_func && id_appl  &&

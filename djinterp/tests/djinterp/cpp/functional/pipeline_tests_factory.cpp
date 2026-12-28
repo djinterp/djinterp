@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               pipeline_tests_factory.cpp
 *
-* Convenience factory tests (section II):
+* Convenience factory tests (section 2):
 *   test_factory - the free pipeline_from(container) and
 *                   pipeline_from(pointer, count), including element-type
 *                   deduction.
@@ -11,13 +11,13 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_factory.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <list>  // std::list
+#include <list>         // std::list
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "./pipeline_tests.hpp"  // the suite's declarations
 

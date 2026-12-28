@@ -16,15 +16,15 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <cstddef>  // std::size_t
+#include <cstddef>           // std::size_t
 #include <initializer_list>  // std::initializer_list
-#include <string>  // std::string
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <string>            // std::string
+#include <utility>           // std::pair
+#include <vector>            // std::vector
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/interpolate.h"  // the C kernel
@@ -266,8 +266,9 @@ bool test_parity_c_kernel()
     struct dj_interp_scanner state;
     struct dj_interp_report  report;
 
-    const auto cpp_chain = ::djinterp::chain(::djinterp::DMapResolver<char>(first),
-                                             ::djinterp::DMapResolver<char>(second));
+    const auto cpp_chain =
+        ::djinterp::chain(::djinterp::DMapResolver<char>(first),
+                          ::djinterp::DMapResolver<char>(second));
 
     frames[0] = d_interp_frame_make(&c_lookup, (void*)&first);
     frames[1] = d_interp_frame_make(&c_lookup, (void*)&second);
@@ -281,10 +282,16 @@ bool test_parity_c_kernel()
             cpp_render(::djinterp::DBraceScanner<char>(t), cpp_chain);
         char buffer[256];
 
-        D_INTERP_CHECK(c_keys(d_interp_brace_scanner(&state, t.data(), t.size())) == keys);
-        D_INTERP_CHECK(c_raws(d_interp_brace_scanner(&state, t.data(), t.size())) ==
+        D_INTERP_CHECK(c_keys(d_interp_brace_scanner(&state,
+                                                     t.data(),
+                                                     t.size())) == keys);
+        D_INTERP_CHECK(c_raws(d_interp_brace_scanner(&state,
+                                                     t.data(),
+                                                     t.size())) ==
                        cpp_raws(::djinterp::DBraceScanner<char>(t)));
-        D_INTERP_CHECK(c_render(d_interp_brace_scanner(&state, t.data(), t.size()),
+        D_INTERP_CHECK(c_render(d_interp_brace_scanner(&state,
+                                                       t.data(),
+                                                       t.size()),
                                 &c_chain,
                                 &report) == expect);
         D_INTERP_CHECK(report.resolved + report.missed == keys.size());
@@ -301,24 +308,41 @@ bool test_parity_c_kernel()
         const std::vector<sv> keys =
             cpp_keys(::djinterp::DSigilScanner<char>(t, '$'));
 
-        D_INTERP_CHECK(c_keys(d_interp_sigil_scanner(&state, t.data(), t.size(), '$')) == keys);
-        D_INTERP_CHECK(c_raws(d_interp_sigil_scanner(&state, t.data(), t.size(), '$')) ==
+        D_INTERP_CHECK(c_keys(d_interp_sigil_scanner(&state,
+                                                     t.data(),
+                                                     t.size(),
+                                                     '$')) == keys);
+        D_INTERP_CHECK(c_raws(d_interp_sigil_scanner(&state,
+                                                     t.data(),
+                                                     t.size(),
+                                                     '$')) ==
                        cpp_raws(::djinterp::DSigilScanner<char>(t, '$')));
-        D_INTERP_CHECK(c_render(d_interp_sigil_scanner(&state, t.data(), t.size(), '$'),
+        D_INTERP_CHECK(c_render(d_interp_sigil_scanner(&state,
+                                                       t.data(),
+                                                       t.size(),
+                                                       '$'),
                                 &c_chain,
                                 &report) ==
-                       cpp_render(::djinterp::DSigilScanner<char>(t, '$'), cpp_chain));
+                       cpp_render(::djinterp::DSigilScanner<char>(t, '$'),
+                                  cpp_chain));
         D_INTERP_CHECK(report.missed == cpp_misses(keys, cpp_chain));
     }
 
     for (sv t : percent)
     {
-        D_INTERP_CHECK(c_keys(d_interp_sigil_scanner(&state, t.data(), t.size(), '%')) ==
+        D_INTERP_CHECK(c_keys(d_interp_sigil_scanner(&state,
+                                                     t.data(),
+                                                     t.size(),
+                                                     '%')) ==
                        cpp_keys(::djinterp::DSigilScanner<char>(t, '%')));
-        D_INTERP_CHECK(c_render(d_interp_sigil_scanner(&state, t.data(), t.size(), '%'),
+        D_INTERP_CHECK(c_render(d_interp_sigil_scanner(&state,
+                                                       t.data(),
+                                                       t.size(),
+                                                       '%'),
                                 &c_chain,
                                 &report) ==
-                       cpp_render(::djinterp::DSigilScanner<char>(t, '%'), cpp_chain));
+                       cpp_render(::djinterp::DSigilScanner<char>(t, '%'),
+                                  cpp_chain));
     }
 
     return true;
@@ -337,7 +361,9 @@ dt::DBlockSpec parity_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "parity", "parity with the C kernel (requires C++17)", {} };
+    return dt::DBlockSpec{ "parity",
+                           "parity with the C kernel (requires C++17)",
+                           {} };
 #endif
 }
 

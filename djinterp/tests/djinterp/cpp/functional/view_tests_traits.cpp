@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                    view_tests_traits.cpp
 *
-* SFINAE trait & concept tests for view.hpp (sections I and VIII):
+* SFINAE trait & concept tests for view.hpp (sections 1 and 8):
 *   is_view, has_begin_end, is_pipeable_to_view, view_value_type, is_adapter,
 *   is_terminal, the variable-template shorthands, and the C++20 concept
 *   parallels (view_type / view_adapter / view_terminal / pipeable_to_view).
@@ -15,12 +15,13 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "./view_tests.hpp"  // the suite's declarations
 

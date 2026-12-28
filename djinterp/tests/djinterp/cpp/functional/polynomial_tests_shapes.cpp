@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_shapes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_shapes.cpp
-//   Section II - type-level shapes (poly_*_t, documentation-only builders).
+//   Section 2 - type-level shapes (poly_*_t, documentation-only builders).
 
 // std
-#include <cstddef>  // std::size_t
-#include <tuple>  // std::tuple
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same, std::is_class, std::is_empty
 // djinterp
 #include "polynomial_tests.hpp"  // the suite's declarations

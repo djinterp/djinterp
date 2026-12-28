@@ -28,7 +28,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/traversable/traversable_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -64,9 +64,9 @@ namespace
             "concept, the one shipped std::vector instance, and the generic "
             "traverse / sequence operations.",
             {
-                // - I.  traversable protocol -------------------------------
+                // - 1.  traversable protocol -------------------------------
                 dt::DBlockSpec{
-                    "I. traversable protocol",
+                    "1. traversable protocol",
                     "traversable_traits (the undefined primary) and "
                     "is_traversable",
                     {
@@ -219,9 +219,9 @@ namespace
                     }
                 },
 
-                // - II. generic operations ---------------------------------
+                // - 2. generic operations ---------------------------------
                 dt::DBlockSpec{
-                    "II. generic operations",
+                    "2. generic operations",
                     "traverse (delegated to the instance) and sequence (traverse "
                     "with the identity helper)",
                     {
@@ -291,11 +291,13 @@ namespace
 
 int main()
 {
-    // options: render a PDF beside the always-on console report.  Leave document
-    // at its txt default (or drop these two lines) for a console-only run.
+    // options: render a PDF beside the always-on console report.  Leave
+    // document at its txt default (or drop these two lines) for a console-only
+    // run.
     dt::DTestOptionSet opts = dt::default_test_options();
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
-    opts.set<dt::DTestOption::output_file>(std::string("traversable_tests.pdf"));
+    opts.set<dt::DTestOption::output_file>(std::string(
+                                               "traversable_tests.pdf"));
 
     return dt::run_module(
         build_traversable_spec(),

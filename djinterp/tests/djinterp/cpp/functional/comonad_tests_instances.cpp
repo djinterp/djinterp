@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              comonad_tests_instances.cpp
 *
-*   Section III of the comonad.hpp suite: the two shipped Env (co-reader)
+*   Section 3 of the comonad.hpp suite: the two shipped Env (co-reader)
 * instances, std::pair and DKvPair, exercised specifically.  Covers each
 * instance's extract / extend called directly on its trait (in isolation from
 * the generic wrappers), the instance markers (is_specialized / value_type =
@@ -16,9 +16,13 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests_instances.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair, std::declval
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -71,11 +75,13 @@ static
 bool tests_pair_markers()
 {
     const bool specialized =
-        ::djinterp::comonad_traits< std::pair<std::string, int> >::is_specialized::value;
+        ::djinterp::comonad_traits< std::pair<std::string,
+                                              int> >::is_specialized::value;
 
     const bool focus_is_second =
         std::is_same<
-            ::djinterp::comonad_traits< std::pair<std::string, int> >::value_type,
+            ::djinterp::comonad_traits< std::pair<std::string,
+                                                  int> >::value_type,
             int >::value;
 
     return (specialized && focus_is_second);
@@ -93,8 +99,10 @@ bool tests_pair_env_focus_positions()
 {
     const std::pair<std::string, int> w("env", 10);
 
-    const int                         focus = ::djinterp::extract(w);          // second
-    const std::pair<std::string, int> r     = ::djinterp::extend(w, DCoFocusX2());
+    // second
+    const int                         focus = ::djinterp::extract(w);
+    const std::pair<std::string,
+                    int> r     = ::djinterp::extend(w, DCoFocusX2());
 
     return ( (focus == 10)       &&   // focus is the second component
              (r.first == "env")  &&   // environment (first) preserved
@@ -159,11 +167,13 @@ static
 bool tests_kv_markers()
 {
     const bool specialized =
-        ::djinterp::comonad_traits< ::djinterp::DKvPair<int, double> >::is_specialized::value;
+        ::djinterp::comonad_traits<
+            ::djinterp::DKvPair<int, double> >::is_specialized::value;
 
     const bool focus_is_value =
         std::is_same<
-            ::djinterp::comonad_traits< ::djinterp::DKvPair<int, double> >::value_type,
+            ::djinterp::comonad_traits<
+                ::djinterp::DKvPair<int, double> >::value_type,
             double >::value;
 
     return (specialized && focus_is_value);
@@ -220,7 +230,7 @@ dt::DBlockSpec comonad_instances_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "III. instances (Env comonad)";
+    block.name       = "3. instances (Env comonad)";
     block.descriptor =
         "std::pair / kv_pair: direct extract/extend, markers, env/focus, kv equality";
 

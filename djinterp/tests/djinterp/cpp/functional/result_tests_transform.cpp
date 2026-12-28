@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               result_tests_transform.cpp
 *
-* Transform / fluent method tests for DResult<T, E> (section I methods that
+* Transform / fluent method tests for DResult<T, E> (section 1 methods that
 * map or thread the active branch).
 *
 *   test_map      - value-side map: applies on ok, propagates error on err,
@@ -19,12 +19,12 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_transform.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
-#include <string>  // std::string
+#include <string>   // std::string
 // djinterp
 #include "./result_tests.hpp"  // the suite's declarations
 

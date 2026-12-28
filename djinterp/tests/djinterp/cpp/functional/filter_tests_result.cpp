@@ -6,11 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_result.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <utility>  // std::move
+#include <vector>   // std::vector
 // djinterp
 #include "filter_tests.hpp"  // the suite's declarations
 

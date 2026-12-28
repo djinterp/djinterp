@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -32,7 +32,8 @@ struct DNotExt
 // well-formed from C++11 upward.
 typedef decltype(djinterp::from_member(&DPerson::m_age))            age_ext_t;
 typedef decltype(djinterp::from_function(get_dept()))            dept_ext_t;
-typedef decltype(djinterp::make_identity<DPerson>())                   identity_t;
+typedef decltype(
+            djinterp::make_identity<DPerson>())                   identity_t;
 typedef decltype(djinterp::filtered(get_age(), is_adult()))      filtered_t;
 typedef decltype(djinterp::guarded(get_age(), dept_nonzero()))   guarded_t;
 typedef decltype(djinterp::try_extract(checked_age()))           try_t;

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            interpolate_tests_builder.cpp
 *
-* Section VII - the lazy `interpolation` functor: a bound template plus a
+* Section 7 - the lazy `interpolation` functor: a bound template plus a
 * resolver chain carried in the type, forced by a terminal.  Verifies the
 * interpolate() seed (identity passthrough), a single frame, the inline-bindings
 * convenience overload, chained frames collapsing into one pass, frame priority,
@@ -14,9 +14,11 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_builder.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>  // std::string
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -41,7 +43,8 @@ bool test_builder_identity()
 bool test_builder_single_frame()
 {
     const auto _r = ::djinterp::interpolate<char>(sv("{a}"))
-                        .interpolate(::djinterp::DMapResolver<char>{ {"a", "1"} })
+                        .interpolate(::djinterp::DMapResolver<char>{ {"a",
+                                                                      "1"} })
                         .str();
 
     D_INTERP_CHECK(_r == "1");

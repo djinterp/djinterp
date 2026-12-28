@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                comonad_tests_extract.cpp
 *
-*   Section II.1 of the comonad.hpp suite: extract, the counit, which reads the
+*   Section 2.1 of the comonad.hpp suite: extract, the counit, which reads the
 * focus value out of a comonad (W<A> -> A).  Covers reading the focus over the
 * std::pair and DKvPair Env instances and the custom Identity comonad, the fact
 * that extract depends ONLY on the focus (the environment is ignored), a focus
@@ -13,9 +13,13 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests_extract.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::declval
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -134,7 +138,7 @@ dt::DBlockSpec comonad_extract_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 extract";
+    block.name       = "2.1 extract";
     block.descriptor =
         "read the focus: over both instances + custom, env ignored, result type";
 

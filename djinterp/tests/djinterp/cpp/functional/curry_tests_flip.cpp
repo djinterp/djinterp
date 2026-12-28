@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests_flip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
-// djinterp [test] - curry.hpp Section V (argument transformations)
+// djinterp [test] - curry.hpp Section 5 (argument transformations)
 #include "./curry_tests.hpp"  // the suite's declarations
 
 
@@ -47,8 +47,9 @@ bool test_flip()
     auto digits4 = [](int _a, int _b, int _c, int _d) {
         return (_a * 1000) + (_b * 100) + (_c * 10) + _d;
     };
-    record_assertion(verdict, (flip(digits4)(1, 2, 3, 4) == 2134),
-                           "flip: quaternary swaps first two, rest pass through");
+    record_assertion(verdict,
+                     (flip(digits4)(1, 2, 3, 4) == 2134),
+                     "flip: quaternary swaps first two, rest pass through");
 
     // involution: flipping twice restores original order
     record_assertion(verdict, (flip(flip(sub))(10, 3) == 7),

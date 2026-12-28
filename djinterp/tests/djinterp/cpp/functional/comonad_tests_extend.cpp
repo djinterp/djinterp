@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                 comonad_tests_extend.cpp
 *
-*   Section II.2 of the comonad.hpp suite: extend, the co-bind, which recomputes
+*   Section 2.2 of the comonad.hpp suite: extend, the co-bind, which recomputes
 * the focus from the WHOLE context (f : W<A> -> B), keeping the environment, to
 * produce W<B>.  Covers focus recomputation with the environment preserved, the
 * proof that f is handed the whole context (a function that reads the
@@ -15,9 +15,13 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests_extend.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair, std::declval
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -41,7 +45,8 @@ static
 bool tests_extend_pair_recompute()
 {
     const std::pair<std::string, int> r =
-        ::djinterp::extend(std::pair<std::string, int>("ctx", 10), DCoFocusX2());
+        ::djinterp::extend(std::pair<std::string, int>("ctx", 10),
+                           DCoFocusX2());
 
     return (r == std::make_pair(std::string("ctx"), 20));
 }
@@ -55,7 +60,8 @@ static
 bool tests_extend_pair_preserves_env()
 {
     const std::pair<std::string, int> r =
-        ::djinterp::extend(std::pair<std::string, int>("ctx", 10), DCoFocusX2());
+        ::djinterp::extend(std::pair<std::string, int>("ctx", 10),
+                           DCoFocusX2());
 
     return (r.first == "ctx");
 }
@@ -71,7 +77,8 @@ static
 bool tests_extend_pair_sees_env()
 {
     const std::pair<std::string, int> r =
-        ::djinterp::extend(std::pair<std::string, int>("ab", 10), DPairEnvFocus());
+        ::djinterp::extend(std::pair<std::string, int>("ab", 10),
+                           DPairEnvFocus());
 
     return (r == std::make_pair(std::string("ab"), 12));
 }
@@ -86,7 +93,8 @@ static
 bool tests_extend_pair_type_change()
 {
     const std::pair<std::string, std::string> r =
-        ::djinterp::extend(std::pair<std::string, int>("ctx", 10), DCoFocusShow());
+        ::djinterp::extend(std::pair<std::string, int>("ctx", 10),
+                           DCoFocusShow());
 
     return (r == std::make_pair(std::string("ctx"), std::string("10")));
 }
@@ -134,7 +142,8 @@ static
 bool tests_extend_kv_type_change()
 {
     const ::djinterp::DKvPair<int, std::string> r =
-        ::djinterp::extend(::djinterp::DKvPair<int, int>(3, 10), DCoFocusShow());
+        ::djinterp::extend(::djinterp::DKvPair<int, int>(3, 10),
+                           DCoFocusShow());
 
     return ( (r.key == 3) &&
              (r.value == "10") );
@@ -174,7 +183,8 @@ bool tests_extend_left_identity()
     const bool pair_ok  = (::djinterp::extend(wp, DCoExtract()) == wp);
     const bool ident_ok = (::djinterp::extend(wi, DCoExtract()) == wi);
 
-    const ::djinterp::DKvPair<int, int> rk = ::djinterp::extend(wk, DCoExtract());
+    const ::djinterp::DKvPair<int,
+                              int> rk = ::djinterp::extend(wk, DCoExtract());
     const bool kv_ok = ( (rk.key == 3) &&
                          (rk.value == 10) );
 
@@ -192,7 +202,8 @@ bool tests_extend_right_identity()
 {
     const std::pair<std::string, int> w("ctx", 10);
 
-    const int focus_after = ::djinterp::extract(::djinterp::extend(w, DCoFocusX2()));
+    const int focus_after =
+        ::djinterp::extract(::djinterp::extend(w, DCoFocusX2()));
     const int f_of_whole  = DCoFocusX2()(w);
 
     return ( (focus_after == f_of_whole) &&
@@ -202,9 +213,9 @@ bool tests_extend_right_identity()
 /*
 tests_extend_associativity
   Tests the following:
-  - co-Kleisli associativity: extend(extend(w, g), f) == extend(w, x -> f(extend(
-    x, g))).  With g = focus*2 and f = focus+1 over ("c",10), both give
-    ("c", 21).
+  - co-Kleisli associativity: extend(extend(w, g), f) == extend(w, x ->
+    f(extend( x, g))).  With g = focus*2 and f = focus+1 over ("c",10), both
+    give ("c", 21).
 */
 static
 bool tests_extend_associativity()
@@ -212,7 +223,8 @@ bool tests_extend_associativity()
     const std::pair<std::string, int> w("c", 10);
 
     const std::pair<std::string, int> lhs =
-        ::djinterp::extend(::djinterp::extend(w, DCoFocusX2()), DCoFocusPlus1());
+        ::djinterp::extend(::djinterp::extend(w, DCoFocusX2()),
+                           DCoFocusPlus1());
 
     const std::pair<std::string, int> rhs =
         ::djinterp::extend(
@@ -243,7 +255,8 @@ bool tests_extend_forwarding()
     const std::pair<std::string, int> r_lvalue =
         ::djinterp::extend(w, DCoFocusX2());
     const std::pair<std::string, int> r_rvalue =
-        ::djinterp::extend(std::pair<std::string, int>("ctx", 10), DCoFocusX2());
+        ::djinterp::extend(std::pair<std::string, int>("ctx", 10),
+                           DCoFocusX2());
 
     return ( (r_lvalue == std::make_pair(std::string("ctx"), 20)) &&
              (r_rvalue == std::make_pair(std::string("ctx"), 20)) );
@@ -287,7 +300,7 @@ dt::DBlockSpec comonad_extend_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.2 extend";
+    block.name       = "2.2 extend";
     block.descriptor =
         "co-bind: recompute focus, keep env, sees whole context, comonad laws";
 

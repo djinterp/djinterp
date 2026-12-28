@@ -4,13 +4,13 @@
 *   Unit-test declarations for core/functional/recursion.hpp.  One declaration
 * group per section of the module under test:
 *
-*     recursion_tests_mu.cpp        - I.        DMu<F>, the least fixed point
-*     recursion_tests_traits.cpp    - II-IV.    recursive_traits /
+*     recursion_tests_mu.cpp        - 1.        DMu<F>, the least fixed point
+*     recursion_tests_traits.cpp    - 2-4.    recursive_traits /
 *                                                corecursive_traits, detection,
 *                                                the DMu<F> instances
-*     recursion_tests_cata.cpp      - V.        cata[phi], the universal fold
-*     recursion_tests_ana.cpp       - VI.       ana[psi], the universal unfold
-*     recursion_tests_hylo.cpp      - VII.      hylo, the deforested refold
+*     recursion_tests_cata.cpp      - 5.        cata[phi], the universal fold
+*     recursion_tests_ana.cpp       - 6.       ana[psi], the universal unfold
+*     recursion_tests_hylo.cpp      - 7.      hylo, the deforested refold
 *
 *   FIXTURES.  recursion.hpp folds any Functor, so the suite supplies three
 * base functors as single-argument template-template citizens, each with a
@@ -39,43 +39,33 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (base functors, native carrier, builders, verifiers, forms)
-      ---------------------------------------------------------------------
-
-I.    MU
-      -
-
-      -
-
-      -
-
-II.   TRAITS + DETECTION
-      ------------------
-
-III.  CATA
-      ----
-
-IV.   ANA
-      ---
-
-V.    HYLO
-      ----
+0.  FIXTURES  (base functors, native carrier, builders, verifiers, forms)
+    --------
+1.  MU
+    --
+2.  TRAITS + DETECTION
+    ------------------
+3.  CATA
+    ----
+4.  ANA
+    ---
+5.  HYLO
+    ----
 */
 
 #ifndef DJINTERP_TEST_RECURSION_TESTS_
 #define DJINTERP_TEST_RECURSION_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <string>
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::true_type, std::decay
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 // djinterp (module under test; pulls functor.hpp + the meta closure)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
@@ -98,9 +88,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 
 // DNotRecursive
 //   type: a plain struct with neither recursive_traits nor corecursive_traits,
@@ -414,9 +405,10 @@ int tree_height_manual(
 }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    MU                                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  MU
+//==============================================================================
 
 bool tests_mu_default_empty();
 bool tests_mu_in_nonempty();
@@ -425,9 +417,10 @@ bool tests_mu_layer_type();
 bool tests_mu_sharing();
 bool tests_mu_nested_navigation();
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   TRAITS + DETECTION                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  TRAITS + DETECTION
+//==============================================================================
 
 bool tests_recursive_traits_mu();
 bool tests_recursive_traits_project();
@@ -438,9 +431,10 @@ bool tests_is_recursive();
 bool tests_is_corecursive();
 bool tests_custom_carrier_registration();
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  CATA                                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  CATA
+//==============================================================================
 
 bool tests_cata_nat_depth();
 bool tests_cata_list_sum();
@@ -453,9 +447,10 @@ bool tests_cata_base_case();
 bool tests_cata_reflection_law();
 bool tests_cata_algebra_forms();
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   ANA                                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  ANA
+//==============================================================================
 
 bool tests_ana_nat();
 bool tests_ana_list_range();
@@ -465,9 +460,10 @@ bool tests_ana_base_case();
 bool tests_ana_produces_structure();
 bool tests_ana_coalgebra_forms();
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    HYLO                                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  HYLO
+//==============================================================================
 
 bool tests_hylo_nat_depth();
 bool tests_hylo_list_sum();

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                        view_tests_adapters_combining.cpp
 *
-* Combining adapter view tests (section IV, part 2): adapters that pair,
+* Combining adapter view tests (section 4, part 2): adapters that pair,
 * join, reorder, or regroup elements.
 *
 *   test_enumerate - pairs each element with its zero-based index.
@@ -16,12 +16,13 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_adapters_combining.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
+#include <cstddef>  // std::size_t
 #include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "./view_tests.hpp"  // the suite's declarations
 

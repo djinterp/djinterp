@@ -16,14 +16,13 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
 #include <cstdlib>  // std::size_t, std::free
-#include <initializer_list>
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "./pipeline_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/pipeline.h"  // the C kernel
@@ -109,7 +108,9 @@ namespace
         std::size_t       _count
     )
     {
-        return _copy ? d_functional_pipeline_begin_copy(_data, _count, sizeof(int))
+        return _copy ? d_functional_pipeline_begin_copy(_data,
+                                                        _count,
+                                                        sizeof(int))
                      : d_functional_pipeline_begin(_data, _count, sizeof(int));
     }
 
@@ -186,7 +187,9 @@ bool test_parity_c_kernel()
             D_PIPELINE_CHECK(
                 c_end(d_functional_pipeline_take(
                           d_functional_pipeline_map(
-                              d_functional_pipeline_filter(c_begin(copy, data, n),
+                              d_functional_pipeline_filter(c_begin(copy,
+                                                                   data,
+                                                                   n),
                                                            &c_is_odd, NULL),
                               &c_times_three, NULL),
                           3), ok) ==
@@ -194,15 +197,18 @@ bool test_parity_c_kernel()
             D_PIPELINE_CHECK(
                 c_end(d_functional_pipeline_map(
                           d_functional_pipeline_filter(
-                              d_functional_pipeline_skip(c_begin(copy, data, n), 2),
+                              d_functional_pipeline_skip(c_begin(copy, data, n),
+                                                         2),
                               &c_is_odd, NULL),
                           &c_plus_one, NULL), ok) ==
                 cpp.skip(2).filter(odd).map(plus1).to_vector());
             D_PIPELINE_CHECK(
-                c_end(d_functional_pipeline_take(c_begin(copy, data, n), 20), ok) ==
+                c_end(d_functional_pipeline_take(c_begin(copy, data, n), 20),
+                      ok) ==
                 cpp.take(20).to_vector());
             D_PIPELINE_CHECK(
-                c_end(d_functional_pipeline_skip(c_begin(copy, data, n), 20), ok) ==
+                c_end(d_functional_pipeline_skip(c_begin(copy, data, n), 20),
+                      ok) ==
                 cpp.skip(20).to_vector());
             D_PIPELINE_CHECK(
                 c_end(d_functional_pipeline_skip(
@@ -213,7 +219,9 @@ bool test_parity_c_kernel()
             D_PIPELINE_CHECK(
                 c_end(d_functional_pipeline_fold(
                           d_functional_pipeline_map(
-                              d_functional_pipeline_filter(c_begin(copy, data, n),
+                              d_functional_pipeline_filter(c_begin(copy,
+                                                                   data,
+                                                                   n),
                                                            &c_is_odd, NULL),
                               &c_times_three, NULL),
                           NULL, sizeof(int), &c_add, NULL), ok) ==
@@ -229,7 +237,8 @@ bool test_parity_c_kernel()
                                                       &c_record,
                                                       &c_seen);
                 (void)c_end(pipe, ok);
-                (void)cpp.for_each([&cpp_seen](int _v) { cpp_seen.push_back(_v); });
+                (void)cpp.for_each(
+                              [&cpp_seen](int _v) { cpp_seen.push_back(_v); });
 
                 D_PIPELINE_CHECK(c_seen == cpp_seen);
             }

@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_filterable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <list>  // std::list
-#include <map>  // std::map
+#include <array>        // std::array
+#include <list>         // std::list
+#include <map>          // std::map
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "filter_tests.hpp"  // the suite's declarations
 
@@ -64,22 +64,26 @@ static_assert( !is_output_capable<int>::value,            "int no insertion");
 // insert, so it is NOT output-capable and therefore NOT filterable.
 static_assert( internal::is_filter_iterable<std::array<int, 3> >::value,
                "array iterable");
-static_assert( has_value_type<std::array<int, 3> >::value,     "array value_type");
+static_assert( has_value_type<std::array<int, 3> >::value,  "array value_type");
 static_assert( !is_output_capable<std::array<int, 3> >::value, "array !output");
-static_assert( !is_filterable<std::array<int, 3> >::value,     "array !filterable");
+static_assert( !is_filterable<std::array<int, 3> >::value,
+               "array !filterable");
 
 // composite contract on the standard containers.
-static_assert( is_filterable<std::vector<int> >::value,            "vector filterable");
-static_assert( is_filterable<std::list<int> >::value,              "list filterable");
-static_assert( is_filterable<std::map<int, int> >::value,          "map filterable");
-static_assert( !is_filterable<int>::value,                         "int !filterable");
+static_assert( is_filterable<std::vector<int> >::value,    "vector filterable");
+static_assert( is_filterable<std::list<int> >::value,      "list filterable");
+static_assert( is_filterable<std::map<int, int> >::value,  "map filterable");
+static_assert( !is_filterable<int>::value,                 "int !filterable");
 
 // cv / ref qualifiers are stripped before the composite check.
-static_assert( is_filterable<const std::vector<int>& >::value, "const-ref filterable");
+static_assert( is_filterable<const std::vector<int>& >::value,
+               "const-ref filterable");
 
 // native .filter() detection.
-static_assert( has_filter_method<native_filter_type>::value, "native has filter()");
-static_assert( !has_filter_method<std::vector<int> >::value, "vector no filter()");
+static_assert( has_filter_method<native_filter_type>::value,
+               "native has filter()");
+static_assert( !has_filter_method<std::vector<int> >::value,
+               "vector no filter()");
 
 // value-type extraction.
 static_assert(

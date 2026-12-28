@@ -5,12 +5,12 @@
 * shared callable vocabulary (and, since the merge, its C++20 concept faces).
 * One declaration group per section of the module under test:
 *
-*     functional_traits_tests_callable.cpp   - I.   is_callable,
+*     functional_traits_tests_callable.cpp   - 1.   is_callable,
 *                                                     callable_result_t
-*     functional_traits_tests_predicate.cpp  - II.  is_predicate
-*     functional_traits_tests_aliases.cpp    - III. is_callable_v,
+*     functional_traits_tests_predicate.cpp  - 2.  is_predicate
+*     functional_traits_tests_aliases.cpp    - 3. is_callable_v,
 *                                                     is_predicate_v  (C++14+)
-*     functional_traits_tests_concepts.cpp   - IV.  Callable, Predicate (C++20)
+*     functional_traits_tests_concepts.cpp   - 4.  Callable, Predicate (C++20)
 *
 *   FIXTURES.  The traits probe an EXPRESSION - "can a const-lvalue F be called
 * on Args?" - so the fixtures are chosen to pin exactly that contract from both
@@ -18,8 +18,8 @@
 * rvalue_fn (an &&-qualified one) are NOT, because neither can be invoked on a
 * const lvalue.  generic_fn / generic_pred have TEMPLATED operator()s, the shape
 * the header promises to accept and the one std::function-style probes reject.
-* On the predicate side the sharp edge is convertibility: DPredImplicit returns a
-* type with an implicit operator bool (a predicate), pred_explicit returns one
+* On the predicate side the sharp edge is convertibility: DPredImplicit returns
+* a type with an implicit operator bool (a predicate), pred_explicit returns one
 * with an EXPLICIT operator bool (not a predicate - not implicitly convertible),
 * and pred_int / DPredPtr return types that convert to bool by the ordinary
 * standard conversions.
@@ -36,26 +36,22 @@
 *                functional_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (callables, non-callables, predicates, bool-conversion probes)
-      ------------------------------------------------------------------------
-
-I.    CALL TRAITS        (is_callable, callable_result_t)
-      ---------------------------------------------------
-
-II.   PREDICATE TRAIT    (is_predicate)
-      ---------------------------------
-
-III.  CONVENIENCE ALIASES(is_callable_v, is_predicate_v)
-      --------------------------------------------------
-
-IV.   CONCEPT FACES      (Callable, Predicate)
-      ----------------------------------------
+0.  FIXTURES  (callables, non-callables, predicates, bool-conversion probes)
+    ------------------------------------------------------------------------
+1.  CALL TRAITS        (is_callable, callable_result_t)
+    ---------------------------------------------------
+2.  PREDICATE TRAIT    (is_predicate)
+    ---------------------------------
+3.  CONVENIENCE ALIASES(is_callable_v, is_predicate_v)
+    --------------------------------------------------
+4.  CONCEPT FACES      (Callable, Predicate)
+    ----------------------------------------
 */
 
 #ifndef DJINTERP_TEST_FUNCTIONAL_TRAITS_TESTS_
@@ -63,7 +59,6 @@ IV.   CONCEPT FACES      (Callable, Predicate)
 
 // std
 #include <string>  // std::string
-#include <type_traits>
 #include <vector>  // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
@@ -150,7 +145,8 @@ struct DNiladicFn
 
 struct DTwoArgFn
 {
-    int operator()(int _a, double _b) const { return _a + static_cast<int>(_b); }
+    int operator()(int _a,
+                   double _b) const { return _a + static_cast<int>(_b); }
 };
 
 struct DThreeArgFn
@@ -291,7 +287,7 @@ int which_callable(_Type) { return 0; }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 ///////////////////////////////////////////////////////////////////////////////
-///             I.    CALL TRAITS                                           ///
+///             1.    CALL TRAITS                                           ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_is_callable_positive();
@@ -310,7 +306,7 @@ bool tests_callable_result_agrees();
 bool tests_reexports_function_traits();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             II.   PREDICATE TRAIT                                       ///
+///             2.    PREDICATE TRAIT                                       ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_is_predicate_positive();
@@ -325,7 +321,7 @@ bool tests_is_predicate_reuses_invocable_r_with();
 bool tests_is_predicate_integral_constant();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             III.  CONVENIENCE ALIASES                                   ///
+///             3.    CONVENIENCE ALIASES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_is_callable_v_agrees();
@@ -335,7 +331,7 @@ bool tests_is_callable_v_variadic();
 bool tests_aliases_gating();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             IV.   CONCEPT FACES                                         ///
+///             4.    CONCEPT FACES                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_concept_callable_mirrors_trait();

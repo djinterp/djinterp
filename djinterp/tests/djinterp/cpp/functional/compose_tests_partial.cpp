@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                compose_tests_partial.cpp
 *
-*   Tests for compose.hpp Section IV: partial_back, which binds the last
+*   Tests for compose.hpp Section 4: partial_back, which binds the last
 * argument of a function.  Covers binding the trailing argument of a
 * binary and a ternary callable, the resulting arity reduction, and
 * constexpr evaluation.
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_partial.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -35,7 +35,7 @@ namespace {
 
 /*
 compose_tests_partial
-  Exercises compose.hpp Section IV (partial_back).
+  Exercises compose.hpp Section 4 (partial_back).
   Tests the following:
   - binding the trailing argument of a binary callable: f(x, z)
   - binding the trailing argument of a ternary callable: f(x, y, z)

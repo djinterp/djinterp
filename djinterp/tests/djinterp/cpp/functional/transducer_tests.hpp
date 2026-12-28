@@ -7,10 +7,10 @@
 * transducer.hpp maps to one .cpp file and one section runner declared here:
 *
 *   transducer_tests_state.cpp        -> run_state_tests        (I)
-*   transducer_tests_core.cpp         -> run_core_tests         (II: map..drop)
-*   transducer_tests_core2.cpp        -> run_core2_tests        (II: take_while..)
-*   transducer_tests_composition.cpp  -> run_composition_tests  (III)
-*   transducer_tests_drivers.cpp      -> run_drivers_tests      (IV)
+*   transducer_tests_core.cpp         -> run_core_tests         (2: map..drop)
+*   transducer_tests_core2.cpp        -> run_core2_tests        (2: take_while..)
+*   transducer_tests_composition.cpp  -> run_composition_tests  (3)
+*   transducer_tests_drivers.cpp      -> run_drivers_tests      (4)
 *   transducer_tests_traits.cpp       -> run_traits_tests       (V)
 *
 *   Every test is a parameterless predicate returning true on success and
@@ -35,49 +35,47 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    HELPERS
-      -------
-      1.    D_INTERNAL_TRD_CHECK            (early-return assertion)
-      2.    feature guard                   (mirror transducer.hpp's C++14 gate)
-      3.    transforms / predicates         (square / is_even / under ...)
-      4.    side effects                    (counter / collector)
-      5.    expand                           (flat_map one-to-many)
-      6.    DIntSumAcc                      (accumulator-protocol fixture)
-      7.    DRangeProducer                   (producer-protocol fixture)
-      8.    DIntReducer / DNotAReducer      (reducer fixtures for traits)
-
-II.   PER-SECTION TEST DECLARATIONS
-      -----------------------------
-
-III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
-      -------------------------------------
+1.  HELPERS
+    -------
+    1.  D_INTERNAL_TRD_CHECK            (early-return assertion)
+    2.  feature guard                   (mirror transducer.hpp's C++14 gate)
+    3.  transforms / predicates         (square / is_even / under ...)
+    4.  side effects                    (counter / collector)
+    5.  expand                           (flat_map one-to-many)
+    6.  DIntSumAcc                      (accumulator-protocol fixture)
+    7.  DRangeProducer                   (producer-protocol fixture)
+    8.  DIntReducer / DNotAReducer      (reducer fixtures for traits)
+2.  PER-SECTION TEST DECLARATIONS
+    -----------------------------
+3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+    -------------------------------------
 */
 
 #ifndef DJINTERP_TEST_FUNCTIONAL_TRANSDUCER_
 #define DJINTERP_TEST_FUNCTIONAL_TRANSDUCER_ 1
 
 // std
-#include <cstddef>
 #include <vector>  // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/functional/transducer.hpp"  // the header under test
 
 #ifdef DTEST_SPEC_MODE
-    // The enriched runner defines DTEST_SPEC_MODE and consumes transducer_spec()
-    // (below). Pull in the DTest authoring surface: DModuleSpec / DBlockSpec /
-    // DTestSpec, build_enriched_tree, run_module, and the DTestOptionSet the
-    // runner configures. Resolved via the djinterp include root, the same root
-    // the runners' <djinterp/cpp/djinterp.hpp> resolves against. Gated so the
-    // plain sectional builds - which never define DTEST_SPEC_MODE - do not pull
-    // in the framework. (The runner is C++14+, so DJINTERP_TEST_TRANSDUCER_ENABLED
-    // is always true wherever the spec is compiled.)
-#   include <djinterp/modules/test/cpp/test_defaults.hpp>
+    // The enriched runner defines DTEST_SPEC_MODE and consumes
+    // transducer_spec() (below). Pull in the DTest authoring surface:
+    // DModuleSpec / DBlockSpec / DTestSpec, build_enriched_tree, run_module,
+    // and the DTestOptionSet the runner configures. Resolved via the djinterp
+    // include root, the same root the runners' <djinterp/cpp/djinterp.hpp>
+    // resolves against. Gated so the plain sectional builds - which never
+    // define DTEST_SPEC_MODE - do not pull in the framework. (The runner is
+    // C++14+, so DJINTERP_TEST_TRANSDUCER_ENABLED is always true wherever the
+    // spec is compiled.)
+#   include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
 #endif
 
 // D_INTERNAL_TRD_CHECK
@@ -113,7 +111,7 @@ NS_TESTING
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
 ///////////////////////////////////////////////////////////////////////////////
-///                I.   HELPERS                                              ///
+///                1.   HELPERS                                              ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // square
@@ -304,17 +302,17 @@ struct DNotAReducer
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-///                II.  PER-SECTION TEST DECLARATIONS                        ///
+///                2.   PER-SECTION TEST DECLARATIONS                        ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// I. reduced + DReducingState
+// 1.  reduced + DReducingState
 //////////////////////////////////////////
 bool test_state_reducing_basic();
 bool test_state_mark_done();
 bool test_state_reduced_wrapper();
 bool test_state_reduced_move();
 
-// II. core transducers (map / filter / filter_not / take / drop)
+// 2.  core transducers (map / filter / filter_not / take / drop)
 //////////////////////////////////////////
 bool test_core_map();
 bool test_core_filter();
@@ -325,7 +323,7 @@ bool test_core_take_more_than_size();
 bool test_core_drop();
 bool test_core_drop_all();
 
-// II. core transducers (take_while / drop_while / distinct / tap / flat_map)
+// 2.  core transducers (take_while / drop_while / distinct / tap / flat_map)
 //////////////////////////////////////////
 bool test_core2_take_while();
 bool test_core2_take_while_none();
@@ -336,7 +334,7 @@ bool test_core2_tap();
 bool test_core2_flat_map();
 bool test_core2_flat_map_short_circuit();
 
-// III. composition
+// 3.  composition
 //////////////////////////////////////////
 bool test_composition_compose2();
 bool test_composition_compose_variadic();
@@ -345,7 +343,7 @@ bool test_composition_pipe_lvalue();
 bool test_composition_order();
 bool test_composition_into_reducer();
 
-// IV. drivers
+// 4.  drivers
 //////////////////////////////////////////
 bool test_drivers_transduce();
 bool test_drivers_into_vector();
@@ -354,7 +352,7 @@ bool test_drivers_into_accumulator();
 bool test_drivers_producer_to_consumer();
 bool test_drivers_short_circuit_stops_source();
 
-// V. traits & concepts
+// 5.  traits & concepts
 //////////////////////////////////////////
 bool test_traits_is_reducing_state();
 bool test_traits_is_reducer();
@@ -367,7 +365,7 @@ bool test_traits_concepts();
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
 
 ///////////////////////////////////////////////////////////////////////////////
-///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
+///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool run_state_tests();
@@ -395,7 +393,7 @@ bool run_all_transducer_tests()
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
+///                4.   SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #if defined(DTEST_SPEC_MODE) && DJINTERP_TEST_TRANSDUCER_ENABLED
@@ -424,7 +422,9 @@ dt::DModuleSpec transducer_spec()
                 "reducing_state / reduced",
                 {
                     { "state_reducing_basic",  "Verifies reducing_state exposes a mutable accumulator and starts not-done.", &test_state_reducing_basic },
-                    { "state_mark_done",       "Verifies mark_done flips the termination flag.",                            &test_state_mark_done },
+                    { "state_mark_done",
+                      "Verifies mark_done flips the termination flag.",
+                      &test_state_mark_done },
                     { "state_reduced_wrapper", "Verifies the reduced<_Acc> wrapper stores and returns its value.",          &test_state_reduced_wrapper },
                     { "state_reduced_move",    "Verifies the rvalue value() overload moves the wrapped accumulator out.",   &test_state_reduced_move }
                 }
@@ -439,7 +439,9 @@ dt::DModuleSpec transducer_spec()
                     { "core_take_zero",           "Verifies take(0) forwards nothing and immediately signals done.",        &test_core_take_zero },
                     { "core_take_more_than_size", "Verifies take(n) past the input size forwards everything cleanly.",      &test_core_take_more_than_size },
                     { "core_drop",                "Verifies drop skips the first n values and forwards the rest.",          &test_core_drop },
-                    { "core_drop_all",            "Verifies drop(n) with n >= size forwards nothing.",                      &test_core_drop_all }
+                    { "core_drop_all",
+                      "Verifies drop(n) with n >= size forwards nothing.",
+                      &test_core_drop_all }
                 }
             },
             dt::DBlockSpec{ "core2",
@@ -452,7 +454,9 @@ dt::DModuleSpec transducer_spec()
                     { "core2_distinct",                "Verifies distinct<int>() forwards each value only the first time seen.",   &test_core2_distinct },
                     { "core2_tap",                     "Verifies tap forwards every value unchanged while invoking the side effect.", &test_core2_tap },
                     { "core2_flat_map",                "Verifies flat_map expands each value into a sequence and forwards each.",  &test_core2_flat_map },
-                    { "core2_flat_map_short_circuit",  "Verifies flat_map honours mid-expansion termination.",                     &test_core2_flat_map_short_circuit }
+                    { "core2_flat_map_short_circuit",
+                      "Verifies flat_map honours mid-expansion termination.",
+                      &test_core2_flat_map_short_circuit }
                 }
             },
             dt::DBlockSpec{ "composition",
@@ -483,7 +487,9 @@ dt::DModuleSpec transducer_spec()
                     { "traits_is_reducing_state",   "Verifies is_reducing_state recognises reducing_state specializations.",  &test_traits_is_reducing_state },
                     { "traits_is_reducer",          "Verifies is_reducer detects the (reducing_state<Acc>&, const Value&) step.", &test_traits_is_reducer },
                     { "traits_is_transducer",       "Verifies the marker-based is_transducer recognises the module's helpers.", &test_traits_is_transducer },
-                    { "traits_transduces_reducer",  "Verifies the behavioural transduces_reducer trait.",                     &test_traits_transduces_reducer },
+                    { "traits_transduces_reducer",
+                      "Verifies the behavioural transduces_reducer trait.",
+                      &test_traits_transduces_reducer },
                     { "traits_result_type",         "Verifies transducer_result_t yields a concrete reducer type.",           &test_traits_result_type },
                     { "traits_value_aliases",       "Verifies the variable-template _v shorthands agree with their traits.",  &test_traits_value_aliases },
                     { "traits_concepts",            "Verifies the C++20 concepts accept the right shapes and reject wrong ones.", &test_traits_concepts }

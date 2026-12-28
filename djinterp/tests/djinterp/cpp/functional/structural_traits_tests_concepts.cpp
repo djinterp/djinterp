@@ -6,14 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_concepts.cpp
-//   Section V - the protocol concepts: BinaryCallable, Reducer, Transducer,
+//   Section 5 - the protocol concepts: BinaryCallable, Reducer, Transducer,
 //   UnfoldStep (C++20).
 
 // std
-#include <string>
 #include <type_traits>  // std::is_same, std::declval
 // djinterp
 #include "structural_traits_tests.hpp"  // the suite's declarations
@@ -129,7 +128,8 @@ bool tests_concept_transducer()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Transducer<DDoublingXform, sum_reducer>, "reducer -> reducer");
+    static_assert(Transducer<DDoublingXform, sum_reducer>,
+                  "reducer -> reducer");
     static_assert(!Transducer<not_callable, sum_reducer>, "not callable");
     static_assert(!Transducer<sum_reducer, sum_reducer>, "binary, not unary");
 
@@ -177,8 +177,8 @@ bool tests_concept_unfold_step()
 
 /*
 tests_concept_drives_the_protocols
-  The faces put to work: a Reducer-constrained driver runs any reduction step, and
-  an UnfoldStep-constrained driver pulls a source to exhaustion. This is the
+  The faces put to work: a Reducer-constrained driver runs any reduction step,
+  and an UnfoldStep-constrained driver pulls a source to exhaustion. This is the
   step/driver split the header describes - one step, run unchanged by a driver.
   Tests the following:
   - the same driver reduces with a pure step and with a stateful one
@@ -214,12 +214,12 @@ bool tests_concept_drives_the_protocols()
 
 /*
 tests_concept_overload_gating
-  The concepts really GATE overload resolution - they are constraints, not merely
-  bools that happen to be true.
+  The concepts really GATE overload resolution - they are constraints, not
+  merely bools that happen to be true.
   Tests the following:
   - a Reducer-constrained overload wins for a reducer and is excluded otherwise
-  - an UnfoldStep-constrained overload likewise, including for the near-miss of a
-    unary step whose result is not optional-like
+  - an UnfoldStep-constrained overload likewise, including for the near-miss of
+    a unary step whose result is not optional-like
 */
 bool tests_concept_overload_gating()
 {
@@ -234,7 +234,8 @@ bool tests_concept_overload_gating()
 
     ok = ok && (which_unfold(step_count()) == 1);
     ok = ok && (which_unfold(DStepMut()) == 1);
-    ok = ok && (which_unfold(DStepPlain()) == 0);       // near-miss: not optional-like
+    // near-miss: not optional-like
+    ok = ok && (which_unfold(DStepPlain()) == 0);
     ok = ok && (which_unfold(DSrcPull()) == 0);         // nullary, not a step
     ok = ok && (which_unfold(not_callable()) == 0);
 #endif

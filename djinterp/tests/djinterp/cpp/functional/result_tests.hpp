@@ -25,29 +25,27 @@
 * path:      /tests/djinterp/cpp/functional/result_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SHARED HELPER TYPES & CALLABLES
-      -------------------------------
-
-II.   SECTION FUNCTION DECLARATIONS
-      -----------------------------
-
-III.  MODULE ENTRY POINTS
-      -------------------
+1.  SHARED HELPER TYPES & CALLABLES
+    -------------------------------
+2.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+3.  MODULE ENTRY POINTS
+    -------------------
 */
 
 #ifndef DJINTERP_TEST_RESULT_TESTS_
 #define DJINTERP_TEST_RESULT_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>   // std::printf
 #include <cstddef>  // std::size_t
-#include <string>  // std::string, std::to_string
+#include <string>   // std::string, std::to_string
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -152,9 +150,10 @@ void run_unit_test(
 #define D_RESULT_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED HELPER TYPES & CALLABLES                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED HELPER TYPES & CALLABLES
+//==============================================================================
 //   Named function objects (rather than lambdas) so the same types can be used
 // in both runtime invocations and unevaluated trait/concept contexts at every
 // supported language standard.  DResult<int, std::string> is the canonical
@@ -373,9 +372,10 @@ struct tracked
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 
 bool test_construction();
 bool test_assignment();
@@ -405,9 +405,10 @@ bool test_combine();
 
 bool test_parity_c_kernel();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. MODULE ENTRY POINTS                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  MODULE ENTRY POINTS
+//==============================================================================
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

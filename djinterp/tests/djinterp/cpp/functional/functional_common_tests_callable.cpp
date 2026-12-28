@@ -6,13 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_callable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_callable.cpp
-//   Section I - is_callable and callable_result_t.
+//   Section 1 - is_callable and callable_result_t.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type, std::false_type
 // djinterp
 #include "functional_common_tests.hpp"  // the suite's declarations
@@ -71,7 +71,8 @@ bool tests_is_callable_negative()
     ok = ok && (!is_callable<const_fn, int, int>::value);           // too many
     ok = ok && (!is_callable<DNiladicFn, int>::value);              // too many
 
-    ok = ok && (!is_callable<DStrPred, int>::value);                // wrong type
+    // wrong type
+    ok = ok && (!is_callable<DStrPred, int>::value);
 
     return ok;
 }
@@ -379,9 +380,9 @@ bool tests_callable_result_agrees()
 
 /*
 tests_reexports_function_traits
-  The header re-exports function_traits.hpp, so a single include carries both the
-  declared-shape introspection and this can-I-call-it vocabulary.
-  Tests the following:
+  The header re-exports function_traits.hpp, so a single include carries both
+  the declared-shape introspection and this can-I-call-it vocabulary. Tests the
+  following:
   - is_invocable_with, is_invocable_r_with, and call_result_t are all visible
     through this header alone
 */

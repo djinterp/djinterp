@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              monad_tests_composition.cpp
 *
-*   Tests for monad.hpp Section II sequencing/composition operations:
+*   Tests for monad.hpp Section 2 sequencing/composition operations:
 * monad_then (sequence, discard the first value), kleisli_compose
 * (>=> - compose two monadic arrows), and lift_m2 (binary applicative
 * lift).  Covers success and short-circuit paths, value-discarding
@@ -13,8 +13,11 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_composition.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "./monad_tests.hpp"  // the suite's declarations
 
@@ -24,7 +27,7 @@ NS_TESTING
 
 /*
 monad_tests_composition
-  Exercises monad.hpp Section II sequencing/composition.
+  Exercises monad.hpp Section 2 sequencing/composition.
   Tests the following:
   - monad_then sequences and yields the second monad on a some first
   - monad_then short-circuits to none when the first monad is none

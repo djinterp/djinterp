@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                 monad_tests_protocol.cpp
 *
-*   Tests for monad.hpp Section I: the monad protocol - is_monad
+*   Tests for monad.hpp Section 1: the monad protocol - is_monad
 * detection and the monad_traits surface that every concrete monad
 * must provide.  Covers positive detection of the test monad, negative
 * detection of non-monads, decay-insensitivity of is_monad, and direct
@@ -12,8 +12,11 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_protocol.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "./monad_tests.hpp"  // the suite's declarations
 
@@ -23,7 +26,7 @@ NS_TESTING
 
 /*
 monad_tests_protocol
-  Exercises monad.hpp Section I (is_monad, monad_traits).
+  Exercises monad.hpp Section 1 (is_monad, monad_traits).
   Tests the following:
   - is_monad is true for a type with a monad_traits specialization
   - is_monad is false for a plain type and for a builtin

@@ -13,17 +13,17 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
-#include "../../../../inc/djinterp/cpp/functional/maybe.hpp"  // DMaybe, just
+#include "../../../../inc/djinterp/cpp/functional/maybe.hpp"   // DMaybe, just
 #include "../../../../inc/djinterp/cpp/functional/result.hpp"  // DResult, err
-#include "../../../../inc/djinterp/c/functional/foldable.h"  // the C kernel
+#include "../../../../inc/djinterp/c/functional/foldable.h"    // the C kernel
 #include "../../../../inc/djinterp/c/functional/maybe.h"  // D_MAYBE_DECLARE
 #include "../../../../inc/djinterp/c/functional/result.h"  // D_RESULT_DECLARE
 
@@ -233,7 +233,7 @@ dt::DBlockSpec foldable_parity_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "III. parity";
+    block.name       = "3. parity";
     block.descriptor = "Parity with the C kernel (c/functional/foldable.h)";
 
     block.tests.push_back(dt::DTestSpec{

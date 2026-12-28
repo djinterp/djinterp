@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               interpolate_tests_sink.cpp
 *
-* Section IV - DInterpStringSink: appends literal runs and resolved values
+* Section 4 - DInterpStringSink: appends literal runs and resolved values
 * into a caller-owned buffer.  Verifies literal() and value() (over both a
 * string and a view), ordered accumulation, that the caller's buffer is
 * appended to (never cleared), and that an empty run is a no-op.
@@ -11,9 +11,11 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_sink.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>  // std::string
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            consumer_tests_primitives.cpp
 *
-*   Tests for consumer.hpp Section II primitives: print_to (with custom
+*   Tests for consumer.hpp Section 2 primitives: print_to (with custom
 * and default separators), write_to (container append), discard (null
 * sink), and count_into (external counter).  Covers correct output,
 * separator handling, empty-stream edge cases, multiple values, and
@@ -12,13 +12,14 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
+#include <cstddef>  // std::size_t
 #include <sstream>  // std::ostringstream
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "consumer_tests.hpp"  // the suite's declarations
 
@@ -28,7 +29,7 @@ NS_TESTING
 
 /*
 consumer_tests_primitives
-  Exercises consumer.hpp Section II primitives.
+  Exercises consumer.hpp Section 2 primitives.
   Tests the following:
   - print_to(stream, sep): writes value then the custom separator
   - print_to(stream): defaults the separator to '\n'

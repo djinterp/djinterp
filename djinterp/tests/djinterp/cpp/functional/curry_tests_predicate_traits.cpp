@@ -6,13 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests_predicate_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-// std
-#include <type_traits>
 // djinterp
-// djinterp [test] - curry.hpp Section II (predicate traits & concepts)
+// djinterp [test] - curry.hpp Section 2 (predicate traits & concepts)
 #include "./curry_tests.hpp"  // the suite's declarations
+
 
 NS_DJINTERP
 NS_TESTING

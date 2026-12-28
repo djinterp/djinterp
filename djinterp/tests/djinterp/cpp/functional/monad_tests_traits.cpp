@@ -14,8 +14,11 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "./monad_tests.hpp"  // the suite's declarations
 
@@ -30,11 +33,14 @@ namespace {
 
     // ---- monad_value_type_t ----------------------------------------------
     D_TEST_STATIC(std::is_same< monad_value_type_t<maybe_int>, int >::value);
-    D_TEST_STATIC(std::is_same< monad_value_type_t<DMaybeStr>, std::string >::value);
+    D_TEST_STATIC(std::is_same< monad_value_type_t<DMaybeStr>,
+                                std::string >::value);
 
     // ---- monad_rebind_t ---------------------------------------------------
-    D_TEST_STATIC(std::is_same< monad_rebind_t<maybe_int, double>, DTestMaybe<double> >::value);
-    D_TEST_STATIC(std::is_same< monad_rebind_t<maybe_int, std::string>, DMaybeStr >::value);
+    D_TEST_STATIC(std::is_same< monad_rebind_t<maybe_int, double>,
+                                DTestMaybe<double> >::value);
+    D_TEST_STATIC(std::is_same< monad_rebind_t<maybe_int, std::string>,
+                                DMaybeStr >::value);
 
     // ---- is_monadic_function ---------------------------------------------
     // positive: a Kleisli arrow int -> DTestMaybe<U> over maybe_int.

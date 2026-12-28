@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_arrow.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_arrow.cpp
-//   Section I - profn<F>, the arrow wrapper, and make_profn.
+//   Section 1 - profn<F>, the arrow wrapper, and make_profn.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
-#include <utility>  // std::move
+#include <utility>      // std::move
 // djinterp
 #include "profunctor_tests.hpp"  // the suite's declarations
 
@@ -143,7 +143,8 @@ bool tests_profn_return_type()
     static_assert(std::is_same<decltype(pi(1)), int>::value, "int result");
     static_assert(std::is_same<decltype(ps(1)), std::string>::value,
                   "string result");
-    static_assert(std::is_same<decltype(pd(1)), double>::value, "double result");
+    static_assert(std::is_same<decltype(pd(1)), double>::value,
+                  "double result");
 
     (void)pi;
     (void)ps;

@@ -14,11 +14,14 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <vector>  // std::vector
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "bifunctor_tests.hpp"  // the suite's declarations
 
@@ -110,10 +113,15 @@ tests_is_bifunctor_cvref_decays
 static
 bool tests_is_bifunctor_cvref_decays()
 {
-    const bool pair_const_ref = ::djinterp::is_bifunctor< const std::pair<int, int>& >::value;
-    const bool pair_rvalue    = ::djinterp::is_bifunctor< std::pair<int, int>&& >::value;
-    const bool kv_volatile    = ::djinterp::is_bifunctor< volatile ::djinterp::DKvPair<int, int> >::value;
-    const bool two_const_ref  = ::djinterp::is_bifunctor< const two<int, int>& >::value;
+    const bool pair_const_ref =
+        ::djinterp::is_bifunctor< const std::pair<int, int>& >::value;
+    const bool pair_rvalue    =
+        ::djinterp::is_bifunctor< std::pair<int, int>&& >::value;
+    const bool kv_volatile    =
+        ::djinterp::is_bifunctor< volatile ::djinterp::DKvPair<int,
+                                                               int> >::value;
+    const bool two_const_ref  =
+        ::djinterp::is_bifunctor< const two<int, int>& >::value;
 
     return ( pair_const_ref  &&
              pair_rvalue     &&
@@ -134,11 +142,13 @@ static
 bool tests_first_second_type_pair()
 {
     const bool first_ok =
-        std::is_same< ::djinterp::bifunctor_first_type_t< std::pair<int, std::string> >,
+        std::is_same< ::djinterp::bifunctor_first_type_t<
+                          std::pair<int, std::string> >,
                       int >::value;
 
     const bool second_ok =
-        std::is_same< ::djinterp::bifunctor_second_type_t< std::pair<int, std::string> >,
+        std::is_same< ::djinterp::bifunctor_second_type_t<
+                          std::pair<int, std::string> >,
                       std::string >::value;
 
     return (first_ok && second_ok);
@@ -153,11 +163,13 @@ static
 bool tests_first_second_type_kv()
 {
     const bool first_ok =
-        std::is_same< ::djinterp::bifunctor_first_type_t< ::djinterp::DKvPair<char, double> >,
+        std::is_same< ::djinterp::bifunctor_first_type_t<
+                          ::djinterp::DKvPair<char, double> >,
                       char >::value;
 
     const bool second_ok =
-        std::is_same< ::djinterp::bifunctor_second_type_t< ::djinterp::DKvPair<char, double> >,
+        std::is_same< ::djinterp::bifunctor_second_type_t<
+                          ::djinterp::DKvPair<char, double> >,
                       double >::value;
 
     return (first_ok && second_ok);
@@ -172,11 +184,13 @@ static
 bool tests_first_second_type_custom()
 {
     const bool first_ok =
-        std::is_same< ::djinterp::bifunctor_first_type_t< two<int, std::string> >,
+        std::is_same< ::djinterp::bifunctor_first_type_t< two<int,
+                                                              std::string> >,
                       int >::value;
 
     const bool second_ok =
-        std::is_same< ::djinterp::bifunctor_second_type_t< two<int, std::string> >,
+        std::is_same< ::djinterp::bifunctor_second_type_t< two<int,
+                                                               std::string> >,
                       std::string >::value;
 
     return (first_ok && second_ok);
@@ -191,11 +205,13 @@ static
 bool tests_first_second_type_decays()
 {
     const bool first_ok =
-        std::is_same< ::djinterp::bifunctor_first_type_t< const std::pair<double, int>& >,
+        std::is_same< ::djinterp::bifunctor_first_type_t<
+                          const std::pair<double, int>& >,
                       double >::value;
 
     const bool second_ok =
-        std::is_same< ::djinterp::bifunctor_second_type_t< const std::pair<double, int>& >,
+        std::is_same< ::djinterp::bifunctor_second_type_t<
+                          const std::pair<double, int>& >,
                       int >::value;
 
     return (first_ok && second_ok);
@@ -212,7 +228,8 @@ static
 bool tests_bi_types_present_absent()
 {
     const bool present_pair = has_bi_types< std::pair<int, int> >::value;
-    const bool present_kv   = has_bi_types< ::djinterp::DKvPair<int, int> >::value;
+    const bool present_kv   = has_bi_types< ::djinterp::DKvPair<int,
+                                                                int> >::value;
     const bool present_two  = has_bi_types< two<int, int> >::value;
     const bool absent_int   = has_bi_types< int >::value;
     const bool absent_vec   = has_bi_types< std::vector<int> >::value;

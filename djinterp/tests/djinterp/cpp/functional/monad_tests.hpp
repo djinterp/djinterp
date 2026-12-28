@@ -9,10 +9,10 @@
 *     section in monad.hpp              test .cpp file
 *     -------------------------------   ------------------------------
 *     0.  predicate traits / concepts   monad_tests_traits.cpp
-*     I.  protocol (is_monad, traits)   monad_tests_protocol.cpp
-*     II. core ops (unit/bind/map/join) monad_tests_operations.cpp
-*     II. then / kleisli / lift_m2      monad_tests_composition.cpp
-*     III+IV. combinators + operator|   monad_tests_pipeline.cpp
+*     1.  protocol (is_monad, traits)   monad_tests_protocol.cpp
+*     2.  core ops (unit/bind/map/join) monad_tests_operations.cpp
+*     2.  then / kleisli / lift_m2      monad_tests_composition.cpp
+*     3+4. combinators + operator|   monad_tests_pipeline.cpp
 *
 *   THE TEST MONAD:
 *   monad.hpp is a protocol header - monad_traits<M> is an undefined
@@ -38,22 +38,34 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE TEST MONAD
+    --------------
+2.  SHARED ARROWS & FUNCTIONS
+    -------------------------
+3.  monad_traits SPECIALIZATION FOR DTestMaybe
+    ------------------------------------------
+4.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+*/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_MONAD_
 #define DJINTERP_TESTING_FUNCTIONAL_MONAD_ 1
 
 // std
-#include <cstdio>  // std::printf
-#include <string>  // std::string, std::to_string
+#include <cstdio>       // std::printf
+#include <string>       // std::string, std::to_string
 #include <type_traits>  // std::decay, std::true_type, std::declval
-#include <utility>  // std::move, std::forward, std::declval
+#include <utility>      // std::move, std::forward, std::declval
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/meta/type_traits.hpp>
-#include <djinterp/cpp/functional/monad.hpp>
+#include <djinterp/cpp/functional/monad.hpp>          // the header under test
 #include <djinterp/modules/test/cpp/test_traits.hpp>  // D_TEST_STATIC
 #endif
 #ifdef DTEST_SPEC_MODE
@@ -69,9 +81,10 @@ NS_DJINTERP
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   THE TEST MONAD                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  THE TEST MONAD
+//==============================================================================
 //   DTestMaybe and its some() factory live directly in djinterp (NOT in
 // djinterp::testing) on purpose: a real monad type lives in the same
 // namespace as monad.hpp's operator|, so that argument-dependent lookup
@@ -246,9 +259,10 @@ void run_unit_test(
 #define D_MONAD_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SHARED ARROWS & FUNCTIONS                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SHARED ARROWS & FUNCTIONS
+//==============================================================================
 //   Named functor types (not generic lambdas) so the suite compiles on
 // the C++11 baseline.  "Arrows" are Kleisli arrows T -> M<U>; "plain"
 // functions are ordinary T -> U used with monad_map.
@@ -363,13 +377,14 @@ struct not_a_monad
 
 NS_END  // testing
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. monad_traits SPECIALIZATION FOR DTestMaybe           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  monad_traits SPECIALIZATION FOR DTestMaybe
+//==============================================================================
 //   Must live in djinterp:: (where monad_traits is declared), NOT in
 // the generic operations look up
 // monad_traits<M> by exact specialization.  DTestMaybe lives directly
-// in djinterp (see Section I), so the specialization names it there.
+// in djinterp (see Section 1), so the specialization names it there.
 //   (We are already inside djinterp here, having just closed the inner
 // testing namespace above; the specialization is added directly.)
 
@@ -434,9 +449,10 @@ NS_TESTING
 // dt names DTest; unconditional, the spec provider needs it
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 //   One section function per like-group semantic section of monad.hpp, each
 // returning its verdict.
 
@@ -473,7 +489,7 @@ monad_spec()
                 "Protocol",
                 {
                     { "monad_tests_protocol",
-                      "Exercises monad.hpp Section I (is_monad, monad_traits)",
+                      "Exercises monad.hpp Section 1 (is_monad, monad_traits)",
                       &monad_tests_protocol },
                 }
             },
@@ -482,7 +498,7 @@ monad_spec()
                 "Operations",
                 {
                     { "monad_tests_operations",
-                      "Exercises monad.hpp Section II core operations",
+                      "Exercises monad.hpp Section 2 core operations",
                       &monad_tests_operations },
                 }
             },
@@ -491,7 +507,7 @@ monad_spec()
                 "Composition",
                 {
                     { "monad_tests_composition",
-                      "Exercises monad.hpp Section II sequencing/composition",
+                      "Exercises monad.hpp Section 2 sequencing/composition",
                       &monad_tests_composition },
                 }
             },
@@ -500,7 +516,7 @@ monad_spec()
                 "Pipeline",
                 {
                     { "monad_tests_pipeline",
-                      "Exercises monad.hpp Sections III + IV (combinators, "
+                      "Exercises monad.hpp Sections 3 + 4 (combinators, "
                       "operator|)",
                       &monad_tests_pipeline },
                 }

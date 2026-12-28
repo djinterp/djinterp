@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                    view_tests_source.cpp
 *
-* Source view tests (section III): views that produce elements with no input
+* Source view tests (section 3): views that produce elements with no input
 * view.
 *
 *   test_iota     - bounded [start, end), empty when start >= end, and the
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_source.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  cofree_tests_unfold.cpp
 *
-*   Section II.3 (unfold) of the cofree.hpp suite: unfold_cofree, which
+*   Section 2.3 (unfold) of the cofree.hpp suite: unfold_cofree, which
 * coiteratively grows a cofree from a seed - head_fn : S -> A gives each node's
 * value, layer_fn : S -> F<S> gives its children's seeds, terminating when the
 * F-layer is empty.  Covers building a descending chain, the single-node case
@@ -15,9 +15,16 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_unfold.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>      // std::size_t
+#include <memory>       // std::make_shared
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "cofree_tests.hpp"  // the suite's declarations
 
@@ -127,9 +134,13 @@ static
 bool tests_unfold_length_follows_seed()
 {
     const std::size_t len2 =
-        chain_to_vector(::djinterp::unfold_cofree< opt >(2, DIdHead(), DDescend())).size();
+        chain_to_vector(::djinterp::unfold_cofree< opt >(2,
+                                                         DIdHead(),
+                                                         DDescend())).size();
     const std::size_t len3 =
-        chain_to_vector(::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend())).size();
+        chain_to_vector(::djinterp::unfold_cofree< opt >(3,
+                                                         DIdHead(),
+                                                         DDescend())).size();
 
     return ( (len2 == static_cast<std::size_t>(2)) &&
              (len3 == static_cast<std::size_t>(3)) );
@@ -180,7 +191,7 @@ dt::DBlockSpec cofree_unfold_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3c unfold_cofree";
+    block.name       = "2.3.3 unfold_cofree";
     block.descriptor =
         "coiterative build: head_fn / layer_fn roles, termination, type";
 

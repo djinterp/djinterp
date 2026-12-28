@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              consumer_tests_adapters.cpp
 *
-*   Tests for consumer.hpp Section II adapters: filtered (predicate
+*   Tests for consumer.hpp Section 2 adapters: filtered (predicate
 * gate) and mapped (contramap / input transform).  Covers pass-through
 * and rejection by the predicate, the always-true / always-false
 * boundary predicates, same-type and type-changing maps, and the
@@ -12,13 +12,12 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_adapters.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <sstream>  // std::ostringstream
-#include <string>
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "consumer_tests.hpp"  // the suite's declarations
 
@@ -28,7 +27,7 @@ NS_TESTING
 
 /*
 consumer_tests_adapters
-  Exercises consumer.hpp Section II adapters (filtered, mapped).
+  Exercises consumer.hpp Section 2 adapters (filtered, mapped).
   Tests the following:
   - filtered forwards only inputs for which the predicate is true
   - filtered with an always-true predicate forwards everything

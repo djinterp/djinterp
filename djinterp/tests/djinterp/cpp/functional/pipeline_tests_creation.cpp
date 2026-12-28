@@ -10,12 +10,11 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_creation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <list>  // std::list
-#include <utility>
+#include <list>    // std::list
 #include <vector>  // std::vector
 // djinterp
 #include "./pipeline_tests.hpp"  // the suite's declarations

@@ -6,16 +6,16 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_structural.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  traversable_tests_structural.cpp
 //   Section 0 - traversable_value_type, the internal helpers (identity and
 //   append), and the C++20 Traversable concept.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::declval
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "traversable_tests.hpp"  // the suite's declarations
 
@@ -45,8 +45,9 @@ bool tests_traversable_value_type()
         traversable_value_type<std::vector<DTmaybe<int> > >::type,
         DTmaybe<int> >::value, "vector of effects");
 
-    static_assert(std::is_same<
-        traversable_value_type<DTmaybe<int> >::type, int>::value, "tmaybe<int>");
+    static_assert(std::is_same<traversable_value_type<DTmaybe<int> >::type,
+                               int>::value,
+                  "tmaybe<int>");
 
     // decayed.
     static_assert(std::is_same<
@@ -96,9 +97,9 @@ tests_traversable_value_type_helper_sfinae
   - it has NONE for a non-traversable - and is nevertheless complete, so the
     failure is soft
   NOTE: the PUBLIC traversable_value_type re-declares `type` unconditionally, so
-  naming it on a non-traversable is a hard error rather than a detectable absence
-  (the same shape as functor_value_type and monad_value_type). Only the helper's
-  soft failure is testable here.
+  naming it on a non-traversable is a hard error rather than a detectable
+  absence (the same shape as functor_value_type and monad_value_type). Only the
+  helper's soft failure is testable here.
 */
 bool tests_traversable_value_type_helper_sfinae()
 {
@@ -120,9 +121,10 @@ bool tests_traversable_value_type_helper_sfinae()
                   "complete, but memberless");
 
     // helper and public face agree wherever the public face is usable.
-    static_assert(std::is_same<vt_helper<std::vector<int> >::type,
-                               traversable_value_type_t<std::vector<int> > >::value,
-                  "the same answer");
+    static_assert(
+        std::is_same<vt_helper<std::vector<int> >::type,
+                     traversable_value_type_t<std::vector<int> > >::value,
+        "the same answer");
 
     ok = ok && (!has_type<vt_helper<not_traversable> >::value);
 
@@ -131,8 +133,8 @@ bool tests_traversable_value_type_helper_sfinae()
 
 /*
 tests_traversable_value_type_mirrors_siblings
-  The trait mirrors functor_value_type / foldable_value_type: where a type is both
-  a traversable and one of those, the inner type they name is the same one.
+  The trait mirrors functor_value_type / foldable_value_type: where a type is
+  both a traversable and one of those, the inner type they name is the same one.
   Tests the following:
   - for the maybe structure, the traversable and functor inner types agree
   - the vector's traversable inner type is its element type
@@ -163,9 +165,9 @@ bool tests_traversable_value_type_mirrors_siblings()
 
 /*
 tests_identity_helper
-  traversable_identity_helper is the function sequence is derived with: it returns
-  its argument unchanged. A named functor, so it works in a trailing return type
-  on every floor.
+  traversable_identity_helper is the function sequence is derived with: it
+  returns its argument unchanged. A named functor, so it works in a trailing
+  return type on every floor.
   Tests the following:
   - it returns its argument unchanged, across several types
   - it folds in a constant expression
@@ -314,8 +316,8 @@ bool tests_traversable_concept()
 
 /*
 tests_traversable_concept_gating
-  The concept face is gated to C++20, leaving is_traversable as the always-present
-  floor beneath it.
+  The concept face is gated to C++20, leaving is_traversable as the
+  always-present floor beneath it.
   Tests the following:
   - the gate agrees with the language level
   - the trait answers identically whether or not the gate is open
@@ -330,11 +332,13 @@ bool tests_traversable_concept_gating()
     ok = ok && (Traversable<DTmaybe<int> > ==
                 is_traversable<DTmaybe<int> >::value);
     #if !D_ENV_LANG_IS_CPP20_OR_HIGHER
-        ok = false;         // the face is present on a standard that lacks concepts
+        // the face is present on a standard that lacks concepts
+        ok = false;
     #endif
 #else
     #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-        ok = false;         // the face is missing on a standard that has concepts
+        // the face is missing on a standard that has concepts
+        ok = false;
     #endif
 #endif
 

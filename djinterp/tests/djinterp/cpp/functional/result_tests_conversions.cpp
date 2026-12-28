@@ -2,7 +2,7 @@
 * djinterp [functional]                             result_tests_conversions.cpp
 *
 * maybe-conversion tests for DResult<T, E>: the ok() / err() member accessors
-* (section I) and the free to_maybe (section VI).
+* (section 1) and the free to_maybe (section 6).
 *
 *   test_conversions - DResult::ok(), DResult::err(), and to_maybe across both
 *                       branches.
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_conversions.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

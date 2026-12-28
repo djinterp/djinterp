@@ -83,14 +83,14 @@
 * path:      /inc/djinterp/cpp/functional/cofree.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  THE COFREE COMONAD TYPE  (DCofree<F, A>)
-    ---------------------------------------
+    ----------------------------------------
 2.  COFREE OPERATIONS
     -----------------
 3.  TYPECLASS REGISTRATION

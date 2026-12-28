@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                maybe_tests_factories.cpp
 *
-* Factory-function tests for maybe.hpp section III:
+* Factory-function tests for maybe.hpp section 3:
 *   test_factories - just, nothing<T>, from_pointer (null / non-null),
 *                     from_predicate (satisfied / not satisfied).
 *
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

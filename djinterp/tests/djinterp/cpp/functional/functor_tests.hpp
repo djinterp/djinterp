@@ -5,11 +5,11 @@
 * protocol and the generic functorial map.  One declaration group per section of
 * the module under test:
 *
-*     functor_tests_protocol.cpp    - I.  functor_traits, is_functor (+ _v)
-*     functor_tests_bridge.cpp      - I.2 the blanket monad bridge
+*     functor_tests_protocol.cpp    - 1.  functor_traits, is_functor (+ _v)
+*     functor_tests_bridge.cpp      - 1.2 the blanket monad bridge
 *     functor_tests_structural.cpp  - 0.  functor_value_type, is_fmappable,
 *                                           and the C++20 concept faces
-*     functor_tests_map.cpp         - II. functor_map and the functor laws
+*     functor_tests_map.cpp         - 2. functor_map and the functor laws
 *
 *   FIXTURES.  The header makes two distinct claims about how a type becomes a
 * functor, and the suite supplies one instance of each so the two can be played
@@ -17,26 +17,26 @@
 *
 *     tmaybe<T> / tbox<T>   are MONADS: each specializes monad_traits and NOTHING
 *                           else - no functor_traits of its own.  If the blanket
-*                           bridge works, they are functors anyway, and their map
-*                           is monad_map.  tbox is a second, unrelated monad,
-*                           present to show the bridge costs a NEW monad zero
-*                           wiring ("any future monad").
+*                           bridge works, they are functors anyway, and their
+*                           map is monad_map.  tbox is a second, unrelated
+*                           monad, present to show the bridge costs a NEW monad
+*                           zero wiring ("any future monad").
 *
 *     DLazyView<Src, Fn>    is NOT a monad.  It carries an explicit functor_traits
 *                           specialization, and it is the "context whose mapped
 *                           type depends on the mapping function" the header
-*                           describes: mapping it composes into a DLazyView over a
-*                           DIFFERENT function type, so there is no single F<U> to
-*                           name - and accordingly it supplies NO rebind.  That
-*                           the bridge (keyed on is_monad) does not overlap it is
-*                           checked directly.
+*                           describes: mapping it composes into a DLazyView over
+*                           a DIFFERENT function type, so there is no single
+*                           F<U> to name - and accordingly it supplies NO
+*                           rebind.  That the bridge (keyed on is_monad) does
+*                           not overlap it is checked directly.
 *
 *   The has_rebind probe turns the header's design note into a test: the bridged
 * functors expose rebind, DLazyView does not, and yet BOTH are functors and BOTH
 * map - which is exactly what "rebind is intentionally not part of the core
 * protocol" means.  is_complete pins the other half of the protocol's contract:
-* the primary functor_traits is left UNDEFINED, so it is an incomplete type for a
-* non-functor rather than a silently-wrong answer.
+* the primary functor_traits is left UNDEFINED, so it is an incomplete type for
+* a non-functor rather than a silently-wrong answer.
 *
 *   All tests are flat in djinterp::testing.
 *
@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -54,14 +54,14 @@ TABLE OF CONTENTS
 0.    FIXTURES  (two monads, a non-monad view functor, negatives, probes)
       -------------------------------------------------------------------
 
-I.    FUNCTOR PROTOCOL        (functor_traits, is_functor)
+1.  FUNCTOR PROTOCOL        (functor_traits, is_functor)
       ----------------------------------------------------
 
-      I.2   THE MONAD BRIDGE        (every monad is a functor)
+    2.  THE MONAD BRIDGE        (every monad is a functor)
 
       0'.   STRUCTURAL TRAITS       (functor_value_type, is_fmappable, concepts)
 
-II.   GENERIC OPERATIONS      (functor_map)
+2.  GENERIC OPERATIONS      (functor_map)
       -------------------------------------
 */
 
@@ -69,9 +69,9 @@ II.   GENERIC OPERATIONS      (functor_map)
 #define DJINTERP_TEST_FUNCTOR_TESTS_ 1
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::false_type, std::true_type, std::declval
-#include <utility>  // std::forward, std::declval
+#include <utility>      // std::forward, std::declval
 // djinterp
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
@@ -213,10 +213,10 @@ struct composed
 };
 
 // DLazyView
-//   fixture functor: a source and a pending function. Mapping it composes into a
-// DLazyView over a DIFFERENT function type, so its mapped type follows from the
-// call - there is no single F<U> to name, and so it supplies NO rebind. It is
-// NOT a monad, so the blanket bridge cannot claim it.
+//   fixture functor: a source and a pending function. Mapping it composes into
+// a DLazyView over a DIFFERENT function type, so its mapped type follows from
+// the call - there is no single F<U> to name, and so it supplies NO rebind. It
+// is NOT a monad, so the blanket bridge cannot claim it.
 template<typename _Src,
          typename _Fn>
 struct DLazyView
@@ -344,7 +344,7 @@ constexpr int which_fmappable(_Type, _Function) { return 0; }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 ///////////////////////////////////////////////////////////////////////////////
-///             I.    FUNCTOR PROTOCOL                                      ///
+///             1.    FUNCTOR PROTOCOL                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_is_functor_positive();
@@ -357,7 +357,7 @@ bool tests_is_functor_v_agrees();
 bool tests_rebind_is_not_core_protocol();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             I.2   THE MONAD BRIDGE                                      ///
+///             1.2   THE MONAD BRIDGE                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_bridge_every_monad_is_a_functor();
@@ -385,7 +385,7 @@ bool tests_fmappable_with_concept();
 bool tests_concepts_gating();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC OPERATIONS (functor_map)                      ///
+///             2.    GENERIC OPERATIONS (functor_map)                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_functor_map_over_a_monad();

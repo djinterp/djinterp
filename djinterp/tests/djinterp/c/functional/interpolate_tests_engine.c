@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <string.h>  // strcmp, memcmp
@@ -705,7 +705,7 @@ d_tests_interp_engine_unusable(
 
 /*
 d_tests_interp_engine_all
-  Section II: the engine.
+  Section 2: the engine.
 */
 bool
 d_tests_interp_engine_all(

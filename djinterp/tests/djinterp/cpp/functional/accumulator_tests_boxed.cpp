@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_boxed.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <list>  // std::list
+#include <list>    // std::list
 #include <vector>  // std::vector
 // djinterp
 #include "accumulator_tests.hpp"  // the suite's declarations

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_behavioral.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -126,7 +126,8 @@ bool test_predicate_behavioral()
 
     // negative
     D_PREDICATE_CHECK((is_predicate<DNotAPredicate, int>::value == false));
-    D_PREDICATE_CHECK((is_predicate<DReturnsVoidPredicate, int>::value == false));
+    D_PREDICATE_CHECK((is_predicate<DReturnsVoidPredicate,
+                                    int>::value == false));
     D_PREDICATE_CHECK((is_predicate<is_positive, int, int>::value == false));
     D_PREDICATE_CHECK((is_predicate<int, int>::value == false));
 

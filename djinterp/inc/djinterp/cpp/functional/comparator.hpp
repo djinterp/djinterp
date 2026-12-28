@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/functional/comparator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -821,7 +821,7 @@ greater_than(
 //
 //   The comparator's own detection is expression-based and self-contained
 // (each detector is a bespoke int/ellipsis overload pair, the same idiom
-// already used by is_comparator_adapter_helper in section IV). The general
+// already used by is_comparator_adapter_helper in section 4). The general
 // predicate shapes are not this module's: is_unary_predicate and
 // is_binary_predicate are functional_common.hpp's, the functional module's
 // one predicate vocabulary.
@@ -1266,7 +1266,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 10.  FACTORIES (C++98)
+// 10. FACTORIES (C++98)
 //==============================================================================
 
 // natural
@@ -1379,7 +1379,7 @@ lifted(
 
 
 //==============================================================================
-// 11.  PIPELINE OPERATORS (C++98)
+// 11. PIPELINE OPERATORS (C++98)
 //==============================================================================
 
 // operator| (comparator | then_adapter)
@@ -1410,7 +1410,7 @@ operator|(
 
 
 //==============================================================================
-// 12.  DERIVED PREDICATES (C++98)
+// 12. DERIVED PREDICATES (C++98)
 //==============================================================================
 
 NS_INTERNAL

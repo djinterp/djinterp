@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                alternative_tests_alt.cpp
 *
-*   Section II.2 of the alternative.hpp suite: alt, the associative choice
+*   Section 2.2 of the alternative.hpp suite: alt, the associative choice
 * (Haskell's <|>) that delegates to the instance's choice().  Covers the basic
 * selection (first engaged operand wins), the empty-choice case, the monoid
 * laws (left / right identity with aempty, and associativity), the lvalue /
@@ -13,9 +13,12 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_alt.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "alternative_tests.hpp"  // the suite's declarations
 
@@ -106,8 +109,10 @@ bool tests_alt_left_identity()
     const opt<int> some = opt<int>(5);
     const opt<int> none = opt<int>();
 
-    const opt<int> l_some = ::djinterp::alt(::djinterp::aempty< opt<int> >(), some);
-    const opt<int> l_none = ::djinterp::alt(::djinterp::aempty< opt<int> >(), none);
+    const opt<int> l_some = ::djinterp::alt(::djinterp::aempty< opt<int> >(),
+                                            some);
+    const opt<int> l_none = ::djinterp::alt(::djinterp::aempty< opt<int> >(),
+                                            none);
 
     return ( (l_some == some) &&
              (l_none == none) );
@@ -125,8 +130,10 @@ bool tests_alt_right_identity()
     const opt<int> some = opt<int>(5);
     const opt<int> none = opt<int>();
 
-    const opt<int> r_some = ::djinterp::alt(some, ::djinterp::aempty< opt<int> >());
-    const opt<int> r_none = ::djinterp::alt(none, ::djinterp::aempty< opt<int> >());
+    const opt<int> r_some = ::djinterp::alt(some,
+                                            ::djinterp::aempty< opt<int> >());
+    const opt<int> r_none = ::djinterp::alt(none,
+                                            ::djinterp::aempty< opt<int> >());
 
     return ( (r_some == some) &&
              (r_none == none) );
@@ -145,23 +152,31 @@ bool tests_alt_associative()
 
     // (none, some, some)
     ok = ok  &&
-         ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>(2)), opt<int>(3)) ==
-           ::djinterp::alt(opt<int>(), ::djinterp::alt(opt<int>(2), opt<int>(3))) );
+         ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>(2)),
+                           opt<int>(3)) ==
+           ::djinterp::alt(opt<int>(),
+                           ::djinterp::alt(opt<int>(2), opt<int>(3))) );
 
     // (some, some, some)
     ok = ok  &&
-         ( ::djinterp::alt(::djinterp::alt(opt<int>(1), opt<int>(2)), opt<int>(3)) ==
-           ::djinterp::alt(opt<int>(1), ::djinterp::alt(opt<int>(2), opt<int>(3))) );
+         ( ::djinterp::alt(::djinterp::alt(opt<int>(1), opt<int>(2)),
+                           opt<int>(3)) ==
+           ::djinterp::alt(opt<int>(1),
+                           ::djinterp::alt(opt<int>(2), opt<int>(3))) );
 
     // (none, none, some)
     ok = ok  &&
-         ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>()), opt<int>(9)) ==
-           ::djinterp::alt(opt<int>(), ::djinterp::alt(opt<int>(), opt<int>(9))) );
+         ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>()),
+                           opt<int>(9)) ==
+           ::djinterp::alt(opt<int>(),
+                           ::djinterp::alt(opt<int>(), opt<int>(9))) );
 
     // (none, none, none)
     ok = ok  &&
-         ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>()), opt<int>()) ==
-           ::djinterp::alt(opt<int>(), ::djinterp::alt(opt<int>(), opt<int>())) );
+         ( ::djinterp::alt(::djinterp::alt(opt<int>(), opt<int>()),
+                           opt<int>()) ==
+           ::djinterp::alt(opt<int>(),
+                           ::djinterp::alt(opt<int>(), opt<int>())) );
 
     return ok;
 }
@@ -249,7 +264,7 @@ dt::DBlockSpec alternative_alt_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.2 alt";
+    block.name       = "2.2 alt";
     block.descriptor =
         "associative choice: selection, identity laws, associativity, forwarding";
 

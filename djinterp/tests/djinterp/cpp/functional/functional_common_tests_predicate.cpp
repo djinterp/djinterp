@@ -6,13 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_predicate.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_predicate.cpp
-//   Section II - is_predicate.
+//   Section 2 - is_predicate.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::is_convertible, std::is_base_of
 // djinterp
 #include "functional_common_tests.hpp"  // the suite's declarations
@@ -47,8 +47,8 @@ bool tests_is_predicate_positive()
 
 /*
 tests_is_predicate_negative
-  A predicate must be BOTH callable and bool-convertible; failing either is not a
-  predicate.
+  A predicate must be BOTH callable and bool-convertible; failing either is not
+  a predicate.
   Tests the following:
   - a callable whose result does not convert to bool (std::string)
   - a callable that yields void
@@ -125,8 +125,8 @@ bool tests_is_predicate_explicit_operator_bool()
 
 /*
 tests_is_predicate_const_lvalue
-  is_predicate inherits the const-lvalue call contract from the call detection it
-  is built on.
+  is_predicate inherits the const-lvalue call contract from the call detection
+  it is built on.
   Tests the following:
   - a non-const operator() is not a predicate, even returning bool
   - an &&-qualified one is not either

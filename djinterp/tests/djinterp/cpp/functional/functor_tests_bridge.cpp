@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_bridge.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  functor_tests_bridge.cpp
-//   Section I.2 - the blanket monad bridge: every monad is a functor, keyed on
+//   Section 1.2 - the blanket monad bridge: every monad is a functor, keyed on
 //   is_monad, with no per-type wiring.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type
 // djinterp
 #include "functor_tests.hpp"  // the suite's declarations
@@ -204,8 +204,8 @@ bool tests_bridge_zero_wiring_for_a_new_monad()
 /*
 tests_bridge_does_not_overlap_explicit
   "A view / producer is not a monad, so its explicit specialization never
-  overlaps this one." The bridge's enable_if<is_monad<F>> simply does not match a
-  non-monad, so there is no ambiguity to resolve.
+  overlaps this one." The bridge's enable_if<is_monad<F>> simply does not match
+  a non-monad, so there is no ambiguity to resolve.
   Tests the following:
   - the view is not a monad, so the bridge cannot claim it
   - the view's own specialization is the one in force - its map is its own, not
@@ -236,9 +236,9 @@ bool tests_bridge_does_not_overlap_explicit()
 
 /*
 tests_bridge_preserves_monad_context
-  The bridge routes through bind + unit, so the surrounding context is untouched:
-  mapping an absent value leaves it absent, and the function is never applied.
-  Tests the following:
+  The bridge routes through bind + unit, so the surrounding context is
+  untouched: mapping an absent value leaves it absent, and the function is never
+  applied. Tests the following:
   - nothing maps to nothing, at the original and at a changed inner type
   - just maps to just, with the function applied
 */

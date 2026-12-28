@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                     cofree_tests_map.cpp
 *
-*   Section II.3 (map) of the cofree.hpp suite: cofree_map, the functorial map
+*   Section 2.3 (map) of the cofree.hpp suite: cofree_map, the functorial map
 * that applies A -> B to every node's head while preserving the F-layers, and
 * the generic functor_map that reaches it through the functor_traits
 * registration.  Covers mapping all heads, structure preservation, a head-type
@@ -13,9 +13,14 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_map.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "cofree_tests.hpp"  // the suite's declarations
 
@@ -118,7 +123,8 @@ bool tests_map_composition_law()
         ::djinterp::cofree_map(::djinterp::cofree_map(chain, dbl()), inc());
 
     const ::djinterp::DCofree< opt, int > fused =
-        ::djinterp::cofree_map(chain, [](int _x) -> int { return (_x * 2) + 1; });
+        ::djinterp::cofree_map(chain,
+                               [](int _x) -> int { return (_x * 2) + 1; });
 
     return (chain_to_vector(stepwise) == chain_to_vector(fused));
 }
@@ -176,7 +182,8 @@ bool tests_map_leaf()
 
     const cf_t single = cf_t::make(5, cf_t::layer_type());
 
-    const std::vector<int> v = chain_to_vector(::djinterp::cofree_map(single, dbl()));
+    const std::vector<int> v = chain_to_vector(::djinterp::cofree_map(single,
+                                                                      dbl()));
 
     return ( (v.size() == 1) &&
              (v[0] == 10) );
@@ -205,7 +212,7 @@ dt::DBlockSpec cofree_map_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3a cofree_map / functor_map";
+    block.name       = "2.3.1 cofree_map / functor_map";
     block.descriptor =
         "map every head; structure preserved; functor laws; type change";
 

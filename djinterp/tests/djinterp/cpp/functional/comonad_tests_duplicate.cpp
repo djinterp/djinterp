@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              comonad_tests_duplicate.cpp
 *
-*   Section II.3 of the comonad.hpp suite: duplicate, which nests a comonad one
+*   Section 2.3 of the comonad.hpp suite: duplicate, which nests a comonad one
 * level (W<A> -> W<W<A>>) and is defined as extend with the identity.  Covers
 * the nested structure over the std::pair and DKvPair Env instances (the
 * environment is carried on both levels) and the custom Identity comonad, the
@@ -13,9 +13,13 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests_duplicate.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair, std::declval
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -79,7 +83,8 @@ bool tests_duplicate_kv()
 /*
 tests_duplicate_ident
   Tests the following:
-  - duplicate nests the Identity comonad: duplicate(ident(5)) == ident(ident(5)).
+  - duplicate nests the Identity comonad: duplicate(ident(5)) ==
+    ident(ident(5)).
 */
 static
 bool tests_duplicate_ident()
@@ -167,7 +172,7 @@ dt::DBlockSpec comonad_duplicate_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3 duplicate";
+    block.name       = "2.3 duplicate";
     block.descriptor =
         "nest one level (= extend with identity): structure, law, result types";
 

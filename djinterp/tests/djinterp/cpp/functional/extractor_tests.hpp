@@ -26,7 +26,7 @@
 *   SPEC PROVIDER (DTEST_SPEC_MODE):
 *   Defining DTEST_SPEC_MODE before including this header additionally pulls in
 * the DTest authoring surface (test_defaults.hpp) and exposes extractor_spec()
-* (section IV) - the five sections as a DModuleSpec: one block per section, one
+* (section 4) - the five sections as a DModuleSpec: one block per section, one
 * DTestSpec per predicate, each stamped with a name and the one-line descriptor
 * lifted from its section .cpp. run_module() lowers that spec into the six-kind
 * tree and projects it onto the report / PDF, so the &&-folded section runners
@@ -40,59 +40,56 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    HELPERS
-      -------
-      1.    D_INTERNAL_EXT_CHECK             (early-return assertion)
-      2.    person / triple                  (source fixtures)
-      3.    key functors                     (get_id / get_age / get_dept ...)
-      4.    predicates / transforms          (is_adult / times_two / ...)
-      5.    age_of                            (free key function)
-      6.    checked_age                       (throwing extractor, for try)
-      7.    make_people                       (sample container builder)
-
-II.   PER-SECTION TEST DECLARATIONS
-      -----------------------------
-      1.    primitive   (identity/constant/from_function/from_member/from_index)
-      2.    combinators (then_extract/fanout/mapped/filtered/guarded/defaulted/try)
-      3.    pipeline    (operator| with the three adapters)
-      4.    drivers     (extract_all/first/unique/into_map/group_by)
-      5.    traits      (is_extractor/result_t/is_maybe/is_maybe_extractor/concepts)
-
-III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
-      -------------------------------------
-
-IV.   SPEC PROVIDER                        (DTEST_SPEC_MODE: extractor_spec)
-      ----------------------------------------------------------------------
+1.  HELPERS
+    -------
+    1.  D_INTERNAL_EXT_CHECK             (early-return assertion)
+    2.  person / triple                  (source fixtures)
+    3.  key functors                     (get_id / get_age / get_dept ...)
+    4.  predicates / transforms          (is_adult / times_two / ...)
+    5.  age_of                            (free key function)
+    6.  checked_age                       (throwing extractor, for try)
+    7.  make_people                       (sample container builder)
+2.  PER-SECTION TEST DECLARATIONS
+    -----------------------------
+    1.  primitive   (identity/constant/from_function/from_member/from_index)
+    2.  combinators (then_extract/fanout/mapped/filtered/guarded/defaulted/try)
+    3.  pipeline    (operator| with the three adapters)
+    4.  drivers     (extract_all/first/unique/into_map/group_by)
+    5.  traits      (is_extractor/result_t/is_maybe/is_maybe_extractor/concepts)
+3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+    -------------------------------------
+4.  SPEC PROVIDER                        (DTEST_SPEC_MODE: extractor_spec)
+    ----------------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_FUNCTIONAL_EXTRACTOR_
 #define DJINTERP_TEST_FUNCTIONAL_EXTRACTOR_ 1
 
 // std
-#include <string>
-#include <vector>  // std::vector
+#include <stdexcept>  // std::runtime_error
+#include <vector>     // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/functional/extractor.hpp"  // the header under test
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes extractor_spec()
-    // (section IV). Pull in the DTest authoring surface: DModuleSpec /
+    // (section 4). Pull in the DTest authoring surface: DModuleSpec /
     // DBlockSpec / DTestSpec, build_enriched_tree, run_module, and the
     // DTestOptionSet the runner configures. Resolved via the djinterp include
     // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
     // against. Gated so the plain sectional builds - which never define
     // DTEST_SPEC_MODE - do not pull in the framework.
-#   include <djinterp/modules/test/cpp/test_defaults.hpp>
+#   include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////
-///                I.   HELPERS                                              ///
+///                1.   HELPERS                                              ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // D_INTERNAL_EXT_CHECK
@@ -246,7 +243,7 @@ std::vector<DPerson> make_people()
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-///                II.  PER-SECTION TEST DECLARATIONS                        ///
+///                2.   PER-SECTION TEST DECLARATIONS                        ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // 1.  primitive
@@ -302,7 +299,7 @@ bool test_traits_value_aliases();
 bool test_traits_concepts();
 
 ///////////////////////////////////////////////////////////////////////////////
-///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
+///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool run_primitive_tests();
@@ -328,14 +325,14 @@ bool run_all_extractor_tests()
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
+///                4.   SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #ifdef DTEST_SPEC_MODE
 
 // extractor_spec
 //   function: the suite as plain data for the enriched runner. Each of the
-// five sections becomes one DBlockSpec; each predicate declared in section II
+// five sections becomes one DBlockSpec; each predicate declared in section 2
 // becomes one DTestSpec carrying a name (the predicate's identifier minus the
 // test_ prefix) and the one-line descriptor lifted verbatim from its section
 // .cpp. run_module() lowers this into the six-kind tree and drives the report
@@ -355,11 +352,15 @@ dt::DModuleSpec extractor_spec()
             dt::DBlockSpec{ "primitive",
                 "identity / constant / from_function / from_member / from_index",
                 {
-                    { "primitive_identity",              "Verifies identity returns its source unchanged.",                          &test_primitive_identity },
+                    { "primitive_identity",
+                      "Verifies identity returns its source unchanged.",
+                      &test_primitive_identity },
                     { "primitive_constant",              "Verifies constant ignores its source and always yields the stored value.", &test_primitive_constant },
                     { "primitive_from_function_functor", "Verifies from_function lifts a unary functor into an extractor.",          &test_primitive_from_function_functor },
                     { "primitive_from_function_pointer", "Confirms from_function accepts a plain free function (pointer).",           &test_primitive_from_function_pointer },
-                    { "primitive_from_member",           "Verifies from_member reads a pointer-to-data-member.",                     &test_primitive_from_member },
+                    { "primitive_from_member",
+                      "Verifies from_member reads a pointer-to-data-member.",
+                      &test_primitive_from_member },
                     { "primitive_from_index",            "Verifies from_index reads the N-th element of a tuple / pair via std::get.", &test_primitive_from_index },
                     { "primitive_constexpr",             "Confirms the primitive extractors are usable in constant expressions.",    &test_primitive_constexpr }
                 }
@@ -370,14 +371,18 @@ dt::DModuleSpec extractor_spec()
                     { "combinators_then_extract",        "Verifies then_extract composes two extractors (outer applied to inner).",  &test_combinators_then_extract },
                     { "combinators_fanout2",             "Verifies binary fanout applies two extractors to one source and tuples them.", &test_combinators_fanout2 },
                     { "combinators_fanout3",             "Verifies ternary fanout tuples three extracted features.",                 &test_combinators_fanout3 },
-                    { "combinators_mapped",              "Verifies mapped post-transforms an extractor's output.",                   &test_combinators_mapped },
+                    { "combinators_mapped",
+                      "Verifies mapped post-transforms an extractor's output.",
+                      &test_combinators_mapped },
                     { "combinators_filtered_pass",       "Verifies filtered yields just(value) when the value-side predicate passes.", &test_combinators_filtered_pass },
                     { "combinators_filtered_fail",       "Verifies filtered yields nothing when the value-side predicate fails.",    &test_combinators_filtered_fail },
                     { "combinators_guarded",             "Verifies guarded gates on the source before extraction (just / nothing).", &test_combinators_guarded },
                     { "combinators_defaulted_present",   "Verifies defaulted passes the inner maybe's value through when present.",  &test_combinators_defaulted_present },
                     { "combinators_defaulted_absent",    "Verifies defaulted substitutes the stored default when the inner is nothing.", &test_combinators_defaulted_absent },
                     { "combinators_try_extract_success", "Verifies try_extract wraps a non-throwing extraction as just(value).",     &test_combinators_try_extract_success },
-                    { "combinators_try_extract_throws",  "Verifies try_extract captures an exception as nothing.",                   &test_combinators_try_extract_throws }
+                    { "combinators_try_extract_throws",
+                      "Verifies try_extract captures an exception as nothing.",
+                      &test_combinators_try_extract_throws }
                 }
             },
             dt::DBlockSpec{ "pipeline",

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             interpolate_tests_engine.cpp
 *
-* Section V - interpolate_into: the fold that binds scanner, resolver, and
+* Section 5 - interpolate_into: the fold that binds scanner, resolver, and
 * sink.  Verifies literal passthrough, a hit's value emission, a miss leaving
 * the raw placeholder, mixed and partial interpolation, escape collapsing, the
 * exact literal-vs-value DISPATCH (via a recording sink), and that the engine is
@@ -12,9 +12,11 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_engine.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>  // std::string
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 

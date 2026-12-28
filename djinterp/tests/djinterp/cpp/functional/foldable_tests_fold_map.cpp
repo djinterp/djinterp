@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              foldable_tests_fold_map.cpp
 *
-*   Section II.3 of the foldable.hpp suite: fold_map, which maps each element to
+*   Section 2.3 of the foldable.hpp suite: fold_map, which maps each element to
 * a monoid value and combines the images left-associated from an explicit
 * identity.  Covers a numeric monoid (sum of squares), the identity returned
 * unchanged on an empty foldable, a string-concatenation monoid, a mapping that
@@ -14,9 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_map.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -308,7 +312,7 @@ dt::DBlockSpec foldable_fold_map_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3 fold_map";
+    block.name       = "2.3 fold_map";
     block.descriptor =
         "map each element then combine over an explicit monoid";
 

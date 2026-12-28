@@ -7,11 +7,11 @@
 * it to the framework runner.
 *
 *   Sections:
-*     0 + I.  protocol & traits ......... comonad_tests_protocol.cpp
-*     II.1    extract .................. comonad_tests_extract.cpp
-*     II.2    extend ................... comonad_tests_extend.cpp
-*     II.3    duplicate ................ comonad_tests_duplicate.cpp
-*     III.    instances (Env comonad) .. comonad_tests_instances.cpp
+*     0 + 1.  protocol & traits ......... comonad_tests_protocol.cpp
+*     2.1  extract .................. comonad_tests_extract.cpp
+*     2.2  extend ................... comonad_tests_extend.cpp
+*     2.3  duplicate ................ comonad_tests_duplicate.cpp
+*     3.  instances (Env comonad) .. comonad_tests_instances.cpp
 *
 *   The results are emitted as a single PDF alongside the live console report.
 * Configuration rides the shared module-report option set: document = pdf,
@@ -27,7 +27,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/comonad/comonad_tests_runner.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -50,11 +50,11 @@ main()
     mod.descriptor =
         "Comonad protocol + generic operations (extract / extend / duplicate)";
 
-    mod.blocks.push_back(tt::comonad_protocol_block());    // 0 + I.
-    mod.blocks.push_back(tt::comonad_extract_block());     // II.1
-    mod.blocks.push_back(tt::comonad_extend_block());      // II.2
-    mod.blocks.push_back(tt::comonad_duplicate_block());   // II.3
-    mod.blocks.push_back(tt::comonad_instances_block());   // III.
+    mod.blocks.push_back(tt::comonad_protocol_block());    // 0 + 1.
+    mod.blocks.push_back(tt::comonad_extract_block());     // 2.1
+    mod.blocks.push_back(tt::comonad_extend_block());      // 2.2
+    mod.blocks.push_back(tt::comonad_duplicate_block());   // 2.3
+    mod.blocks.push_back(tt::comonad_instances_block());   // 3.
 
     // configure the report through the option set: one PDF for the whole run,
     // written loose (the stored path needs no external library).

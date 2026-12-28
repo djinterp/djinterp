@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_traversable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_traversable.cpp
-//   Section IV - traversable_traits specialisations, traverse, and sequence.
+//   Section 4 - traversable_traits specialisations, traverse, and sequence.
 //   The effect threaded is the header's DTestMaybe<T>.
 
 // std
@@ -47,7 +47,7 @@ bool tests_is_traversable_poly()
 /*
 tests_is_traversable_negative
   Confirms the functor / traversable asymmetry: DPolySum and DPolyProduct are
-  Functors (Section III) but were deliberately NOT given traversable_traits, so
+  Functors (Section 3) but were deliberately NOT given traversable_traits, so
   they are not Traversable.  Also covers non-carriers.
   Tests the following:
   - is_traversable false for DPolySum and DPolyProduct

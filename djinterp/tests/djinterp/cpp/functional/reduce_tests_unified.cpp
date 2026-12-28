@@ -6,19 +6,17 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_unified.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  reduce_tests_unified.cpp
-//   IV. The step/driver split - the header's thesis, put on trial: "the same
+//   4.  The step/driver split - the header's thesis, put on trial: "the same
 //   reducer body serves all three domains; only the driver (loop vs. recursion)
 //   and the leaf differ." Plus the C++17 tier gate.
 
 // std
-#include <array>
-#include <cstddef>
-#include <tuple>  // std::tuple
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "reduce_tests.hpp"  // the suite's declarations
 
@@ -30,9 +28,9 @@ NS_TESTING
 tests_one_reducer_body_three_domains
   THE THESIS. count_all is one reducer - (acc, anything) -> acc + 1 - and the
   SAME object is handed unchanged to all three drivers: the runtime loop, the
-  value-domain recursion, and the type-domain recursion. If the step/driver split
-  is real, it counts the elements in every one of them, and nothing about the
-  reducer changes between them.
+  value-domain recursion, and the type-domain recursion. If the step/driver
+  split is real, it counts the elements in every one of them, and nothing about
+  the reducer changes between them.
   Tests the following:
   - the same reducer counts a runtime range, a DValueList, and a tuple's types
   - it does so at compile time in all three
@@ -72,15 +70,15 @@ bool tests_one_reducer_body_three_domains()
 
 /*
 tests_only_the_driver_and_the_leaf_differ
-  The finer form of the thesis: where a reducer must actually LOOK at its element,
-  the body still does not change - only the LEAF does. DSumWith<Leaf> is one body;
-  DRtLeaf, DValLeaf and DTypeLeaf are the three leaves, and between them they are
-  the only difference across the three domains.
+  The finer form of the thesis: where a reducer must actually LOOK at its
+  element, the body still does not change - only the LEAF does. DSumWith<Leaf>
+  is one body; DRtLeaf, DValLeaf and DTypeLeaf are the three leaves, and between
+  them they are the only difference across the three domains.
   Tests the following:
   - the same DSumWith body, with each leaf, folds its own domain
   - the leaves are the only thing that changed (the body is one template)
-  - the same holds for the non-commutative reducers, so the ORDER is left-to-right
-    in all three
+  - the same holds for the non-commutative reducers, so the ORDER is
+    left-to-right in all three
 */
 bool tests_only_the_driver_and_the_leaf_differ()
 {
@@ -92,7 +90,9 @@ bool tests_only_the_driver_and_the_leaf_differ()
     // one body, three leaves.
     static_assert(reduce_rt(DSumWith<DRtLeaf>(), 0, carr) == 6,
                   "runtime: 1 + 2 + 3");
-    static_assert(reduce_ct(DSumWith<DValLeaf>(), 0, DValueList<1, 2, 3>{}) == 6,
+    static_assert(reduce_ct(DSumWith<DValLeaf>(),
+                            0,
+                            DValueList<1, 2, 3>{}) == 6,
                   "value: the same three, as carriers");
     static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0,
                             type_c<std::tuple<char, int, double> >) == 13,
@@ -121,15 +121,15 @@ bool tests_only_the_driver_and_the_leaf_differ()
 /*
 tests_the_drivers_differ_on_the_accumulator
   Where the two drivers genuinely part company. reduce_rt assigns into its
-  accumulator and returns _Acc, so the accumulator TYPE IS FIXED across the fold.
-  Both reduce_ct overloads recompute it - the value domain through DValueList's
-  fold, the type domain through decltype(rf(acc, type_c<T0>)) - so there the
-  accumulator's type may EVOLVE.
+  accumulator and returns _Acc, so the accumulator TYPE IS FIXED across the
+  fold. Both reduce_ct overloads recompute it - the value domain through
+  DValueList's fold, the type domain through decltype(rf(acc, type_c<T0>)) - so
+  there the accumulator's type may EVOLVE.
   Tests the following:
   - reduce_rt's result type is the seed's, even when the reducer returns a wider
     type
-  - reduce_ct's result type follows the reducer, growing a DValueList step by step
-    in BOTH compile-time domains
+  - reduce_ct's result type follows the reducer, growing a DValueList step by
+    step in BOTH compile-time domains
   - so an evolving-accumulator reducer belongs to reduce_ct alone
 */
 bool tests_the_drivers_differ_on_the_accumulator()
@@ -145,9 +145,12 @@ bool tests_the_drivers_differ_on_the_accumulator()
     static_assert(std::is_same<decltype(reduce_rt(widen(), 0, carr)),
                                int>::value, "but the fold returns int - FIXED");
 
-    // reduce_ct, value domain: EVOLVES. the accumulator is a growing DValueList.
+    // reduce_ct, value domain: EVOLVES. the accumulator is a growing
+    // DValueList.
     static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(), DValueList<>{}, DValueList<1, 2, 3>{})),
+        decltype(reduce_ct(DAppendVal(),
+                           DValueList<>{},
+                           DValueList<1, 2, 3>{})),
         DValueList<1, 2, 3> >::value,
         "the accumulator type changed at every step");
 
@@ -159,7 +162,8 @@ bool tests_the_drivers_differ_on_the_accumulator()
 
     // the seed and the result are the same type in reduce_rt, and different in
     // reduce_ct - which is the whole distinction, in one line each.
-    static_assert(std::is_same<int, decltype(reduce_rt(widen(), 0, carr))>::value,
+    static_assert(std::is_same<int,
+                               decltype(reduce_rt(widen(), 0, carr))>::value,
                   "rt: seed type == result type");
     static_assert(!std::is_same<
         DValueList<>,
@@ -265,9 +269,9 @@ bool tests_the_drivers_are_unconstrained()
 /*
 tests_module_tier_gate
   The TIER claim: reduce_ct and the value carriers are C++17 facilities, so the
-  module is gated to that floor and "under C++11 this header is empty." That this
-  translation unit includes the header and still compiles under -std=c++11 and
-  -std=c++14 IS the check - nothing below the gate may name reduce_rt or
+  module is gated to that floor and "under C++11 this header is empty." That
+  this translation unit includes the header and still compiles under -std=c++11
+  and -std=c++14 IS the check - nothing below the gate may name reduce_rt or
   reduce_ct at all.
   Tests the following:
   - at C++17 and above, both drivers are present and work

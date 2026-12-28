@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  traversable_tests_protocol.cpp
-//   Section I - traversable_traits (primary, undefined) and is_traversable.
+//   Section 1 - traversable_traits (primary, undefined) and is_traversable.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "traversable_tests.hpp"  // the suite's declarations
 
@@ -71,9 +71,9 @@ bool tests_is_traversable_negative()
 tests_is_traversable_is_a_separate_obligation
   The sharpest negative in the suite. Traversal needs a structure that is both a
   Functor and a Foldable, and an Applicative to thread - but being those things
-  does NOT make a type traversable. tbox is a Functor AND an Applicative (both by
-  the monad bridge) and is still not a Traversable, because nothing supplied the
-  one obligation: a traversable_traits with a traverse.
+  does NOT make a type traversable. tbox is a Functor AND an Applicative (both
+  by the monad bridge) and is still not a Traversable, because nothing supplied
+  the one obligation: a traversable_traits with a traverse.
   Tests the following:
   - tbox is a functor, an applicative, and a monad
   - tbox is NOT a traversable
@@ -102,7 +102,8 @@ tests_is_traversable_decay
   Detection applies std::decay, so cv-qualifiers and references are stripped
   first.
   Tests the following:
-  - const / reference / rvalue / volatile spellings all resolve to the traversable
+  - const / reference / rvalue / volatile spellings all resolve to the
+    traversable
   - a negative stays negative through the same decay
 */
 bool tests_is_traversable_decay()
@@ -152,9 +153,9 @@ bool tests_is_traversable_requires_marker()
 /*
 tests_traversable_traits_primary_is_undefined
   The primary template is declared but left UNDEFINED, so a use on a
-  non-traversable is a clean resolution error rather than a silently wrong answer.
-  That makes it an INCOMPLETE type, which a completeness probe reads SFINAE-safely.
-  Tests the following:
+  non-traversable is a clean resolution error rather than a silently wrong
+  answer. That makes it an INCOMPLETE type, which a completeness probe reads
+  SFINAE-safely. Tests the following:
   - traversable_traits<non-traversable> is incomplete, for a struct and a scalar
   - traversable_traits<traversable> is complete, for both instances
 */

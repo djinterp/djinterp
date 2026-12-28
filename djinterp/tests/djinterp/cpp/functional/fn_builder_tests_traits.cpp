@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              fn_builder_tests_traits.cpp
 *
-* SFINAE structural trait & concept tests for fn_builder.hpp section V:
+* SFINAE structural trait & concept tests for fn_builder.hpp section 5:
 *   is_fn_builder, is_boxed_fn_builder, fn_builder_input_type,
 *   fn_builder_current_type, is_fn_builder_mapper, is_fn_builder_predicate,
 *   the variable-template shorthands, and the C++20 concept parallels.
@@ -15,13 +15,12 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
-#include <vector>
 // djinterp
 #include "./fn_builder_tests.hpp"  // the suite's declarations
 

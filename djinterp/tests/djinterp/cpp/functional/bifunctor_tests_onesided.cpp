@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             bifunctor_tests_onesided.cpp
 *
-*   Sections II.2 - II.3 of the bifunctor.hpp suite: map_first and map_second,
+*   Sections 2.2 - 2.3 of the bifunctor.hpp suite: map_first and map_second,
 * derived as bimap with the identity helper on the untouched side.  Covers
 * mapping exactly one parameter while the other is preserved (exercising
 * DBifunctorIdentityHelper), a one-sided type change, the identity edge case,
@@ -15,9 +15,13 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_onesided.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair
 // djinterp
 #include "bifunctor_tests.hpp"  // the suite's declarations
 
@@ -220,12 +224,14 @@ bool tests_onesided_result_types()
 {
     const bool first_type =
         std::is_same<
-            decltype(::djinterp::map_first(std::pair<int, int>(1, 2), DShowInt())),
+            decltype(::djinterp::map_first(std::pair<int, int>(1, 2),
+                                           DShowInt())),
             std::pair<std::string, int> >::value;
 
     const bool second_type =
         std::is_same<
-            decltype(::djinterp::map_second(std::pair<int, int>(1, 2), DRealInt())),
+            decltype(::djinterp::map_second(std::pair<int, int>(1, 2),
+                                            DRealInt())),
             std::pair<int, double> >::value;
 
     return (first_type && second_type);
@@ -239,7 +245,7 @@ dt::DBlockSpec bifunctor_onesided_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.2-3 map_first / map_second";
+    block.name       = "2.2-3 map_first / map_second";
     block.descriptor =
         "one-sided maps (identity on the other side), composition, result types";
 

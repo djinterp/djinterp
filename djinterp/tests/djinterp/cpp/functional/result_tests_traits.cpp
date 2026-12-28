@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  result_tests_traits.cpp
 *
-* SFINAE structural trait tests for result.hpp section II:
+* SFINAE structural trait tests for result.hpp section 2:
 *   is_result<T>, result_value_type<R> / result_error_type<R>,
 *   is_result_value_mapper<F, T>, is_result_error_mapper<F, E>, the
 *   variable-template shorthands, and the C++20 concept parallels
@@ -16,14 +16,12 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
-#include <vector>
 // djinterp
 #include "./result_tests.hpp"  // the suite's declarations
 

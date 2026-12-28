@@ -23,20 +23,18 @@
 * path:      /tests/djinterp/cpp/functional/view_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SHARED HELPER CALLABLES
-      -----------------------
-
-II.   SECTION FUNCTION DECLARATIONS
-      -----------------------------
-
-III.  MODULE ENTRY POINTS
-      -------------------
+1.  SHARED HELPER CALLABLES
+    -----------------------
+2.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+3.  MODULE ENTRY POINTS
+    -------------------
 */
 
 #ifndef DJINTERP_TEST_VIEW_TESTS_
@@ -44,8 +42,6 @@ III.  MODULE ENTRY POINTS
 
 // std
 #include <cstdio>  // std::printf
-#include <cstddef>
-#include <string>
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -150,9 +146,10 @@ void run_unit_test(
 #define D_VIEW_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED HELPER CALLABLES                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED HELPER CALLABLES
+//==============================================================================
 //   Named function objects (rather than lambdas) so the same types can be used
 // in both runtime invocations and unevaluated trait/concept contexts at every
 // supported language standard.
@@ -291,9 +288,10 @@ struct accumulate_into
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 
 bool test_core_traits();
 bool test_adapter_terminal_traits();
@@ -333,9 +331,10 @@ bool test_fold();
 bool test_for_each();
 bool test_any_all_none();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. MODULE ENTRY POINTS                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  MODULE ENTRY POINTS
+//==============================================================================
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

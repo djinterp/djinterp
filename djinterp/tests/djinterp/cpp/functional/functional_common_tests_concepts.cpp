@@ -6,14 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_concepts.cpp
-//   Section IV - the C++20 concept faces (Callable / Predicate).
+//   Section 4 - the C++20 concept faces (Callable / Predicate).
 
 // std
 #include <string>  // std::string
-#include <type_traits>
 #include <vector>  // std::vector
 // djinterp
 #include "functional_common_tests.hpp"  // the suite's declarations
@@ -163,8 +162,8 @@ bool tests_concept_overload_gating()
     // Predicate-constrained overload.
     ok = ok && (which_pred(pred_int()) == 1);
     ok = ok && (which_pred(pred_bool()) == 1);
-    ok = ok && (which_pred(pred_str()) == 0);        // callable, not a predicate
-    ok = ok && (which_pred(pred_explicit()) == 0);   // explicit-bool near-miss
+    ok = ok && (which_pred(pred_str()) == 0);       // callable, not a predicate
+    ok = ok && (which_pred(pred_explicit()) == 0);  // explicit-bool near-miss
     ok = ok && (which_pred(not_callable()) == 0);
     ok = ok && (which_pred(42) == 0);
 
@@ -180,9 +179,9 @@ bool tests_concept_overload_gating()
 
 /*
 tests_concept_callable_but_not_predicate
-  The two faces are distinct: every predicate is callable, but not every callable
-  is a predicate - Predicate is the strictly stronger constraint.
-  Tests the following:
+  The two faces are distinct: every predicate is callable, but not every
+  callable is a predicate - Predicate is the strictly stronger constraint. Tests
+  the following:
   - a string-returning and a void-returning callable satisfy Callable but not
     Predicate
   - every predicate fixture satisfies both
@@ -196,8 +195,9 @@ bool tests_concept_callable_but_not_predicate()
                   "callable, not a predicate");
     static_assert(Callable<void_fn, int> && !Predicate<void_fn, int>,
                   "void: callable, not a predicate");
-    static_assert(Callable<pred_explicit, int> && !Predicate<pred_explicit, int>,
-                  "explicit bool: callable, not a predicate");
+    static_assert(
+        Callable<pred_explicit, int> && !Predicate<pred_explicit, int>,
+        "explicit bool: callable, not a predicate");
 
     static_assert(Callable<pred_int, int> && Predicate<pred_int, int>,
                   "a predicate is also callable");

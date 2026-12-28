@@ -6,11 +6,9 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <cstddef>
-#include <type_traits>
 #include <vector>  // std::vector
 // djinterp
 #include "filter_tests.hpp"  // the suite's declarations

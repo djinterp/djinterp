@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               consumer_tests_erasure.cpp
 *
-*   Tests for consumer.hpp Section III type erasure: DBoxedConsumer<T>
+*   Tests for consumer.hpp Section 3 type erasure: DBoxedConsumer<T>
 * and box<T>(consumer).  Covers boxing each kind of consumer (primitive,
 * adapter, broadcast), storing heterogeneous boxed consumers in a single
 * container, reassigning a boxed consumer at runtime, and round-tripping
@@ -12,13 +12,13 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_erasure.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
+#include <cstddef>  // std::size_t
 #include <sstream>  // std::ostringstream
-#include <string>
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "consumer_tests.hpp"  // the suite's declarations
 
@@ -28,7 +28,7 @@ NS_TESTING
 
 /*
 consumer_tests_erasure
-  Exercises consumer.hpp Section III (DBoxedConsumer, box).
+  Exercises consumer.hpp Section 3 (DBoxedConsumer, box).
   Tests the following:
   - box wraps a primitive consumer (write_to) and forwards correctly
   - box wraps an adapter chain (filtered) and preserves its behavior

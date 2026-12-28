@@ -6,10 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_chain.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <vector>  // std::vector
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <vector>      // std::vector
 // djinterp
 #include "filter_tests.hpp"  // the suite's declarations
 
@@ -178,13 +180,17 @@ bool test_chain_op_factories_edges()
     DFilterChain<int> sfBig; sfBig.add(internal::make_skip_first_op<int>(100));
     D_INTERNAL_FLT_CHECK(sfBig.apply(in).count() == 0);
 
-    DFilterChain<int> badRange; badRange.add(internal::make_range_op<int>(3, 1));
+    DFilterChain<int> badRange; badRange.add(internal::make_range_op<int>(3,
+                                                                          1));
     D_INTERNAL_FLT_CHECK(badRange.apply(in).count() == 0);
 
-    DFilterChain<int> bigRange; bigRange.add(internal::make_range_op<int>(1, 100));
+    DFilterChain<int> bigRange; bigRange.add(internal::make_range_op<int>(1,
+                                                                          100));
     D_INTERNAL_FLT_CHECK(bigRange.apply(in).count() == 3);
 
-    DFilterChain<int> sliceStep; sliceStep.add(internal::make_slice_op<int>(0, 4, 2));
+    DFilterChain<int> sliceStep; sliceStep.add(internal::make_slice_op<int>(0,
+                                                                            4,
+                                                                            2));
     DFilterResult<int> r_slice = sliceStep.apply(in);
     D_INTERNAL_FLT_CHECK(r_slice.count() == 2);
     D_INTERNAL_FLT_CHECK(r_slice.indices()[0] == 0);

@@ -6,13 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_operations.cpp
-//   Section III - dimap / lmap / rmap and the profunctor laws.
+//   Section 3 - dimap / lmap / rmap and the profunctor laws.
 
 // std
-#include <string>  // std::string, std::to_string
+#include <string>       // std::string, std::to_string
 #include <type_traits>  // std::is_same
 // djinterp
 #include "profunctor_tests.hpp"  // the suite's declarations
@@ -32,7 +32,8 @@ bool tests_dimap_both_ends()
 {
     bool ok = true;
 
-    auto length = make_profn([](const std::string& _s){ return (int)_s.size(); });
+    auto length =
+        make_profn([](const std::string& _s){ return (int)_s.size(); });
     auto adapted = dimap(length,
         [](int _n){ return std::string(_n, 'x'); },   // pre:  int -> string
         [](int _n){ return _n * 10; });               // post: int -> int
@@ -59,10 +60,13 @@ bool tests_dimap_type_change()
 
     auto base = make_profn([](const std::string& _s){ return (int)_s.size(); });
     auto changed = dimap(base,
-        [](double _d){ return std::string((int)_d, 'q'); },  // pre:  double -> string
-        [](int _n){ return _n + 0.5; });                     // post: int -> double
+        // pre:  double -> string
+        [](double _d){ return std::string((int)_d, 'q'); },
+        // post: int -> double
+        [](int _n){ return _n + 0.5; });
 
-    ok = ok && (changed(3.0) == 3.5);                        // "qqq" -> 3 -> 3.5
+    // "qqq" -> 3 -> 3.5
+    ok = ok && (changed(3.0) == 3.5);
     ok = ok && (is_profunctor<decltype(changed)>::value);
     static_assert(std::is_same<decltype(changed(3.0)), double>::value,
                   "output type changed to double");
@@ -83,7 +87,8 @@ bool tests_lmap_input_only()
     bool ok = true;
 
     auto len = make_profn([](const std::string& _s){ return (int)_s.size(); });
-    auto lp = lmap(len, [](int _n){ return std::to_string(_n); }); // int -> string
+    // int -> string
+    auto lp = lmap(len, [](int _n){ return std::to_string(_n); });
 
     ok = ok && (lp(42) == 2);      // "42" -> 2
     ok = ok && (lp(100) == 3);     // "100" -> 3
@@ -276,7 +281,8 @@ bool tests_operations_constexpr()
     static_assert(rmap(make_profn(doubler{}), DEvenP{})(3) == true,
                   "rmap output type change");   // doubler(3) = 6, even
     static_assert(dimap(make_profn(doubler{}), DB2i{}, DEvenP{})(true) == true,
-                  "dimap both type changes");   // even(doubler(b2i(true))) = even(20)
+                  // even(doubler(b2i(true))) = even(20)
+                  "dimap both type changes");
 
     return true;
 }

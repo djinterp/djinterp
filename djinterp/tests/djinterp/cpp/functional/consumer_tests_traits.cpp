@@ -14,9 +14,12 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "consumer_tests.hpp"  // the suite's declarations
 
@@ -46,9 +49,11 @@ namespace {
     D_TEST_STATIC(!is_consumer< free_sink_t, std::string >::value);
 
     // ---- consumer_result_t ------------------------------------------------
-    D_TEST_STATIC(std::is_same< consumer_result_t<discard_t, int>, void >::value);
+    D_TEST_STATIC(std::is_same< consumer_result_t<discard_t, int>,
+                                void >::value);
     D_TEST_STATIC(std::is_same< consumer_result_t<doubler, int>, int >::value);
-    D_TEST_STATIC(std::is_same< consumer_result_t<to_string_fn, int>, std::string >::value);
+    D_TEST_STATIC(std::is_same< consumer_result_t<to_string_fn, int>,
+                                std::string >::value);
 
     // ---- is_predicate -----------------------------------------------------
     // positive: bool-returning unary callables.
@@ -74,7 +79,8 @@ namespace {
     // ---- contramap_input_t ------------------------------------------------
     // the value type a mapped consumer forwards to its inner consumer.
     D_TEST_STATIC(std::is_same< contramap_input_t<doubler, int>, int >::value);
-    D_TEST_STATIC(std::is_same< contramap_input_t<to_string_fn, int>, std::string >::value);
+    D_TEST_STATIC(std::is_same< contramap_input_t<to_string_fn, int>,
+                                std::string >::value);
 
     // ---- is_boxable -------------------------------------------------------
     // positive: a discard helper and a function pointer both convert to

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                     maybe_tests_free.cpp
 *
-* Free-function helper tests for maybe.hpp section VI:
+* Free-function helper tests for maybe.hpp section 6:
 *   test_zip_with - combine two maybes via a binary function; nothing if
 *                    either side is empty.
 *   test_flatten  - collapse DMaybe<DMaybe<T>> to DMaybe<T>.
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_free.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

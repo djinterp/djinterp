@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_combine.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <tuple>  // std::tuple, std::get
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <tuple>    // std::tuple, std::get
+#include <vector>   // std::vector
 // djinterp
 #include "accumulator_tests.hpp"  // the suite's declarations
 
@@ -55,7 +56,9 @@ bool test_combine_pair()
     values.push_back(1);
     values.push_back(5);
 
-    std::tuple<int, int> result = combine(accumulate_sum<int>(), accumulate_max<int>()).run(values);
+    std::tuple<int,
+               int> result = combine(accumulate_sum<int>(),
+                                     accumulate_max<int>()).run(values);
 
     D_INTERNAL_ACC_CHECK(std::get<0>(result) == 14);
     D_INTERNAL_ACC_CHECK(std::get<1>(result) == 5);

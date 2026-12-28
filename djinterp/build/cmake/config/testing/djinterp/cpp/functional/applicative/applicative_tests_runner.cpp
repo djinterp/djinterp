@@ -7,11 +7,11 @@
 * hands it to the framework runner.
 *
 *   Sections:
-*     0 + I.  protocol & traits ......... applicative_tests_protocol.cpp
+*     0 + 1.  protocol & traits ......... applicative_tests_protocol.cpp
 *     0.      is_applicable ............. applicative_tests_applicable.cpp
-*     II.1    pure ..................... applicative_tests_pure.cpp
-*     II.2    ap ....................... applicative_tests_ap.cpp
-*     II.3    lift_a2 .................. applicative_tests_lift_a2.cpp
+*     2.1  pure ..................... applicative_tests_pure.cpp
+*     2.2  ap ....................... applicative_tests_ap.cpp
+*     2.3  lift_a2 .................. applicative_tests_lift_a2.cpp
 *
 *   The results are emitted as a single PDF alongside the live console report.
 * Configuration rides the shared module-report option set: document = pdf,
@@ -27,7 +27,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/applicative/applicative_tests_runner.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -50,11 +50,12 @@ main()
     mod.descriptor =
         "Applicative protocol + generic operations (pure / ap / lift_a2)";
 
-    mod.blocks.push_back(tt::applicative_protocol_block());     // 0 + I.
-    mod.blocks.push_back(tt::applicative_applicable_block());   // 0. (applicability)
-    mod.blocks.push_back(tt::applicative_pure_block());         // II.1
-    mod.blocks.push_back(tt::applicative_ap_block());           // II.2
-    mod.blocks.push_back(tt::applicative_lift_a2_block());      // II.3
+    mod.blocks.push_back(tt::applicative_protocol_block());     // 0 + 1.
+    // 0. (applicability)
+    mod.blocks.push_back(tt::applicative_applicable_block());
+    mod.blocks.push_back(tt::applicative_pure_block());         // 2.1
+    mod.blocks.push_back(tt::applicative_ap_block());           // 2.2
+    mod.blocks.push_back(tt::applicative_lift_a2_block());      // 2.3
 
     // configure the report through the option set: one PDF for the whole run,
     // written loose (the stored path needs no external library).

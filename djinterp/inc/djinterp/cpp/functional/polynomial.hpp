@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/functional/polynomial.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -89,7 +89,7 @@ NS_DJINTERP
 // to its variant.  They are the C++ counterparts of the formal
 // builders Var, 1, K_c, +, × — and they participate in
 // functor_traits and traversable_traits (specialisations in
-// sections IX and X), so generic algorithms like
+// sections 9 and 10), so generic algorithms like
 // `compose = cata[φ]` and `functional::free<F, A>` work over them
 // without per-carrier glue.
 
@@ -250,7 +250,7 @@ struct DPolyProduct
 // shape at the type level only.  Useful when generic code wants to
 // pattern-match on F's structure (e.g. "is this a sum-of-products
 // nonterminal?") without instantiating value-level inhabitants.
-// Their value-level companions in section III are the carriers
+// Their value-level companions in section 3 are the carriers
 // downstream code actually folds and traverses.
 
 // poly_constant_t

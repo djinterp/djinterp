@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               alternative_tests_asum.cpp
 *
-*   Section II.3 of the alternative.hpp suite: asum, which folds a Foldable of
+*   Section 2.3 of the alternative.hpp suite: asum, which folds a Foldable of
 * alternatives with alt from aempty ("take the first that succeeds").  Covers
 * the first-success selection, the empty foldable (yields aempty), all-empty
 * input, single-element inputs, the leading-empties-skipped case, a non-int
@@ -14,9 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_asum.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "alternative_tests.hpp"  // the suite's declarations
 
@@ -216,7 +220,7 @@ dt::DBlockSpec alternative_asum_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3 asum";
+    block.name       = "2.3 asum";
     block.descriptor =
         "choose across a foldable of alternatives: first success, empties, generic";
 

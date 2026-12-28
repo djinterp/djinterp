@@ -6,11 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
-#include <vector>
 // djinterp
 #include "accumulator_tests.hpp"  // the suite's declarations
 
@@ -191,7 +190,8 @@ bool test_traits_is_accumulator()
 {
     D_INTERNAL_ACC_CHECK(is_accumulator<sum_acc_type>::value);
     D_INTERNAL_ACC_CHECK(is_accumulator<mean_acc_type>::value);
-    D_INTERNAL_ACC_CHECK((!is_accumulator<DBoxedAccumulator<int, int> >::value));
+    D_INTERNAL_ACC_CHECK((!is_accumulator<DBoxedAccumulator<int,
+                                                            int> >::value));
     D_INTERNAL_ACC_CHECK(!is_accumulator<DNotAcc>::value);
     D_INTERNAL_ACC_CHECK(!is_accumulator<int>::value);
     D_INTERNAL_ACC_CHECK(is_accumulator<const sum_acc_type&>::value);
@@ -210,7 +210,8 @@ test_traits_is_boxed_accumulator
 */
 bool test_traits_is_boxed_accumulator()
 {
-    D_INTERNAL_ACC_CHECK((is_boxed_accumulator<DBoxedAccumulator<int, int> >::value));
+    D_INTERNAL_ACC_CHECK(
+        (is_boxed_accumulator<DBoxedAccumulator<int, int> >::value));
     D_INTERNAL_ACC_CHECK(
         (is_boxed_accumulator<DBoxedAccumulator<double, double> >::value));
     D_INTERNAL_ACC_CHECK((!is_boxed_accumulator<sum_acc_type>::value));
@@ -236,9 +237,11 @@ bool test_traits_member_detection()
     D_INTERNAL_ACC_CHECK(has_step_type<sum_acc_type>::value);
     D_INTERNAL_ACC_CHECK(has_final_type<sum_acc_type>::value);
 
-    D_INTERNAL_ACC_CHECK((!has_state_type<DBoxedAccumulator<int, int> >::value));
+    D_INTERNAL_ACC_CHECK((!has_state_type<DBoxedAccumulator<int,
+                                                            int> >::value));
     D_INTERNAL_ACC_CHECK((has_input_type<DBoxedAccumulator<int, int> >::value));
-    D_INTERNAL_ACC_CHECK((has_output_type<DBoxedAccumulator<int, int> >::value));
+    D_INTERNAL_ACC_CHECK((has_output_type<DBoxedAccumulator<int,
+                                                            int> >::value));
 
     D_INTERNAL_ACC_CHECK(has_step_method<sum_acc_type>::value);
     D_INTERNAL_ACC_CHECK(has_finalize_method<sum_acc_type>::value);
@@ -247,7 +250,8 @@ bool test_traits_member_detection()
     D_INTERNAL_ACC_CHECK(has_finalize_fn_method<sum_acc_type>::value);
 
     D_INTERNAL_ACC_CHECK((has_run_method<DBoxedAccumulator<int, int> >::value));
-    D_INTERNAL_ACC_CHECK((!has_state_method<DBoxedAccumulator<int, int> >::value));
+    D_INTERNAL_ACC_CHECK((!has_state_method<DBoxedAccumulator<int,
+                                                              int> >::value));
 
     D_INTERNAL_ACC_CHECK(has_accumulator_typedefs<sum_acc_type>::value);
     D_INTERNAL_ACC_CHECK(
@@ -297,7 +301,8 @@ bool test_traits_value_aliases()
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     D_INTERNAL_ACC_CHECK(is_accumulator_v<sum_acc_type>);
     D_INTERNAL_ACC_CHECK((!is_accumulator_v<DBoxedAccumulator<int, int> >));
-    D_INTERNAL_ACC_CHECK((is_boxed_accumulator_v<DBoxedAccumulator<int, int> >));
+    D_INTERNAL_ACC_CHECK((is_boxed_accumulator_v<DBoxedAccumulator<int,
+                                                                   int> >));
     D_INTERNAL_ACC_CHECK(!is_boxed_accumulator_v<sum_acc_type>);
     D_INTERNAL_ACC_CHECK(has_accumulator_typedefs_v<sum_acc_type>);
     D_INTERNAL_ACC_CHECK(has_accumulator_interface_v<sum_acc_type>);

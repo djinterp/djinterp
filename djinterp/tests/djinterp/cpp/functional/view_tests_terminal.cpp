@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  view_tests_terminal.cpp
 *
-* Terminal operator tests (section VII): the drains that force a pipeline.
+* Terminal operator tests (section 7): the drains that force a pipeline.
 *
 *   test_to_vector    - collect into a std::vector<value_type>.
 *   test_to_container - collect into an explicitly-typed container.
@@ -19,11 +19,11 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_terminal.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <deque>  // std::deque
+#include <deque>   // std::deque
 #include <vector>  // std::vector
 // djinterp
 #include "./view_tests.hpp"  // the suite's declarations

@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_instance.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_instance.cpp
-//   Section IV - the profn<F> instance (and generic dispatch to a second one).
+//   Section 4 - the profn<F> instance (and generic dispatch to a second one).
 
 // std
 #include <type_traits>  // std::is_same, std::true_type
@@ -83,7 +83,8 @@ bool tests_instance_composable()
     auto d1 = dimap(p, add_one{}, add_ten{});       // ((x + 1) * 2) + 10
     auto d2 = dimap(d1, add_one{}, add_ten{});      // add_ten(d1(add_one(x)))
 
-    ok = ok && (d2(5) == 34);                       // add_ten(d1(6)) = add_ten(24)
+    // add_ten(d1(6)) = add_ten(24)
+    ok = ok && (d2(5) == 34);
 
     auto chained = rmap(lmap(d1, add_one{}), add_ten{});
     ok = ok && (chained(5) == 34);                  // same composition
@@ -169,7 +170,8 @@ bool tests_instance_generic_dispatch()
     ok = ok && (qr(5) == 20);                       // (5 * 2) + 10
 
     ok = ok && (is_profunctor<decltype(qd)>::value);
-    ok = ok && (!is_profn_type<decltype(qd)>::value);   // dispatched to DPfArrow
+    // dispatched to DPfArrow
+    ok = ok && (!is_profn_type<decltype(qd)>::value);
 
     auto idf = [](int _x){ return _x; };
     auto qi = dimap(q, idf, idf);

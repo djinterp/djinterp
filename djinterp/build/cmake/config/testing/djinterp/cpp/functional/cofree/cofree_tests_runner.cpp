@@ -1,32 +1,34 @@
 /*******************************************************************************
 * djinterp [functional]                                  cofree_tests_runner.cpp
 *
-*   Runner (the main() entry point) for the cofree.hpp unit suite.  Per the DTest
-* authoring guide, a runner is thin: it assembles the module's spec, chooses a
-* handful of options, and hands both to run_module, whose exit code is the whole
-* of main.  It carries no per-test logic, no report formatting, and no
+*   Runner (the main() entry point) for the cofree.hpp unit suite.  Per the
+* DTest authoring guide, a runner is thin: it assembles the module's spec,
+* chooses a handful of options, and hands both to run_module, whose exit code is
+* the whole of main.  It carries no per-test logic, no report formatting, and no
 * templating - run_module (test_defaults.hpp) owns all of that.
 *
 *   WHERE THE SPEC COMES FROM.  cofree_tests.hpp predates the DTEST_SPEC_MODE
-* two-faced-header idiom: rather than a single inline cofree_spec() provider, the
-* suite exposes one DBlockSpec provider per section, each DEFINED in its section
-* translation unit (cofree_tests_type.cpp, ..._map.cpp, ..._extend.cpp,
-* ..._unfold.cpp, ..._protocol.cpp) and DECLARED in cofree_tests.hpp.  This runner
-* therefore assembles the DModuleSpec here from those five providers, in the
-* header's table-of-contents order.  (If the header is later migrated to carry an
-* inline cofree_spec(), replace the aggregate below with a single call to it.)
+* two-faced-header idiom: rather than a single inline cofree_spec() provider,
+* the suite exposes one DBlockSpec provider per section, each DEFINED in its
+* section translation unit (cofree_tests_type.cpp, ..._map.cpp, ..._extend.cpp,
+* ..._unfold.cpp, ..._protocol.cpp) and DECLARED in cofree_tests.hpp.  This
+* runner therefore assembles the DModuleSpec here from those five providers, in
+* the header's table-of-contents order.  (If the header is later migrated to
+* carry an inline cofree_spec(), replace the aggregate below with a single call
+* to it.)
 *
-*   The section TUs supply every per-test name / descriptor, so nothing about the
-* individual tests is duplicated here; the runner only names the module and its
-* blocks.  The block providers themselves gate their C++14 / C++20 rows on the
-* relevant feature macros, so this runner needs no feature guards of its own.
+*   The section TUs supply every per-test name / descriptor, so nothing about
+* the individual tests is duplicated here; the runner only names the module and
+* its blocks.  The block providers themselves gate their C++14 / C++20 rows on
+* the relevant feature macros, so this runner needs no feature guards of its
+* own.
 *
 *
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/cofree/cofree_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -54,16 +56,18 @@ int main()
         "co-bind and its laws), unfold_cofree (the coiterative build), and the "
         "generic functor / comonad protocol.",
         {
-            tt::cofree_type_block(),        // I.    the cofree type
-            tt::cofree_map_block(),         // II.3a cofree_map / functor_map
-            tt::cofree_extend_block(),      // II.3b cofree_extend / extract / duplicate
-            tt::cofree_unfold_block(),      // II.3c unfold_cofree
-            tt::cofree_protocol_block(),    // III.  registration & protocol
+            tt::cofree_type_block(),        // 1.    the cofree type
+            tt::cofree_map_block(),         // 2.3.1 cofree_map / functor_map
+            // 2.3.2 cofree_extend / extract / duplicate
+            tt::cofree_extend_block(),
+            tt::cofree_unfold_block(),      // 2.3.3 unfold_cofree
+            tt::cofree_protocol_block(),    // 3.  registration & protocol
         }
     };
 
-    // options: render a PDF beside the always-on console report.  Leave document
-    // at its txt default (or drop these two lines) for a console-only run.
+    // options: render a PDF beside the always-on console report.  Leave
+    // document at its txt default (or drop these two lines) for a console-only
+    // run.
     dt::DTestOptionSet opts = dt::default_test_options();
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
     opts.set<dt::DTestOption::output_file>(std::string("cofree_tests.pdf"));

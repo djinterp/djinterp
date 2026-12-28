@@ -6,16 +6,16 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_instances.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  monoid_tests_instances.cpp
-//   Section III - INSTANCES (each type's combine + identity + monoid laws).
+//   Section 3 - INSTANCES (each type's combine + identity + monoid laws).
 
 // std
-#include <limits>  // std::numeric_limits
-#include <string>  // std::string
+#include <limits>       // std::numeric_limits
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "monoid_tests.hpp"  // the suite's declarations
 
@@ -334,8 +334,10 @@ bool tests_min_instance()
     ok = ok && (mappend(e, e).m_value == (std::numeric_limits<int>::max)());
 
     // associativity.
-    ok = ok && (mappend(mappend(DMin<int>(4), DMin<int>(1)), DMin<int>(9)).m_value ==
-                mappend(DMin<int>(4), mappend(DMin<int>(1), DMin<int>(9))).m_value);
+    ok = ok && (mappend(mappend(DMin<int>(4), DMin<int>(1)),
+                        DMin<int>(9)).m_value ==
+                mappend(DMin<int>(4),
+                        mappend(DMin<int>(1), DMin<int>(9))).m_value);
 
     // floating element type.
     ok = ok && close_enough(
@@ -387,8 +389,10 @@ bool tests_max_instance()
     ok = ok && (mappend(e, e).m_value == (std::numeric_limits<int>::lowest)());
 
     // associativity.
-    ok = ok && (mappend(mappend(DMax<int>(4), DMax<int>(1)), DMax<int>(9)).m_value ==
-                mappend(DMax<int>(4), mappend(DMax<int>(1), DMax<int>(9))).m_value);
+    ok = ok && (mappend(mappend(DMax<int>(4), DMax<int>(1)),
+                        DMax<int>(9)).m_value ==
+                mappend(DMax<int>(4),
+                        mappend(DMax<int>(1), DMax<int>(9))).m_value);
 
     // floating element type.
     ok = ok && close_enough(

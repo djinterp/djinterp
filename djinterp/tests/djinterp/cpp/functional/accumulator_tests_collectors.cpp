@@ -6,12 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_collectors.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <map>  // std::map
-#include <string>
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <map>      // std::map
+#include <vector>   // std::vector
 // djinterp
 #include "accumulator_tests.hpp"  // the suite's declarations
 

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -55,7 +55,8 @@ bool test_combinators_map_output()
     values.push_back(2);
     values.push_back(3);
 
-    auto doubled = map_output(accumulate_sum<int>(), [](int _x) { return _x * 2; });
+    auto doubled = map_output(accumulate_sum<int>(),
+                              [](int _x) { return _x * 2; });
 
     D_INTERNAL_ACC_CHECK(doubled.run(values) == 12);
 
@@ -67,7 +68,8 @@ bool test_combinators_map_output()
     small.push_back(1);
     small.push_back(1);
 
-    auto big2 = map_output(accumulate_sum<int>(), [](int _x) { return _x > 5; });
+    auto big2 = map_output(accumulate_sum<int>(),
+                           [](int _x) { return _x > 5; });
 
     D_INTERNAL_ACC_CHECK(big2.run(small) == false);
 
@@ -89,7 +91,8 @@ bool test_combinators_filtered()
     values.push_back(3);
     values.push_back(4);
 
-    D_INTERNAL_ACC_CHECK(filtered(accumulate_sum<int>(), is_even()).run(values) == 6);
+    D_INTERNAL_ACC_CHECK(filtered(accumulate_sum<int>(),
+                                  is_even()).run(values) == 6);
 
     return true;
 }

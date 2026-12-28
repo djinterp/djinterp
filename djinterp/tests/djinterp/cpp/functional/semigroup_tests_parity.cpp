@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -23,7 +23,7 @@
 // djinterp
 #include "./semigroup_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/cpp/functional/monoid.hpp"  // DSum, DProduct
-#include "../../../../inc/djinterp/c/functional/monoid.h"  // the C kernel
+#include "../../../../inc/djinterp/c/functional/monoid.h"      // the C kernel
 
 
 NS_DJINTERP

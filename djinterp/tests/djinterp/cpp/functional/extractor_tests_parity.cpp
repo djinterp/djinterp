@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -110,9 +110,12 @@ bool test_parity_c_kernel()
     const std::size_t off_age   = offsetof(DPerson, m_age);
     const std::size_t off_dept  = offsetof(DPerson, m_dept);
 
-    struct dj_extractor            c_id   = d_extractor_make(&c_field, (void*)&off_id);
-    struct dj_extractor            c_age  = d_extractor_make(&c_field, (void*)&off_age);
-    struct dj_extractor            c_dept = d_extractor_make(&c_field, (void*)&off_dept);
+    struct dj_extractor            c_id   = d_extractor_make(&c_field,
+                                                             (void*)&off_id);
+    struct dj_extractor            c_age  = d_extractor_make(&c_field,
+                                                             (void*)&off_age);
+    struct dj_extractor            c_dept = d_extractor_make(&c_field,
+                                                             (void*)&off_dept);
     struct dj_extractor_chain      chain;
     struct dj_contramap_predicate  adult;
     struct dj_contramap_comparator younger;
@@ -132,7 +135,8 @@ bool test_parity_c_kernel()
     D_INTERNAL_EXT_CHECK(d_extractor_is_valid(&c_age));
     D_INTERNAL_EXT_CHECK(d_extractor_chain_init(&chain,
                                                 c_age,
-                                                d_extractor_make(&c_times_two, NULL),
+                                                d_extractor_make(&c_times_two,
+                                                                 NULL),
                                                 &mid));
     D_INTERNAL_EXT_CHECK(d_contramap_predicate_init(&adult,
                                                     c_age,

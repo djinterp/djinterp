@@ -6,8 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_contramap.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <functional>   // std::function
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_reference, std::is_base_of
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // djinterp
 #include "contravariant_tests.hpp"  // the suite's declarations
 
@@ -27,7 +33,8 @@ tests_contramap_documented_usage_example
 */
 bool tests_contramap_documented_usage_example()
 {
-    to_string_of<long> show_long = make_show_long();       // knows how to show a long
+    // knows how to show a long
+    to_string_of<long> show_long = make_show_long();
 
     // string -> long, pre-composed onto the long serializer
     auto show_size = contramap(
@@ -35,10 +42,12 @@ bool tests_contramap_documented_usage_example()
         {
             return static_cast<long>(_text.size());
         },
-        show_long);                                        // to_string_of<std::string>
+        // to_string_of<std::string>
+        show_long);
 
     // the documented result type
-    D_CV_CHECK((std::is_same<decltype(show_size), to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(show_size),
+                             to_string_of<std::string> >::value));
 
     // the documented value
     D_CV_CHECK(show_size.run("hello") == "5");
@@ -71,21 +80,26 @@ bool tests_contramap_result_type_is_rebound_context()
     auto tested = contramap(&string_size, is_big);
 
     // exactly F<B>
-    D_CV_CHECK((std::is_same<decltype(shown), to_string_of<std::string> >::value));
-    D_CV_CHECK((std::is_same<decltype(tested), predicate_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(shown),
+                             to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(tested),
+                             predicate_of<std::string> >::value));
 
     // which is what the instance's own rebind names
     D_CV_CHECK((std::is_same<
                     decltype(shown),
-                    contravariant_traits< to_string_of<long> >::rebind<std::string>
+                    contravariant_traits<
+                        to_string_of<long> >::rebind<std::string>
                 >::value));
     D_CV_CHECK((std::is_same<
                     decltype(tested),
-                    contravariant_traits< predicate_of<long> >::rebind<std::string>
+                    contravariant_traits<
+                        predicate_of<long> >::rebind<std::string>
                 >::value));
 
     // a value, not a reference into the source
-    D_CV_CHECK(!std::is_reference<decltype(contramap(&string_size, show_long))>::value);
+    D_CV_CHECK(!std::is_reference<decltype(contramap(&string_size,
+                                                     show_long))>::value);
 
     // and still a context, so the operation composes
     D_CV_CHECK(is_contravariant<decltype(shown)>::value);
@@ -125,7 +139,8 @@ bool tests_contramap_adapts_predicate_domain()
     // agreement with the original applied to the mapped value, term by term
     D_CV_CHECK(longer_word.run("abcde") ==
                longer_than_four.run(string_size("abcde")));
-    D_CV_CHECK(longer_word.run("ab") == longer_than_four.run(string_size("ab")));
+    D_CV_CHECK(longer_word.run("ab") ==
+               longer_than_four.run(string_size("ab")));
 
     // the source is unchanged
     D_CV_CHECK(longer_than_four.run(9));
@@ -241,7 +256,8 @@ bool tests_contramap_forwards_value_categories()
     auto adapter_copy = size_of;
 
     reset_forward_log();
-    predicate_of<std::string> mixed = contramap(std::move(adapter_copy), is_big);
+    predicate_of<std::string> mixed = contramap(std::move(adapter_copy),
+                                                is_big);
 
     D_CV_CHECK(!forward_log().m_adapter_is_lvalue);
     D_CV_CHECK(forward_log().m_context_is_lvalue);
@@ -275,9 +291,12 @@ bool tests_contramap_dispatch_keyed_on_decayed_context()
     auto from_rvalue = contramap(&string_size, make_show_long());
 
     // one specialization, one result type
-    D_CV_CHECK((std::is_same<decltype(from_lvalue), decltype(from_const)>::value));
-    D_CV_CHECK((std::is_same<decltype(from_lvalue), decltype(from_rvalue)>::value));
-    D_CV_CHECK((std::is_same<decltype(from_lvalue), to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(from_lvalue),
+                             decltype(from_const)>::value));
+    D_CV_CHECK((std::is_same<decltype(from_lvalue),
+                             decltype(from_rvalue)>::value));
+    D_CV_CHECK((std::is_same<decltype(from_lvalue),
+                             to_string_of<std::string> >::value));
 
     // and one answer
     D_CV_CHECK(from_lvalue.run("hello") == "5");
@@ -288,7 +307,8 @@ bool tests_contramap_dispatch_keyed_on_decayed_context()
     to_string_of<long> movable    = make_show_long();
     auto               from_moved = contramap(&string_size, std::move(movable));
 
-    D_CV_CHECK((std::is_same<decltype(from_moved), to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(from_moved),
+                             to_string_of<std::string> >::value));
     D_CV_CHECK(from_moved.run("hello") == "5");
 
     return true;
@@ -320,7 +340,8 @@ bool tests_contramap_chains_across_three_domains()
     predicate_of< std::vector<int> > on_items = contramap(widen, on_text);
 
     // each stage has the expected type
-    D_CV_CHECK((std::is_same<decltype(on_text), predicate_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(on_text),
+                             predicate_of<std::string> >::value));
     D_CV_CHECK((std::is_same<decltype(on_items),
                              predicate_of< std::vector<int> > >::value));
 
@@ -366,7 +387,8 @@ bool tests_contramap_leaves_source_context_usable()
     // and can be adapted again, differently
     auto show_scaled = contramap(DScaledAdapter{ 3 }, show_long);
 
-    D_CV_CHECK((std::is_same<decltype(show_scaled), to_string_of<long> >::value));
+    D_CV_CHECK((std::is_same<decltype(show_scaled),
+                             to_string_of<long> >::value));
     D_CV_CHECK(show_scaled.run(5) == "15");
 
     // the two adaptations do not interfere
@@ -455,13 +477,17 @@ bool tests_contramap_accepts_any_unary_callable()
 
     // a std::function
     std::function<long(const std::string&)> erased = &string_size;
-    auto                                    from_erased = contramap(erased, show_long);
+    auto  from_erased = contramap(erased, show_long);
 
     // every shape lands on the same context type and the same answer
-    D_CV_CHECK((std::is_same<decltype(from_closure), to_string_of<std::string> >::value));
-    D_CV_CHECK((std::is_same<decltype(from_address), to_string_of<std::string> >::value));
-    D_CV_CHECK((std::is_same<decltype(from_name), to_string_of<std::string> >::value));
-    D_CV_CHECK((std::is_same<decltype(from_erased), to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(from_closure),
+                             to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(from_address),
+                             to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(from_name),
+                             to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(from_erased),
+                             to_string_of<std::string> >::value));
 
     D_CV_CHECK(from_closure.run("hello") == "5");
     D_CV_CHECK(from_address.run("hello") == "5");

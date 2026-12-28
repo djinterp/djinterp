@@ -6,13 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_ana.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  recursion_tests_ana.cpp
-//   Section VI - ana[psi], the universal unfold.
+//   Section 6 - ana[psi], the universal unfold.
 
 // std
-#include <type_traits>
 #include <vector>  // std::vector
 // djinterp
 #include "recursion_tests.hpp"  // the suite's declarations

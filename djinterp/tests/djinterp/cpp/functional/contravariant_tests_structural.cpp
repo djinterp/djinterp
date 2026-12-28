@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_structural.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_reference, std::is_const
 // djinterp
 #include "contravariant_tests.hpp"  // the suite's declarations
 
@@ -27,16 +30,20 @@ tests_contravariant_value_type_of_instances
 bool tests_contravariant_value_type_of_instances()
 {
     // the serializer
-    D_CV_CHECK((std::is_same<contravariant_value_type< to_string_of<long> >::type,
-                             long>::value));
-    D_CV_CHECK((std::is_same<contravariant_value_type< to_string_of<std::string> >::type,
-                             std::string>::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_value_type< to_string_of<long> >::type,
+                    long>::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_value_type< to_string_of<std::string> >::type,
+                    std::string>::value));
 
     // the predicate and the literal-type predicate
-    D_CV_CHECK((std::is_same<contravariant_value_type< predicate_of<int> >::type,
-                             int>::value));
     D_CV_CHECK((std::is_same<
-                    contravariant_value_type< DCtPredicate<long, ct_is_big> >::type,
+                    contravariant_value_type< predicate_of<int> >::type,
+                    int>::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_value_type< DCtPredicate<long,
+                                                           ct_is_big> >::type,
                     long>::value));
 
     // the hook-registered sink
@@ -44,9 +51,10 @@ bool tests_contravariant_value_type_of_instances()
                              double>::value));
 
     // and it is exactly what the traits declared
-    D_CV_CHECK((std::is_same<contravariant_value_type< to_string_of<long> >::type,
-                             contravariant_traits< to_string_of<long> >::value_type
-                >::value));
+    D_CV_CHECK((std::is_same<contravariant_value_type<
+                                 to_string_of<long> >::type,
+                             contravariant_traits<
+                                 to_string_of<long> >::value_type>::value));
 
     return true;
 }
@@ -62,7 +70,8 @@ tests_contravariant_value_type_alias_agreement
 bool tests_contravariant_value_type_alias_agreement()
 {
     D_CV_CHECK((std::is_same<contravariant_value_type_t< to_string_of<long> >,
-                             contravariant_value_type< to_string_of<long> >::type
+                             contravariant_value_type<
+                                 to_string_of<long> >::type
                 >::value));
     D_CV_CHECK((std::is_same<contravariant_value_type_t< predicate_of<int> >,
                              contravariant_value_type< predicate_of<int> >::type
@@ -75,9 +84,10 @@ bool tests_contravariant_value_type_alias_agreement()
                 >::value));
 
     // through a qualified context spelling
-    D_CV_CHECK((std::is_same<contravariant_value_type_t< const to_string_of<long>& >,
-                             contravariant_value_type< to_string_of<long> >::type
-                >::value));
+    D_CV_CHECK(
+        (std::is_same<
+             contravariant_value_type_t< const to_string_of<long>& >,
+             contravariant_value_type<to_string_of<long> >::type>::value));
 
     // and the shorthand resolves to the expected type, not merely to itself
     D_CV_CHECK((std::is_same<contravariant_value_type_t< to_string_of<long> >,
@@ -104,8 +114,9 @@ bool tests_contravariant_value_type_decays_context()
                              long>::value));
     D_CV_CHECK((std::is_same<contravariant_value_type<volatile show_type>::type,
                              long>::value));
-    D_CV_CHECK((std::is_same<contravariant_value_type<const volatile show_type>::type,
-                             long>::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_value_type<const volatile show_type>::type,
+                    long>::value));
 
     // reference contexts
     D_CV_CHECK((std::is_same<contravariant_value_type<show_type&>::type,
@@ -116,12 +127,14 @@ bool tests_contravariant_value_type_decays_context()
                              long>::value));
 
     // the hook-registered family decays identically
-    D_CV_CHECK((std::is_same<contravariant_value_type< const sink_of<double>& >::type,
-                             double>::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_value_type< const sink_of<double>& >::type,
+                    double>::value));
 
     // decaying the context leaves a qualified inner type alone
-    D_CV_CHECK((std::is_same<contravariant_value_type<const DRefConsumer&>::type,
-                             const std::string&>::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_value_type<const DRefConsumer&>::type,
+                    const std::string&>::value));
 
     return true;
 }
@@ -146,7 +159,8 @@ bool tests_contravariant_value_type_preserves_qualifiers()
     // and specifically not decayed
     D_CV_CHECK(!(std::is_same<reported_type, std::string>::value));
     D_CV_CHECK(std::is_reference<reported_type>::value);
-    D_CV_CHECK(std::is_const<std::remove_reference<reported_type>::type>::value);
+    D_CV_CHECK(
+        std::is_const<std::remove_reference<reported_type>::type>::value);
 
     // the alias agrees
     D_CV_CHECK((std::is_same<contravariant_value_type_t<DRefConsumer>,
@@ -190,8 +204,9 @@ bool tests_contravariant_value_type_helper_soft_failure()
     // failure was soft
     D_CV_CHECK(std::is_base_of<std::false_type,
                                has_inner_value_type<plain_probe> >::value);
-    D_CV_CHECK(std::is_base_of<std::true_type,
-                               has_inner_value_type< to_string_of<long> > >::value);
+    D_CV_CHECK(std::is_base_of<
+                   std::true_type,
+                   has_inner_value_type< to_string_of<long> > >::value);
 
     return true;
 }
@@ -259,7 +274,8 @@ bool tests_contravariant_value_type_nested_and_distinct()
                              predicate_of<int> >::value));
 
     // which is in turn a context, readable one more level down
-    D_CV_CHECK(is_contravariant< contravariant_value_type_t<nested_type> >::value);
+    D_CV_CHECK(
+        is_contravariant< contravariant_value_type_t<nested_type> >::value);
     D_CV_CHECK((std::is_same<
                     contravariant_value_type_t<
                         contravariant_value_type_t<nested_type> >,
@@ -294,8 +310,9 @@ bool tests_contravariant_value_type_of_hook_instance()
                              int>::value));
 
     // and over a nested context
-    D_CV_CHECK((std::is_same<contravariant_value_type_t< sink_of< predicate_of<char> > >,
-                             predicate_of<char> >::value));
+    D_CV_CHECK((std::is_same<
+                    contravariant_value_type_t< sink_of< predicate_of<char> > >,
+                    predicate_of<char> >::value));
 
     return true;
 }

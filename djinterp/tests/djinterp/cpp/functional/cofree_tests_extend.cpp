@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  cofree_tests_extend.cpp
 *
-*   Section II.3 (extend) of the cofree.hpp suite, plus the comonad face of the
+*   Section 2.3 (extend) of the cofree.hpp suite, plus the comonad face of the
 * registration: cofree_extend re-decorates every node with a function of that
 * node's WHOLE sub-tree, and the generic extract / extend / duplicate reach the
 * head / co-bind through comonad_traits.  Covers extract, a context-dependent
@@ -15,9 +15,14 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_extend.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "cofree_tests.hpp"  // the suite's declarations
 
@@ -271,7 +276,7 @@ dt::DBlockSpec cofree_extend_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3b cofree_extend / extract / duplicate";
+    block.name       = "2.3.2 cofree_extend / extract / duplicate";
     block.descriptor =
         "co-bind over whole sub-trees; extract; duplicate; comonad laws";
 

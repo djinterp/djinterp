@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            applicative_tests_lift_a2.cpp
 *
-*   Section II.3 of the applicative.hpp suite: lift_a2, the applicative binary
+*   Section 2.3 of the applicative.hpp suite: lift_a2, the applicative binary
 * lift derived generically as ap(functor_map(fa, curry2(f)), fb).  Covers the
 * basic two-context combination, the maybe-style short-circuit for the bridge
 * applicative (either empty side yields empty), the fixed left-biased argument
@@ -16,9 +16,12 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests_lift_a2.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string, std::to_string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "applicative_tests.hpp"  // the suite's declarations
 
@@ -243,7 +246,7 @@ dt::DBlockSpec applicative_lift_a2_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3 lift_a2";
+    block.name       = "2.3 lift_a2";
     block.descriptor =
         "binary applicative lift: combination, short-circuit, order, type mixing";
 

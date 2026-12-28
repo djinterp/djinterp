@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  maybe_tests_monadic.cpp
 *
-* Monadic / fluent method tests for DMaybe<T> (section I methods that thread or
+* Monadic / fluent method tests for DMaybe<T> (section 1 methods that thread or
 * gate the contained value).
 *
 *   test_map       - value-preserving and type-changing map over present /
@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_monadic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

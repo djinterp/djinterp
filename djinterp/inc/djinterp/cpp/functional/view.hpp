@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/functional/view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -3427,7 +3427,7 @@ none_of(
 // 8.  VIEW SFINAE STRUCTURAL TRAITS & CONCEPTS
 //==============================================================================
 //   Extensions to the detection vocabulary introduced piecewise above
-// (is_view / has_begin_end in section I, is_adapter / is_terminal alongside
+// (is_view / has_begin_end in section 1, is_adapter / is_terminal alongside
 // the factories).  Gathered here, after every view, adapter, and terminal is
 // defined, so the value-type extractor and the C++20 concepts can see the
 // whole protocol.  Each predicate reduces to a `static constexpr bool value`;
@@ -3483,7 +3483,7 @@ struct is_pipeable_to_view
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // variable-template shorthands. is_view_v is defined with is_view in
-// section I; the remaining detectors gain their _v forms here.
+// section 1; the remaining detectors gain their _v forms here.
 template<typename Type>
 static constexpr bool has_begin_end_v = has_begin_end<Type>::value;
 
@@ -3569,7 +3569,7 @@ struct functor_traits<
 
 
 //==============================================================================
-// 10.  FOLDABLE INSTANCE
+// 10. FOLDABLE INSTANCE
 //==============================================================================
 //   A view is a Foldable: its elements are collapsed by iterating the lazy
 // pipeline once and threading the reducer through them. This teaches the

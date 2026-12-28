@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  recursion_tests_traits.cpp
-//   Sections II-IV - recursive_traits / corecursive_traits, the detection
+//   Sections 2-4 - recursive_traits / corecursive_traits, the detection
 //   traits and concepts, and the canonical DMu<F> instances.
 
 // std
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "recursion_tests.hpp"  // the suite's declarations
 
@@ -164,7 +164,8 @@ bool tests_is_recursive()
     ok = ok && (is_recursive<const DMu<nat_f>& >::value);
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    ok = ok && (is_recursive_v<DMu<nat_f> > == is_recursive<DMu<nat_f> >::value);
+    ok =
+        ok && (is_recursive_v<DMu<nat_f> > == is_recursive<DMu<nat_f> >::value);
     ok = ok && (is_recursive_v<int> == false);
 #endif
 

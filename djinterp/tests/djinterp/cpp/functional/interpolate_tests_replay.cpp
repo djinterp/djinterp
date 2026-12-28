@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             interpolate_tests_replay.cpp
 *
-* Section II.iii - DReplayScanner: replays a pre-scanned piece cache instead of
+* Section 2.3 - DReplayScanner: replays a pre-scanned piece cache instead of
 * re-deriving it from the text.  Verifies it reproduces a scan exactly, handles
 * an empty cache, and exposes the scanner typedefs.
 *
@@ -10,9 +10,12 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_replay.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -67,7 +70,8 @@ bool test_replay_empty()
 // the scanner exposes the framework scanner typedefs
 bool test_replay_typedefs()
 {
-    static_assert(std::is_same<replay_t::input_type, char>::value, "input_type");
+    static_assert(std::is_same<replay_t::input_type, char>::value,
+                  "input_type");
     static_assert(std::is_same<replay_t::result_type,
                                ::djinterp::DPiece<char>>::value, "result_type");
 
@@ -90,7 +94,9 @@ dt::DBlockSpec replay_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "replay_scanner", "replay scanner (requires C++17)", {} };
+    return dt::DBlockSpec{ "replay_scanner",
+                           "replay scanner (requires C++17)",
+                           {} };
 #endif
 }
 

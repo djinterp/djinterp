@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               applicative_tests_pure.cpp
 *
-*   Section II.1 of the applicative.hpp suite: pure, which lifts a bare value
+*   Section 2.1 of the applicative.hpp suite: pure, which lifts a bare value
 * into an explicitly-named applicative (the dual of monad_unit).  Covers pure
 * over the monad-bridge applicative (box, where it is the monad's unit - an
 * engaged/just value) and the direct applicative (ident), a class element type,
@@ -13,9 +13,12 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests_pure.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "applicative_tests.hpp"  // the suite's declarations
 
@@ -110,7 +113,7 @@ dt::DBlockSpec applicative_pure_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 pure";
+    block.name       = "2.1 pure";
     block.descriptor =
         "lift a bare value into an explicit applicative (bridge + direct)";
 

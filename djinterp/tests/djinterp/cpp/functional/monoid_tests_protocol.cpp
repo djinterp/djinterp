@@ -6,14 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  monoid_tests_protocol.cpp
-//   Section II - MONOID PROTOCOL (is_monoid / is_monoid_v / Monoid).
+//   Section 2 - MONOID PROTOCOL (is_monoid / is_monoid_v / Monoid).
 
 // std
 #include <string>  // std::string
-#include <type_traits>
 #include <vector>  // std::vector
 // djinterp
 #include "monoid_tests.hpp"  // the suite's declarations
@@ -81,7 +80,8 @@ bool tests_is_monoid_negative()
 tests_is_monoid_decay
   Confirms is_monoid strips cv-qualifiers and references before testing.
   Tests the following:
-  - const / lvalue-ref / const-ref / volatile qualified monoid types resolve true
+  - const / lvalue-ref / const-ref / volatile qualified monoid types resolve
+    true
   - a cv/ref qualified non-monoid resolves false
 */
 bool tests_is_monoid_decay()

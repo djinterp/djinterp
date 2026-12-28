@@ -14,9 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "compose_tests.hpp"  // the suite's declarations
 
@@ -41,8 +45,10 @@ namespace {
 
     // ---- callable_result_t ------------------------------------------------
     D_TEST_STATIC(std::is_same< callable_result_t<add_one, int>, int >::value);
-    D_TEST_STATIC(std::is_same< callable_result_t<to_string_fn, int>, std::string >::value);
-    D_TEST_STATIC(std::is_same< callable_result_t<length_of, std::string>, std::size_t >::value);
+    D_TEST_STATIC(std::is_same< callable_result_t<to_string_fn, int>,
+                                std::string >::value);
+    D_TEST_STATIC(std::is_same< callable_result_t<length_of, std::string>,
+                                std::size_t >::value);
 
     // ---- is_invocable_r ---------------------------------------------------
     // exact result type, and a widening conversion, both satisfy.
@@ -71,9 +77,16 @@ namespace {
     D_TEST_STATIC(!is_composable< length_of, add_one, int >::value);
 
     // ---- composition_result_t --------------------------------------------
-    D_TEST_STATIC(std::is_same< composition_result_t<add_one, doubler, int>, int >::value);
-    D_TEST_STATIC(std::is_same< composition_result_t<to_string_fn, add_one, int>, std::string >::value);
-    D_TEST_STATIC(std::is_same< composition_result_t<length_of, to_string_fn, int>, std::size_t >::value);
+    D_TEST_STATIC(std::is_same< composition_result_t<add_one, doubler, int>,
+                                int >::value);
+    D_TEST_STATIC(std::is_same< composition_result_t<to_string_fn,
+                                                     add_one,
+                                                     int>,
+                                std::string >::value);
+    D_TEST_STATIC(std::is_same< composition_result_t<length_of,
+                                                     to_string_fn,
+                                                     int>,
+                                std::size_t >::value);
 
     // ---- is_composed_transformer (structural) ----------------------------
     // the three factories all yield the same composed_transformer_helper

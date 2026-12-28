@@ -35,19 +35,29 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ASSERTION BRIDGE
+    ----------------
+2.  SHARED HELPER PREDICATE TYPES
+    -----------------------------
+3.  PER-SECTION TEST ENTRY POINTS
+    -----------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_PREDICATE_TESTS_
 #define DJINTERP_FUNCTIONAL_PREDICATE_TESTS_ 1
 
 // std
 #include <cstdio>  // std::printf
-#include <cstddef>
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/functional/predicate.hpp>
+#include <djinterp/cpp/functional/predicate.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -150,9 +160,10 @@ void run_unit_test(
 #define D_PREDICATE_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   ASSERTION BRIDGE                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ASSERTION BRIDGE
+//==============================================================================
 
 // D_TEST_CHECK
 //   macro: records one boolean check against the DTest handler `_h`, using
@@ -164,9 +175,10 @@ void run_unit_test(
 #define D_TEST_CHECK(_h, ...)                                                 \
     ::djinterp::test::record_assertion((_h), (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SHARED HELPER PREDICATE TYPES                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SHARED HELPER PREDICATE TYPES
+//==============================================================================
 // These functors are the building blocks every section composes. They are
 // plain function objects (not lambdas) so they are nameable in trait checks
 // and usable identically across C++11 through C++20.
@@ -339,12 +351,14 @@ struct DReturnsVoidPredicate
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. PER-SECTION TEST ENTRY POINTS                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PER-SECTION TEST ENTRY POINTS
+//==============================================================================
 // Each section has the framework's leaf signature void(test::DTestHandler&) and
-// records its findings with D_TEST_CHECK (test::record_assertion), so the totals
-// roll up through the runner exactly like every other run_session module.
+// records its findings with D_TEST_CHECK (test::record_assertion), so the
+// totals roll up through the runner exactly like every other run_session
+// module.
 
 // and / or / xor combinators + factories
 bool test_predicate_binary();

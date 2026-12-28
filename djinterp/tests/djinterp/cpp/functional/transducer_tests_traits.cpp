@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -125,7 +125,8 @@ bool test_traits_transduces_reducer()
     static_assert(!transduces_reducer<int, DIntReducer>::value,
         "int does not transduce a reducer");
 
-    D_INTERNAL_TRD_CHECK((transduces_reducer<decltype(comp), DIntReducer>::value));
+    D_INTERNAL_TRD_CHECK((transduces_reducer<decltype(comp),
+                                             DIntReducer>::value));
     D_INTERNAL_TRD_CHECK((!transduces_reducer<int, DIntReducer>::value));
 
     return true;

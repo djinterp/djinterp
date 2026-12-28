@@ -5,12 +5,13 @@
 * group per section of the module under test (newtypes, protocol, instances,
 * generic operations); every test is a niladic bool predicate returning true
 * on pass, so the same functions are the unit tests
-* the spec provider hands to run_module.  Definitions live in the per-section .cpp files:
+* the spec provider hands to run_module.  Definitions live in the per-section
+* .cpp files:
 *
-*     monoid_tests_newtypes.cpp     - I.   MONOID NEWTYPES
-*     monoid_tests_protocol.cpp     - II.  MONOID PROTOCOL
-*     monoid_tests_instances.cpp    - III. INSTANCES (semigroup + monoid)
-*     monoid_tests_operations.cpp   - IV.  GENERIC MONOID OPERATIONS
+*     monoid_tests_newtypes.cpp     - 1.   MONOID NEWTYPES
+*     monoid_tests_protocol.cpp     - 2.  MONOID PROTOCOL
+*     monoid_tests_instances.cpp    - 3. INSTANCES (semigroup + monoid)
+*     monoid_tests_operations.cpp   - 4.  GENERIC MONOID OPERATIONS
 *
 *   All tests are flat in djinterp::testing.
 *
@@ -19,26 +20,22 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    TEST HELPERS
-      ------------
-
-I.    MONOID NEWTYPES
-      ---------------
-
-II.   MONOID PROTOCOL
-      ---------------
-
-III.  INSTANCES  (semigroup + monoid)
-      -------------------------------
-
-IV.   GENERIC MONOID OPERATIONS
-      -------------------------
+0.  TEST HELPERS
+    ------------
+1.  MONOID NEWTYPES
+    ---------------
+2.  MONOID PROTOCOL
+    ---------------
+3.  INSTANCES  (semigroup + monoid)
+    -------------------------------
+4.  GENERIC MONOID OPERATIONS
+    -------------------------
 */
 
 #ifndef DJINTERP_TEST_MONOID_TESTS_
@@ -68,9 +65,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    TEST HELPERS                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  TEST HELPERS
+//==============================================================================
 
 // DNotAMonoid
 //   type: a plain struct with no semigroup_traits / monoid_traits
@@ -100,9 +98,10 @@ bool close_enough(
 }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    MONOID NEWTYPES                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  MONOID NEWTYPES
+//==============================================================================
 
 // newtype construction, defaults, explicitness, and constexpr behaviour
 // (namespace monoids: sum / product / all / any / min / max)
@@ -115,9 +114,10 @@ bool tests_max_newtype();
 bool tests_newtype_default_constructibility();
 bool tests_newtype_constexpr_construction();
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   MONOID PROTOCOL                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  MONOID PROTOCOL
+//==============================================================================
 
 // monoid_traits detection: is_monoid / is_monoid_v / Monoid, and the
 // monoid-implies-semigroup invariant
@@ -128,9 +128,10 @@ bool tests_is_monoid_v();
 bool tests_monoid_concept();
 bool tests_monoid_implies_semigroup();
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  INSTANCES  (semigroup + monoid)                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  INSTANCES  (semigroup + monoid)
+//==============================================================================
 
 // per-instance combine, identity, and the monoid laws (left/right identity,
 // associativity), plus the is_specialized markers
@@ -144,9 +145,10 @@ bool tests_min_instance();
 bool tests_max_instance();
 bool tests_instance_is_specialized();
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   GENERIC MONOID OPERATIONS                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  GENERIC MONOID OPERATIONS
+//==============================================================================
 
 // mempty / mconcat / fold_monoid, including the empty-foldable identity path
 // and monoid-type deduction

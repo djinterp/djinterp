@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                result_tests_lifetime.cpp
 *
-* Lifetime, value/error access tests for DResult<T, E> (section I: the
+* Lifetime, value/error access tests for DResult<T, E> (section 1: the
 * primitive itself).
 *
 *   test_construction - ok/err copy & move constructors, plus copy/move of
@@ -20,14 +20,14 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <stdexcept>  // std::runtime_error
-#include <string>  // std::string
+#include <stdexcept>    // std::runtime_error
+#include <string>       // std::string
 #include <type_traits>  // std::is_default_constructible
-#include <utility>  // std::move
+#include <utility>      // std::move
 // djinterp
 #include "./result_tests.hpp"  // the suite's declarations
 

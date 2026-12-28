@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               monad_tests_operations.cpp
 *
-*   Tests for monad.hpp Section II core operations: monad_unit,
+*   Tests for monad.hpp Section 2 core operations: monad_unit,
 * monad_bind, monad_map, and monad_join.  Covers the success path and
 * the short-circuit (none) path for each, type-changing maps, the
 * functor identity and composition laws for map, and the left/right
@@ -12,8 +12,11 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_operations.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "./monad_tests.hpp"  // the suite's declarations
 
@@ -23,7 +26,7 @@ NS_TESTING
 
 /*
 monad_tests_operations
-  Exercises monad.hpp Section II core operations.
+  Exercises monad.hpp Section 2 core operations.
   Tests the following:
   - monad_unit lifts a value (explicit monad type argument)
   - monad_bind on some applies the arrow; on none short-circuits

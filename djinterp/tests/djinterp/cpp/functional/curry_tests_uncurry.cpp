@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests_uncurry.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
-// djinterp [test] - curry.hpp Section IV (uncurrying)
+// djinterp [test] - curry.hpp Section 4 (uncurrying)
 #include "./curry_tests.hpp"  // the suite's declarations
 
 

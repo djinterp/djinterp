@@ -51,20 +51,20 @@
 * path:      /inc/djinterp/cpp/functional/profunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  THE ARROW WRAPPER  (DProfn<F>)
-    -----------------------------
+    ------------------------------
 2.  PROFUNCTOR PROTOCOL
     -------------------
 3.  GENERIC PROFUNCTOR OPERATIONS
     -----------------------------
 4.  INSTANCE  (DProfn<F>)
-    --------------------
+    ---------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_PROFUNCTOR_HPP

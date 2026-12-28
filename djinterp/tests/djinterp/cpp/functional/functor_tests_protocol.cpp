@@ -6,16 +6,15 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  functor_tests_protocol.cpp
-//   Section I - functor_traits, is_functor (+ _v), and the deliberate absence
+//   Section 1 - functor_traits, is_functor (+ _v), and the deliberate absence
 //   of rebind from the core protocol.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type
-#include <utility>
 // djinterp
 #include "functor_tests.hpp"  // the suite's declarations
 
@@ -180,7 +179,8 @@ bool tests_functor_traits_surface()
         int>::value, "explicit value_type (dbl : int -> int)");
 
     // map, on both.
-    ok = ok && (functor_traits<DTmaybe<int> >::map(just(21), dbl()).m_value == 42);
+    ok = ok && (functor_traits<DTmaybe<int> >::map(just(21),
+                                                   dbl()).m_value == 42);
     ok = ok && (functor_traits<DLazyView<int, dbl> >::map(
                     make_view(5, dbl()), DAdd1()).get() == 11);
 
@@ -198,7 +198,8 @@ bool tests_is_functor_v_agrees()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    ok = ok && (is_functor_v<DTmaybe<int> > == is_functor<DTmaybe<int> >::value);
+    ok =
+        ok && (is_functor_v<DTmaybe<int> > == is_functor<DTmaybe<int> >::value);
     ok = ok && (is_functor_v<DNotAFunctor> ==
                 is_functor<DNotAFunctor>::value);
 
@@ -216,8 +217,8 @@ tests_rebind_is_not_core_protocol
   The design point, made checkable. rebind<U> (= F<U>) is supplied by contexts
   for which it is well-defined, but it is deliberately NOT part of the protocol,
   because a context whose mapped type depends on the mapping function has no
-  single F<U> to name. So: the bridged functors expose rebind, the view does NOT,
-  and yet BOTH are functors and BOTH map.
+  single F<U> to name. So: the bridged functors expose rebind, the view does
+  NOT, and yet BOTH are functors and BOTH map.
   Tests the following:
   - the monad-bridged traits supply rebind; the view's traits do not
   - both are nevertheless functors, and both are mappable

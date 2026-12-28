@@ -7,10 +7,10 @@
 * hands it to the framework runner.
 *
 *   Sections:
-*     0 + I.  protocol & traits ......... alternative_tests_protocol.cpp
-*     II.1    aempty ................... alternative_tests_aempty.cpp
-*     II.2    alt ...................... alternative_tests_alt.cpp
-*     II.3    asum ..................... alternative_tests_asum.cpp
+*     0 + 1.  protocol & traits ......... alternative_tests_protocol.cpp
+*     2.1  aempty ................... alternative_tests_aempty.cpp
+*     2.2  alt ...................... alternative_tests_alt.cpp
+*     2.3  asum ..................... alternative_tests_asum.cpp
 *
 *   The results are emitted as a single PDF alongside the live console report.
 * Configuration rides the shared module-report option set: document = pdf,
@@ -26,7 +26,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/alternative/alternative_tests_runner.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -49,10 +49,10 @@ main()
     mod.descriptor =
         "Alternative protocol + generic operations (aempty / alt / asum)";
 
-    mod.blocks.push_back(tt::alternative_protocol_block());   // 0 + I.
-    mod.blocks.push_back(tt::alternative_aempty_block());     // II.1
-    mod.blocks.push_back(tt::alternative_alt_block());        // II.2
-    mod.blocks.push_back(tt::alternative_asum_block());       // II.3
+    mod.blocks.push_back(tt::alternative_protocol_block());   // 0 + 1.
+    mod.blocks.push_back(tt::alternative_aempty_block());     // 2.1
+    mod.blocks.push_back(tt::alternative_alt_block());        // 2.2
+    mod.blocks.push_back(tt::alternative_asum_block());       // 2.3
 
     // configure the report through the option set: one PDF for the whole run,
     // written loose (the stored path needs no external library).

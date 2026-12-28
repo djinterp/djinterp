@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/functional/functional_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -677,7 +677,7 @@ d_functional_is_not_null(
 
 
 //==============================================================================
-// 10.  HIGHER-ORDER FUNCTIONS
+// 10. HIGHER-ORDER FUNCTIONS
 //==============================================================================
 
 // 10.1   Map and filter

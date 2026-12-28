@@ -6,15 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "comparator_tests.hpp"  // the suite's declarations
-
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-// std
-#include <type_traits>
-#endif
 
 
 NS_DJINTERP

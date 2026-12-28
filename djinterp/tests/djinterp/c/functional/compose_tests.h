@@ -12,8 +12,24 @@
 * path:      /tests/djinterp/c/functional/compose_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TRANSFORMER COMPOSITION FUNCTION TESTS
+    --------------------------------------
+    1.  aggregation function
+2.  PARTIAL APPLICATION FUNCTION TESTS
+    ----------------------------------
+    1.  aggregation function
+3.  MACRO TESTS
+    -----------
+    1.  aggregation function
+4.  MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_TESTS_COMPOSE_
 #define DJINTERP_TESTS_COMPOSE_ 1
@@ -48,7 +64,8 @@ d_tests_compose_free(
     struct dj_test_suite* _suite
 );
 
-// I.   aggregation function
+// 1.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_compose_transformer_all(
     struct dj_test_suite* _suite
@@ -74,7 +91,8 @@ d_tests_partial_consumer_free(
     struct dj_test_suite* _suite
 );
 
-// II.  aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_compose_partial_all(
     struct dj_test_suite* _suite
@@ -105,7 +123,8 @@ d_tests_compose_macro_map_then_filter(
     struct dj_test_suite* _suite
 );
 
-// III. aggregation function
+// 3.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_compose_macro_all(
     struct dj_test_suite* _suite

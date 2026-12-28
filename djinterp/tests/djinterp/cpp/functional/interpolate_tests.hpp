@@ -12,18 +12,18 @@
 * hands it to run_module.
 *
 *     interpolate_tests_piece.cpp       -> piece_block         (I)
-*     interpolate_tests_brace.cpp       -> brace_block         (II.i)
-*     interpolate_tests_sigil.cpp       -> sigil_block         (II.ii)
-*     interpolate_tests_replay.cpp      -> replay_block        (II.iii)
-*     interpolate_tests_resolution.cpp  -> resolution_block    (III.i)
-*     interpolate_tests_resolvers.cpp   -> resolvers_block     (III.ii-iv,vii)
-*     interpolate_tests_composition.cpp -> composition_block   (III.v-vii)
-*     interpolate_tests_sink.cpp        -> sink_block          (IV)
+*     interpolate_tests_brace.cpp       -> brace_block         (2.1)
+*     interpolate_tests_sigil.cpp       -> sigil_block         (2.2)
+*     interpolate_tests_replay.cpp      -> replay_block        (2.3)
+*     interpolate_tests_resolution.cpp  -> resolution_block    (3.1)
+*     interpolate_tests_resolvers.cpp   -> resolvers_block     (3.2-4, 3.7)
+*     interpolate_tests_composition.cpp -> composition_block   (3.5-7)
+*     interpolate_tests_sink.cpp        -> sink_block          (4)
 *     interpolate_tests_engine.cpp      -> engine_block        (V)
-*     interpolate_tests_recursive.cpp   -> recursive_block     (VI)
-*     interpolate_tests_builder.cpp     -> builder_block       (VII)
-*     interpolate_tests_prepared.cpp    -> prepared_block      (VIII)
-*     interpolate_tests_concepts.cpp    -> concepts_block      (IX, C++20)
+*     interpolate_tests_recursive.cpp   -> recursive_block     (6)
+*     interpolate_tests_builder.cpp     -> builder_block       (7)
+*     interpolate_tests_prepared.cpp    -> prepared_block      (8)
+*     interpolate_tests_concepts.cpp    -> concepts_block      (9, C++20)
 *
 *   Every test is a parameterless predicate returning true on success and false
 * on the first failed check (via D_INTERP_CHECK).  Tests and fixtures live flat
@@ -46,26 +46,21 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_INTERPOLATE_
 #define DJINTERP_TESTING_FUNCTIONAL_INTERPOLATE_ 1
 
 // std
-#include <cstddef>
-#include <string>  // std::string
-#include <string_view>
-#include <utility>
-#include <vector>  // std::vector
+#include <string>       // std::string
+#include <string_view>  // std::basic_string_view
+#include <vector>       // std::vector
 // djinterp
-#include <djinterp/cpp/functional/interpolate.hpp>
-// DTest framework (spec model: DModuleSpec / DBlockSpec / DTestSpec + run_module)
-#include <djinterp/modules/test/cpp/test_common.hpp>
-#include <djinterp/modules/test/cpp/test_handler.hpp>
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
-#include <djinterp/modules/test/cpp/test_runner.hpp>
-
+#include <djinterp/cpp/functional/interpolate.hpp>  // the header under test
+// DTest framework (spec model: DModuleSpec / DBlockSpec / DTestSpec +
+// run_module)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DBlockSpec
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -238,20 +233,20 @@ struct DRecordingSink
 //   below the tier a section needs)
 // ---------------------------------------------------------------------------
 
-dt::DBlockSpec piece_block();        // I.    scan-event vocabulary
-dt::DBlockSpec brace_block();        // II.i  DBraceScanner
-dt::DBlockSpec sigil_block();        // II.ii DSigilScanner
-dt::DBlockSpec replay_block();       // II.iii DReplayScanner
-dt::DBlockSpec resolution_block();   // III.i resolution + or_else + factories
-dt::DBlockSpec resolvers_block();    // III.  empty / map / lookup resolvers
-dt::DBlockSpec composition_block();  // III.  chain / when composition
-dt::DBlockSpec sink_block();         // IV.   DInterpStringSink
-dt::DBlockSpec engine_block();       // V.    interpolate_into
-dt::DBlockSpec recursive_block();    // VI.   recursive expansion
-dt::DBlockSpec builder_block();      // VII.  the lazy interpolation functor
-dt::DBlockSpec prepared_block();     // VIII. DPreparedInterpolation
-dt::DBlockSpec concepts_block();     // IX.   concepts (C++20)
-dt::DBlockSpec parity_block();       // X.    parity with the C kernel
+dt::DBlockSpec piece_block();        // 1.    scan-event vocabulary
+dt::DBlockSpec brace_block();        // 2.1  DBraceScanner
+dt::DBlockSpec sigil_block();        // 2.2 DSigilScanner
+dt::DBlockSpec replay_block();       // 2.3 DReplayScanner
+dt::DBlockSpec resolution_block();   // 3.1 resolution + or_else + factories
+dt::DBlockSpec resolvers_block();    // 3.  empty / map / lookup resolvers
+dt::DBlockSpec composition_block();  // 3.  chain / when composition
+dt::DBlockSpec sink_block();         // 4.   DInterpStringSink
+dt::DBlockSpec engine_block();       // 5.    interpolate_into
+dt::DBlockSpec recursive_block();    // 6.   recursive expansion
+dt::DBlockSpec builder_block();      // 7.  the lazy interpolation functor
+dt::DBlockSpec prepared_block();     // 8. DPreparedInterpolation
+dt::DBlockSpec concepts_block();     // 9.   concepts (C++20)
+dt::DBlockSpec parity_block();       // 10.    parity with the C kernel
 
 NS_END  // testing
 NS_END  // djinterp

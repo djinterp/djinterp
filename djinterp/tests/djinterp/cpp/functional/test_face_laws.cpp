@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/test_face_laws.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 /*
 test_face_laws.cpp
@@ -26,10 +26,10 @@ someone gives the face its own implementation.
 */
 
 // std
-#include <cstdio>  // std::printf
-#include <cstring>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
 // djinterp
-#include "../../../../inc/djinterp/cpp/functional/functional_face.hpp"
+#include "../../../../inc/djinterp/cpp/functional/functional_face.hpp"  // the header under test
 
 
 namespace
@@ -80,10 +80,12 @@ int main()
     std::printf("djinterp [functional] C++ face: Layout / Cost / Parity\n");
 
     // ---- Cost law: a wrapper adds nothing -------------------------------
-    ck(sizeof(DReducer)   == sizeof(dj_reducer),   "reducer costs its C struct");
-    ck(sizeof(DSemigroup) == sizeof(dj_semigroup), "semigroup costs its C struct");
+    ck(sizeof(DReducer)  == sizeof(dj_reducer),  "reducer costs its C struct");
+    ck(sizeof(DSemigroup) == sizeof(dj_semigroup),
+       "semigroup costs its C struct");
     ck(sizeof(DMonoid)    == sizeof(dj_monoid),    "monoid costs its C struct");
-    ck(sizeof(DProducer)  == sizeof(dj_producer),  "producer costs its C struct");
+    ck(sizeof(DProducer)  == sizeof(dj_producer),
+       "producer costs its C struct");
 
     // ---- Layout law: the cell IS the C layout, from the shared macro ----
     {
@@ -160,7 +162,8 @@ int main()
         DMaybe<intmax_t> right(2);
         DMaybe<intmax_t> chosen;
         left.alt(right, chosen);
-        ck(chosen.value_or(0) == 1, "parity: alt is left-biased through the face");
+        ck(chosen.value_or(0) == 1,
+           "parity: alt is left-biased through the face");
         right.alt(left, chosen);
         ck(chosen.value_or(0) == 2, "parity: alt order is observable");
 

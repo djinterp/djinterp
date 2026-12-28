@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              interpolate_tests_piece.cpp
 *
-* Section I - scan-event vocabulary: DPieceKind and the `DPiece` token every
+* Section 1 - scan-event vocabulary: DPieceKind and the `DPiece` token every
 * scanner emits (its default state, the literal vs key faces, is_key(), and the
 * framework typedefs a piece exposes).
 *
@@ -10,9 +10,11 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_piece.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -49,7 +51,8 @@ bool test_piece_literal()
     return true;
 }
 
-// a key piece reports is_key and carries both the trimmed name and the raw slice
+// a key piece reports is_key and carries both the trimmed name and the raw
+// slice
 bool test_piece_key()
 {
     ::djinterp::DPiece<char> _p;
@@ -90,7 +93,8 @@ bool test_piece_typedefs()
 bool test_piece_constexpr()
 {
     constexpr ::djinterp::DPiece<char> _lit {};
-    static_assert(!_lit.is_key(), "a default piece is a literal at compile time");
+    static_assert(!_lit.is_key(),
+                  "a default piece is a literal at compile time");
 
     return true;
 }
@@ -112,7 +116,9 @@ dt::DBlockSpec piece_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "piece", "scan-event vocabulary (requires C++17)", {} };
+    return dt::DBlockSpec{ "piece",
+                           "scan-event vocabulary (requires C++17)",
+                           {} };
 #endif
 }
 

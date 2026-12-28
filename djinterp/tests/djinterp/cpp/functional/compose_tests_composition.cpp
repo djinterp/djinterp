@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_composition.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -42,7 +42,7 @@ namespace {
 
 /*
 compose_tests_composition
-  Exercises compose.hpp Section II (compose / pipe / compose_transformer).
+  Exercises compose.hpp Section 2 (compose / pipe / compose_transformer).
   Tests the following:
   - compose is math-order: compose(f, g)(x) == f(g(x))
   - pipe is pipe-order: pipe(f, g)(x) == g(f(x))

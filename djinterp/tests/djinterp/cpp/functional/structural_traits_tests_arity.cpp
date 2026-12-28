@@ -6,15 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_arity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_arity.cpp
-//   Section II - the arity trilogy: is_nullary_callable, is_unary_callable,
+//   Section 2 - the arity trilogy: is_nullary_callable, is_unary_callable,
 //   is_binary_callable.
 
 // std
 #include <string>  // std::string
-#include <type_traits>
 // djinterp
 #include "structural_traits_tests.hpp"  // the suite's declarations
 
@@ -163,8 +162,8 @@ tests_arity_mutable_lvalue_contract
       &&-qualified one   REJECTED  -> so the probe is NOT _Type&&
   The mutable half is load-bearing: a pull source advances on every call and a
   tallying reducer accumulates, so both need a non-const operator(). (Note this
-  is the opposite of functional_traits' is_callable, which probes a const lvalue,
-  and of has_find_method above.)
+  is the opposite of functional_traits' is_callable, which probes a const
+  lvalue, and of has_find_method above.)
   Tests the following:
   - each of the four, at arity zero and at arity one
   - the mutating fixtures really do mutate when called
@@ -202,11 +201,11 @@ bool tests_arity_mutable_lvalue_contract()
 
 /*
 tests_arity_argument_decay
-  clean_t is applied to _Arg, so every cv-ref spelling of an argument collapses to
-  the same query - and the probe then offers an RVALUE. Two consequences, both
-  pinned here: the spellings are interchangeable, and a step taking a mutable
-  reference is therefore undetectable, since an rvalue will not bind to int&.
-  Tests the following:
+  clean_t is applied to _Arg, so every cv-ref spelling of an argument collapses
+  to the same query - and the probe then offers an RVALUE. Two consequences,
+  both pinned here: the spellings are interchangeable, and a step taking a
+  mutable reference is therefore undetectable, since an rvalue will not bind to
+  int&. Tests the following:
   - int, int&, const int&, and int&& all give the same answer
   - a callable taking int& is NOT detected, for any spelling of the argument,
     though it plainly is callable on an int&

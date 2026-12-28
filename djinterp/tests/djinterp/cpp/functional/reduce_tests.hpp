@@ -11,15 +11,17 @@
 *     reduce_tests_unified.cpp  -                (the step/driver thesis, and
 *                                                   the C++17 tier)
 *
-*   FIXTURES.  The header's whole claim is that "the same reducer body serves all
-* three domains; only the driver (loop vs. recursion) and the leaf differ."  The
-* fixtures are built to put that claim on trial rather than take it on faith.
+*   FIXTURES.  The header's whole claim is that "the same reducer body serves
+* all three domains; only the driver (loop vs. recursion) and the leaf differ."
+* The fixtures are built to put that claim on trial rather than take it on
+* faith.
 *
 *     count_all      is ONE reducer body - (acc, anything) -> acc + 1 - passed
 *                    UNCHANGED to all three drivers.  If the thesis holds it
 *                    returns the element count in every domain, and it does.
 *
-*     DSumWith<Leaf> is one reducer body parameterised by a LEAF.  Three leaves -
+*     DSumWith<Leaf> is one reducer body parameterised by a LEAF.  Three leaves
+*     -
 *                    DRtLeaf (a runtime value), DValLeaf (a val_t carrier),
 *                    DTypeLeaf (a type_t carrier) - are the only thing that
 *                    changes between the domains, which is exactly what the
@@ -27,24 +29,25 @@
 *
 *     digits_*       are non-commutative ((acc * 10) + x), so folding 1, 2, 3 from
 *                    a seed of 0 yields 123 only under a LEFT fold.  Each domain
-*                    gets one, so the traversal order is pinned three times over.
+*                    gets one, so the traversal order is pinned three times
+*                    over.
 *
 *   THE DRIVERS ARE NOT INTERCHANGEABLE, and the suite pins the difference:
 * reduce_rt assigns into its accumulator (`_acc = _rf(_acc, *_it)`) and returns
 * _Acc, so the accumulator TYPE IS FIXED across the fold - widen proves it, by
 * returning a long that still comes back as an int.  Both reduce_ct overloads
-* recompute the accumulator type at every step, so it may EVOLVE - DAppendVal and
-* DSizesIntoList prove it, by growing a DValueList whose type changes on each
-* element.
+* recompute the accumulator type at every step, so it may EVOLVE - DAppendVal
+* and DSizesIntoList prove it, by growing a DValueList whose type changes on
+* each element.
 *
-*   THE TWO TYPE-DOMAIN ENTRIES DIFFER, and the suite pins that too: the preferred
-* type_c<std::tuple<Ts...>> form walks element TYPES and never builds a tuple, so
-* it folds a tuple of NON-default-constructible elements; the convenience
-* std::tuple<Ts...>{} form cannot even be called on one.  can_value_entry reads
-* that difference SFINAE-safely.
+*   THE TWO TYPE-DOMAIN ENTRIES DIFFER, and the suite pins that too: the
+* preferred type_c<std::tuple<Ts...>> form walks element TYPES and never builds
+* a tuple, so it folds a tuple of NON-default-constructible elements; the
+* convenience std::tuple<Ts...>{} form cannot even be called on one.
+* can_value_entry reads that difference SFINAE-safely.
 *
-*   DCountIter is a generated source with no container behind it, and DAdlRange is
-* found only through free begin/end - between them they check the two things
+*   DCountIter is a generated source with no container behind it, and DAdlRange
+* is found only through free begin/end - between them they check the two things
 * reduce_rt's iterable form promises: that lazy sources are fine, and that the
 * `using std::begin;` idiom really does admit ADL.
 *
@@ -55,43 +58,36 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (one-body reducers, three leaves, lazy sources, probes)
-      -----------------------------------------------------------------
-
-I.    reduce_rt        (the runtime driver)
-      -------------------------------------
-
-II.   reduce_ct        (the value domain: DValueList)
-      -----------------------------------------------
-
-III.  reduce_ct        (the type domain: std::tuple)
-      ----------------------------------------------
-
-IV.   THE STEP/DRIVER SPLIT  (one reducer, three domains; the tier)
-      -------------------------------------------------------------
+0.  FIXTURES  (one-body reducers, three leaves, lazy sources, probes)
+    -----------------------------------------------------------------
+1.  reduce_rt        (the runtime driver)
+    -------------------------------------
+2.  reduce_ct        (the value domain: DValueList)
+    -----------------------------------------------
+3.  reduce_ct        (the type domain: std::tuple)
+    ----------------------------------------------
+4.  THE STEP/DRIVER SPLIT  (one reducer, three domains; the tier)
+    -------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_REDUCE_TESTS_
 #define DJINTERP_TEST_REDUCE_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>  // std::size_t
-#include <tuple>
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::false_type, std::declval, std::true_type
-#include <vector>
 // djinterp
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/reduce.hpp"  // the header under test
-#include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"   // Reducer (C++20 face)
+#include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"  // Reducer (C++20 face)
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -122,10 +118,10 @@ namespace dt = ::djinterp::test;
 // - ONE reducer body, run unchanged by all three drivers -----------------
 
 // count_all
-//   fixture reducer: (acc, anything) -> acc + 1. Domain-agnostic by construction
-// - it never looks at the element - so the SAME object is handed to reduce_rt,
-// to reduce_ct over a DValueList, and to reduce_ct over a tuple. If the
-// step/driver split is real, it returns the element count in all three.
+//   fixture reducer: (acc, anything) -> acc + 1. Domain-agnostic by
+// construction - it never looks at the element - so the SAME object is handed
+// to reduce_rt, to reduce_ct over a DValueList, and to reduce_ct over a tuple.
+// If the step/driver split is real, it returns the element count in all three.
 struct count_all
 {
     template<typename _Element>
@@ -417,8 +413,8 @@ int sum_fn(
 ///             CONCEPT-FACING HELPER  (C++20)                              ///
 ///////////////////////////////////////////////////////////////////////////////
 //   The drivers are deliberately UNCONSTRAINED so one body serves every domain.
-// The header notes that a C++20 caller MAY layer the Reducer concept at the call
-// site instead - this is that call site, compiled.
+// The header notes that a C++20 caller MAY layer the Reducer concept at the
+// call site instead - this is that call site, compiled.
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -441,7 +437,7 @@ reduce_rt_checked(
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 ///////////////////////////////////////////////////////////////////////////////
-///             I.    reduce_rt  (the runtime driver)                       ///
+///             1.    reduce_rt  (the runtime driver)                       ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_rt_range_form();
@@ -458,7 +454,7 @@ bool tests_rt_visits_each_element_once();
 bool tests_rt_does_not_consume_its_source();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             II.   reduce_ct  (the value domain)                         ///
+///             2.    reduce_ct  (the value domain)                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_ct_value_list_folds();
@@ -471,7 +467,7 @@ bool tests_ct_value_list_single_element();
 bool tests_ct_value_list_visits_each_element_once();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             III.  reduce_ct  (the type domain)                          ///
+///             3.    reduce_ct  (the type domain)                          ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_ct_tuple_type_c_entry();
@@ -488,7 +484,7 @@ bool tests_ct_tuple_heterogeneous_sizes();
 bool tests_ct_tuple_visits_each_element_once();
 
 ///////////////////////////////////////////////////////////////////////////////
-///             IV.   THE STEP/DRIVER SPLIT                                 ///
+///             4.    THE STEP/DRIVER SPLIT                                 ///
 ///////////////////////////////////////////////////////////////////////////////
 
 bool tests_one_reducer_body_three_domains();

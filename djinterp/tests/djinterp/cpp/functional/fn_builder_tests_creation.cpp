@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            fn_builder_tests_creation.cpp
 *
-* Builder creation tests (sections i / III):
+* Builder creation tests (sections 1 / 3):
 *   test_creation - create(), make_builder(), the identity seed chain, the
 *                    chain_type alias, and reuse of a composed builder across
 *                    multiple inputs (composition is built once, executed many).
@@ -11,12 +11,12 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests_creation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "./fn_builder_tests.hpp"  // the suite's declarations
 

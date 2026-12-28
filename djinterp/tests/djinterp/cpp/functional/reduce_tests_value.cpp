@@ -6,10 +6,11 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_value.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  reduce_tests_value.cpp
-//   II. reduce_ct over a DValueList - the VALUE domain. The unified entry point;
+//   2.  reduce_ct over a DValueList - the VALUE domain. The unified entry
+//       point;
 //   the recursion itself lives in DValueList's own fold.
 
 // std
@@ -35,7 +36,9 @@ bool tests_ct_value_list_folds()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(reduce_ct(DSumWith<DValLeaf>(), 0, DValueList<1, 2, 3>{}) == 6,
+    static_assert(reduce_ct(DSumWith<DValLeaf>(),
+                            0,
+                            DValueList<1, 2, 3>{}) == 6,
                   "1 + 2 + 3");
     static_assert(reduce_ct(DSumWith<DValLeaf>(), 0,
                             DValueList<1, 2, 3, 4, 5>{}) == 15, "longer");
@@ -114,8 +117,8 @@ bool tests_ct_value_list_is_a_left_fold()
 tests_ct_value_list_delegates_to_fold
   The value-domain recursion lives in DValueList's own fold; reduce_ct is purely
   the unified entry point. Note the argument order is NOT the same - reduce_ct
-  takes (rf, acc, list) and fold takes (list, acc, rf) - so the delegation has to
-  put them back in the right places.
+  takes (rf, acc, list) and fold takes (list, acc, rf) - so the delegation has
+  to put them back in the right places.
   Tests the following:
   - reduce_ct(rf, acc, list) equals fold(list, acc, rf), in value and in TYPE
   - it holds for a plain accumulator and for an evolving one
@@ -135,7 +138,9 @@ bool tests_ct_value_list_delegates_to_fold()
 
     // and the same TYPE, including where the accumulator evolves.
     static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(), DValueList<>{}, DValueList<1, 2, 3>{})),
+        decltype(reduce_ct(DAppendVal(),
+                           DValueList<>{},
+                           DValueList<1, 2, 3>{})),
         decltype(fold(DValueList<1, 2, 3>{}, DValueList<>{}, DAppendVal()))
         >::value, "the same result type");
 
@@ -148,13 +153,14 @@ bool tests_ct_value_list_delegates_to_fold()
 
 /*
 tests_ct_value_list_accumulator_may_evolve
-  Unlike reduce_rt, the compile-time driver does not fix the accumulator type: the
-  reducer's result becomes the next accumulator, so its TYPE may change at every
-  step.
+  Unlike reduce_rt, the compile-time driver does not fix the accumulator type:
+  the reducer's result becomes the next accumulator, so its TYPE may change at
+  every step.
   Tests the following:
   - folding with append grows a DValueList - a different type at each step -
     ending as the copied list
-  - folding with prepend REVERSES it, which pins the traversal order a second way
+  - folding with prepend REVERSES it, which pins the traversal order a second
+    way
   - the empty case still yields the seed's type
 */
 bool tests_ct_value_list_accumulator_may_evolve()
@@ -164,12 +170,16 @@ bool tests_ct_value_list_accumulator_may_evolve()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // the accumulator's TYPE grows at every step.
     static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(), DValueList<>{}, DValueList<1, 2, 3>{})),
+        decltype(reduce_ct(DAppendVal(),
+                           DValueList<>{},
+                           DValueList<1, 2, 3>{})),
         DValueList<1, 2, 3> >::value, "append rebuilds the list");
 
     // prepend reverses it - so the elements really did arrive left-to-right.
     static_assert(std::is_same<
-        decltype(reduce_ct(DPrependVal(), DValueList<>{}, DValueList<1, 2, 3>{})),
+        decltype(reduce_ct(DPrependVal(),
+                           DValueList<>{},
+                           DValueList<1, 2, 3>{})),
         DValueList<3, 2, 1> >::value, "prepend REVERSES");
 
     // a seeded prefix.
@@ -186,8 +196,8 @@ bool tests_ct_value_list_accumulator_may_evolve()
 
 /*
 tests_ct_value_list_heterogeneous
-  The pack is auto..., so the elements need not share a type; the reducer sees each
-  one as a val_t over its own type.
+  The pack is auto..., so the elements need not share a type; the reducer sees
+  each one as a val_t over its own type.
   Tests the following:
   - a mixed int / char / bool list folds
   - the count is right, and the leaf sees each value at its own type
@@ -242,8 +252,8 @@ bool tests_ct_value_list_single_element()
 /*
 tests_ct_value_list_visits_each_element_once
   The recursion peels exactly one head per step - no element is skipped and none
-  is folded twice. (reduce_ct is constexpr but perfectly runnable at runtime, so a
-  recording reducer can observe the visits.)
+  is folded twice. (reduce_ct is constexpr but perfectly runnable at runtime, so
+  a recording reducer can observe the visits.)
   Tests the following:
   - the reducer is called once per element, for several lengths
   - an empty list calls it not at all

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                           interpolate_tests_concepts.cpp
 *
-* Section IX (C++20) - the concept parallels of the scanner / resolver / sink
+* Section 9 (C++20) - the concept parallels of the scanner / resolver / sink
 * contracts: scanner_for, resolver_for, sink_for.  Verifies each accepts the
 * shipped models and rejects an unrelated type (int).  Gated on C++20: below it
 * the block is emitted empty.
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -92,7 +92,9 @@ dt::DBlockSpec concepts_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "concepts", "contract concepts (requires C++20)", {} };
+    return dt::DBlockSpec{ "concepts",
+                           "contract concepts (requires C++20)",
+                           {} };
 #endif
 }
 

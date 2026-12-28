@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                        interpolate_tests_composition.cpp
 *
-* Section III (composition) - DChainResolver (try A, else B; first hit wins,
+* Section 3 (composition) - DChainResolver (try A, else B; first hit wins,
 * second consulted only on a miss) and DWhenResolver (gate a resolver on a key
 * predicate; non-matching keys fall through as a miss), plus the chain / when
 * factories.  Pins the two documented properties: chain's lazy fall-through
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_composition.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -202,7 +202,9 @@ dt::DBlockSpec composition_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "composition", "resolver composition (requires C++17)", {} };
+    return dt::DBlockSpec{ "composition",
+                           "resolver composition (requires C++17)",
+                           {} };
 #endif
 }
 

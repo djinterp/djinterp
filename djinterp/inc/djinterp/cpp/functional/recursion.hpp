@@ -65,20 +65,20 @@
 * path:      /inc/djinterp/cpp/functional/recursion.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  mu<F>  -  THE LEAST FIXED POINT μF
-    ----------------------------------
+    -----------------------------------
 2.  recursive_traits / corecursive_traits
     -------------------------------------
 3.  is_recursive / is_corecursive + CONCEPTS
     ----------------------------------------
 4.  mu<F> INSTANCES
-    ---------------
+    ----------------
 5.  cata[φ]  -  THE UNIVERSAL FOLD
     ------------------------------
 6.  ana[ψ]  -  THE UNIVERSAL UNFOLD

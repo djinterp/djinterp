@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_variadic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -56,7 +56,8 @@ bool test_predicate_variadic()
 
         for (int v = -4; v <= 4; ++v)
         {
-            D_PREDICATE_CHECK(all_of(pos, even)(v) == predicate_and(pos, even)(v));
+            D_PREDICATE_CHECK(all_of(pos,
+                                     even)(v) == predicate_and(pos, even)(v));
         }
     }
 
@@ -67,7 +68,8 @@ bool test_predicate_variadic()
 
         for (int v = -4; v <= 4; ++v)
         {
-            D_PREDICATE_CHECK(any_of(pos, even)(v) == predicate_or(pos, even)(v));
+            D_PREDICATE_CHECK(any_of(pos,
+                                     even)(v) == predicate_or(pos, even)(v));
         }
     }
 
@@ -182,7 +184,8 @@ bool test_predicate_variadic()
 
         // single-arg fold decays to the bare predicate type
         typedef decltype(all_of(pos)) all1_type;
-        D_PREDICATE_CHECK((internal::is_predicate_and_helper<all1_type>::value == false));
+        D_PREDICATE_CHECK(
+            (internal::is_predicate_and_helper<all1_type>::value == false));
     }
 #else
     #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

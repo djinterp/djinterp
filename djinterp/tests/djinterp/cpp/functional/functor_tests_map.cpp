@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_map.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  functor_tests_map.cpp
-//   Section II - functor_map (fmap), the one operation, and the functor laws.
+//   Section 2 - functor_map (fmap), the one operation, and the functor laws.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
-#include <utility>  // std::move
+#include <utility>      // std::move
 // djinterp
 #include "functor_tests.hpp"  // the suite's declarations
 
@@ -80,8 +80,8 @@ bool tests_functor_map_preserves_context()
 
 /*
 tests_functor_map_over_a_view
-  For a context whose mapped type depends on the mapping function, functor_map is
-  simply the lazy transform that context already provides - named uniformly.
+  For a context whose mapped type depends on the mapping function, functor_map
+  is simply the lazy transform that context already provides - named uniformly.
   Tests the following:
   - mapping a view composes the new function after the pending one
   - it stays lazy: the composed view computes only when asked
@@ -311,7 +311,8 @@ bool tests_functor_map_constexpr()
                   "type change");
 
     // compile time, through the view.
-    static_assert(functor_map(make_view(5, dbl()), DAdd1()).get() == 11, "view");
+    static_assert(functor_map(make_view(5, dbl()), DAdd1()).get() == 11,
+                  "view");
 
     // the composition law, as one constant expression.
     static_assert(

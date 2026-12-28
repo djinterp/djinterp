@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "contravariant_tests.hpp"  // the suite's declarations
 
@@ -104,12 +107,16 @@ bool tests_contravariant_concept_agrees_with_trait()
 
     D_CV_CHECK(Contravariant<int> == is_contravariant<int>::value);
     D_CV_CHECK(Contravariant<void> == is_contravariant<void>::value);
-    D_CV_CHECK(Contravariant<plain_probe> == is_contravariant<plain_probe>::value);
+    D_CV_CHECK(Contravariant<plain_probe> ==
+               is_contravariant<plain_probe>::value);
 
     // the marker edge cases
-    D_CV_CHECK(Contravariant<DMarkerOnly> == is_contravariant<DMarkerOnly>::value);
-    D_CV_CHECK(Contravariant<value_only> == is_contravariant<value_only>::value);
-    D_CV_CHECK(Contravariant<DFalseMarked> == is_contravariant<DFalseMarked>::value);
+    D_CV_CHECK(Contravariant<DMarkerOnly> ==
+               is_contravariant<DMarkerOnly>::value);
+    D_CV_CHECK(Contravariant<value_only> ==
+               is_contravariant<value_only>::value);
+    D_CV_CHECK(Contravariant<DFalseMarked> ==
+               is_contravariant<DFalseMarked>::value);
     D_CV_CHECK(Contravariant<DHostileMarked> ==
                is_contravariant<DHostileMarked>::value);
 

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              interpolate_tests_brace.cpp
 *
-* Section II.i - DBraceScanner: the `{key}` syntax.  Exercises the full edge
+* Section 2.1 - DBraceScanner: the `{key}` syntax.  Exercises the full edge
 * surface: plain literals, single / trimmed / interleaved / adjacent keys, the
 * {{ and }} escapes, an unmatched '{' and a lone '}' kept literal, the empty
 * and whitespace-only key, an empty source, and a compile-time scan.
@@ -11,9 +11,11 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_brace.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -254,7 +256,9 @@ dt::DBlockSpec brace_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "brace_scanner", "brace scanner (requires C++17)", {} };
+    return dt::DBlockSpec{ "brace_scanner",
+                           "brace scanner (requires C++17)",
+                           {} };
 #endif
 }
 

@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/c/functional/pipeline/pipeline_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -56,8 +56,9 @@ main(
 
     (void)d_test_suite_module(suite,
                               "pipeline");
-    (void)d_test_suite_describe(suite,
-                                "functional/pipeline.h: the chainable pipeline");
+    (void)d_test_suite_describe(
+              suite,
+              "functional/pipeline.h: the chainable pipeline");
     (void)d_tests_pipeline_all(suite);
 
     rc = d_test_suite_run(suite,

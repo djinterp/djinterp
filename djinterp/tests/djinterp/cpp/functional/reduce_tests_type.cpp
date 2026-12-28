@@ -6,15 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_type.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  reduce_tests_type.cpp
-//   III. reduce_ct over a std::tuple - the TYPE domain. The recursion walks the
+//   3.  reduce_ct over a std::tuple - the TYPE domain. The recursion walks the
 //   element TYPES, feeding each as a type_c carrier; no tuple value is built.
 
 // std
-#include <cstddef>
-#include <tuple>  // std::tuple
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same, std::is_default_constructible
 // djinterp
 #include "reduce_tests.hpp"  // the suite's declarations
@@ -40,7 +39,8 @@ bool tests_ct_tuple_type_c_entry()
 
     static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0, type_c<tup>) == 13,
                   "1 + 4 + 8");
-    static_assert(reduce_ct(count_all(), 0, type_c<tup>) == 3, "three elements");
+    static_assert(reduce_ct(count_all(), 0, type_c<tup>) == 3,
+                  "three elements");
     static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 100, type_c<tup>) == 113,
                   "the seed counts");
 
@@ -64,7 +64,8 @@ bool tests_ct_tuple_value_entry()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using tup = std::tuple<char, int, double>;
 
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0, tup{}) == 13, "1 + 4 + 8");
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0, tup{}) == 13,
+                  "1 + 4 + 8");
     static_assert(reduce_ct(count_all(), 0, tup{}) == 3, "three elements");
     static_assert(reduce_ct(digits_type(), 0, tup{}) == 148, "left fold");
 
@@ -149,10 +150,10 @@ bool tests_ct_tuple_empty_returns_the_seed()
 
 /*
 tests_ct_tuple_is_a_left_fold
-  The recursion folds the HEAD type into the accumulator and recurses on the tail,
-  so the element types arrive first-to-last. A non-commutative reducer over the
-  sizes pins that: char, int, double (1, 4, 8) from a seed of 0 gives 148.
-  Tests the following:
+  The recursion folds the HEAD type into the accumulator and recurses on the
+  tail, so the element types arrive first-to-last. A non-commutative reducer
+  over the sizes pins that: char, int, double (1, 4, 8) from a seed of 0 gives
+  148. Tests the following:
   - the digits reducer yields 148, and not the reverse
   - reordering the tuple's elements reorders the fold
 */
@@ -181,8 +182,8 @@ bool tests_ct_tuple_is_a_left_fold()
 
 /*
 tests_ct_tuple_walks_types_not_values
-  The headline advantage of the preferred entry: the recursion walks element TYPES
-  and never builds a tuple value, so the element types need NOT be
+  The headline advantage of the preferred entry: the recursion walks element
+  TYPES and never builds a tuple value, so the element types need NOT be
   default-constructible. The convenience entry, which takes a tuple by value,
   cannot even be called on such a tuple.
   Tests the following:
@@ -214,7 +215,9 @@ bool tests_ct_tuple_walks_types_not_values()
     // the VALUE entry cannot be called for it - but can for an ordinary tuple.
     static_assert(!can_value_entry<count_all, int, hard>::value,
                   "the convenience form needs default-constructible elements");
-    static_assert(can_value_entry<count_all, int, std::tuple<int, char> >::value,
+    static_assert(can_value_entry<count_all,
+                                  int,
+                                  std::tuple<int, char> >::value,
                   "which an ordinary tuple has");
 
     ok = ok && (reduce_ct(count_all(), 0, type_c<hard>) == 2);
@@ -226,8 +229,8 @@ bool tests_ct_tuple_walks_types_not_values()
 /*
 tests_ct_tuple_feeds_each_type_as_a_carrier
   Each element type is handed to the reducer as a type_c carrier, so the reducer
-  is a type-domain leaf: it recovers the type from the carrier, never from a value.
-  Tests the following:
+  is a type-domain leaf: it recovers the type from the carrier, never from a
+  value. Tests the following:
   - the reducer receives a type_t<T> for each element
   - the carried type is recoverable, and is the tuple's element type
 */
@@ -237,20 +240,23 @@ bool tests_ct_tuple_feeds_each_type_as_a_carrier()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // the leaf's parameter really is a carrier, and it yields the type's size.
-    static_assert(DTypeLeaf()(type_c<double>) ==
-                  static_cast<int>(sizeof(double)), "the leaf reads the carrier");
+    static_assert(
+        DTypeLeaf()(type_c<double>) == static_cast<int>(sizeof(double)),
+        "the leaf reads the carrier");
 
     // the carrier round-trips the type.
     static_assert(std::is_same<type_t<int>::type, int>::value, "carried type");
-    static_assert(std::is_same<
-        decltype(type_c<std::tuple<int> >), const type_t<std::tuple<int> > >::value,
-        "type_c is a type_t carrier");
+    static_assert(std::is_same<decltype(type_c<std::tuple<int> >),
+                               const type_t<std::tuple<int> > >::value,
+                  "type_c is a type_t carrier");
 
     // and the fold sees each element type in turn.
     static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0,
                             type_c<std::tuple<char> >) == 1, "char");
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0,
-                            type_c<std::tuple<char, char> >) == 2, "char, char");
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
+                            type_c<std::tuple<char, char> >) == 2,
+                  "char, char");
 
     ok = ok && (DTypeLeaf()(type_c<char>) == 1);
 #endif
@@ -291,8 +297,8 @@ bool tests_ct_tuple_duplicate_types()
 /*
 tests_ct_tuple_accumulator_may_evolve
   The recursion recomputes the accumulator type at every step - it is
-  decltype(rf(acc, type_c<T0>)) - so, as in the value domain and unlike reduce_rt,
-  the accumulator's TYPE may change as the fold proceeds.
+  decltype(rf(acc, type_c<T0>)) - so, as in the value domain and unlike
+  reduce_rt, the accumulator's TYPE may change as the fold proceeds.
   Tests the following:
   - folding the element sizes into a growing DValueList changes the accumulator
     type at each step, ending as the list of sizes
@@ -358,8 +364,8 @@ bool tests_ct_tuple_single_element()
 
 /*
 tests_ct_tuple_heterogeneous_sizes
-  The tuple is a sequence of unrelated types, and the leaf reads a fact about each
-  one in turn.
+  The tuple is a sequence of unrelated types, and the leaf reads a fact about
+  each one in turn.
   Tests the following:
   - the sizes of several unrelated element types are summed correctly
   - a nested tuple is a single element, not flattened
@@ -376,12 +382,16 @@ bool tests_ct_tuple_heterogeneous_sizes()
                   "three unrelated types");
 
     // a nested tuple counts as ONE element - the recursion does not flatten.
-    static_assert(reduce_ct(count_all(), 0,
-                            type_c<std::tuple<int, std::tuple<int, int> > >) == 2,
+    static_assert(reduce_ct(
+                      count_all(),
+                      0,
+                      type_c<std::tuple<int, std::tuple<int, int> > >) == 2,
                   "two elements, one of them a tuple");
 
-    ok = ok && (reduce_ct(count_all(), 0,
-                          type_c<std::tuple<int, std::tuple<int, int> > >) == 2);
+    ok =
+        ok && (reduce_ct(count_all(),
+                         0,
+                         type_c<std::tuple<int, std::tuple<int, int> > >) == 2);
 #endif
 
     return ok;

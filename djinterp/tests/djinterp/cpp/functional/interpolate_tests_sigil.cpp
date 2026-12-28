@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              interpolate_tests_sigil.cpp
 *
-* Section II.ii - DSigilScanner: the `$name` syntax.  Exercises plain literals,
+* Section 2.2 - DSigilScanner: the `$name` syntax.  Exercises plain literals,
 * a single / mid-string / adjacent key, the doubled-sigil escape, a bare sigil
 * (no name and at end-of-source) kept literal, a configurable sigil, the
 * name-character set (alnum + underscore) and its boundary, and a compile-time
@@ -12,9 +12,11 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_sigil.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -198,7 +200,9 @@ dt::DBlockSpec sigil_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "sigil_scanner", "sigil scanner (requires C++17)", {} };
+    return dt::DBlockSpec{ "sigil_scanner",
+                           "sigil scanner (requires C++17)",
+                           {} };
 #endif
 }
 

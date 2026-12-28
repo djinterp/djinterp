@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/producer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -95,10 +95,8 @@ TABLE OF CONTENTS
 #include "./function_traits.hpp"   // function_traits
 #include "./functor.hpp"           // functor_traits
 #include "./foldable.hpp"          // fold_left, foldable_traits
-#include "../meta/carrier.hpp"     // val_t / type_t leaves for the compile-time
-                                   // unfold
-#include "../meta/value_list.hpp"  // materialization target of the compile-time
-                                   // unfold
+#include "../meta/carrier.hpp"     // val_t / type_t (the unfold's leaves)
+#include "../meta/value_list.hpp"  // the unfold's materialization target
 
 
 NS_DJINTERP
@@ -176,13 +174,12 @@ no_step()
 
 NS_INTERNAL
     // DProducerBase
-    //   CRTP mixin giving every producer helper a uniform collect()
-    //   terminal. Previously collect() was defined only on a few helpers
-    //   (take_n / drop_n / single), so range(...).collect(),
-    //   transform(...).collect(), etc. did not compile despite the
-    //   documented `.collect()` usage. Deriving every helper from this
-    //   base provides collect() once, in terms of the derived operator().
-    //   (added 2026-05-30)
+    //   CRTP mixin giving every producer helper a uniform collect() terminal.
+    // Previously collect() was defined only on a few helpers (take_n / drop_n /
+    // single), so range(...).collect(), transform(...).collect(), etc. did not
+    // compile despite the documented `.collect()` usage. Deriving every helper
+    // from this base provides collect() once, in terms of the derived
+    // operator(). (added 2026-05-30)
     template<typename Derived>
     class DProducerBase
     {

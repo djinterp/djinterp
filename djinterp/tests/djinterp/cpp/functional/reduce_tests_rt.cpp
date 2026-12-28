@@ -6,17 +6,16 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_rt.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  reduce_tests_rt.cpp
-//   I. reduce_rt - the runtime driver: a left fold over an iterator range, and
+//   1.  reduce_rt - the runtime driver: a left fold over an iterator range, and
 //   the iterable convenience form over anything with begin()/end().
 
 // std
-#include <array>  // std::array
-#include <cstddef>
+#include <array>        // std::array
 #include <type_traits>  // std::is_same, std::declval
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "reduce_tests.hpp"  // the suite's declarations
 // re_std
@@ -59,8 +58,8 @@ bool tests_rt_range_form()
 
 /*
 tests_rt_iterable_form
-  The convenience form takes anything with begin()/end() and wraps the range form.
-  Tests the following:
+  The convenience form takes anything with begin()/end() and wraps the range
+  form. Tests the following:
   - a std::vector, a std::array, and a raw C array all fold
 */
 bool tests_rt_iterable_form()
@@ -111,9 +110,13 @@ bool tests_rt_both_forms_agree()
                 reduce_rt(count_all(), 0, xs.begin(), xs.end()));
 
     static_assert(std::is_same<
-        decltype(reduce_rt(DDigitsRt(), 0, std::declval<const std::vector<int>&>())),
-        decltype(reduce_rt(DDigitsRt(), 0, std::declval<std::vector<int>::const_iterator>(),
-                                           std::declval<std::vector<int>::const_iterator>()))
+        decltype(reduce_rt(DDigitsRt(),
+                           0,
+                           std::declval<const std::vector<int>&>())),
+        decltype(reduce_rt(DDigitsRt(),
+                           0,
+                           std::declval<std::vector<int>::const_iterator>(),
+                           std::declval<std::vector<int>::const_iterator>()))
         >::value, "the same result type");
 #endif
 
@@ -135,7 +138,10 @@ bool tests_rt_empty_returns_the_seed()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     const std::vector<int> none;
     ok = ok && (reduce_rt(DSumWith<DRtLeaf>(), 42, none) == 42);
-    ok = ok && (reduce_rt(DSumWith<DRtLeaf>(), 42, none.begin(), none.end()) == 42);
+    ok = ok && (reduce_rt(DSumWith<DRtLeaf>(),
+                          42,
+                          none.begin(),
+                          none.end()) == 42);
 
     // a degenerate sub-range of a non-empty array.
     const int arr[3] = { 1, 2, 3 };
@@ -224,7 +230,8 @@ bool tests_rt_constexpr_over_a_constexpr_range()
                   "constexpr C array, range form");
     static_assert(reduce_rt(DDigitsRt(), 0, carr) == 123,
                   "left fold, at compile time");
-    static_assert(reduce_rt(count_all(), 0, carr) == 3, "count, at compile time");
+    static_assert(reduce_rt(count_all(), 0, carr) == 3,
+                  "count, at compile time");
 
     constexpr std::array<int, 3> as = { { 4, 5, 6 } };
     static_assert(reduce_rt(DSumWith<DRtLeaf>(), 0, as) == 15,
@@ -247,9 +254,9 @@ bool tests_rt_constexpr_over_a_constexpr_range()
 /*
 tests_rt_accumulator_type_is_fixed
   reduce_rt assigns the reducer's result back into its accumulator and returns
-  _Acc, so the accumulator TYPE IS FIXED across the fold - it is the seed's type,
-  whatever the reducer returns. (This is the sharp difference from reduce_ct,
-  which recomputes the accumulator type at every step.)
+  _Acc, so the accumulator TYPE IS FIXED across the fold - it is the seed's
+  type, whatever the reducer returns. (This is the sharp difference from
+  reduce_ct, which recomputes the accumulator type at every step.)
   Tests the following:
   - the result type is the seed's type, for several seeds
   - a reducer that returns a WIDER type still yields the seed's type
@@ -263,7 +270,9 @@ bool tests_rt_accumulator_type_is_fixed()
     constexpr int carr[3] = { 1, 2, 3 };
 
     // the result type is the SEED's type.
-    static_assert(std::is_same<decltype(reduce_rt(DSumWith<DRtLeaf>(), 0, carr)),
+    static_assert(std::is_same<decltype(reduce_rt(DSumWith<DRtLeaf>(),
+                                                  0,
+                                                  carr)),
                                int>::value, "int seed -> int result");
     static_assert(std::is_same<decltype(reduce_rt(count_all(), 0, carr)),
                                int>::value, "int seed -> int result");
@@ -271,7 +280,8 @@ bool tests_rt_accumulator_type_is_fixed()
     // widen returns a LONG at every step - and the fold still yields an int.
     static_assert(std::is_same<decltype(widen()(0, 0)), long>::value,
                   "the reducer really does return long");
-    static_assert(std::is_same<decltype(reduce_rt(widen(), 0, carr)), int>::value,
+    static_assert(std::is_same<decltype(reduce_rt(widen(), 0, carr)),
+                               int>::value,
                   "the accumulator type is FIXED at the seed's");
     static_assert(reduce_rt(widen(), 0, carr) == 6, "and the value is right");
 
@@ -287,7 +297,8 @@ tests_rt_pulls_a_lazy_generated_source
   driver needs nothing of a source but *, ++ and != - there need not be a
   container behind it at all.
   Tests the following:
-  - a GENERATED range (values computed on dereference, no storage) folds correctly
+  - a GENERATED range (values computed on dereference, no storage) folds
+    correctly
   - it folds at compile time as well
   - an empty generated range returns the seed
 */
@@ -394,8 +405,8 @@ bool tests_rt_visits_each_element_once()
 
 /*
 tests_rt_does_not_consume_its_source
-  The iterable is taken by const reference and only walked, so the source survives
-  the fold unchanged and may be folded again.
+  The iterable is taken by const reference and only walked, so the source
+  survives the fold unchanged and may be folded again.
   Tests the following:
   - a vector is unchanged after being reduced
   - folding it twice gives the same answer both times

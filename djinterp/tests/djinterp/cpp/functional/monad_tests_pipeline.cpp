@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                 monad_tests_pipeline.cpp
 *
-*   Tests for monad.hpp Sections III and IV: the pipeline combinators
+*   Tests for monad.hpp Sections 3 and 4: the pipeline combinators
 * bind_with / map_with / then_with and the operator| that applies them.
 * Covers each combinator's success and short-circuit behavior through
 * the pipe, multi-stage chaining, type-changing pipelines, the
@@ -13,8 +13,11 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "./monad_tests.hpp"  // the suite's declarations
 
@@ -45,7 +48,7 @@ namespace {
 
 /*
 monad_tests_pipeline
-  Exercises monad.hpp Sections III + IV (combinators, operator|).
+  Exercises monad.hpp Sections 3 + IV (combinators, operator|).
   Tests the following:
   - m | bind_with(arrow) threads a some value through the arrow
   - bind_with short-circuits on a none left-hand side

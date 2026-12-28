@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/functional/test_interp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <stdint.h>  // intmax_t
@@ -20,7 +20,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/functional/interpolate.h"  // bool
 #include "../../../../inc/djinterp/c/functional/extractor.h"  // dj_contramap_comparator
-#include "../../../../inc/djinterp/c/functional/reducer.h"  // bool
+#include "../../../../inc/djinterp/c/functional/reducer.h"      // bool
 #include "../../../../inc/djinterp/c/functional/sequence.h"  // size_t, d_sorted
 #include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage
 

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               result_tests_factories.cpp
 *
-* Factory-function tests for result.hpp section III:
+* Factory-function tests for result.hpp section 3:
 *   test_factories - ok<T, E> and err<T, E>, from lvalue and rvalue sources.
 *
 *
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

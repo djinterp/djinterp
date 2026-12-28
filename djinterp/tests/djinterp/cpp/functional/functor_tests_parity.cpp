@@ -13,16 +13,16 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
 // djinterp
 #include "./functor_tests.hpp"  // the suite's declarations
-#include "../../../../inc/djinterp/cpp/functional/maybe.hpp"  // DMaybe, just
+#include "../../../../inc/djinterp/cpp/functional/maybe.hpp"   // DMaybe, just
 #include "../../../../inc/djinterp/cpp/functional/result.hpp"  // DResult, err
-#include "../../../../inc/djinterp/c/functional/functor.h"  // the C kernel
+#include "../../../../inc/djinterp/c/functional/functor.h"     // the C kernel
 #include "../../../../inc/djinterp/c/functional/maybe.h"  // D_MAYBE_DECLARE
 #include "../../../../inc/djinterp/c/functional/result.h"  // D_RESULT_DECLARE
 
@@ -103,7 +103,8 @@ bool test_parity_c_kernel()
             ok = ok && d_functor_map(&fm, &in_view, &out_view,
                                      &c_triple_plus_one, NULL);
             ok = ok && (out.has_value == mapped.has_value());
-            ok = ok && ( (!out.has_value) || (out.value == mapped.value_or(0)) );
+            ok =
+                ok && ( (!out.has_value) || (out.value == mapped.value_or(0)) );
         }
 
         // result: success, then error

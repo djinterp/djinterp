@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                 applicative_tests_ap.cpp
 *
-*   Section II.2 of the applicative.hpp suite: ap, wrapped application
+*   Section 2.2 of the applicative.hpp suite: ap, wrapped application
 *   F<a -> b> -> F<a> -> F<b> (Haskell <*>), delegating to
 * applicative_traits<F>::ap keyed on the wrapped-function context.  Covers the
 * basic application, the maybe-style short-circuit for the bridge applicative (a
@@ -14,9 +14,12 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests_ap.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "applicative_tests.hpp"  // the suite's declarations
 
@@ -123,7 +126,8 @@ bool tests_ap_box_forwarding()
     box<int>    fa = box<int>(21);
 
     const box<int> r_lvalue = ::djinterp::ap(ff, fa);
-    const box<int> r_rvalue = ::djinterp::ap(box<DTimes2>(DTimes2()), box<int>(21));
+    const box<int> r_rvalue = ::djinterp::ap(box<DTimes2>(DTimes2()),
+                                             box<int>(21));
 
     return ( (r_lvalue == box<int>(42)) &&
              (r_rvalue == box<int>(42)) );
@@ -184,7 +188,7 @@ dt::DBlockSpec applicative_ap_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.2 ap";
+    block.name       = "2.2 ap";
     block.descriptor =
         "wrapped application, short-circuit, type change, forwarding";
 

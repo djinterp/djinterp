@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_mu.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  recursion_tests_mu.cpp
-//   Section I - DMu<F>, the least fixed point (ctor, In, out, empty, sharing).
+//   Section 1 - DMu<F>, the least fixed point (ctor, In, out, empty, sharing).
 
 // std
 #include <type_traits>  // std::is_same
@@ -126,8 +126,8 @@ bool tests_mu_sharing()
     // In copies its argument: mutating the source afterwards is invisible.
     nat_f<DMu<nat_f> > layer = nat_zero<DMu<nat_f> >();   // Zero
     DMu<nat_f> boxed = DMu<nat_f>::In(layer);
-    layer.m_is_zero = false;                              // tamper with the source
-    ok = ok && (boxed.out().m_is_zero == true);           // boxed copy intact
+    layer.m_is_zero = false;                     // tamper with the source
+    ok = ok && (boxed.out().m_is_zero == true);  // boxed copy intact
 
     return ok;
 }

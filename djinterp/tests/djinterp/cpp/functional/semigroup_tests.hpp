@@ -4,9 +4,9 @@
 *   Unit-test declarations for core/functional/semigroup.hpp.  One declaration
 * group per section of the module under test:
 *
-*     semigroup_tests_protocol.cpp   - I.   semigroup_traits, is_semigroup,
+*     semigroup_tests_protocol.cpp   - 1.   semigroup_traits, is_semigroup,
 *                                             the Semigroup concept
-*     semigroup_tests_mappend.cpp    - II.  mappend, the associative combine
+*     semigroup_tests_mappend.cpp    - 2.  mappend, the associative combine
 *
 *   FIXTURES.  semigroup.hpp is the protocol and the operation ALONE - every
 * concrete instance (string, vector, the numeric newtypes) lives in monoid.hpp.
@@ -35,29 +35,27 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (semigroup instances, the family, negatives, generic helper)
-      ----------------------------------------------------------------------
-
-I.    PROTOCOL + DETECTION
-      --------------------
-
-II.   MAPPEND
-      -------
+0.  FIXTURES  (semigroup instances, the family, negatives, generic helper)
+    --------
+1.  PROTOCOL + DETECTION
+    --------------------
+2.  MAPPEND
+    -------
 */
 
 #ifndef DJINTERP_TEST_SEMIGROUP_TESTS_
 #define DJINTERP_TEST_SEMIGROUP_TESTS_ 1
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::false_type, std::true_type, std::declval
-#include <utility>  // std::declval
+#include <utility>      // std::declval
 // djinterp
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
@@ -80,9 +78,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 
 // DNotSemigroup
 //   type: no semigroup_traits specialisation exists - the plain negative case.
@@ -251,9 +250,10 @@ struct can_mappend<
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    PROTOCOL + DETECTION                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  PROTOCOL + DETECTION
+//==============================================================================
 
 bool tests_is_semigroup_positive();
 bool tests_is_semigroup_negative();
@@ -263,9 +263,10 @@ bool tests_is_semigroup_requires_marker();
 bool tests_semigroup_traits_members();
 bool tests_semigroup_concept();
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   MAPPEND                                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  MAPPEND
+//==============================================================================
 
 bool tests_mappend_dispatch();
 bool tests_mappend_associativity();

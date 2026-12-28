@@ -6,14 +6,11 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_hylo.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  recursion_tests_hylo.cpp
-//   Section VII - hylo, the deforested refold (cata . ana, no mu built).
+//   Section 7 - hylo, the deforested refold (cata . ana, no mu built).
 
-// std
-#include <type_traits>
-#include <vector>
 // djinterp
 #include "recursion_tests.hpp"  // the suite's declarations
 

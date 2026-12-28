@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/functional/extractor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1044,7 +1044,7 @@ operator|(
 // The functions below build std::vector / std::map results, so they are
 //   inherently runtime in C++11/14/17.  Under C++20 with constexpr <vector>
 //   and <map> they participate in constant evaluation as well, without
-//   source changes here.  The extractor primitives in sections I-III above
+//   source changes here.  The extractor primitives in sections 1-3 above
 //   remain available in constant expressions regardless of C++ version.
 
 // extract_all

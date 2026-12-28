@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                 maybe_tests_lifetime.cpp
 *
-* Lifetime, value access, and mutation tests for DMaybe<T> (section I of
+* Lifetime, value access, and mutation tests for DMaybe<T> (section 1 of
 * maybe.hpp: the primitive itself).
 *
 *   test_construction  - empty / nothing-tag / value copy / value move /
@@ -19,13 +19,13 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <stdexcept>  // std::runtime_error
-#include <string>  // std::string
-#include <utility>  // std::move
+#include <string>     // std::string
+#include <utility>    // std::move
 // djinterp
 #include "./maybe_tests.hpp"  // the suite's declarations
 

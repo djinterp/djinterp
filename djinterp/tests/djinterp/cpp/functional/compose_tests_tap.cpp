@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                    compose_tests_tap.cpp
 *
-*   Tests for compose.hpp Section V: tap, the pass-through side-effect
+*   Tests for compose.hpp Section 5: tap, the pass-through side-effect
 * injector.  Covers value pass-through, observation of the side effect,
 * invocation count, and composition into a pipe chain (tap returns its
 * input so it can sit transparently between stages).
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_tap.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -23,7 +23,7 @@ NS_TESTING
 
 /*
 compose_tests_tap
-  Exercises compose.hpp Section V (tap).
+  Exercises compose.hpp Section 5 (tap).
   Tests the following:
   - tap returns its input value unchanged
   - the wrapped side-effect function observes the value

@@ -6,8 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_laws.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "contravariant_tests.hpp"  // the suite's declarations
 
@@ -317,10 +322,12 @@ bool tests_contravariant_law_identity_composition_interaction()
     auto plain      = contramap(f, show_long);
     auto id_after   = contramap(id_string, contramap(f, show_long));
     auto id_before  = contramap(f, contramap(id_long, show_long));
-    auto id_both    = contramap(id_string, contramap(f, contramap(id_long, show_long)));
+    auto id_both    = contramap(id_string,
+                                contramap(f, contramap(id_long, show_long)));
 
     // one type throughout
-    D_CV_CHECK((std::is_same<decltype(plain), to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(plain),
+                             to_string_of<std::string> >::value));
     D_CV_CHECK((std::is_same<decltype(plain), decltype(id_after)>::value));
     D_CV_CHECK((std::is_same<decltype(plain), decltype(id_before)>::value));
     D_CV_CHECK((std::is_same<decltype(plain), decltype(id_both)>::value));
@@ -375,7 +382,8 @@ bool tests_contravariant_law_composition_associative_three_stage()
     auto stepwise   = contramap(h, contramap(g, contramap(f, show_long)));
     auto fuse_inner = contramap(
         h,
-        contramap([f, g](const std::vector<int>& _items) { return f(g(_items)); },
+        contramap([f,
+                   g](const std::vector<int>& _items) { return f(g(_items)); },
                   show_long));
     auto fuse_outer =
         contramap([g, h](const int& _count) { return g(h(_count)); },
@@ -434,7 +442,8 @@ bool tests_contravariant_law_composition_result_types_agree()
              {
                  return std::string(_items.size() * 4, 'x');
              };
-    auto fused = [f, g](const std::vector<int>& _items) { return f(g(_items)); };
+    auto fused = [f,
+                  g](const std::vector<int>& _items) { return f(g(_items)); };
 
     // the serializer
     D_CV_CHECK((std::is_same<decltype(contramap(g, contramap(f, show_long))),

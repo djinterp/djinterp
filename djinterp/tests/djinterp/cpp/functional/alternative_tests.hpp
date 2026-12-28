@@ -32,43 +32,57 @@
 * linkage) and exposes exactly one block-provider, declared below.
 *
 *   SECTIONS (mirroring alternative.hpp's table of contents):
-*     0 + I.  protocol & traits ......... alternative_tests_protocol.cpp
-*     II.1    aempty ................... alternative_tests_aempty.cpp
-*     II.2    alt ...................... alternative_tests_alt.cpp
-*     II.3    asum ..................... alternative_tests_asum.cpp
+*     0 + 1.  protocol & traits ......... alternative_tests_protocol.cpp
+*     2.1  aempty ................... alternative_tests_aempty.cpp
+*     2.2  alt ...................... alternative_tests_alt.cpp
+*     2.3  asum ..................... alternative_tests_asum.cpp
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/alternative_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ALTERNATIVE FIXTURE:  opt<T>  (maybe-like)
+    ------------------------------------------
+2.  FOLDABLE FIXTURE:  bag<T>  (a non-std Foldable)
+    -----------------------------------------------
+3.  COMPILE-TIME DETECTOR:  has_alt_value_type<T>
+    ---------------------------------------------
+4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+    -----------------------------------------------
+5.  FIXTURE PROTOCOL SPECIALIZATIONS
+    --------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_ALTERNATIVE_TESTS_
 #define DJINTERP_FUNCTIONAL_ALTERNATIVE_TESTS_ 1
 
 // std
-#include <cstddef>
 #include <initializer_list>  // std::initializer_list
-#include <string>
-#include <type_traits>  // std::false_type, std::decay, std::true_type
-#include <utility>  // std::move
-#include <vector>  // std::vector
+#include <type_traits>       // std::false_type, std::decay, std::true_type
+#include <utility>           // std::move
+#include <vector>            // std::vector
 // djinterp
 // djinterp - the header under test (which pulls in foldable.hpp), plus the
 //   DTest authoring + runner surface.  NOTE: these two include paths are rooted
 //   at the djinterp include directory (e.g. -I.../inc); adjust them to match
 //   your build tree.
-#include "djinterp/cpp/functional/alternative.hpp"  // the header under test
+#include "djinterp/cpp/functional/alternative.hpp"      // the header under test
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   ALTERNATIVE FIXTURE:  opt<T>  (maybe-like)           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ALTERNATIVE FIXTURE:  opt<T>  (maybe-like)
+//==============================================================================
 
 // opt
 //   fixture: a minimal maybe-like Alternative.  It is either engaged (carrying
@@ -125,15 +139,16 @@ struct opt
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  FOLDABLE FIXTURE:  bag<T>  (a non-std Foldable)      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  FOLDABLE FIXTURE:  bag<T>  (a non-std Foldable)
+//==============================================================================
 
 // bag
 //   fixture: a minimal, ordered, zero-or-more-element Foldable distinct from
-// std::vector, so asum can be driven over a Foldable that is NOT the std::vector
-// instance foldable.hpp ships.  Backed by a std::vector for storage; the fold
-// order is first-to-last.
+// std::vector, so asum can be driven over a Foldable that is NOT the
+// std::vector instance foldable.hpp ships.  Backed by a std::vector for
+// storage; the fold order is first-to-last.
 template<typename _Type>
 struct bag
 {
@@ -156,15 +171,17 @@ struct bag
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. COMPILE-TIME DETECTOR:  has_alt_value_type<T>        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  COMPILE-TIME DETECTOR:  has_alt_value_type<T>
+//==============================================================================
 
 // has_alt_value_type
 //   detector: true iff alternative_traits<decay<_Type>>::value_type is
 // well-formed - i.e. iff _Type carries the Alternative protocol's inner value
 // type.  SFINAE-safe: the primary alternative_traits is declared but undefined,
-// so for a non-alternative the member access soft-fails in the immediate context
+// so for a non-alternative the member access soft-fails in the immediate
+// context
 // (false) rather than triggering a hard error.  Deliberately NOT written in
 // terms of alternative_value_type<T>::type: that trait declares `type`
 // unconditionally, so instantiating it for a non-alternative is a hard error.
@@ -187,9 +204,10 @@ struct has_alt_value_type<
 {
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+//==============================================================================
 
 ::djinterp::test::DBlockSpec alternative_protocol_block();
 ::djinterp::test::DBlockSpec alternative_aempty_block();
@@ -199,9 +217,10 @@ struct has_alt_value_type<
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   FIXTURE PROTOCOL SPECIALIZATIONS                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  FIXTURE PROTOCOL SPECIALIZATIONS
+//==============================================================================
 //   Specialized in namespace djinterp (where the primaries live), each in the
 // explicit <F, void> form the shipped instances use.
 
@@ -240,8 +259,8 @@ struct alternative_traits< ::djinterp::testing::opt<_Type>, void >
 
 // foldable_traits< ::djinterp::testing::bag<_Type> >
 //   instance: makes the bag<T> fixture a Foldable, folding first-to-last with
-// the accumulator threaded by move, mirroring the std::vector instance.  Present
-// so asum can be exercised over a Foldable other than std::vector.
+// the accumulator threaded by move, mirroring the std::vector instance.
+// Present so asum can be exercised over a Foldable other than std::vector.
 template<typename _Type>
 struct foldable_traits< ::djinterp::testing::bag<_Type>, void >
 {

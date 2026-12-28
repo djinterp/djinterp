@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             foldable_tests_fold_left.cpp
 *
-*   Section II.1 of the foldable.hpp suite: fold_left, the one obligation every
+*   Section 2.1 of the foldable.hpp suite: fold_left, the one obligation every
 * other fold is derived from.  Covers the empty (zero-iteration) and non-empty
 * loops of the std::vector instance, left-associative ordering, left-to-right
 * visitation, accumulators whose type differs from the element type, the
@@ -13,9 +13,12 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_left.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -376,7 +379,7 @@ dt::DBlockSpec foldable_fold_left_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 fold_left";
+    block.name       = "2.1 fold_left";
     block.descriptor =
         "strict left fold: delegation, ordering, accumulator threading, empties";
 

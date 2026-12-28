@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               compose_tests_variadic.cpp
 *
-*   Tests for compose.hpp Section III: variadic compose_all (right-to-
+*   Tests for compose.hpp Section 3: variadic compose_all (right-to-
 * left) and pipe_all (left-to-right).  Covers the single-function base
 * case, two- and three-function chains, the documented application
 * orders, equivalence with the binary primitives, type-changing chains,
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_variadic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -44,7 +44,7 @@ namespace {
 
 /*
 compose_tests_variadic
-  Exercises compose.hpp Section III (compose_all / pipe_all).
+  Exercises compose.hpp Section 3 (compose_all / pipe_all).
   Tests the following:
   - single-function base case folds to the function itself
   - compose_all is right-to-left: compose_all(f,g,h)(x) == f(g(h(x)))

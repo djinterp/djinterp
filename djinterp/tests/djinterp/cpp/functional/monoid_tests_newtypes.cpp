@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_newtypes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  monoid_tests_newtypes.cpp
 //   Section 1 - MONOID NEWTYPES (sum / product / all / any / min / max).
@@ -59,7 +59,8 @@ bool tests_sum_newtype()
     ok = ok && (!std::is_convertible<int, DSum<int> >::value);
 
     // constexpr-constructible.
-    static_assert(DSum<int>(4).m_value == 4, "sum<int> explicit ctor is constexpr");
+    static_assert(DSum<int>(4).m_value == 4,
+                  "sum<int> explicit ctor is constexpr");
     static_assert(DSum<int>().m_value  == 0, "sum<int> default is constexpr 0");
 
     return ok;
@@ -105,8 +106,10 @@ bool tests_product_newtype()
     ok = ok && (!std::is_convertible<int, DProduct<int> >::value);
 
     // constexpr.
-    static_assert(DProduct<int>(4).m_value == 4, "product explicit ctor constexpr");
-    static_assert(DProduct<int>().m_value  == 1, "product default is constexpr 1");
+    static_assert(DProduct<int>(4).m_value == 4,
+                  "product explicit ctor constexpr");
+    static_assert(DProduct<int>().m_value  == 1,
+                  "product default is constexpr 1");
 
     return ok;
 }

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            bifunctor_tests_instances.cpp
 *
-*   Section III of the bifunctor.hpp suite: the two shipped instances, std::pair
+*   Section 3 of the bifunctor.hpp suite: the two shipped instances, std::pair
 * and DKvPair, exercised specifically.  Covers each instance's bimap called
 * directly on its trait (in isolation from the generic wrapper), the instance
 * markers (is_specialized / first_type / second_type), the result-type
@@ -14,9 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_instances.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair
 // djinterp
 #include "bifunctor_tests.hpp"  // the suite's declarations
 
@@ -70,7 +74,8 @@ static
 bool tests_pair_markers()
 {
     const bool specialized =
-        ::djinterp::bifunctor_traits< std::pair<int, char> >::is_specialized::value;
+        ::djinterp::bifunctor_traits< std::pair<int,
+                                                char> >::is_specialized::value;
 
     const bool first_ok =
         std::is_same<
@@ -130,16 +135,19 @@ static
 bool tests_kv_markers()
 {
     const bool specialized =
-        ::djinterp::bifunctor_traits< ::djinterp::DKvPair<int, double> >::is_specialized::value;
+        ::djinterp::bifunctor_traits<
+            ::djinterp::DKvPair<int, double> >::is_specialized::value;
 
     const bool first_ok =
         std::is_same<
-            ::djinterp::bifunctor_traits< ::djinterp::DKvPair<int, double> >::first_type,
+            ::djinterp::bifunctor_traits<
+                ::djinterp::DKvPair<int, double> >::first_type,
             int >::value;
 
     const bool second_ok =
         std::is_same<
-            ::djinterp::bifunctor_traits< ::djinterp::DKvPair<int, double> >::second_type,
+            ::djinterp::bifunctor_traits<
+                ::djinterp::DKvPair<int, double> >::second_type,
             double >::value;
 
     return (specialized && first_ok && second_ok);
@@ -195,7 +203,7 @@ dt::DBlockSpec bifunctor_instances_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "III. instances (std::pair, kv_pair)";
+    block.name       = "3. instances (std::pair, kv_pair)";
     block.descriptor =
         "direct trait bimap, markers, result types, kv's two relations";
 

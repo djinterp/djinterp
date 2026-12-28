@@ -7,19 +7,19 @@
 * and hands it to the framework runner.
 *
 *   Sections:
-*     I.    scan-event vocabulary       (interpolate_tests_piece.cpp)
-*     II.i  DBraceScanner               (interpolate_tests_brace.cpp)
-*     II.ii DSigilScanner               (interpolate_tests_sigil.cpp)
-*     II.iii DReplayScanner             (interpolate_tests_replay.cpp)
-*     III.i resolution + or_else        (interpolate_tests_resolution.cpp)
-*     III.  leaf resolvers              (interpolate_tests_resolvers.cpp)
-*     III.  chain / when composition    (interpolate_tests_composition.cpp)
-*     IV.   DInterpStringSink          (interpolate_tests_sink.cpp)
-*     V.    the fold engine             (interpolate_tests_engine.cpp)
-*     VI.   recursive expansion         (interpolate_tests_recursive.cpp)
-*     VII.  the lazy interpolation      (interpolate_tests_builder.cpp)
-*     VIII. DPreparedInterpolation      (interpolate_tests_prepared.cpp)
-*     IX.   concepts (C++20)            (interpolate_tests_concepts.cpp)
+*     1.  scan-event vocabulary       (interpolate_tests_piece.cpp)
+*     2.1  DBraceScanner               (interpolate_tests_brace.cpp)
+*     2.2  DSigilScanner               (interpolate_tests_sigil.cpp)
+*     2.3  DReplayScanner             (interpolate_tests_replay.cpp)
+*     3.1  resolution + or_else        (interpolate_tests_resolution.cpp)
+*     3.  leaf resolvers              (interpolate_tests_resolvers.cpp)
+*     3.  chain / when composition    (interpolate_tests_composition.cpp)
+*     4.  DInterpStringSink          (interpolate_tests_sink.cpp)
+*     5.  the fold engine             (interpolate_tests_engine.cpp)
+*     6.  recursive expansion         (interpolate_tests_recursive.cpp)
+*     7.  the lazy interpolation      (interpolate_tests_builder.cpp)
+*     8.  DPreparedInterpolation      (interpolate_tests_prepared.cpp)
+*     9.  concepts (C++20)            (interpolate_tests_concepts.cpp)
 *
 *   interpolate.hpp requires C++17 (std::string_view backs the piece views) and
 * self-suppresses below it; its concepts are C++20-only.  Below a given tier the
@@ -37,7 +37,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/interpolate/interpolate_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "../../../../../../../../tests/djinterp/cpp/functional/interpolate_tests.hpp"  // the suite
@@ -61,20 +61,20 @@ main()
         "string sink, the interpolate_into fold, recursive expansion, the lazy "
         "interpolation builder, prepared templates, and the C++20 concepts";
 
-    mod.blocks.push_back(tt::piece_block());        // I.
-    mod.blocks.push_back(tt::brace_block());        // II.i
-    mod.blocks.push_back(tt::sigil_block());        // II.ii
-    mod.blocks.push_back(tt::replay_block());       // II.iii
-    mod.blocks.push_back(tt::resolution_block());   // III.i
-    mod.blocks.push_back(tt::resolvers_block());    // III.
-    mod.blocks.push_back(tt::composition_block());  // III.
-    mod.blocks.push_back(tt::sink_block());         // IV.
-    mod.blocks.push_back(tt::engine_block());       // V.
-    mod.blocks.push_back(tt::recursive_block());    // VI.
-    mod.blocks.push_back(tt::builder_block());      // VII.
-    mod.blocks.push_back(tt::prepared_block());     // VIII.
-    mod.blocks.push_back(tt::concepts_block());     // IX.
-    mod.blocks.push_back(tt::parity_block());       // X.
+    mod.blocks.push_back(tt::piece_block());        // 1.
+    mod.blocks.push_back(tt::brace_block());        // 2.1
+    mod.blocks.push_back(tt::sigil_block());        // 2.2
+    mod.blocks.push_back(tt::replay_block());       // 2.3
+    mod.blocks.push_back(tt::resolution_block());   // 3.1
+    mod.blocks.push_back(tt::resolvers_block());    // 3.
+    mod.blocks.push_back(tt::composition_block());  // 3.
+    mod.blocks.push_back(tt::sink_block());         // 4.
+    mod.blocks.push_back(tt::engine_block());       // 5.
+    mod.blocks.push_back(tt::recursive_block());    // 6.
+    mod.blocks.push_back(tt::builder_block());      // 7.
+    mod.blocks.push_back(tt::prepared_block());     // 8.
+    mod.blocks.push_back(tt::concepts_block());     // 9.
+    mod.blocks.push_back(tt::parity_block());       // 10.
 
     return dt::run_module(
         mod,

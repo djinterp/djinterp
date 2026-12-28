@@ -15,12 +15,12 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "./transducer_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/transducer.h"  // the C kernel

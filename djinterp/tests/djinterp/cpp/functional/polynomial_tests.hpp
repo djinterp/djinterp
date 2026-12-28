@@ -8,11 +8,11 @@
 * are the unit tests the spec provider hands to run_module.  Definitions live
 * in the per-section .cpp files:
 *
-*     polynomial_tests_values.cpp       - I.   value-level poly_* vocabulary
-*     polynomial_tests_shapes.cpp       - II.  type-level shapes (poly_*_t)
-*     polynomial_tests_functor.cpp      - III. functor_traits + functor_map
+*     polynomial_tests_values.cpp       - 1.   value-level poly_* vocabulary
+*     polynomial_tests_shapes.cpp       - 2.  type-level shapes (poly_*_t)
+*     polynomial_tests_functor.cpp      - 3. functor_traits + functor_map
 *                                                (incl. cata/ana integration)
-*     polynomial_tests_traversable.cpp  - IV.  traversable_traits + traverse
+*     polynomial_tests_traversable.cpp  - 4.  traversable_traits + traverse
 *
 *   TEST EFFECT.  The traversable instances need a concrete applicative F to
 * thread.  The framework's maybe / result live in headers not required here, so
@@ -27,33 +27,29 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    TEST HELPERS  (sentinels, float compare, the DTestMaybe effect, nat_f)
-      ----------------------------------------------------------------------
-
-I.    VALUE-LEVEL POLY VOCABULARY
-      ---------------------------
-
-II.   TYPE-LEVEL SHAPES
-      -----------------
-
-III.  FUNCTOR INSTANCES
-      -----------------
-
-IV.   TRAVERSABLE INSTANCES
-      ---------------------
+0.  TEST HELPERS  (sentinels, float compare, the DTestMaybe effect, nat_f)
+    ------------
+1.  VALUE-LEVEL POLY VOCABULARY
+    ---------------------------
+2.  TYPE-LEVEL SHAPES
+    -----------------
+3.  FUNCTOR INSTANCES
+    -----------------
+4.  TRAVERSABLE INSTANCES
+    ---------------------
 */
 
 #ifndef DJINTERP_TEST_POLYNOMIAL_TESTS_
 #define DJINTERP_TEST_POLYNOMIAL_TESTS_ 1
 
 // std
-#include <cmath>  // std::fabs
+#include <cmath>        // std::fabs
 #include <type_traits>  // std::true_type
 // djinterp
 // djinterp (module under test; pulls the whole functional + meta closure)
@@ -77,9 +73,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    TEST HELPERS                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  TEST HELPERS
+//==============================================================================
 
 // the poly_* vocabulary is djinterp's own (functional/polynomial.hpp), so
 // djinterp::testing names it unqualified; it was djinterp::parse's.
@@ -155,9 +152,10 @@ template<typename _X>
 using nat_f = DPolySum<DPolyUnit<_X>, DPolyVar<_X> >;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    VALUE-LEVEL POLY VOCABULARY                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  VALUE-LEVEL POLY VOCABULARY
+//==============================================================================
 
 // DPolyVar / DPolyUnit / DPolyConst / DPolySum / DPolyProduct: construction,
 // members, factories, and the shared-value_type contracts
@@ -168,9 +166,10 @@ bool tests_poly_sum();
 bool tests_poly_product();
 bool tests_value_level_value_types();
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   TYPE-LEVEL SHAPES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  TYPE-LEVEL SHAPES
+//==============================================================================
 
 // poly_constant_t / poly_recursion_t / poly_sum_t / poly_product_t /
 // poly_compose_t / poly_mu_t: member typedefs and the product arity
@@ -181,9 +180,10 @@ bool tests_poly_product_t();
 bool tests_poly_compose_t();
 bool tests_poly_mu_t();
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  FUNCTOR INSTANCES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  FUNCTOR INSTANCES
+//==============================================================================
 
 // functor_traits specialisations for every poly_* carrier, functor_map, the
 // functor laws, and the cata / ana integration those instances exist to serve
@@ -200,9 +200,10 @@ bool tests_functor_law_identity();
 bool tests_functor_law_composition();
 bool tests_functor_cata_integration();
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   TRAVERSABLE INSTANCES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  TRAVERSABLE INSTANCES
+//==============================================================================
 
 // traversable_traits specialisations (only DPolyVar / DPolyUnit / DPolyConst -
 // DPolySum / DPolyProduct are Functor-only), traverse, and sequence
@@ -343,7 +344,7 @@ polynomial_spec()
                       &tests_is_traversable_poly },
                     { "tests_is_traversable_negative",
                       "Confirms the functor / traversable asymmetry: poly_sum "
-                      "and poly_product are Functors (Section III) but were "
+                      "and poly_product are Functors (Section 3) but were "
                       "deliberately NOT given traversable_traits, so they are "
                       "not Traversable",
                       &tests_is_traversable_negative },

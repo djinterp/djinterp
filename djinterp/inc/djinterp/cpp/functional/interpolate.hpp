@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/cpp/functional/interpolate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1078,7 +1078,7 @@ recursive(
 
 // forward declarations
 // forward declaration: the pre-parsed counterpart of `interpolation` (section
-// VIII).  `interpolation::prepare` (below) returns one.
+// 8).  `interpolation::prepare` (below) returns one.
 template<typename Type,
          typename Resolver,
          typename Scanner  = DBraceScanner<Type>,
@@ -1578,7 +1578,7 @@ NS_END  // djinterp
 //==============================================================================
 // 9.  CONCEPTS  (C++20)
 //==============================================================================
-//   Concept parallels of the section-II/III/IV contracts, following the
+//   Concept parallels of the section-2/3/4 contracts, following the
 // trait-triple convention: a scanner yields pieces, a resolver answers keys
 // with a found/value, a sink accepts literal/value.
 

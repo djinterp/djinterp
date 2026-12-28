@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_structural.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  functor_tests_structural.cpp
 //   Section 0 - the structural detection vocabulary: functor_value_type,
 //   is_fmappable, and the C++20 concept faces.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
 #include "functor_tests.hpp"  // the suite's declarations
@@ -58,7 +58,8 @@ bool tests_functor_value_type()
     static_assert(std::is_same<functor_value_type<const DTmaybe<int>&>::type,
                                int>::value, "decay applied");
 
-    ok = ok && (std::is_same<functor_value_type<DTbox<int> >::type, int>::value);
+    ok = ok && (std::is_same<functor_value_type<DTbox<int> >::type,
+                             int>::value);
 
     return ok;
 }
@@ -109,7 +110,8 @@ bool tests_functor_value_type_helper_sfinae()
     // present for a functor, on both roads.
     static_assert(has_type<vt_helper<DTmaybe<int> > >::value, "bridged");
     static_assert(has_type<vt_helper<DTbox<int> > >::value, "the other monad");
-    static_assert(has_type<vt_helper<DLazyView<int, dbl> > >::value, "explicit");
+    static_assert(has_type<vt_helper<DLazyView<int, dbl> > >::value,
+                  "explicit");
 
     // absent for a non-functor - softly.
     static_assert(!has_type<vt_helper<DNotAFunctor> >::value,
@@ -204,7 +206,8 @@ tests_is_fmappable_does_not_require_the_marker
     call its map
   - the fmappable_with concept inherits the same looseness, so code constrained
     on it alone admits a type the Functor face would refuse
-  - a type with no traits at all is refused by both (the expression is ill-formed)
+  - a type with no traits at all is refused by both (the expression is
+    ill-formed)
 */
 bool tests_is_fmappable_does_not_require_the_marker()
 {
@@ -237,8 +240,8 @@ bool tests_is_fmappable_does_not_require_the_marker()
 tests_is_fmappable_v_agrees
   The _v shorthand is exactly the trait's value.
   Tests the following:
-  - the two agree, positively and negatively, including the incompatible-function
-    case
+  - the two agree, positively and negatively, including the
+    incompatible-function case
 */
 bool tests_is_fmappable_v_agrees()
 {

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               foldable_tests_collect.cpp
 *
-*   Sections II.4 - II.6 of the foldable.hpp suite: the materialize-and-measure
+*   Sections 2.4 - 2.6 of the foldable.hpp suite: the materialize-and-measure
 * derivations.  fold_to_vector collects elements in fold order (covering the
 * push_helper reducer); fold_length counts them (the count_helper reducer);
 * fold_is_empty reports emptiness (the emptiness_helper reducer).  Covers empty,
@@ -14,9 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_collect.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -317,11 +321,14 @@ bool tests_collect_invariants()
     ok = true;
 
     ok = ok  &&
-         (::djinterp::fold_length(empty) == ::djinterp::fold_to_vector(empty).size());
+         (::djinterp::fold_length(empty) ==
+          ::djinterp::fold_to_vector(empty).size());
     ok = ok  &&
-         (::djinterp::fold_length(one)   == ::djinterp::fold_to_vector(one).size());
+         (::djinterp::fold_length(one) ==
+          ::djinterp::fold_to_vector(one).size());
     ok = ok  &&
-         (::djinterp::fold_length(many)  == ::djinterp::fold_to_vector(many).size());
+         (::djinterp::fold_length(many) ==
+          ::djinterp::fold_to_vector(many).size());
 
     ok = ok  &&
          (::djinterp::fold_is_empty(empty) ==
@@ -344,7 +351,7 @@ dt::DBlockSpec foldable_collect_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.4-6 collect / length / is_empty";
+    block.name       = "2.4-6 collect / length / is_empty";
     block.descriptor =
         "fold_to_vector, fold_length, fold_is_empty and their invariants";
 

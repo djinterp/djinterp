@@ -17,13 +17,13 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
 #include <cstdlib>  // std::free, std::size_t
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "./filter_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/filter.h"  // the C kernel
@@ -64,8 +64,9 @@ namespace
     // c_apply
     //   helper: one C operation over an input, its result as a vector; the
     // operation and the result are freed, each in filter.h's two steps: its
-    // contents by the kernel's free function, then the struct itself. A NULL operation or result is an
-    // answer of its own, the empty vector with ok cleared.
+    // contents by the kernel's free function, then the struct itself. A NULL
+    // operation or result is an answer of its own, the empty vector with ok
+    // cleared.
     std::vector<int>
     c_apply(
         struct dj_filter_operation* _op,

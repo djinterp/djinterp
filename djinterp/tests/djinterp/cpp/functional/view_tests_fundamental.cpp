@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               view_tests_fundamental.cpp
 *
-* Fundamental view tests (section II): the non-owning, owning, and
+* Fundamental view tests (section 2): the non-owning, owning, and
 * iterator-pair wrappers.
 *
 *   test_ref_view           - non-owning wrap over a container.
@@ -13,11 +13,10 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_fundamental.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <utility>
 #include <vector>  // std::vector
 // djinterp
 #include "./view_tests.hpp"  // the suite's declarations

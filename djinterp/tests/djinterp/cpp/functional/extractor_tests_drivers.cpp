@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_drivers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <map>  // std::map
+#include <map>     // std::map
 #include <vector>  // std::vector
 // djinterp
 #include "extractor_tests.hpp"  // the suite's declarations

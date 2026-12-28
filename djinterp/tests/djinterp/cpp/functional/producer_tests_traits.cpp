@@ -14,12 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "./producer_tests.hpp"  // the suite's declarations
 
@@ -190,13 +191,15 @@ bool test_producer_traits()
     // is_producer (negative)
     D_PRODUCER_CHECK((is_producer<int>::value == false));
     D_PRODUCER_CHECK((is_producer<DProducerStep<int> >::value == false));
-    D_PRODUCER_CHECK((is_producer<step_returning_no_value_type>::value == false));
+    D_PRODUCER_CHECK((is_producer<step_returning_no_value_type>::value ==
+                      false));
     D_PRODUCER_CHECK((is_producer<DWrongReturnProducer>::value == false));
     D_PRODUCER_CHECK((is_producer<DNeedsArgumentProducer>::value == false));
     D_PRODUCER_CHECK((is_producer<DNonConstCallProducer>::value == false));
 
     // producer_value_type
-    D_PRODUCER_CHECK((std::is_same<producer_value_type<range_t>::type, int>::value));
+    D_PRODUCER_CHECK((std::is_same<producer_value_type<range_t>::type,
+                                   int>::value));
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // concept-constrained call compiles and runs

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                bifunctor_tests_bimap.cpp
 *
-*   Section II.1 of the bifunctor.hpp suite: bimap, the one obligation, which
+*   Section 2.1 of the bifunctor.hpp suite: bimap, the one obligation, which
 * maps f : A -> C over the first parameter and g : B -> D over the second,
 * yielding F<C, D>.  Covers the both-sides mapping, the f-to-first / g-to-second
 * routing (shown with asymmetric functions), independent type changes on each
@@ -15,9 +15,13 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_bimap.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair
 // djinterp
 #include "bifunctor_tests.hpp"  // the suite's declarations
 
@@ -119,7 +123,9 @@ static
 bool tests_bimap_pair_result_type()
 {
     return std::is_same<
-        decltype(::djinterp::bimap(std::pair<int, int>(1, 2), DShowInt(), DRealInt())),
+        decltype(::djinterp::bimap(std::pair<int, int>(1, 2),
+                                   DShowInt(),
+                                   DRealInt())),
         std::pair<std::string, double> >::value;
 }
 
@@ -137,7 +143,9 @@ static
 bool tests_bimap_kv_both()
 {
     const ::djinterp::DKvPair<int, int> r =
-        ::djinterp::bimap(::djinterp::DKvPair<int, int>(3, 4), DDblInt(), DIncInt());
+        ::djinterp::bimap(::djinterp::DKvPair<int, int>(3, 4),
+                          DDblInt(),
+                          DIncInt());
 
     return ( (r.key == 6) &&
              (r.value == 5) );
@@ -153,7 +161,9 @@ static
 bool tests_bimap_kv_type_change()
 {
     const ::djinterp::DKvPair<std::string, double> r =
-        ::djinterp::bimap(::djinterp::DKvPair<int, int>(1, 2), DShowInt(), DRealInt());
+        ::djinterp::bimap(::djinterp::DKvPair<int, int>(1, 2),
+                          DShowInt(),
+                          DRealInt());
 
     return ( (r.key == "1") &&
              (r.value == 2.0) );
@@ -215,7 +225,7 @@ dt::DBlockSpec bifunctor_bimap_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 bimap";
+    block.name       = "2.1 bimap";
     block.descriptor =
         "map both parameters: routing, type changes, identity, forwarding";
 

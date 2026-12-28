@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            view_tests_adapters_basic.cpp
 *
-* Basic adapter view tests (section IV, part 1): the element-wise and prefix
+* Basic adapter view tests (section 4, part 1): the element-wise and prefix
 * adapters.
 *
 *   test_transform  - maps each element, including a type-changing map.
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_adapters_basic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/functional/free.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -66,8 +66,8 @@ TABLE OF CONTENTS
 #define DJINTERP_FUNCTIONAL_FREE_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's
-                            // floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER:
+                            // this header's floor
 
 
 // the free monad is built on std::variant and std::in_place_index, both

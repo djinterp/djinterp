@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_vector.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp [test]  traversable_tests_vector.cpp
 //   The std::vector instance - the one concrete traversable the header ships:
@@ -14,9 +14,9 @@
 //   into F<std::vector<B>>.
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
 #include <type_traits>  // std::is_same, std::declval
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "traversable_tests.hpp"  // the suite's declarations
 
@@ -288,9 +288,9 @@ bool tests_vector_traverse_second_effect()
 
 /*
 tests_vector_traverse_source_untouched
-  traverse builds a new structure inside the effect; the source vector is walked,
-  not consumed. (The append reducer threads its accumulator by value, so nothing
-  in the pipeline mutates the input.)
+  traverse builds a new structure inside the effect; the source vector is
+  walked, not consumed. (The append reducer threads its accumulator by value, so
+  nothing in the pipeline mutates the input.)
   Tests the following:
   - the source vector is unchanged after a successful traversal
   - and after a failed one
