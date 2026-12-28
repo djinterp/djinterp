@@ -269,6 +269,12 @@ bool tests_exclusive_mutex_lock_then_unlock();
 
 bool tests_exclusive_mutex_try_lock_when_free();
 
+bool tests_exclusive_mutex_refuses_its_holder();
+
+bool tests_relock_handler_is_installed_and_removed();
+
+bool tests_exclusive_mutex_refuses_its_holders_lock();
+
 bool tests_exclusive_mutex_is_not_copyable();
 
 bool tests_exclusive_mutex_is_not_movable();
