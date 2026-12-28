@@ -319,6 +319,8 @@ bool d_tests_test_suite_endings_capture(void);
 
 bool d_tests_test_suite_endings_hold(void);
 
+bool d_tests_test_suite_endings_dir(void);
+
 bool d_tests_test_suite_endings_fail(void);
 
 // 2.11   Leaks
@@ -825,6 +827,8 @@ dj_internal_tests_test_suite_endings_rows[] =
                 "a test's stdout and stderr, captured and compared"),
     D_TEST_CASE(d_tests_test_suite_endings_hold,
                 "exits and signals that are as asked, and their output"),
+    D_TEST_CASE(d_tests_test_suite_endings_dir,
+                "an ending's child writes in its test's directory"),
     D_TEST_CASE(d_tests_test_suite_endings_fail,
                 "endings that are not, and what each check says")
 };

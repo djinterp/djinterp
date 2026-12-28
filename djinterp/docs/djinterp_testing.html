@@ -2306,14 +2306,16 @@ passes its limit, names it on stderr, <code>[TIMEOUT]
 module/block/test ran 55 ms, over its 50 ms limit: the run ends</code>,
 and ends the process with <code>D_TEST_SUITE_EXIT_TIMEOUT</code>
 (3), so a CI job that hangs fails in time and says where. The
-<code>isolate</code> mode (built with <code>D_CFG_TEST_ISOLATE</code>,
-where <code>fork</code> exists) runs each test in a child process: its
-checks, notes, skips and a stop it asks for come back as if it had run
-in the parent; past its limit it is killed and fails, <code>timed out:
-killed at its 50 ms limit</code>; a crash fails it, <code>crashed:
-signal 6</code>; and the run goes on. Hooks run in the parent. Both
-faces share the watchdog, <code>dj_test_watchdog</code>, and the
-messages.</p>
+<code>isolate</code> mode (built with <code>D_CFG_TEST_ISOLATE</code>)
+runs each test in a child process of its own, a fork where the system
+has one, or the program run again for the test (12.32), as on Windows:
+its checks, notes, skips and a stop it asks for come back as if it had
+run in the parent; past its limit it is killed and fails, <code>timed
+out: killed at its 50 ms limit</code>; a crash fails it,
+<code>crashed: signal 6</code>, on Windows by its exception's name,
+<code>crashed: an access violation (exception 0xC0000005)</code>; and
+the run goes on. Hooks run in the parent. Both faces share the
+watchdog, <code>dj_test_watchdog</code>, and the messages.</p>
 <p><strong>Hooks.</strong> A block spec's <code>setup</code> runs as
 the block opens, <code>before_each</code> and <code>after_each</code>
 around each of its tests, and <code>teardown</code> as it closes; a
@@ -4167,37 +4169,51 @@ the tag works as in C; the face's runner ends a test's faults as its body
 ends, its notes in the test's report.</p>
 <h3 id="1232-a-tests-child">12.32 A test's child</h3>
 <p>A test's child is the process an ending check runs its expression in
-(12.9): a fork of the run where the system has fork, or the program run
-again as far as the check (<code>test_child.h</code>, which
-<code>test_suite.h</code> includes). Windows has no fork, so its child
-is always the program run again; elsewhere fork is the default, and
-<code>--child=exec</code> (the option <code>child</code>,
-<code>D_CFG_TEST_CHILD</code> 1) runs the program again there too, a
-child with none of the run's threads or state. A test isolated by
-<code>--timeout-mode=isolate</code> runs in a fork, where the system
-has one.</p>
+(12.9), and the isolate mode its test (12.8): a fork of the run where
+the system has fork, or the program run again for the test
+(<code>test_child.h</code>, which <code>test_suite.h</code> includes).
+Windows has no fork, so its child is always the program run again;
+elsewhere fork is the default, and <code>--child=exec</code> (the option
+<code>child</code>, <code>D_CFG_TEST_CHILD</code> 1) runs the program
+again there too, a child with none of the run's threads or state.</p>
 <p><strong>The program run again.</strong> It is the same program with
 the same arguments, which a runner keeps
 (<code>d_test_run_modules</code>, <code>run_argv</code>, or
 <code>d_test_child_args</code> for a runner of another's). A variable
 tells it what it is for: the path of the test the run began with,
-<code>module/block/test</code>, and which ending check under it, counted
-in the order the test reaches them, inner suites' and nested tests'
-among them. It runs that test alone, quietly, with no report, file or
-list of its own, as one job with no retries, watch or limit; passes the
-checks before its own by, each giving the verdict and the output the
-parent's had, so the test goes on as it did there; and runs its own
-check's expression, telling the parent on a pipe how it went, its
-output in the parent's files. A test must take the same way there: one
-whose way depends on the time, on chance or on being run again
+<code>module/block/test</code>, and which of its children it is for:
+the ending checks and isolated tests under that test, counted in the
+order the test reaches them, inner suites' and nested tests' among
+them. It runs that test alone, quietly, with no report, file or list of
+its own, as one job with no retries, watch or limit; passes the events
+before its own by as the parent had them, each ending check giving the
+verdict and the output the parent's had and each isolated test its
+results, or running here where the parent's child ran it, so the test
+goes on as it did there; and runs its own: an ending check's
+expression, telling the parent on a pipe how it went, its output in the
+parent's files; or an isolated test, sending what it recorded on the
+pipe, as a fork's child does, its output where the run writes. A test
+must take the same way there, its code before the event running again:
+one whose way depends on the time, on chance or on being run again
 (<code>d_test_child_again</code>) may not reach the check, which then
 fails: <code>the program run again did not reach this check: its test
 went another way there</code>. A test of an imperative suite has no path
-to be found by, and its ending checks are not checked (12.9).</p>
+to be found by: its ending checks are not checked (12.9), and its
+isolated tests run in place.</p>
+<p><strong>Its directories.</strong> The program run again takes the
+run's directory and the numbers of the scopes open as its test began (a
+test's scope, 12.9), so the test's directory, and each its scopes make
+after, is the one the parent's has: what the child writes in its
+test's directory, or an outer test's, the parent finds there, as a
+fork's child's; and the directory of an isolated test that crashed is
+removed, or kept, by the parent, by its name, as a fork's is. It
+removes only the directories it made itself, never the run's, and
+leaves the parent's alone however it ends.</p>
 <p><strong>On Windows.</strong> DTest starts the child itself
 (<code>CreateProcessW</code> on the program's own file, its handles
 passed alone), in a job object, so the test's own children end with it,
-and with no error dialog to wait on. A crash ends it with its structured
+an isolated test's past its limit too, and with no error dialog to wait
+on. A crash ends it with its structured
 exception's code, which the check names as POSIX's signal is named
 (<code>d_test_exception_name</code>): <code>D_TEST_EXPECT_SIGNAL</code>'s
 signals match their exceptions
@@ -4228,7 +4244,9 @@ passes by.</p>
 <p><strong>The C++ face.</strong> The option is <code>child</code>, read
 by <code>run_child</code>; the face's runner keeps the arguments, finds
 the test by its path, and runs a child's run as the C face's does, with
-no document, route or report of its own.</p>
+no document, route or report of its own; its isolated tests take their
+turns through <code>d_test_child_isolate_turn</code> and its kin, which
+a runner of another's uses too.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4767,8 +4785,16 @@ Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27:
 <code>_EXEC</code>, <code>D_TEST_ENDS_EXCEPTION</code>,
 <code>d_test_child_how</code>, <code>_can_exec</code>,
 <code>_again</code>, <code>_isolates</code>, <code>_prepare</code>,
-<code>_args</code>, <code>_target</code>, <code>_top_begin</code>
-and <code>_top_end</code>, <code>d_test_exception_name</code> and
+<code>_args</code>, <code>_target</code>, <code>_top_begin</code> and
+<code>_top_end</code>;
+<code>D_TEST_CHILD_TURN_FORK</code>, <code>_EXEC</code>,
+<code>_MINE</code>, <code>_SKIP</code> and <code>_HERE</code>,
+<code>d_test_child_isolate_turn</code>, <code>_isolate_given</code>,
+<code>_isolate_note</code>, <code>_isolate_mine</code> and
+<code>_isolate_start</code>,
+<code>d_test_child_tell</code> and <code>_send</code>, and on Windows
+<code>d_test_child_collect</code>, <code>_kill</code> and
+<code>_wait</code>; <code>d_test_exception_name</code> and
 <code>_signal</code>, and
 <code>D_TEST_EXPECT_EXCEPTION_CODE</code>, <code>_REQUIRE_</code> and
 <code>_CHECK_</code>; <code>D_TEST_LEAK_CRT</code>; and the options'

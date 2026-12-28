@@ -6,15 +6,17 @@
 * and isolation, which runs each test in a child process, killed at its
 * limit.
 *   They compile only with D_CFG_TEST_TIMEOUT_WATCHDOG and D_CFG_TEST_ISOLATE,
-* so the suite has a leaf of its own that sets them, where fork exists;
-* built without one, its tests skip.
+* so the suite has a leaf of its own that sets them; built without one, its
+* tests skip. Isolation runs a test in a fork, or in the program run again
+* for it (test_child.h), as on Windows, where the watchdog's cases, which
+* meet it in a fork, skip.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

@@ -303,7 +303,8 @@
     #include <sys/wait.h>  // waitpid, WIFEXITED, WIFSIGNALED
     #include <unistd.h>    // fork, pipe, read, write, close, _exit
 #endif  // !_WIN32
-#if ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS )
+#if ( ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS ) &&               \
+      !defined(_WIN32) )
     // std
     #include <poll.h>      // poll
     #include <signal.h>    // kill, SIGKILL, sigaction, SIGPIPE
@@ -699,6 +700,8 @@ static bool d_internal_test_child_send(intptr_t,
                                        const void*,
                                        size_t);
 static void d_internal_test_child_at_exit(void);
+static void d_internal_test_child_unreached(void);
+static void d_internal_test_child_run_begins(void);
 #if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
 static bool d_internal_test_child_ending_start(FILE*,
                                                FILE*,
@@ -710,6 +713,32 @@ static bool d_internal_test_child_ending_start(FILE*,
 static unsigned long d_internal_test_child_reap(intptr_t,
                                                 intptr_t);
 #endif  // _WIN32
+#if D_TEST_SUITE_HAS_ISOLATE
+// a child's message, as section 4 builds it
+struct dj_test_suite_writer;
+
+static int      d_internal_test_child_isolate_turn(void);
+static bool     d_internal_test_child_isolate_skipped(struct dj_test_suite*,
+                                                      const struct
+                                                      dj_test_case_spec*);
+static void     d_internal_test_child_isolate_note(bool,
+                                                   bool,
+                                                   const char*,
+                                                   const char*,
+                                                   size_t);
+static bool     d_internal_test_child_isolate_start(intptr_t*,
+                                                    intptr_t*,
+                                                    intptr_t*);
+static intptr_t d_internal_test_child_tell(void);
+#if defined(_WIN32)
+static bool     d_internal_test_child_collect(intptr_t,
+                                              unsigned long,
+                                              uint64_t,
+                                              struct dj_test_suite_writer*);
+static void     d_internal_test_child_kill(intptr_t,
+                                           intptr_t);
+#endif  // _WIN32
+#endif  // D_TEST_SUITE_HAS_ISOLATE
 
 // D_INTERNAL_TEST_SUITE_PER_THREAD
 //   macro: what makes a variable each thread's own where worker threads run a
@@ -4230,10 +4259,11 @@ d_test_suite_new(void)
     d_test_suite_options_init(&suite->options);
 
     // the program run again: a suite made outside its test runs as a
-    // child's (section 31)
+    // child's, and a run's scopes begin with its own (section 31)
     (void)d_test_child_prepare(0,
                                NULL,
                                &suite->options);
+    d_internal_test_child_run_begins();
     d_test_progress_begin(&suite->progress,
                           &suite->options);
 
@@ -6301,7 +6331,7 @@ d_internal_test_suite_refuse(
         d_internal_test_suite_out_printf(
             &usage,
             "%s: '%s' is not built here: it needs "
-            "D_CFG_TEST_ISOLATE 1, where fork exists\n",
+            "D_CFG_TEST_ISOLATE 1\n",
             program,
             _arg);
     }
@@ -7717,9 +7747,8 @@ d_test_suite_set_check_sink(
 
 #if ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS )
 #if !defined(_WIN32)
-    // isolation and a run's workers are fork's, so never Windows':
-    // D_TEST_SUITE_HAS_ISOLATE and D_TEST_SUITE_HAS_JOBS say so, and this
-    // says it again where check_crt_calls reads it
+    // a run's workers are fork's, and isolation's forks; this says
+    // so where check_crt_calls reads it
 
     /**
      * @brief Writes all of a buffer to a descriptor.
@@ -7763,13 +7792,19 @@ d_test_suite_set_check_sink(
         return true;
     }
 
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS
+
 #if D_TEST_SUITE_HAS_ISOLATE
+    // isolation: the child's side and its message, on every system
+
     /**
      * @brief The child's side: runs the test, then sends what it recorded.
      *
      * @param[in,out] _suite    the suite, as the fork copied it.
      * @param[in]     _case     the row.
-     * @param[in]     _fd       the pipe's writing end.
+     * @param[in]     _tell     the pipe's writing end: a descriptor, or a
+     *                          HANDLE on Windows.
      * @param[in]     _records  how many records the suite held at the fork.
      */
     static
@@ -7777,7 +7812,7 @@ d_test_suite_set_check_sink(
     d_internal_test_suite_child(
         struct dj_test_suite*           _suite,
         const struct dj_test_case_spec* _case,
-        int                             _fd,
+        intptr_t                        _tell,
         size_t                          _records
     )
     {
@@ -7842,9 +7877,9 @@ d_test_suite_set_check_sink(
 
         // the message, whole, or nothing: the parent then says so
         if ( (!out.failed) &&
-             (d_internal_test_suite_write_all(_fd,
-                                              out.text,
-                                              out.length)) )
+             (d_internal_test_child_send(_tell,
+                                         out.text,
+                                         out.length)) )
         {
             _exit(0);
         }
@@ -7960,6 +7995,125 @@ d_test_suite_set_check_sink(
 
         return (header[1] != 0);
     }
+
+    /**
+     * @brief Takes an isolated child's message, which ended in time and did
+     *        not crash, and notes what came of it for a child run again
+     *        after it (section 31).
+     *
+     * @param[in,out] _suite  the suite, with the test open.
+     * @param[in,out] _in     the child's message, which this frees.
+     * @return what the test function returned; `true` after a failure this
+     *         function counted itself.
+     */
+    static
+    bool
+    d_internal_test_suite_reaped(
+        struct dj_test_suite*        _suite,
+        struct dj_test_suite_writer* _in
+    )
+    {
+        static const char lost[] =
+            "the test's child process ended without its results";
+        bool       whole    = false;
+        const bool returned = (_in->failed)
+                                  ? false
+                                  : d_internal_test_suite_apply_child(
+                                        _suite,
+                                        _in->text,
+                                        _in->length,
+                                        &whole);
+
+        // a message lost on the way fails the test
+        if (!whole)
+        {
+            free(_in->text);
+            (void)d_internal_test_suite_count(_suite,
+                                              false,
+                                              lost,
+                                              NULL,
+                                              NULL,
+                                              0);
+            d_internal_test_child_isolate_note(false,
+                                               true,
+                                               lost,
+                                               NULL,
+                                               0u);
+
+            return true;
+        }
+
+        d_internal_test_child_isolate_note(false,
+                                           returned,
+                                           NULL,
+                                           _in->text,
+                                           _in->length);
+        free(_in->text);
+
+        return returned;
+    }
+
+    /**
+     * @brief Fails the open test for how its child ended, a crash or its
+     *        limit, and notes it so.
+     *
+     * @param[in,out] _suite  the suite, with the test open.
+     * @param[in]     _text   the failure.
+     * @param[in,out] _in     what the child sent, which this frees.
+     * @return `true`, the failure counted.
+     */
+    static
+    bool
+    d_internal_test_suite_lost(
+        struct dj_test_suite*        _suite,
+        const char*                  _text,
+        struct dj_test_suite_writer* _in
+    )
+    {
+        free(_in->text);
+        (void)d_internal_test_suite_count(_suite,
+                                          false,
+                                          _text,
+                                          NULL,
+                                          NULL,
+                                          0);
+        d_internal_test_child_isolate_note(false,
+                                           true,
+                                           _text,
+                                           NULL,
+                                           0u);
+
+        return true;
+    }
+
+    /**
+     * @brief Runs an isolated test here, where no child can be had, and
+     *        notes it so.
+     *
+     * @param[in,out] _suite  the suite, with the test open.
+     * @param[in]     _case   the row.
+     * @return what the test function returned.
+     */
+    static
+    bool
+    d_internal_test_suite_isolate_here(
+        struct dj_test_suite*           _suite,
+        const struct dj_test_case_spec* _case
+    )
+    {
+        // noted first, for a child run again from inside it
+        d_internal_test_child_isolate_note(true,
+                                           true,
+                                           NULL,
+                                           NULL,
+                                           0u);
+
+        return d_internal_test_suite_cases(_suite,
+                                           _case);
+    }
+
+#if !defined(_WIN32)
+    // POSIX's waits, and its fork
 
     /**
      * @brief Reads a child's message until the child closes its end or the
@@ -8080,47 +8234,54 @@ d_test_suite_set_check_sink(
                            sizeof(text),
                            "crashed: signal %d",
                            WTERMSIG(status));
-            (void)d_internal_test_suite_count(_suite,
-                                              false,
+
+            return d_internal_test_suite_lost(_suite,
                                               text,
-                                              NULL,
-                                              NULL,
-                                              0);
-            free(_in->text);
-
-            return true;
+                                              _in);
         }
 
-        bool       whole    = false;
-        const bool returned = (_in->failed)
-                                  ? false
-                                  : d_internal_test_suite_apply_child(
-                                        _suite,
-                                        _in->text,
-                                        _in->length,
-                                        &whole);
-
-        free(_in->text);
-
-        // a message lost on the way fails the test
-        if (!whole)
-        {
-            (void)d_internal_test_suite_count(_suite,
-                                              false,
-                                              "the test's child process "
-                                              "ended without its results",
-                                              NULL,
-                                              NULL,
-                                              0);
-
-            return true;
-        }
-
-        return returned;
+        return d_internal_test_suite_reaped(_suite,
+                                            _in);
     }
 
     /**
-     * @brief Runs a spec test in a child process, held to its limit.
+     * @brief Ends a child past its limit, and fails the test so.
+     *
+     * @param[in,out] _suite  the suite, with the test open.
+     * @param[in]     _child  the child.
+     * @param[in]     _limit  the limit, in milliseconds.
+     * @param[in,out] _in     what it sent, which this frees.
+     * @return `true`, the failure counted.
+     */
+    static
+    bool
+    d_internal_test_suite_timed_out(
+        struct dj_test_suite*        _suite,
+        pid_t                        _child,
+        unsigned long                _limit,
+        struct dj_test_suite_writer* _in
+    )
+    {
+        int  status   = 0;
+        char text[96] = {0};
+
+        (void)kill(_child,
+                   SIGKILL);
+        (void)waitpid(_child,
+                      &status,
+                      0);
+        (void)snprintf(text,
+                       sizeof(text),
+                       "timed out: killed at its %lu ms limit",
+                       _limit);
+
+        return d_internal_test_suite_lost(_suite,
+                                          text,
+                                          _in);
+    }
+
+    /**
+     * @brief Runs a spec test in a forked child process, held to its limit.
      *
      * @param[in,out] _suite  the suite, with the test open.
      * @param[in]     _case   the row.
@@ -8130,7 +8291,7 @@ d_test_suite_set_check_sink(
      */
     static
     bool
-    d_internal_test_suite_isolate(
+    d_internal_test_suite_isolate_fork(
         struct dj_test_suite*           _suite,
         const struct dj_test_case_spec* _case
     )
@@ -8146,11 +8307,11 @@ d_test_suite_set_check_sink(
         (void)d_test_scope_before_fork();
         fflush(NULL);
 
-        // no pipe, or no child: the test runs here
+        // no pipe: the test runs here
         if (pipe(fds) != 0)
         {
-            return d_internal_test_suite_cases(_suite,
-                                               _case);
+            return d_internal_test_suite_isolate_here(_suite,
+                                                      _case);
         }
 
         const pid_t child = fork();
@@ -8161,17 +8322,23 @@ d_test_suite_set_check_sink(
             close(fds[0]);
             close(fds[1]);
 
-            return d_internal_test_suite_cases(_suite,
-                                               _case);
+            return d_internal_test_suite_isolate_here(_suite,
+                                                      _case);
         }
 
-        // the child runs the test and sends what it recorded
+        // the child runs the test and sends what it recorded; a child run
+        // again from inside it runs it there too
         if (child == 0)
         {
             close(fds[0]);
+            d_internal_test_child_isolate_note(true,
+                                               true,
+                                               NULL,
+                                               NULL,
+                                               0u);
             d_internal_test_suite_child(_suite,
                                         _case,
-                                        fds[1],
+                                        (intptr_t)fds[1],
                                         _suite->record_count);
         }
 
@@ -8184,40 +8351,228 @@ d_test_suite_set_check_sink(
 
         close(fds[0]);
 
-        // in time: the child's verdict
-        if (!timeout)
+        // in time: the child's verdict; past its limit, killed and failed
+        return (timeout)
+                   ? d_internal_test_suite_timed_out(_suite,
+                                                     child,
+                                                     limit,
+                                                     &in)
+                   : d_internal_test_suite_reap(_suite,
+                                                child,
+                                                &in);
+    }
+#endif  // !defined(_WIN32)
+
+#if defined(_WIN32)
+    /**
+     * @brief Waits for a child on Windows that ended in time and takes its
+     *        verdict: a structured exception, by its name, a lost message, or
+     *        what its test returned.
+     *
+     * @param[in,out] _suite    the suite, with the test open.
+     * @param[in]     _process  the child.
+     * @param[in]     _job      its job.
+     * @param[in,out] _in       the child's message, which this frees.
+     * @return what the test function returned; `true` after a failure this
+     *         function counted itself.
+     */
+    static
+    bool
+    d_internal_test_suite_reap_code(
+        struct dj_test_suite*        _suite,
+        intptr_t                     _process,
+        intptr_t                     _job,
+        struct dj_test_suite_writer* _in
+    )
+    {
+        const unsigned long code = d_internal_test_child_reap(_process,
+                                                              _job);
+        const char* const   name = d_test_exception_name(code);
+        char                text[128] = {0};
+
+        // an abort its child told: SIGABRT, as POSIX has it
+        if ( (code == 3ul)        &&
+             (!_in->failed)       &&
+             (_in->length == 8u)  &&
+             (memcmp(_in->text,
+                     D_INTERNAL_TEST_CHILD_ABORTED,
+                     8u) == 0) )
         {
-            return d_internal_test_suite_reap(_suite,
-                                              child,
+            (void)snprintf(text,
+                           sizeof(text),
+                           "crashed: signal %d (abort)",
+                           SIGABRT);
+
+            return d_internal_test_suite_lost(_suite,
+                                              text,
+                                              _in);
+        }
+
+        // a crash fails the test; the run goes on
+        if ( (name) ||
+             (code >= 0xC0000000ul) )
+        {
+            (void)snprintf(text,
+                           sizeof(text),
+                           "crashed: %s (exception 0x%08lX)",
+                           (name) ? name : "an exception",
+                           code);
+
+            return d_internal_test_suite_lost(_suite,
+                                              text,
+                                              _in);
+        }
+
+        return d_internal_test_suite_reaped(_suite,
+                                            _in);
+    }
+#endif  // _WIN32
+
+    /**
+     * @brief Runs a spec test in the program run again for it, held to its
+     *        limit (section 31): Windows' only way, and POSIX's by
+     *        --child=exec.
+     *
+     * @param[in,out] _suite  the suite, with the test open.
+     * @param[in]     _case   the row.
+     * @return what the test function returned; `true` after a failure this
+     *         function counted itself.
+     */
+    static
+    bool
+    d_internal_test_suite_isolate_exec(
+        struct dj_test_suite*           _suite,
+        const struct dj_test_case_spec* _case
+    )
+    {
+        const size_t                index   = _suite->open_test;
+        const unsigned long         limit   = _suite->nodes[index].limit_ms;
+        const uint64_t              started = (uint64_t)d_test_clock_real_ns();
+        struct dj_test_suite_writer in      = { NULL, 0, 0, false };
+        intptr_t                    process = -1;
+        intptr_t                    job     = -1;
+        intptr_t                    said    = -1;
+
+        // the run's directory first, as for a fork (test_scope.h)
+        (void)d_test_scope_before_fork();
+        (void)fflush(NULL);
+
+        // not started: the test runs here
+        if (!d_internal_test_child_isolate_start(&process,
+                                                 &job,
+                                                 &said))
+        {
+            return d_internal_test_suite_isolate_here(_suite,
+                                                      _case);
+        }
+
+#if defined(_WIN32)
+        const bool timeout = d_internal_test_child_collect(said,
+                                                           limit,
+                                                           started,
+                                                           &in);
+
+        (void)CloseHandle((HANDLE)said);
+
+        // past its limit: ended, its children with it, and failed so
+        if (timeout)
+        {
+            char text[96] = {0};
+
+            d_internal_test_child_kill(process,
+                                       job);
+            (void)d_internal_test_child_reap(process,
+                                             job);
+            (void)snprintf(text,
+                           sizeof(text),
+                           "timed out: killed at its %lu ms limit",
+                           limit);
+
+            return d_internal_test_suite_lost(_suite,
+                                              text,
                                               &in);
         }
 
-        // past its limit: killed, and failed as timed out
-        int  status   = 0;
-        char text[96] = {0};
+        return d_internal_test_suite_reap_code(_suite,
+                                               process,
+                                               job,
+                                               &in);
+#else
+        const bool timeout = d_internal_test_suite_collect((int)said,
+                                                           limit,
+                                                           started,
+                                                           &in);
 
-        (void)kill(child,
-                   SIGKILL);
-        (void)waitpid(child,
-                      &status,
-                      0);
-        (void)snprintf(text,
-                       sizeof(text),
-                       "timed out: killed at its %lu ms limit",
-                       limit);
-        (void)d_internal_test_suite_count(_suite,
-                                          false,
-                                          text,
-                                          NULL,
-                                          NULL,
-                                          0);
-        free(in.text);
+        (void)close((int)said);
+        (void)job;
 
-        return true;
+        return (timeout)
+                   ? d_internal_test_suite_timed_out(_suite,
+                                                     (pid_t)process,
+                                                     limit,
+                                                     &in)
+                   : d_internal_test_suite_reap(_suite,
+                                                (pid_t)process,
+                                                &in);
+#endif  // _WIN32
+    }
+
+    /**
+     * @brief Runs a spec test in a child process of its own, held to its
+     *        limit: a fork, or the program run again for it (section 31);
+     *        in the program run again for a later event, passed by as the
+     *        parent had it, or run there as the child it was run for.
+     *
+     * @param[in,out] _suite  the suite, with the test open.
+     * @param[in]     _case   the row.
+     * @return what the test function returned; `true` after a failure this
+     *         function counted itself (a time out, a crash, a lost message),
+     *         so the caller adds nothing.
+     */
+    static
+    bool
+    d_internal_test_suite_isolate(
+        struct dj_test_suite*           _suite,
+        const struct dj_test_case_spec* _case
+    )
+    {
+        const int turn = d_internal_test_child_isolate_turn();
+
+        // the program run again: an isolated test before its own
+        if (turn == D_INTERNAL_TEST_CHILD_SKIP)
+        {
+            return d_internal_test_child_isolate_skipped(_suite,
+                                                         _case);
+        }
+
+        // the program run again for this one: it runs it, sends what it
+        // recorded, and ends
+        if (turn == D_INTERNAL_TEST_CHILD_MINE)
+        {
+            d_test_child_isolate_mine();
+            d_internal_test_suite_child(_suite,
+                                        _case,
+                                        d_internal_test_child_tell(),
+                                        _suite->record_count);
+        }
+
+#if !defined(_WIN32)
+        // a fork
+        if (turn == D_INTERNAL_TEST_CHILD_FORK)
+        {
+            return d_internal_test_suite_isolate_fork(_suite,
+                                                      _case);
+        }
+#endif  // !defined(_WIN32)
+
+        // the program run again for it, or here where it cannot be found
+        return (turn == D_INTERNAL_TEST_CHILD_EXEC)
+                   ? d_internal_test_suite_isolate_exec(_suite,
+                                                        _case)
+                   : d_internal_test_suite_isolate_here(_suite,
+                                                        _case);
     }
 #endif  // D_TEST_SUITE_HAS_ISOLATE
-#endif  // !defined(_WIN32)
-#endif  // D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS
 
 /**
  * @brief Runs one attempt of a spec test, the open test: once, or again
@@ -8257,12 +8612,11 @@ d_internal_test_suite_attempt(
     dj_internal_test_suite_current = _suite;
     dj_internal_test_suite_sink    = NULL;
 
-    // the test, here or in a child process; here in a child run again for an
-    // ending, whose ending is the test's own
+    // the test, here or in a child process of its own (section 31 says
+    // which)
     const bool returned =
 #if D_TEST_SUITE_HAS_ISOLATE
-        ( (_suite->options.timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE) &&
-          (d_test_child_isolates()) )
+        (_suite->options.timeout_mode == D_TEST_SUITE_TIMEOUT_ISOLATE)
             ? d_internal_test_suite_isolate(_suite,
                                             _case)
             : d_internal_test_suite_cases(_suite,
@@ -17342,13 +17696,15 @@ struct dj_internal_test_scope_frame
     size_t mark;    // the changes below it are an outer scope's
     size_t number;  // its directory's name in the run's
     char*  dir;     // its directory, once made; or NULL
+    bool   made;    // this process made it, not a parent before it
 };
 
 // dj_internal_test_scope
 //   variable: the scopes open and their changes, the run's directory once
 // made, and the number the next scope takes; each thread's own where worker
 // threads run a run's jobs, a worker thread's directory being its own in the
-// run's.
+// run's. A child run again is given its parent's run directory and the
+// numbers of the scopes its parent had open (section 31).
 static D_INTERNAL_TEST_SUITE_PER_THREAD struct
 {
     struct dj_internal_test_scope_change* changes;   // every change, in order
@@ -17361,7 +17717,12 @@ static D_INTERNAL_TEST_SUITE_PER_THREAD struct
     char*                                 base;      // the run's directory
     bool                                  kept;      // whether one was kept
     char*                                 named;     // a kept path, given back
-} dj_internal_test_scope = { NULL, 0, 0, NULL, 0, 0, 0, NULL, false, NULL };
+    bool                                  given;     // the base is a parent's
+    size_t*                               numbers;   // the parent's open
+                                                     // scopes' numbers
+    size_t                                numbered;  // how many
+} dj_internal_test_scope =
+    { NULL, 0, 0, NULL, 0, 0, 0, NULL, false, NULL, false, NULL, 0 };
 
 /**
  * @brief Copies a string for the scope to own.
@@ -17600,7 +17961,8 @@ d_internal_test_scope_base(void)
         if (d_dir_create(path,
                          0700u) == 0)
         {
-            dj_internal_test_scope.base = d_internal_test_scope_strdup(path);
+            dj_internal_test_scope.base  = d_internal_test_scope_strdup(path);
+            dj_internal_test_scope.given = false;
 
             // a directory made that cannot be named is removed again
             if (!dj_internal_test_scope.base)
@@ -17683,6 +18045,14 @@ d_internal_test_scope_end_dir(
     free(_frame->dir);
     _frame->dir = NULL;
 
+    // in a child run again, a directory it did not make is its parent's,
+    // which ends it (section 31)
+    if ( (dj_internal_test_scope.given) &&
+         (!_frame->made) )
+    {
+        return false;
+    }
+
     // the directory, by its name: a child process may have made it
     if ( (d_internal_test_scope_dir_path(_frame,
                                          path,
@@ -17736,13 +18106,67 @@ d_test_scope_open(void)
     struct dj_internal_test_scope_frame* const frame =
         &dj_internal_test_scope.frames[dj_internal_test_scope.depth];
 
-    dj_internal_test_scope.number++;
+    // a child run again numbers the scopes its parent had open as the
+    // parent did, and the ones after from there (section 31)
+    if (dj_internal_test_scope.depth < dj_internal_test_scope.numbered)
+    {
+        dj_internal_test_scope.number =
+            dj_internal_test_scope.numbers[dj_internal_test_scope.depth];
+    }
+    else
+    {
+        dj_internal_test_scope.number++;
+    }
+
     frame->mark   = dj_internal_test_scope.count;
     frame->number = dj_internal_test_scope.number;
     frame->dir    = NULL;
+    frame->made   = false;
 
     return dj_internal_test_scope.depth++;
 }
+
+#if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
+/**
+ * @brief A child run again takes its parent's run directory and the numbers
+ *        of the scopes its parent had open as the test began, so the test's
+ *        directories are the parent's, as a fork's are (section 31).
+ *
+ * @param[in] _base     the parent's run directory, which this owns after.
+ * @param[in] _numbers  the numbers, the outermost first, which this owns
+ *                      after; may be `NULL`.
+ * @param[in] _count    how many.
+ *
+ * Taken only before any scope is open or a directory made; otherwise both
+ * are freed, and the child keeps its own.
+ */
+static
+void
+d_internal_test_scope_adopt(
+    char*   _base,
+    size_t* _numbers,
+    size_t  _count
+)
+{
+    // too late, or nothing given
+    if ( (!_base)                       ||
+         (dj_internal_test_scope.base)  ||
+         (dj_internal_test_scope.depth != 0u) )
+    {
+        free(_base);
+        free(_numbers);
+
+        return;
+    }
+
+    dj_internal_test_scope.base     = _base;
+    dj_internal_test_scope.given    = true;
+    dj_internal_test_scope.numbers  = _numbers;
+    dj_internal_test_scope.numbered = (_numbers) ? _count : 0u;
+
+    return;
+}
+#endif  // the program can be run again
 
 /*
 d_test_scope_close
@@ -17784,10 +18208,12 @@ d_test_scope_close(
     }
 
     // the outermost closed: the run's directory goes, unless one is kept in
-    // it; then it goes only if what was kept has gone already
+    // it; then it goes only if what was kept has gone already; a parent's is
+    // left to the parent
     if (dj_internal_test_scope.depth == 0u)
     {
-        if (dj_internal_test_scope.base)
+        if ( (dj_internal_test_scope.base) &&
+             (!dj_internal_test_scope.given) )
         {
             (void)( (dj_internal_test_scope.kept)
                         ? d_dir_remove(dj_internal_test_scope.base)
@@ -17795,8 +18221,12 @@ d_test_scope_close(
         }
 
         free(dj_internal_test_scope.base);
-        dj_internal_test_scope.base = NULL;
-        dj_internal_test_scope.kept = false;
+        free(dj_internal_test_scope.numbers);
+        dj_internal_test_scope.base     = NULL;
+        dj_internal_test_scope.kept     = false;
+        dj_internal_test_scope.given    = false;
+        dj_internal_test_scope.numbers  = NULL;
+        dj_internal_test_scope.numbered = 0u;
     }
 
     return (kept) ? dj_internal_test_scope.named : NULL;
@@ -18055,8 +18485,10 @@ d_test_scope_thread_end(void)
                                  D_TEST_SUITE_KEEP_TEMP_NEVER);
     }
 
-    // a directory with nothing open goes, unless it holds one kept
-    if (dj_internal_test_scope.base)
+    // a directory with nothing open goes, unless it holds one kept; a
+    // parent's is left to the parent
+    if ( (dj_internal_test_scope.base) &&
+         (!dj_internal_test_scope.given) )
     {
         (void)( (dj_internal_test_scope.kept)
                     ? d_dir_remove(dj_internal_test_scope.base)
@@ -18067,6 +18499,7 @@ d_test_scope_thread_end(void)
     free(dj_internal_test_scope.frames);
     free(dj_internal_test_scope.base);
     free(dj_internal_test_scope.named);
+    free(dj_internal_test_scope.numbers);
     memset(&dj_internal_test_scope,
            0,
            sizeof(dj_internal_test_scope));
@@ -18141,10 +18574,16 @@ d_internal_test_temp_dir_in(void)
             return NULL;
         }
 
-        // made, or there already
-        if ( (d_dir_create(path,
-                           0700u) == 0) ||
-             (errno == EEXIST) )
+        // made here, or there already: a parent's, in a child run again
+        if (d_dir_create(path,
+                         0700u) == 0)
+        {
+            frame->made = true;
+
+            break;
+        }
+
+        if (errno == EEXIST)
         {
             break;
         }
@@ -19233,12 +19672,17 @@ d_test_ending_check(
 {
     char text[1024] = {0};
 
-    // a check the program run again passes by, as the parent had it
+    // a check the program run again passes by, as the parent had it; noted
+    // again, for a child it starts in turn
     if (dj_internal_test_ending.skip)
     {
         dj_internal_test_ending.skip = false;
 
-        return d_internal_test_child_ending_skipped();
+        const bool held = d_internal_test_child_ending_skipped();
+
+        d_internal_test_child_ending_note(held);
+
+        return held;
     }
 
     d_internal_test_ending_text(text,
@@ -37685,10 +38129,11 @@ d_test_exception_signal(
     return (found) ? found->signal : 0;
 }
 
-// D_INTERNAL_TEST_CHILD_ENDING
-//   constant: what the program run again is for, the first letter of its
-// variable's value: an ending check's expression.
-#define D_INTERNAL_TEST_CHILD_ENDING 'E'
+// D_INTERNAL_TEST_CHILD_ENDING, D_INTERNAL_TEST_CHILD_ISOLATE
+//   constants: what the program run again is for, the first letter of its
+// variable's value: an ending check's expression, or an isolated test.
+#define D_INTERNAL_TEST_CHILD_ENDING  'E'
+#define D_INTERNAL_TEST_CHILD_ISOLATE 'I'
 
 // dj_internal_test_child_argc, dj_internal_test_child_argv
 //   variables: the program's arguments, as a runner was given them, which a
@@ -37731,14 +38176,19 @@ static char** dj_internal_test_child_start_env = NULL;
 #endif  // the platform
 
 // dj_internal_test_child_past
-//   struct: what one ending check gave: its verdict, and its child's output,
-// which d_test_ending_output gives after it.
+//   struct: what one of a test's children gave: an ending check's verdict
+// and its child's output, which d_test_ending_output gives after it; or an
+// isolated test's result, its message or its failure.
 struct dj_internal_test_child_past
 {
-    bool   held;
-    char*  out;         // owned; may be NULL
+    char   kind;        // D_INTERNAL_TEST_CHILD_ENDING or _ISOLATE
+    bool   held;        // an ending's verdict; what an isolated test returned
+    bool   here;        // an isolated test the run ran in its own process
+    char*  out;         // an ending's output, or an isolated test's message;
+                        // owned; may be NULL
     size_t out_length;
-    char*  err;         // owned; may be NULL
+    char*  err;         // an ending's error output, or an isolated test's
+                        // failure; owned; may be NULL
     size_t err_length;
 };
 
@@ -37749,30 +38199,39 @@ static struct
 {
     bool     read;     // the environment was read
     bool     again;    // this process is a child run again
-    char     kind;     // D_INTERNAL_TEST_CHILD_ENDING
+    char     kind;     // D_INTERNAL_TEST_CHILD_ENDING or _ISOLATE
     intptr_t tell;     // the pipe's writing end: a descriptor or a HANDLE
     intptr_t out;      // an ending's output file, the same
     intptr_t err;      // its error file
     intptr_t given;    // the file of what the checks before its own gave
-    unsigned ordinal;  // which ending check under its path
+    unsigned ordinal;  // which event, an ending check or an isolated test,
+                       // under its path
     char*    path;     // the test the run began with, module/block/name
     bool     reached;  // what it was run for was reached
 } dj_internal_test_child_self =
     { false, false, 0, -1, -1, -1, -1, 0u, NULL, false };
 
 // dj_internal_test_child_top
-//   variable: the thread's test the run itself began, under which ending
-// checks are counted; each thread's own where worker threads run tests side
-// by side.
+//   variable: the thread's test the run itself began, under which its
+// children's events, ending checks and isolated tests, are counted; each
+// thread's own where worker threads run tests side by side.
 static D_INTERNAL_TEST_SUITE_PER_THREAD struct
 {
     bool     on;        // an attempt is under way
     char*    path;      // its path; NULL where it has none
-    unsigned endings;   // the ending checks under it so far
+    unsigned events;    // the ending checks and isolated tests so far
     struct dj_internal_test_child_past* past;  // each check's, in order
     size_t   past_count;
     size_t   past_room;
+    size_t   scopes;    // the scopes open as it began, its own the last
 } dj_internal_test_child_top;
+
+// dj_internal_test_child_run_scopes
+//   variable: the scopes open as the thread's run began outside a test,
+// which are not the run's: a worker's run sits over those it inherited, and
+// a child run again is given only the run's own.
+static D_INTERNAL_TEST_SUITE_PER_THREAD size_t
+    dj_internal_test_child_run_scopes = 0u;
 
 // dj_internal_test_child_given
 //   variable: in a child run again for an ending, what the checks before its
@@ -37859,19 +38318,22 @@ d_internal_test_child_bytes(
     return copy;
 }
 
-/*
-d_internal_test_child_ending_note
-  Under the run's own test only: a child run again is started from it.
-*/
+/**
+ * @brief A new entry of the run's own test's record, cleared; or `NULL`
+ *        where memory ran out or no such test runs.
+ *
+ * @param[in] _kind  D_INTERNAL_TEST_CHILD_ENDING or _ISOLATE.
+ * @return the entry.
+ */
 static
-void
-d_internal_test_child_ending_note(
-    bool _held
+struct dj_internal_test_child_past*
+d_internal_test_child_past_add(
+    char _kind
 )
 {
     if (!dj_internal_test_child_top.on)
     {
-        return;
+        return NULL;
     }
 
     // room for one more
@@ -37888,7 +38350,7 @@ d_internal_test_child_ending_note(
 
         if (!grown)
         {
-            return;
+            return NULL;
         }
 
         dj_internal_test_child_top.past      = grown;
@@ -37897,6 +38359,33 @@ d_internal_test_child_ending_note(
 
     struct dj_internal_test_child_past* const at =
         &dj_internal_test_child_top.past[dj_internal_test_child_top.past_count];
+
+    memset(at,
+           0,
+           sizeof(*at));
+    at->kind = _kind;
+    dj_internal_test_child_top.past_count++;
+
+    return at;
+}
+
+/*
+d_internal_test_child_ending_note
+  Under the run's own test only: a child run again is started from it.
+*/
+static
+void
+d_internal_test_child_ending_note(
+    bool _held
+)
+{
+    struct dj_internal_test_child_past* const at =
+        d_internal_test_child_past_add(D_INTERNAL_TEST_CHILD_ENDING);
+
+    if (!at)
+    {
+        return;
+    }
 
     at->held       = _held;
     at->out_length = dj_internal_test_ending.out_length;
@@ -37907,18 +38396,64 @@ d_internal_test_child_ending_note(
     at->err        = d_internal_test_child_bytes(
                          dj_internal_test_ending.err_text,
                          dj_internal_test_ending.err_length);
-    dj_internal_test_child_top.past_count++;
 
     return;
 }
 
+#if D_TEST_SUITE_HAS_ISOLATE
+/**
+ * @brief Notes an isolated test's result under the run's own test, for a
+ *        child run again for an event after it, which passes it by so.
+ *
+ * @param[in] _here      whether it ran in this process: no child had it, or
+ *                       this process is the child that runs it.
+ * @param[in] _returned  what it returned.
+ * @param[in] _failure   the failure its parent counted (a time out, a
+ *                       crash, a lost message), or `NULL`.
+ * @param[in] _message   the child's message, applied; or `NULL`.
+ * @param[in] _length    its length.
+ */
+static
+void
+d_internal_test_child_isolate_note(
+    bool        _here,
+    bool        _returned,
+    const char* _failure,
+    const char* _message,
+    size_t      _length
+)
+{
+    struct dj_internal_test_child_past* const at =
+        d_internal_test_child_past_add(D_INTERNAL_TEST_CHILD_ISOLATE);
+
+    if (!at)
+    {
+        return;
+    }
+
+    at->held       = _returned;
+    at->here       = _here;
+    at->out        = d_internal_test_child_bytes(_message,
+                                                 _length);
+    at->out_length = (at->out) ? _length : 0u;
+    at->err        = (_failure) ? d_internal_test_child_copy(_failure)
+                                : NULL;
+    at->err_length = (at->err) ? strlen(at->err) : 0u;
+
+    return;
+}
+#endif  // D_TEST_SUITE_HAS_ISOLATE
+
 #if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
 /**
- * @brief Writes what the ending checks before the one a child is started for
- *        gave, to a file the child reads: a line "H OUT ERR" for each, its
- *        verdict and its outputs' lengths, then its outputs.
+ * @brief Writes what the events before the one a child is started for gave,
+ *        to a file the child reads: first the run's directory and the scopes
+ *        the run opened as the test began, a line "D LENGTH COUNT", a line
+ *        for each number, then the path; then a line "K H X OUT ERR" for each event,
+ *        its kind, its verdict, whether it ran here and its two texts'
+ *        lengths, then the texts.
  *
- * @param[in] _before  how many checks came before it.
+ * @param[in] _before  how many events came before it.
  * @return the file, at its start; or `NULL`.
  */
 static
@@ -37927,11 +38462,44 @@ d_internal_test_child_given_write(
     unsigned _before
 )
 {
-    FILE* const file = d_internal_test_capture_file();
+    FILE* const  file = d_internal_test_capture_file();
+    const size_t open  = (dj_internal_test_child_top.scopes <
+                          dj_internal_test_scope.depth)
+                             ? dj_internal_test_child_top.scopes
+                             : dj_internal_test_scope.depth;
+    const size_t first = (dj_internal_test_child_run_scopes < open)
+                             ? dj_internal_test_child_run_scopes
+                             : open;
+    bool         base  = false;
 
     if (!file)
     {
         return NULL;
+    }
+
+    // the run's directory, made now if no test has asked for it, past the
+    // test's faults (test_fault.h)
+    d_test_faults_bypass(true);
+    base = d_internal_test_scope_base();
+    d_test_faults_bypass(false);
+
+    (void)fprintf(file,
+                  "D %lu %lu\n",
+                  (unsigned long)((base) ? strlen(dj_internal_test_scope.base)
+                                         : 0u),
+                  (unsigned long)((base) ? (open - first) : 0u));
+
+    for (size_t i = first; ( (base) && (i < open) ); i++)
+    {
+        (void)fprintf(file,
+                      "%lu\n",
+                      (unsigned long)dj_internal_test_scope.frames[i].number);
+    }
+
+    if (base)
+    {
+        (void)fputs(dj_internal_test_scope.base,
+                    file);
     }
 
     for (size_t i = 0u; ( (i < (size_t)_before) &&
@@ -37941,8 +38509,10 @@ d_internal_test_child_given_write(
             &dj_internal_test_child_top.past[i];
 
         (void)fprintf(file,
-                      "%c %lu %lu\n",
+                      "%c %c %c %lu %lu\n",
+                      at->kind,
                       (at->held) ? '1' : '0',
+                      (at->here) ? '1' : '0',
                       (unsigned long)((at->out) ? at->out_length : 0u),
                       (unsigned long)((at->err) ? at->err_length : 0u));
 
@@ -37972,8 +38542,198 @@ d_internal_test_child_given_write(
 }
 
 /**
- * @brief Reads, in a child run again for an ending, what the checks before
- *        its own gave in the parent, from the file it was given.
+ * @brief Reads, in a child run again, the head of the file it was given: the
+ *        parent's run directory and the numbers of the scopes it had open,
+ *        which the child takes as its own.
+ *
+ * @param[in] _file  the file, past the head's first line.
+ * @param[in] _line  that line, "D LENGTH COUNT".
+ * @return `true` when the head was whole.
+ */
+static
+bool
+d_internal_test_child_given_base(
+    FILE*       _file,
+    const char* _line
+)
+{
+    char                line[32] = {0};
+    char*               end      = NULL;
+    const unsigned long length   = strtoul(_line + 1,
+                                           &end,
+                                           10);
+    const unsigned long count    = strtoul(end,
+                                           &end,
+                                           10);
+    char*               base     = NULL;
+    size_t*             numbers  = NULL;
+
+    // the line as written, and sizes a run could have
+    if ( (*end != '\n')     ||
+         (length > 4096ul)  ||
+         (count > 4096ul) )
+    {
+        return false;
+    }
+
+    // nothing given: the child keeps its own
+    if (length == 0ul)
+    {
+        return true;
+    }
+
+    base    = (char*)malloc((size_t)length + 1u);
+    numbers = (count != 0ul) ? (size_t*)malloc((size_t)count *
+                                               sizeof(*numbers))
+                             : NULL;
+
+    if ( (!base) ||
+         ( (count != 0ul) &&
+           (!numbers) ) )
+    {
+        free(base);
+        free(numbers);
+
+        return false;
+    }
+
+    // each number's line, then the path
+    for (unsigned long i = 0ul; i < count; i++)
+    {
+        if (!fgets(line,
+                   (int)sizeof(line),
+                   _file))
+        {
+            free(base);
+            free(numbers);
+
+            return false;
+        }
+
+        numbers[i] = (size_t)strtoul(line,
+                                     &end,
+                                     10);
+
+        if (*end != '\n')
+        {
+            free(base);
+            free(numbers);
+
+            return false;
+        }
+    }
+
+    if (fread(base,
+              1u,
+              (size_t)length,
+              _file) != (size_t)length)
+    {
+        free(base);
+        free(numbers);
+
+        return false;
+    }
+
+    base[length] = '\0';
+    d_internal_test_scope_adopt(base,
+                                numbers,
+                                (size_t)count);
+
+    return true;
+}
+
+/**
+ * @brief Reads, in a child run again, one event the parent noted: its line,
+ *        "K H X OUT ERR", then its texts from the file.
+ *
+ * @param[in] _file  the file, past the line.
+ * @param[in] _line  the line.
+ * @return `true` when it was such a line and its texts were whole; `false`
+ *         ends the record.
+ */
+static
+bool
+d_internal_test_child_given_event(
+    FILE*       _file,
+    const char* _line
+)
+{
+    char*               end        = NULL;
+    const char          kind       = _line[0];
+    const char          held       = (strlen(_line) > 6u) ? _line[2] : '\0';
+    const char          here       = (held != '\0') ? _line[4] : '\0';
+    const unsigned long out_length = (here != '\0') ? strtoul(_line + 5,
+                                                              &end,
+                                                              10)
+                                                     : 0ul;
+    const unsigned long err_length = (end) ? strtoul(end,
+                                                     &end,
+                                                     10)
+                                           : 0ul;
+
+    // not such a line: the record ends
+    if ( (!end)                                       ||
+         ( (kind != D_INTERNAL_TEST_CHILD_ENDING)    &&
+           (kind != D_INTERNAL_TEST_CHILD_ISOLATE) )  ||
+         ( (held != '0') &&
+           (held != '1') )                            ||
+         ( (here != '0') &&
+           (here != '1') )                            ||
+         (*end != '\n') )
+    {
+        return false;
+    }
+
+    struct dj_internal_test_child_past* const grown =
+        (struct dj_internal_test_child_past*)realloc(
+            dj_internal_test_child_given.past,
+            (dj_internal_test_child_given.count + 1u) * sizeof(*grown));
+
+    if (!grown)
+    {
+        return false;
+    }
+
+    dj_internal_test_child_given.past = grown;
+
+    struct dj_internal_test_child_past* const at =
+        &grown[dj_internal_test_child_given.count];
+
+    at->kind       = kind;
+    at->held       = (held == '1');
+    at->here       = (here == '1');
+    at->out_length = (size_t)out_length;
+    at->err_length = (size_t)err_length;
+    at->out        = (char*)malloc((size_t)out_length + 1u);
+    at->err        = (char*)malloc((size_t)err_length + 1u);
+
+    if ( (!at->out)                            ||
+         (!at->err)                            ||
+         (fread(at->out,
+                1u,
+                (size_t)out_length,
+                _file) != (size_t)out_length)  ||
+         (fread(at->err,
+                1u,
+                (size_t)err_length,
+                _file) != (size_t)err_length) )
+    {
+        free(at->out);
+        free(at->err);
+
+        return false;
+    }
+
+    at->out[out_length] = '\0';
+    at->err[err_length] = '\0';
+    dj_internal_test_child_given.count++;
+
+    return true;
+}
+
+/**
+ * @brief Reads, in a child run again, what the events before its own gave
+ *        in the parent, from the file it was given.
  *
  * @param[in] _given  the file's descriptor or HANDLE.
  */
@@ -37996,79 +38756,34 @@ d_internal_test_child_given_read(
     FILE* const file = (fd >= 0) ? fdopen(fd,
                                           "rb") : NULL;
 #endif  // _WIN32
-    char          line[64]   = {0};
-    unsigned long out_length = 0ul;
-    unsigned long err_length = 0ul;
-    char*         end        = NULL;
+    char line[64] = {0};
 
     if (!file)
     {
         return;
     }
 
-    // each check's line, "H OUT ERR", then its outputs
-    while (fgets(line,
+    // the parent's run directory and its scopes' numbers, taken as the
+    // child's own
+    if ( (!fgets(line,
                  (int)sizeof(line),
-                 file))
+                 file))    ||
+         (line[0] != 'D')  ||
+         (!d_internal_test_child_given_base(file,
+                                            line)) )
     {
-        const char held = line[0];
+        (void)fclose(file);
 
-        out_length = strtoul(line + 1,
-                             &end,
-                             10);
-        err_length = strtoul(end,
-                             &end,
-                             10);
+        return;
+    }
 
-        // not such a line: the record ends
-        if ( ( (held != '0') &&
-               (held != '1') ) ||
-             (*end != '\n') )
-        {
-            break;
-        }
-
-        struct dj_internal_test_child_past* const grown =
-            (struct dj_internal_test_child_past*)realloc(
-                dj_internal_test_child_given.past,
-                (dj_internal_test_child_given.count + 1u) * sizeof(*grown));
-
-        if (!grown)
-        {
-            break;
-        }
-
-        dj_internal_test_child_given.past = grown;
-
-        struct dj_internal_test_child_past* const at =
-            &grown[dj_internal_test_child_given.count];
-
-        at->held       = (held == '1');
-        at->out_length = (size_t)out_length;
-        at->err_length = (size_t)err_length;
-        at->out        = (char*)malloc((size_t)out_length + 1u);
-        at->err        = (char*)malloc((size_t)err_length + 1u);
-
-        if ( (!at->out)                           ||
-             (!at->err)                           ||
-             (fread(at->out,
-                    1u,
-                    (size_t)out_length,
-                    file) != (size_t)out_length)  ||
-             (fread(at->err,
-                    1u,
-                    (size_t)err_length,
-                    file) != (size_t)err_length) )
-        {
-            free(at->out);
-            free(at->err);
-
-            break;
-        }
-
-        at->out[out_length] = '\0';
-        at->err[err_length] = '\0';
-        dj_internal_test_child_given.count++;
+    // each event's line, "K H X OUT ERR", then its texts
+    while ( (fgets(line,
+                   (int)sizeof(line),
+                   file)) &&
+            (d_internal_test_child_given_event(file,
+                                               line)) )
+    {
     }
 
     (void)fclose(file);
@@ -38076,6 +38791,41 @@ d_internal_test_child_given_read(
     return;
 }
 #endif  // the program can be run again
+
+/**
+ * @brief The entry the parent noted for the event this child now passes by,
+ *        which must be of the kind the child meets here; otherwise its test
+ *        went another way, and it says so and ends.
+ *
+ * @param[in] _kind  D_INTERNAL_TEST_CHILD_ENDING or _ISOLATE.
+ * @return the entry; `NULL` past the record, which holds as passed.
+ */
+static
+const struct dj_internal_test_child_past*
+d_internal_test_child_given_at(
+    char _kind
+)
+{
+    const size_t index = (size_t)dj_internal_test_child_top.events;
+
+    // past the record
+    if ( (index == 0u) ||
+         (index > dj_internal_test_child_given.count) )
+    {
+        return NULL;
+    }
+
+    const struct dj_internal_test_child_past* const at =
+        &dj_internal_test_child_given.past[index - 1u];
+
+    // another kind of event here than the parent met
+    if (at->kind != _kind)
+    {
+        d_internal_test_child_unreached();
+    }
+
+    return at;
+}
 
 /*
 d_internal_test_child_ending_skipped
@@ -38086,7 +38836,8 @@ static
 bool
 d_internal_test_child_ending_skipped(void)
 {
-    const size_t index = (size_t)dj_internal_test_child_top.endings;
+    const struct dj_internal_test_child_past* const at =
+        d_internal_test_child_given_at(D_INTERNAL_TEST_CHILD_ENDING);
 
     free(dj_internal_test_ending.out_text);
     free(dj_internal_test_ending.err_text);
@@ -38096,14 +38847,10 @@ d_internal_test_child_ending_skipped(void)
     dj_internal_test_ending.err_length = 0u;
 
     // past the record: as held
-    if ( (index == 0u) ||
-         (index > dj_internal_test_child_given.count) )
+    if (!at)
     {
         return true;
     }
-
-    const struct dj_internal_test_child_past* const at =
-        &dj_internal_test_child_given.past[index - 1u];
 
     dj_internal_test_ending.out_text   =
         d_internal_test_child_bytes(at->out,
@@ -38185,6 +38932,20 @@ d_test_child_again(void)
     d_internal_test_child_read();
 
     return dj_internal_test_child_self.again;
+}
+
+/*
+d_test_child_isolates
+  A child run again passes the events before its own by as the parent had
+them; from its own on, as a parent does.
+*/
+bool
+d_test_child_isolates(void)
+{
+    d_internal_test_child_read();
+
+    return ( (!dj_internal_test_child_self.again) ||
+             (dj_internal_test_child_self.reached) );
 }
 
 /*
@@ -38318,8 +39079,9 @@ d_internal_test_child_keep(
 /**
  * @brief Reads the variable that makes this process a test's child run
  *        again, once, and takes it away, so the test's own children do not
- *        read it: "E;TELL;OUT;ERR;GIVEN;N;PATH" for the Nth ending check
- *        under PATH.
+ *        read it: "E;TELL;OUT;ERR;GIVEN;N;PATH" when the Nth event under
+ *        PATH is an ending check, "I;TELL;GIVEN;N;PATH" when it is an
+ *        isolated test.
  */
 static
 void
@@ -38347,24 +39109,27 @@ d_internal_test_child_read(void)
     (void)d_unsetenv(D_INTERNAL_TEST_CHILD_ENV);
     at = value + 2;
 
-    // its kind, its pipe, its files, its number, its path
-    if ( (value[0] == D_INTERNAL_TEST_CHILD_ENDING)  &&
-         (value[1] == ';')                           &&
+    // its kind, its pipe, an ending's files, its record, its number, its
+    // path
+    if ( ( (value[0] == D_INTERNAL_TEST_CHILD_ENDING)    ||
+           (value[0] == D_INTERNAL_TEST_CHILD_ISOLATE) )  &&
+         (value[1] == ';')                                &&
          (d_internal_test_child_number(
               &at,
-              &dj_internal_test_child_self.tell))    &&
+              &dj_internal_test_child_self.tell))         &&
+         ( (value[0] == D_INTERNAL_TEST_CHILD_ISOLATE) ||
+           ( (d_internal_test_child_number(
+                  &at,
+                  &dj_internal_test_child_self.out)) &&
+             (d_internal_test_child_number(
+                  &at,
+                  &dj_internal_test_child_self.err)) ) )  &&
          (d_internal_test_child_number(
               &at,
-              &dj_internal_test_child_self.out))     &&
-         (d_internal_test_child_number(
-              &at,
-              &dj_internal_test_child_self.err))     &&
-         (d_internal_test_child_number(
-              &at,
-              &dj_internal_test_child_self.given))   &&
+              &dj_internal_test_child_self.given))        &&
          (d_internal_test_child_number(&at,
-                                       &n))          &&
-         (n > 0)                                     &&
+                                       &n))               &&
+         (n > 0)                                          &&
          (*at != '\0') )
     {
         dj_internal_test_child_self.again   = true;
@@ -38712,12 +39477,30 @@ d_test_child_top_begin(
                                                 ? d_internal_test_child_copy(
                                                       _path)
                                                 : NULL;
-    dj_internal_test_child_top.endings    = 0u;
+    dj_internal_test_child_top.events     = 0u;
     dj_internal_test_child_top.past       = NULL;
     dj_internal_test_child_top.past_count = 0u;
     dj_internal_test_child_top.past_room  = 0u;
+    dj_internal_test_child_top.scopes     = dj_internal_test_scope.depth;
 
     return true;
+}
+
+/**
+ * @brief A run begins outside a test: the scopes open now are not its own,
+ *        and a child run again is not given them. A suite made inside a
+ *        test is the test's, and changes nothing.
+ */
+static
+void
+d_internal_test_child_run_begins(void)
+{
+    if (!dj_internal_test_child_top.on)
+    {
+        dj_internal_test_child_run_scopes = dj_internal_test_scope.depth;
+    }
+
+    return;
 }
 
 /**
@@ -38846,35 +39629,50 @@ d_internal_test_child_top_spec(
     return began;
 }
 
-/*
-d_internal_test_child_ending_turn
-  A child run again for an ending passes the checks before its own by, and
-runs its own; elsewhere a child is forked, or the program is run again where
-a path finds the test.
-*/
+/**
+ * @brief An event's turn under the run's own test, an ending check's or an
+ *        isolated test's, counted as the program run again counts it: in
+ *        that child, the events before its own are passed by and its own
+ *        is its; elsewhere a child is forked, or the program is run again
+ *        where a path finds the test.
+ *
+ * @param[in] _kind  D_INTERNAL_TEST_CHILD_ENDING or _ISOLATE.
+ * @return D_INTERNAL_TEST_CHILD_FORK, _EXEC, _MINE, _SKIP or _NONE.
+ */
 static
 int
-d_internal_test_child_ending_turn(void)
+d_internal_test_child_turn(
+    char _kind
+)
 {
     d_internal_test_child_read();
 
     const unsigned n = (dj_internal_test_child_top.on)
-                           ? ++dj_internal_test_child_top.endings
+                           ? ++dj_internal_test_child_top.events
                            : 0u;
 
-    // the program run again for an ending check
-    if ( (dj_internal_test_child_self.again)                                 &&
-         (dj_internal_test_child_self.kind == D_INTERNAL_TEST_CHILD_ENDING)  &&
+    // the program run again for an event
+    if ( (dj_internal_test_child_self.again) &&
          (n != 0u) )
     {
+        // its own: of its kind, or the test went another way
         if (n == dj_internal_test_child_self.ordinal)
         {
+            if (dj_internal_test_child_self.kind != _kind)
+            {
+                d_internal_test_child_unreached();
+            }
+
             dj_internal_test_child_self.reached = true;
 
             return D_INTERNAL_TEST_CHILD_MINE;
         }
 
-        return D_INTERNAL_TEST_CHILD_SKIP;
+        // one before it
+        if (n < dj_internal_test_child_self.ordinal)
+        {
+            return D_INTERNAL_TEST_CHILD_SKIP;
+        }
     }
 
     // a fork, or the program run again where its test has a path
@@ -38890,19 +39688,111 @@ d_internal_test_child_ending_turn(void)
 }
 
 /*
-d_test_child_isolates
-  A child run again for an ending runs its test in place, so the ending is
-its own.
+d_internal_test_child_ending_turn
+  An ending check's turn (d_internal_test_child_turn).
 */
-bool
-d_test_child_isolates(void)
+static
+int
+d_internal_test_child_ending_turn(void)
 {
-    d_internal_test_child_read();
-
-    return !( (dj_internal_test_child_self.again) &&
-              (dj_internal_test_child_self.kind ==
-                   D_INTERNAL_TEST_CHILD_ENDING) );
+    return d_internal_test_child_turn(D_INTERNAL_TEST_CHILD_ENDING);
 }
+
+#if D_TEST_SUITE_HAS_ISOLATE
+/*
+d_internal_test_child_isolate_turn
+  An isolated test's turn (d_internal_test_child_turn).
+*/
+static
+int
+d_internal_test_child_isolate_turn(void)
+{
+    return d_internal_test_child_turn(D_INTERNAL_TEST_CHILD_ISOLATE);
+}
+
+/*
+d_internal_test_child_tell
+  The program run again for an isolated test sends its message here.
+*/
+static
+intptr_t
+d_internal_test_child_tell(void)
+{
+    return dj_internal_test_child_self.tell;
+}
+
+/**
+ * @brief Passes an isolated test by, in the program run again for an event
+ *        after it, as the parent had it: run here where the parent's child
+ *        ran it here (the event this child was run for may be inside it);
+ *        else its failure counted, or its message applied, as the parent
+ *        did; each noted again, for a child this one starts in turn.
+ *
+ * @param[in,out] _suite  the suite, with the test open.
+ * @param[in]     _case   the row.
+ * @return what the test function returned.
+ */
+static
+bool
+d_internal_test_child_isolate_skipped(
+    struct dj_test_suite*           _suite,
+    const struct dj_test_case_spec* _case
+)
+{
+    const struct dj_internal_test_child_past* const at =
+        d_internal_test_child_given_at(D_INTERNAL_TEST_CHILD_ISOLATE);
+    bool whole = false;
+
+    // past the record, or run in its own process: here
+    if ( (!at) ||
+         (at->here) )
+    {
+        d_internal_test_child_isolate_note(true,
+                                           true,
+                                           NULL,
+                                           NULL,
+                                           0u);
+
+        return d_internal_test_suite_cases(_suite,
+                                           _case);
+    }
+
+    // its failure, as the parent counted it
+    if (at->err)
+    {
+        (void)d_internal_test_suite_count(_suite,
+                                          false,
+                                          at->err,
+                                          NULL,
+                                          NULL,
+                                          0);
+        d_internal_test_child_isolate_note(false,
+                                           true,
+                                           at->err,
+                                           NULL,
+                                           0u);
+
+        return true;
+    }
+
+    // its message, as the parent applied it
+    const bool returned = (at->out)
+                              ? d_internal_test_suite_apply_child(
+                                    _suite,
+                                    at->out,
+                                    at->out_length,
+                                    &whole)
+                              : at->held;
+
+    d_internal_test_child_isolate_note(false,
+                                       returned,
+                                       NULL,
+                                       at->out,
+                                       at->out_length);
+
+    return returned;
+}
+#endif  // D_TEST_SUITE_HAS_ISOLATE
 
 #if defined(_WIN32)
 /**
@@ -38977,18 +39867,20 @@ d_internal_test_child_ending_become(void)
 #if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
 /**
  * @brief The value of the variable that makes the program run again a test's
- *        child, for an ending check.
+ *        child, for an event under the run's own test.
  *
+ * @param[in] _kind     D_INTERNAL_TEST_CHILD_ENDING or _ISOLATE.
  * @param[in] _tell     the pipe's writing end, as the child sees it.
- * @param[in] _out      the check's output file, as the child sees it.
+ * @param[in] _out      an ending's output file, as the child sees it.
  * @param[in] _err      its error file.
- * @param[in] _given    the file of what the checks before its own gave.
- * @param[in] _ordinal  which ending check under the path.
+ * @param[in] _given    the file of what the events before its own gave.
+ * @param[in] _ordinal  which event under the path.
  * @return the value, the caller's to free; or `NULL`.
  */
 static
 char*
 d_internal_test_child_value(
+    char     _kind,
     intptr_t _tell,
     intptr_t _out,
     intptr_t _err,
@@ -39005,16 +39897,25 @@ d_internal_test_child_value(
         return NULL;
     }
 
-    (void)snprintf(value,
-                   length,
-                   "%c;%lld;%lld;%lld;%lld;%u;%s",
-                   D_INTERNAL_TEST_CHILD_ENDING,
-                   (long long)_tell,
-                   (long long)_out,
-                   (long long)_err,
-                   (long long)_given,
-                   _ordinal,
-                   path);
+    (void)( (_kind == D_INTERNAL_TEST_CHILD_ENDING)
+                ? snprintf(value,
+                           length,
+                           "%c;%lld;%lld;%lld;%lld;%u;%s",
+                           _kind,
+                           (long long)_tell,
+                           (long long)_out,
+                           (long long)_err,
+                           (long long)_given,
+                           _ordinal,
+                           path)
+                : snprintf(value,
+                           length,
+                           "%c;%lld;%lld;%u;%s",
+                           _kind,
+                           (long long)_tell,
+                           (long long)_given,
+                           _ordinal,
+                           path) );
 
     return value;
 }
@@ -39457,12 +40358,14 @@ d_internal_test_child_close(
 
 /*
 d_internal_test_child_start
-  The child's standard input is the null device, and it writes nowhere until
-its check takes the parent's files; it starts where the run began.
+  The child's standard input is the null device; an ending's child writes
+nowhere until its check takes the parent's files, an isolated test's where
+the run writes. It starts where the run began.
 */
 static
 bool
 d_internal_test_child_start(
+    char      _kind,
     unsigned  _ordinal,
     FILE*     _out,
     FILE*     _err,
@@ -39472,22 +40375,28 @@ d_internal_test_child_start(
     intptr_t* _said
 )
 {
-    HANDLE   read_end = NULL;
-    HANDLE   list[7]  = { INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-                          INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-                          INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
-                          INVALID_HANDLE_VALUE };
-    HANDLE   process  = NULL;
-    HANDLE   job      = NULL;
-    char*    value    = NULL;
-    wchar_t* block    = NULL;
-    bool     started  = false;
+    const bool ending   = (_kind == D_INTERNAL_TEST_CHILD_ENDING);
+    HANDLE     read_end = NULL;
+    HANDLE     list[7]  = { INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+                            INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+                            INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+                            INVALID_HANDLE_VALUE };
+    size_t     listed   = 0u;
+    HANDLE     process  = NULL;
+    HANDLE     job      = NULL;
+    char*      value    = NULL;
+    wchar_t*   block    = NULL;
+    bool       started  = false;
 
-    // the pipe, its writing end the child's to inherit
-    if (!CreatePipe(&read_end,
-                    &list[3],
-                    NULL,
-                    0))
+    // an ending's files and every child's record, as asked
+    if ( (!_given)        ||
+         ( (ending) &&
+           ( (!_out) ||
+             (!_err) ) )  ||
+         (!CreatePipe(&read_end,
+                      &list[3],
+                      NULL,
+                      0)) )
     {
         return false;
     }
@@ -39496,33 +40405,50 @@ d_internal_test_child_start(
                                HANDLE_FLAG_INHERIT,
                                HANDLE_FLAG_INHERIT);
 
-    // the null device for its standard three; its check's files, and what
-    // the checks before its own gave
+    // the null device for its input, and for an ending's output; an
+    // isolated test writes where the run does
     list[0] = d_internal_test_child_inherit(NULL);
-    list[1] = d_internal_test_child_inherit(NULL);
-    list[2] = d_internal_test_child_inherit(NULL);
-    list[4] = d_internal_test_child_inherit(
-                  (HANDLE)_get_osfhandle(_fileno(_out)));
-    list[5] = d_internal_test_child_inherit(
-                  (HANDLE)_get_osfhandle(_fileno(_err)));
-    list[6] = d_internal_test_child_inherit(
-                  (HANDLE)_get_osfhandle(_fileno(_given)));
-    value   = d_internal_test_child_value((intptr_t)list[3],
-                                          (intptr_t)list[4],
-                                          (intptr_t)list[5],
-                                          (intptr_t)list[6],
-                                          _ordinal);
+    list[1] = d_internal_test_child_inherit(
+                  (ending) ? NULL : GetStdHandle(STD_OUTPUT_HANDLE));
+    list[2] = d_internal_test_child_inherit(
+                  (ending) ? NULL : GetStdHandle(STD_ERROR_HANDLE));
+    listed  = 4u;
+
+    // an ending's files
+    if (ending)
+    {
+        list[4] = d_internal_test_child_inherit(
+                      (HANDLE)_get_osfhandle(_fileno(_out)));
+        list[5] = d_internal_test_child_inherit(
+                      (HANDLE)_get_osfhandle(_fileno(_err)));
+        listed  = 6u;
+    }
+
+    // what the events before its own gave
+    list[listed] = d_internal_test_child_inherit(
+                       (HANDLE)_get_osfhandle(_fileno(_given)));
+    listed++;
+    value   = d_internal_test_child_value(
+                  _kind,
+                  (intptr_t)list[3],
+                  (ending) ? (intptr_t)list[4] : (intptr_t)-1,
+                  (ending) ? (intptr_t)list[5] : (intptr_t)-1,
+                  (intptr_t)list[listed - 1u],
+                  _ordinal);
     block   = (value) ? d_internal_test_child_block(value) : NULL;
-    started = ( (block)                            &&
-                (list[0] != INVALID_HANDLE_VALUE)  &&
-                (list[1] != INVALID_HANDLE_VALUE)  &&
-                (list[2] != INVALID_HANDLE_VALUE)  &&
-                (list[4] != INVALID_HANDLE_VALUE)  &&
-                (list[5] != INVALID_HANDLE_VALUE)  &&
-                (list[6] != INVALID_HANDLE_VALUE)  &&
+    started = (block != NULL);
+
+    // every handle it needs
+    for (size_t i = 0u; i < listed; i++)
+    {
+        started = ( (started) &&
+                    (list[i] != INVALID_HANDLE_VALUE) );
+    }
+
+    started = ( (started) &&
                 (d_internal_test_child_create(block,
                                               list,
-                                              7u,
+                                              listed,
                                               &process,
                                               &job)) );
     d_internal_test_child_close(list,
@@ -39580,6 +40506,109 @@ d_internal_test_child_reap(
 
     return (unsigned long)code;
 }
+
+#if D_TEST_SUITE_HAS_ISOLATE
+/**
+ * @brief Reads an isolated child's message on Windows until it closes its
+ *        end or its limit passes, looking at the pipe every few
+ *        milliseconds, since Windows waits on no anonymous pipe.
+ *
+ * @param[in]     _said     the pipe's reading end.
+ * @param[in]     _limit    the test's limit in milliseconds; 0 for none.
+ * @param[in]     _started  when the test started, the platform's clock.
+ * @param[in,out] _in       receives the message.
+ * @return `true` when the limit passed first.
+ */
+static
+bool
+d_internal_test_child_collect(
+    intptr_t                     _said,
+    unsigned long                _limit,
+    uint64_t                     _started,
+    struct dj_test_suite_writer* _in
+)
+{
+    for (;;)
+    {
+        char  buffer[4096] = {0};
+        DWORD waiting      = 0;
+        DWORD got          = 0;
+
+        // its end closed, or the pipe failed: the message is whole
+        if (!PeekNamedPipe((HANDLE)_said,
+                           NULL,
+                           0u,
+                           NULL,
+                           &waiting,
+                           NULL))
+        {
+            return false;
+        }
+
+        // bytes to take
+        if (waiting != 0u)
+        {
+            if ( (!ReadFile((HANDLE)_said,
+                            buffer,
+                            (waiting < (DWORD)sizeof(buffer))
+                                ? waiting
+                                : (DWORD)sizeof(buffer),
+                            &got,
+                            NULL)) ||
+                 (got == 0u) )
+            {
+                return false;
+            }
+
+            d_internal_test_suite_put(_in,
+                                      buffer,
+                                      (size_t)got);
+
+            continue;
+        }
+
+        // nothing yet: the limit, then a short wait
+        if ( (_limit != 0ul) &&
+             ( ((uint64_t)d_test_clock_real_ns() - _started) / 1000000u >=
+                   (uint64_t)_limit ) )
+        {
+            return true;
+        }
+
+        Sleep(2u);
+    }
+}
+
+/**
+ * @brief Ends a child on Windows at its limit, and its own children: its
+ *        job, or the child alone where it has none.
+ *
+ * @param[in] _process  the child.
+ * @param[in] _job      its job, or -1 or 0 for none.
+ */
+static
+void
+d_internal_test_child_kill(
+    intptr_t _process,
+    intptr_t _job
+)
+{
+    if ( (_job != -1) &&
+         (_job != 0) )
+    {
+        (void)TerminateJobObject((HANDLE)_job,
+                                 1u);
+    }
+    else
+    {
+        (void)TerminateProcess((HANDLE)_process,
+                               1u);
+    }
+
+    return;
+}
+#endif  // D_TEST_SUITE_HAS_ISOLATE
+
 #elif D_TEST_SUITE_HAS_WATCH
 /**
  * @brief The environment the run began with (the live one where it was not
@@ -39680,14 +40709,73 @@ d_internal_test_child_envp_free(
     return;
 }
 
+/**
+ * @brief The forked child's side of a start: the descriptors it keeps across
+ *        execve, its input the null device, an ending's output there too
+ *        until its check takes the parent's files, the directory the run
+ *        began in; then the program. Calls only what a fork's child may.
+ *
+ * @param[in] _exe     the program's file.
+ * @param[in] _envp    its environment.
+ * @param[in] _kept    the descriptors to keep, -1 for none: the pipe, the
+ *                     record, an ending's two files.
+ * @param[in] _nul     the null device.
+ * @param[in] _ending  an ending's child, whose output starts nowhere.
+ */
+static
+void
+d_internal_test_child_exec(
+    const char* _exe,
+    char**      _envp,
+    const int   _kept[4],
+    int         _nul,
+    bool        _ending
+)
+{
+    for (size_t i = 0u; i < 4u; i++)
+    {
+        if (_kept[i] >= 0)
+        {
+            (void)fcntl(_kept[i],
+                        F_SETFD,
+                        0);
+        }
+    }
+
+    (void)dup2(_nul,
+               0);
+
+    if (_ending)
+    {
+        (void)dup2(_nul,
+                   1);
+        (void)dup2(_nul,
+                   2);
+    }
+
+    // the directory the run began in, as the parent began there
+    if (dj_internal_test_child_home)
+    {
+        (void)chdir(dj_internal_test_child_home);
+    }
+
+    (void)execve(_exe,
+                 dj_internal_test_child_argv,
+                 _envp);
+    _exit(127);
+}
+
 /*
 d_internal_test_child_start
   The list and the paths are made before the fork, so the child calls only
-what a fork's child may before execve.
+what a fork's child may before execve. Its standard input is the null
+device; an ending's child writes nowhere until its check takes the parent's
+files, an isolated test's where the run writes.
 */
 static
 bool
 d_internal_test_child_start(
+    char      _kind,
     unsigned  _ordinal,
     FILE*     _out,
     FILE*     _err,
@@ -39697,20 +40785,22 @@ d_internal_test_child_start(
     intptr_t* _said
 )
 {
-    const int    out   = d_file_descriptor_stream(_out);
-    const int    err   = d_file_descriptor_stream(_err);
-    const int    given = d_file_descriptor_stream(_given);
+    const bool   ending = (_kind == D_INTERNAL_TEST_CHILD_ENDING);
+    const int    out    = (_out) ? d_file_descriptor_stream(_out) : -1;
+    const int    err    = (_err) ? d_file_descriptor_stream(_err) : -1;
+    const int    given  = (_given) ? d_file_descriptor_stream(_given) : -1;
     int          fds[2] = { -1, -1 };
-    const char*  exe   = dj_internal_test_child_exe;
-    char*        value = NULL;
-    char**       envp  = NULL;
-    int          nul   = -1;
-    pid_t        pid   = -1;
+    const char*  exe    = dj_internal_test_child_exe;
+    char*        value  = NULL;
+    char**       envp   = NULL;
+    int          nul    = -1;
+    pid_t        pid    = -1;
 
     if ( (!exe)                          ||
          (!dj_internal_test_child_argv)  ||
-         (out < 0)                       ||
-         (err < 0)                       ||
+         ( (ending) &&
+           ( (out < 0) ||
+             (err < 0) ) )               ||
          (given < 0)                     ||
          (pipe(fds) != 0) )
     {
@@ -39724,7 +40814,8 @@ d_internal_test_child_start(
     (void)fcntl(fds[1],
                 F_SETFD,
                 FD_CLOEXEC);
-    value = d_internal_test_child_value(fds[1],
+    value = d_internal_test_child_value(_kind,
+                                        fds[1],
                                         out,
                                         err,
                                         given,
@@ -39735,39 +40826,17 @@ d_internal_test_child_start(
     pid   = ( (envp) &&
               (nul >= 0) ) ? fork() : -1;
 
-    // the child: what it keeps across execve, its standard three the null
-    // device, then the program
+    // the child: what it keeps across execve, then the program
     if (pid == 0)
     {
-        (void)fcntl(fds[1],
-                    F_SETFD,
-                    0);
-        (void)fcntl(out,
-                    F_SETFD,
-                    0);
-        (void)fcntl(err,
-                    F_SETFD,
-                    0);
-        (void)fcntl(given,
-                    F_SETFD,
-                    0);
-        (void)dup2(nul,
-                   0);
-        (void)dup2(nul,
-                   1);
-        (void)dup2(nul,
-                   2);
+        const int kept[4] = { fds[1], given, (ending) ? out : -1,
+                              (ending) ? err : -1 };
 
-        // the directory the run began in, as the parent began there
-        if (dj_internal_test_child_home)
-        {
-            (void)chdir(dj_internal_test_child_home);
-        }
-
-        (void)execve(exe,
-                     dj_internal_test_child_argv,
-                     envp);
-        _exit(127);
+        d_internal_test_child_exec(exe,
+                                   envp,
+                                   kept,
+                                   nul,
+                                   ending);
     }
 
     (void)close(fds[1]);
@@ -39812,10 +40881,11 @@ d_internal_test_child_ending_start(
 )
 {
     FILE* const given   = d_internal_test_child_given_write(
-                              dj_internal_test_child_top.endings - 1u);
+                              dj_internal_test_child_top.events - 1u);
     const bool  started = ( (given) &&
                             (d_internal_test_child_start(
-                                 dj_internal_test_child_top.endings,
+                                 D_INTERNAL_TEST_CHILD_ENDING,
+                                 dj_internal_test_child_top.events,
                                  _out,
                                  _err,
                                  given,
@@ -39832,5 +40902,250 @@ d_internal_test_child_ending_start(
     return started;
 }
 
+#if D_TEST_SUITE_HAS_ISOLATE
+/**
+ * @brief Starts the program run again for an isolated test, the event its
+ *        turn counted under the run's own test.
+ *
+ * @param[out] _process  receives the child.
+ * @param[out] _job      receives its job (Windows), or -1.
+ * @param[out] _said     receives the pipe's reading end, its message's.
+ * @return `true` when it started.
+ */
+static
+bool
+d_internal_test_child_isolate_start(
+    intptr_t* _process,
+    intptr_t* _job,
+    intptr_t* _said
+)
+{
+    FILE* const given   = d_internal_test_child_given_write(
+                              dj_internal_test_child_top.events - 1u);
+    const bool  started = ( (given) &&
+                            (d_internal_test_child_start(
+                                 D_INTERNAL_TEST_CHILD_ISOLATE,
+                                 dj_internal_test_child_top.events,
+                                 NULL,
+                                 NULL,
+                                 given,
+                                 _process,
+                                 _job,
+                                 _said)) );
+
+    if (given)
+    {
+        (void)fclose(given);
+    }
+
+    return started;
+}
+#endif  // D_TEST_SUITE_HAS_ISOLATE
 
 #endif  // the program can be run again
+
+#if D_TEST_SUITE_HAS_ISOLATE
+/*
+d_test_child_isolate_turn
+  As the C face takes its own (d_internal_test_child_turn).
+*/
+int
+d_test_child_isolate_turn(void)
+{
+    return d_internal_test_child_isolate_turn();
+}
+
+/*
+d_test_child_isolate_given
+  The entry is the parent's, kept until the program ends.
+*/
+bool
+d_test_child_isolate_given(
+    bool*        _here,
+    bool*        _returned,
+    const char** _failure,
+    const void** _message,
+    size_t*      _length
+)
+{
+    const struct dj_internal_test_child_past* const at =
+        d_internal_test_child_given_at(D_INTERNAL_TEST_CHILD_ISOLATE);
+
+    *_here     = ( (!at) ||
+                   (at->here) );
+    *_returned = (at) ? at->held : true;
+    *_failure  = (at) ? at->err : NULL;
+    *_message  = (at) ? (const void*)at->out : NULL;
+    *_length   = (at) ? at->out_length : 0u;
+
+    return (at != NULL);
+}
+
+/*
+d_test_child_isolate_note
+  The message is copied.
+*/
+void
+d_test_child_isolate_note(
+    bool        _here,
+    bool        _returned,
+    const char* _failure,
+    const void* _message,
+    size_t      _length
+)
+{
+    d_internal_test_child_isolate_note(_here,
+                                       _returned,
+                                       _failure,
+                                       (const char*)_message,
+                                       _length);
+
+    return;
+}
+
+#if defined(_WIN32)
+/**
+ * @brief An abort in the program run again for an isolated test on Windows:
+ *        told to the parent on its pipe in place of the message, abort's
+ *        exit code being an exit's too; abort then ends the process.
+ *
+ * @param[in] _signal  SIGABRT.
+ */
+static
+void
+d_internal_test_child_isolate_aborted(
+    int _signal
+)
+{
+    (void)_signal;
+    (void)d_internal_test_child_send(dj_internal_test_child_self.tell,
+                                     D_INTERNAL_TEST_CHILD_ABORTED,
+                                     8u);
+
+    return;
+}
+#endif  // _WIN32
+
+/*
+d_test_child_isolate_mine
+  Before the test runs.
+*/
+void
+d_test_child_isolate_mine(void)
+{
+    d_internal_test_child_isolate_note(true,
+                                       true,
+                                       NULL,
+                                       NULL,
+                                       0u);
+#if defined(_WIN32)
+    (void)signal(SIGABRT,
+                 d_internal_test_child_isolate_aborted);
+#endif  // _WIN32
+
+    return;
+}
+
+/*
+d_test_child_isolate_start
+  The event its turn counted.
+*/
+bool
+d_test_child_isolate_start(
+    intptr_t* _process,
+    intptr_t* _job,
+    intptr_t* _said
+)
+{
+    return d_internal_test_child_isolate_start(_process,
+                                               _job,
+                                               _said);
+}
+
+/*
+d_test_child_tell
+  -1 outside the program run again.
+*/
+intptr_t
+d_test_child_tell(void)
+{
+    return d_internal_test_child_tell();
+}
+
+/*
+d_test_child_send
+  As the C face's children send theirs.
+*/
+bool
+d_test_child_send(
+    intptr_t    _tell,
+    const void* _bytes,
+    size_t      _length
+)
+{
+    return d_internal_test_child_send(_tell,
+                                      _bytes,
+                                      _length);
+}
+
+#if defined(_WIN32)
+/*
+d_test_child_collect
+  The bytes are the caller's to free; the pipe is closed.
+*/
+bool
+d_test_child_collect(
+    intptr_t      _said,
+    unsigned long _limit,
+    uint64_t      _started,
+    char**        _bytes,
+    size_t*       _length
+)
+{
+    struct dj_test_suite_writer in      = { NULL, 0, 0, false };
+    const bool                  timeout = d_internal_test_child_collect(
+                                              _said,
+                                              _limit,
+                                              _started,
+                                              &in);
+
+    (void)CloseHandle((HANDLE)_said);
+    *_bytes  = in.text;
+    *_length = (in.failed) ? 0u : in.length;
+
+    return timeout;
+}
+
+/*
+d_test_child_kill
+  Its job, and so its own children, where it has one.
+*/
+void
+d_test_child_kill(
+    intptr_t _process,
+    intptr_t _job
+)
+{
+    d_internal_test_child_kill(_process,
+                               _job);
+
+    return;
+}
+
+/*
+d_test_child_wait
+  The child and its job are closed.
+*/
+unsigned long
+d_test_child_wait(
+    intptr_t _process,
+    intptr_t _job
+)
+{
+    return d_internal_test_child_reap(_process,
+                                      _job);
+}
+#endif  // _WIN32
+
+
+#endif  // D_TEST_SUITE_HAS_ISOLATE

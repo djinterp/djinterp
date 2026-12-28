@@ -243,7 +243,8 @@
 
 // D_CFG_TEST_ISOLATE
 //   brief: build isolation (1), each test in a child process, or leave it out
-// (0, the default). Only where fork exists: on Windows it is never built.
+// (0, the default): a fork where the system has one, or the program run again
+// for the test, as on Windows (D_CFG_TEST_CHILD).
 #ifndef D_CFG_TEST_ISOLATE
     #define D_CFG_TEST_ISOLATE 0
 #endif  // D_CFG_TEST_ISOLATE
@@ -1026,8 +1027,8 @@
     D_CFG_NORM(D_CFG_TEST_TIMEOUT_WATCHDOG)
 
 // D_INTERNAL_TEST_SUITE_ISOLATE
-//   brief: whether isolation is asked for; test_suite.h builds it only where
-// fork exists.
+//   brief: whether isolation is asked for; test_suite.h builds it everywhere,
+// a child being a fork or the program run again.
 #define D_INTERNAL_TEST_SUITE_ISOLATE         D_CFG_NORM(D_CFG_TEST_ISOLATE)
 
 // D_INTERNAL_TEST_SUITE_LISTENERS

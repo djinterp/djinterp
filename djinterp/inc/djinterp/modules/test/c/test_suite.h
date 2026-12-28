@@ -485,7 +485,8 @@ struct dj_ostream;
 // D_TEST_SUITE_TIMEOUT_ISOLATE
 //   constant: each spec test runs in a child process; at its limit the child
 // is killed and the test fails as timed out, and a test that crashes fails,
-// while the run goes on. Built with D_CFG_TEST_ISOLATE, where fork exists.
+// while the run goes on. Built with D_CFG_TEST_ISOLATE; the child is a fork,
+// or the program run again for the test (test_child.h), as on Windows.
 #define D_TEST_SUITE_TIMEOUT_ISOLATE   2
 
 // 1.7.4
@@ -495,9 +496,10 @@ struct dj_ostream;
 
 // 1.7.5
 // D_TEST_SUITE_HAS_ISOLATE
-//   constant: 1 when isolation is built: asked for, and not on Windows.
-#if ( (D_INTERNAL_TEST_SUITE_ISOLATE != 0) &&                                 \
-      (!D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) )
+//   constant: 1 when isolation is built, as asked (D_CFG_TEST_ISOLATE): each
+// test in a child process of its own, a fork or the program run again for it
+// (test_child.h), Windows' only way.
+#if (D_INTERNAL_TEST_SUITE_ISOLATE != 0)
     #define D_TEST_SUITE_HAS_ISOLATE  1
 #else
     #define D_TEST_SUITE_HAS_ISOLATE  0

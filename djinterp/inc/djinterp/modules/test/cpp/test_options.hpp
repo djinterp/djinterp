@@ -375,8 +375,7 @@ enum class DTestRepeatUntil
 // D_TEST_SUITE_TIMEOUT_*: fail a test that ran past it, once it returns
 // (`after`); end the run, naming the test, the moment it passes (`watchdog`,
 // built with D_CFG_TEST_TIMEOUT_WATCHDOG); or run each test in a child
-// process, killed at its limit (`isolate`, built with D_CFG_TEST_ISOLATE
-// where fork exists).
+// process, killed at its limit (`isolate`, built with D_CFG_TEST_ISOLATE).
 enum class DTestTimeoutMode
 {
     after    = 0,

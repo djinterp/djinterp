@@ -182,6 +182,7 @@ TABLE OF CONTENTS
 #include <algorithm>   // std::lower_bound, std::binary_search, std::max,
                        // std::stable_partition
 #include <atomic>      // std::atomic, std::atomic_flag
+#include <csignal>     // SIGABRT
 #include <cstddef>     // std::size_t, std::ptrdiff_t
 #include <cstdio>      // std::printf, std::snprintf, std::FILE
 #include <cstdlib>     // std::free
@@ -210,7 +211,8 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"     // the knobs
 #include "./output/test_report.hpp"         // DTestReport
 // posix (where test_suite.h finds fork)
-#if ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS )
+#if ( ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS ) &&               \
+      !defined(_WIN32) )
     #include <cerrno>      // errno, EINTR
     #include <poll.h>      // poll
     #include <signal.h>    // kill, SIGKILL, sigaction, SIGPIPE
@@ -2676,11 +2678,8 @@ NS_INTERNAL
     }
 #endif  // D_TEST_SUITE_HAS_ISOLATE || D_INTERNAL_TEST_JOBS_ANY
 
-#if ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS )
-#if !defined(_WIN32)
-    // isolation and worker processes are fork's, so never Windows':
-    // test_suite.h says so, and this says it again where check_crt_calls
-    // reads it
+#if D_TEST_SUITE_HAS_ISOLATE
+    // isolation: the child's side and its message, on every system
 
     // D_INTERNAL_TEST_CHILD_MAGIC
     //   macro: the first eight bytes of a child's message: "DTSTCPP1".
@@ -2693,7 +2692,8 @@ NS_INTERNAL
      * @warning Allocates.
      *
      * @param[in] _test     the test.
-     * @param[in] _fd       the pipe's end to write to.
+     * @param[in] _tell     the pipe's end to write to: a descriptor, or a
+     *                      HANDLE on Windows.
      * @param[in] _control  the run's control.
      * @param[in] _view     the test's node, the parent's, which a snapshot
      *                      is named from.
@@ -2704,7 +2704,7 @@ NS_INTERNAL
     void
     test_child_run(
         const DTestSpec&          _test,
-        int                       _fd,
+        intptr_t                  _tell,
         const DTestRunControl&    _control,
         dj_test_suite_event_node* _view
     )
@@ -2809,32 +2809,9 @@ NS_INTERNAL
         std::fflush(nullptr);
 
         // the message, whole, then out without the parent's destructors
-        std::size_t sent = 0;
-
-        // until all of it is written, or the pipe refuses
-        while (sent < out.size())
-        {
-            const ssize_t wrote = ::write(_fd,
-                                          out.data() + sent,
-                                          out.size() - sent);
-
-            // a signal interrupted it: again
-            if ( (wrote < 0) &&
-                 (errno == EINTR) )
-            {
-                continue;
-            }
-
-            // the pipe refused
-            if (wrote <= 0)
-            {
-                break;
-            }
-
-            sent += static_cast<std::size_t>(wrote);
-        }
-
-        ::close(_fd);
+        (void)d_test_child_send(_tell,
+                                out.data(),
+                                out.size());
         ::_exit(0);
     }
 
@@ -3142,6 +3119,170 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Fails a test for how its child ended, a crash, its limit or a
+     *        lost message, and notes it so for a child run again after it
+     *        (c/test_child.h).
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _text      the failure.
+     * @param[in,out] _tally     the test's tally.
+     * @param[out]    _returned  `true`, the failure counted.
+     */
+    inline
+    void
+    test_child_lost(
+        const char*    _text,
+        DTestRunTally& _tally,
+        bool&          _returned
+    )
+    {
+        test_run_fail(_tally,
+                      _text,
+                      nullptr,
+                      nullptr,
+                      0);
+        d_test_child_isolate_note(false,
+                                  true,
+                                  _text,
+                                  nullptr,
+                                  0u);
+        _returned = true;
+
+        return;
+    }
+
+    /**
+     * @brief Takes a child's message, which ended in time and did not crash:
+     *        applied, or the test failed for its loss; noted either way.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _in        its message.
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned.
+     */
+    inline
+    void
+    test_child_taken(
+        const std::string& _in,
+        DTestRunTally&     _tally,
+        DTestRun&          _run,
+        DTestRunControl&   _control,
+        bool&              _returned
+    )
+    {
+        // a message lost on the way fails the test
+        if (!test_child_apply(_in,
+                              _tally,
+                              _run,
+                              _control,
+                              _returned))
+        {
+            test_child_lost("the test's child process ended without its "
+                            "results",
+                            _tally,
+                            _returned);
+
+            return;
+        }
+
+        d_test_child_isolate_note(false,
+                                  _returned,
+                                  nullptr,
+                                  _in.data(),
+                                  _in.size());
+
+        return;
+    }
+
+    /**
+     * @brief An isolated test run here, where no child can be had: noted
+     *        first, so a child run again from inside it runs it here too.
+     *
+     * @return `false`, for the caller to run it here.
+     */
+    inline
+    bool
+    test_isolate_here()
+    {
+        d_test_child_isolate_note(true,
+                                  true,
+                                  nullptr,
+                                  nullptr,
+                                  0u);
+
+        return false;
+    }
+
+    /**
+     * @brief Passes an isolated test by, in the program run again for an
+     *        event after it, as the parent had it: here, where the parent's
+     *        child ran it; else its failure or its child's message; noted
+     *        again for a child this process starts in turn.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned.
+     * @return `false` when the caller runs it here.
+     */
+    inline
+    bool
+    test_isolate_skipped(
+        DTestRunTally&   _tally,
+        DTestRun&        _run,
+        DTestRunControl& _control,
+        bool&            _returned
+    )
+    {
+        bool        here     = true;
+        bool        returned = true;
+        const char* failure  = nullptr;
+        const void* message  = nullptr;
+        std::size_t length   = 0u;
+
+        (void)d_test_child_isolate_given(&here,
+                                         &returned,
+                                         &failure,
+                                         &message,
+                                         &length);
+
+        // run here, as the parent's child ran it
+        if (here)
+        {
+            return test_isolate_here();
+        }
+
+        // its failure, as the parent counted it
+        if (failure != nullptr)
+        {
+            test_child_lost(failure,
+                            _tally,
+                            _returned);
+
+            return true;
+        }
+
+        // its message, as the parent applied it
+        test_child_taken(std::string(static_cast<const char*>(message),
+                                     length),
+                         _tally,
+                         _run,
+                         _control,
+                         _returned);
+
+        return true;
+    }
+
+#if !defined(_WIN32)
+    // POSIX's waits, and its fork
+
+    /**
      * @brief Reads a child's message from its pipe until the child closes
      *        its end or its time is up.
      *
@@ -3274,12 +3415,9 @@ NS_INTERNAL
                                 sizeof(text),
                                 "timed out: killed at its %lu ms limit",
                                 _limit_ms);
-            test_run_fail(_tally,
-                          text,
-                          nullptr,
-                          nullptr,
-                          0);
-            _returned = true;
+            test_child_lost(text,
+                            _tally,
+                            _returned);
 
             return;
         }
@@ -3302,39 +3440,26 @@ NS_INTERNAL
                                 sizeof(text),
                                 "crashed: signal %d",
                                 WTERMSIG(status));
-            test_run_fail(_tally,
-                          text,
-                          nullptr,
-                          nullptr,
-                          0);
-            _returned = true;
+            test_child_lost(text,
+                            _tally,
+                            _returned);
 
             return;
         }
 
-        // a message lost on the way fails the test
-        if (!test_child_apply(_in,
-                              _tally,
-                              _run,
-                              _control,
-                              _returned))
-        {
-            test_run_fail(_tally,
-                          "the test's child process ended without its "
-                          "results",
-                          nullptr,
-                          nullptr,
-                          0);
-            _returned = true;
-        }
+        test_child_taken(_in,
+                         _tally,
+                         _run,
+                         _control,
+                         _returned);
 
         return;
     }
 
     /**
-     * @brief Runs a test in a child process held to `_limit_ms`: its checks
-     *        come back through the tally; past its limit it is killed and
-     *        fails, timed out; a crash fails it; the run goes on.
+     * @brief Runs a test in a forked child process held to `_limit_ms`: its
+     *        checks come back through the tally; past its limit it is killed
+     *        and fails, timed out; a crash fails it; the run goes on.
      *
      * @warning Allocates.
      *
@@ -3350,7 +3475,7 @@ NS_INTERNAL
      */
     inline
     bool
-    test_isolated(
+    test_isolated_fork(
         const DTestSpec& _test,
         unsigned long    _limit_ms,
         DTestRunTally&   _tally,
@@ -3371,7 +3496,7 @@ NS_INTERNAL
         // no pipe, no child
         if (::pipe(fds) != 0)
         {
-            return false;
+            return test_isolate_here();
         }
 
         const pid_t child = ::fork();
@@ -3382,15 +3507,20 @@ NS_INTERNAL
             ::close(fds[0]);
             ::close(fds[1]);
 
-            return false;
+            return test_isolate_here();
         }
 
         // the child runs the test, and never comes back
         if (child == 0)
         {
             ::close(fds[0]);
+            d_test_child_isolate_note(true,
+                                      true,
+                                      nullptr,
+                                      nullptr,
+                                      0u);
             test_child_run(_test,
-                           fds[1],
+                           static_cast<intptr_t>(fds[1]),
                            _control,
                            _tally.view);
         }
@@ -3414,8 +3544,269 @@ NS_INTERNAL
 
         return true;
     }
+
 #endif  // !defined(_WIN32)
-#endif  // D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS
+
+#if defined(_WIN32)
+    /**
+     * @brief Ends a child on Windows: killed and failed at its limit when its
+     *        time was up; failed by its structured exception's name when it
+     *        crashed; otherwise its message taken.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _process   the child.
+     * @param[in]     _job       its job.
+     * @param[in]     _timeout   whether its time was up.
+     * @param[in]     _limit_ms  its limit in milliseconds.
+     * @param[in]     _in        its message.
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned.
+     */
+    inline
+    void
+    test_child_reap_code(
+        intptr_t           _process,
+        intptr_t           _job,
+        bool               _timeout,
+        unsigned long      _limit_ms,
+        const std::string& _in,
+        DTestRunTally&     _tally,
+        DTestRun&          _run,
+        DTestRunControl&   _control,
+        bool&              _returned
+    )
+    {
+        char text[128] = {0};
+
+        // past its limit: ended with its children, and failed as timed out
+        if (_timeout)
+        {
+            d_test_child_kill(_process,
+                              _job);
+            (void)d_test_child_wait(_process,
+                                    _job);
+            (void)std::snprintf(text,
+                                sizeof(text),
+                                "timed out: killed at its %lu ms limit",
+                                _limit_ms);
+            test_child_lost(text,
+                            _tally,
+                            _returned);
+
+            return;
+        }
+
+        const unsigned long code = d_test_child_wait(_process,
+                                                     _job);
+        const char* const   name = d_test_exception_name(code);
+
+        // an abort its child told: SIGABRT, as POSIX has it
+        if ( (code == 3ul) &&
+             (_in == std::string(D_INTERNAL_TEST_CHILD_ABORTED)) )
+        {
+            (void)std::snprintf(text,
+                                sizeof(text),
+                                "crashed: signal %d (abort)",
+                                SIGABRT);
+            test_child_lost(text,
+                            _tally,
+                            _returned);
+
+            return;
+        }
+
+        // a crash fails the test; the run goes on
+        if ( (name != nullptr) ||
+             (code >= 0xC0000000ul) )
+        {
+            (void)std::snprintf(text,
+                                sizeof(text),
+                                "crashed: %s (exception 0x%08lX)",
+                                (name != nullptr) ? name : "an exception",
+                                code);
+            test_child_lost(text,
+                            _tally,
+                            _returned);
+
+            return;
+        }
+
+        test_child_taken(_in,
+                         _tally,
+                         _run,
+                         _control,
+                         _returned);
+
+        return;
+    }
+#endif  // _WIN32
+
+    /**
+     * @brief Runs a test in the program run again for it (c/test_child.h),
+     *        held to `_limit_ms`, as a fork's child would run it: Windows'
+     *        only way, and POSIX's by --child=exec.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _limit_ms  its limit in milliseconds; 0 for none.
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned.
+     * @return `false` when it could not be started, for the caller to run
+     *         it here.
+     */
+    inline
+    bool
+    test_isolated_exec(
+        unsigned long    _limit_ms,
+        DTestRunTally&   _tally,
+        DTestRun&        _run,
+        DTestRunControl& _control,
+        bool&            _returned
+    )
+    {
+        std::string    in{};
+        const uint64_t started = internal::test_ns();
+        intptr_t       process = -1;
+        intptr_t       job     = -1;
+        intptr_t       said    = -1;
+
+        // the run's directory first, as for a fork (test_scope.h)
+        (void)d_test_scope_before_fork();
+        std::fflush(nullptr);
+
+        // not started: here
+        if (!d_test_child_isolate_start(&process,
+                                        &job,
+                                        &said))
+        {
+            return test_isolate_here();
+        }
+
+#if defined(_WIN32)
+        char*       bytes   = nullptr;
+        std::size_t length  = 0u;
+        const bool  timeout = d_test_child_collect(said,
+                                                   _limit_ms,
+                                                   started,
+                                                   &bytes,
+                                                   &length);
+
+        // its message, whatever it sent
+        if (bytes != nullptr)
+        {
+            in.assign(bytes,
+                      length);
+            std::free(bytes);
+        }
+
+        test_child_reap_code(process,
+                             job,
+                             timeout,
+                             _limit_ms,
+                             in,
+                             _tally,
+                             _run,
+                             _control,
+                             _returned);
+#else
+        const bool timeout = test_child_read(static_cast<int>(said),
+                                             _limit_ms,
+                                             started,
+                                             in);
+
+        ::close(static_cast<int>(said));
+        (void)job;
+        test_child_reap(static_cast<pid_t>(process),
+                        timeout,
+                        _limit_ms,
+                        in,
+                        _tally,
+                        _run,
+                        _control,
+                        _returned);
+#endif  // _WIN32
+
+        return true;
+    }
+
+    /**
+     * @brief Runs a test in a child process of its own held to `_limit_ms`
+     *        (c/test_child.h): a fork, or the program run again for it; in
+     *        the program run again for a later event, passed by as the
+     *        parent had it, or run there as the child it was run for.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _test      the test.
+     * @param[in]     _limit_ms  its limit in milliseconds; 0 for none.
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned; `true` when it was
+     *                           killed or crashed, its failure counted.
+     * @return `false` when the caller runs it here.
+     */
+    inline
+    bool
+    test_isolated(
+        const DTestSpec& _test,
+        unsigned long    _limit_ms,
+        DTestRunTally&   _tally,
+        DTestRun&        _run,
+        DTestRunControl& _control,
+        bool&            _returned
+    )
+    {
+        const int turn = d_test_child_isolate_turn();
+
+        // the program run again: an isolated test before its own
+        if (turn == D_TEST_CHILD_TURN_SKIP)
+        {
+            return test_isolate_skipped(_tally,
+                                        _run,
+                                        _control,
+                                        _returned);
+        }
+
+        // the program run again for this one: it runs it, sends its
+        // message, and ends
+        if (turn == D_TEST_CHILD_TURN_MINE)
+        {
+            d_test_child_isolate_mine();
+            test_child_run(_test,
+                           d_test_child_tell(),
+                           _control,
+                           _tally.view);
+        }
+
+#if !defined(_WIN32)
+        // a fork
+        if (turn == D_TEST_CHILD_TURN_FORK)
+        {
+            return test_isolated_fork(_test,
+                                      _limit_ms,
+                                      _tally,
+                                      _run,
+                                      _control,
+                                      _returned);
+        }
+#endif  // !defined(_WIN32)
+
+        // the program run again for it, or here where it cannot be found
+        return (turn == D_TEST_CHILD_TURN_EXEC)
+                   ? test_isolated_exec(_limit_ms,
+                                        _tally,
+                                        _run,
+                                        _control,
+                                        _returned)
+                   : test_isolate_here();
+    }
+#endif  // D_TEST_SUITE_HAS_ISOLATE
 
     // 4.6.3  A run's jobs (c/test_jobs.h)
     //--------------------------------------------------------------------------
@@ -4369,10 +4760,9 @@ NS_INTERNAL
                 : d_test_child_top_begin(nullptr);
 
 #if D_TEST_SUITE_HAS_ISOLATE
-        // a child process of its own, held to its limit; in place in the
-        // program run again for an ending, whose ending is its own
-        if ( (_mode == DTestTimeoutMode::isolate) &&
-             (d_test_child_isolates()) )
+        // a child process of its own, held to its limit (c/test_child.h
+        // says which)
+        if (_mode == DTestTimeoutMode::isolate)
         {
             alone = test_isolated(_test,
                                   _limit,

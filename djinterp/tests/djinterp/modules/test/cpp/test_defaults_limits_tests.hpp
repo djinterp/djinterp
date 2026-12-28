@@ -5,14 +5,16 @@
 * into them: the watchdog, which ends a run whose test hangs, naming it, and
 * isolation, which runs each test in a child process, killed at its limit.
 * They compile only with D_CFG_TEST_TIMEOUT_WATCHDOG and D_CFG_TEST_ISOLATE,
-* so the suite has a leaf of its own that sets them, where fork exists.
+* so the suite has a leaf of its own that sets them. Isolation runs a test in
+* a fork, or in the program run again for it (c/test_child.h), as on Windows,
+* where the watchdog's cases, which meet it in a fork, skip.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_limits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_LIMITS_TESTS_HPP

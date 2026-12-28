@@ -2,28 +2,31 @@
 * djinterp [test]                                                   test_child.h
 *
 * A test's child process: how DTest starts one, and how a child that crashed
-* reads. An ending check (D_TEST_EXPECT_EXIT and its kin) runs its
-* expression in a child, so that a crash or an exit ends the child, not the
-* run.
+* reads. A test runs in a child of its own where the run isolates it
+* (--timeout-mode=isolate), and an ending check (D_TEST_EXPECT_EXIT and its
+* kin) runs its expression in one, so that a crash, an exit or a kill at the
+* test's limit ends the child, not the run.
 *   A child is a fork of the run (D_TEST_CHILD_FORK) where the system has
 * fork, or the program run again for its one test (D_TEST_CHILD_EXEC): the
 * same program with the same arguments, which runs that test alone, as far
-* as its ending check, and tells the parent how its expression went on a
-* pipe. Windows has no fork, so a child there is always the program run
+* as its ending check or its isolated test, and tells the parent on a pipe
+* how the check's expression went, or what the isolated test recorded; it
+* takes the run's directory and its scopes' numbers, so the test's
+* directories there are the parent's. Windows has no fork, so a child there is always the program run
 * again (CreateProcessW, in a job object, so that the test's own children
 * end with it); elsewhere fork is the default and exec an option
 * (--child=exec), which gives the child none of the run's threads or state.
-* A test isolated by --timeout-mode=isolate runs in a fork, where the system
-* has one.
 *   The program run again finds its test by the path of the test the run
 * began with, a spec test's (D_TEST, D_TEST_CASE and their kin), and counts
-* the ending checks under it until it reaches the one it was started for: a
-* check in an inner suite, or deep in a test, is reached so. The checks
-* before it give the verdicts and outputs they gave in the parent, so the
-* test goes on there as it did. The program must take the same way: a test
-* whose way depends on time or chance may not reach its ending check in the
-* child, which fails the check and says so. An imperative suite's tests
-* cannot be found by path: their ending checks are noted as not checked.
+* the ending checks and isolated tests under it until it reaches the one it
+* was started for: one in an inner suite, or deep in a test, is reached so.
+* The ones before it give what they gave in the parent, an ending check its
+* verdict and output, an isolated test its results, so the test goes on
+* there as it did. The program must take the same way: a test whose way
+* depends on time or chance may not reach its child's event there, which
+* fails it and says so. An imperative suite's tests cannot be found by path:
+* their ending checks are noted as not checked, and their isolated tests
+* run in place.
 *   On Windows a child that crashes ends with its structured exception's
 * code (0xC0000005 for an access violation). DTest names it, as POSIX's
 * signal is named (d_test_exception_name); D_TEST_EXPECT_SIGNAL's signals
@@ -81,6 +84,7 @@ TABLE OF CONTENTS
     1.  How a child starts
     2.  Exceptions
     3.  A runner's tests
+    4.  A runner's isolated tests
 3.  MACROS
     ------
     1.  D_TEST_EXPECT_EXCEPTION_CODE
@@ -91,9 +95,12 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_TEST_CHILD_H
 #define DJINTERP_C_TEST_CHILD_H 1
 
+// std
+#include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h"  // framework root
-#include "../../../env/env.h"     // D_ENV_PP_HAS_VARIADIC_MACROS
+#include "../../../c/djinterp.h"                        // framework root
+#include "../../../env/env.h"                           // D_ENV_PP_HAS_VARIADIC_MACROS
+#include "../../../../re_std/c/cstdint/dstdint.h"  // intptr_t, uint64_t
 
 
 //==============================================================================
@@ -123,6 +130,12 @@ TABLE OF CONTENTS
 //   constant: the environment variable that tells the program run again
 // which test, and which of its children, it runs.
 #define D_INTERNAL_TEST_CHILD_ENV "DJINTERP_TEST_CHILD_OF"
+
+// D_INTERNAL_TEST_CHILD_ABORTED
+//   constant: the eight bytes an isolated test's child on Windows sends in
+// place of its message when the test aborts, abort's exit code, 3, being an
+// exit's too (d_test_child_isolate_mine).
+#define D_INTERNAL_TEST_CHILD_ABORTED "DTSTABRT"
 
 D_EXTERN_C_BEGIN
 
@@ -166,9 +179,9 @@ bool
 d_test_child_again(void);
 
 /**
- * @brief Whether a run isolates its tests here, as its options ask: not in
- *        the program run again for an ending check, which runs the check's
- *        test in place, so that the check is its own.
+ * @brief Whether an isolated test met now runs in a child of its own: not
+ *        in the program run again before it reaches what it was run for,
+ *        which passes the events before it by as the parent had them.
  *
  * @return `false` in such a child; `true` elsewhere.
  */
@@ -210,7 +223,7 @@ d_test_exception_signal(
 /**
  * @brief A runner tells the children that a test of the run's own, not an
  *        inner suite's, starts an attempt: its path counts the ending checks
- *        under it from here.
+ *        and isolated tests under it from here.
  *
  * @param[in] _path  the test's path, module/block/name; `NULL` for a test
  *                   that cannot be found by path (an imperative suite's).
@@ -274,6 +287,176 @@ d_test_child_args(
  */
 const char*
 d_test_child_target(void);
+
+// 2.4    A runner's isolated tests
+//------------------------------------------------------------------------------
+// A runner of another's, as the C++ face is, takes an isolated test's turn
+// as the C face does: a fork, the program run again, its own in the program
+// run again for it, one passed by as the parent had it, or here; and notes
+// each result for the children after it. Built with isolation
+// (D_TEST_SUITE_HAS_ISOLATE).
+
+// D_TEST_CHILD_TURN_FORK, _EXEC, _MINE, _SKIP, _HERE
+//   constants: an isolated test's turn: forked; the program run again for
+// it; this process is the program run again for it, which runs it, sends its
+// message on d_test_child_tell's pipe, and ends; passed by, in the program
+// run again for a later event, as the parent had it
+// (d_test_child_isolate_given); or here, where no child can be had.
+#define D_TEST_CHILD_TURN_FORK 0
+#define D_TEST_CHILD_TURN_EXEC 1
+#define D_TEST_CHILD_TURN_MINE 2
+#define D_TEST_CHILD_TURN_SKIP 3
+#define D_TEST_CHILD_TURN_HERE 4
+
+/**
+ * @brief An isolated test's turn under the run's own test, counted as the
+ *        program run again counts it.
+ *
+ * @return D_TEST_CHILD_TURN_FORK, _EXEC, _MINE, _SKIP or _HERE.
+ */
+int
+d_test_child_isolate_turn(void);
+
+/**
+ * @brief What the parent noted for the isolated test this process passes
+ *        by (D_TEST_CHILD_TURN_SKIP): run here, its failure, or its child's
+ *        message; past the parent's record, here.
+ *
+ * @param[out] _here      `true` when it ran here: run it here again.
+ * @param[out] _returned  what it returned.
+ * @param[out] _failure   the failure its parent counted, or `NULL`.
+ * @param[out] _message   its child's message, or `NULL`.
+ * @param[out] _length    the message's length.
+ * @return `false` past the record.
+ */
+bool
+d_test_child_isolate_given(
+    bool*        _here,
+    bool*        _returned,
+    const char** _failure,
+    const void** _message,
+    size_t*      _length
+);
+
+/**
+ * @brief Notes an isolated test's result, for a child run again for an
+ *        event after it: here (before it runs, so a child run again from
+ *        inside it runs it here too), its failure, or its child's message.
+ *
+ * @param[in] _here      it runs in this process.
+ * @param[in] _returned  what it returned.
+ * @param[in] _failure   the failure counted, or `NULL`.
+ * @param[in] _message   the message applied, or `NULL`.
+ * @param[in] _length    its length.
+ */
+void
+d_test_child_isolate_note(
+    bool        _here,
+    bool        _returned,
+    const char* _failure,
+    const void* _message,
+    size_t      _length
+);
+
+/**
+ * @brief Starts the program run again for an isolated test
+ *        (D_TEST_CHILD_TURN_EXEC): its input the null device, its output the
+ *        run's.
+ *
+ * @param[out] _process  receives the child: a pid, or a HANDLE.
+ * @param[out] _job      receives its job (Windows), or -1.
+ * @param[out] _said     receives the pipe's reading end its message comes
+ *                       on: a descriptor, or a HANDLE.
+ * @return `true` when it started.
+ */
+bool
+d_test_child_isolate_start(
+    intptr_t* _process,
+    intptr_t* _job,
+    intptr_t* _said
+);
+
+/**
+ * @brief The program run again for an isolated test begins it
+ *        (D_TEST_CHILD_TURN_MINE): noted as run here, for a child it starts
+ *        in turn; on Windows an abort is told on its pipe
+ *        (D_INTERNAL_TEST_CHILD_ABORTED).
+ */
+void
+d_test_child_isolate_mine(void);
+
+/**
+ * @brief The pipe the program run again for an isolated test sends its
+ *        message on (D_TEST_CHILD_TURN_MINE).
+ *
+ * @return a descriptor, or a HANDLE on Windows; -1 elsewhere.
+ */
+intptr_t
+d_test_child_tell(void);
+
+/**
+ * @brief Sends bytes on a child's pipe, every one or none: through signals
+ *        on POSIX, in pieces on Windows.
+ *
+ * @param[in] _tell    the pipe.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return `true` when all were sent.
+ */
+bool
+d_test_child_send(
+    intptr_t    _tell,
+    const void* _bytes,
+    size_t      _length
+);
+
+#if defined(_WIN32)
+/**
+ * @brief Reads a child's message on Windows until it closes its end or its
+ *        limit passes.
+ *
+ * @param[in]  _said     the pipe's reading end.
+ * @param[in]  _limit    the limit in milliseconds; 0 for none.
+ * @param[in]  _started  when the test started (d_test_clock_real_ns).
+ * @param[out] _bytes    receives the message, the caller's to free.
+ * @param[out] _length   receives its length.
+ * @return `true` when the limit passed first. The pipe is closed.
+ */
+bool
+d_test_child_collect(
+    intptr_t      _said,
+    unsigned long _limit,
+    uint64_t      _started,
+    char**        _bytes,
+    size_t*       _length
+);
+
+/**
+ * @brief Ends a child on Windows, and its own children with its job.
+ *
+ * @param[in] _process  the child.
+ * @param[in] _job      its job, or -1.
+ */
+void
+d_test_child_kill(
+    intptr_t _process,
+    intptr_t _job
+);
+
+/**
+ * @brief Waits for a child on Windows to end, and closes it and its job.
+ *
+ * @param[in] _process  the child.
+ * @param[in] _job      its job, or -1.
+ * @return its exit code: a structured exception's code where it crashed
+ *         (d_test_exception_name).
+ */
+unsigned long
+d_test_child_wait(
+    intptr_t _process,
+    intptr_t _job
+);
+#endif  // _WIN32
 
 D_EXTERN_C_END
 
