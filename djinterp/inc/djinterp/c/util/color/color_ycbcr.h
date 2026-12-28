@@ -19,10 +19,7 @@
 *
 * CONFIGURATION
 * -------------
-*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
-* that includes the module and the color_*.c files are not needed; undefined
-* (the default), the functions are inline and each .c emits the one external
-* definition C linking needs.
+*   None: no knob of its own changes it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -43,7 +40,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../djinterp.h"  // framework root
-#include "./color_common.h"  // D_COLOR_FN
+#include "./color_common.h"  // D_CONSTEXPR_CPP14_INLINE, d_color_clamp_01
 
 
 //   C linkage for everything below, so that C and C++ see one set of names.
@@ -66,7 +63,7 @@ struct dj_color_ycbcr
  * @param[in] _cr  red-difference chroma in [-0.5, 0.5].
  * @return a dj_color_ycbcr with the given channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_ycbcr
 d_color_ycbcr_make(
     float _y,
@@ -85,7 +82,7 @@ d_color_ycbcr_make(
  * @param[in] _ycbcr  color to test.
  * @return true if Y in [0, 1] and Cb, Cr in [-0.5, 0.5], false otherwise.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 bool
 d_color_ycbcr_is_valid(
     struct dj_color_ycbcr _ycbcr
@@ -105,7 +102,7 @@ d_color_ycbcr_is_valid(
  * @param[in] _ycbcr  color to clamp.
  * @return a dj_color_ycbcr with channels constrained to canonical ranges.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_ycbcr
 d_color_ycbcr_clamp(
     struct dj_color_ycbcr _ycbcr

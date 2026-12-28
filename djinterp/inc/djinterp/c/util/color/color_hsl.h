@@ -18,10 +18,7 @@
 *
 * CONFIGURATION
 * -------------
-*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
-* that includes the module and the color_*.c files are not needed; undefined
-* (the default), the functions are inline and each .c emits the one external
-* definition C linking needs.
+*   None: no knob of its own changes it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -42,7 +39,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../djinterp.h"  // framework root
-#include "./color_common.h"  // D_COLOR_FN
+#include "./color_common.h"  // D_CONSTEXPR_CPP14_INLINE, d_color_fmodf
 
 
 //   C linkage for everything below, so that C and C++ see one set of names.
@@ -65,7 +62,7 @@ struct dj_color_hsl
  * @param[in] _l  lightness in [0, 1].
  * @return a dj_color_hsl with the given channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_hsl
 d_color_hsl_make(
     float _h,
@@ -84,7 +81,7 @@ d_color_hsl_make(
  * @param[in] _hsl  color to test.
  * @return true if h in [0, 360) and s, l in [0, 1], false otherwise.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 bool
 d_color_hsl_is_valid(
     struct dj_color_hsl _hsl
@@ -104,7 +101,7 @@ d_color_hsl_is_valid(
  * @param[in] _hsl  color to clamp.
  * @return a canonicalized dj_color_hsl.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_hsl
 d_color_hsl_clamp(
     struct dj_color_hsl _hsl

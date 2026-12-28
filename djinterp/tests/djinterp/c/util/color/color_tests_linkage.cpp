@@ -2,10 +2,9 @@
 * djinterp [utility]                                     color_tests_linkage.cpp
 *
 * The color suite, block "linkage", its C++ half: a C++ unit that reaches the
-* color API through color.h, at global scope, from C++98. With C linkage the
-* functions it names are the ones the C units name, so the address it takes
-* is the C unit's and the colors it makes are the C library's; the C half,
-* color_tests_linkage.c, checks both.
+* color API through color.h, at global scope, from C++98. The functions it
+* names have C linkage and the C units' names; in C each unit has its own copy
+* of each, so the C half, color_tests_linkage.c, checks the colors it makes.
 *
 *
 * requires:  C++98
@@ -18,16 +17,6 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/color/color.h"  // d_color_rgb_make
 
-
-bool
-d_tests_color_cpp_same_rgb_make(
-    struct dj_color_rgb (*_c_make)(float,
-                                   float,
-                                   float)
-)
-{
-    return (_c_make == &::d_color_rgb_make);
-}
 
 struct dj_color_hsl
 d_tests_color_cpp_rgb_to_hsl(

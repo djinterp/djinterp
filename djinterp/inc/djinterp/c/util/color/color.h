@@ -27,10 +27,7 @@
 *
 * CONFIGURATION
 * -------------
-*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
-* that includes the module and the color_*.c files are not needed; undefined
-* (the default), the functions are inline and each .c emits the one external
-* definition C linking needs.
+*   None: no knob of its own changes it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -59,7 +56,7 @@ TABLE OF CONTENTS
 #include <math.h>  // sqrtf, atan2f, sinf, cosf, expf
 // djinterp
 #include "../../djinterp.h"   // framework root
-#include "./color_common.h"   // D_COLOR_FN, D_COLOR_EPSILON, d_color_fabsf
+#include "./color_common.h"   // D_COLOR_EPSILON, d_color_fabsf
 #include "./color_rgb.h"      // struct dj_color_rgb
 #include "./color_cmyk.h"     // struct dj_color_cmyk
 #include "./color_hsv.h"      // struct dj_color_hsv
@@ -94,7 +91,7 @@ D_EXTERN_C_BEGIN
  *                     > 1.0 = more saturated).
  * @return a dj_color_rgb with adjusted saturation.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_adjust_saturation(
     struct dj_color_rgb _rgb,
@@ -116,7 +113,7 @@ d_color_rgb_adjust_saturation(
  *                     1.0 = brighter).
  * @return a dj_color_rgb with adjusted brightness.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_adjust_brightness(
     struct dj_color_rgb _rgb,
@@ -137,7 +134,7 @@ d_color_rgb_adjust_brightness(
  * @param[in] _degrees  hue rotation in degrees (positive or negative).
  * @return a dj_color_rgb with rotated hue.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_rotate_hue(
     struct dj_color_rgb _rgb,
@@ -173,7 +170,7 @@ d_color_rgb_rotate_hue(
  *
  * 0 when either color is achromatic (C1'C2' = 0), whose hue is undefined.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_internal_color_de_hue_delta(
     float _h1,
@@ -206,7 +203,7 @@ d_internal_color_de_hue_delta(
  * When either color is achromatic it is the sum of the two angles, which is the
  * other color's hue (or 0 when both are achromatic), as the formula specifies.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_internal_color_de_hue_mean(
     float _h1,
@@ -235,7 +232,7 @@ d_internal_color_de_hue_mean(
  * @param[in] _h_mean  the mean hue angle, in degrees.
  * @return T.
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_internal_color_de_hue_weight(
     float _h_mean
@@ -260,7 +257,7 @@ d_internal_color_de_hue_weight(
  * ADJUSTED chromas, C1' and C2'; the mean of the unadjusted chromas belongs
  * only to G. Runtime-only.
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_internal_color_de_rotation(
     float _h_mean,
@@ -290,7 +287,7 @@ d_internal_color_de_rotation(
  * 30(1), 2005, and reproduces that paper's 34 test pairs to four decimal
  * places. Runtime-only (uses sqrt, atan2, sin, cos and exp).
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_delta_e(
     struct dj_color_lab _lab1,
@@ -362,7 +359,7 @@ d_color_delta_e(
  *
  * Runtime-only.
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_rgb_delta_e(
     struct dj_color_rgb _rgb1,
