@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -170,6 +170,7 @@ static const struct dj_test_block_spec dj_internal_tests_test_report_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "model",
       "the check, the unit, the module and the report",
@@ -179,12 +180,14 @@ static const struct dj_test_block_spec dj_internal_tests_test_report_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "text",
       "the pass rates, the ratios and the file names",
       dj_internal_tests_test_report_text_rows,
       sizeof(dj_internal_tests_test_report_text_rows) /
           sizeof(dj_internal_tests_test_report_text_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -200,6 +203,7 @@ static const struct dj_test_module_spec dj_internal_tests_test_report_module =
     dj_internal_tests_test_report_blocks,
     sizeof(dj_internal_tests_test_report_blocks) /
         sizeof(dj_internal_tests_test_report_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

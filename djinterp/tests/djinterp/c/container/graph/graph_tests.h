@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -442,12 +442,14 @@ static const struct dj_test_block_spec d_tests_graph_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "vertex",
       "graph.h's vertices",
       d_tests_graph_vertex_rows,
       sizeof(d_tests_graph_vertex_rows) /
           sizeof(d_tests_graph_vertex_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -460,12 +462,14 @@ static const struct dj_test_block_spec d_tests_graph_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "walk",
       "graph.h's iteration",
       d_tests_graph_walk_rows,
       sizeof(d_tests_graph_walk_rows) /
           sizeof(d_tests_graph_walk_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -478,6 +482,7 @@ static const struct dj_test_block_spec d_tests_graph_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "algo",
       "graph_algo.h's orders, cycles and components",
@@ -487,12 +492,14 @@ static const struct dj_test_block_spec d_tests_graph_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "path",
       "graph_path.h's shortest paths",
       d_tests_graph_path_rows,
       sizeof(d_tests_graph_path_rows) /
           sizeof(d_tests_graph_path_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -510,6 +517,7 @@ static const struct dj_test_module_spec d_tests_graph_module =
     "c/container/graph: the graph, its searches, algorithms and paths",
     d_tests_graph_blocks,
     sizeof(d_tests_graph_blocks) / sizeof(d_tests_graph_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

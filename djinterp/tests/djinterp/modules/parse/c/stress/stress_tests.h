@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/modules/parse/c/stress/stress_tests.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_STRESS_TESTS_H
@@ -99,10 +99,10 @@ static const struct dj_test_case_spec d_tests_parse_stress_roundtrip_rows[] =
 {
     { "d_tests_stress_math_roundtrip",
       "math's random terms, rendered and read back",
-      d_tests_stress_math_roundtrip, 0 },
+      d_tests_stress_math_roundtrip, 0, NULL, NULL },
     { "d_tests_stress_awk_roundtrip",
       "an awk-like language's random terms, rendered and read back",
-      d_tests_stress_awk_roundtrip, 0 }
+      d_tests_stress_awk_roundtrip, 0, NULL, NULL }
 };
 
 // d_tests_parse_stress_bytes_rows
@@ -111,10 +111,10 @@ static const struct dj_test_case_spec d_tests_parse_stress_bytes_rows[] =
 {
     { "d_tests_stress_scan_bytes",
       "random bytes through the scanner, in linear steps",
-      d_tests_stress_scan_bytes, 0 },
+      d_tests_stress_scan_bytes, 0, NULL, NULL },
     { "d_tests_stress_parse_bytes",
       "random bytes scanned and parsed, in linear steps",
-      d_tests_stress_parse_bytes, 0 }
+      d_tests_stress_parse_bytes, 0, NULL, NULL }
 };
 
 // d_tests_parse_stress_blocks
@@ -129,12 +129,14 @@ static const struct dj_test_block_spec d_tests_parse_stress_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "bytes",
       "seeded random bytes, scanned and parsed",
       d_tests_parse_stress_bytes_rows,
       sizeof(d_tests_parse_stress_bytes_rows) /
           sizeof(d_tests_parse_stress_bytes_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -150,6 +152,7 @@ static const struct dj_test_module_spec d_tests_parse_stress_module =
     d_tests_parse_stress_blocks,
     sizeof(d_tests_parse_stress_blocks) /
         sizeof(d_tests_parse_stress_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

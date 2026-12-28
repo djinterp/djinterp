@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_runner_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -338,12 +338,14 @@ dj_internal_tests_test_report_runner_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "console",
       "what the console prints, and where",
       dj_internal_tests_report_runner_console_rows,
       sizeof(dj_internal_tests_report_runner_console_rows) /
           sizeof(dj_internal_tests_report_runner_console_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -356,12 +358,14 @@ dj_internal_tests_test_report_runner_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "documents",
       "the documents a run writes, and the options that choose them",
       dj_internal_tests_report_runner_document_rows,
       sizeof(dj_internal_tests_report_runner_document_rows) /
           sizeof(dj_internal_tests_report_runner_document_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -378,6 +382,7 @@ dj_internal_tests_test_report_runner_module =
     dj_internal_tests_test_report_runner_blocks,
     sizeof(dj_internal_tests_test_report_runner_blocks) /
         sizeof(dj_internal_tests_test_report_runner_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

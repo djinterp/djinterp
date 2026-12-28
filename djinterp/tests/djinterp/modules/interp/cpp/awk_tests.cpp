@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/awk_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./awk_tests.hpp"  // corresponding header
 
@@ -605,19 +605,19 @@ static const struct dj_test_case_spec d_tests_interp_awk[] =
 {
     { "interp_awk_run",
       "awk run over a value: -F, -v, texts and lists, the status",
-      d_tests_interp_awk_run, 0 },
+      d_tests_interp_awk_run, 0, NULL, NULL },
     { "interp_awk_refused",
       "no program, one that does not parse, an exit past 1, stderr",
-      d_tests_interp_awk_refused, 0 },
+      d_tests_interp_awk_refused, 0, NULL, NULL },
     { "interp_awk_file",
       "-f: the program read from a file",
-      d_tests_interp_awk_file, 0 },
+      d_tests_interp_awk_file, 0, NULL, NULL },
     { "interp_awk_read",
       "awk's raw blocks read in a script, their end dawk's to find",
-      d_tests_interp_awk_read, 0 },
+      d_tests_interp_awk_read, 0, NULL, NULL },
     { "interp_awk_script",
       "awk in a script: a raw block over the pipeline's value",
-      d_tests_interp_awk_script, 0 }
+      d_tests_interp_awk_script, 0, NULL, NULL }
 };
 
 // d_tests_interp_awk_blocks
@@ -631,6 +631,7 @@ static const struct dj_test_block_spec d_tests_interp_awk_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL }
 };
 
@@ -640,6 +641,7 @@ const struct dj_test_module_spec d_tests_interp_awk_module =
     "awk's djin, run through the interpreter (awk_djin.h)",
     d_tests_interp_awk_blocks,
     1u,
+    NULL,
     NULL,
     NULL
 };
@@ -653,6 +655,7 @@ const struct dj_test_module_spec d_tests_interp_awk_module =
     "awk's djin, run through the interpreter: none below C++11",
     NULL,
     0u,
+    NULL,
     NULL,
     NULL
 };

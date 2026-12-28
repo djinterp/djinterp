@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -130,19 +130,19 @@ dj_internal_tests_test_suite_limits_blocks[] =
       dj_internal_tests_test_suite_limits_watchdog_rows,
       sizeof(dj_internal_tests_test_suite_limits_watchdog_rows) /
           sizeof(dj_internal_tests_test_suite_limits_watchdog_rows[0]),
-      NULL, NULL, NULL, NULL },
+      NULL, NULL, NULL, NULL, NULL },
     { "isolate",
       "a child process a test",
       dj_internal_tests_test_suite_limits_isolate_rows,
       sizeof(dj_internal_tests_test_suite_limits_isolate_rows) /
           sizeof(dj_internal_tests_test_suite_limits_isolate_rows[0]),
-      NULL, NULL, NULL, NULL },
+      NULL, NULL, NULL, NULL, NULL },
     { "break",
       "a failing check that stops the program",
       dj_internal_tests_test_suite_limits_break_rows,
       sizeof(dj_internal_tests_test_suite_limits_break_rows) /
           sizeof(dj_internal_tests_test_suite_limits_break_rows[0]),
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 };
 
 // dj_internal_tests_test_suite_limits_module
@@ -155,6 +155,7 @@ dj_internal_tests_test_suite_limits_module =
     dj_internal_tests_test_suite_limits_blocks,
     sizeof(dj_internal_tests_test_suite_limits_blocks) /
         sizeof(dj_internal_tests_test_suite_limits_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

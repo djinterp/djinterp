@@ -969,7 +969,8 @@ const struct dj_test_module_spec* tests_graph_spec()
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR },
+          D_NULLPTR,
+          NULL },
         { "search",
           "graph_traverse.hpp, graph_algo.hpp and graph_path.hpp",
           SEARCH_ROWS,
@@ -977,7 +978,8 @@ const struct dj_test_module_spec* tests_graph_spec()
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR },
+          D_NULLPTR,
+          NULL },
         { "options",
           "graph.hpp's Options: kinds, values, indices, bounds, trees, locks",
           OPTION_ROWS,
@@ -985,7 +987,8 @@ const struct dj_test_module_spec* tests_graph_spec()
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR },
+          D_NULLPTR,
+          NULL },
         { "layout",
           "graph_layout.hpp: the face over the C layouts",
           LAYOUT_ROWS,
@@ -993,7 +996,8 @@ const struct dj_test_module_spec* tests_graph_spec()
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR }
+          D_NULLPTR,
+          NULL }
     };
     static const struct dj_test_module_spec MODULE =
     {
@@ -1002,7 +1006,8 @@ const struct dj_test_module_spec* tests_graph_spec()
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
         D_NULLPTR,
-        D_NULLPTR
+        D_NULLPTR,
+        NULL
     };
 
     return &MODULE;

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_lifecycle.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -357,12 +357,12 @@ d_tests_test_suite_life_events(void)
     };
     static const struct dj_test_block_spec blocks[] =
     {
-        { "first",  "two",  rows,     2, NULL, NULL, NULL, NULL },
-        { "second", "one",  rows + 2, 1, NULL, NULL, NULL, NULL }
+        { "first",  "two",  rows,     2, NULL, NULL, NULL, NULL, NULL },
+        { "second", "one",  rows + 2, 1, NULL, NULL, NULL, NULL, NULL }
     };
     static const struct dj_test_module_spec module =
     {
-        "life", "the lifecycle", blocks, 2, NULL, NULL
+        "life", "the lifecycle", blocks, 2, NULL, NULL, NULL
     };
 
     struct dj_tests_test_suite_recorder first   = {0};
@@ -535,11 +535,12 @@ d_internal_tests_test_suite_life_hooked(
           d_internal_tests_test_suite_life_setup,
           d_internal_tests_test_suite_life_teardown,
           d_internal_tests_test_suite_life_before,
-          d_internal_tests_test_suite_life_after }
+          d_internal_tests_test_suite_life_after,
+          NULL }
     };
     static const struct dj_test_module_spec module =
     {
-        "hooks", "the hooks", blocks, 1, NULL, NULL
+        "hooks", "the hooks", blocks, 1, NULL, NULL, NULL
     };
 
     struct dj_test_suite_options options = {0};
@@ -696,26 +697,27 @@ d_tests_test_suite_life_module_hooks(void)
     static const struct dj_test_block_spec blocks[] =
     {
         { "one", "a test", rows, 1,
-          d_internal_tests_test_suite_life_before, NULL, NULL, NULL },
+          d_internal_tests_test_suite_life_before, NULL, NULL, NULL, NULL },
         { "two", "a test", rows, 1,
-          d_internal_tests_test_suite_life_before, NULL, NULL, NULL }
+          d_internal_tests_test_suite_life_before, NULL, NULL, NULL, NULL }
     };
     static const struct dj_test_module_spec module =
     {
         "set", "a module's hooks", blocks, 2,
         d_internal_tests_test_suite_life_setup,
-        d_internal_tests_test_suite_life_teardown
+        d_internal_tests_test_suite_life_teardown,
+        NULL
     };
     static const struct dj_test_block_spec stopping[] =
     {
-        { "fails", "stops", rows + 1, 1, NULL, NULL, NULL, NULL },
+        { "fails", "stops", rows + 1, 1, NULL, NULL, NULL, NULL, NULL },
         { "later", "set up only if run", rows, 1,
           d_internal_tests_test_suite_life_setup,
-          d_internal_tests_test_suite_life_teardown, NULL, NULL }
+          d_internal_tests_test_suite_life_teardown, NULL, NULL, NULL }
     };
     static const struct dj_test_module_spec stopped =
     {
-        "stopped", "stops before a block", stopping, 2, NULL, NULL
+        "stopped", "stops before a block", stopping, 2, NULL, NULL, NULL
     };
 
     struct dj_test_suite_options options = {0};
@@ -852,12 +854,12 @@ d_tests_test_suite_life_pausing(void)
     };
     static const struct dj_test_block_spec blocks[] =
     {
-        { "pausing", "pauses", rows, 2, NULL, NULL, NULL, NULL },
-        { "resuming", "resumes", rows + 2, 1, NULL, NULL, NULL, NULL }
+        { "pausing", "pauses", rows, 2, NULL, NULL, NULL, NULL, NULL },
+        { "resuming", "resumes", rows + 2, 1, NULL, NULL, NULL, NULL, NULL }
     };
     static const struct dj_test_module_spec module =
     {
-        "pause", "pausing", blocks, 2, NULL, NULL
+        "pause", "pausing", blocks, 2, NULL, NULL, NULL
     };
 
     struct dj_test_suite_options options = {0};
@@ -948,13 +950,13 @@ d_tests_test_suite_life_limit(void)
     };
     static const struct dj_test_block_spec blocks[] =
     {
-        { "over",      "", over,      1, NULL, NULL, NULL, NULL },
-        { "within",    "", within,    1, NULL, NULL, NULL, NULL },
-        { "unlimited", "", unlimited, 1, NULL, NULL, NULL, NULL }
+        { "over",      "", over,      1, NULL, NULL, NULL, NULL, NULL },
+        { "within",    "", within,    1, NULL, NULL, NULL, NULL, NULL },
+        { "unlimited", "", unlimited, 1, NULL, NULL, NULL, NULL, NULL }
     };
     static const struct dj_test_module_spec module =
     {
-        "limits", "time limits", blocks, 3, NULL, NULL
+        "limits", "time limits", blocks, 3, NULL, NULL, NULL
     };
 
     struct dj_test_suite_options options = {0};
@@ -1174,15 +1176,15 @@ d_tests_test_suite_life_junit(void)
         D_TEST_CASE(d_internal_tests_test_suite_life_fail, "fails"),
         D_TEST_CASE(d_internal_tests_test_suite_life_skip, "skips"),
         { "a<b & \"c\"", "escaped",
-          d_internal_tests_test_suite_life_odd_name, 0u }
+          d_internal_tests_test_suite_life_odd_name, 0u, NULL, NULL }
     };
     static const struct dj_test_block_spec blocks[] =
     {
-        { "block", "all", rows, 4, NULL, NULL, NULL, NULL }
+        { "block", "all", rows, 4, NULL, NULL, NULL, NULL, NULL }
     };
     static const struct dj_test_module_spec module =
     {
-        "junit", "the report", blocks, 1, NULL, NULL
+        "junit", "the report", blocks, 1, NULL, NULL, NULL
     };
 
     struct dj_test_suite_options options = {0};

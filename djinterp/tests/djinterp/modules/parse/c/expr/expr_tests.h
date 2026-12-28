@@ -456,10 +456,10 @@ static const struct dj_test_case_spec d_tests_parse_expr_term_rows[] =
 {
     { "d_tests_expr_term",
       "the arena: leaves, applications, holes, copies, verify",
-      d_tests_expr_term, 0 },
+      d_tests_expr_term, 0, NULL, NULL },
     { "d_tests_expr_signature",
       "signatures sealed, and each refusal",
-      d_tests_expr_signature, 0 }
+      d_tests_expr_signature, 0, NULL, NULL }
 };
 
 // d_tests_parse_expr_languages_rows
@@ -468,16 +468,16 @@ static const struct dj_test_case_spec d_tests_parse_expr_languages_rows[] =
 {
     { "d_tests_expr_math_cases",
       "math's table: calls, indexing, bars, rows, chains",
-      d_tests_expr_math_cases, 0 },
+      d_tests_expr_math_cases, 0, NULL, NULL },
     { "d_tests_expr_cli_cases",
       "the command language's: comparisons, pipelines",
-      d_tests_expr_cli_cases, 0 },
+      d_tests_expr_cli_cases, 0, NULL, NULL },
     { "d_tests_expr_awk_cases",
       "an awk-like language's: concatenation, modes",
-      d_tests_expr_awk_cases, 0 },
+      d_tests_expr_awk_cases, 0, NULL, NULL },
     { "d_tests_expr_dawk_cases",
       "dawk's, from its review of 11-05",
-      d_tests_expr_dawk_cases, 0 }
+      d_tests_expr_dawk_cases, 0, NULL, NULL }
 };
 
 // d_tests_parse_expr_parsing_rows
@@ -486,25 +486,25 @@ static const struct dj_test_case_spec d_tests_parse_expr_parsing_rows[] =
 {
     { "d_tests_expr_stop",
       "the stop option and the result's next (decision 17)",
-      d_tests_expr_stop, 0 },
+      d_tests_expr_stop, 0, NULL, NULL },
     { "d_tests_expr_subparse",
       "the sub-parse and the modes of mixfix holes (decision 18)",
-      d_tests_expr_subparse, 0 },
+      d_tests_expr_subparse, 0, NULL, NULL },
     { "d_tests_expr_hooks",
       "custom roles: peek and take in a mode (decision 19)",
-      d_tests_expr_hooks, 0 },
+      d_tests_expr_hooks, 0, NULL, NULL },
     { "d_tests_expr_report",
       "a hook's own errors, as the parse's",
-      d_tests_expr_report, 0 },
+      d_tests_expr_report, 0, NULL, NULL },
     { "d_tests_expr_diagnostics",
       "each error, its span, its note, its order",
-      d_tests_expr_diagnostics, 0 },
+      d_tests_expr_diagnostics, 0, NULL, NULL },
     { "d_tests_expr_code_table",
       "parse.expr's code table, as the log reads it",
-      d_tests_expr_code_table, 0 },
+      d_tests_expr_code_table, 0, NULL, NULL },
     { "d_tests_expr_limits",
       "the guards, the allowance, the check hook",
-      d_tests_expr_limits, 0 }
+      d_tests_expr_limits, 0, NULL, NULL }
 };
 
 // d_tests_parse_expr_output_rows
@@ -513,13 +513,13 @@ static const struct dj_test_case_spec d_tests_parse_expr_output_rows[] =
 {
     { "d_tests_expr_roundtrip",
       "random terms rendered and read back",
-      d_tests_expr_roundtrip, 0 },
+      d_tests_expr_roundtrip, 0, NULL, NULL },
     { "d_tests_expr_fold_walk",
       "folds, and walks with skip and stop",
-      d_tests_expr_fold_walk, 0 },
+      d_tests_expr_fold_walk, 0, NULL, NULL },
     { "d_tests_expr_locate",
       "a byte offset as a line and a column",
-      d_tests_expr_locate, 0 }
+      d_tests_expr_locate, 0, NULL, NULL }
 };
 
 // d_tests_parse_expr_sources_rows
@@ -528,13 +528,13 @@ static const struct dj_test_case_spec d_tests_parse_expr_sources_rows[] =
 {
     { "d_tests_expr_scan",
       "the default scanner, and parses through it",
-      d_tests_expr_scan, 0 },
+      d_tests_expr_scan, 0, NULL, NULL },
     { "d_tests_expr_incomplete",
       "a parse waiting at the end of its input flags its errors so",
-      d_tests_expr_incomplete, 0 },
+      d_tests_expr_incomplete, 0, NULL, NULL },
     { "d_tests_expr_scratch",
       "the caller's scratch for the parser's stacks",
-      d_tests_expr_scratch, 0 }
+      d_tests_expr_scratch, 0, NULL, NULL }
 };
 
 // d_tests_parse_expr_reporting_rows
@@ -543,28 +543,28 @@ static const struct dj_test_case_spec d_tests_parse_expr_reporting_rows[] =
 {
     { "d_tests_expr_core_table",
       "parse.core's code table, as the log reads it",
-      d_tests_expr_core_table, 0 },
+      d_tests_expr_core_table, 0, NULL, NULL },
     { "d_tests_expr_diag_write",
       "a template written from its facts",
-      d_tests_expr_diag_write, 0 },
+      d_tests_expr_diag_write, 0, NULL, NULL },
     { "d_tests_expr_diag_check",
       "a template's soundness, and each refusal",
-      d_tests_expr_diag_check, 0 },
+      d_tests_expr_diag_check, 0, NULL, NULL },
     { "d_tests_expr_diag_facts",
       "facts stored with their record, and read back",
-      d_tests_expr_diag_facts, 0 },
+      d_tests_expr_diag_facts, 0, NULL, NULL },
     { "d_tests_expr_diag_stream",
       "the streaming hook: each diagnostic with its notes",
-      d_tests_expr_diag_stream, 0 },
+      d_tests_expr_diag_stream, 0, NULL, NULL },
     { "d_tests_expr_diag_carry",
       "what a sink's diagnostics carry, and the run's switches",
-      d_tests_expr_diag_carry, 0 },
+      d_tests_expr_diag_carry, 0, NULL, NULL },
     { "d_tests_expr_one_source",
       "each message is its row's template written from its facts",
-      d_tests_expr_one_source, 0 },
+      d_tests_expr_one_source, 0, NULL, NULL },
     { "d_tests_expr_diag_print",
       "a sink printed to stdout, line by line",
-      d_tests_expr_diag_print, 0 }
+      d_tests_expr_diag_print, 0, NULL, NULL }
 };
 
 // d_tests_parse_expr_blocks
@@ -579,12 +579,14 @@ static const struct dj_test_block_spec d_tests_parse_expr_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "languages",
       "four languages built on the core, each a table",
       d_tests_parse_expr_languages_rows,
       sizeof(d_tests_parse_expr_languages_rows) /
           sizeof(d_tests_parse_expr_languages_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -597,12 +599,14 @@ static const struct dj_test_block_spec d_tests_parse_expr_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "output",
       "rendering, folds, walks and places",
       d_tests_parse_expr_output_rows,
       sizeof(d_tests_parse_expr_output_rows) /
           sizeof(d_tests_parse_expr_output_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -615,12 +619,14 @@ static const struct dj_test_block_spec d_tests_parse_expr_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "reporting",
       "diagnostics: their tables, templates, facts and hooks",
       d_tests_parse_expr_reporting_rows,
       sizeof(d_tests_parse_expr_reporting_rows) /
           sizeof(d_tests_parse_expr_reporting_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -635,6 +641,7 @@ static const struct dj_test_module_spec d_tests_parse_expr_module =
     "parse/expr: expression core v2's C core",
     d_tests_parse_expr_blocks,
     sizeof(d_tests_parse_expr_blocks) / sizeof(d_tests_parse_expr_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

@@ -3794,20 +3794,20 @@ const struct dj_test_case_spec dj_tests_cli_sweep[] =
 {
     { "cli_sweep_making",
       "every fixture made and released",
-      d_tests_cli_sweep_making, 0 },
+      d_tests_cli_sweep_making, 0, NULL, NULL },
     { "cli_sweep_endings",
       "each ending's line",
-      d_tests_cli_sweep_endings, 0 },
+      d_tests_cli_sweep_endings, 0, NULL, NULL },
     { "cli_sweep_work",
       "each command's work",
-      d_tests_cli_sweep_work, 0 },
+      d_tests_cli_sweep_work, 0, NULL, NULL },
     { "cli_sweep_files",
       "files read and written",
-      d_tests_cli_sweep_files, 0 },
+      d_tests_cli_sweep_files, 0, NULL, NULL },
 #if (D_INTERNAL_CLI_PLUGINS == 1)
     { "cli_sweep_plugins",
       "modules found, loaded and run",
-      d_tests_cli_sweep_plugins, 0 }
+      d_tests_cli_sweep_plugins, 0, NULL, NULL }
 #endif
 };
 
@@ -3819,6 +3819,7 @@ const struct dj_test_block_spec dj_tests_cli_sweep_block =
     "every allocation of the kit's cases refused in turn",
     dj_tests_cli_sweep,
     sizeof(dj_tests_cli_sweep) / sizeof(dj_tests_cli_sweep[0]),
+    NULL,
     NULL,
     NULL,
     NULL,

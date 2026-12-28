@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_selection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -115,15 +115,16 @@ static const struct dj_test_block_spec
 dj_internal_tests_sel_blocks[] =
 {
     { "a", "block a", dj_internal_tests_sel_a_rows, 3u,
-      NULL, NULL, NULL, NULL },
+      NULL, NULL, NULL, NULL, NULL },
     { "b", "block b", dj_internal_tests_sel_b_rows, 3u,
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_sel_module =
 {
-    "sel", "the inner module", dj_internal_tests_sel_blocks, 2u, NULL, NULL
+    "sel", "the inner module", dj_internal_tests_sel_blocks, 2u, NULL, NULL,
+    NULL
 };
 
 static const struct dj_test_module_spec* const

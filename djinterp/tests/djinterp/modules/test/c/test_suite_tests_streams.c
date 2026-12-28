@@ -90,13 +90,13 @@ static const struct dj_test_block_spec
 dj_internal_tests_stream_block =
 {
     "blk", "the block", dj_internal_tests_stream_rows, 4u,
-    NULL, NULL, NULL, NULL
+    NULL, NULL, NULL, NULL, NULL
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_stream_module =
 {
-    "str", "the module", &dj_internal_tests_stream_block, 1u, NULL, NULL
+    "str", "the module", &dj_internal_tests_stream_block, 1u, NULL, NULL, NULL
 };
 
 static const struct dj_test_module_spec* const
@@ -126,21 +126,24 @@ d_internal_tests_stream_odd_reason(void)
 static const struct dj_test_case_spec
 dj_internal_tests_stream_odd_rows[] =
 {
-    { "message", "the message", d_internal_tests_stream_odd_message, 0u },
-    { "reason", "the reason", d_internal_tests_stream_odd_reason, 0u }
+    { "message", "the message", d_internal_tests_stream_odd_message, 0u,
+    NULL, NULL },
+    { "reason", "the reason", d_internal_tests_stream_odd_reason, 0u,
+    NULL, NULL }
 };
 
 static const struct dj_test_block_spec
 dj_internal_tests_stream_odd_block =
 {
     "a # SKIP", "the block", dj_internal_tests_stream_odd_rows, 2u,
-    NULL, NULL, NULL, NULL
+    NULL, NULL, NULL, NULL, NULL
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_stream_odd_module =
 {
-    "c\\d", "the module", &dj_internal_tests_stream_odd_block, 1u, NULL, NULL
+    "c\\d", "the module", &dj_internal_tests_stream_odd_block, 1u, NULL, NULL,
+    NULL
 };
 
 static const struct dj_test_module_spec* const

@@ -381,19 +381,19 @@ static const struct dj_test_case_spec d_tests_parse_commonmark_events_rows[] =
 {
     { "d_tests_commonmark_events_blocks",
       "every block, entered and left or given whole, with its depth",
-      d_tests_commonmark_events_blocks, 0 },
+      d_tests_commonmark_events_blocks, 0, NULL, NULL },
     { "d_tests_commonmark_events_inlines",
       "every inline, with its text",
-      d_tests_commonmark_events_inlines, 0 },
+      d_tests_commonmark_events_inlines, 0, NULL, NULL },
     { "d_tests_commonmark_events_spans",
       "offsets, lengths, lines and columns, across lines and endings",
-      d_tests_commonmark_events_spans, 0 },
+      d_tests_commonmark_events_spans, 0, NULL, NULL },
     { "d_tests_commonmark_events_flags",
       "each flag, a heading's level, a list's marker and start",
-      d_tests_commonmark_events_flags, 0 },
+      d_tests_commonmark_events_flags, 0, NULL, NULL },
     { "d_tests_commonmark_events_after_end",
       "END given again, ERROR given again",
-      d_tests_commonmark_events_after_end, 0 }
+      d_tests_commonmark_events_after_end, 0, NULL, NULL }
 };
 
 // d_tests_parse_commonmark_text_rows
@@ -402,10 +402,10 @@ static const struct dj_test_case_spec d_tests_parse_commonmark_text_rows[] =
 {
     { "d_tests_commonmark_text_decoded",
       "escapes resolved and references decoded, flagged",
-      d_tests_commonmark_text_decoded, 0 },
+      d_tests_commonmark_text_decoded, 0, NULL, NULL },
     { "d_tests_commonmark_text_replaced",
       "U+0000 and bytes not UTF-8 as U+FFFD, each a warning at its place",
-      d_tests_commonmark_text_replaced, 0 }
+      d_tests_commonmark_text_replaced, 0, NULL, NULL }
 };
 
 // d_tests_parse_commonmark_limits_rows
@@ -414,13 +414,13 @@ static const struct dj_test_case_spec d_tests_parse_commonmark_limits_rows[] =
 {
     { "d_tests_commonmark_limits_depth",
       "blocks and inlines past the nesting limit, and a reader's own",
-      d_tests_commonmark_limits_depth, 0 },
+      d_tests_commonmark_limits_depth, 0, NULL, NULL },
     { "d_tests_commonmark_limits_storage",
       "the caller's storage alone, and storage too small",
-      d_tests_commonmark_limits_storage, 0 },
+      d_tests_commonmark_limits_storage, 0, NULL, NULL },
     { "d_tests_commonmark_limits_pathological",
       "inputs that make a careless reader quadratic, read whole",
-      d_tests_commonmark_limits_pathological, 0 }
+      d_tests_commonmark_limits_pathological, 0, NULL, NULL }
 };
 
 // d_tests_parse_commonmark_tree_rows
@@ -429,10 +429,10 @@ static const struct dj_test_case_spec d_tests_parse_commonmark_tree_rows[] =
 {
     { "d_tests_commonmark_tree_events",
       "the tree, walked, gives back the events it was built from",
-      d_tests_commonmark_tree_events, 0 },
+      d_tests_commonmark_tree_events, 0, NULL, NULL },
     { "d_tests_commonmark_tree_storage",
       "caller storage that is full fails the tree, reported once",
-      d_tests_commonmark_tree_storage, 0 }
+      d_tests_commonmark_tree_storage, 0, NULL, NULL }
 };
 
 // d_tests_parse_commonmark_spec_rows
@@ -441,10 +441,10 @@ static const struct dj_test_case_spec d_tests_parse_commonmark_spec_rows[] =
 {
     { "d_tests_commonmark_spec_examples",
       "each of the specification's examples, rendered as it gives it",
-      d_tests_commonmark_spec_examples, 0 },
+      d_tests_commonmark_spec_examples, 0, NULL, NULL },
     { "d_tests_commonmark_spec_rules",
       "what the specification's rules settle and no example shows",
-      d_tests_commonmark_spec_rules, 0 }
+      d_tests_commonmark_spec_rules, 0, NULL, NULL }
 };
 
 // d_tests_parse_commonmark_samples_rows
@@ -453,17 +453,17 @@ static const struct dj_test_case_spec d_tests_parse_commonmark_samples_rows[] =
 {
     { "d_tests_commonmark_samples_prose",
       "a page of prose with every construct a man page renders",
-      d_tests_commonmark_samples_prose, 0 },
+      d_tests_commonmark_samples_prose, 0, NULL, NULL },
     { "d_tests_commonmark_samples_refused",
       "each construct a man page refuses, at its line and column",
-      d_tests_commonmark_samples_refused, 0 }
+      d_tests_commonmark_samples_refused, 0, NULL, NULL }
 };
 
 // D_TESTS_COMMONMARK_BLOCK
 //   macro: one block of the module's, from its name, its brief and its rows.
 #define D_TESTS_COMMONMARK_BLOCK(_name, _brief, _rows)                        \
     { _name, _brief, _rows, sizeof(_rows) / sizeof(_rows[0]),                 \
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 
 // d_tests_parse_commonmark_blocks
 //   constant: the module's blocks.
@@ -498,6 +498,7 @@ static const struct dj_test_module_spec d_tests_parse_commonmark_module =
     d_tests_parse_commonmark_blocks,
     sizeof(d_tests_parse_commonmark_blocks) /
         sizeof(d_tests_parse_commonmark_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

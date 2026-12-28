@@ -334,23 +334,33 @@ const struct dj_test_case_spec SECTIONS[] =
     { "reader_line",
       "reader: a line read into tokens",
       section<reader_line>,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "reader_argv",
       "reader: an argv read as the shell split it",
       section<reader_argv>,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "grammar_pipeline",
       "grammar: tokens parsed into a pipeline",
       section<grammar_pipeline>,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "fold_threads",
       "fold: a value threaded through a pipeline",
       section<fold_threads>,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "traits_hold",
       "traits: the structural traits",
       section<traits_hold>,
-      0 }
+      0,
+      NULL,
+      NULL }
 };
 
 // BLOCKS
@@ -361,6 +371,7 @@ const struct dj_test_block_spec BLOCKS[] =
       "the reader, the grammar and the fold, as spine.hpp has them",
       SECTIONS,
       sizeof(SECTIONS) / sizeof(SECTIONS[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -378,6 +389,7 @@ const struct dj_test_module_spec d_tests_interp_spine_module =
     BLOCKS,
     1u,
     NULL,
+    NULL,
     NULL
 };
 
@@ -391,6 +403,7 @@ const struct dj_test_module_spec d_tests_interp_spine_module =
     "the interpreter's spine: none below C++11",
     NULL,
     0u,
+    NULL,
     NULL,
     NULL
 };

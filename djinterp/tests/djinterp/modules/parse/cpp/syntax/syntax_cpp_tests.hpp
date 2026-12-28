@@ -88,10 +88,10 @@ static const struct dj_test_case_spec d_tests_parse_syntax_cpp_linkage[] =
 {
     { "d_tests_syntax_cpp_names",
       "the kinds' and statements' spellings, from C++",
-      d_tests_syntax_cpp_names, 0 },
+      d_tests_syntax_cpp_names, 0, NULL, NULL },
     { "d_tests_syntax_cpp_items",
       "items built, with and without options, and freed, from C++",
-      d_tests_syntax_cpp_items, 0 }
+      d_tests_syntax_cpp_items, 0, NULL, NULL }
 };
 
 // d_tests_parse_syntax_cpp_blocks
@@ -103,6 +103,7 @@ static const struct dj_test_block_spec d_tests_parse_syntax_cpp_blocks[] =
       d_tests_parse_syntax_cpp_linkage,
       sizeof(d_tests_parse_syntax_cpp_linkage) /
           sizeof(d_tests_parse_syntax_cpp_linkage[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -118,6 +119,7 @@ static const struct dj_test_module_spec d_tests_parse_syntax_cpp_module =
     d_tests_parse_syntax_cpp_blocks,
     sizeof(d_tests_parse_syntax_cpp_blocks) /
         sizeof(d_tests_parse_syntax_cpp_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

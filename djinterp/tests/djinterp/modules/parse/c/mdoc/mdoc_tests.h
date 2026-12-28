@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/modules/parse/c/mdoc/mdoc_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_MDOC_TESTS_H
@@ -442,13 +442,13 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_events_rows[] =
 {
     { "d_tests_mdoc_events_document",
       "the document, its nodes entered and left or given whole, by depth",
-      d_tests_mdoc_events_document, 0 },
+      d_tests_mdoc_events_document, 0, NULL, NULL },
     { "d_tests_mdoc_events_spans",
       "offsets, lengths, lines and columns, across lines and endings",
-      d_tests_mdoc_events_spans, 0 },
+      d_tests_mdoc_events_spans, 0, NULL, NULL },
     { "d_tests_mdoc_events_after_end",
       "END given again, ERROR given again",
-      d_tests_mdoc_events_after_end, 0 }
+      d_tests_mdoc_events_after_end, 0, NULL, NULL }
 };
 
 // d_tests_parse_mdoc_macros_rows
@@ -457,16 +457,16 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_macros_rows[] =
 {
     { "d_tests_mdoc_macros_table",
       "each macro's class, callable and parsed, as MACRO SYNTAX gives them",
-      d_tests_mdoc_macros_table, 0 },
+      d_tests_mdoc_macros_table, 0, NULL, NULL },
     { "d_tests_mdoc_macros_names",
       "macros, nodes and arguments found and named, and names unknown",
-      d_tests_mdoc_macros_names, 0 },
+      d_tests_mdoc_macros_names, 0, NULL, NULL },
     { "d_tests_mdoc_macros_words",
       "the words each macro takes, the rest of the line read on",
-      d_tests_mdoc_macros_words, 0 },
+      d_tests_mdoc_macros_words, 0, NULL, NULL },
     { "d_tests_mdoc_macros_calls",
       "callable macros called from parsed lines, and the rest as words",
-      d_tests_mdoc_macros_calls, 0 }
+      d_tests_mdoc_macros_calls, 0, NULL, NULL }
 };
 
 // d_tests_parse_mdoc_blocks_rows
@@ -475,28 +475,28 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_blocks_rows[] =
 {
     { "d_tests_mdoc_blocks_full_explicit",
       "displays, lists, font and keep blocks, to their closing macros",
-      d_tests_mdoc_blocks_full_explicit, 0 },
+      d_tests_mdoc_blocks_full_explicit, 0, NULL, NULL },
     { "d_tests_mdoc_blocks_full_implicit",
       "sections, subsections, the description and items, to what ends them",
-      d_tests_mdoc_blocks_full_implicit, 0 },
+      d_tests_mdoc_blocks_full_implicit, 0, NULL, NULL },
     { "d_tests_mdoc_blocks_partial_explicit",
       "enclosures to their closing macros, on one line or many",
-      d_tests_mdoc_blocks_partial_explicit, 0 },
+      d_tests_mdoc_blocks_partial_explicit, 0, NULL, NULL },
     { "d_tests_mdoc_blocks_partial_implicit",
       "enclosures to the end of the line or a trailing delimiter",
-      d_tests_mdoc_blocks_partial_implicit, 0 },
+      d_tests_mdoc_blocks_partial_implicit, 0, NULL, NULL },
     { "d_tests_mdoc_blocks_lists",
       "each list type's items, heads and bodies",
-      d_tests_mdoc_blocks_lists, 0 },
+      d_tests_mdoc_blocks_lists, 0, NULL, NULL },
     { "d_tests_mdoc_blocks_columns",
       "column lists' cells, by Ta and by tab, and items implied",
-      d_tests_mdoc_blocks_columns, 0 },
+      d_tests_mdoc_blocks_columns, 0, NULL, NULL },
     { "d_tests_mdoc_blocks_synopsis",
       "Nm and Vt as blocks where they begin a SYNOPSIS line",
-      d_tests_mdoc_blocks_synopsis, 0 },
+      d_tests_mdoc_blocks_synopsis, 0, NULL, NULL },
     { "d_tests_mdoc_blocks_broken",
       "blocks broken, left open and closed by nothing, each reported",
-      d_tests_mdoc_blocks_broken, 0 }
+      d_tests_mdoc_blocks_broken, 0, NULL, NULL }
 };
 
 // d_tests_parse_mdoc_delims_rows
@@ -505,16 +505,16 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_delims_rows[] =
 {
     { "d_tests_mdoc_delims_kinds",
       "opening, closing and middle delimiters, and words that are not",
-      d_tests_mdoc_delims_kinds, 0 },
+      d_tests_mdoc_delims_kinds, 0, NULL, NULL },
     { "d_tests_mdoc_delims_examples",
       "mdoc(7)'s examples of delimiters around and inside enclosures",
-      d_tests_mdoc_delims_examples, 0 },
+      d_tests_mdoc_delims_examples, 0, NULL, NULL },
     { "d_tests_mdoc_delims_spacing",
       "Ns, Ap, Pf, Sm and \\c taking spaces away",
-      d_tests_mdoc_delims_spacing, 0 },
+      d_tests_mdoc_delims_spacing, 0, NULL, NULL },
     { "d_tests_mdoc_delims_sentences",
       "words and lines that end a sentence, and those that do not",
-      d_tests_mdoc_delims_sentences, 0 }
+      d_tests_mdoc_delims_sentences, 0, NULL, NULL }
 };
 
 // d_tests_parse_mdoc_roff_rows
@@ -523,19 +523,19 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_roff_rows[] =
 {
     { "d_tests_mdoc_roff_comments",
       "comments, kept or not, and lines that hold only a comment",
-      d_tests_mdoc_roff_comments, 0 },
+      d_tests_mdoc_roff_comments, 0, NULL, NULL },
     { "d_tests_mdoc_roff_escapes",
       "characters, strings, fonts and spacing escapes, and unknown ones",
-      d_tests_mdoc_roff_escapes, 0 },
+      d_tests_mdoc_roff_escapes, 0, NULL, NULL },
     { "d_tests_mdoc_roff_quoting",
       "quoted words, quotes in them, and a quote left open",
-      d_tests_mdoc_roff_quoting, 0 },
+      d_tests_mdoc_roff_quoting, 0, NULL, NULL },
     { "d_tests_mdoc_roff_strings",
       "strings defined, appended to, removed, renamed and undefined",
-      d_tests_mdoc_roff_strings, 0 },
+      d_tests_mdoc_roff_strings, 0, NULL, NULL },
     { "d_tests_mdoc_roff_requests",
       "requests kept, skipped with their bodies, and not supported",
-      d_tests_mdoc_roff_requests, 0 }
+      d_tests_mdoc_roff_requests, 0, NULL, NULL }
 };
 
 // d_tests_parse_mdoc_text_rows
@@ -544,10 +544,10 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_text_rows[] =
 {
     { "d_tests_mdoc_text_lines",
       "text lines, blank lines, continuations and literal text",
-      d_tests_mdoc_text_lines, 0 },
+      d_tests_mdoc_text_lines, 0, NULL, NULL },
     { "d_tests_mdoc_text_replaced",
       "U+0000 and bytes not UTF-8 as U+FFFD, each a warning at its place",
-      d_tests_mdoc_text_replaced, 0 }
+      d_tests_mdoc_text_replaced, 0, NULL, NULL }
 };
 
 // d_tests_parse_mdoc_limits_rows
@@ -556,10 +556,10 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_limits_rows[] =
 {
     { "d_tests_mdoc_limits_depth",
       "blocks past the nesting limit, and a reader's own",
-      d_tests_mdoc_limits_depth, 0 },
+      d_tests_mdoc_limits_depth, 0, NULL, NULL },
     { "d_tests_mdoc_limits_storage",
       "the caller's storage alone, and storage too small",
-      d_tests_mdoc_limits_storage, 0 }
+      d_tests_mdoc_limits_storage, 0, NULL, NULL }
 };
 
 // d_tests_parse_mdoc_tree_rows
@@ -568,10 +568,10 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_tree_rows[] =
 {
     { "d_tests_mdoc_tree_events",
       "the tree, walked, gives back the events it was built from",
-      d_tests_mdoc_tree_events, 0 },
+      d_tests_mdoc_tree_events, 0, NULL, NULL },
     { "d_tests_mdoc_tree_storage",
       "caller storage that is full fails the tree, reported once",
-      d_tests_mdoc_tree_storage, 0 }
+      d_tests_mdoc_tree_storage, 0, NULL, NULL }
 };
 
 // d_tests_parse_mdoc_pages_rows
@@ -580,20 +580,20 @@ static const struct dj_test_case_spec d_tests_parse_mdoc_pages_rows[] =
 {
     { "d_tests_mdoc_pages_written",
       "the suite's pages read through, each section in place",
-      d_tests_mdoc_pages_written, 0 },
+      d_tests_mdoc_pages_written, 0, NULL, NULL },
     { "d_tests_mdoc_pages_given",
       "each page of the directory the leaf was given, read through",
-      d_tests_mdoc_pages_given, 0 },
+      d_tests_mdoc_pages_given, 0, NULL, NULL },
     { "d_tests_mdoc_pages_mandoc",
       "mandoc's manuals and mdoc test inputs, read through",
-      d_tests_mdoc_pages_mandoc, 0 }
+      d_tests_mdoc_pages_mandoc, 0, NULL, NULL }
 };
 
 // D_TESTS_MDOC_BLOCK
 //   macro: one block of the module's, from its name, its brief and its rows.
 #define D_TESTS_MDOC_BLOCK(_name, _brief, _rows)                              \
     { _name, _brief, _rows, sizeof(_rows) / sizeof(_rows[0]),                 \
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 
 // d_tests_parse_mdoc_blocks
 //   constant: the module's blocks.
@@ -637,6 +637,7 @@ static const struct dj_test_module_spec d_tests_parse_mdoc_module =
     d_tests_parse_mdoc_blocks,
     sizeof(d_tests_parse_mdoc_blocks) /
         sizeof(d_tests_parse_mdoc_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

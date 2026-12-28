@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_edit_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./cli_edit_tests.h"  // corresponding header
 // std
@@ -995,16 +995,16 @@ const struct dj_test_case_spec dj_tests_cli_edit[] =
 {
     { "cli_edit_help",
       "each rule's operand, options and help",
-      d_tests_cli_edit_help, 0 },
+      d_tests_cli_edit_help, 0, NULL, NULL },
     { "cli_edit_where",
       "where each command line sends the result, by rule",
-      d_tests_cli_edit_where, 0 },
+      d_tests_cli_edit_where, 0, NULL, NULL },
     { "cli_edit_writing",
       "a file written back, elsewhere, out, dry, or refused",
-      d_tests_cli_edit_writing, 0 },
+      d_tests_cli_edit_writing, 0, NULL, NULL },
     { "cli_edit_nulls",
       "every call given nothing",
-      d_tests_cli_edit_nulls, 0 }
+      d_tests_cli_edit_nulls, 0, NULL, NULL }
 };
 
 // dj_tests_cli_edit_block
@@ -1015,6 +1015,7 @@ const struct dj_test_block_spec dj_tests_cli_edit_block =
     "commands that change a file (cli_edit.c)",
     dj_tests_cli_edit,
     sizeof(dj_tests_cli_edit) / sizeof(dj_tests_cli_edit[0]),
+    NULL,
     NULL,
     NULL,
     NULL,

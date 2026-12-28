@@ -13,7 +13,7 @@
 * path:      /tests/re_std/cpp/tuple/tuple_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <functional>   // std::less
@@ -1029,7 +1029,8 @@ int main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR }
+          D_NULLPTR,
+          NULL }
     };
     static const struct dj_test_module_spec MODULE =
     {
@@ -1038,7 +1039,8 @@ int main(
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
         D_NULLPTR,
-        D_NULLPTR
+        D_NULLPTR,
+        NULL
     };
     const struct dj_test_module_spec* modules[1] = { &MODULE };
 

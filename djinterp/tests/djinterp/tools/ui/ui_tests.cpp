@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 
@@ -24,39 +24,57 @@ const struct dj_test_case_spec TESTS[] =
     { "tests_colormap_stops",
       "colormap: a ramp sampled between, at and beyond its stops",
       djinterp::testing::tests_colormap_stops,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "tests_colormap_presets",
       "colormap: the presets, and the default the module relies on",
       djinterp::testing::tests_colormap_presets,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "tests_visit_source_counts",
       "visit source: visits counted by cell and frame",
       djinterp::testing::tests_visit_source_counts,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "tests_visit_source_paths",
       "visit source: the caller's path at a frame, kept between asks",
       djinterp::testing::tests_visit_source_paths,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "tests_heatmap_on_visits",
       "heatmap: the counts as of a frame, over a visit source",
       djinterp::testing::tests_heatmap_on_visits,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "tests_field_picking",
       "field: points and cells, both ways, row 0 at the bottom",
       djinterp::testing::tests_field_picking,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "tests_field_layout",
       "field: captions, thinned labels, an overlay and hairlines",
       djinterp::testing::tests_field_layout,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "tests_svg_export",
       "svg: draw lists and field panels as documents",
       djinterp::testing::tests_svg_export,
-      0 },
+      0,
+      NULL,
+      NULL },
     { "tests_scene_projection",
       "scene: projected through the render3d camera, and picked back",
       djinterp::testing::tests_scene_projection,
-      0 }
+      0,
+      NULL,
+      NULL }
 };
 
 // BLOCKS
@@ -67,6 +85,7 @@ const struct dj_test_block_spec BLOCKS[] =
       "djinterp::ui without a window: colours, sources, fields, SVG, scenes",
       TESTS,
       sizeof(TESTS) / sizeof(TESTS[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -83,6 +102,7 @@ const struct dj_test_module_spec d_tests_ui_module =
     "djinterp::ui (inc/djinterp/tools/ui)",
     BLOCKS,
     1u,
+    NULL,
     NULL,
     NULL
 };

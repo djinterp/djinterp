@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/interp/c/djin_desc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 // std
@@ -291,19 +291,19 @@ static const struct dj_test_case_spec dj_internal_tests_djin_desc_cases[] =
 {
     { "djin_desc_record",
       "a record's identity, commands and own facts",
-      d_internal_djin_desc_record, 0 },
+      d_internal_djin_desc_record, 0, NULL, NULL },
     { "djin_desc_bare",
       "a record of a name alone",
-      d_internal_djin_desc_bare, 0 },
+      d_internal_djin_desc_bare, 0, NULL, NULL },
     { "djin_desc_command",
       "one of a djin's commands",
-      d_internal_djin_desc_command, 0 },
+      d_internal_djin_desc_command, 0, NULL, NULL },
     { "djin_desc_frame",
       "a frame's name and settings",
-      d_internal_djin_desc_frame, 0 },
+      d_internal_djin_desc_frame, 0, NULL, NULL },
     { "djin_desc_nulls",
       "every describer given nothing",
-      d_internal_djin_desc_nulls, 0 }
+      d_internal_djin_desc_nulls, 0, NULL, NULL }
 };
 
 /*
@@ -326,6 +326,7 @@ main(
           NULL,
           NULL,
           NULL,
+          NULL,
           NULL }
     };
     const struct dj_test_module_spec        module    =
@@ -334,6 +335,7 @@ main(
         "the djin describers",
         blocks,
         1u,
+        NULL,
         NULL,
         NULL
     };

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./test_suite_limits_tests.h"  // corresponding header
 // std
@@ -289,11 +289,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "hang", "hangs", rows, 1, NULL, NULL, NULL, NULL }
+            { "hang", "hangs", rows, 1, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "limits", "the watchdog", blocks, 1, NULL, NULL
+            "limits", "the watchdog", blocks, 1, NULL, NULL, NULL
         };
 
         int            fds[2]  = { -1, -1 };
@@ -402,11 +402,12 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "quick", "keeps to its limit", rows, 2, NULL, NULL, NULL, NULL }
+            { "quick", "keeps to its limit", rows, 2, NULL, NULL, NULL, NULL,
+            NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "watched", "the watchdog, quiet", blocks, 1, NULL, NULL
+            "watched", "the watchdog, quiet", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary = {0};
@@ -492,11 +493,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "kill", "killed", rows, 2, NULL, NULL, NULL, NULL }
+            { "kill", "killed", rows, 2, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child killed", blocks, 1, NULL, NULL
+            "isolated", "a child killed", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary = {0};
@@ -536,11 +537,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "crash", "crashes", rows, 2, NULL, NULL, NULL, NULL }
+            { "crash", "crashes", rows, 2, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child crashed", blocks, 1, NULL, NULL
+            "isolated", "a child crashed", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary = {0};
@@ -587,11 +588,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "results", "sent back", rows, 3, NULL, NULL, NULL, NULL }
+            { "results", "sent back", rows, 3, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child's results", blocks, 1, NULL, NULL
+            "isolated", "a child's results", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_tests_test_suite_limits_heard heard   = {0};
@@ -799,11 +800,12 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "scope", "a child's scope", rows, 2, NULL, NULL, NULL, NULL }
+            { "scope", "a child's scope", rows, 2, NULL, NULL, NULL, NULL,
+            NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child's scope", blocks, 1, NULL, NULL
+            "isolated", "a child's scope", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary  = {0};
@@ -866,11 +868,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "leaks", "a child's leak", rows, 1, NULL, NULL, NULL, NULL }
+            { "leaks", "a child's leak", rows, 1, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child's leak", blocks, 1, NULL, NULL
+            "isolated", "a child's leak", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary = {0};

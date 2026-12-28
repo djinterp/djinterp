@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -126,28 +126,30 @@ static const struct dj_test_block_spec
 dj_internal_tests_mem_blocks[] =
 {
     { "a", "block a", dj_internal_tests_mem_a_rows, 2u,
-      NULL, NULL, NULL, NULL },
+      NULL, NULL, NULL, NULL, NULL },
     { "b", "block b", dj_internal_tests_mem_b_rows, 2u,
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 };
 
 static const struct dj_test_block_spec
 dj_internal_tests_mem_flip_blocks[] =
 {
     { "f", "block f", dj_internal_tests_mem_flip_rows, 1u,
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_mem_module =
 {
-    "mem", "the inner module", dj_internal_tests_mem_blocks, 2u, NULL, NULL
+    "mem", "the inner module", dj_internal_tests_mem_blocks, 2u, NULL, NULL,
+    NULL
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_mem_flip_module =
 {
     "flip", "a flaky module", dj_internal_tests_mem_flip_blocks, 1u, NULL,
+    NULL,
     NULL
 };
 

@@ -1270,28 +1270,28 @@ static const struct dj_test_case_spec dj_internal_tests_desc_book_cases[] =
 {
     { "desc_book_calc",
       "a package as LibreOffice Calc writes one",
-      d_tests_desc_book_calc, 0 },
+      d_tests_desc_book_calc, 0, NULL, NULL },
     { "desc_book_openpyxl",
       "a package as openpyxl writes one",
-      d_tests_desc_book_openpyxl, 0 },
+      d_tests_desc_book_openpyxl, 0, NULL, NULL },
     { "desc_book_excel",
       "a package as Excel writes one, and an empty worksheet",
-      d_tests_desc_book_excel, 0 },
+      d_tests_desc_book_excel, 0, NULL, NULL },
     { "desc_book_add",
       "a tab added, as the package writes its own",
-      d_tests_desc_book_add, 0 },
+      d_tests_desc_book_add, 0, NULL, NULL },
     { "desc_book_add_openpyxl",
       "a tab added to a package as openpyxl writes one",
-      d_tests_desc_book_add_openpyxl, 0 },
+      d_tests_desc_book_add_openpyxl, 0, NULL, NULL },
     { "desc_book_count",
       "a count of references past what a long holds",
-      d_tests_desc_book_count, 0 },
+      d_tests_desc_book_count, 0, NULL, NULL },
     { "desc_book_damaged",
       "a damaged package, read and written within its parts",
-      d_tests_desc_book_damaged, 0 },
+      d_tests_desc_book_damaged, 0, NULL, NULL },
     { "desc_book_refusals",
       "what the workbook refuses",
-      d_tests_desc_book_refusals, 0 }
+      d_tests_desc_book_refusals, 0, NULL, NULL }
 };
 
 /*
@@ -1314,6 +1314,7 @@ main(
           NULL,
           NULL,
           NULL,
+          NULL,
           NULL }
     };
     const struct dj_test_module_spec        module    =
@@ -1322,6 +1323,7 @@ main(
         "desc's workbook",
         blocks,
         1u,
+        NULL,
         NULL,
         NULL
     };

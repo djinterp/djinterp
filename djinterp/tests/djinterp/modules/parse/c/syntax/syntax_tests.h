@@ -332,16 +332,16 @@ static const struct dj_test_case_spec d_tests_parse_syntax_pp_rows[] =
 {
     { "d_tests_syntax_pp_guarded",
       "inside an include guard, the guard not counted",
-      d_tests_syntax_pp_guarded, 0 },
+      d_tests_syntax_pp_guarded, 0, NULL, NULL },
     { "d_tests_syntax_pp_unguarded",
       "no guard: every conditional counted",
-      d_tests_syntax_pp_unguarded, 0 },
+      d_tests_syntax_pp_unguarded, 0, NULL, NULL },
     { "d_tests_syntax_pp_directives",
       "a guard of directives alone, an #if after an #include",
-      d_tests_syntax_pp_directives, 0 },
+      d_tests_syntax_pp_directives, 0, NULL, NULL },
     { "d_tests_syntax_pp_not_guards",
       "an #ifndef that is no guard",
-      d_tests_syntax_pp_not_guards, 0 }
+      d_tests_syntax_pp_not_guards, 0, NULL, NULL }
 };
 
 // d_tests_parse_syntax_cpp_rows
@@ -350,25 +350,25 @@ static const struct dj_test_case_spec d_tests_parse_syntax_cpp_rows[] =
 {
     { "d_tests_syntax_cpp_template_args",
       "commas, = and parentheses among template arguments",
-      d_tests_syntax_cpp_template_args, 0 },
+      d_tests_syntax_cpp_template_args, 0, NULL, NULL },
     { "d_tests_syntax_cpp_template_heads",
       "template heads with defaults",
-      d_tests_syntax_cpp_template_heads, 0 },
+      d_tests_syntax_cpp_template_heads, 0, NULL, NULL },
     { "d_tests_syntax_cpp_class_heads",
       "class heads with arguments and base lists",
-      d_tests_syntax_cpp_class_heads, 0 },
+      d_tests_syntax_cpp_class_heads, 0, NULL, NULL },
     { "d_tests_syntax_cpp_initializers",
       "constructors' initializer lists",
-      d_tests_syntax_cpp_initializers, 0 },
+      d_tests_syntax_cpp_initializers, 0, NULL, NULL },
     { "d_tests_syntax_cpp_head_macros",
       "a macro's call after a template head is the head's",
-      d_tests_syntax_cpp_head_macros, 0 },
+      d_tests_syntax_cpp_head_macros, 0, NULL, NULL },
     { "d_tests_syntax_cpp_namespaces",
       "the namespace macros a caller names",
-      d_tests_syntax_cpp_namespaces, 0 },
+      d_tests_syntax_cpp_namespaces, 0, NULL, NULL },
     { "d_tests_syntax_cpp_c_unchanged",
       "C, where a < after a name compares",
-      d_tests_syntax_cpp_c_unchanged, 0 }
+      d_tests_syntax_cpp_c_unchanged, 0, NULL, NULL }
 };
 
 // d_tests_parse_syntax_labels_rows
@@ -377,7 +377,7 @@ static const struct dj_test_case_spec d_tests_parse_syntax_labels_rows[] =
 {
     { "d_tests_syntax_case_blocks",
       "a label's own braced body, and blocks among its statements",
-      d_tests_syntax_case_blocks, 0 }
+      d_tests_syntax_case_blocks, 0, NULL, NULL }
 };
 
 // d_tests_parse_syntax_lex_rows
@@ -386,16 +386,16 @@ static const struct dj_test_case_spec d_tests_parse_syntax_lex_rows[] =
 {
     { "d_tests_syntax_lex_scope",
       "C23's :: one punctuator, two colons before it",
-      d_tests_syntax_lex_scope, 0 },
+      d_tests_syntax_lex_scope, 0, NULL, NULL },
     { "d_tests_syntax_lex_splice",
       "a comment a splice comes before begins there, flagged spliced",
-      d_tests_syntax_lex_splice, 0 },
+      d_tests_syntax_lex_splice, 0, NULL, NULL },
     { "d_tests_syntax_lex_raw",
       "a raw string's line ending one newline, whatever the checkout",
-      d_tests_syntax_lex_raw, 0 },
+      d_tests_syntax_lex_raw, 0, NULL, NULL },
     { "d_tests_syntax_lex_names",
       "the tagged kinds where a platform defines the lists' names",
-      d_tests_syntax_lex_names, 0 }
+      d_tests_syntax_lex_names, 0, NULL, NULL }
 };
 
 // d_tests_parse_syntax_literal_rows
@@ -404,25 +404,25 @@ static const struct dj_test_case_spec d_tests_parse_syntax_literal_rows[] =
 {
     { "d_tests_syntax_literal_numbers",
       "numbers' forms, bases and separators",
-      d_tests_syntax_literal_numbers, 0 },
+      d_tests_syntax_literal_numbers, 0, NULL, NULL },
     { "d_tests_syntax_literal_suffixes",
       "numbers' suffixes and ranges, and user-defined suffixes",
-      d_tests_syntax_literal_suffixes, 0 },
+      d_tests_syntax_literal_suffixes, 0, NULL, NULL },
     { "d_tests_syntax_literal_escapes",
       "escapes, delimited, named and universal",
-      d_tests_syntax_literal_escapes, 0 },
+      d_tests_syntax_literal_escapes, 0, NULL, NULL },
     { "d_tests_syntax_literal_characters",
       "character literals' widths",
-      d_tests_syntax_literal_characters, 0 },
+      d_tests_syntax_literal_characters, 0, NULL, NULL },
     { "d_tests_syntax_literal_values",
       "the values decoded",
-      d_tests_syntax_literal_values, 0 },
+      d_tests_syntax_literal_values, 0, NULL, NULL },
     { "d_tests_syntax_literal_places",
       "where a diagnostic falls",
-      d_tests_syntax_literal_places, 0 },
+      d_tests_syntax_literal_places, 0, NULL, NULL },
     { "d_tests_syntax_literal_targets",
       "the target's widths",
-      d_tests_syntax_literal_targets, 0 }
+      d_tests_syntax_literal_targets, 0, NULL, NULL }
 };
 
 // d_tests_parse_syntax_unicode_rows
@@ -431,25 +431,25 @@ static const struct dj_test_case_spec d_tests_parse_syntax_unicode_rows[] =
 {
     { "d_tests_syntax_unicode_decoder",
       "the UTF-8 decoder against Table 3-7",
-      d_tests_syntax_unicode_decoder, 0 },
+      d_tests_syntax_unicode_decoder, 0, NULL, NULL },
     { "d_tests_syntax_unicode_sets",
       "the identifier sets each standard names",
-      d_tests_syntax_unicode_sets, 0 },
+      d_tests_syntax_unicode_sets, 0, NULL, NULL },
     { "d_tests_syntax_unicode_nfc",
       "NFC, whole and partial",
-      d_tests_syntax_unicode_nfc, 0 },
+      d_tests_syntax_unicode_nfc, 0, NULL, NULL },
     { "d_tests_syntax_unicode_names",
       "names and UCNs in the scanner",
-      d_tests_syntax_unicode_names, 0 },
+      d_tests_syntax_unicode_names, 0, NULL, NULL },
     { "d_tests_syntax_unicode_encoding",
       "ill-formed UTF-8",
-      d_tests_syntax_unicode_encoding, 0 },
+      d_tests_syntax_unicode_encoding, 0, NULL, NULL },
     { "d_tests_syntax_unicode_ends",
       "where a token ends, across lines",
-      d_tests_syntax_unicode_ends, 0 },
+      d_tests_syntax_unicode_ends, 0, NULL, NULL },
     { "d_tests_syntax_unicode_channel",
       "the scanner's diagnostic channel",
-      d_tests_syntax_unicode_channel, 0 }
+      d_tests_syntax_unicode_channel, 0, NULL, NULL }
 };
 
 // d_tests_parse_syntax_lexer_rows
@@ -458,34 +458,34 @@ static const struct dj_test_case_spec d_tests_parse_syntax_lexer_rows[] =
 {
     { "d_tests_syntax_lexer_c_kinds",
       "C's texts, by level",
-      d_tests_syntax_lexer_c_kinds, 0 },
+      d_tests_syntax_lexer_c_kinds, 0, NULL, NULL },
     { "d_tests_syntax_lexer_c_splice",
       "a line splice inside a keyword",
-      d_tests_syntax_lexer_c_splice, 0 },
+      d_tests_syntax_lexer_c_splice, 0, NULL, NULL },
     { "d_tests_syntax_lexer_c_recovery",
       "an error does not stop the scan",
-      d_tests_syntax_lexer_c_recovery, 0 },
+      d_tests_syntax_lexer_c_recovery, 0, NULL, NULL },
     { "d_tests_syntax_lexer_c_directives",
       "directive names and the macros directives name",
-      d_tests_syntax_lexer_c_directives, 0 },
+      d_tests_syntax_lexer_c_directives, 0, NULL, NULL },
     { "d_tests_syntax_lexer_c_comments",
       "comments' kinds and places",
-      d_tests_syntax_lexer_c_comments, 0 },
+      d_tests_syntax_lexer_c_comments, 0, NULL, NULL },
     { "d_tests_syntax_lexer_cpp_kinds",
       "C++'s texts, by level",
-      d_tests_syntax_lexer_cpp_kinds, 0 },
+      d_tests_syntax_lexer_cpp_kinds, 0, NULL, NULL },
     { "d_tests_syntax_lexer_cpp_alternatives",
       "alternative tokens, and raw strings across lines",
-      d_tests_syntax_lexer_cpp_alternatives, 0 },
+      d_tests_syntax_lexer_cpp_alternatives, 0, NULL, NULL },
     { "d_tests_syntax_lexer_shared",
       "the kinds C and C++ share, and those each has alone",
-      d_tests_syntax_lexer_shared, 0 },
+      d_tests_syntax_lexer_shared, 0, NULL, NULL },
     { "d_tests_syntax_lexer_position",
       "where a scanner stands, and what a reset clears",
-      d_tests_syntax_lexer_position, 0 },
+      d_tests_syntax_lexer_position, 0, NULL, NULL },
     { "d_tests_syntax_lexer_labels",
       "what each kind's row says of it",
-      d_tests_syntax_lexer_labels, 0 }
+      d_tests_syntax_lexer_labels, 0, NULL, NULL }
 };
 
 // d_tests_parse_syntax_blocks
@@ -500,12 +500,14 @@ static const struct dj_test_block_spec d_tests_parse_syntax_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "cpp",
       "the items of C++ heads, and C's unchanged",
       d_tests_parse_syntax_cpp_rows,
       sizeof(d_tests_parse_syntax_cpp_rows) /
           sizeof(d_tests_parse_syntax_cpp_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -518,12 +520,14 @@ static const struct dj_test_block_spec d_tests_parse_syntax_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "lex",
       "the scanner as Clang's raw lexer reads a text",
       d_tests_parse_syntax_lex_rows,
       sizeof(d_tests_parse_syntax_lex_rows) /
           sizeof(d_tests_parse_syntax_lex_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -536,6 +540,7 @@ static const struct dj_test_block_spec d_tests_parse_syntax_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "unicode",
       "the scanner's Unicode: the decoder, names, NFC, encoding",
@@ -545,12 +550,14 @@ static const struct dj_test_block_spec d_tests_parse_syntax_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "lexer",
       "the C and C++ scanners at their levels",
       d_tests_parse_syntax_lexer_rows,
       sizeof(d_tests_parse_syntax_lexer_rows) /
           sizeof(d_tests_parse_syntax_lexer_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -566,6 +573,7 @@ static const struct dj_test_module_spec d_tests_parse_syntax_module =
     d_tests_parse_syntax_blocks,
     sizeof(d_tests_parse_syntax_blocks) /
         sizeof(d_tests_parse_syntax_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

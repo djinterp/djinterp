@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_document_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -229,12 +229,14 @@ dj_internal_tests_test_report_document_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "design",
       "the page design and the PDF",
       dj_internal_tests_report_document_design_rows,
       sizeof(dj_internal_tests_report_document_design_rows) /
           sizeof(dj_internal_tests_report_document_design_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -247,12 +249,14 @@ dj_internal_tests_test_report_document_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "packaging",
       "the packaging's defaults, the bundle and the emitters",
       dj_internal_tests_report_document_packaging_rows,
       sizeof(dj_internal_tests_report_document_packaging_rows) /
           sizeof(dj_internal_tests_report_document_packaging_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -269,6 +273,7 @@ dj_internal_tests_test_report_document_module =
     dj_internal_tests_test_report_document_blocks,
     sizeof(dj_internal_tests_test_report_document_blocks) /
         sizeof(dj_internal_tests_test_report_document_blocks[0]),
+    NULL,
     NULL,
     NULL
 };
