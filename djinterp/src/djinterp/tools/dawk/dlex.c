@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/dlex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"  // corresponding header
 // std
@@ -421,14 +421,8 @@ d_internal_scan_ere(
 
         (void)d_internal_advance(_lexer);
 
-        // a slash outside a bracket expression ends the literal
-        if ( (byte == '/') &&
-             (!in_bracket) )
-        {
-            break;
-        }
-
-        // report the failure rather than truncating the literal
+        // report the failure rather than truncating the literal; the closing
+        // slash asks too, as an empty literal's terminator needs its place
         if (!d_internal_reserve(_lexer,
                                 used + 2u))
         {
@@ -438,6 +432,13 @@ d_internal_scan_ere(
                             "out of memory");
 
             return false;
+        }
+
+        // a slash outside a bracket expression ends the literal
+        if ( (byte == '/') &&
+             (!in_bracket) )
+        {
+            break;
         }
 
         // a bracket expression suspends the closing-slash test
@@ -470,18 +471,6 @@ d_internal_scan_ere(
 
             _lexer->scratch[used++] = (char)next;
         }
-    }
-
-    // an empty literal reserved nothing on its way, and is as good as any
-    if (!d_internal_reserve(_lexer,
-                            used))
-    {
-        d_internal_fail(_lexer,
-                        D_AWK_LEX_MEMORY,
-                        false,
-                        "out of memory");
-
-        return false;
     }
 
     _lexer->scratch[used] = '\0';
