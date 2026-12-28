@@ -73,7 +73,7 @@
 * path:      /inc/re_std/cpp/functional/boyer_moore_searcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_BOYER_MOORE_SEARCHER_HPP
@@ -89,7 +89,8 @@
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "./hash.hpp"                       // hash
 #include "./equal_to.hpp"                   // equal_to
-#include "./searcher_detail.hpp"            // bad_char_table, searcher_buffer
+#include "./searcher_detail.hpp"            // bad_char_table
+#include "../vector/vector.hpp"             // vector
 
 
 namespace re_std
@@ -115,7 +116,7 @@ class boyer_moore_searcher
     Pred                                 m_pred;
     ptrdiff_t                            m_size;
     table_type                           m_bad;
-    internal::searcher_buffer<ptrdiff_t> m_good;
+    vector<ptrdiff_t> m_good;
 
     /**
      * @brief Fills the good-suffix table: the shift to make on a mismatch after
@@ -129,7 +130,7 @@ class boyer_moore_searcher
             return;
         }
 
-        internal::searcher_buffer<ptrdiff_t> suffix(static_cast<size_t>(m),
+        vector<ptrdiff_t> suffix(static_cast<size_t>(m),
                                                     0);
 
         // ---- intermediate: longest suffix of pat[0..i] that is also a

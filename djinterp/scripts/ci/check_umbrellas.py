@@ -51,12 +51,14 @@ LEFT_OUT = {
     # asked for
     'format':  {'format_locale.hpp'},
     # what the containers ask of an allocator and do with their elements, and
-    # what the container adaptors share, which is theirs to include; and a
-    # pointer for several threads, <chrono>'s and <memory_resource>'s
+    # what the container adaptors share, which is theirs to include; a pointer
+    # for several threads, <chrono>'s and <memory_resource>'s; and an older name
+    # of what iterator_traits says
     'memory':  {'atomic_pointer.hpp', 'container_adaptor.hpp', 'container_elements.hpp',
                 'container_handle.hpp', 'container_memory.hpp',
                 'container_nodes.hpp', 'container_ordered.hpp',
-                'container_pairs.hpp', 'container_tree.hpp'},
+                'container_pairs.hpp', 'container_tree.hpp',
+                'iter_value.hpp'},
     # the iterator of the containers whose elements are in one piece, which is
     # theirs to include
     'iterator': {'pointer_iterator.hpp'},

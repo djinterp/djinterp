@@ -1,23 +1,17 @@
 /*******************************************************************************
 * djinterp [re_std]                                       uninitialized_move.hpp
 *
-* move elements from [_first, _last) into uninitialised storage at
-* _d_first, constructing each destination via move-construction:
-*   ::new (p) value_type(re_std::move(*src))
+* uninitialized_move:
+*   Moves the elements of a range to memory that holds no objects yet. What
+* was made is ended again where one of them throws, and the exception goes on.
 *
-* exception safety:
-*   strong w.r.t. the destination range — any throw destroys all
-*   destination elements already constructed. NOTE: per the standard,
-*   any source elements that were moved-from BEFORE the throw remain
-*   moved-from. Recovery is the caller's responsibility.
-*
-* added in std C++17; re_std back-ports to C++11+ (move semantics
-* required).
+*   PORTABILITY:
+*   - std has it from C++17; re_std from C++11.
+*   - constexpr from C++20 on; std's is from C++26.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <memory> at once: it
-* includes each header of its folder, memory/.
+*   int* end = uninitialized_move(v.begin(), v.end(), place);
 *
 * OPTIONS
 * -------
@@ -32,8 +26,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/uninitialized_move.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.01
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_MOVE_HPP
@@ -42,34 +36,30 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER && RE_STD_HAS_HEADER_NEW
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <new>  // placement new
-
-    #include "./addressof.hpp"      // addressof
-    #include "./destroy_at.hpp"     // destroy_at
-    #include "./iter_value.hpp"     // iter_value
-    #include "../utility/move.hpp"  // move
+// re_std
+#include "./raw_make.hpp"          // raw_make
+#include "./addressof.hpp"         // addressof
+#include "./raw_memory_guard.hpp"  // raw_memory_guard
 
 
 namespace re_std
 {
 
 /**
- * @brief Move-constructs [_first, _last) into the uninitialized storage at
- *        _d_first.
+ * @brief Moves the elements of a range to memory that holds no objects yet.
  *
- * @note    If a constructor throws, the elements already built are destroyed,
- *          in order, and the exception goes on.
- *
+ * @note  What was made is ended again where one of them throws, and the
+ *        exception goes on.
  * @param[in] _first    the first element.
  * @param[in] _last     one past the last element.
- * @param[in] _d_first  the storage.
- * @return one past the last element built.
+ * @param[in] _d_first  the first place.
+ * @return one past the last object that was made.
  */
 template<typename InputIt,
          typename ForwardIt>
+RE_STD_CONSTEXPR_CPP20
 ForwardIt
 uninitialized_move(
     InputIt   _first,
@@ -77,42 +67,21 @@ uninitialized_move(
     ForwardIt _d_first
 )
 {
-    typedef typename internal::iter_value<ForwardIt>::type value_type;
+    internal::raw_memory_guard<ForwardIt> guard(_d_first);
 
-    ForwardIt current = _d_first;
+    for (; _first != _last; ++_first, (void)++_d_first)
+    {
+        internal::raw_make(re_std::addressof(*_d_first),
+                           internal::raw_moved<InputIt>{ _first });
+    }
+    guard.done();
 
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            for (; _first != _last; ++_first, (void)++current)
-            {
-                ::new (static_cast<void*>(re_std::addressof(*current)))
-                    value_type(re_std::move(*_first));
-            }
-
-            return current;
-        }
-        catch (...)
-        {
-            for (; _d_first != current; ++_d_first)
-            {
-                re_std::destroy_at(re_std::addressof(*_d_first));
-            }
-            throw;
-        }
-    #else
-        for (; _first != _last; ++_first, (void)++current)
-        {
-            ::new (static_cast<void*>(re_std::addressof(*current)))
-                value_type(re_std::move(*_first));
-        }
-
-        return current;
-    #endif
+    return _d_first;
 }
 
 }  // re_std
-#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER && RE_STD_HAS_HEADER_NEW
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_MOVE_HPP

@@ -73,7 +73,7 @@
 * path:      /inc/re_std/cpp/type_traits/common_reference.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_COMMON_REFERENCE_HPP
@@ -93,6 +93,7 @@
 #include "./add_pointer.hpp"             // add_pointer
 #include "./common_type.hpp"             // common_type
 #include "./basic_common_reference.hpp"  // basic_common_reference
+#include "./remove_cvref.hpp"            // remove_cvref
 #include "./remove_reference.hpp"        // remove_reference
 #include "./remove_cv.hpp"               // remove_cv
 #include "./is_reference.hpp"            // is_reference
@@ -193,20 +194,6 @@ namespace re_std
                 false
                 ? re_std::declval<X(&)()>()()
                 : re_std::declval<Y(&)()>()() ) type;
-        };
-
-        // remove_cvref_local
-        //   trait: internal equivalent of C++20's remove_cvref. Used by
-        //          the basic_common_reference query at bullet 2. Inlined
-        //          here (rather than depending on a public remove_cvref)
-        //          because remove_cvref may not yet be ported.
-        template<typename T>
-        struct remove_cvref_local
-        {
-            // type
-            //   type: T without its reference and its cv-qualifiers.
-            typedef typename remove_cv<
-                typename remove_reference<T>::type >::type type;
         };
 
         // xref
@@ -460,8 +447,8 @@ namespace re_std
         struct common_reference_sub2<
             T1, T2,
             re_std::void_t<typename basic_common_reference<
-                typename remove_cvref_local<T1>::type,
-                typename remove_cvref_local<T2>::type,
+                typename remove_cvref<T1>::type,
+                typename remove_cvref<T2>::type,
                 xref<T1>::template apply,
                 xref<T2>::template apply >::type> >
         {
@@ -469,8 +456,8 @@ namespace re_std
             //   type: basic_common_reference's type for the two, their
             // qualifiers passed as templates.
             typedef typename basic_common_reference<
-                typename remove_cvref_local<T1>::type,
-                typename remove_cvref_local<T2>::type,
+                typename remove_cvref<T1>::type,
+                typename remove_cvref<T2>::type,
                 xref<T1>::template apply,
                 xref<T2>::template apply >::type type;
         };
@@ -492,16 +479,16 @@ namespace re_std
             struct common_reference_told_std<
                 T1, T2,
                 re_std::void_t<typename std::basic_common_reference<
-                    typename remove_cvref_local<T1>::type,
-                    typename remove_cvref_local<T2>::type,
+                    typename remove_cvref<T1>::type,
+                    typename remove_cvref<T2>::type,
                     xref<T1>::template apply,
                     xref<T2>::template apply >::type> >
             {
                 // type
                 //   type: std::basic_common_reference's type for the two.
                 typedef typename std::basic_common_reference<
-                    typename remove_cvref_local<T1>::type,
-                    typename remove_cvref_local<T2>::type,
+                    typename remove_cvref<T1>::type,
+                    typename remove_cvref<T2>::type,
                     xref<T1>::template apply,
                     xref<T2>::template apply >::type type;
             };

@@ -4,19 +4,13 @@
 * searcher_detail exception header:
 *   internal support for the Boyer-Moore searchers.
 *
-*   Not a public header.  Provides two things the searchers need and re_std
-* does not yet have anywhere else:
+*   Not a public header.  Provides what both searchers need:
 *
-*     internal::searcher_buffer<T>   a minimal owning dynamic array
 *     internal::bad_char_table<...>  the last-occurrence table, in two forms
 *
-*   WHY A LOCAL BUFFER AND NOT A CONTAINER.
-*   libstdc++ builds these tables in std::vector and std::unordered_map.
-* re_std has neither yet - <vector> is roadmap 50 and <unordered_map> is 58 -
-* so the searchers would be blocked for a long time on containers they barely
-* use.  A ~60-line owning buffer is the honest way through: it is an
-* implementation detail, never named in the public interface, and it goes away
-* the day <vector> lands.
+*   Its arrays are re_std's vectors.  Until <vector> was there they were a
+* buffer of their own.  <unordered_map>, which libstdc++ builds the table of,
+* is not there yet.
 *
 *   THE TABLE HAS TWO STRATEGIES, AND THE SPLIT IS NOT A MICRO-OPTIMISATION.
 *   For a one-byte value type the alphabet is 256 symbols, so the table is a
@@ -52,7 +46,7 @@
 * path:      /inc/re_std/cpp/functional/searcher_detail.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_SEARCHER_DETAIL_HPP
@@ -64,6 +58,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #include "../type_traits/type_traits.hpp"  // is_integral
+#include "../vector/vector.hpp"            // vector
 #include "./hash.hpp"                      // hash
 
 
@@ -71,201 +66,6 @@ namespace re_std
 {
 namespace internal
 {
-
-// searcher_buffer
-//   class: a minimal owning dynamic array.  Deliberately not a container -
-// no iterators, no growth, no allocator support.  Sized once at construction,
-// which is all the searchers need.
-template<typename Type>
-class searcher_buffer
-{
-    Type*  m_data;
-    size_t m_size;
-
-public:
-    /**
-     * @brief Makes an empty buffer.
-     */
-    searcher_buffer() RE_STD_NOEXCEPT
-        : m_data(0),
-          m_size(0)
-    {}
-
-    /**
-     * @brief Makes a buffer of _n copies of _fill.
-     *
-     * @param[in] _n     the size.
-     * @param[in] _fill  the value.
-     */
-    explicit
-    searcher_buffer(
-        size_t      _n,
-        const Type& _fill = Type()
-    )
-        : m_data(_n ? new Type[_n] : 0),
-          m_size(_n)
-    {
-        for (size_t i = 0; i < m_size; ++i)
-        {
-            m_data[i] = _fill;
-        }
-
-        return;
-    }
-
-    /**
-     * @brief Copies a buffer, element by element.
-     *
-     * @param[in] _other  the buffer to copy.
-     */
-    searcher_buffer(
-        const searcher_buffer& _other
-    )
-        : m_data(_other.m_size ? new Type[_other.m_size] : 0),
-          m_size(_other.m_size)
-    {
-        for (size_t i = 0; i < m_size; ++i)
-        {
-            m_data[i] = _other.m_data[i];
-        }
-
-        return;
-    }
-
-    /**
-     * @brief Copy-assigns, by copy and swap.
-     *
-     * @param[in] _other  the buffer to copy.
-     * @return *this.
-     */
-    searcher_buffer& operator=(
-        const searcher_buffer& _other
-    )
-    {
-        if (this != &_other)
-        {
-            searcher_buffer tmp(_other);
-            swap(tmp);
-        }
-
-        return *this;
-    }
-
-    /**
-     * @brief Moves a buffer: its storage.
-     *
-     * @param[in] _other  the buffer to move from.
-     * @post   _other is empty.
-     */
-    searcher_buffer(
-        searcher_buffer&& _other
-    ) RE_STD_NOEXCEPT
-        : m_data(_other.m_data),
-          m_size(_other.m_size)
-    {
-        _other.m_data = 0;
-        _other.m_size = 0;
-
-        return;
-    }
-
-    /**
-     * @brief Move-assigns, freeing its own storage first.
-     *
-     * @param[in] _other  the buffer to move from.
-     * @return *this.
-     */
-    searcher_buffer& operator=(
-        searcher_buffer&& _other
-    ) RE_STD_NOEXCEPT
-    {
-        if (this != &_other)
-        {
-            delete[] m_data;
-            m_data       = _other.m_data;
-            m_size       = _other.m_size;
-            _other.m_data = 0;
-            _other.m_size = 0;
-        }
-
-        return *this;
-    }
-
-    /**
-     * @brief Frees the storage.
-     */
-    ~searcher_buffer()
-    {
-        delete[] m_data;
-    }
-
-    /**
-     * @brief Exchanges two buffers' storage.
-     *
-     * @param[in,out] _other  the buffer to exchange with.
-     */
-    void swap(
-        searcher_buffer& _other
-    ) RE_STD_NOEXCEPT
-    {
-        Type* const d = m_data; m_data = _other.m_data; _other.m_data = d;
-        const size_t s = m_size; m_size = _other.m_size; _other.m_size = s;
-
-        return;
-    }
-
-    /**
-     * @brief Returns the number of elements.
-     *
-     * @return the size.
-     */
-    size_t size() const RE_STD_NOEXCEPT
-    {
-        return m_size;
-    }
-
-    /**
-     * @brief Tests whether the buffer is empty.
-     *
-     * @return size() == 0.
-     */
-    bool empty() const RE_STD_NOEXCEPT
-    {
-        return m_size == 0;
-    }
-
-    /**
-     * @brief Returns element _i.
-     *
-     * @param[in] _i  the index.
-     * @pre    _i < size().
-     * @return a reference to it.
-     */
-    Type& operator[](
-        size_t _i
-    )
-    {
-        return m_data[_i];
-    }
-
-    /**
-     * @brief Returns element _i, const.
-     *
-     * @param[in] _i  the index.
-     * @pre    _i < size().
-     * @return a const reference to it.
-     */
-    const Type& operator[](
-        size_t _i
-    ) const
-    {
-        return m_data[_i];
-    }
-};
-
-// =============================================================================
-// BAD-CHARACTER TABLE
-// =============================================================================
 
 // bad_char_table
 //   class: maps a value to the index of its LAST occurrence in the pattern,
@@ -279,9 +79,9 @@ class bad_char_table
 {
     //   open-addressed, linear-probed, power-of-two capacity.  Built once and
     // then read-only, so there is no erase and no tombstone handling.
-    searcher_buffer<Value>     m_keys;
-    searcher_buffer<ptrdiff_t> m_vals;
-    searcher_buffer<char>      m_used;
+    vector<Value>     m_keys;
+    vector<ptrdiff_t> m_vals;
+    vector<char>      m_used;
     size_t                     m_mask;
     Hash                       m_hash;
     Pred                       m_pred;
@@ -335,10 +135,10 @@ public:
         {
             cap <<= 1;
         }
-        m_keys = searcher_buffer<Value>(cap);
-        m_vals = searcher_buffer<ptrdiff_t>(cap,
+        m_keys = vector<Value>(cap);
+        m_vals = vector<ptrdiff_t>(cap,
                                             -1);
-        m_used = searcher_buffer<char>(cap,
+        m_used = vector<char>(cap,
                                        0);
         m_mask = cap - 1;
 

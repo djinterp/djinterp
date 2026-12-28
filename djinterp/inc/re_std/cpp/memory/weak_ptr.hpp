@@ -1,21 +1,15 @@
 /*******************************************************************************
 * djinterp [re_std]                                                 weak_ptr.hpp
 *
-* non-owning observer of a shared_ptr-managed object:
-*   weak_ptr<T> tracks an object without keeping it alive. Use lock()
-* to obtain a shared_ptr if the object still exists, or expired() to
-* check.
-*
-* must be included for shared_ptr's weak_ptr-using API to be complete:
-*   shared_ptr.hpp forward-declares weak_ptr, but its ctor from
-* weak_ptr (shared_ptr<T>(const weak_ptr<U>&)) and owner_before(weak)
-* are defined here. Code that uses those needs to #include this file
-* (the re_std/cpp/memory umbrella does it transitively).
+* weak_ptr:
+*   Looks at an object that shared_ptrs own, without owning it: what they
+* delete it does not keep. lock gives a shared_ptr, or an empty one where the
+* object is gone; expired says which. Two objects that point at one another
+* end if one of them does so by a weak_ptr.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::weak_ptr, part of re_std's <memory>; it
-* needs C++11 or later.
+*   weak_ptr<int> w = p; if (shared_ptr<int> q = w.lock()) *q is there.
 *
 * OPTIONS
 * -------
@@ -30,8 +24,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/weak_ptr.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.02
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_WEAK_PTR_HPP
@@ -42,852 +36,253 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include <cstddef>                            // size_t
-    #include "./shared_ptr.hpp"                   // shared_ptr
-    #include "./bad_weak_ptr.hpp"                 // bad_weak_ptr
-    #include "../type_traits/enable_if.hpp"       // enable_if
-    #include "../type_traits/is_convertible.hpp"  // is_convertible
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../functional/hash.hpp"          // hash
+#include "../functional/less.hpp"          // less
+#include "../type_traits/type_traits.hpp"  // enable_if, is_convertible
+#include "../utility/move.hpp"             // move
+#include "./shared_ptr.hpp"                // shared_ptr
+#include "./sp_control_block.hpp"          // the blocks that count
 
 
 namespace re_std
 {
 
-// =============================================================================
-// weak_ptr<T>
-// =============================================================================
-
 // weak_ptr
-//   class: non-owning reference to an object a shared_ptr owns; it can make a
-// shared_ptr while the object lives.
-template<typename T>
+//   class: a pointer to what shared_ptrs own, which does not keep it: it says
+// whether it is there still, and gives a shared_ptr where it is.
+template<typename Type>
 class weak_ptr
 {
 public:
     // element_type
-    //   type: T, the type of the object referred to.
-    typedef T element_type;
-
-    template<typename U>
-    friend class weak_ptr;
-    template<typename U>
-    friend class shared_ptr;
-    template<typename U>
-    friend class enable_shared_from_this;
-
-private:
-    element_type*                    m_ptr;
-    internal::sp_control_block_base* m_ctrl;
-
-public:
-    // ---- intentionally public, implementation-detail interface ----
-    //
-    // Used by enable_shared_from_this's inline-friend hook. The name
-    // _sp_internal_* signals "do not call from user code." We keep it
-    // public because the inline friend in enable_shared_from_this is
-    // a free function (not a member of any class), so the standard
-    // "friend class" route does not grant it access.
+    //   type: what it points at; of an array, an element.
+    typedef typename remove_extent<Type>::type element_type;
 
     /**
-     * @brief Points the weak_ptr at _p and _cb, adding a weak reference to the
-     *        new block and dropping the old one.
-     *
-     * @param[in] _p   the object.
-     * @param[in] _cb  its control block.
-     */
-    void _sp_internal_assign(
-        element_type*                    _p,
-        internal::sp_control_block_base* _cb
-    ) RE_STD_NOEXCEPT
-    {
-        // bumps the weak refcount on the new cb. Assumes weak_ptr was
-        // previously empty (called only from esft init while shared_ptr
-        // is being constructed).
-        m_ptr = _p;
-        m_ctrl = _cb;
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
-
-        return;
-    }
-
-    // -------------------------------------------------------------------------
-    // construction
-    // -------------------------------------------------------------------------
-
-    /**
-     * @brief Makes an empty weak_ptr.
+     * @brief Looks at nothing.
      */
     RE_STD_CONSTEXPR
     weak_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
-    {
-    }
-
-    /**
-     * @brief Copies _r, adding a weak reference.
-     *
-     * @param[in] _r  the weak_ptr to copy.
-     */
-    weak_ptr(
-        const weak_ptr& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
-    }
-
-    /**
-     * @brief Converts _r, where Y* converts to T*.
-     *
-     * @param[in] _r  the weak_ptr to copy.
-     */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-             >::type
-         >
-    weak_ptr(
-        const weak_ptr<Y>& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
-    }
-
-    /**
-     * @brief Makes a weak_ptr observing _r's object.
-     *
-     * @param[in] _r  the shared_ptr.
-     */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-             >::type
-         >
-    weak_ptr(
-        const shared_ptr<Y>& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
-    }
-
-    /**
-     * @brief Moves from _r.
-     *
-     * @param[in] _r  the weak_ptr to move from.
-     * @post   _r is empty.
-     */
-    weak_ptr(
-        weak_ptr&& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
-    }
-
-    /**
-     * @brief Converts _r by moving.
-     *
-     * @param[in] _r  the weak_ptr to move from.
-     * @post   _r is empty.
-     */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-             >::type
-         >
-    weak_ptr(
-        weak_ptr<Y>&& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
-    }
-
-    // -------------------------------------------------------------------------
-    // destruction
-    // -------------------------------------------------------------------------
-
-    /**
-     * @brief Drops its weak reference: the last reference frees the control
-     *        block.
-     */
-    ~weak_ptr()
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_release();
-        }
-    }
-
-    // -------------------------------------------------------------------------
-    // assignment
-    // -------------------------------------------------------------------------
-
-    /**
-     * @brief Copy-assigns from _r.
-     *
-     * @param[in] _r  the weak_ptr to copy.
-     * @return *this.
-     */
-    weak_ptr& operator=(
-        const weak_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        weak_ptr(_r).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Copy-assigns from a convertible weak_ptr<Y>.
-     *
-     * @param[in] _r  the weak_ptr to copy.
-     * @return *this.
-     */
-    template<typename Y>
-    typename enable_if
-    <
-        is_convertible<Y*, element_type*>::value,
-        weak_ptr&
-    >::type operator=(
-        const weak_ptr<Y>& _r
-    ) RE_STD_NOEXCEPT
-    {
-        weak_ptr(_r).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Observes _r's object instead.
-     *
-     * @param[in] _r  the shared_ptr.
-     * @return *this.
-     */
-    template<typename Y>
-    typename enable_if
-    <
-        is_convertible<Y*, element_type*>::value,
-        weak_ptr&
-    >::type operator=(
-        const shared_ptr<Y>& _r
-    ) RE_STD_NOEXCEPT
-    {
-        weak_ptr(_r).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Move-assigns from _r.
-     *
-     * @param[in] _r  the weak_ptr to move from.
-     * @return *this.
-     */
-    weak_ptr& operator=(
-        weak_ptr&& _r
-    ) RE_STD_NOEXCEPT
-    {
-        weak_ptr(re_std::move(_r)).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Move-assigns from a convertible weak_ptr<Y>.
-     *
-     * @param[in] _r  the weak_ptr to move from.
-     * @return *this.
-     */
-    template<typename Y>
-    typename enable_if
-    <
-        is_convertible<Y*, element_type*>::value,
-        weak_ptr&
-    >::type operator=(
-        weak_ptr<Y>&& _r
-    ) RE_STD_NOEXCEPT
-    {
-        weak_ptr(re_std::move(_r)).swap(*this);
-
-        return *this;
-    }
-
-    // -------------------------------------------------------------------------
-    // modifiers
-    // -------------------------------------------------------------------------
-
-    /**
-     * @brief Drops its weak reference and becomes empty.
-     */
-    void reset() RE_STD_NOEXCEPT
-    {
-        weak_ptr().swap(*this);
-
-        return;
-    }
-
-    /**
-     * @brief Exchanges the pointers and control blocks of this weak_ptr and _r.
-     *
-     * @param[in,out] _r  the weak_ptr to exchange with.
-     */
-    void swap(
-        weak_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        element_type* const tp = m_ptr;
-        m_ptr = _r.m_ptr;
-        _r.m_ptr = tp;
-
-        internal::sp_control_block_base* const tc = m_ctrl;
-        m_ctrl = _r.m_ctrl;
-        _r.m_ctrl = tc;
-
-        return;
-    }
-
-    // -------------------------------------------------------------------------
-    // observers
-    // -------------------------------------------------------------------------
-
-    /**
-     * @brief Counts the shared_ptrs that own the object.
-     *
-     * @return the count; 0 when empty or expired.
-     */
-    long use_count() const RE_STD_NOEXCEPT
-    {
-        return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
-    }
-
-    /**
-     * @brief Tests whether no shared_ptr owns the object any more.
-     *
-     * @return use_count() == 0.
-     */
-    bool expired() const RE_STD_NOEXCEPT
-    {
-        return use_count() == 0;
-    }
-
-    /**
-     * @brief Makes a shared_ptr sharing ownership, if any owner is left: the
-     *        check and the new reference are one atomic step.
-     *
-     * @return the shared_ptr; empty when expired.
-     */
-    shared_ptr<T> lock() const RE_STD_NOEXCEPT
-    {
-        if (m_ctrl && m_ctrl->add_ref_if_nonzero())
-        {
-            // bypass the public ctor (which would also bump). Use the
-            // private from_cb_tag_t ctor by friending. Since
-            // shared_ptr's ctor that bumps is the copy ctor, and we
-            // want to NOT bump (we already did), we use the trick of
-            // constructing via a moved-from-empty shared_ptr.
-            shared_ptr<T> sp;
-            sp.m_ptr = m_ptr;
-            sp.m_ctrl = m_ctrl;
-
-            return sp;
-        }
-
-        return shared_ptr<T>();
-    }
-
-    /**
-     * @brief Tests whether its owner comes before _r's, by control block
-     *        address.
-     *
-     * @param[in] _r  the other weak_ptr.
-     * @return true when it does.
-     */
-    template<typename Y>
-    bool owner_before(
-        const weak_ptr<Y>& _r
-    ) const RE_STD_NOEXCEPT
-    {
-        return m_ctrl < _r.m_ctrl;
-    }
-
-    /**
-     * @brief Tests whether its owner comes before a shared_ptr's.
-     *
-     * @param[in] _r  the shared_ptr.
-     * @return true when it does.
-     */
-    template<typename Y>
-    bool owner_before(
-        const shared_ptr<Y>& _r
-    ) const RE_STD_NOEXCEPT
-    {
-        return m_ctrl < _r.m_ctrl;
-    }
-};
-
-// =============================================================================
-// shared_ptr's weak_ptr-using ctor body  (declared in shared_ptr.hpp)
-// =============================================================================
-
-/**
- * @brief Defines shared_ptr's constructor from a weak_ptr: shares ownership if
- *        any owner is left.
- *
- * @warning With exceptions off it leaves the shared_ptr empty instead of
- *          throwing.
- *
- * @param[in] _w  the weak_ptr.
- */
-template<typename T>
-template<typename Y>
-shared_ptr<T>::shared_ptr(
-    const weak_ptr<Y>& _w
-)
-    : m_ptr(0),
-      m_ctrl(0)
-{
-    if (_w.m_ctrl && _w.m_ctrl->add_ref_if_nonzero())
-    {
-        m_ptr = _w.m_ptr;
-        m_ctrl = _w.m_ctrl;
-    }
-    else
-    {
-        #if RE_STD_HAS_EXCEPTIONS
-            throw bad_weak_ptr();
-        #else
-            // no exception support — leave empty. Caller is responsible.
-        #endif
-    }
-}
-
-/**
- * @brief Defines shared_ptr::owner_before for a weak_ptr: by control block
- *        address.
- *
- * @param[in] _r  the weak_ptr.
- * @return true when its owner comes first.
- */
-template<typename T>
-template<typename Y>
-bool
-shared_ptr<T>::owner_before(
-    const weak_ptr<Y>& _r
-) const RE_STD_NOEXCEPT
-{
-    return m_ctrl < _r.m_ctrl;
-}
-
-// =============================================================================
-// weak_ptr<T[]>  -  array specialization
-// =============================================================================
-//
-// A minimal specialization that mirrors weak_ptr<T> but uses
-// element_type* (= T*) for storage and returns shared_ptr<T[]> from
-// lock(). weak_ptr never dereferences, so there are no operator*/->/[]
-// changes to make.
-//
-// Conversion rules use the array qualification-only rule, matching
-// shared_ptr<T[]>.
-
-// weak_ptr<T[]>
-//   class: non-owning reference to an array of unknown bound that a shared_ptr
-// owns.
-template<typename T>
-class weak_ptr<T[]>
-{
-public:
-    // element_type
-    //   type: T, the element type.
-    typedef T element_type;
-
-    template<typename U>
-    friend class weak_ptr;
-    template<typename U>
-    friend class shared_ptr;
-
-private:
-    element_type*                    m_ptr;
-    internal::sp_control_block_base* m_ctrl;
-
-public:
-    /**
-     * @brief Points the weak_ptr<T[]> at _p and _cb, adding a weak reference.
-     *
-     * @param[in] _p   the first element.
-     * @param[in] _cb  its control block.
-     */
-    void _sp_internal_assign(
-        element_type*                    _p,
-        internal::sp_control_block_base* _cb
-    ) RE_STD_NOEXCEPT
-    {
-        m_ptr = _p;
-        m_ctrl = _cb;
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
-
-        return;
-    }
-
-    /**
-     * @brief Makes an empty weak_ptr<T[]>.
-     */
-    RE_STD_CONSTEXPR
-    weak_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
-    {
-    }
-
-    /**
-     * @brief Copies _r, adding a weak reference.
-     *
-     * @param[in] _r  the weak_ptr to copy.
-     */
-    weak_ptr(
-        const weak_ptr& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
-    }
-
-    /**
-     * @brief Makes a weak_ptr observing _r's object.
-     *
-     * @param[in] _r  the shared_ptr.
-     */
-    weak_ptr(
-        const shared_ptr<T[]>& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.get()),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
-    }
-
-    /**
-     * @brief Moves from _r.
-     *
-     * @param[in] _r  the weak_ptr to move from.
-     * @post   _r is empty.
-     */
-    weak_ptr(
-        weak_ptr&& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
-    }
-
-    /**
-     * @brief Drops its weak reference: the last reference frees the control
-     *        block.
-     */
-    ~weak_ptr()
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_release();
-        }
-    }
-
-    /**
-     * @brief Copy-assigns from _r.
-     *
-     * @param[in] _r  the weak_ptr to copy.
-     * @return *this.
-     */
-    weak_ptr& operator=(
-        const weak_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        weak_ptr(_r).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Observes _r's object instead.
-     *
-     * @param[in] _r  the shared_ptr.
-     * @return *this.
-     */
-    weak_ptr& operator=(
-        const shared_ptr<T[]>& _r
-    ) RE_STD_NOEXCEPT
-    {
-        weak_ptr(_r).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Move-assigns from _r.
-     *
-     * @param[in] _r  the weak_ptr to move from.
-     * @return *this.
-     */
-    weak_ptr& operator=(
-        weak_ptr&& _r
-    ) RE_STD_NOEXCEPT
-    {
-        weak_ptr(re_std::move(_r)).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Drops its weak reference and becomes empty.
-     */
-    void reset() RE_STD_NOEXCEPT
-    {
-        weak_ptr().swap(*this);
-
-        return;
-    }
-
-    /**
-     * @brief Exchanges the pointers and control blocks of this weak_ptr and _r.
-     *
-     * @param[in,out] _r  the weak_ptr to exchange with.
-     */
-    void swap(
-        weak_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        element_type* const tp = m_ptr;
-        m_ptr = _r.m_ptr;
-        _r.m_ptr = tp;
-
-        internal::sp_control_block_base* const tc = m_ctrl;
-        m_ctrl = _r.m_ctrl;
-        _r.m_ctrl = tc;
-
-        return;
-    }
-
-    /**
-     * @brief Counts the shared_ptrs that own the object.
-     *
-     * @return the count; 0 when empty or expired.
-     */
-    long use_count() const RE_STD_NOEXCEPT
-    {
-        return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
-    }
-
-    /**
-     * @brief Tests whether no shared_ptr owns the object any more.
-     *
-     * @return use_count() == 0.
-     */
-    bool expired() const RE_STD_NOEXCEPT
-    {
-        return use_count() == 0;
-    }
-
-    /**
-     * @brief Makes a shared_ptr sharing ownership, if any owner is left: the
-     *        check and the new reference are one atomic step.
-     *
-     * @return the shared_ptr; empty when expired.
-     */
-    shared_ptr<T[]> lock() const RE_STD_NOEXCEPT
-    {
-        if (m_ctrl && m_ctrl->add_ref_if_nonzero())
-        {
-            return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr,
-                                                         m_ctrl);
-        }
-
-        return shared_ptr<T[]>();
-    }
-};
-
-// =============================================================================
-// weak_ptr<T[N]>  -  bounded-array specialization
-// =============================================================================
-
-// weak_ptr<T[N]>
-//   class: non-owning reference to an array of N elements that a shared_ptr
-// owns.
-template<typename T,
-         std::size_t N>
-class weak_ptr<T[N]>
-{
-public:
-    // element_type
-    //   type: T, the element type.
-    typedef T element_type;
-
-    template<typename U>
-    friend class weak_ptr;
-    template<typename U>
-    friend class shared_ptr;
-
-private:
-    element_type*                    m_ptr;
-    internal::sp_control_block_base* m_ctrl;
-
-public:
-    /**
-     * @brief Makes an empty weak_ptr<T[N]>.
-     */
-    RE_STD_CONSTEXPR
-    weak_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
+        : m_pointer(nullptr),
+          m_control(nullptr)
     {}
 
     /**
-     * @brief Copies _r, adding a weak reference.
+     * @brief Looks at what another does.
      *
-     * @param[in] _r  the weak_ptr to copy.
+     * @param[in] _other  the other one.
      */
     weak_ptr(
-        const weak_ptr& _r
+        const weak_ptr& _other
     ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_other.m_pointer),
+          m_control(_other.m_control)
     {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
+        this->count();
     }
 
     /**
-     * @brief Makes a weak_ptr observing _r's object.
+     * @brief Looks at what one of another type does.
      *
-     * @param[in] _r  the shared_ptr.
+     * @param[in] _other  the other one.
      */
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
     weak_ptr(
-        const shared_ptr<T[N]>& _r
+        const weak_ptr<Given>& _other
     ) RE_STD_NOEXCEPT
-        : m_ptr(_r.get()),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_other.pointer_for(this)),
+          m_control(_other.m_control)
     {
-        if (m_ctrl)
-        {
-            m_ctrl->weak_add_ref();
-        }
+        this->count();
     }
 
     /**
-     * @brief Moves from _r.
+     * @brief Looks at what a shared_ptr owns.
      *
-     * @param[in] _r  the weak_ptr to move from.
-     * @post   _r is empty.
+     * @param[in] _other  the other one.
      */
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
     weak_ptr(
-        weak_ptr&& _r
+        const shared_ptr<Given>& _other
     ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_other.m_pointer),
+          m_control(_other.m_control)
     {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
+        this->count();
     }
 
     /**
-     * @brief Drops its weak reference: the last reference frees the control
-     *        block.
+     * @brief Takes the place of another.
+     *
+     * @param[in,out] _other  the other one, which has nothing after that.
+     */
+    weak_ptr(
+        weak_ptr&& _other
+    ) RE_STD_NOEXCEPT
+        : m_pointer(_other.m_pointer),
+          m_control(_other.m_control)
+    {
+        _other.m_pointer = nullptr;
+        _other.m_control = nullptr;
+    }
+
+    /**
+     * @brief Takes the place of one of another type.
+     *
+     * @param[in,out] _other  the other one, which has nothing after that.
+     */
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
+    weak_ptr(
+        weak_ptr<Given>&& _other
+    ) RE_STD_NOEXCEPT
+        : m_pointer(_other.pointer_for(this)),
+          m_control(_other.m_control)
+    {
+        _other.m_pointer = nullptr;
+        _other.m_control = nullptr;
+    }
+
+    /**
+     * @brief Looks at it no more.
      */
     ~weak_ptr()
     {
-        if (m_ctrl)
+        if (m_control != nullptr)
         {
-            m_ctrl->weak_release();
+            m_control->weak_release();
         }
     }
 
     /**
-     * @brief Copy-assigns from _r.
+     * @brief Looks at what another does.
      *
-     * @param[in] _r  the weak_ptr to copy.
-     * @return *this.
+     * @param[in] _other  the other one.
+     * @return this one.
      */
-    weak_ptr& operator=(
-        const weak_ptr& _r
+    weak_ptr&
+    operator=(
+        const weak_ptr& _other
     ) RE_STD_NOEXCEPT
     {
-        weak_ptr(_r).swap(*this);
+        weak_ptr(_other).swap(*this);
 
         return *this;
     }
 
     /**
-     * @brief Observes _r's object instead.
+     * @brief Looks at what one of another type does.
      *
-     * @param[in] _r  the shared_ptr.
-     * @return *this.
+     * @param[in] _other  the other one.
+     * @return this one.
      */
-    weak_ptr& operator=(
-        const shared_ptr<T[N]>& _r
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
+    weak_ptr&
+    operator=(
+        const weak_ptr<Given>& _other
     ) RE_STD_NOEXCEPT
     {
-        weak_ptr(_r).swap(*this);
+        weak_ptr(_other).swap(*this);
 
         return *this;
     }
 
     /**
-     * @brief Move-assigns from _r.
+     * @brief Looks at what a shared_ptr owns.
      *
-     * @param[in] _r  the weak_ptr to move from.
-     * @return *this.
+     * @param[in] _other  the other one.
+     * @return this one.
      */
-    weak_ptr& operator=(
-        weak_ptr&& _r
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
+    weak_ptr&
+    operator=(
+        const shared_ptr<Given>& _other
     ) RE_STD_NOEXCEPT
     {
-        weak_ptr(re_std::move(_r)).swap(*this);
+        weak_ptr(_other).swap(*this);
 
         return *this;
     }
 
     /**
-     * @brief Drops its weak reference and becomes empty.
+     * @brief Takes the place of another.
+     *
+     * @param[in,out] _other  the other one, which has nothing after that.
+     * @return this one.
      */
-    void reset() RE_STD_NOEXCEPT
+    weak_ptr&
+    operator=(
+        weak_ptr&& _other
+    ) RE_STD_NOEXCEPT
+    {
+        weak_ptr(re_std::move(_other)).swap(*this);
+
+        return *this;
+    }
+
+    /**
+     * @brief Takes the place of one of another type.
+     *
+     * @param[in,out] _other  the other one, which has nothing after that.
+     * @return this one.
+     */
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
+    weak_ptr&
+    operator=(
+        weak_ptr<Given>&& _other
+    ) RE_STD_NOEXCEPT
+    {
+        weak_ptr(re_std::move(_other)).swap(*this);
+
+        return *this;
+    }
+
+    /**
+     * @brief Exchanges what two look at.
+     *
+     * @param[in,out] _other  the other one.
+     */
+    void
+    swap(
+        weak_ptr& _other
+    ) RE_STD_NOEXCEPT
+    {
+        element_type* const pointer = m_pointer;
+        re_std::internal::sp_control_block_base* const control = m_control;
+
+        m_pointer        = _other.m_pointer;
+        m_control        = _other.m_control;
+        _other.m_pointer = pointer;
+        _other.m_control = control;
+
+        return;
+    }
+
+    /**
+     * @brief Looks at nothing any more.
+     */
+    void
+    reset() RE_STD_NOEXCEPT
     {
         weak_ptr().swap(*this);
 
@@ -895,60 +290,195 @@ public:
     }
 
     /**
-     * @brief Exchanges the pointers and control blocks of this weak_ptr and _r.
+     * @brief Says how many own it.
      *
-     * @param[in,out] _r  the weak_ptr to exchange with.
+     * @return the count.
      */
-    void swap(
-        weak_ptr& _r
-    ) RE_STD_NOEXCEPT
+    long
+    use_count() const RE_STD_NOEXCEPT
     {
-        element_type* const tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = tp;
-        internal::sp_control_block_base* const tc = m_ctrl;
-        m_ctrl = _r.m_ctrl; _r.m_ctrl = tc;
+        return (m_control != nullptr) ? m_control->use_count() : 0L;
+    }
+
+    /**
+     * @brief Says whether what it looked at is gone.
+     *
+     * @return true if so.
+     */
+    bool
+    expired() const RE_STD_NOEXCEPT
+    {
+        return this->use_count() == 0L;
+    }
+
+    /**
+     * @brief Owns what it looks at.
+     *
+     * @return one that owns it, or nothing where it is gone.
+     */
+    shared_ptr<Type>
+    lock() const RE_STD_NOEXCEPT
+    {
+        shared_ptr<Type> out;
+
+        if ( (m_control != nullptr) &&
+             (m_control->add_ref_if_nonzero()) )
+        {
+            out.m_pointer = m_pointer;
+            out.m_control = m_control;
+        }
+
+        return out;
+    }
+
+    /**
+     * @brief Says whether what it looks at comes before what a shared_ptr has
+     *        to do with, by the block that counts.
+     *
+     * @param[in] _other  the other one.
+     * @return true if so.
+     */
+    template<typename Other>
+    bool
+    owner_before(
+        const shared_ptr<Other>& _other
+    ) const RE_STD_NOEXCEPT
+    {
+        typedef re_std::internal::sp_control_block_base* control;
+
+        return less<control>()(m_control,
+                               re_std::internal::sp_access::control(_other));
+    }
+
+    /**
+     * @brief Says whether what it looks at comes before what a weak_ptr has to
+     *        do with, by the block that counts.
+     *
+     * @param[in] _other  the other one.
+     * @return true if so.
+     */
+    template<typename Other>
+    bool
+    owner_before(
+        const weak_ptr<Other>& _other
+    ) const RE_STD_NOEXCEPT
+    {
+        typedef re_std::internal::sp_control_block_base* control;
+
+        return less<control>()(m_control,
+                               re_std::internal::sp_access::control(_other));
+    }
+
+    /**
+     * @brief Says whether a shared_ptr has to do with the same.
+     *
+     * @param[in] _other  the other one.
+     * @return true if so.
+     */
+    template<typename Other>
+    bool
+    owner_equal(
+        const shared_ptr<Other>& _other
+    ) const RE_STD_NOEXCEPT
+    {
+        return m_control == re_std::internal::sp_access::control(_other);
+    }
+
+    /**
+     * @brief Says whether a weak_ptr has to do with the same.
+     *
+     * @param[in] _other  the other one.
+     * @return true if so.
+     */
+    template<typename Other>
+    bool
+    owner_equal(
+        const weak_ptr<Other>& _other
+    ) const RE_STD_NOEXCEPT
+    {
+        return m_control == re_std::internal::sp_access::control(_other);
+    }
+
+    /**
+     * @brief Gives a number for what counts, the same for all that have to do
+     *        with it.
+     *
+     * @return the hash.
+     */
+    std::size_t
+    owner_hash() const RE_STD_NOEXCEPT
+    {
+        return hash<re_std::internal::sp_control_block_base*>()(m_control);
+    }
+
+private:
+    // those that look at the same, and those that own it
+    template<typename Other>
+    friend class weak_ptr;
+
+    template<typename Other>
+    friend class shared_ptr;
+
+    friend struct re_std::internal::sp_access;
+
+    /**
+     * @brief Counts one more, where something is looked at.
+     */
+    void
+    count() RE_STD_NOEXCEPT
+    {
+        if (m_control != nullptr)
+        {
+            m_control->weak_add_ref();
+        }
 
         return;
     }
 
     /**
-     * @brief Counts the shared_ptrs that own the object.
+     * @brief Gives the pointer to a weak_ptr of the same type.
      *
-     * @return the count; 0 when empty or expired.
+     * @return the pointer.
      */
-    long use_count() const RE_STD_NOEXCEPT
+    element_type*
+    pointer_for(
+        const weak_ptr*
+    ) const RE_STD_NOEXCEPT
     {
-        return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
+        return m_pointer;
     }
 
     /**
-     * @brief Tests whether no shared_ptr owns the object any more.
+     * @brief Gives the pointer to one of another type. What it points at has to
+     *        be there for that: a pointer to a virtual base is read from the
+     *        object.
      *
-     * @return use_count() == 0.
+     * @return the pointer, or null where that is gone.
      */
-    bool expired() const RE_STD_NOEXCEPT
+    template<typename Other>
+    typename weak_ptr<Other>::element_type*
+    pointer_for(
+        const weak_ptr<Other>*
+    ) const RE_STD_NOEXCEPT
     {
-        return use_count() == 0;
+        return this->lock().get();
     }
 
-    /**
-     * @brief Makes a shared_ptr sharing ownership, if any owner is left: the
-     *        check and the new reference are one atomic step.
-     *
-     * @return the shared_ptr; empty when expired.
-     */
-    shared_ptr<T[N]> lock() const RE_STD_NOEXCEPT
-    {
-        if (m_ctrl && m_ctrl->add_ref_if_nonzero())
-        {
-            return shared_ptr<T[N]>::_sp_internal_from_cb(m_ptr,
-                                                          m_ctrl);
-        }
-
-        return shared_ptr<T[N]>();
-    }
+    // m_pointer, m_control
+    //   members: where it points, and the block that counts its owners.
+    element_type*                            m_pointer;
+    re_std::internal::sp_control_block_base* m_control;
 };
 
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    // weak_ptr(shared_ptr)
+    //   deduction guide: one of the same type.
+    template<typename Type>
+    weak_ptr(shared_ptr<Type>) -> weak_ptr<Type>;
+#endif
+
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

@@ -1,36 +1,34 @@
 /*******************************************************************************
 * djinterp [re_std]                                               shared_ptr.hpp
 *
-* shared-ownership smart pointer:
-*   shared_ptr<T> holds a strong reference to a managed object. The
-* object is destroyed when the LAST shared_ptr to it is destroyed or
-* reset. Ref counting is via an internal control block, atomic where
-* the compiler supports it (see internal/sp_control_block.hpp).
+* shared_ptr:
+*   Owns an object together with every copy of itself, and deletes it when the
+* last of them ends or points elsewhere. shared_ptr<T[]> and shared_ptr<T[N]>
+* own arrays. A count that all of them have in common, in a block of its own,
+* says how many there are (sp_control_block.hpp).
 *
-* layout:
-*   m_ptr    raw pointer to the managed object (T*)
-*   m_ctrl   pointer to the control block
-*   Both are independent: the aliasing constructor lets m_ptr point to
-*   a sub-object while m_ctrl manages a containing object's lifetime.
+*   WHERE IT POINTS AND WHAT IT OWNS are two things: shared_ptr<int>(p, &p->n)
+* points at a member and keeps the whole object.
 *
-* known limitations / deferrals (this phase):
-*   1. Pointer casts (static/dynamic/const/reinterpret) ship in 4b.
-*   2. owner_less ships in 4b.
-*   3. get_deleter ships in 4b.
-*   4. Atomic shared_ptr ops (atomic_load/store/cas) NOT planned —
-*      use std::atomic<shared_ptr<T>> in C++20+ if needed; re_std has
-*      no <atomic> equivalent.
-*   5. shared_ptr(p, d, alloc) ctor (deleter + allocator together) NOT
-*      yet shipped. shared_ptr(p), shared_ptr(p, d), and the
-*      allocate_shared path cover the common cases.
-*   6. operator<=> deferred (needs <compare>).
-*   7. Comparison operators use raw < rather than less<CT>; same
-*      caveat as unique_ptr.
+*   WHAT IT IS MADE OF is asked first, as std does it: a pointer that delete, or
+* delete[] for an array, can be written for, and that goes to where this one
+* points; a deleter that can be moved and called with the pointer; and of an
+* array none to a derived class. What fails to be made because there is no
+* memory for the block deletes the object, so that nothing is lost.
+*
+*   PORTABILITY:
+*   From C++11 on, with what C++17, C++20 and C++26 added: arrays, <=>, and the
+* comparison of owners by owner_equal and owner_hash. Two pointers are ordered
+* by less of the type that they have in common, which orders all of them.
+* unique(), which std took away in C++20, is there below it.
+*
+*   THREADS: several may each have a shared_ptr of their own to one object; one
+* that several have is for atomic_load and its kin (shared_ptr_atomic.hpp).
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::shared_ptr, re_std::cb_t and
-* re_std::cb_traits, part of re_std's <memory>; it needs C++11 or later.
+*   shared_ptr<int> p(new int(5)); or make_shared<int>(5), which asks for memory
+* once; q = p; and either may end first.
 *
 * OPTIONS
 * -------
@@ -45,8 +43,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/shared_ptr.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.02
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_SHARED_PTR_HPP
@@ -57,641 +55,755 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <cstddef>  // nullptr_t, ptrdiff_t, size_t
-
-    #if RE_STD_HAS_RTTI
-        // std
-        #include <typeinfo>  // type_info
-    #endif
-
-    #include "./sp_control_block.hpp"  // sp_control_block_base, sp_cb_pointer,
-                                       // sp_cb_pointer_alloc
-    #include "./allocator_traits.hpp"  // allocator_traits, rebind_alloc
-    #include "./default_delete.hpp"  // default_delete
-    #include "./unique_ptr.hpp"  // unique_ptr
-    #include "../type_traits/enable_if.hpp"  // enable_if
-    #include "../type_traits/is_array.hpp"  // is_array
-    #include "../type_traits/is_convertible.hpp"  // is_convertible
-    #include "../utility/move.hpp"  // move
+// std
+#include <cstddef>  // nullptr_t, ptrdiff_t, size_t
+#include <cstdlib>  // abort
+// re_std
+#include "../compare/compare"                   // compare_three_way
+#include "../functional/hash.hpp"               // hash
+#include "../functional/less.hpp"               // less
+#include "../functional/reference_wrapper.hpp"  // reference_wrapper
+#include "../type_traits/type_traits.hpp"       // enable_if, is_convertible
+#include "../utility/declval.hpp"               // declval
+#include "../utility/move.hpp"                  // move
+#include "./bad_weak_ptr.hpp"                   // bad_weak_ptr
+#include "./sp_control_block.hpp"               // the blocks that count
+#include "./unique_ptr.hpp"                     // unique_ptr
 
 
 namespace re_std
 {
 
-// forward declarations
-template<typename T>
-class weak_ptr;  // weak_ptr.hpp's
-template<typename T>
-class enable_shared_from_this;  // enable_shared_from_this.hpp's
+// declared here, since each knows the others
+template<typename Type>
+class shared_ptr;
 
-// =============================================================================
-// internal: enable_shared_from_this hook
-// =============================================================================
+template<typename Type>
+class weak_ptr;
 
-/**
- * @brief Does nothing: the catch-all for an object that does not derive from
- *        enable_shared_from_this.
- *
- * @note    In re_std, so the internals' unqualified call finds it; for a
- *          derived object, argument-dependent lookup adds the friend in
- *          enable_shared_from_this, which overload resolution prefers.
- */
-inline
-void
-sp_esft_link(
-    ...
-) RE_STD_NOEXCEPT
+template<typename Type>
+class enable_shared_from_this;
+
+namespace internal
 {
-    return;
-}
 
-// =============================================================================
-// shared_ptr<T>
-// =============================================================================
+    // sp_can_delete
+    //   trait: whether a shared_ptr<Type> can delete what a Given* points at by
+    // itself: not what a void* does, 0, by delete, 1, or if Type is an array by
+    // delete[], 2.
+    template<typename Given,
+             typename Type,
+             int      How = ( (is_void<Given>::value)
+                                  ? 0
+                                  : (is_array<Type>::value ? 2 : 1) ),
+             typename     = void>
+    struct sp_can_delete
+        : false_type
+    {};
+
+    // sp_can_delete<Given, Type, 1, void_t<...>>
+    //   trait: where delete can be written.
+    template<typename Given,
+             typename Type>
+    struct sp_can_delete<Given,
+                         Type,
+                         1,
+                         void_t<decltype(delete re_std::declval<Given*>())> >
+        : true_type
+    {};
+
+    // sp_can_delete<Given, Type, 2, void_t<...>>
+    //   trait: where delete[] can be. The pointer is another expression than
+    // above, since GCC takes delete and delete[] of the same one for one type.
+    template<typename Given,
+             typename Type>
+    struct sp_can_delete<Given,
+                         Type,
+                         2,
+                         void_t<decltype(
+                             delete[] re_std::declval<Given* const&>())> >
+        : true_type
+    {};
+
+    // sp_unasked
+    //   struct: a last parameter that nobody gives.
+    struct sp_unasked
+    {};
+
+    // sp_can_point
+    //   trait: whether a shared_ptr<Type> can own what a Given* points at. Not
+    // where Type is an array, and there is none of what that points at.
+    template<typename Given,
+             typename Type,
+             typename = void>
+    struct sp_can_point
+        : conditional<is_array<Type>::value,
+                      false_type,
+                      is_convertible<Given*, Type*> >::type
+    {};
+
+    // sp_can_point<Given, Type[], void_t<...>>
+    //   trait: of an array, where the elements differ in const alone.
+    template<typename Given,
+             typename Type>
+    struct sp_can_point<Given, Type[], void_t<Given (*)[]> >
+        : is_convertible<Given (*)[], Type (*)[]>
+    {};
+
+    // sp_can_point<Given, Type[Size], void_t<...>>
+    //   trait: the same of an array of a length.
+    template<typename    Given,
+             typename    Type,
+             std::size_t Size>
+    struct sp_can_point<Given, Type[Size], void_t<Given (*)[Size]> >
+        : is_convertible<Given (*)[Size], Type (*)[Size]>
+    {};
+
+    // sp_is_compatible
+    //   trait: whether what a shared_ptr<Given> owns can be a
+    // shared_ptr<Type>'s too.
+    template<typename Given,
+             typename Type>
+    struct sp_is_compatible
+        : is_convertible<Given*, Type*>
+    {};
+
+    // sp_is_compatible<Given[Size], Type[]>
+    //   trait: an array of a length is one of any.
+    template<typename    Given,
+             typename    Type,
+             std::size_t Size>
+    struct sp_is_compatible<Given[Size], Type[]>
+        : is_convertible<Given (*)[], Type (*)[]>
+    {};
+
+    // sp_can_call
+    //   trait: whether a deleter can be moved, and called with a pointer.
+    template<typename Deleter,
+             typename Pointer,
+             typename = void>
+    struct sp_can_call
+        : false_type
+    {};
+
+    // sp_can_call<Deleter, Pointer, void_t<...>>
+    //   trait: where the call can be written.
+    template<typename Deleter,
+             typename Pointer>
+    struct sp_can_call<Deleter,
+                       Pointer,
+                       void_t<decltype(re_std::declval<Deleter&>()(
+                                  re_std::declval<Pointer&>()))> >
+        : is_move_constructible<Deleter>
+    {};
+
+    // sp_delete
+    //   struct: what deletes an object that came without a deleter. It is no
+    // type that anyone can ask get_deleter for.
+    template<typename Given,
+             bool     IsArray>
+    struct sp_delete
+    {
+        /**
+         * @brief Deletes it.
+         *
+         * @param[in] _pointer  what new gave.
+         */
+        void
+        operator()(
+            Given* _pointer
+        ) const
+        {
+            static_assert(sizeof(Given) >= 0u,
+                "re_std: a shared_ptr is made of a pointer to a complete type");
+            delete _pointer;
+
+            return;
+        }
+    };
+
+    // sp_delete<Given, true>
+    //   struct: what deletes an array.
+    template<typename Given>
+    struct sp_delete<Given, true>
+    {
+        /**
+         * @brief Deletes it.
+         *
+         * @param[in] _pointer  what new[] gave.
+         */
+        void
+        operator()(
+            Given* _pointer
+        ) const
+        {
+            delete[] _pointer;
+
+            return;
+        }
+    };
+
+    /**
+     * @brief Makes the block of an object that is there already; ends the
+     *        object where no block can be made.
+     *
+     * @param[in]     _pointer  a pointer to it.
+     * @param[in,out] _deleter  what ends it, which is moved from.
+     * @param[in]     _alloc    the allocator.
+     * @return the block.
+     */
+    template<typename Pointer,
+             typename Deleter,
+             typename Alloc>
+    sp_control_block_base*
+    sp_owned(
+        const Pointer& _pointer,
+        Deleter&       _deleter,
+        const Alloc&   _alloc
+    )
+    {
+        // what ends it
+        struct doomed
+        {
+            const Pointer& pointer;
+            Deleter&       deleter;
+            bool           is_owned;
+
+            ~doomed()
+            {
+                if (!is_owned)
+                {
+                    Pointer own = pointer;
+                    deleter(own);
+                }
+            }
+        };
+
+        doomed                       guard = { _pointer, _deleter, false };
+        sp_control_block_base* const out   =
+            sp_cb_pointer<Pointer,
+                          Deleter,
+                          Alloc>::make(_alloc, _pointer, _deleter);
+        guard.is_owned = true;
+
+        return out;
+    }
+
+    // sp_access
+    //   struct: what the functions of <memory> that are no members do with a
+    // shared_ptr's insides.
+    struct sp_access
+    {
+        /**
+         * @brief Makes a shared_ptr of what it is to have.
+         *
+         * @param[in] _pointer  the pointer.
+         * @param[in] _control  the block, which counts it already.
+         * @return it.
+         */
+        template<typename Type>
+        static
+        shared_ptr<Type>
+        made(
+            typename shared_ptr<Type>::element_type* _pointer,
+            sp_control_block_base*                   _control
+        ) RE_STD_NOEXCEPT
+        {
+            shared_ptr<Type> out;
+
+            out.m_pointer = _pointer;
+            out.m_control = _control;
+            out.link(_pointer, is_array<Type>());
+
+            return out;
+        }
+
+        /**
+         * @brief Gives the block.
+         *
+         * @param[in] _pointer  a shared_ptr or a weak_ptr.
+         * @return a pointer to it, or null.
+         */
+        template<typename Pointer>
+        static
+        sp_control_block_base*
+        control(
+            const Pointer& _pointer
+        ) RE_STD_NOEXCEPT
+        {
+            return _pointer.m_control;
+        }
+    };
+
+}  // internal
 
 // shared_ptr
-//   class: shared ownership of an object, released when the last owner goes.
-template<typename T>
+//   class: a pointer to what it owns together with others; the last one of them
+// deletes it. Type is what it points at, or an array, with a length or without.
+template<typename Type>
 class shared_ptr
 {
 public:
     // element_type
-    //   type: T, the type of the object owned.
-    typedef T element_type;
+    //   type: what it points at; of an array, an element.
+    typedef typename remove_extent<Type>::type element_type;
 
-    // weak_ptr / shared_ptr / esft can poke at m_ptr / m_ctrl directly.
-    template<typename U>
-    friend class shared_ptr;
-    template<typename U>
-    friend class weak_ptr;
-
-private:
-    element_type*                    m_ptr;
-    internal::sp_control_block_base* m_ctrl;
-
-    // from_cb_tag_t
-    //   struct: tag for the private constructor that takes a pointer and a
-    // control block without bumping the count; make_shared and allocate_shared
-    // use it, having built the block with its count at one.
-    struct from_cb_tag_t {};
-
-public:
-    /**
-     * @brief Makes a shared_ptr taking over _p and _cb, without adding a
-     *        reference.
-     *
-     * @note    For make_shared and allocate_shared: public, with a
-     *          reserved-looking name, so they need no friendship.
-     *
-     * @param[in] _p   the object.
-     * @param[in] _cb  its control block, its count already 1.
-     * @return the shared_ptr.
-     */
-    template<typename U>
-    static
-    shared_ptr _sp_internal_from_cb(
-        U*                               _p,
-        internal::sp_control_block_base* _cb
-    ) RE_STD_NOEXCEPT
-    {
-        shared_ptr r;
-        r.m_ptr  = _p;
-        r.m_ctrl = _cb;
-        sp_esft_link(_cb,
-                     _p,
-                     _p);
-
-        return r;
-    }
+    // weak_type
+    //   type: what looks at it without owning it.
+    typedef weak_ptr<Type> weak_type;
 
     /**
-     * @brief Returns the deleter in the control block if its type matches _ti,
-     *        for get_deleter; public, as friending a function template is
-     *        awkward.
-     *
-     * @param[in] _ti  the deleter's type.
-     * @return the deleter as void*, or null.
-     */
-    #if RE_STD_HAS_RTTI
-        void* _sp_internal_get_deleter(
-            const std::type_info& _ti
-        ) const RE_STD_NOEXCEPT
-        {
-            return m_ctrl ? m_ctrl->get_deleter(_ti) : 0;
-        }
-    #endif
-
-public:
-    // NB: this specifier was `private:` and never reopened, which made
-    // every constructor, the destructor, get(), operator*, reset() and
-    // use_count() on the PRIMARY shared_ptr<T> inaccessible - the class
-    // parsed fine and was simply unusable. The array specialisations
-    // below get this right (they reopen with `public:` after their member
-    // block), which is what the primary was meant to mirror.
-    // -------------------------------------------------------------------------
-    // construction
-    // -------------------------------------------------------------------------
-
-    /**
-     * @brief Makes an empty shared_ptr.
+     * @brief Owns nothing.
      */
     RE_STD_CONSTEXPR
     shared_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
-    {
-    }
+        : m_pointer(nullptr),
+          m_control(nullptr)
+    {}
 
     /**
-     * @brief Makes an empty shared_ptr from nullptr.
+     * @brief Owns nothing.
      */
     RE_STD_CONSTEXPR
     shared_ptr(
         std::nullptr_t
     ) RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
-    {
-    }
+        : m_pointer(nullptr),
+          m_control(nullptr)
+    {}
 
     /**
-     * @brief Makes a shared_ptr owning _p, to be deleted with delete; links
-     *        enable_shared_from_this.
+     * @brief Owns what a pointer points at, and deletes it in the end; at once,
+     *        where there is no memory to count its owners.
      *
-     * @warning If the control block cannot be allocated, the exception goes on
-     *          and _p is neither deleted nor kept; std calls the deleter on it.
-     *
-     * @param[in] _p  the pointer to own; null makes it empty.
+     * @param[in] _pointer  the pointer.
      */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-             >::type
-         >
+    template<typename Given,
+             typename enable_if<
+                 ( (re_std::internal::sp_can_delete<Given, Type>::value) &&
+                   (re_std::internal::sp_can_point<Given, Type>::value) ),
+                 int>::type = 0>
     explicit
     shared_ptr(
-        Y* _p
+        Given* _pointer
     )
-        : m_ptr(_p),
-          m_ctrl(_p
-            ? new internal::sp_cb_pointer<Y, default_delete<Y> >
-                  (_p, default_delete<Y>())
-            : 0)
+        : m_pointer(_pointer),
+          m_control(nullptr)
     {
-        sp_esft_link(m_ctrl,
-                     _p,
-                     _p);
+        typedef re_std::internal::sp_delete<Given,
+                                            is_array<Type>::value> deleter_type;
+
+        deleter_type deleter;
+        m_control = re_std::internal::sp_owned(_pointer,
+                                               deleter,
+                                               re_std::internal::sp_by_new());
+        this->link(_pointer, is_array<Type>());
     }
 
     /**
-     * @brief Makes a shared_ptr owning _p, to be deleted with _d; links
-     *        enable_shared_from_this.
+     * @brief Owns it, and calls a deleter in the end.
      *
-     * @warning If the control block cannot be allocated, the exception goes on
-     *          and _p is neither deleted nor kept; std calls the deleter on it.
-     *
-     * @param[in] _p  the pointer to own.
-     * @param[in] _d  the deleter.
+     * @param[in] _pointer  the pointer.
+     * @param[in] _deleter  what deletes it.
      */
-    template<typename Y,
-             typename D,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-             >::type
-         >
+    template<typename Given,
+             typename Deleter,
+             typename enable_if<
+                 ( (re_std::internal::sp_can_call<Deleter, Given*>::value) &&
+                   (re_std::internal::sp_can_point<Given, Type>::value) ),
+                 int>::type = 0>
     shared_ptr(
-        Y* _p,
-        D  _d
+        Given*  _pointer,
+        Deleter _deleter
     )
-        : m_ptr(_p),
-          m_ctrl(new internal::sp_cb_pointer<Y, D>(_p, re_std::move(_d)))
+        : m_pointer(_pointer),
+          m_control(nullptr)
     {
-        sp_esft_link(m_ctrl,
-                     _p,
-                     _p);
+        m_control =
+            re_std::internal::sp_owned(_pointer,
+                                       _deleter,
+                                       re_std::internal::sp_by_new());
+        this->link(_pointer, is_array<Type>());
     }
 
     /**
-     * @brief Makes a shared_ptr owning nothing but holding _d, which is called
-     *        on null when the last owner goes.
+     * @brief Owns it, and calls a deleter in the end, with memory for the count
+     *        of an allocator.
      *
-     * @warning If the control block cannot be allocated, _d is not called; std
-     *          calls it.
-     *
-     * @param[in] _d  the deleter.
+     * @param[in] _pointer  the pointer.
+     * @param[in] _deleter  what deletes it.
+     * @param[in] _alloc    the allocator.
      */
-    template<typename D>
+    template<typename Given,
+             typename Deleter,
+             typename Alloc,
+             typename enable_if<
+                 ( (re_std::internal::sp_can_call<Deleter, Given*>::value) &&
+                   (re_std::internal::sp_can_point<Given, Type>::value) ),
+                 int>::type = 0>
     shared_ptr(
-        std::nullptr_t,
-        D _d
+        Given*  _pointer,
+        Deleter _deleter,
+        Alloc   _alloc
     )
-        : m_ptr(0),
-          m_ctrl(new internal::sp_cb_pointer<element_type, D>
-                     (0, re_std::move(_d)))
+        : m_pointer(_pointer),
+          m_control(nullptr)
     {
+        m_control = re_std::internal::sp_owned(_pointer, _deleter, _alloc);
+        this->link(_pointer, is_array<Type>());
     }
 
     /**
-     * @brief Makes a shared_ptr owning _p, to be deleted with _d, its control
-     *        block allocated with _a, which it keeps for freeing it.
+     * @brief Owns nothing that there is, and calls a deleter in the end.
      *
-     * @note    If the control block's construction throws, its storage is freed
-     *          and the exception goes on.
-     *
-     * @param[in] _p  the pointer to own.
-     * @param[in] _d  the deleter.
-     * @param[in] _a  the allocator.
+     * @note  Whether the deleter takes null is asked in the last parameter,
+     *        which no one gives: there it is not asked for a pointer that is
+     *        not null, where a deleter that is a lambda expression of any type
+     *        could have no answer (LWG 4110).
+     * @param[in] _pointer  null, which the deleter is given.
+     * @param[in] _deleter  what deletes it.
      */
-    template<typename Y,
-             typename D,
-             typename A,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-             >::type
-         >
+    template<typename Deleter>
     shared_ptr(
-        Y* _p,
-        D  _d,
-        A  _a
+        std::nullptr_t _pointer,
+        Deleter        _deleter,
+        typename enable_if<
+            re_std::internal::sp_can_call<Deleter, std::nullptr_t>::value,
+            re_std::internal::sp_unasked>::type = re_std::internal::sp_unasked()
     )
-        : m_ptr(0),
-          m_ctrl(0)
+        : m_pointer(_pointer),
+          m_control(nullptr)
     {
-        typedef internal::sp_cb_pointer_alloc<Y, D, A> cb_t;
-        typedef typename allocator_traits<A>
-            ::template rebind_alloc<cb_t>                      alloc_cb_t;
-        typedef allocator_traits<alloc_cb_t> cb_traits;
-
-        alloc_cb_t a_cb(_a);
-        cb_t* cb = cb_traits::allocate(a_cb,
-                                       1);
-
-        #if RE_STD_HAS_EXCEPTIONS
-            try
-            {
-                cb_traits::construct(a_cb, cb,
-                                     _p, re_std::move(_d), _a);
-            }
-            catch (...)
-            {
-                _d(_p);
-                cb_traits::deallocate(a_cb,
-                                      cb,
-                                      1);
-                throw;
-            }
-        #else
-            cb_traits::construct(a_cb, cb,
-                                 _p, re_std::move(_d), _a);
-        #endif
-
-        m_ptr  = _p;
-        m_ctrl = cb;
-        sp_esft_link(m_ctrl,
-                     _p,
-                     _p);
+        m_control =
+            re_std::internal::sp_owned(_pointer,
+                                       _deleter,
+                                       re_std::internal::sp_by_new());
     }
 
     /**
-     * @brief Makes a shared_ptr owning nothing but holding _d, its control
-     *        block allocated with _a.
+     * @brief Owns nothing that there is, and calls a deleter in the end, with
+     *        memory for the count of an allocator.
      *
-     * @param[in] _d  the deleter.
-     * @param[in] _a  the allocator.
+     * @note  Whether the deleter takes null is asked in the last parameter,
+     *        which no one gives: there it is not asked for a pointer that is
+     *        not null, where a deleter that is a lambda expression of any type
+     *        could have no answer (LWG 4110).
+     * @param[in] _pointer  null, which the deleter is given.
+     * @param[in] _deleter  what deletes it.
+     * @param[in] _alloc    the allocator.
      */
-    template<typename D,
-             typename A>
+    template<typename Deleter,
+             typename Alloc>
     shared_ptr(
-        std::nullptr_t,
-        D _d,
-        A _a
+        std::nullptr_t _pointer,
+        Deleter        _deleter,
+        Alloc          _alloc,
+        typename enable_if<
+            re_std::internal::sp_can_call<Deleter, std::nullptr_t>::value,
+            re_std::internal::sp_unasked>::type = re_std::internal::sp_unasked()
     )
-        : m_ptr(0),
-          m_ctrl(0)
+        : m_pointer(_pointer),
+          m_control(nullptr)
     {
-        typedef internal::sp_cb_pointer_alloc<element_type, D, A> cb_t;
-        typedef typename allocator_traits<A>
-            ::template rebind_alloc<cb_t>                            alloc_cb_t;
-        typedef allocator_traits<alloc_cb_t> cb_traits;
-
-        alloc_cb_t a_cb(_a);
-        cb_t* cb = cb_traits::allocate(a_cb,
-                                       1);
-
-        #if RE_STD_HAS_EXCEPTIONS
-            try
-            {
-                cb_traits::construct(a_cb, cb,
-                                     static_cast<element_type*>(0),
-                                     re_std::move(_d), _a);
-            }
-            catch (...)
-            {
-                _d(static_cast<element_type*>(0));
-                cb_traits::deallocate(a_cb,
-                                      cb,
-                                      1);
-                throw;
-            }
-        #else
-            cb_traits::construct(a_cb, cb,
-                                 static_cast<element_type*>(0),
-                                 re_std::move(_d), _a);
-        #endif
-
-        m_ctrl = cb;
+        m_control = re_std::internal::sp_owned(_pointer, _deleter, _alloc);
     }
 
     /**
-     * @brief Makes a shared_ptr sharing _r's ownership but pointing at _p: the
-     *        aliasing constructor.
+     * @brief Points at something else and shares what another owns: a member of
+     *        an object, and the object.
      *
-     * @param[in] _r  the owner to share.
-     * @param[in] _p  the pointer to store.
+     * @param[in] _other    what owns it.
+     * @param[in] _pointer  where this one points.
      */
-    template<typename U>
+    template<typename Given>
     shared_ptr(
-        const shared_ptr<U>& _r,
-        element_type*        _p
+        const shared_ptr<Given>& _other,
+        element_type*            _pointer
     ) RE_STD_NOEXCEPT
-        : m_ptr(_p),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_pointer),
+          m_control(_other.m_control)
     {
-        if (m_ctrl)
-        {
-            m_ctrl->add_ref();
-        }
+        this->count();
     }
 
     /**
-     * @brief Makes a shared_ptr taking _r's ownership but pointing at _p: the
-     *        aliasing constructor from an rvalue (C++20).
+     * @brief The same, and takes the place of the other.
      *
-     * @param[in] _r  the owner to take.
-     * @param[in] _p  the pointer to store.
-     * @post   _r is empty.
+     * @param[in,out] _other    what owns it, and does not after that.
+     * @param[in]     _pointer  where this one points.
      */
-    template<typename U>
+    template<typename Given>
     shared_ptr(
-        shared_ptr<U>&& _r,
-        element_type*   _p
+        shared_ptr<Given>&& _other,
+        element_type*       _pointer
     ) RE_STD_NOEXCEPT
-        : m_ptr(_p),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_pointer),
+          m_control(_other.m_control)
     {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
+        _other.m_pointer = nullptr;
+        _other.m_control = nullptr;
     }
 
     /**
-     * @brief Copies _r, sharing its ownership.
+     * @brief Shares what another owns.
      *
-     * @param[in] _r  the shared_ptr to copy.
+     * @param[in] _other  the other one.
      */
     shared_ptr(
-        const shared_ptr& _r
+        const shared_ptr& _other
     ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_other.m_pointer),
+          m_control(_other.m_control)
     {
-        if (m_ctrl)
-        {
-            m_ctrl->add_ref();
-        }
+        this->count();
     }
 
     /**
-     * @brief Converts _r, sharing its ownership, where Y* converts to T*.
+     * @brief Shares what one of another type owns.
      *
-     * @param[in] _r  the shared_ptr to copy.
+     * @param[in] _other  the other one.
      */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-             >::type
-         >
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
     shared_ptr(
-        const shared_ptr<Y>& _r
+        const shared_ptr<Given>& _other
     ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_other.m_pointer),
+          m_control(_other.m_control)
     {
-        if (m_ctrl)
-        {
-            m_ctrl->add_ref();
-        }
+        this->count();
     }
 
     /**
-     * @brief Moves from _r, taking its ownership.
+     * @brief Takes the place of another.
      *
-     * @param[in] _r  the shared_ptr to move from.
-     * @post   _r is empty.
+     * @param[in,out] _other  the other one, which has nothing after that.
      */
     shared_ptr(
-        shared_ptr&& _r
+        shared_ptr&& _other
     ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_other.m_pointer),
+          m_control(_other.m_control)
     {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
+        _other.m_pointer = nullptr;
+        _other.m_control = nullptr;
     }
 
     /**
-     * @brief Converts _r by moving, taking its ownership.
+     * @brief Takes the place of one of another type.
      *
-     * @param[in] _r  the shared_ptr to move from.
-     * @post   _r is empty.
+     * @param[in,out] _other  the other one, which has nothing after that.
      */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-             >::type
-         >
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
     shared_ptr(
-        shared_ptr<Y>&& _r
+        shared_ptr<Given>&& _other
     ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
+        : m_pointer(_other.m_pointer),
+          m_control(_other.m_control)
     {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
+        _other.m_pointer = nullptr;
+        _other.m_control = nullptr;
     }
 
     /**
-     * @brief Makes a shared_ptr sharing ownership with _w; declared here,
-     *        defined in weak_ptr.hpp.
+     * @brief Shares what a weak_ptr looks at.
      *
-     * @param[in] _w  the weak_ptr.
+     * @note  Throws bad_weak_ptr where that is gone.
+     * @param[in] _other  the other one.
      */
-    template<typename Y>
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
     explicit
     shared_ptr(
-        const weak_ptr<Y>& _w
-    );
-
-    /**
-     * @brief Takes ownership from a unique_ptr, keeping its deleter; links
-     *        enable_shared_from_this.
-     *
-     * @note    If the control block cannot be allocated, _u keeps the object.
-     *
-     * @param[in] _u  the unique_ptr to take from.
-     * @post   _u is empty.
-     */
-    template<typename Y,
-             typename D,
-             typename = typename enable_if
-             <
-                 is_convertible<Y*, element_type*>::value
-                 && !is_array<Y>::value
-             >::type
-         >
-    shared_ptr(
-        unique_ptr<Y, D>&& _u
+        const weak_ptr<Given>& _other
     )
-        : m_ptr(_u.get()),
-          m_ctrl(_u.get()
-            ? new internal::sp_cb_pointer<Y, D>
-                  (_u.get(), re_std::move(_u.get_deleter()))
-            : 0)
+        : m_pointer(nullptr),
+          m_control(nullptr)
     {
-        if (_u.get())
+        if ( (_other.m_control == nullptr) ||
+             (!_other.m_control->add_ref_if_nonzero()) )
         {
-            sp_esft_link(m_ctrl,
-                         _u.get(),
-                         _u.get());
+            #if RE_STD_HAS_EXCEPTIONS
+                throw bad_weak_ptr();
+            #else
+                std::abort();
+            #endif
         }
-
-        _u.release();
+        m_control = _other.m_control;
+        m_pointer = _other.m_pointer;
     }
 
-    // -------------------------------------------------------------------------
-    // destruction
-    // -------------------------------------------------------------------------
+    /**
+     * @brief Takes what a unique_ptr owns, and its deleter, or a reference to
+     *        that where it has one.
+     *
+     * @param[in,out] _other  what owns it; it does still where there is no
+     *                        memory to count the owners.
+     */
+    template<typename Given,
+             typename Deleter,
+             typename enable_if<
+                 ( (re_std::internal::sp_is_compatible<Given, Type>::value) &&
+                   (is_convertible<typename unique_ptr<Given, Deleter>::pointer,
+                                   element_type*>::value) ),
+                 int>::type = 0>
+    shared_ptr(
+        unique_ptr<Given, Deleter>&& _other
+    )
+        : m_pointer(nullptr),
+          m_control(nullptr)
+    {
+        typedef typename unique_ptr<Given, Deleter>::pointer pointer;
+
+        if (_other.get() != pointer())
+        {
+            this->own(_other, is_reference<Deleter>());
+            m_pointer = _other.get();
+            this->link(_other.get(), is_array<Type>());
+            _other.release();
+        }
+    }
 
     /**
-     * @brief Gives up its share: the last owner destroys the object, and the
-     *        last reference of either kind frees the control block.
+     * @brief Owns it no more; the last one that does deletes it.
      */
     ~shared_ptr()
     {
-        if (m_ctrl)
+        if (m_control != nullptr)
         {
-            m_ctrl->release();
+            m_control->release();
         }
     }
 
-    // -------------------------------------------------------------------------
-    // assignment
-    // -------------------------------------------------------------------------
-
     /**
-     * @brief Copy-assigns, sharing _r's ownership, by copy and swap.
+     * @brief Shares what another owns, and not what it owned.
      *
-     * @param[in] _r  the shared_ptr to copy.
-     * @return *this.
+     * @param[in] _other  the other one.
+     * @return this one.
      */
-    shared_ptr& operator=(
-        const shared_ptr& _r
+    shared_ptr&
+    operator=(
+        const shared_ptr& _other
     ) RE_STD_NOEXCEPT
     {
-        shared_ptr(_r).swap(*this);
+        shared_ptr(_other).swap(*this);
 
         return *this;
     }
 
     /**
-     * @brief Copy-assigns from a convertible shared_ptr<Y>.
+     * @brief Shares what one of another type owns, and not what it owned.
      *
-     * @param[in] _r  the shared_ptr to copy.
-     * @return *this.
+     * @param[in] _other  the other one.
+     * @return this one.
      */
-    template<typename Y>
-    typename enable_if
-    <
-        is_convertible<Y*, element_type*>::value,
-        shared_ptr&
-    >::type operator=(
-        const shared_ptr<Y>& _r
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
+    shared_ptr&
+    operator=(
+        const shared_ptr<Given>& _other
     ) RE_STD_NOEXCEPT
     {
-        shared_ptr(_r).swap(*this);
+        shared_ptr(_other).swap(*this);
 
         return *this;
     }
 
     /**
-     * @brief Move-assigns, taking _r's ownership.
+     * @brief Takes the place of another, and does not own what it did.
      *
-     * @param[in] _r  the shared_ptr to move from.
-     * @return *this.
+     * @param[in,out] _other  the other one, which has nothing after that.
+     * @return this one.
      */
-    shared_ptr& operator=(
-        shared_ptr&& _r
+    shared_ptr&
+    operator=(
+        shared_ptr&& _other
     ) RE_STD_NOEXCEPT
     {
-        shared_ptr(re_std::move(_r)).swap(*this);
+        shared_ptr(re_std::move(_other)).swap(*this);
 
         return *this;
     }
 
     /**
-     * @brief Move-assigns from a convertible shared_ptr<Y>.
+     * @brief Takes the place of one of another type, and does not own what it
+     *        did.
      *
-     * @param[in] _r  the shared_ptr to move from.
-     * @return *this.
+     * @param[in,out] _other  the other one, which has nothing after that.
+     * @return this one.
      */
-    template<typename Y>
-    typename enable_if
-    <
-        is_convertible<Y*, element_type*>::value,
-        shared_ptr&
-    >::type operator=(
-        shared_ptr<Y>&& _r
+    template<typename Given,
+             typename enable_if<
+                 re_std::internal::sp_is_compatible<Given, Type>::value,
+                 int>::type = 0>
+    shared_ptr&
+    operator=(
+        shared_ptr<Given>&& _other
     ) RE_STD_NOEXCEPT
     {
-        shared_ptr(re_std::move(_r)).swap(*this);
+        shared_ptr(re_std::move(_other)).swap(*this);
 
         return *this;
     }
 
     /**
-     * @brief Takes ownership from a unique_ptr.
+     * @brief Takes what a unique_ptr owns, and does not own what it did.
      *
-     * @param[in] _u  the unique_ptr to take from.
-     * @return *this.
+     * @param[in,out] _other  the other one, which has nothing after that.
+     * @return this one.
      */
-    template<typename Y,
-             typename D>
-    typename enable_if
-    <
-        is_convertible<Y*, element_type*>::value && !is_array<Y>::value,
-        shared_ptr&
-    >::type operator=(
-        unique_ptr<Y, D>&& _u
+    template<typename Given,
+             typename Deleter,
+             typename enable_if<
+                 ( (re_std::internal::sp_is_compatible<Given, Type>::value) &&
+                   (is_convertible<typename unique_ptr<Given, Deleter>::pointer,
+                                   element_type*>::value) ),
+                 int>::type = 0>
+    shared_ptr&
+    operator=(
+        unique_ptr<Given, Deleter>&& _other
     )
     {
-        shared_ptr(re_std::move(_u)).swap(*this);
+        shared_ptr(re_std::move(_other)).swap(*this);
 
         return *this;
     }
 
-    // -------------------------------------------------------------------------
-    // modifiers
-    // -------------------------------------------------------------------------
+    /**
+     * @brief Exchanges what two own.
+     *
+     * @param[in,out] _other  the other one.
+     */
+    void
+    swap(
+        shared_ptr& _other
+    ) RE_STD_NOEXCEPT
+    {
+        element_type* const pointer = m_pointer;
+        re_std::internal::sp_control_block_base* const control = m_control;
+
+        m_pointer        = _other.m_pointer;
+        m_control        = _other.m_control;
+        _other.m_pointer = pointer;
+        _other.m_control = control;
+
+        return;
+    }
 
     /**
-     * @brief Gives up its share and becomes empty.
+     * @brief Owns nothing any more.
      */
-    void reset() RE_STD_NOEXCEPT
+    void
+    reset() RE_STD_NOEXCEPT
     {
         shared_ptr().swap(*this);
 
@@ -699,1023 +811,780 @@ public:
     }
 
     /**
-     * @brief Owns _p instead, to be deleted with delete.
+     * @brief Owns something else.
      *
-     * @param[in] _p  the new pointer.
+     * @param[in] _pointer  the pointer.
      */
-    template<typename Y>
-    typename enable_if
-    <
-        is_convertible<Y*, element_type*>::value,
-        void
-    >::type reset(
-        Y* _p
+    template<typename Given,
+             typename enable_if<
+                 ( (re_std::internal::sp_can_delete<Given, Type>::value) &&
+                   (re_std::internal::sp_can_point<Given, Type>::value) ),
+                 int>::type = 0>
+    void
+    reset(
+        Given* _pointer
     )
     {
-        shared_ptr(_p).swap(*this);
-    }
-
-    /**
-     * @brief Owns _p instead, to be deleted with _d.
-     *
-     * @param[in] _p  the new pointer.
-     * @param[in] _d  the deleter.
-     */
-    template<typename Y,
-             typename D>
-    typename enable_if
-    <
-        is_convertible<Y*, element_type*>::value,
-        void
-    >::type reset(
-        Y* _p,
-        D  _d
-    )
-    {
-        shared_ptr(_p,
-                   re_std::move(_d)).swap(*this);
-    }
-
-    /**
-     * @brief Exchanges the pointers and control blocks of this shared_ptr and
-     *        _r.
-     *
-     * @param[in,out] _r  the shared_ptr to exchange with.
-     */
-    void swap(
-        shared_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        element_type* const tp = m_ptr;
-        m_ptr = _r.m_ptr;
-        _r.m_ptr = tp;
-
-        internal::sp_control_block_base* const tc = m_ctrl;
-        m_ctrl = _r.m_ctrl;
-        _r.m_ctrl = tc;
+        shared_ptr(_pointer).swap(*this);
 
         return;
     }
 
-    // -------------------------------------------------------------------------
-    // observers
-    // -------------------------------------------------------------------------
-
     /**
-     * @brief Returns the pointer stored.
+     * @brief Owns something else, and calls a deleter in the end.
      *
-     * @return the pointer; null when empty.
+     * @param[in] _pointer  the pointer.
+     * @param[in] _deleter  what deletes it.
      */
-    element_type* get() const RE_STD_NOEXCEPT
+    template<typename Given,
+             typename Deleter,
+             typename enable_if<
+                 ( (re_std::internal::sp_can_call<Deleter, Given*>::value) &&
+                   (re_std::internal::sp_can_point<Given, Type>::value) ),
+                 int>::type = 0>
+    void
+    reset(
+        Given*  _pointer,
+        Deleter _deleter
+    )
     {
-        return m_ptr;
+        shared_ptr(_pointer, re_std::move(_deleter)).swap(*this);
+
+        return;
     }
 
     /**
-     * @brief Returns the object pointed at.
+     * @brief The same, with memory of an allocator.
      *
-     * @pre get() is not null.
-     * @return *get().
+     * @param[in] _pointer  the pointer.
+     * @param[in] _deleter  what deletes it.
+     * @param[in] _alloc    the allocator.
      */
-    element_type& operator*() const RE_STD_NOEXCEPT
+    template<typename Given,
+             typename Deleter,
+             typename Alloc,
+             typename enable_if<
+                 ( (re_std::internal::sp_can_call<Deleter, Given*>::value) &&
+                   (re_std::internal::sp_can_point<Given, Type>::value) ),
+                 int>::type = 0>
+    void
+    reset(
+        Given*  _pointer,
+        Deleter _deleter,
+        Alloc   _alloc
+    )
     {
-        return *m_ptr;
+        shared_ptr(_pointer, re_std::move(_deleter), _alloc).swap(*this);
+
+        return;
     }
 
     /**
-     * @brief Returns the pointer stored, for member access.
+     * @brief Gives the pointer.
      *
-     * @pre get() is not null.
-     * @return get().
+     * @return the pointer.
      */
-    element_type* operator->() const RE_STD_NOEXCEPT
+    element_type*
+    get() const RE_STD_NOEXCEPT
     {
-        return m_ptr;
+        return m_pointer;
     }
 
     /**
-     * @brief Counts the shared_ptrs sharing this ownership.
+     * @brief Gives what it points at.
      *
-     * @note    Only a snapshot when other threads hold copies.
-     *
-     * @return the count; 0 when empty.
+     * @pre   It points at something.
+     * @return a reference to it.
      */
-    long use_count() const RE_STD_NOEXCEPT
+    typename add_lvalue_reference<element_type>::type
+    operator*() const RE_STD_NOEXCEPT
     {
-        return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
+        return *m_pointer;
     }
 
     /**
-     * @brief Tests whether it is the only owner.
+     * @brief Gives the pointer, for a member of what it points at.
      *
-     * @note    Deprecated in C++17 and removed in C++20; re_std keeps it.
-     *
-     * @return use_count() == 1.
+     * @return the pointer.
      */
-    bool unique() const RE_STD_NOEXCEPT
+    element_type*
+    operator->() const RE_STD_NOEXCEPT
     {
-        return use_count() == 1;
+        return m_pointer;
     }
 
     /**
-     * @brief Tests whether the pointer stored is not null.
+     * @brief Gives an element of an array.
      *
-     * @return get() != nullptr.
+     * @param[in] _index  its number.
+     * @pre   There is one of that number.
+     * @return a reference to it.
+     */
+    template<typename Held = Type,
+             typename enable_if<is_array<Held>::value,
+                                int>::type = 0>
+    typename add_lvalue_reference<
+        typename shared_ptr<Held>::element_type>::type
+    operator[](
+        std::ptrdiff_t _index
+    ) const
+    {
+        return m_pointer[_index];
+    }
+
+    /**
+     * @brief Says how many own it.
+     *
+     * @return the count, which another thread may have changed by then.
+     */
+    long
+    use_count() const RE_STD_NOEXCEPT
+    {
+        return (m_control != nullptr) ? m_control->use_count() : 0L;
+    }
+
+#if (!RE_STD_LANG_IS_CPP20_OR_HIGHER)
+    /**
+     * @brief Says whether no other owns it. std has it no more from C++20 on.
+     *
+     * @return true if so.
+     */
+    bool
+    unique() const RE_STD_NOEXCEPT
+    {
+        return this->use_count() == 1L;
+    }
+#endif
+
+    /**
+     * @brief Says whether it points at something.
+     *
+     * @return false where it does not.
      */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
-        return m_ptr != 0;
+        return m_pointer != nullptr;
     }
 
     /**
-     * @brief Tests whether its owner comes before _r's, by control block
-     *        address.
+     * @brief Says whether what it owns comes before what a shared_ptr has to do
+     *        with, by the block that counts.
      *
-     * @param[in] _r  the other shared_ptr.
-     * @return true when it does.
+     * @param[in] _other  the other one.
+     * @return true if so.
      */
-    template<typename Y>
-    bool owner_before(
-        const shared_ptr<Y>& _r
+    template<typename Other>
+    bool
+    owner_before(
+        const shared_ptr<Other>& _other
     ) const RE_STD_NOEXCEPT
     {
-        return m_ctrl < _r.m_ctrl;
+        typedef re_std::internal::sp_control_block_base* control;
+
+        return less<control>()(m_control,
+                               re_std::internal::sp_access::control(_other));
     }
 
     /**
-     * @brief Tests whether its owner comes before a weak_ptr's; defined in
-     *        weak_ptr.hpp.
+     * @brief Says whether what it owns comes before what a weak_ptr has to do
+     *        with, by the block that counts.
      *
-     * @param[in] _r  the weak_ptr.
-     * @return true when it does.
+     * @param[in] _other  the other one.
+     * @return true if so.
      */
-    template<typename Y>
-    bool owner_before(
-        const weak_ptr<Y>& _r
-    ) const RE_STD_NOEXCEPT;
+    template<typename Other>
+    bool
+    owner_before(
+        const weak_ptr<Other>& _other
+    ) const RE_STD_NOEXCEPT
+    {
+        typedef re_std::internal::sp_control_block_base* control;
+
+        return less<control>()(m_control,
+                               re_std::internal::sp_access::control(_other));
+    }
+
+    /**
+     * @brief Says whether a shared_ptr has to do with the same.
+     *
+     * @param[in] _other  the other one.
+     * @return true if so.
+     */
+    template<typename Other>
+    bool
+    owner_equal(
+        const shared_ptr<Other>& _other
+    ) const RE_STD_NOEXCEPT
+    {
+        return m_control == re_std::internal::sp_access::control(_other);
+    }
+
+    /**
+     * @brief Says whether a weak_ptr has to do with the same.
+     *
+     * @param[in] _other  the other one.
+     * @return true if so.
+     */
+    template<typename Other>
+    bool
+    owner_equal(
+        const weak_ptr<Other>& _other
+    ) const RE_STD_NOEXCEPT
+    {
+        return m_control == re_std::internal::sp_access::control(_other);
+    }
+
+    /**
+     * @brief Gives a number for what counts, the same for all that have to do
+     *        with it.
+     *
+     * @return the hash.
+     */
+    std::size_t
+    owner_hash() const RE_STD_NOEXCEPT
+    {
+        return hash<re_std::internal::sp_control_block_base*>()(m_control);
+    }
+
+private:
+    // those that share with it, and those that look into it
+    template<typename Other>
+    friend class shared_ptr;
+
+    template<typename Other>
+    friend class weak_ptr;
+
+    friend struct re_std::internal::sp_access;
+
+    /**
+     * @brief Counts one more, where something is owned.
+     */
+    void
+    count() RE_STD_NOEXCEPT
+    {
+        if (m_control != nullptr)
+        {
+            m_control->add_ref();
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Makes the block for what a unique_ptr owns, whose deleter is moved
+     *        into it.
+     *
+     * @param[in,out] _owner  the unique_ptr.
+     */
+    template<typename Owner>
+    void
+    own(
+        Owner& _owner,
+        false_type
+    )
+    {
+        typedef typename Owner::pointer      pointer;
+        typedef typename Owner::deleter_type deleter;
+
+        m_control = re_std::internal::sp_cb_pointer<
+            pointer,
+            deleter,
+            re_std::internal::sp_by_new>::make(re_std::internal::sp_by_new(),
+                                               _owner.get(),
+                                               _owner.get_deleter());
+
+        return;
+    }
+
+    /**
+     * @brief Makes it with a reference to the deleter.
+     *
+     * @param[in,out] _owner  the unique_ptr.
+     */
+    template<typename Owner>
+    void
+    own(
+        Owner& _owner,
+        true_type
+    )
+    {
+        typedef typename Owner::pointer pointer;
+        typedef reference_wrapper<
+            typename remove_reference<
+                typename Owner::deleter_type>::type> deleter;
+
+        deleter to(_owner.get_deleter());
+        m_control = re_std::internal::sp_cb_pointer<
+            pointer,
+            deleter,
+            re_std::internal::sp_by_new>::make(re_std::internal::sp_by_new(),
+                                               _owner.get(),
+                                               to);
+
+        return;
+    }
+
+    /**
+     * @brief Does nothing for an array.
+     */
+    template<typename Given>
+    void
+    link(
+        const Given&,
+        true_type
+    ) RE_STD_NOEXCEPT
+    {
+        return;
+    }
+
+    /**
+     * @brief Tells an object that wants to know it what owns it.
+     *
+     * @param[in] _pointer  the pointer that was given.
+     */
+    template<typename Given>
+    void
+    link(
+        Given* const& _pointer,
+        false_type
+    ) RE_STD_NOEXCEPT
+    {
+        this->tell(_pointer, _pointer);
+
+        return;
+    }
+
+    /**
+     * @brief Does nothing where a deleter had something else than a pointer.
+     */
+    template<typename Given>
+    void
+    link(
+        const Given&,
+        false_type
+    ) RE_STD_NOEXCEPT
+    {
+        return;
+    }
+
+    /**
+     * @brief Tells one whose class derives from enable_shared_from_this.
+     *
+     * @param[in] _base     that base of the object.
+     * @param[in] _pointer  the object.
+     */
+    template<typename Base,
+             typename Given>
+    typename enable_if<
+        is_convertible<Given*, const enable_shared_from_this<Base>*>::value,
+        void>::type
+    tell(
+        const enable_shared_from_this<Base>* _base,
+        Given*                               _pointer
+    ) RE_STD_NOEXCEPT
+    {
+        typedef typename remove_cv<Given>::type bare_type;
+
+        if ( (_base != nullptr) &&
+             (_base->m_weak.expired()) )
+        {
+            _base->m_weak = shared_ptr<bare_type>(*this,
+                                                  const_cast<
+                                                      bare_type*>(_pointer));
+        }
+
+        return;
+    }
+
+    // tell
+    //   function: does nothing for any other.
+    void
+    tell(
+        ...
+    ) const RE_STD_NOEXCEPT
+    {
+        return;
+    }
+
+    // m_pointer, m_control
+    //   members: where it points, and the block that counts its owners.
+    element_type*                            m_pointer;
+    re_std::internal::sp_control_block_base* m_control;
 };
 
-// =============================================================================
-// comparison operators
-// =============================================================================
+
+//==============================================================================
+// 3.  COMPARISONS
+//==============================================================================
 
 /**
- * @brief Compares the pointers two shared_ptrs store with ==.
+ * @brief Says whether two point at the same.
  *
- * @param[in] _a  the left shared_ptr.
- * @param[in] _b  the right shared_ptr.
- * @return _a.get() == _b.get().
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return true if so.
  */
-template<typename T1,
-         typename T2>
-inline
+template<typename TypeA,
+         typename TypeB>
 bool
 operator==(
-    const shared_ptr<T1>& _a,
-    const shared_ptr<T2>& _b
+    const shared_ptr<TypeA>& _a,
+    const shared_ptr<TypeB>& _b
 ) RE_STD_NOEXCEPT
 {
     return _a.get() == _b.get();
 }
 
 /**
- * @brief Compares the pointers two shared_ptrs store with !=.
+ * @brief Says whether one points nowhere.
  *
- * @param[in] _a  the left shared_ptr.
- * @param[in] _b  the right shared_ptr.
- * @return _a.get() != _b.get().
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
  */
-template<typename T1,
-         typename T2>
-inline
+template<typename Type>
+bool
+operator==(
+    const shared_ptr<Type>& _pointer,
+    std::nullptr_t
+) RE_STD_NOEXCEPT
+{
+    return !_pointer;
+}
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+/**
+ * @brief Orders two, by where they point.
+ *
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return their order.
+ */
+template<typename TypeA,
+         typename TypeB>
+strong_ordering
+operator<=>(
+    const shared_ptr<TypeA>& _a,
+    const shared_ptr<TypeB>& _b
+) RE_STD_NOEXCEPT
+{
+    return compare_three_way()(_a.get(), _b.get());
+}
+
+/**
+ * @brief Orders a pointer and the null pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return their order.
+ */
+template<typename Type>
+strong_ordering
+operator<=>(
+    const shared_ptr<Type>& _pointer,
+    std::nullptr_t
+) RE_STD_NOEXCEPT
+{
+    typedef typename shared_ptr<Type>::element_type* pointer;
+
+    return compare_three_way()(_pointer.get(), static_cast<pointer>(nullptr));
+}
+#else
+/**
+ * @brief Says whether two point at something else.
+ *
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return true if so.
+ */
+template<typename TypeA,
+         typename TypeB>
 bool
 operator!=(
-    const shared_ptr<T1>& _a,
-    const shared_ptr<T2>& _b
+    const shared_ptr<TypeA>& _a,
+    const shared_ptr<TypeB>& _b
 ) RE_STD_NOEXCEPT
 {
     return _a.get() != _b.get();
 }
 
 /**
- * @brief Compares the pointers two shared_ptrs store with <.
+ * @brief Says whether one comes before another, by where they point.
  *
- * @param[in] _a  the left shared_ptr.
- * @param[in] _b  the right shared_ptr.
- * @return _a.get() < _b.get().
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return true if so.
  */
-template<typename T1,
-         typename T2>
-inline
+template<typename TypeA,
+         typename TypeB>
 bool
 operator<(
-    const shared_ptr<T1>& _a,
-    const shared_ptr<T2>& _b
+    const shared_ptr<TypeA>& _a,
+    const shared_ptr<TypeB>& _b
 ) RE_STD_NOEXCEPT
 {
-    return _a.get() < _b.get();
+    typedef typename common_type<
+        typename shared_ptr<TypeA>::element_type*,
+        typename shared_ptr<TypeB>::element_type*>::type common_pointer;
+
+    return less<common_pointer>()(_a.get(), _b.get());
 }
 
 /**
- * @brief Compares the pointers two shared_ptrs store with <=.
+ * @brief Says whether one comes after another.
  *
- * @param[in] _a  the left shared_ptr.
- * @param[in] _b  the right shared_ptr.
- * @return !(_b < _a).
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return true if so.
  */
-template<typename T1,
-         typename T2>
-inline
-bool
-operator<=(
-    const shared_ptr<T1>& _a,
-    const shared_ptr<T2>& _b
-) RE_STD_NOEXCEPT
-{
-    return !(_b < _a);
-}
-
-/**
- * @brief Compares the pointers two shared_ptrs store with >.
- *
- * @param[in] _a  the left shared_ptr.
- * @param[in] _b  the right shared_ptr.
- * @return _b < _a.
- */
-template<typename T1,
-         typename T2>
-inline
+template<typename TypeA,
+         typename TypeB>
 bool
 operator>(
-    const shared_ptr<T1>& _a,
-    const shared_ptr<T2>& _b
+    const shared_ptr<TypeA>& _a,
+    const shared_ptr<TypeB>& _b
 ) RE_STD_NOEXCEPT
 {
     return _b < _a;
 }
 
 /**
- * @brief Compares the pointers two shared_ptrs store with >=.
+ * @brief Says whether one does not come after another.
  *
- * @param[in] _a  the left shared_ptr.
- * @param[in] _b  the right shared_ptr.
- * @return !(_a < _b).
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return true if so.
  */
-template<typename T1,
-         typename T2>
-inline
+template<typename TypeA,
+         typename TypeB>
+bool
+operator<=(
+    const shared_ptr<TypeA>& _a,
+    const shared_ptr<TypeB>& _b
+) RE_STD_NOEXCEPT
+{
+    return !(_b < _a);
+}
+
+/**
+ * @brief Says whether one does not come before another.
+ *
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return true if so.
+ */
+template<typename TypeA,
+         typename TypeB>
 bool
 operator>=(
-    const shared_ptr<T1>& _a,
-    const shared_ptr<T2>& _b
+    const shared_ptr<TypeA>& _a,
+    const shared_ptr<TypeB>& _b
 ) RE_STD_NOEXCEPT
 {
     return !(_a < _b);
 }
 
 /**
- * @brief Compares a shared_ptr with nullptr: _a == nullptr.
+ * @brief Says whether one points nowhere.
  *
- * @param[in] _a  the shared_ptr.
- * @return true when _a stores null.
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
  */
-template<typename T>
-inline
-bool
-operator==(
-    const shared_ptr<T>& _a,
-    std::nullptr_t
-) RE_STD_NOEXCEPT
-{
-    return !_a;
-}
-
-/**
- * @brief Compares nullptr with a shared_ptr: nullptr == _a.
- *
- * @param[in] _a  the shared_ptr.
- * @return true when _a stores null.
- */
-template<typename T>
-inline
+template<typename Type>
 bool
 operator==(
     std::nullptr_t,
-    const shared_ptr<T>& _a
+    const shared_ptr<Type>& _pointer
 ) RE_STD_NOEXCEPT
 {
-    return !_a;
+    return !_pointer;
 }
 
 /**
- * @brief Compares a shared_ptr with nullptr: _a != nullptr.
+ * @brief Says whether one points at something.
  *
- * @param[in] _a  the shared_ptr.
- * @return true when _a stores a pointer.
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
  */
-template<typename T>
-inline
+template<typename Type>
 bool
 operator!=(
-    const shared_ptr<T>& _a,
+    const shared_ptr<Type>& _pointer,
     std::nullptr_t
 ) RE_STD_NOEXCEPT
 {
-    return static_cast<bool>(_a);
+    return static_cast<bool>(_pointer);
 }
 
 /**
- * @brief Compares nullptr with a shared_ptr: nullptr != _a.
+ * @brief Says whether one points at something.
  *
- * @param[in] _a  the shared_ptr.
- * @return true when _a stores a pointer.
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
  */
-template<typename T>
-inline
+template<typename Type>
 bool
 operator!=(
     std::nullptr_t,
-    const shared_ptr<T>& _a
+    const shared_ptr<Type>& _pointer
 ) RE_STD_NOEXCEPT
 {
-    return static_cast<bool>(_a);
+    return static_cast<bool>(_pointer);
 }
 
-// =============================================================================
-// shared_ptr<T[]>  -  array specialization
-// =============================================================================
-//
-// Differs from the primary template in:
-//   - element_type is T (the element), not the array itself
-//   - m_ptr is element_type*, not T(*)[]
-//   - operator[] replaces operator* / operator->
-//   - conversion from shared_ptr<Y[]> requires Y(*)[] -> T(*)[]
-//     (qualification only, no covariance — same rule as unique_ptr<T[]>)
-//   - the default deleter is default_delete<T[]>, which uses delete[]
-//
-// shared_ptr<T[N]> (bounded array) is NOT YET implemented; it follows the
-// same template structure with N as a non-type parameter. Will ship in
-// a follow-up.
-
-// shared_ptr<T[]>
-//   class: shared ownership of an array of unknown bound, deleted with
-// delete[].
-template<typename T>
-class shared_ptr<T[]>
+/**
+ * @brief Says whether a pointer comes before the null pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
+ */
+template<typename Type>
+bool
+operator<(
+    const shared_ptr<Type>& _pointer,
+    std::nullptr_t
+) RE_STD_NOEXCEPT
 {
-public:
-    // element_type
-    //   type: T, the element type: a shared_ptr<T[]> points to T.
-    typedef T element_type;
+    typedef typename shared_ptr<Type>::element_type* pointer;
 
-    template<typename U>
-    friend class shared_ptr;
-    template<typename U>
-    friend class weak_ptr;
+    return less<pointer>()(_pointer.get(), nullptr);
+}
 
-private:
-    element_type*                    m_ptr;
-    internal::sp_control_block_base* m_ctrl;
-
-public:
-    /**
-     * @brief Makes a shared_ptr<T[]> taking over _p and _cb, without adding a
-     *        reference.
-     *
-     * @note    For make_shared and allocate_shared: public, with a
-     *          reserved-looking name, so they need no friendship.
-     *
-     * @param[in] _p   the first element.
-     * @param[in] _cb  its control block.
-     * @return the shared_ptr.
-     */
-    template<typename U>
-    static
-    shared_ptr _sp_internal_from_cb(
-        U*                               _p,
-        internal::sp_control_block_base* _cb
-    ) RE_STD_NOEXCEPT
-    {
-        shared_ptr r;
-        r.m_ptr  = _p;
-        r.m_ctrl = _cb;
-
-        // no esft for arrays — shared_from_this is not meaningful for
-        // array element types.
-        return r;
-    }
-
-    // ---- ctors ----
-
-    /**
-     * @brief Makes an empty shared_ptr<T[]>.
-     */
-    RE_STD_CONSTEXPR
-    shared_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
-    {
-    }
-
-    /**
-     * @brief Makes an empty shared_ptr<T[]> from nullptr.
-     */
-    RE_STD_CONSTEXPR
-    shared_ptr(
-        std::nullptr_t
-    ) RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
-    {
-    }
-
-    /**
-     * @brief Makes a shared_ptr<T[]> owning the array _p, to be deleted with
-     *        delete[]; Y(*)[] must convert to T(*)[] by qualification only.
-     *
-     * @warning If the control block cannot be allocated, the exception goes on
-     *          and _p is neither deleted nor kept; std calls the deleter on it.
-     *
-     * @param[in] _p  the array to own; null makes it empty.
-     */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y(*)[], element_type(*)[]>::value
-             >::type
-         >
-    explicit
-    shared_ptr(
-        Y* _p
-    )
-        : m_ptr(_p),
-          m_ctrl(_p
-            ? new internal::sp_cb_pointer<Y, default_delete<Y[]> >
-                  (_p, default_delete<Y[]>())
-            : 0)
-    {
-    }
-
-    /**
-     * @brief Makes a shared_ptr<T[]> owning the array _p, to be deleted with
-     *        _d.
-     *
-     * @warning If the control block cannot be allocated, the exception goes on
-     *          and _p is neither deleted nor kept; std calls the deleter on it.
-     *
-     * @param[in] _p  the array to own.
-     * @param[in] _d  the deleter.
-     */
-    template<typename Y,
-             typename D,
-             typename = typename enable_if
-             <
-                 is_convertible<Y(*)[], element_type(*)[]>::value
-             >::type
-         >
-    shared_ptr(
-        Y* _p,
-        D  _d
-    )
-        : m_ptr(_p),
-          m_ctrl(new internal::sp_cb_pointer<Y, D>(_p, re_std::move(_d)))
-    {
-    }
-
-    /**
-     * @brief Makes a shared_ptr<T[]> sharing _r's ownership but pointing at _p:
-     *        the aliasing constructor.
-     *
-     * @param[in] _r  the owner to share.
-     * @param[in] _p  the pointer to store.
-     */
-    template<typename U>
-    shared_ptr(
-        const shared_ptr<U>& _r,
-        element_type*        _p
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_p),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->add_ref();
-        }
-    }
-
-    /**
-     * @brief Makes a shared_ptr<T[]> taking _r's ownership but pointing at _p.
-     *
-     * @param[in] _r  the owner to take.
-     * @param[in] _p  the pointer to store.
-     * @post   _r is empty.
-     */
-    template<typename U>
-    shared_ptr(
-        shared_ptr<U>&& _r,
-        element_type*   _p
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_p),
-          m_ctrl(_r.m_ctrl)
-    {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
-    }
-
-    /**
-     * @brief Copies _r, sharing its ownership.
-     *
-     * @param[in] _r  the shared_ptr to copy.
-     */
-    shared_ptr(
-        const shared_ptr& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->add_ref();
-        }
-    }
-
-    /**
-     * @brief Moves from _r, taking its ownership.
-     *
-     * @param[in] _r  the shared_ptr to move from.
-     * @post   _r is empty.
-     */
-    shared_ptr(
-        shared_ptr&& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
-    }
-
-    /**
-     * @brief Converts a shared_ptr<Y[]>, sharing its ownership.
-     *
-     * @param[in] _r  the shared_ptr to copy.
-     */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y(*)[], element_type(*)[]>::value
-             >::type
-         >
-    shared_ptr(
-        const shared_ptr<Y[]>& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->add_ref();
-        }
-    }
-
-    /**
-     * @brief Converts a shared_ptr<Y[]> by moving, taking its ownership.
-     *
-     * @param[in] _r  the shared_ptr to move from.
-     * @post   _r is empty.
-     */
-    template<typename Y,
-             typename = typename enable_if
-             <
-                 is_convertible<Y(*)[], element_type(*)[]>::value
-             >::type
-         >
-    shared_ptr(
-        shared_ptr<Y[]>&& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
-    }
-
-    // ---- dtor ----
-
-    /**
-     * @brief Gives up its share: the last owner destroys the array.
-     */
-    ~shared_ptr()
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->release();
-        }
-    }
-
-    // ---- assignment ----
-
-    /**
-     * @brief Copy-assigns, sharing _r's ownership.
-     *
-     * @param[in] _r  the shared_ptr to copy.
-     * @return *this.
-     */
-    shared_ptr& operator=(
-        const shared_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        shared_ptr(_r).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Move-assigns, taking _r's ownership.
-     *
-     * @param[in] _r  the shared_ptr to move from.
-     * @return *this.
-     */
-    shared_ptr& operator=(
-        shared_ptr&& _r
-    ) RE_STD_NOEXCEPT
-    {
-        shared_ptr(re_std::move(_r)).swap(*this);
-
-        return *this;
-    }
-
-    // ---- modifiers ----
-
-    /**
-     * @brief Gives up its share and becomes empty.
-     */
-    void reset() RE_STD_NOEXCEPT
-    {
-        shared_ptr().swap(*this);
-
-        return;
-    }
-
-    /**
-     * @brief Exchanges the pointers and control blocks of this shared_ptr<T[]>
-     *        and _r.
-     *
-     * @param[in,out] _r  the shared_ptr to exchange with.
-     */
-    void swap(
-        shared_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        element_type* const tp = m_ptr;
-        m_ptr = _r.m_ptr;
-        _r.m_ptr = tp;
-
-        internal::sp_control_block_base* const tc = m_ctrl;
-        m_ctrl = _r.m_ctrl;
-        _r.m_ctrl = tc;
-
-        return;
-    }
-
-    // ---- observers ----
-
-    /**
-     * @brief Returns the pointer to the first element.
-     *
-     * @return the pointer; null when empty.
-     */
-    element_type* get() const RE_STD_NOEXCEPT
-    {
-        return m_ptr;
-    }
-
-    /**
-     * @brief Returns element _i.
-     *
-     * @param[in] _i  the index.
-     * @pre    get() is not null, and _i is within the array.
-     * @return get()[_i].
-     */
-    element_type& operator[](
-        std::ptrdiff_t _i
-    ) const RE_STD_NOEXCEPT
-    {
-        return m_ptr[_i];
-    }
-
-    /**
-     * @brief Counts the shared_ptrs sharing this ownership.
-     *
-     * @return the count; 0 when empty.
-     */
-    long use_count() const RE_STD_NOEXCEPT
-    {
-        return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
-    }
-
-    /**
-     * @brief Tests whether it is the only owner; deprecated in C++17, kept.
-     *
-     * @return use_count() == 1.
-     */
-    bool unique() const RE_STD_NOEXCEPT
-    {
-        return use_count() == 1;
-    }
-
-    /**
-     * @brief Tests whether the pointer stored is not null.
-     *
-     * @return get() != nullptr.
-     */
-    explicit
-    operator bool() const RE_STD_NOEXCEPT
-    {
-        return m_ptr != 0;
-    }
-
-    /**
-     * @brief Tests whether its owner comes before _r's, by control block
-     *        address.
-     *
-     * @param[in] _r  the other shared_ptr.
-     * @return true when it does.
-     */
-    template<typename Y>
-    bool owner_before(
-        const shared_ptr<Y>& _r
-    ) const RE_STD_NOEXCEPT
-    {
-        return m_ctrl < _r.m_ctrl;
-    }
-};
-
-// =============================================================================
-// shared_ptr<T[N]>  -  bounded-array specialization
-// =============================================================================
-//
-// Same shape as shared_ptr<T[]>, but the type encodes N. Conversions:
-//   - shared_ptr<T[N]> -> shared_ptr<T[]>   IS provided (decay)
-//   - shared_ptr<T[N]> <-> shared_ptr<U[N]> with qualification-only
-//     convertibility is NOT YET provided. Add when needed.
-
-// shared_ptr<T[N]>
-//   class: shared ownership of an array of N elements, deleted with delete[].
-template<typename T,
-         std::size_t N>
-class shared_ptr<T[N]>
+/**
+ * @brief Says whether the null pointer comes before a pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
+ */
+template<typename Type>
+bool
+operator<(
+    std::nullptr_t,
+    const shared_ptr<Type>& _pointer
+) RE_STD_NOEXCEPT
 {
-public:
-    // element_type
-    //   type: T, the element type: a shared_ptr<T[N]> points to T.
-    typedef T element_type;
+    typedef typename shared_ptr<Type>::element_type* pointer;
 
-    template<typename U>
-    friend class shared_ptr;
-    template<typename U>
-    friend class weak_ptr;
+    return less<pointer>()(nullptr, _pointer.get());
+}
 
-private:
-    element_type*                    m_ptr;
-    internal::sp_control_block_base* m_ctrl;
+/**
+ * @brief Says whether a pointer comes after the null pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
+ */
+template<typename Type>
+bool
+operator>(
+    const shared_ptr<Type>& _pointer,
+    std::nullptr_t
+) RE_STD_NOEXCEPT
+{
+    return nullptr < _pointer;
+}
 
-public:
-    /**
-     * @brief Makes a shared_ptr<T[N]> taking over _p and _cb, without adding a
-     *        reference.
-     *
-     * @note    For make_shared and allocate_shared: public, with a
-     *          reserved-looking name, so they need no friendship.
-     *
-     * @param[in] _p   the first element.
-     * @param[in] _cb  its control block.
-     * @return the shared_ptr.
-     */
-    template<typename U>
-    static
-    shared_ptr _sp_internal_from_cb(
-        U*                               _p,
-        internal::sp_control_block_base* _cb
-    ) RE_STD_NOEXCEPT
-    {
-        shared_ptr r;
-        r.m_ptr  = _p;
-        r.m_ctrl = _cb;
+/**
+ * @brief Says whether the null pointer comes after a pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
+ */
+template<typename Type>
+bool
+operator>(
+    std::nullptr_t,
+    const shared_ptr<Type>& _pointer
+) RE_STD_NOEXCEPT
+{
+    return _pointer < nullptr;
+}
 
-        return r;
-    }
+/**
+ * @brief Says whether a pointer does not come after the null pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
+ */
+template<typename Type>
+bool
+operator<=(
+    const shared_ptr<Type>& _pointer,
+    std::nullptr_t
+) RE_STD_NOEXCEPT
+{
+    return !(nullptr < _pointer);
+}
 
-    /**
-     * @brief Makes an empty shared_ptr<T[N]>.
-     */
-    RE_STD_CONSTEXPR
-    shared_ptr() RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
-    {}
+/**
+ * @brief Says whether the null pointer does not come after a pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
+ */
+template<typename Type>
+bool
+operator<=(
+    std::nullptr_t,
+    const shared_ptr<Type>& _pointer
+) RE_STD_NOEXCEPT
+{
+    return !(_pointer < nullptr);
+}
 
-    /**
-     * @brief Makes an empty shared_ptr<T[N]> from nullptr.
-     */
-    RE_STD_CONSTEXPR
-    shared_ptr(
-        std::nullptr_t
-    ) RE_STD_NOEXCEPT
-        : m_ptr(0),
-          m_ctrl(0)
-    {}
+/**
+ * @brief Says whether a pointer does not come before the null pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
+ */
+template<typename Type>
+bool
+operator>=(
+    const shared_ptr<Type>& _pointer,
+    std::nullptr_t
+) RE_STD_NOEXCEPT
+{
+    return !(_pointer < nullptr);
+}
 
-    /**
-     * @brief Copies _r, sharing its ownership.
-     *
-     * @param[in] _r  the shared_ptr to copy.
-     */
-    shared_ptr(
-        const shared_ptr& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->add_ref();
-        }
-    }
+/**
+ * @brief Says whether the null pointer does not come before a pointer.
+ *
+ * @param[in] _pointer  the pointer.
+ * @return true if so.
+ */
+template<typename Type>
+bool
+operator>=(
+    std::nullptr_t,
+    const shared_ptr<Type>& _pointer
+) RE_STD_NOEXCEPT
+{
+    return !(nullptr < _pointer);
+}
+#endif
 
-    /**
-     * @brief Moves from _r, taking its ownership.
-     *
-     * @param[in] _r  the shared_ptr to move from.
-     * @post   _r is empty.
-     */
-    shared_ptr(
-        shared_ptr&& _r
-    ) RE_STD_NOEXCEPT
-        : m_ptr(_r.m_ptr),
-          m_ctrl(_r.m_ctrl)
-    {
-        _r.m_ptr = 0;
-        _r.m_ctrl = 0;
-    }
 
-    /**
-     * @brief Gives up its share: the last owner destroys the array.
-     */
-    ~shared_ptr()
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->release();
-        }
-    }
+//==============================================================================
+// 4.  WHAT IS DEDUCED
+//==============================================================================
 
-    /**
-     * @brief Copy-assigns, sharing _r's ownership.
-     *
-     * @param[in] _r  the shared_ptr to copy.
-     * @return *this.
-     */
-    shared_ptr& operator=(
-        const shared_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        shared_ptr(_r).swap(*this);
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    // shared_ptr(weak_ptr), shared_ptr(unique_ptr)
+    //   deduction guides: one of the same type.
+    template<typename Type>
+    shared_ptr(weak_ptr<Type>) -> shared_ptr<Type>;
 
-        return *this;
-    }
-
-    /**
-     * @brief Move-assigns, taking _r's ownership.
-     *
-     * @param[in] _r  the shared_ptr to move from.
-     * @return *this.
-     */
-    shared_ptr& operator=(
-        shared_ptr&& _r
-    ) RE_STD_NOEXCEPT
-    {
-        shared_ptr(re_std::move(_r)).swap(*this);
-
-        return *this;
-    }
-
-    /**
-     * @brief Gives up its share and becomes empty.
-     */
-    void reset() RE_STD_NOEXCEPT
-    {
-        shared_ptr().swap(*this);
-
-        return;
-    }
-
-    /**
-     * @brief Exchanges the pointers and control blocks of this shared_ptr<T[N]>
-     *        and _r.
-     *
-     * @param[in,out] _r  the shared_ptr to exchange with.
-     */
-    void swap(
-        shared_ptr& _r
-    ) RE_STD_NOEXCEPT
-    {
-        element_type* const tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = tp;
-        internal::sp_control_block_base* const tc = m_ctrl;
-        m_ctrl = _r.m_ctrl; _r.m_ctrl = tc;
-
-        return;
-    }
-
-    /**
-     * @brief Returns the pointer to the first element.
-     *
-     * @return the pointer; null when empty.
-     */
-    element_type* get() const RE_STD_NOEXCEPT
-    {
-        return m_ptr;
-    }
-
-    /**
-     * @brief Returns element _i.
-     *
-     * @param[in] _i  the index.
-     * @pre    get() is not null, and _i is within the array.
-     * @return get()[_i].
-     */
-    element_type& operator[](
-        std::ptrdiff_t _i
-    ) const RE_STD_NOEXCEPT
-    {
-        return m_ptr[_i];
-    }
-
-    /**
-     * @brief Counts the shared_ptrs sharing this ownership.
-     *
-     * @return the count; 0 when empty.
-     */
-    long use_count() const RE_STD_NOEXCEPT
-    {
-        return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
-    }
-
-    /**
-     * @brief Tests whether it is the only owner; deprecated in C++17, kept.
-     *
-     * @return use_count() == 1.
-     */
-    bool unique() const RE_STD_NOEXCEPT
-    {
-        return use_count() == 1;
-    }
-
-    /**
-     * @brief Tests whether the pointer stored is not null.
-     *
-     * @return get() != nullptr.
-     */
-    explicit
-    operator bool() const RE_STD_NOEXCEPT
-    {
-        return m_ptr != 0;
-    }
-
-    /**
-     * @brief Tests whether its owner comes before _r's, by control block
-     *        address.
-     *
-     * @param[in] _r  the other shared_ptr.
-     * @return true when it does.
-     */
-    template<typename Y>
-    bool owner_before(
-        const shared_ptr<Y>& _r
-    ) const RE_STD_NOEXCEPT
-    {
-        return m_ctrl < _r.m_ctrl;
-    }
-
-    /**
-     * @brief Converts to shared_ptr<T[]>, sharing ownership: the array decays.
-     *
-     * @return the shared_ptr<T[]>.
-     */
-    operator shared_ptr<T[] >() const RE_STD_NOEXCEPT
-    {
-        if (m_ctrl)
-        {
-            m_ctrl->add_ref();
-        }
-
-        return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr,
-                                                     m_ctrl);
-    }
-};
+    template<typename Type,
+             typename Deleter>
+    shared_ptr(unique_ptr<Type, Deleter>) -> shared_ptr<Type>;
+#endif
 
 }  // re_std
+
+// each of the two makes the other
+#include "./weak_ptr.hpp"  // weak_ptr
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

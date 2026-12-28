@@ -1,18 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                            allocate_shared_for_overwrite.hpp
 *
-* default-init allocator-aware variant:
-*   allocate_shared_for_overwrite<T>(alloc)
-*   allocate_shared_for_overwrite<T[]>(alloc, _n)
-*
-* see make_shared_for_overwrite.hpp for the semantic distinction
-* between default-init and value-init. This file pairs that semantic
-* with allocator-supplied storage.
+* allocate_shared_for_overwrite:
+*   allocate_shared without values where a type has no constructor, for what
+* is to be written anyway. The allocator gives the memory; the objects are
+* made without it. std has it from C++20.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::allocate_shared_for_overwrite, part of
-* re_std's <memory>; it needs C++11 or later.
+*   allocate_shared_for_overwrite<char[]>(alloc, 4096).
 *
 * OPTIONS
 * -------
@@ -27,8 +23,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/allocate_shared_for_overwrite.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.03
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATE_SHARED_FOR_OVERWRITE_HPP
@@ -39,230 +35,85 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <cstddef>  // size_t
-    #include <new>      // placement new
-
-    #include "./shared_ptr.hpp"  // shared_ptr, cb_t, cb_traits
-    #include "./allocator_traits.hpp"  // allocator_traits, rebind_alloc
-    #include "./sp_control_block.hpp"  // sp_cb_alloc_inplace,
-                                       // sp_for_overwrite_t,
-                                       // sp_cb_alloc_inplace_array
-    #include "./make_shared.hpp"                        // for array_extent
-    #include "../type_traits/enable_if.hpp"  // enable_if
-    #include "../type_traits/is_array.hpp"  // is_array
-    #include "../type_traits/is_bounded_array.hpp"  // is_bounded_array
-    #include "../type_traits/is_unbounded_array.hpp"  // is_unbounded_array
-    #include "../type_traits/remove_extent.hpp"  // remove_extent
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_convertible
+#include "./allocator_traits.hpp"          // allocator_traits
+#include "./shared_ptr.hpp"                // shared_ptr
+#include "./sp_array.hpp"                  // sp_array
+#include "./sp_control_block.hpp"          // the blocks that count
 
 
 namespace re_std
 {
 
 /**
- * @brief Makes a shared_ptr<T> owning a default-initialized T, in storage from
- *        _alloc: a scalar is left uninitialized.
+ * @brief Makes an object without a value where its type has no constructor,
+ *        with memory of an allocator, and its first owner.
  *
- * @param[in] _alloc  the allocator, rebound for the block.
- * @return the shared_ptr.
+ * @param[in] _alloc  the allocator.
+ * @return the owner.
  */
-template<typename T,
+template<typename Type,
          typename Alloc>
-typename enable_if
-<
-    !is_array<T>::value,
-    shared_ptr<T>
->::type
+typename enable_if<!is_array<Type>::value, shared_ptr<Type> >::type
 allocate_shared_for_overwrite(
     const Alloc& _alloc
 )
 {
-    typedef internal::sp_cb_alloc_inplace<T, Alloc> cb_t;
-    typedef typename allocator_traits<Alloc>
-        ::template rebind_alloc<cb_t>                     alloc_cb_t;
-    typedef allocator_traits<alloc_cb_t> cb_traits;
+    typedef internal::sp_cb_objects<Type, Alloc, internal::sp_by_new> block;
 
-    alloc_cb_t a_cb(_alloc);
-    cb_t* cb = cb_traits::allocate(a_cb,
-                                   1);
+    internal::sp_control_block_base* control = nullptr;
+    typename remove_cv<Type>::type* const object =
+        block::make_all(control, _alloc, 1u, internal::sp_each_unmade());
 
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb_traits::construct(a_cb, cb, _alloc,
-                                 internal::sp_for_overwrite_t());
-        }
-        catch (...)
-        {
-            cb_traits::deallocate(a_cb,
-                                  cb,
-                                  1);
-            throw;
-        }
-    #else
-        cb_traits::construct(a_cb, cb, _alloc,
-                             internal::sp_for_overwrite_t());
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(cb->get(),
-                                               cb);
+    return internal::sp_access::made<Type>(object, control);
 }
 
 /**
- * @brief Makes a shared_ptr<T[]> owning _n default-initialized elements, in
- *        storage from _alloc.
+ * @brief Makes an array of so many elements without values where their type has
+ *        no constructor, with memory of an allocator, and its first owner.
  *
- * @param[in] _alloc  the allocator, rebound for the block.
- * @param[in] _n      how many elements.
- * @return the shared_ptr.
+ * @param[in] _alloc  the allocator.
+ * @param[in] _count  how many elements.
+ * @return the owner.
  */
-template<typename T,
+template<typename Type,
          typename Alloc>
-typename enable_if
-<
-    is_unbounded_array<T>::value,
-    shared_ptr<T>
->::type
+typename enable_if<is_unbounded_array<Type>::value, shared_ptr<Type> >::type
 allocate_shared_for_overwrite(
     const Alloc& _alloc,
-    std::size_t  _n
+    std::size_t  _count
 )
 {
-    typedef typename remove_extent<T>::type element_type;
-    typedef internal::sp_cb_alloc_inplace_array<element_type, Alloc> cb_t;
-    typedef typename allocator_traits<Alloc>
-        ::template rebind_alloc<typename cb_t::room>            room_alloc_t;
-    typedef allocator_traits<room_alloc_t> room_traits;
+    typedef internal::sp_array<Type, Alloc, internal::sp_by_new> array;
 
-    room_alloc_t               allocator(_alloc);
-    const std::size_t          rooms = cb_t::rooms(_n);
-    typename cb_t::room* const mem   = room_traits::allocate(allocator,
-                                                             rooms);
-
-    cb_t*         cb  = 0;
-    element_type* arr = 0;
-    std::size_t   i   = 0;
-
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb = ::new (static_cast<void*>(mem)) cb_t(_alloc,
-                                                      _n);
-            arr = cb->data();
-            for (; i < _n; ++i)
-            {
-                // default-init
-                ::new (static_cast<void*>(arr + i)) element_type;
-            }
-        }
-        catch (...)
-        {
-            while (i > 0)
-            {
-                --i;
-                arr[i].~element_type();
-            }
-            if (cb)
-            {
-                cb->~cb_t();
-            }
-
-            room_traits::deallocate(allocator,
-                                    mem,
-                                    rooms);
-            throw;
-        }
-    #else
-        cb = ::new (static_cast<void*>(mem)) cb_t(_alloc,
-                                                  _n);
-        arr = cb->data();
-        for (; i < _n; ++i)
-        {
-            ::new (static_cast<void*>(arr + i)) element_type;
-        }
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(arr,
-                                               cb);
+    return array::make(_alloc, _count, internal::sp_each_unmade());
 }
 
 /**
- * @brief Makes a shared_ptr<T[N]> owning N default-initialized elements, in
- *        storage from _alloc.
+ * @brief Makes an array whose length its type says without values where their
+ *        type has no constructor, with memory of an allocator, and its first
+ *        owner.
  *
- * @param[in] _alloc  the allocator, rebound for the block.
- * @return the shared_ptr.
+ * @param[in] _alloc  the allocator.
+ * @return the owner.
  */
-template<typename T,
+template<typename Type,
          typename Alloc>
-typename enable_if
-<
-    is_bounded_array<T>::value,
-    shared_ptr<T>
->::type
+typename enable_if<is_bounded_array<Type>::value, shared_ptr<Type> >::type
 allocate_shared_for_overwrite(
     const Alloc& _alloc
 )
 {
-    typedef typename remove_extent<T>::type element_type;
-    typedef internal::sp_cb_alloc_inplace_array<element_type, Alloc> cb_t;
-    typedef typename allocator_traits<Alloc>
-        ::template rebind_alloc<typename cb_t::room>            room_alloc_t;
-    typedef allocator_traits<room_alloc_t> room_traits;
+    typedef internal::sp_array<Type, Alloc, internal::sp_by_new> array;
 
-    const std::size_t n = internal::array_extent<T>::value;
-    room_alloc_t               allocator(_alloc);
-    const std::size_t          rooms = cb_t::rooms(n);
-    typename cb_t::room* const mem   = room_traits::allocate(allocator,
-                                                             rooms);
-
-    cb_t*         cb  = 0;
-    element_type* arr = 0;
-    std::size_t   i   = 0;
-
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb = ::new (static_cast<void*>(mem)) cb_t(_alloc,
-                                                      n);
-            arr = cb->data();
-            for (; i < n; ++i)
-            {
-                ::new (static_cast<void*>(arr + i)) element_type;
-            }
-        }
-        catch (...)
-        {
-            while (i > 0)
-            {
-                --i;
-                arr[i].~element_type();
-            }
-            if (cb)
-            {
-                cb->~cb_t();
-            }
-
-            room_traits::deallocate(allocator,
-                                    mem,
-                                    rooms);
-            throw;
-        }
-    #else
-        cb = ::new (static_cast<void*>(mem)) cb_t(_alloc,
-                                                  n);
-        arr = cb->data();
-        for (; i < n; ++i)
-        {
-            ::new (static_cast<void*>(arr + i)) element_type;
-        }
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(arr,
-                                               cb);
+    return array::make(_alloc, extent<Type>::value, internal::sp_each_unmade());
 }
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

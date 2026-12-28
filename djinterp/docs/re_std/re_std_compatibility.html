@@ -171,7 +171,8 @@ reference</h1>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-27, from the
 catalogue and a measurement of fa5de1993 with sixteen modules added, and
-chrono, ranges and algorithm extended. Do not edit it by hand.</p>
+chrono, ranges, algorithm and memory extended. Do not edit it by
+hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
 re_std has it from, and the same for use in a constant expression. A
@@ -5682,8 +5683,8 @@ insert_return_type</td>
 <td>default_delete</td>
 <td>C++11</td>
 <td><strong>C++98</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++23</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>allocator_arg_t / allocator_arg</td>
@@ -5742,45 +5743,45 @@ insert_return_type</td>
 <td>C++20</td>
 </tr>
 <tr class="odd">
+<td>allocation_result / allocate_at_least</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
 <td>unique_ptr</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>C++23</td>
-<td>-</td>
-</tr>
-<tr class="even">
-<td>unique_ptr (no EBO)</td>
-<td>C++11</td>
-<td>C++11</td>
-<td>-</td>
-<td>-</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>make_unique&lt;T&gt;(args)</td>
 <td>C++14</td>
 <td><strong>C++11</strong></td>
 <td>C++23</td>
-<td>-</td>
+<td>C++20</td>
 </tr>
 <tr class="even">
 <td>make_unique&lt;T[]&gt;(n)</td>
 <td>C++14</td>
 <td><strong>C++11</strong></td>
 <td>C++23</td>
-<td>-</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>make_unique_for_overwrite</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
+<td>C++23</td>
 <td>-</td>
 </tr>
 <tr class="even">
 <td>shared_ptr</td>
 <td>C++11</td>
 <td>C++11</td>
-<td>-</td>
+<td>C++26</td>
 <td>-</td>
 </tr>
 <tr class="odd">
@@ -5801,7 +5802,7 @@ insert_return_type</td>
 <td>weak_ptr</td>
 <td>C++11</td>
 <td>C++11</td>
-<td>-</td>
+<td>C++26</td>
 <td>-</td>
 </tr>
 <tr class="even">
@@ -5903,14 +5904,28 @@ insert_return_type</td>
 <td>-</td>
 </tr>
 <tr class="even">
+<td>owner_hash / owner_equal</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
 <td>get_deleter</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>swap (smart pointers)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>operator&lt;&lt; (smart pointers)</td>
 <td>C++11</td>
 <td>C++11</td>
 <td>-</td>
@@ -5920,50 +5935,50 @@ insert_return_type</td>
 <td>uninitialized_copy</td>
 <td>C++98</td>
 <td>C++11</td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>uninitialized_copy_n</td>
 <td>C++11</td>
 <td>C++11</td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++20</td>
 </tr>
 <tr class="even">
 <td>uninitialized_fill</td>
 <td>C++98</td>
 <td>C++11</td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>uninitialized_fill_n</td>
 <td>C++98</td>
 <td>C++11</td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++20</td>
 </tr>
 <tr class="even">
 <td>uninitialized_default_construct(_n)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>uninitialized_value_construct(_n)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++20</td>
 </tr>
 <tr class="even">
 <td>uninitialized_move(_n)</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
-<td>-</td>
-<td>-</td>
+<td>C++26</td>
+<td>C++20</td>
 </tr>
 <tr class="odd">
 <td>ranges::uninitialized_default_construct(_n) /
@@ -6023,9 +6038,10 @@ uninitialized_value_construct(_n)</td>
 <td>-</td>
 </tr>
 <tr class="odd">
-<td>atomic shared_ptr ops</td>
+<td>atomic_load / atomic_store / atomic_exchange /
+atomic_compare_exchange_* / atomic_is_lock_free (shared_ptr)</td>
 <td>C++11</td>
-<td>-</td>
+<td>C++11</td>
 <td>-</td>
 <td>-</td>
 </tr>

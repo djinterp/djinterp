@@ -170,12 +170,13 @@
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-27, from the
 catalogue and a measurement of fa5de1993 with sixteen modules added, and
-chrono, ranges and algorithm extended. Do not edit it by hand.</p>
+chrono, ranges, algorithm and memory extended. Do not edit it by
+hand.</p>
 </blockquote>
-<p>1226 headers in 59 modules, and 54 umbrellas without an extension.
-1437 of 1444 catalogued rows work, 645 of them at C++98.</p>
+<p>1234 headers in 59 modules, and 54 umbrellas without an extension.
+1440 of 1446 catalogued rows work, 645 of them at C++98.</p>
 <p>A row is a facility, or a family of them. It <strong>works</strong>
-when it can be used from its floor up, if not in every way: 103 of the
+when it can be used from its floor up, if not in every way: 102 of the
 rows that work have a note, for a fault or a difference from std, and <a
 href="#where-a-facility-differs-from-std">the last section</a> gives it.
 The columns by level count the rows that start there. <em>Umbrella</em>
@@ -608,17 +609,17 @@ C++20.</p>
 </tr>
 <tr class="even">
 <td><code>&lt;memory&gt;</code></td>
-<td>56 of 58</td>
-<td>2</td>
+<td>59 of 60</td>
+<td>1</td>
 <td style="text-align: right;">6</td>
-<td style="text-align: right;">50</td>
+<td style="text-align: right;">53</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>memory/memory.hpp</code></td>
-<td>0 / 67 / 67 of 76</td>
+<td>0 / 74 / 74 of 84</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;memory_resource&gt;</code></td>
@@ -1050,7 +1051,7 @@ in</h2>
 <code>container_elements.hpp</code>, <code>container_handle.hpp</code>,
 <code>container_memory.hpp</code>, <code>container_nodes.hpp</code>,
 <code>container_ordered.hpp</code>, <code>container_pairs.hpp</code>,
-<code>container_tree.hpp</code></td>
+<code>container_tree.hpp</code>, <code>iter_value.hpp</code></td>
 </tr>
 <tr class="even">
 <td><code>print/</code></td>
@@ -1335,8 +1336,6 @@ allocate() makes an array, of a type that can be made of nothing; until
 2026-12-23 it could not be called there. With C++26's constexpr
 placement new it empties the array, and an owner constructs in it as
 everywhere else.</li>
-<li><code>unique_ptr</code>: it is two pointers wide: a stateless
-deleter takes a pointer's room.</li>
 </ul>
 <h3 id="print"><code>&lt;print&gt;</code></h3>
 <ul>

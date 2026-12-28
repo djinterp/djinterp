@@ -720,6 +720,16 @@ algorithm is, as <code>count</code> or <code>find</code>: it would hide
 the object, and GCC's <code>-Wshadow</code> says so to whoever includes
 the header.</p></li>
 </ul>
+<h3 id="raw-memory">Raw memory</h3>
+<p>What makes objects in memory that holds none, one after another, has a
+guard: <code>internal::raw_memory_guard</code> ends those that were made
+where the next one throws. <code>internal::raw_make</code> makes one of
+what an iterator gives, without another object in between, and
+<code>internal::raw_default</code> one without a value; both work in
+constant expressions from C++20 on. A class that keeps an object which
+is often empty, as a deleter or an allocator, keeps it as a base, or as
+a member with <code>RE_STD_NO_UNIQUE_ADDRESS</code>, so that it takes no
+room.</p>
 <h3 id="levels">Levels</h3>
 <p>Put the most capable level first and make each branch complete. A
 branch never changes what a type is: two units of one program may see

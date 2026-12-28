@@ -19,13 +19,6 @@
 * incorrect (built-in types are swappable), so omission is the only sound
 * fallback.
 *
-*   DEPENDENCIES:
-*   re_std::swap from /inc/re_std/cpp/utility/swap.hpp and re_std::declval
-* from /inc/re_std/cpp/utility/declval.hpp must be declared before this
-* header is included. If the utility headers are not yet present in the
-* tree, this file will fail to compile at the using-declaration on the line
-* `using re_std::swap;`.
-*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::is_swappable_with and
@@ -46,7 +39,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_swappable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_SWAPPABLE_WITH_HPP

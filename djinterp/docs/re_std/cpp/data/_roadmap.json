@@ -373,9 +373,9 @@
   {
     "priority": 18,
     "header": "<memory>",
-    "summary": "Phase 6d follow-ups: atomic shared_ptr ops + std::atomic<shared_ptr<T>>; shared_ptr<T[N]> <-> shared_ptr<U[N]> qualification-only conversions. MEASURED 2026-12-26: of LLVM's 210 tests of <memory>, 183 ask nothing of std's ranges or of a later level at C++20, and 90 of these pass with re_std's; most of the others stop at the smart pointers.",
-    "blockers": "<atomic> for atomic shared_ptr.",
-    "est_min_cpp": "C++11 / C++17 / C++20"
+    "summary": "Smart pointers, raw memory and allocators SHIPPED; made anew 2026-12-27 as C++26 has them, from C++11: a unique_ptr as long as its pointer, <=>, owner_equal and owner_hash, operator<<, atomic_load and its kin for shared_ptr, allocate_at_least. Left: atomic<shared_ptr<T>>, atomic<weak_ptr<T>> and the forms of atomic_load that take a memory_order; C++26's constexpr shared_ptr.",
+    "blockers": "<atomic> for the first three.",
+    "est_min_cpp": "C++20 / C++26"
   },
   {
     "priority": 19,

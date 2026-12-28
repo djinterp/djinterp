@@ -27,18 +27,11 @@
 *     uninitialized_copy, uninitialized_copy_n, uninitialized_fill,
 *     uninitialized_fill_n, uninitialized_default_construct(_n),
 *     uninitialized_value_construct(_n), uninitialized_move(_n).
-*   Phase 6b (shared_ptr array forms + for_overwrite):
-*     shared_ptr<T[]> + weak_ptr<T[]> partial specializations,
-*     make_shared<T[]>(n), allocate_shared<T[]>(alloc, n),
-*     make_shared_for_overwrite (single + array),
-*     allocate_shared_for_overwrite (single + array).
-*   Phase 6c (bounded arrays + prototype-fill + small utilities):
-*     shared_ptr<T[N]> + weak_ptr<T[N]> bounded-array specializations,
-*     make_shared<T[]>(n, u), allocate_shared<T[]>(alloc, n, u),
-*     make_shared<T[N]>() and make_shared<T[N]>(u) and
-*     allocate_shared<T[N]>(alloc) and allocate_shared<T[N]>(alloc, u),
-*     make_shared_for_overwrite<T[N]>() and
-*     allocate_shared_for_overwrite<T[N]>(alloc),
+*   Phase 6b (shared_ptr to arrays, and for_overwrite):
+*     shared_ptr<T[]>, shared_ptr<T[N]>, and weak_ptr of both; make_shared and
+*     allocate_shared of an array, with and without a value;
+*     make_shared_for_overwrite and allocate_shared_for_overwrite.
+*   Phase 6c (small utilities):
 *     align, to_address, assume_aligned.
 *   Phase 7 (with <memory_resource>):
 *     uses_allocator_construction_args, make_obj_using_allocator,
@@ -47,11 +40,13 @@
 *   Phase 8 (the algorithms of raw memory by ranges):
 *     ranges::construct_at, destroy_at, destroy(_n), and ranges:: before each
 *     of phase 5.
+*   Phase 9 (the smart pointers made anew):
+*     <=>, operator<<, owner_equal and owner_hash, atomic_load and its kin for
+*     shared_ptr, a deleter that takes no room, allocate_at_least.
 *
-* not yet implemented (later phases):
-*   atomic shared_ptr ops (atomic_load/store/exchange/CAS for shared_ptr,
-*   std::atomic<shared_ptr<T>>),
-*   shared_ptr<T[N]> <-> shared_ptr<U[N]> qualification-only conversions.
+* not here:
+*   atomic<shared_ptr<T>>, atomic<weak_ptr<T>>, and the forms of atomic_load and
+*   its kin that take a memory_order: they await <atomic>.
 *
 * HOW TO USE
 * ----------
@@ -99,6 +94,7 @@
 #include "./bad_weak_ptr.hpp"                   // bad_weak_ptr
 #include "./allocator.hpp"                      // allocator
 #include "./allocator_traits.hpp"               // allocator_traits
+#include "./allocation_result.hpp"              // allocation_result
 #include "./unique_ptr.hpp"                     // unique_ptr
 #include "./unique_ptr_swap.hpp"                // unique_ptr_swap
 #include "./make_unique.hpp"                    // make_unique
@@ -112,9 +108,11 @@
 #include "./const_pointer_cast.hpp"             // const_pointer_cast
 #include "./reinterpret_pointer_cast.hpp"       // reinterpret_pointer_cast
 #include "./owner_less.hpp"                     // owner_less
+#include "./owner_equal.hpp"                    // owner_equal, owner_hash
 #include "./get_deleter.hpp"                    // get_deleter
 #include "./shared_ptr_swap.hpp"                // shared_ptr_swap
 #include "./weak_ptr_swap.hpp"                  // weak_ptr_swap
+#include "./shared_ptr_atomic.hpp"              // atomic_load and its kin
 #include "./uninitialized_copy.hpp"             // uninitialized_copy
 #include "./uninitialized_copy_n.hpp"           // uninitialized_copy_n
 #include "./uninitialized_fill.hpp"             // uninitialized_fill
@@ -145,6 +143,7 @@
 #include "./to_address.hpp"                     // to_address
 #include "./assume_aligned.hpp"                 // assume_aligned
 #include "./smart_pointer_hash.hpp"             // hash of the two pointers
+#include "./smart_pointer_output.hpp"           // operator<< of both
 
 #endif  // floor, for now
 

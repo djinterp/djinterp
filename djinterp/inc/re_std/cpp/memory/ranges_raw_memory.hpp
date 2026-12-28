@@ -37,13 +37,14 @@
 
 // re_std
 #include "../iterator/iterator_checks.hpp"   // is_sized_sentinel_for
+#include "../iterator/iter_move.hpp"         // ranges::iter_move
 #include "../iterator/iter_reference_t.hpp"  // iter_reference_t
 #include "../iterator/iter_value_t.hpp"      // iter_value_t
 #include "../ranges/iterator_t.hpp"          // iterator_t
 #include "../ranges/range_checks.hpp"        // is_input_range, is_forward_range
 #include "../type_traits/type_traits.hpp"    // conditional, enable_if, is_...
-#include "../memory/addressof.hpp"           // addressof
-#include "./destroy_at.hpp"                  // destroy_at
+#include "../utility/declval.hpp"            // declval
+#include "./raw_memory_guard.hpp"            // raw_memory_guard
 
 
 namespace re_std
@@ -125,6 +126,27 @@ namespace internal
         : is_raw_iterator<ranges::iterator_t<Range> >
     {};
 
+    // raw_iter_moved
+    //   struct: gives what ranges::iter_move gives of an iterator, for
+    // raw_make.
+    template<typename Iter>
+    struct raw_iter_moved
+    {
+        const Iter& from;
+
+        /**
+         * @brief Gives it.
+         *
+         * @return it.
+         */
+        RE_STD_CONSTEXPR
+        decltype(ranges::iter_move(re_std::declval<const Iter&>()))
+        operator()() const
+        {
+            return ranges::iter_move(from);
+        }
+    };
+
     // is_made_from
     //   trait: whether an object can be made of arguments, and ended without
     // an exception: constructible_from.
@@ -151,70 +173,6 @@ namespace internal
     struct is_default_made<Type, void_t<decltype(::new Type)> >
         : is_made_from<Type>
     {};
-
-    // raw_memory_guard
-    //   class: the objects that were made one after another so far, which it
-    // ends where an exception leaves the rest unmade.
-    template<typename Iter>
-    class raw_memory_guard
-    {
-    public:
-        /**
-         * @brief Begins with none.
-         *
-         * @param[in] _at  the place of the next object: it is to outlive the
-         *                 guard.
-         */
-        RE_STD_CONSTEXPR_CPP20 explicit
-        raw_memory_guard(
-            const Iter& _at
-        )
-            : m_first(_at),
-              m_at(re_std::addressof(_at)),
-              m_is_done(false)
-        {}
-
-        /**
-         * @brief Ends them, unless all were made.
-         */
-        RE_STD_CONSTEXPR_CPP20
-        ~raw_memory_guard()
-        {
-            if (!m_is_done)
-            {
-                for (; m_first != *m_at; ++m_first)
-                {
-                    re_std::destroy_at(re_std::addressof(*m_first));
-                }
-            }
-        }
-
-        raw_memory_guard(
-            const raw_memory_guard&
-        ) = delete;
-
-        raw_memory_guard&
-        operator=(
-            const raw_memory_guard&
-        ) = delete;
-
-        /**
-         * @brief Says that all were made.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        void
-        done() RE_STD_NOEXCEPT
-        {
-            m_is_done = true;
-
-            return;
-        }
-
-    private:
-        Iter        m_first;
-        const Iter* m_at;
-        bool        m_is_done;
-    };
 
 }  // internal
 

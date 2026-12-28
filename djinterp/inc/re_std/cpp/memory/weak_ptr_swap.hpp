@@ -1,14 +1,12 @@
 /*******************************************************************************
 * djinterp [re_std]                                            weak_ptr_swap.hpp
 *
-* weak_ptr_swap swap specialization header:
-* non-member ADL swap overload for weak_ptr. Delegates to the
-* member swap.
+* swap of two weak_ptr:
+*   Exchanges what two look at, and touches no count.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <memory> at once: it
-* includes each header of its folder, memory/.
+*   swap(p, q), after using re_std::swap; or p.swap(q).
 *
 * OPTIONS
 * -------
@@ -23,8 +21,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/weak_ptr_swap.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.02
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_WEAK_PTR_SWAP_HPP
@@ -35,32 +33,33 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./weak_ptr.hpp"  // weak_ptr
+// re_std
+#include "./weak_ptr.hpp"  // weak_ptr
 
 
 namespace re_std
 {
 
 /**
- * @brief Exchanges two weak_ptrs, by the member swap.
+ * @brief Exchanges what two look at.
  *
- * @param[in,out] _lhs  the first.
- * @param[in,out] _rhs  the second.
+ * @param[in,out] _a  the one.
+ * @param[in,out] _b  the other.
  */
-template<typename T>
-RE_STD_INLINE
+template<typename Type>
 void
 swap(
-    weak_ptr<T>& _lhs,
-    weak_ptr<T>& _rhs
+    weak_ptr<Type>& _a,
+    weak_ptr<Type>& _b
 ) RE_STD_NOEXCEPT
 {
-    _lhs.swap(_rhs);
+    _a.swap(_b);
 
     return;
 }
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

@@ -1,28 +1,15 @@
 /*******************************************************************************
 * djinterp [re_std]                                              get_deleter.hpp
 *
-* extract a typed pointer to a shared_ptr's stored deleter:
-*   D* d = re_std::get_deleter<D>(_sp);
-*
-* returns a non-null pointer when:
-*   - _sp owns an object via a control block that stores a deleter
-*     (i.e. NOT make_shared / allocate_shared, which use type-erased
-*     in-place storage with no separate deleter)
-*   - the stored deleter's type is exactly D (typeid match — bases /
-*     derived deleters do not match)
-*
-* otherwise returns null. Never throws.
-*
-*
-* requires:
-*   <typeinfo> support (RE_STD_HAS_RTTI). If absent, this
-*   header is empty — there's no way to compare deleter types without
-*   typeid.
+* get_deleter:
+*   The deleter that a shared_ptr was made with, for who knows its type; null
+* for any other type, and for a shared_ptr that was made without one. Without
+* RTTI the types are told apart by the address of an object that each of them
+* has.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <memory> at once: it
-* includes each header of its folder, memory/.
+*   if (my_deleter* d = get_deleter<my_deleter>(p)) d->count is there.
 *
 * OPTIONS
 * -------
@@ -37,8 +24,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/get_deleter.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.03
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_GET_DELETER_HPP
@@ -47,35 +34,40 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER && RE_STD_HAS_RTTI
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <typeinfo>  // typeid
-
-    #include "./shared_ptr.hpp"  // shared_ptr
+// re_std
+#include "./shared_ptr.hpp"  // shared_ptr
 
 
 namespace re_std
 {
 
 /**
- * @brief Returns the deleter of _p's control block, if it is a D.
+ * @brief Gives the deleter of what a shared_ptr owns, where that is of a type.
  *
- * @param[in] _p  the shared_ptr.
- * @return a pointer to the deleter; null when it is not a D.
+ * @param[in] _owner  the shared_ptr.
+ * @return a pointer to it, as long as something is owned; or null.
  */
-template<typename D,
-         typename T>
-D*
+template<typename Deleter,
+         typename Type>
+Deleter*
 get_deleter(
-    const shared_ptr<T>& _p
+    const shared_ptr<Type>& _owner
 ) RE_STD_NOEXCEPT
 {
-    return static_cast<D*>(_p._sp_internal_get_deleter(typeid(D)));
+    internal::sp_control_block_base* const control =
+        internal::sp_access::control(_owner);
+
+    return (control != nullptr)
+           ? static_cast<Deleter*>(
+                     control->get_deleter(internal::sp_type_id_of<Deleter>()))
+           : nullptr;
 }
 
 }  // re_std
-#endif  // C++11+ && typeinfo
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_MEMORY_GET_DELETER_HPP

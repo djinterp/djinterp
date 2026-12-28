@@ -44,7 +44,7 @@
 #include "../memory/addressof.hpp"           // addressof
 #include "../type_traits/type_traits.hpp"    // enable_if, invoke_result, is_...
 #include "../utility/move.hpp"               // move
-#include "./construct_at.hpp"                // construct_at
+#include "./raw_make.hpp"                    // raw_make
 #include "./ranges_raw_memory.hpp"           // is_raw_run, raw_memory_guard
 
 
@@ -92,7 +92,8 @@ namespace internal
             while ( (_count > 0) &&
                     (_out != _end) )
             {
-                re_std::construct_at(re_std::addressof(*_out), *_first);
+                raw_make(re_std::addressof(*_out),
+                         raw_copied<Iter>{ _first });
                 ++_out;
                 ++_first;
                 --_count;

@@ -89,6 +89,7 @@
 #include "../../../../inc/re_std/cpp/list/list.hpp"
 #include "../../../../inc/re_std/cpp/map/map.hpp"
 #include "../../../../inc/re_std/cpp/map/multimap.hpp"
+#include "../../../../inc/re_std/cpp/memory/allocation_result.hpp"
 #include "../../../../inc/re_std/cpp/memory/allocator.hpp"
 #include "../../../../inc/re_std/cpp/memory/allocator_traits.hpp"
 #include "../../../../inc/re_std/cpp/memory/default_delete.hpp"
@@ -408,6 +409,9 @@ template class re_std::internal::ordered_pairs
 // re_std/cpp/map/multimap.hpp
 template class re_std::multimap<int, char>;
 
+// re_std/cpp/memory/allocation_result.hpp
+template struct re_std::allocation_result<int*>;
+
 // re_std/cpp/memory/allocator.hpp
 template class re_std::allocator<int>;
 
@@ -425,12 +429,17 @@ template struct re_std::pointer_traits<int*>;
 
 // re_std/cpp/memory/shared_ptr.hpp
 template class re_std::shared_ptr<int>;
+template class re_std::shared_ptr<int[]>;
+template class re_std::shared_ptr<int[3]>;
 
 // re_std/cpp/memory/unique_ptr.hpp
 template class re_std::unique_ptr<int>;
+template class re_std::unique_ptr<int[]>;
+template class re_std::unique_ptr<int, void (*)(int*)>;
 
 // re_std/cpp/memory/weak_ptr.hpp
 template class re_std::weak_ptr<int>;
+template class re_std::weak_ptr<int[]>;
 
 // re_std/cpp/memory_resource/polymorphic_allocator.hpp
 template class re_std::pmr::polymorphic_allocator<int>;

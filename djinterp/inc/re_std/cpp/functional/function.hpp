@@ -63,7 +63,7 @@
 * path:      /inc/re_std/cpp/functional/function.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_FUNCTION_HPP
@@ -77,12 +77,13 @@
 
 #include "../type_traits/type_traits.hpp"  // true_type, false_type,
                                            // integral_constant, is_same
-#include "../utility/forward.hpp"          // forward
-#include "./invoke.hpp"                    // invoke
-#include "./bad_function_call.hpp"         // bad_function_call
+#include "../utility/declval.hpp"   // declval
+#include "../utility/forward.hpp"   // forward
+#include "./invoke.hpp"             // invoke
+#include "./bad_function_call.hpp"  // bad_function_call
 
 // std
-#include <cstddef>   // std::nullptr_t
+#include <cstddef>  // std::nullptr_t
 
 #if !RE_STD_HAS_EXCEPTIONS
     // std
@@ -108,23 +109,11 @@ class function;
 namespace internal
 {
 
-    /**
-     * @brief Names a value of type T, as declval does, for the wrapper's tests.
-     *
-     * @note    Declared, never defined: it appears only in unevaluated
-     *          operands.
-     *
-     * @return an rvalue reference to T, by type only.
-     */
-    template<typename Type>
-    Type&&
-    fn_declval();
-
     // fn_type_id / fn_type_id_of
-    //   alias: typedef + function: RTTI-free per-type identity. The address of a
-    // distinct static member is unique per `Type`, giving a stable,
-    // constexpr-address token usable for `target<T>()` comparisons with
-    // zero dependence on `<typeinfo>`. Mirrors `any_type_id`.
+    //   alias: typedef + function: RTTI-free per-type identity. The address of
+    // a distinct static member is unique per `Type`, giving a stable,
+    // constexpr-address token usable for `target<T>()` comparisons with zero
+    // dependence on `<typeinfo>`. Mirrors `any_type_id`.
     typedef const void* fn_type_id;
 
     // fn_type_tag
@@ -152,158 +141,6 @@ namespace internal
         return &fn_type_tag<Type>::s_id;
     }
 
-    // fn_conv
-    //   struct: trait helper: SFINAE probe for "a prvalue of `From` is
-    // convertible to `To`". `accept(To)` participates only when the
-    // conversion is well-formed.
-    template<typename To>
-    struct fn_conv
-    {
-        /**
-         * @brief Takes a To: called with a From, it tests the implicit
-         *        conversion.
-         *
-         * @note    Declared, never defined: it appears only in unevaluated
-         *          operands.
-         */
-        static
-        void accept(
-            To
-        );
-
-        /**
-         * @brief Chosen when From converts to To implicitly.
-         *
-         * @note    Declared, never defined: it appears only in unevaluated
-         *          operands.
-         *
-         * @return yes, by type only.
-         */
-        template<typename From>
-        static
-        true_type probe(
-            decltype(accept(fn_declval<From>()))*
-        );
-
-        /**
-         * @brief Chosen otherwise: the ellipsis loses to any match.
-         *
-         * @note    Declared, never defined: it appears only in unevaluated
-         *          operands.
-         *
-         * @return no, by type only.
-         */
-        template<typename From>
-        static
-        false_type probe(
-            ...
-        );
-    };
-
-    // fn_convertible
-    //   trait: `true` if `From` is convertible to `To`. `To == void`
-    // is always satisfiable (any result is discardable).
-    template<typename To,
-             typename From>
-    struct fn_convertible
-        : integral_constant<bool,
-              is_same<decltype(fn_conv<To>::template probe<From>(0)),
-                      true_type>::value>
-    {};
-
-    // fn_convertible<void, From>
-    //   trait: any result converts to void.
-    template<typename From>
-    struct fn_convertible<void, From>
-        : true_type
-    {};
-
-    // fn_callable
-    //   trait: `true` if `invoke(f, args...)` is well-formed for an
-    // lvalue `Fn` and the given `Args`. The result is cast to `void`
-    // inside the probe so that reference-returning callables (whose
-    // result type cannot be pointer-formed) are still detected.
-    template<typename Fn,
-             typename... Args>
-    struct fn_callable
-    {
-        /**
-         * @brief Chosen when invoke(F&, Args...) is well-formed.
-         *
-         * @note    Declared, never defined: it appears only in unevaluated
-         *          operands.
-         *
-         * @return yes, by type only.
-         */
-        template<typename F>
-        static
-        true_type probe(
-            int,
-            decltype((void)re_std::invoke(fn_declval<F&>(),
-                                         fn_declval<Args>()...))* = 0
-        );
-
-        /**
-         * @brief Chosen otherwise: the ellipsis loses to any match.
-         *
-         * @note    Declared, never defined: it appears only in unevaluated
-         *          operands.
-         *
-         * @return no, by type only.
-         */
-        template<typename F>
-        static
-        false_type probe(
-            ...
-        );
-
-        static const bool value =
-            is_same<decltype(probe<Fn>(0)), true_type>::value;
-    };
-
-    // fn_invocable_r_impl
-    //   trait: two-step so the result-type `decltype` is only formed when
-    // the call is actually well-formed (guarding against a hard error in
-    // the non-callable case).
-    template<bool Callable,
-             typename Ret,
-             typename Fn,
-             typename... Args>
-    struct fn_invocable_r_impl
-    {
-        static const bool value = false;
-    };
-
-    // fn_invocable_r_impl<true, Ret, Fn, Args...>
-    //   trait: for an Fn invocable with Args..., whether its result converts to
-    // Ret.
-    template<typename Ret,
-             typename Fn,
-             typename... Args>
-    struct fn_invocable_r_impl<true, Ret, Fn, Args...>
-    {
-        static const bool value = fn_convertible<
-            Ret,
-            decltype(re_std::invoke(fn_declval<Fn&>(),
-                                   fn_declval<Args>()...))
-        >::value;
-    };
-
-    // fn_invocable_r
-    //   trait: `true` if an lvalue `Fn` is invocable per `Ret(Args...)`
-    // with the result convertible to `Ret` (or `Ret` == void). This is
-    // the local stand-in for `is_invocable_r` (which is a follow-on to
-    // this milestone in re_std::type_traits).
-    template<typename Ret,
-             typename Fn,
-             typename... Args>
-    struct fn_invocable_r
-        : integral_constant<bool,
-              fn_invocable_r_impl<
-                  fn_callable<Fn, Args...>::value,
-                  Ret, Fn, Args...>::value>
-    {};
-
     /**
      * @brief Tests whether a callable that compares with 0, a function pointer
      *        or a pointer to member, is null: wrapping one leaves the wrapper
@@ -320,7 +157,7 @@ namespace internal
     fn_is_null(
         const Fn& _f,
         int,
-        decltype((void)(fn_declval<const Fn&>() == 0), 0)* = 0
+        decltype((void)(re_std::declval<const Fn&>() == 0), 0)* = 0
     )
     {
         return _f == 0;
@@ -612,8 +449,8 @@ public:
     template<typename Fn,
              typename = typename enable_if<
                  ( !is_same<typename decay<Fn>::type, function>::value &&
-                   internal::fn_invocable_r<
-                       Ret, typename decay<Fn>::type, Args...>::value )
+                   is_invocable_r<
+                       Ret, typename decay<Fn>::type&, Args...>::value )
              >::type>
     function(
         Fn&& _f
@@ -684,8 +521,8 @@ public:
     template<typename Fn>
     typename enable_if<
         ( !is_same<typename decay<Fn>::type, function>::value &&
-          internal::fn_invocable_r<
-              Ret, typename decay<Fn>::type, Args...>::value ),
+          is_invocable_r<
+              Ret, typename decay<Fn>::type&, Args...>::value ),
         function&
     >::type operator=(
         Fn&& _f
@@ -926,7 +763,7 @@ operator!=(
 #else  // C++98
 
 // std
-#include <cstdlib>   // std::abort, where exceptions are off
+#include <cstdlib>  // std::abort, where exceptions are off
 #if RE_STD_HAS_RTTI
     // std
     #include <typeinfo>  // std::type_info, for target_type

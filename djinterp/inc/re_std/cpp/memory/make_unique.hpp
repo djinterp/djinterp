@@ -1,27 +1,19 @@
 /*******************************************************************************
 * djinterp [re_std]                                              make_unique.hpp
 *
-* factory functions for unique_ptr:
-*   make_unique<T>(_args...)       single T,         value-initialized
-*   make_unique<T[]>(_n)           dynamic array,     value-initialized
-*   make_unique_for_overwrite<T>()    single T,      default-init (C++20+)
-*   make_unique_for_overwrite<T[]>(_n) array,         default-init (C++20+)
+* make_unique, make_unique_for_overwrite:
+*   new and unique_ptr in one, so that nothing is lost where something else in
+* the same expression throws: make_unique<T>(args) for an object,
+* make_unique<T[]>(n) for an array. The forms for_overwrite leave numbers
+* without a value, for what is to be written anyway.
 *
-* the bounded-array form (e.g. make_unique<int[5]>) is intentionally
-* not provided. With both the non-array overload (1) and the
-* unbounded-array overload (2) constrained out, calls of that form
-* fail overload resolution at the call site — same end result as the
-* standard's = delete spec, with less code.
-*
-* C++11+ floor:
-*   make_unique was added in C++14, re_std back-ports to C++11.
-*   make_unique_for_overwrite was added in C++20, re_std back-ports
-*   to C++11+.
+*   PORTABILITY:
+*   From C++11 on, where std has the first from C++14 and the others from C++20;
+* in constant expressions from C++20 on, where std has them from C++23.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <memory> at once: it
-* includes each header of its folder, memory/.
+*   make_unique<int>(5), make_unique<int[]>(3).
 *
 * OPTIONS
 * -------
@@ -36,8 +28,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/make_unique.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.02
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_MAKE_UNIQUE_HPP
@@ -48,126 +40,106 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <cstddef>  // size_t
-
-    #include "./unique_ptr.hpp"                       // unique_ptr
-    #include "../type_traits/enable_if.hpp"           // enable_if
-    #include "../type_traits/is_array.hpp"            // is_array
-    #include "../type_traits/is_unbounded_array.hpp"  // is_unbounded_array
-    #include "../type_traits/remove_extent.hpp"       // remove_extent
-    #include "../utility/forward.hpp"                 // forward
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_convertible
+#include "../utility/forward.hpp"          // forward
+#include "./unique_ptr.hpp"                // unique_ptr
 
 
 namespace re_std
 {
 
-// =============================================================================
-// make_unique  -  non-array form (value-initialised)
-// =============================================================================
-
 /**
- * @brief Makes a unique_ptr<T> owning a T built from _args.
+ * @brief Makes an object, and what owns it.
  *
- * @param[in] _args  T's constructor's arguments, forwarded.
- * @pre    T is not an array type; arrays have their own overload.
- * @return the unique_ptr.
+ * @param[in] _args  what its constructor is given.
+ * @return its owner.
  */
-template<typename T,
+template<typename    Type,
          typename... Args>
-typename enable_if
-<
-    !is_array<T>::value,
-    unique_ptr<T>
->::type
+RE_STD_CONSTEXPR_CPP20
+typename enable_if<!is_array<Type>::value, unique_ptr<Type> >::type
 make_unique(
     Args&&... _args
 )
 {
-    return unique_ptr<T>(new T(re_std::forward<Args>(_args)...));
+    return unique_ptr<Type>(new Type(re_std::forward<Args>(_args)...));
 }
-
-// =============================================================================
-// make_unique  -  unbounded-array form (value-initialised)
-// =============================================================================
 
 /**
- * @brief Makes a unique_ptr<T[]> owning _n value-initialized elements.
+ * @brief Makes an array whose elements have the value that their type has by
+ *        itself, and what owns it.
  *
- * @param[in] _n  how many elements.
- * @pre    T is an array of unknown bound, such as int[]; int[5] has no
- *         overload.
- * @return the unique_ptr.
+ * @param[in] _count  how many elements.
+ * @return its owner.
  */
-template<typename T>
-typename enable_if
-<
-    is_unbounded_array<T>::value,
-    unique_ptr<T>
->::type
+template<typename Type>
+RE_STD_CONSTEXPR_CPP20
+typename enable_if<is_unbounded_array<Type>::value, unique_ptr<Type> >::type
 make_unique(
-    std::size_t _n
+    std::size_t _count
 )
 {
-    typedef typename remove_extent<T>::type element_type;
+    typedef typename remove_extent<Type>::type element_type;
 
-    return unique_ptr<T>(new element_type[_n]());
+    return unique_ptr<Type>(new element_type[_count]());
 }
 
-// =============================================================================
-// make_unique_for_overwrite  -  C++20+
-// =============================================================================
-//
-// The "for_overwrite" forms produce default-initialised storage (no
-// parens on the new-expression), which for trivial types means
-// uninitialised memory. The expectation is that the caller will
-// immediately overwrite every element.
-//
-// std added this in C++20. re_std back-ports to C++11+.
+// make_unique
+//   function: none for an array whose length is in its type.
+template<typename    Type,
+         typename... Args>
+typename enable_if<is_bounded_array<Type>::value>::type
+make_unique(
+    Args&&...
+) = delete;
 
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER  // (already true here, kept for clarity)
+/**
+ * @brief Makes an object without a value where its type has no constructor, and
+ *        what owns it.
+ *
+ * @return its owner.
+ */
+template<typename Type>
+RE_STD_CONSTEXPR_CPP20
+typename enable_if<!is_array<Type>::value, unique_ptr<Type> >::type
+make_unique_for_overwrite()
+{
+    return unique_ptr<Type>(new Type);
+}
 
-    /**
-     * @brief Makes a unique_ptr<T> owning a default-initialized T: a scalar is
-     *        left uninitialized.
-     *
-     * @return the unique_ptr.
-     */
-    template<typename T>
-    typename enable_if
-    <
-        !is_array<T>::value,
-        unique_ptr<T>
-    >::type
-    make_unique_for_overwrite()
-    {
-        return unique_ptr<T>(new T);
-    }
+/**
+ * @brief Makes an array whose elements have no value where their type has no
+ *        constructor, and what owns it.
+ *
+ * @param[in] _count  how many elements.
+ * @return its owner.
+ */
+template<typename Type>
+RE_STD_CONSTEXPR_CPP20
+typename enable_if<is_unbounded_array<Type>::value, unique_ptr<Type> >::type
+make_unique_for_overwrite(
+    std::size_t _count
+)
+{
+    typedef typename remove_extent<Type>::type element_type;
 
-    /**
-     * @brief Makes a unique_ptr<T[]> owning _n default-initialized elements.
-     *
-     * @param[in] _n  how many elements.
-     * @return the unique_ptr.
-     */
-    template<typename T>
-    typename enable_if
-    <
-        is_unbounded_array<T>::value,
-        unique_ptr<T>
-    >::type
-    make_unique_for_overwrite(
-        std::size_t _n
-    )
-    {
-        typedef typename remove_extent<T>::type element_type;
+    return unique_ptr<Type>(new element_type[_count]);
+}
 
-        return unique_ptr<T>(new element_type[_n]);
-    }
-
-#endif
+// make_unique_for_overwrite
+//   function: none for an array whose length is in its type.
+template<typename    Type,
+         typename... Args>
+typename enable_if<is_bounded_array<Type>::value>::type
+make_unique_for_overwrite(
+    Args&&...
+) = delete;
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

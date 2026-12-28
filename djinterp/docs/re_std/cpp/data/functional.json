@@ -794,7 +794,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Boyer-Moore string searcher. Precomputes bad-character and good-suffix tables in its ctor; never constexpr (heap-allocated tables).",
+      "notes": "Boyer-Moore: a table of the characters and one of the ends that come again, which are vectors of re_std's. Not constexpr, as std's are not.",
       "depends_on": [],
       "dep_status": "shipped",
       "failure_reason": "Variadic templates and rvalue references.",

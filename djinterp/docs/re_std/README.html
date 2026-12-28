@@ -275,18 +275,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>1226 in 59 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>1234 in 59 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>449 declare something at C++98, 696 from C++11, 62 from C++20</td>
+<td>450 declare something at C++98, 703 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1444 rows in 57 headers; 1437 work, 645 of them at C++98; 103 of the
-1437 have a noted fault or difference</td>
+<td>1446 rows in 57 headers; 1440 work, 645 of them at C++98; 102 of the
+1440 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -328,7 +328,7 @@ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>1038; 1031 work at C++23 with GCC and 1029 with Clang</td>
+<td>1052; 1047 work at C++23 with GCC and 1045 with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -353,6 +353,13 @@ on, which refuses at every level what std's refuses. Those of two
 iterators ask for no memory: <code>re_std::stable_sort</code> takes
 O(N log² N) steps, where <code>re_std::ranges::stable_sort</code> sets
 half of the elements aside, as std's do.</li>
+<li>A <code>re_std::unique_ptr&lt;T&gt;</code> is as long as a pointer,
+and so is one whose deleter is a lambda expression without captures. A
+<code>re_std::shared_ptr</code> that several threads have in common, one
+object and not a copy for each, is read and written by
+<code>re_std::atomic_load</code>, <code>atomic_store</code> and their
+kin, at every level; <code>atomic&lt;shared_ptr&lt;T&gt;&gt;</code>
+awaits <code>&lt;atomic&gt;</code>.</li>
 <li>A range is asked by a class: <code>re_std::range&lt;T&gt;::value</code>
 at every level, and by the concept <code>re_std::ranges::range</code> from
 C++20 on.</li>
