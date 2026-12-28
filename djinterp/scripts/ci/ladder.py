@@ -63,8 +63,12 @@
 #                                  the units that include a changed header,
 #                                  and those whose punch lines (--known) a
 #                                  change since REV took off or narrowed
+#            --shard K/N           only the Kth, from 1, of N even parts of
+#                                  the units, each part with as many of each
+#                                  language: a run split over N machines
 #            --known FILE          the punch list a run is held to
-#            --write-known FILE    write this run's failures as the list
+#            --write-known FILE    write this run's failures as the list (of
+#                                  every unit: not with --shard)
 #            --json FILE           every result, with its diagnostics
 #            --extra-flags FLAGS   added to every compile (e.g. -m32)
 #            --jobs N              parallel compiles (default: processors)
@@ -80,7 +84,7 @@
 # path:      /scripts/ci/ladder.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.13
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 import argparse
 import collections
@@ -554,6 +558,7 @@ def main():
     parser.add_argument('--modes', default='plain,testing')
     parser.add_argument('--groups', default='c,cpp,env,config,re_std,tools')
     parser.add_argument('--changed')
+    parser.add_argument('--shard')
     parser.add_argument('--known')
     parser.add_argument('--write-known')
     parser.add_argument('--json')
@@ -563,6 +568,17 @@ def main():
     parser.add_argument('--variadic-errors', action='store_true')
     parser.add_argument('units', nargs='*')
     options = parser.parse_args()
+
+    # which of how many parts, or the whole
+    part, parts = 1, 1
+    if options.shard:
+        split = re.match(r'([1-9]\d*)/([1-9]\d*)$', options.shard)
+        if split:
+            part, parts = int(split.group(1)), int(split.group(2))
+        if not split or part > parts or options.write_known:
+            print('ladder.py: --shard is K/N, K from 1 to N, and goes '
+                  'without --write-known', file=sys.stderr)
+            return 2
 
     if options.variadic_errors:
         EXTENSION_RUNGS.clear()
@@ -593,6 +609,9 @@ def main():
         units = changed_units(units, options.changed, options.known)
     languages = ('c', 'cpp') if options.lang == 'both' else (options.lang,)
     units = [unit for unit in units if unit[1] in languages]
+    # a part takes every Nth unit of each language in turn: neighbours take
+    # about as long, and C++ has twice C's rungs
+    units = sorted(units, key=lambda unit: unit[1])[part - 1::parts]
 
     scratch = tempfile.mkdtemp(prefix='ladder_')
     compilers = []
@@ -643,8 +662,9 @@ def main():
     shutil.rmtree(scratch, ignore_errors=True)
 
     # the totals, per compiler, rung and mode
-    print('djinterp ladder: %d units, %d compiles' % (
-        len(set(u[1:] for u in units)), len(jobs)))
+    print('djinterp ladder: %d units, %d compiles%s' % (
+        len(set(u[1:] for u in units)), len(jobs),
+        ', part %d of %d' % (part, parts) if parts > 1 else ''))
     for note in notes:
         print(note)
     for compiler in compilers:

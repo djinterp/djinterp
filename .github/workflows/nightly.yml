@@ -1,9 +1,10 @@
 # djinterp - .github/workflows/nightly.yml
 #
 #   Every night, over the whole tree: the full ladder, every rung with GCC
-# and Clang, held to its punch list; the style of every file, held to its
-# punch list; and a report of the lane names the tree still holds, which
-# fails nothing until that count is 0, and runs whatever the style found.
+# and Clang, held to its punch list, in six parts side by side; the style of
+# every file, held to its punch list; and a report of the lane names the tree
+# still holds, which fails nothing until that count is 0, and runs whatever
+# the style found.
 # And every test that needs no server four times more: built with the
 # address and undefined-behavior sanitizers; with the thread sanitizer, the
 # suites that start threads; with GCC's counters, for a table of what the
@@ -30,6 +31,11 @@ defaults:
 
 jobs:
   ladder:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    name: ladder (${{ matrix.part }} of 6)
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -38,6 +44,7 @@ jobs:
       - name: the full ladder
         run: >
           python3 -I scripts/ci/ladder.py
+          --shard ${{ matrix.part }}/6
           --known scripts/ci/ladder_known.txt
           --json "$RUNNER_TEMP/ladder.json"
 
@@ -45,7 +52,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ladder
+          name: ladder-${{ matrix.part }}
           path: ${{ runner.temp }}/ladder.json
 
   style:
