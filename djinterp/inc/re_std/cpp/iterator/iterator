@@ -1,0 +1,213 @@
+/*******************************************************************************
+* djinterp [re_std]                                                     iterator
+*
+* iterator umbrella header (extension-less, mirrors std's <iterator>):
+*   Aggregates the granular per-symbol headers under
+* /inc/re_std/cpp/iterator/, and adds no symbols of its own.
+*
+*   PORTABILITY:
+*   What C++98's <iterator> had is there from C++98, and all that later standards
+* added from C++11, but the concepts, which the language has from C++20.
+*
+* path:      /inc/re_std/cpp/iterator/iterator
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
+*                                                            revised: 2026.12.26
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+I.    TAGS
+      ----
+
+      input_iterator_tag
+
+      output_iterator_tag
+
+      forward_iterator_tag
+
+      bidirectional_iterator_tag
+
+      random_access_iterator_tag
+
+      contiguous_iterator_tag
+
+II.   TRAITS OF AN ITERATOR
+      ---------------------
+
+      iterator_traits
+
+      iterator, the base class
+
+III.  OPERATIONS
+      ----------
+
+      advance
+
+      distance
+
+IV.   ADAPTORS
+      --------
+
+      reverse_iterator, make_reverse_iterator
+
+      back_insert_iterator, back_inserter
+
+      front_insert_iterator, front_inserter
+
+      insert_iterator, inserter
+
+V.    STREAMS
+      -------
+
+      istream_iterator
+
+      ostream_iterator
+
+      istreambuf_iterator
+
+      ostreambuf_iterator
+
+      default_sentinel_t, default_sentinel
+
+VI.   RANGE ACCESS
+      ------------
+
+      begin, end, cbegin, cend, rbegin, rend, crbegin, crend, size, ssize,
+      empty, data
+
+VII.  ASSOCIATED TYPES
+      ----------------
+
+      incrementable_traits
+
+      iter_difference_t
+
+      indirectly_readable_traits
+
+      iter_value_t
+
+      iter_reference_t, iter_common_reference_t
+
+      ranges::iter_move, iter_rvalue_reference_t
+
+VIII. CONCEPTS, C++20'S
+      -----------------
+
+      indirectly_readable, indirectly_writable, weakly_incrementable,
+      incrementable, input_or_output_iterator, sentinel_for, sized_sentinel_for,
+      input_iterator, output_iterator, forward_iterator,
+      bidirectional_iterator, random_access_iterator, contiguous_iterator
+
+      indirectly_unary_invocable, indirectly_regular_unary_invocable,
+      indirect_unary_predicate, indirect_binary_predicate,
+      indirect_equivalence_relation, indirect_strict_weak_order,
+      indirect_result_t
+
+      projected, projected_value_t
+
+      indirectly_movable, indirectly_movable_storable, indirectly_copyable,
+      indirectly_copyable_storable, indirectly_swappable,
+      indirectly_comparable, permutable, mergeable, sortable
+
+IX.   OPERATIONS ON ITERATORS AND RANGES
+      ----------------------------------
+
+      next
+
+      prev
+
+      ranges::iter_swap
+
+      ranges::advance, ranges::distance, ranges::next, ranges::prev
+
+X.    ADAPTORS AND SENTINELS OF C++11 AND LATER
+      -----------------------------------------
+
+      move_iterator, make_move_iterator
+
+      move_sentinel
+
+      counted_iterator
+
+      common_iterator
+
+      basic_const_iterator, const_iterator, const_sentinel,
+      iter_const_reference_t, make_const_iterator, make_const_sentinel
+
+      unreachable_sentinel_t, unreachable_sentinel
+*/
+
+#ifndef RE_STD_ITERATOR_ITERATOR
+#define RE_STD_ITERATOR_ITERATOR 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+// I.    tags
+#include "./input_iterator_tag.hpp"
+#include "./output_iterator_tag.hpp"
+#include "./forward_iterator_tag.hpp"
+#include "./bidirectional_iterator_tag.hpp"
+#include "./random_access_iterator_tag.hpp"
+#include "./contiguous_iterator_tag.hpp"
+
+// II.   traits of an iterator
+#include "./iterator_traits.hpp"
+#include "./iterator.hpp"
+
+// III.  operations
+#include "./advance.hpp"
+#include "./distance.hpp"
+
+// IV.   adaptors
+#include "./reverse_iterator.hpp"
+#include "./back_insert_iterator.hpp"
+#include "./front_insert_iterator.hpp"
+#include "./insert_iterator.hpp"
+
+// V.    streams
+#include "./istream_iterator.hpp"
+#include "./ostream_iterator.hpp"
+#include "./istreambuf_iterator.hpp"
+#include "./ostreambuf_iterator.hpp"
+#include "./default_sentinel.hpp"
+
+// VI.   range access
+#include "./range_access.hpp"
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+// VII.  associated types
+#include "./incrementable_traits.hpp"
+#include "./iter_difference_t.hpp"
+#include "./indirectly_readable_traits.hpp"
+#include "./iter_value_t.hpp"
+#include "./iter_reference_t.hpp"
+#include "./iter_move.hpp"
+
+// VIII. concepts, C++20's
+#include "./iterator_concepts.hpp"
+#include "./indirect_callable.hpp"
+#include "./projected.hpp"
+#include "./algorithm_requirements.hpp"
+
+// IX.   operations on iterators and ranges
+#include "./next.hpp"
+#include "./prev.hpp"
+#include "./iter_swap.hpp"
+#include "./range_operations.hpp"
+
+// X.    adaptors and sentinels of C++11 and later
+#include "./move_iterator.hpp"
+#include "./move_sentinel.hpp"
+#include "./counted_iterator.hpp"
+#include "./common_iterator.hpp"
+#include "./basic_const_iterator.hpp"
+#include "./unreachable_sentinel.hpp"
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+
+#endif  // RE_STD_ITERATOR_ITERATOR

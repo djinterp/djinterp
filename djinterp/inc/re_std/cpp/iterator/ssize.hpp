@@ -7,6 +7,8 @@
 *
 *   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
 *
+*   noexcept where what it calls is, as C++26 has it.
+*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::ssize, part of re_std's <iterator>; it needs
@@ -26,7 +28,7 @@
 * path:      /inc/re_std/cpp/iterator/ssize.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_SSIZE_HPP
@@ -74,7 +76,8 @@ auto
 ssize(
     const C& _c,
     More...
-) -> typename internal::gives_way
+) noexcept(noexcept(_c.size()))
+    -> typename internal::gives_way
      <
          typename internal::signed_size<decltype(_c.size())>::type,
          More...

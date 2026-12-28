@@ -15,18 +15,20 @@
 * surface:
 *   - operator*  -> *this    (the assignment-target hack)
 *   - operator=(const T&)    -> container.push_back(value)
-*   - operator=(T&&)         -> container.push_back(move(value))
+*   - operator=(T&&)         -> container.push_back(move(value)), from C++11
 *   - operator++(), operator++(int)  -> *this  (no-op)
 *
 * The five member typedefs are all `void` except iterator_category =
-* output_iterator_tag, per the standard. That makes back_insert_iterator
-* an OUTPUT iterator only — algorithms that read the dereferenced value
-* won't compile against it (they shouldn't — there's nothing to read).
+* output_iterator_tag, per the standard, and from C++20 difference_type,
+* which the algorithms of ranges ask of every iterator. That makes
+* back_insert_iterator an OUTPUT iterator only: algorithms that read the
+* dereferenced value won't compile against it (they shouldn't: there's
+* nothing to read).
 *
 * HOW TO USE
 * ----------
 *   Include this header for re_std::back_insert_iterator and
-* re_std::container_type, part of re_std's <iterator>; it needs C++11 or later.
+* re_std::back_inserter, part of re_std's <iterator>.
 *
 * OPTIONS
 * -------
@@ -38,26 +40,26 @@
 * chooses what it declares.
 *
 *
-* requires:  C++11 <--> C++26
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/iterator/back_insert_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_BACK_INSERT_ITERATOR_HPP
 #define RE_STD_ITERATOR_BACK_INSERT_ITERATOR_HPP 1
 
+// std
+#include <cstddef>  // ptrdiff_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "../memory/addressof.hpp"  // addressof
+#include "./std_iterator_tags.hpp"  // std_output_tag
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
-    // std
-    #include <cstddef>  // size_t
-
-    #include "./output_iterator_tag.hpp"  // output_iterator_tag
-    #include "../utility/move.hpp"        // move
+    #include "../utility/move.hpp"  // move
+#endif
 
 
 namespace re_std
@@ -70,8 +72,9 @@ class back_insert_iterator
 {
 public:
     // iterator_category
-    //   type: output_iterator_tag.
-    typedef output_iterator_tag iterator_category;
+    //   type: std's output_iterator_tag, so that std's algorithms take the
+    // adaptor; re_std's iterator_traits reads it as its own.
+    typedef internal::std_output_tag iterator_category;
 
     // value_type
     //   type: void: an output iterator has no value type.
@@ -79,7 +82,11 @@ public:
 
     // difference_type
     //   type: void: an output iterator has no difference type before C++20.
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    typedef std::ptrdiff_t difference_type;
+#else
     typedef void difference_type;
+#endif
 
     // pointer
     //   type: void: an output iterator has no pointer type.
@@ -102,11 +109,11 @@ public:
      *
      * @param[in,out] _c  the container.
      */
-    explicit
+    explicit RE_STD_CONSTEXPR_CPP20
     back_insert_iterator(
         Container& _c
-    ) RE_STD_NOEXCEPT
-        : container(&_c)
+    )
+        : container(re_std::addressof(_c))
     {}
 
     /**
@@ -115,6 +122,7 @@ public:
      * @param[in] _value  the value.
      * @return *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     back_insert_iterator& operator=(
         const typename Container::value_type& _value
     )
@@ -124,12 +132,15 @@ public:
         return *this;
     }
 
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
     /**
      * @brief Appends _value, moved.
      *
      * @param[in] _value  the value.
      * @return *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     back_insert_iterator& operator=(
         typename Container::value_type&& _value
     )
@@ -139,12 +150,15 @@ public:
         return *this;
     }
 
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
     /**
      * @brief Returns the iterator itself, so *it = v assigns through operator=:
      *        the output iterator's usual form.
      *
      * @return *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     back_insert_iterator& operator*()
     {
         return *this;
@@ -155,6 +169,7 @@ public:
      *
      * @return *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     back_insert_iterator& operator++()
     {
         return *this;
@@ -163,8 +178,9 @@ public:
     /**
      * @brief Does nothing (postfix).
      *
-     * @return *this.
+     * @return a copy of *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     back_insert_iterator operator++(
         int
     )
@@ -182,6 +198,7 @@ public:
  * @return back_insert_iterator<Container>(_c).
  */
 template<typename Container>
+RE_STD_CONSTEXPR_CPP20
 back_insert_iterator<Container>
 back_inserter(
     Container& _c
@@ -191,7 +208,6 @@ back_inserter(
 }
 
 }  // re_std
-#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_ITERATOR_BACK_INSERT_ITERATOR_HPP

@@ -9,6 +9,8 @@
 *              unsigned short, int, unsigned int, long, unsigned long.
 *   - C++11+:  adds long long, unsigned long long, char16_t, char32_t.
 *   - C++20+:  adds char8_t.
+*   - where the compiler has them: __int128 and unsigned __int128, in the
+*              strict modes too, as libc++ and newer libstdc++ have it.
 *   Implemented via explicit specializations of an internal
 * is_integral_base template - no compiler magic required.
 *
@@ -31,7 +33,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_integral.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -47,10 +49,11 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_IS_INTEGRAL_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./true_type.hpp"   // true_type
-#include "./false_type.hpp"  // false_type
-#include "./remove_cv.hpp"   // remove_cv
+#include "../../config.hpp"        // RE_STD_* configuration
+#include "./false_type.hpp"        // false_type
+#include "./integers_by_size.hpp"  // internal::int128
+#include "./remove_cv.hpp"         // remove_cv
+#include "./true_type.hpp"         // true_type
 
 
 namespace re_std
@@ -158,6 +161,20 @@ namespace internal
     template<>
     struct is_integral_base<char8_t> : true_type {};
 #endif
+
+    // ---- the compiler's 128-bit integers -----------------------------------
+
+    #if defined(__SIZEOF_INT128__)
+        // is_integral_base<int128>
+        //   trait: the signed integer of 128 bits is an integral type.
+        template<>
+        struct is_integral_base<int128> : true_type {};
+
+        // is_integral_base<uint128>
+        //   trait: the unsigned one is an integral type.
+        template<>
+        struct is_integral_base<uint128> : true_type {};
+    #endif
 
 }  // internal
 

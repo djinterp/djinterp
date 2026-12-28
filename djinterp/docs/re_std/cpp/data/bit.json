@@ -35,7 +35,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Constexpr ONLY where __builtin_bit_cast exists -- the memcpy fallback cannot be made constexpr from library code, so this is the one re_std symbol whose constexpr-ness varies by platform. RE_STD_HAS_BUILTIN_BIT_CAST reports it. STOPGAP: the trivially-copyable constraint calls __is_trivially_copyable directly because re_std::is_trivially_copyable is catalogued but not implemented; switch to the trait and delete the local detection when it ships.",
+      "notes": "Constexpr only where the compiler has __builtin_bit_cast: the memcpy fallback cannot be made so from library code, so this is the one re_std symbol whose constexpr-ness varies by platform; RE_STD_HAS_BUILTIN_BIT_CAST reports it. Both types are asked by re_std's is_trivially_copyable.",
       "depends_on": [],
       "dep_status": null,
       "failure_reason": "Ships at C++11, below the workbook C++98 floor. Floor question, not a coverage gap -- the module is currently gated on C++11 and has no C++98 path yet. That is tracked work, not an unreachable tier -- RE_STD_AGENT_README states re_std compiles on C++98 through C++26, and its known-issues table logs blanket C++11 gating (any.hpp) as planned work. See the OPEN tier-floor item.",

@@ -11,6 +11,8 @@
 *
 *   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
 *
+*   noexcept where what it calls is, as C++26 has it.
+*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::rbegin, part of re_std's <iterator>; it
@@ -30,7 +32,7 @@
 * path:      /inc/re_std/cpp/iterator/rbegin.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_RBEGIN_HPP
@@ -65,7 +67,8 @@ auto
 rbegin(
     C& _c,
     More...
-) -> typename internal::gives_way<decltype(_c.rbegin()), More...>::type
+) noexcept(noexcept(_c.rbegin()))
+    -> typename internal::gives_way<decltype(_c.rbegin()), More...>::type
 {
     return _c.rbegin();
 }
@@ -84,7 +87,8 @@ auto
 rbegin(
     const C& _c,
     More...
-) -> typename internal::gives_way<decltype(_c.rbegin()), More...>::type
+) noexcept(noexcept(_c.rbegin()))
+    -> typename internal::gives_way<decltype(_c.rbegin()), More...>::type
 {
     return _c.rbegin();
 }
@@ -103,7 +107,7 @@ typename internal::gives_way<reverse_iterator<T*>, More...>::type
 rbegin(
     T (&_arr)[N],
     More...
-)
+) RE_STD_NOEXCEPT
 {
     return reverse_iterator<T*>(_arr + N);
 }
@@ -121,7 +125,7 @@ typename internal::gives_way<reverse_iterator<const E*>, More...>::type
 rbegin(
     std::initializer_list<E> _il,
     More...
-)
+) RE_STD_NOEXCEPT
 {
     return reverse_iterator<const E*>(_il.end());
 }

@@ -30,17 +30,17 @@
 * path:      /inc/re_std/cpp/limits/numeric_limits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_LIMITS_NUMERIC_LIMITS_HPP
 #define RE_STD_LIMITS_NUMERIC_LIMITS_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-// re_std
-#include "float_round_style.hpp"   // float_round_style
-#include "float_denorm_style.hpp"  // float_denorm_style
+#include "../../config.hpp"                     // RE_STD_* configuration
+#include "../type_traits/integers_by_size.hpp"  // internal::int128
+#include "./float_denorm_style.hpp"             // float_denorm_style
+#include "./float_round_style.hpp"              // float_round_style
 
 
 // ---- value sources -------------------------------------------------------
@@ -373,19 +373,6 @@ namespace re_std
 namespace internal
 {
 
-    // limits_widest_uint
-    //   typedef: the widest unsigned integer available at this tier; used to
-    // build the all-value-bits mask for max() without per-type constants.
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    // limits_widest_uint
-    //   type: unsigned long long, the widest at C++11 and later.
-    typedef unsigned long long limits_widest_uint;
-#else
-    // limits_widest_uint
-    //   type: unsigned long, the widest before C++11.
-    typedef unsigned long limits_widest_uint;
-#endif
-
     // integer_limits_base
     //   trait: the shared numeric_limits body for every fundamental integer
     // type. Signedness, digit counts and min()/max() are all derived from Type
@@ -430,10 +417,10 @@ namespace internal
         static RE_STD_CONSTEXPR
         Type (max)() RE_STD_NOEXCEPT
         {
-            // all `digits` value-bits set, masked out of an all-ones widest uint.
+            // the highest value bit, those below it, and so all of them: no step
+            // leaves Type, whichever its size
             return static_cast<Type>(
-                ( ~static_cast<limits_widest_uint>(0) ) >>
-                ( static_cast<int>(sizeof(limits_widest_uint)) * RE_STD_CHAR_BIT - digits ) );
+                ( ( (static_cast<Type>(1) << (digits - 1)) - 1 ) << 1 ) + 1);
         }
 
         /**
@@ -752,6 +739,22 @@ namespace internal
     {
     };
 #endif  // C++20 (char8_t)
+#if defined(__SIZEOF_INT128__)
+    // numeric_limits<int128>
+    //   trait: specialisation for the compiler's signed integer of 128 bits.
+    template<>
+    struct numeric_limits<internal::int128>
+        : internal::integer_limits_base<internal::int128>
+    {
+    };
+    // numeric_limits<uint128>
+    //   trait: specialisation for the unsigned one.
+    template<>
+    struct numeric_limits<internal::uint128>
+        : internal::integer_limits_base<internal::uint128>
+    {
+    };
+#endif  // the compiler's 128-bit integers
 
     // numeric_limits<float>
     //   trait: specialisation for float. Constant values come from the FLT_*

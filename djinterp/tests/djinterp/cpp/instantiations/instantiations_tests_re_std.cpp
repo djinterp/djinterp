@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   146 class templates of re_std, each made whole for one set of arguments, so
+*   151 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -12,6 +12,9 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
 *                                                            revised: 2026.12.26
 *******************************************************************************/
+// std
+#include <istream>  // std::istream, which the stream iterators read
+#include <ostream>  // std::ostream, which they write to
 #include "./instantiations_tests.hpp"
 // re_std
 #include "../../../../inc/re_std/cpp/array/array.hpp"
@@ -64,8 +67,14 @@
 #include "../../../../inc/re_std/cpp/iterator/counted_iterator.hpp"
 #include "../../../../inc/re_std/cpp/iterator/front_insert_iterator.hpp"
 #include "../../../../inc/re_std/cpp/iterator/insert_iterator.hpp"
+#include "../../../../inc/re_std/cpp/iterator/istream_iterator.hpp"
+#include "../../../../inc/re_std/cpp/iterator/istreambuf_iterator.hpp"
 #include "../../../../inc/re_std/cpp/iterator/move_iterator.hpp"
+#include "../../../../inc/re_std/cpp/iterator/move_sentinel.hpp"
+#include "../../../../inc/re_std/cpp/iterator/ostream_iterator.hpp"
+#include "../../../../inc/re_std/cpp/iterator/ostreambuf_iterator.hpp"
 #include "../../../../inc/re_std/cpp/iterator/reverse_iterator.hpp"
+#include "../../../../inc/re_std/cpp/iterator/unreachable_sentinel.hpp"
 #include "../../../../inc/re_std/cpp/list/list.hpp"
 #include "../../../../inc/re_std/cpp/map/map.hpp"
 #include "../../../../inc/re_std/cpp/map/multimap.hpp"
@@ -300,7 +309,7 @@ template class re_std::back_insert_iterator<std::vector<int>>;
 template class re_std::basic_const_iterator<std::vector<int>::iterator>;
 
 // re_std/cpp/iterator/common_iterator.hpp
-template class re_std::common_iterator<int*, int>;
+template class re_std::common_iterator<int*, re_std::unreachable_sentinel_t>;
 
 // re_std/cpp/iterator/counted_iterator.hpp
 template class re_std::counted_iterator<int*>;
@@ -311,8 +320,23 @@ template class re_std::front_insert_iterator<std::list<int>>;
 // re_std/cpp/iterator/insert_iterator.hpp
 template class re_std::insert_iterator<std::vector<int>>;
 
+// re_std/cpp/iterator/istream_iterator.hpp
+template class re_std::istream_iterator<int>;
+
+// re_std/cpp/iterator/istreambuf_iterator.hpp
+template class re_std::istreambuf_iterator<char>;
+
 // re_std/cpp/iterator/move_iterator.hpp
 template class re_std::move_iterator<int*>;
+
+// re_std/cpp/iterator/move_sentinel.hpp
+template class re_std::move_sentinel<int*>;
+
+// re_std/cpp/iterator/ostream_iterator.hpp
+template class re_std::ostream_iterator<int>;
+
+// re_std/cpp/iterator/ostreambuf_iterator.hpp
+template class re_std::ostreambuf_iterator<char>;
 
 // re_std/cpp/iterator/reverse_iterator.hpp
 template class re_std::reverse_iterator<int*>;

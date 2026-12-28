@@ -47,7 +47,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_convertible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_NOTHROW_CONVERTIBLE_HPP
@@ -59,10 +59,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"          // true_type
 #include "./false_type.hpp"         // false_type
 #include "./integral_constant.hpp"  // integral_constant
 #include "./is_convertible.hpp"     // is_convertible
+#include "./is_void.hpp"            // is_void
 #include "../utility/declval.hpp"   // declval
 
 
@@ -109,6 +109,27 @@ namespace re_std
                   noexcept( implicit_takes<To>(re_std::declval<From>() ) ) >
         {};
 
+        // is_nothrow_convertible_both
+        //   trait: true for void to void, with any const and volatile, where
+        // nothing is converted.
+        template<typename From,
+                 typename To,
+                 bool     IsFromVoid>
+        struct is_nothrow_convertible_both
+            : is_convertible<From, To>
+        {};
+
+        // is_nothrow_convertible_both<From, To, false>
+        //   trait: the same for a From that is an object or a reference.
+        template<typename From,
+                 typename To>
+        struct is_nothrow_convertible_both<From, To, false>
+            : is_nothrow_convertible_helper<
+                  From,
+                  To,
+                  is_convertible<From, To>::value >
+        {};
+
     }  // internal
 
     // is_nothrow_convertible
@@ -117,10 +138,10 @@ namespace re_std
     template<typename From,
              typename To>
     struct is_nothrow_convertible
-        : internal::is_nothrow_convertible_helper<
+        : internal::is_nothrow_convertible_both<
               From,
               To,
-              is_convertible<From, To>::value >
+              is_void<From>::value >
     {};
 
     // is_nothrow_convertible_v (C++14+)

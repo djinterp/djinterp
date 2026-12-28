@@ -25,7 +25,8 @@
 *   - operator*, operator->, operator[]
 *   - operator++, --, +=, -=, +, -
 *   - base()
-*   - the standard six relational operators
+*   - the standard six relational operators, and <=> from C++20
+*   - iter_move and iter_swap, for the algorithms of ranges, from C++11
 *
 * levels: C++98 and up. Below C++11, operator- takes two reverse iterators
 * over one iterator type, as std's did in C++98: the mixed form needs
@@ -38,8 +39,6 @@
 *     because they internally mutate a local copy of base) are only
 *     `constexpr` on C++14+. C++11 forbids constexpr non-static
 *     non-const member functions, so they are unqualified there.
-*     Local RE_STD_CONSTEXPR_CPP14 macro below; gated on
-*     RE_STD_LANG_IS_CPP14_OR_HIGHER.
 *
 * HOW TO USE
 * ----------
@@ -68,60 +67,27 @@
 
 // re_std
 #include "../../config.hpp"       // RE_STD_* configuration
+#include "./adaptor_members.hpp"  // capped_category
 #include "./iterator_traits.hpp"  // iterator_traits
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     // re_std
-    #include "../type_traits/enable_if.hpp"       // enable_if
-    #include "../type_traits/is_assignable.hpp"   // is_assignable
-    #include "../type_traits/is_convertible.hpp"  // is_convertible
+    #include "../type_traits/type_traits.hpp"  // enable_if, is_nothrow_...
+    #include "./algorithm_requirements.hpp"    // is_indirectly_swappable
+    #include "./iter_move.hpp"                 // ranges::iter_move
+    #include "./iter_swap.hpp"                 // ranges::iter_swap
 #endif
 
-// std
-#include <iterator>  // iterator_traits
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // re_std
+    #include "../compare/compare_three_way_result.hpp"   // the result of <=>
+    #include "../compare/three_way_comparable_with.hpp"  // the concept
+    #include "./iterator_concepts.hpp"                   // sized_sentinel_for
+#endif
 
 
 namespace re_std
 {
-namespace internal
-{
-
-    // category_given
-    //   trait: the category Iter gives, where std's iterator_traits has none
-    // for it: libc++'s, below C++20, has none for an iterator whose tag isn't
-    // one of std's, as those of re_std's views aren't.
-    template<typename Iter,
-             typename = void>
-    struct category_given
-    {
-        // type
-        //   type: Iter::iterator_category.
-        typedef typename Iter::iterator_category type;
-    };
-
-    // category_given<Iter, iter_traits_sink<...>>
-    //   trait: the category std's iterator_traits has for Iter, a pointer
-    // among them.
-    template<typename Iter>
-    struct category_given
-    <
-        Iter,
-        typename iter_traits_sink
-        <
-            typename std::iterator_traits<Iter>::value_type,
-            typename std::iterator_traits<Iter>::difference_type,
-            typename std::iterator_traits<Iter>::pointer,
-            typename std::iterator_traits<Iter>::reference,
-            typename std::iterator_traits<Iter>::iterator_category
-        >::type
-    >
-    {
-        // type
-        //   type: std's.
-        typedef typename std::iterator_traits<Iter>::iterator_category type;
-    };
-
-}  // internal
 
 // reverse_iterator
 //   class: iterator adaptor that walks its iterator's range backwards.
@@ -134,10 +100,36 @@ public:
     typedef Iter iterator_type;
 
     // iterator_category
-    //   type: Iter's iterator category as Iter gives it, and std's own tag for
-    // a pointer, so that std's algorithms and containers take the adaptor;
-    // re_std's iterator_traits reads std's tags as its own.
-    typedef typename internal::category_given<Iter>::type iterator_category;
+    //   type: Iter's iterator category, random access at most, by std's own
+    // tag, so that std's algorithms and containers take the adaptor; re_std's
+    // iterator_traits reads std's tags as its own.
+    typedef typename internal::capped_category<
+        typename iterator_traits<Iter>::iterator_category
+    >::type iterator_category;
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    // iterator_concept
+    //   type: std's random_access_iterator_tag, if Iter is such a one, or else
+    // its bidirectional_iterator_tag.
+    typedef typename conditional<random_access_iterator<Iter>,
+                                 internal::std_random_access_tag,
+                                 internal::std_bidirectional_tag
+    >::type iterator_concept;
+
+    // value_type
+    //   type: Iter's value type.
+    typedef iter_value_t<Iter> value_type;
+
+    // difference_type
+    //   type: Iter's difference type.
+    typedef iter_difference_t<Iter> difference_type;
+
+    // reference
+    //   type: Iter's reference.
+    typedef iter_reference_t<Iter> reference;
+
+#else
 
     // value_type
     //   type: Iter's value type.
@@ -147,13 +139,15 @@ public:
     //   type: Iter's difference type.
     typedef typename iterator_traits<Iter>::difference_type difference_type;
 
-    // pointer
-    //   type: Iter's pointer.
-    typedef typename iterator_traits<Iter>::pointer pointer;
-
     // reference
     //   type: Iter's reference.
     typedef typename iterator_traits<Iter>::reference reference;
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    // pointer
+    //   type: Iter's pointer.
+    typedef typename iterator_traits<Iter>::pointer pointer;
 
 protected:
     Iter current;
@@ -192,7 +186,7 @@ public:
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
              ,
              typename = typename enable_if<
-                 is_convertible<const U&, Iter>::value>::type
+                 internal::converts_from<Iter, U>::value>::type
 #endif
              >
     RE_STD_CONSTEXPR
@@ -213,7 +207,7 @@ public:
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
              ,
              typename = typename enable_if<
-                 is_assignable<Iter&, const U&>::value>::type
+                 internal::assigns_from<Iter, U>::value>::type
 #endif
              >
     RE_STD_CONSTEXPR_CPP14
@@ -262,6 +256,9 @@ public:
      */
     RE_STD_CONSTEXPR_CPP14
     pointer operator->() const
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        requires (internal::has_arrow<Iter>::value)
+#endif
     {
         Iter tmp = current;
         --tmp;
@@ -403,6 +400,62 @@ public:
         return *this;
     }
 
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    // ---- for the algorithms of ranges ----
+
+    /**
+     * @brief Moves from the element that a reverse_iterator refers to, as its
+     *        own iterator does.
+     *
+     * @param[in] _it  the reverse_iterator.
+     * @return what ranges::iter_move gives for the iterator one before.
+     */
+    template<typename It = Iter>
+    friend RE_STD_CONSTEXPR_CPP14
+    iter_rvalue_reference_t<It>
+    iter_move(
+        const reverse_iterator& _it
+    ) noexcept(( (is_nothrow_copy_constructible<It>::value) &&
+                 (noexcept(ranges::iter_move(--re_std::declval<It&>()))) ))
+    {
+        It tmp = _it.base();
+
+        return ranges::iter_move(--tmp);
+    }
+
+    /**
+     * @brief Exchanges the elements that two reverse_iterators refer to, as
+     *        their own iterators do.
+     *
+     * @param[in] _x  the first.
+     * @param[in] _y  the second.
+     */
+    template<typename Other,
+             typename = typename enable_if<
+                 internal::is_indirectly_swappable<Other,
+                                                   Iter>::value>::type>
+    friend RE_STD_CONSTEXPR_CPP14
+    void
+    iter_swap(
+        const reverse_iterator&        _x,
+        const reverse_iterator<Other>& _y
+    ) noexcept(( (is_nothrow_copy_constructible<Iter>::value)   &&
+                 (is_nothrow_copy_constructible<Other>::value)  &&
+                 (noexcept(ranges::iter_swap(
+                               --re_std::declval<Iter&>(),
+                               --re_std::declval<Other&>()))) ))
+    {
+        Iter  x = _x.base();
+        Other y = _y.base();
+
+        ranges::iter_swap(--x, --y);
+
+        return;
+    }
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 private:
     /**
      * @brief Passes a raw pointer through, for operator->.
@@ -448,7 +501,7 @@ private:
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
-bool
+RE_STD_INTERNAL_COMPARISON(A, ==, B)
 operator==(
     const reverse_iterator<A>& _x,
     const reverse_iterator<B>& _y
@@ -467,7 +520,7 @@ operator==(
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
-bool
+RE_STD_INTERNAL_COMPARISON(A, !=, B)
 operator!=(
     const reverse_iterator<A>& _x,
     const reverse_iterator<B>& _y
@@ -489,7 +542,7 @@ operator!=(
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
-bool
+RE_STD_INTERNAL_COMPARISON(A, >, B)
 operator<(
     const reverse_iterator<A>& _x,
     const reverse_iterator<B>& _y
@@ -508,7 +561,7 @@ operator<(
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
-bool
+RE_STD_INTERNAL_COMPARISON(A, <, B)
 operator>(
     const reverse_iterator<A>& _x,
     const reverse_iterator<B>& _y
@@ -527,7 +580,7 @@ operator>(
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
-bool
+RE_STD_INTERNAL_COMPARISON(A, >=, B)
 operator<=(
     const reverse_iterator<A>& _x,
     const reverse_iterator<B>& _y
@@ -546,7 +599,7 @@ operator<=(
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
-bool
+RE_STD_INTERNAL_COMPARISON(A, <=, B)
 operator>=(
     const reverse_iterator<A>& _x,
     const reverse_iterator<B>& _y
@@ -554,6 +607,30 @@ operator>=(
 {
     return _x.base() <= _y.base();
 }
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+/**
+ * @brief Orders two reverse_iterators by <=>, the other way round than their
+ *        own iterators.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _y.base() <=> _x.base().
+ */
+template<typename                     A,
+         three_way_comparable_with<A> B>
+constexpr
+typename compare_three_way_result<A, B>::type
+operator<=>(
+    const reverse_iterator<A>& _x,
+    const reverse_iterator<B>& _y
+)
+{
+    return (_y.base() <=> _x.base());
+}
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // ---- non-member arithmetic ----
 
@@ -638,6 +715,18 @@ make_reverse_iterator(
 {
     return reverse_iterator<Iter>(_it);
 }
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+// disable_sized_sentinel_for<reverse_iterator<A>, reverse_iterator<B>>
+//   constant: true, unless the iterators inside tell their distance.
+template<typename A,
+         typename B>
+    requires (!sized_sentinel_for<A, B>)
+inline constexpr bool
+disable_sized_sentinel_for<reverse_iterator<A>, reverse_iterator<B> > = true;
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 }  // re_std
 

@@ -1,14 +1,15 @@
 #*******************************************************************************
 # djinterp [test]                                                 CMakeLists.txt
 #
-# Test leaf for the functions of re_std's <iterator> and <utility> that give
-# way to std's, header-only, in DTest's C face, at every level from C++98 on,
-# as re_std_gives_way_tests_cxx<level>. MSVC has no mode below C++14.
+# Test leaf for re_std's <iterator>, and for its functions and <utility>'s that
+# give way to std's, header-only, in DTest's C face, at every level from C++98
+# on, as re_std_iterator_tests_cxx<level> and re_std_gives_way_tests_cxx<level>.
+# MSVC has no mode below C++14.
 #
 # path:      /build/cmake/config/testing/re_std/cpp/iterator/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-#                                                            revised: 2026.12.25
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 
 set(_levels 14 17 20 23)
@@ -16,12 +17,13 @@ if (NOT MSVC)
     list(INSERT _levels 0 98 11)
 endif()
 
+foreach(_suite gives_way iterator)
 foreach(_level IN LISTS _levels)
-    set(_t re_std_gives_way_tests_cxx${_level})
+    set(_t re_std_${_suite}_tests_cxx${_level})
 
     djinterp_add_test_executable(${_t}
         SOURCES
-            "${DJINTERP_TESTS_ROOT}/re_std/cpp/iterator/gives_way_tests.cpp"
+            "${DJINTERP_TESTS_ROOT}/re_std/cpp/iterator/${_suite}_tests.cpp"
         LIBRARIES
             djinterp_c_test)
 
@@ -40,4 +42,5 @@ foreach(_level IN LISTS _levels)
         target_compile_definitions(${_t} PRIVATE
             $<$<COMPILE_LANGUAGE:CXX>:D_CFG_ENV_ISO_STRICT=1>)
     endif()
+endforeach()
 endforeach()

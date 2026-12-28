@@ -46,7 +46,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "../utility/swap.hpp"  // swap
+#include "../iterator/iterator_traits.hpp"  // iterator_traits, for swap_at
+#include "../utility/swap.hpp"              // internal::swap_at
 
 
 //==============================================================================

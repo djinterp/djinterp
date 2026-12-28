@@ -15,10 +15,9 @@
 *   - The C++17 Searcher overload delegates to _searcher(_first, _last)
 *     and returns the first iterator of the resulting pair. Per C++17+
 *     [func.search.default], any Searcher's operator() returns
-*     pair<It, It> — the concrete searcher types (default_searcher,
-*     boyer_moore_searcher, boyer_moore_horspool_searcher) live in
-*     <functional> and are deferred there; users may supply their own
-*     conforming searcher today.
+*     pair<It, It>. The three of the standard (default_searcher,
+*     boyer_moore_searcher, boyer_moore_horspool_searcher) are in
+*     re_std's <functional>; anybody's own that conforms does as well.
 *   - O(N*M) naive scan in the equality / predicate forms.
 *   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
 *
@@ -40,7 +39,7 @@
 * path:      /inc/re_std/cpp/algorithm/search.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

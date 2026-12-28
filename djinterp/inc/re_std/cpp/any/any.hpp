@@ -71,7 +71,7 @@
 * path:      /inc/re_std/cpp/any/any.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -104,17 +104,12 @@ TABLE OF CONTENTS
 RE_STD_LONG_LONG_DIAG_PUSH
 
 // std
-#include <cstddef>                       // size_t
+#include <cstddef>  // size_t
 // re_std
 
 #if RE_STD_HAS_HEADER_NEW
     // std
     #include <new>  // placement new
-#endif
-
-#if RE_STD_HAS_HEADER_UTILITY
-    // std
-    #include <utility>  // swap
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
@@ -125,19 +120,19 @@ RE_STD_LONG_LONG_DIAG_PUSH
 // re_std - re_std's own traits, never std's: the names below are declared
 // in namespace re_std, so importing std's would collide with them the moment
 // a translation unit also includes re_std's type_traits.
-#include "../type_traits/enable_if.hpp"          // enable_if
-#include "../type_traits/is_const.hpp"           // is_const
-#include "../type_traits/is_enum.hpp"            // is_enum
-#include "../type_traits/is_floating_point.hpp"  // is_floating_point
-#include "../type_traits/is_function.hpp"        // is_function
-#include "../type_traits/is_integral.hpp"        // is_integral
+#include "../type_traits/enable_if.hpp"            // enable_if
+#include "../type_traits/is_const.hpp"             // is_const
+#include "../type_traits/is_enum.hpp"              // is_enum
+#include "../type_traits/is_floating_point.hpp"    // is_floating_point
+#include "../type_traits/is_function.hpp"          // is_function
+#include "../type_traits/is_integral.hpp"          // is_integral
 #include "../type_traits/is_lvalue_reference.hpp"  // is_lvalue_reference
-#include "../type_traits/is_pointer.hpp"         // is_pointer
-#include "../type_traits/is_same.hpp"            // is_same
-#include "../type_traits/is_signed.hpp"          // is_signed
-#include "../type_traits/is_unsigned.hpp"        // is_unsigned
-#include "../type_traits/remove_pointer.hpp"     // remove_pointer
-#include "../type_traits/underlying_type.hpp"    // underlying_type
+#include "../type_traits/is_pointer.hpp"           // is_pointer
+#include "../type_traits/is_same.hpp"              // is_same
+#include "../type_traits/is_signed.hpp"            // is_signed
+#include "../type_traits/is_unsigned.hpp"          // is_unsigned
+#include "../type_traits/remove_pointer.hpp"       // remove_pointer
+#include "../type_traits/underlying_type.hpp"      // underlying_type
 
 
 //==============================================================================
@@ -185,7 +180,8 @@ template<typename Type>
 struct any_type_id_of
 {
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    RE_STD_STATIC_CONSTEXPR any_type_id value = &internal::any_type_tag_fn<Type>;
+    RE_STD_STATIC_CONSTEXPR any_type_id value =
+        &internal::any_type_tag_fn<Type>;
 #else
     static const any_type_id value;
 #endif

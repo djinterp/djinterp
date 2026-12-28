@@ -16,15 +16,16 @@
 *
 *   When R is cv void, the convertibility check is short-circuited to
 * true (any expression can be converted to void via discarded-value
-* conversion). For non-void R, is_convertible<invoke_result_type, R>
-* yields the answer.
+* conversion). For any other R, what the call gives has to become an R as in
+* a return statement (result_converts.hpp): from C++17 on, a type that nobody
+* can move too, and from C++23 on no reference to a temporary.
 *
 *   PORTABILITY:
 *   Available on C++11 and later. Standardized in C++17; re_std backports
 * to C++11+.
 *
 *   DEPENDENCIES:
-*   is_invocable, invoke_result, is_void, is_convertible, integral_constant.
+*   is_invocable, invoke_result, result_converts, integral_constant.
 *
 * HOW TO USE
 * ----------
@@ -45,7 +46,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_invocable_r.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_INVOCABLE_R_HPP
@@ -57,13 +58,11 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"          // true_type
 #include "./false_type.hpp"         // false_type
 #include "./integral_constant.hpp"  // integral_constant
-#include "./is_void.hpp"            // is_void
-#include "./is_convertible.hpp"     // is_convertible
 #include "./is_invocable.hpp"       // is_invocable
 #include "./invoke_result.hpp"      // invoke_result
+#include "./result_converts.hpp"    // internal::result_converts
 
 
 namespace re_std
@@ -87,18 +86,17 @@ namespace re_std
 
         // is_invocable_r_helper<true, R, F, Args...>
         //   trait: specialization; selected when the call is invocable.
-        //          R = void short-circuits to true; otherwise tests
-        //          convertibility from the invoke result type to R.
+        //          R = void takes any result; otherwise what the call
+        //          gives has to convert to R, as in a return statement.
         template<typename R,
                  typename F,
                  typename... Args>
         struct is_invocable_r_helper<true, R, F, Args...>
             : integral_constant<
                   bool,
-                  (    is_void<R>::value
-                    || is_convertible<
-                           typename invoke_result<F, Args...>::type,
-                           R >::value ) >
+                  result_converts<
+                      typename invoke_result<F, Args...>::type,
+                      R >::value >
         {};
 
     }  // internal

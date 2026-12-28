@@ -25,7 +25,7 @@
 * path:      /inc/re_std/cpp/iterator/crend.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CREND_HPP
@@ -57,7 +57,8 @@ auto
 crend(
     const C& _c,
     More...
-) -> typename internal::gives_way<decltype(re_std::rend(_c)), More...>::type
+) noexcept(noexcept(re_std::rend(_c)))
+    -> typename internal::gives_way<decltype(re_std::rend(_c)), More...>::type
 {
     return re_std::rend(_c);
 }

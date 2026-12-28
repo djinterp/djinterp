@@ -11,21 +11,20 @@
 *     1. is_invocable_r<R, F, Args...> must be true (gates the helper).
 *     2. The underlying INVOKE call must be noexcept (probed directly
 *        through the dispatcher).
-*     3. When R is non-void, the implicit conversion from the invoke
-*        result type to R must be noexcept (via is_nothrow_convertible).
+*     3. When R is non-void, the implicit conversion of what the call gives
+*        to R must be noexcept (result_converts.hpp, which is_invocable_r
+*        asks too).
 *
-*   When R is cv void, the conversion check is short-circuited to true:
-* the discarded-value conversion never throws. is_nothrow_convertible is
-* the right primitive for the non-void case because INVOKE<R> uses
-* implicit conversion (per [func.require]/2), not static_cast.
+*   When R is cv void there is no conversion that could throw: the result is
+* dropped.
 *
 *   PORTABILITY:
 *   Available on C++11 and later. Standardized in C++17 (initially LFTS,
 * merged in C++17); re_std backports to C++11+.
 *
 *   DEPENDENCIES:
-*   is_invocable_r, invoke_result (for the dispatcher), is_void,
-* is_nothrow_convertible (Group B), re_std::declval, integral_constant.
+*   is_invocable_r, invoke_result (for the dispatcher), result_converts,
+* re_std::declval, integral_constant.
 *
 * HOW TO USE
 * ----------
@@ -46,7 +45,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_invocable_r.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_NOTHROW_INVOCABLE_R_HPP
@@ -58,14 +57,12 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"  // true_type
-#include "./false_type.hpp"  // false_type
+#include "../utility/declval.hpp"   // declval
+#include "./false_type.hpp"         // false_type
 #include "./integral_constant.hpp"  // integral_constant
-#include "./is_void.hpp"  // is_void
-#include "./is_invocable_r.hpp"  // is_invocable_r
-#include "./is_nothrow_convertible.hpp"  // is_nothrow_convertible
-#include "./invoke_result.hpp"  // for internal::invoker and invoke_result
-#include "../utility/declval.hpp"  // declval
+#include "./invoke_result.hpp"      // internal::invoker, invoke_result
+#include "./is_invocable_r.hpp"     // is_invocable_r
+#include "./result_converts.hpp"    // internal::result_converts
 
 
 namespace re_std
@@ -73,42 +70,6 @@ namespace re_std
 
     namespace internal
     {
-
-        // is_nothrow_invocable_r_conv
-        //   trait: bypass shim for the convertibility check. When R is
-        //          cv void, yields true_type without ever instantiating
-        //          is_nothrow_convertible - avoiding the corner case
-        //          where is_nothrow_convertible<X, void> would substitute
-        //          void into a function-parameter position (a per-
-        //          [temp.deduct]/8 substitution failure that is only
-        //          reliably SFINAE-eligible in unevaluated contexts on
-        //          CWG 1330-conforming compilers).
-        template<bool IsRVoid,
-                 typename R,
-                 typename F,
-                 typename... Args>
-        struct is_nothrow_invocable_r_conv;
-
-        // is_nothrow_invocable_r_conv<true, ...>
-        //   trait: R is void; conversion is the discarded-value
-        //          conversion, which never throws.
-        template<typename R,
-                 typename F,
-                 typename... Args>
-        struct is_nothrow_invocable_r_conv<true, R, F, Args...>
-            : true_type
-        {};
-
-        // is_nothrow_invocable_r_conv<false, ...>
-        //   trait: R is non-void; check noexcept of implicit conversion.
-        template<typename R,
-                 typename F,
-                 typename... Args>
-        struct is_nothrow_invocable_r_conv<false, R, F, Args...>
-            : is_nothrow_convertible<
-                  typename invoke_result<F, Args...>::type,
-                  R >
-        {};
 
         // is_nothrow_invocable_r_helper
         //   trait: primary; gated by the boolean parameter InvocableR.
@@ -125,9 +86,8 @@ namespace re_std
         // is_nothrow_invocable_r_helper<true, R, F, Args...>
         //   trait: specialization; selected when invocable and
         //          convertible. Probes the call's noexceptness directly
-        //          and delegates the conversion's noexceptness to
-        //          is_nothrow_invocable_r_conv (which short-circuits
-        //          for R = void).
+        //          and asks result_converts for the conversion's, which
+        //          a void R does not have.
         template<typename R,
                  typename F,
                  typename... Args>
@@ -137,9 +97,9 @@ namespace re_std
                   (    noexcept(
                            invoker::do_invoke(re_std::declval<F>(),
                                               re_std::declval<Args>()... ) )
-                    && is_nothrow_invocable_r_conv<
-                           is_void<R>::value,
-                           R, F, Args... >::value ) >
+                    && result_converts<
+                           typename invoke_result<F, Args...>::type,
+                           R >::nothrow ) >
         {};
 
     }  // internal

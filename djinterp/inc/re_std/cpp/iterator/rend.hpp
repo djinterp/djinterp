@@ -6,6 +6,8 @@
 *
 *   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
 *
+*   noexcept where what it calls is, as C++26 has it.
+*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::rend, part of re_std's <iterator>; it needs
@@ -25,7 +27,7 @@
 * path:      /inc/re_std/cpp/iterator/rend.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_REND_HPP
@@ -60,7 +62,8 @@ auto
 rend(
     C& _c,
     More...
-) -> typename internal::gives_way<decltype(_c.rend()), More...>::type
+) noexcept(noexcept(_c.rend()))
+    -> typename internal::gives_way<decltype(_c.rend()), More...>::type
 {
     return _c.rend();
 }
@@ -78,7 +81,8 @@ auto
 rend(
     const C& _c,
     More...
-) -> typename internal::gives_way<decltype(_c.rend()), More...>::type
+) noexcept(noexcept(_c.rend()))
+    -> typename internal::gives_way<decltype(_c.rend()), More...>::type
 {
     return _c.rend();
 }
@@ -97,7 +101,7 @@ typename internal::gives_way<reverse_iterator<T*>, More...>::type
 rend(
     T (&_arr)[N],
     More...
-)
+) RE_STD_NOEXCEPT
 {
     return reverse_iterator<T*>(_arr);
 }
@@ -115,7 +119,7 @@ typename internal::gives_way<reverse_iterator<const E*>, More...>::type
 rend(
     std::initializer_list<E> _il,
     More...
-)
+) RE_STD_NOEXCEPT
 {
     return reverse_iterator<const E*>(_il.begin());
 }

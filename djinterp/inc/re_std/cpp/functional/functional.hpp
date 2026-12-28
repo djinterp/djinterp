@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/functional/functional.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_HPP
@@ -58,6 +58,7 @@
 #include "./greater_equal.hpp"               // greater_equal
 #include "./less_equal.hpp"                  // less_equal
 #include "../compare/compare_three_way.hpp"  // compare_three_way
+#include "./ranges_comparisons.hpp"          // ranges::equal_to, less ...
 // logical ---------------------------------------------------------------
 #include "./logical_and.hpp"  // logical_and
 #include "./logical_or.hpp"   // logical_or
@@ -80,7 +81,7 @@
 #include "./invoke_r.hpp"  // invoke_r
 #include "./mem_fn.hpp"    // mem_fn
 #include "./not_fn.hpp"    // not_fn
-// bind support traits (primary templates only - bind itself deferred) -
+// bind, what it asks, and its two simpler kin --------------------------
 #include "./is_bind_expression.hpp"  // is_bind_expression
 #include "./is_placeholder.hpp"      // is_placeholder
 #include "./placeholders.hpp"        // placeholders::_1 to _10
@@ -98,11 +99,10 @@
 #include "./function_ref.hpp"        // function_ref
 // hashing ---------------------------------------------------------------
 #include "./hash.hpp"  // hash
-
-// the searchers
-#include "./default_searcher.hpp"
-#include "./boyer_moore_searcher.hpp"
-#include "./boyer_moore_horspool_searcher.hpp"
+// searchers --------------------------------------------------------------
+#include "./boyer_moore_horspool_searcher.hpp"  // boyer_moore_horspool_searcher
+#include "./boyer_moore_searcher.hpp"           // boyer_moore_searcher
+#include "./default_searcher.hpp"               // default_searcher
 
 #endif  // floor, for now
 

@@ -1,0 +1,27 @@
+/*******************************************************************************
+* djinterp [re_std]                                                          ios
+*
+* <ios>, as much of it as is here:
+*   ios_base, its flags and the words of a stream's own, and the exception of
+* the stream classes; the types of an offset, a size and a position; io_errc.
+* basic_ios and the manipulators are not here yet, nor is what asks a locale.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /inc/re_std/cpp/ios/ios
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
+*                                                            revised: 2026.12.26
+*******************************************************************************/
+
+#ifndef RE_STD_IOS_IOS_UMBRELLA
+#define RE_STD_IOS_IOS_UMBRELLA 1
+
+// re_std
+#include "../../config.hpp"    // RE_STD_* configuration
+#include "./io_errc.hpp"       // io_errc, iostream_category
+#include "./ios_base.hpp"      // ios_base
+#include "./stream_types.hpp"  // streamoff, streamsize, fpos
+
+
+#endif  // RE_STD_IOS_IOS_UMBRELLA

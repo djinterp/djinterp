@@ -1,6 +1,6 @@
 {
   "header": "<concepts>",
-  "subtitle": "Measured 2026-12-21: 31 of 31 rows work (31 from C++20). The C++20 concept library: 31 concepts, one header each, from C++20. A C++20 concept has no form below C++20 under the same name; what a back-port can offer is a trait of the same meaning, which <type_traits> has for most of these.",
+  "subtitle": "Measured 2026-12-26: 32 of 32 rows work (1 from C++11, 31 from C++20). The C++20 concept library: 31 concepts, one header each, from C++20. A C++20 concept has no form below C++20 under the same name; what a back-port can offer is a trait of the same meaning, which <type_traits> has for most of these.",
   "legend_blurb": "Per-symbol coverage of the C++ <concepts> header. 31 of 31, at C++20.",
   "symbols": [
     {
@@ -220,6 +220,24 @@
       "reexport": false
     },
     {
+      "name": "ranges::swap",
+      "group": "core language",
+      "primary_in": "C++20",
+      "secondary_min": "C++11",
+      "constexpr_in_primary": "C++20",
+      "constexpr_in_secondary": "C++14",
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "The object that swappable stands on: a swap of the operands' own, else element by element for two arrays, else by three moves; no candidate where none of them goes. constexpr from C++14.",
+      "depends_on": [],
+      "failure_reason": "Its call is SFINAE by its result's type (decltype), which is C++11's.",
+      "reexport": false
+    },
+    {
       "name": "destructible",
       "group": "core language",
       "primary_in": "C++20",
@@ -340,7 +358,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "re_std's own concept, over re_std's traits.",
+      "notes": "re_std's own concept, over re_std's traits. The common type is asked by P2404's rule (C++23) at every level from C++20, so that one of the two may be a type that can only be moved.",
       "depends_on": [],
       "failure_reason": "A concept is a C++20 language feature, and one name cannot be a concept at C++20 and a class with ::value below it.",
       "reexport": false
@@ -376,7 +394,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "re_std's own concept, over re_std's traits.",
+      "notes": "re_std's own concept, over re_std's traits. The common type is asked by P2404's rule (C++23) at every level from C++20, so that one of the two may be a type that can only be moved.",
       "depends_on": [],
       "failure_reason": "A concept is a C++20 language feature, and one name cannot be a concept at C++20 and a class with ::value below it.",
       "reexport": false

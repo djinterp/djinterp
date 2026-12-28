@@ -2,16 +2,14 @@
 * djinterp [re_std]                                               type_index.hpp
 *
 * class type_index:
-*   Copyable, assignable wrapper around a std::type_info reference, so a
+*   Copyable, assignable wrapper around a type_info reference, so a
 * type's identity can be used as a key in associative and unordered
 * containers. Mirrors std::type_index (C++11). Holds a const type_info*
 * (never null — there is no default ctor, matching std), so the type is
 * copyable and assignable where a bare type_info is not.
 *
-*   re_std has no <typeinfo> re-export module; type_index uses std::type_info
-* directly behind RE_STD_HAS_RTTI (the same RTTI gate
-* any/bad_any_cast uses). The whole class is unavailable when RTTI /
-* <typeinfo> is absent — type_index is meaningless without it.
+*   type_info is the compiler's, which re_std's <typeinfo> names; without RTTI
+* neither is there, as type_index is meaningless without it.
 *
 *   Tiered surface: the six relational operators ship as explicit members
 * on C++11–C++17; on C++20 they are replaced by operator== plus
@@ -40,7 +38,7 @@
 * path:      /inc/re_std/cpp/typeindex/type_index.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPEINDEX_TYPE_INDEX_HPP
@@ -53,8 +51,9 @@
 #if RE_STD_HAS_RTTI
 
 // std
-#include <cstddef>   // size_t
-#include <typeinfo>  // std::type_info
+#include <cstddef>  // size_t
+// re_std
+#include "../typeinfo/type_info.hpp"  // type_info
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 #include "../compare/strong_ordering.hpp"  // strong_ordering (C++20 op<=>)
@@ -65,7 +64,7 @@ namespace re_std
 {
 
     // type_index
-    //   class: lightweight, copyable handle to a type's std::type_info.
+    //   class: lightweight, copyable handle to a type's type_info.
     class type_index
     {
     public:
@@ -80,7 +79,7 @@ namespace re_std
          * @param[in] _tinfo  the type_info, as typeid gives it.
          */
         type_index(
-            const std::type_info& _tinfo
+            const type_info& _tinfo
         ) noexcept
             : m_target(&_tinfo)
         {}
@@ -226,7 +225,7 @@ namespace re_std
 
     private:
 
-        const std::type_info* m_target;
+        const type_info* m_target;
     };
 
 }  // re_std

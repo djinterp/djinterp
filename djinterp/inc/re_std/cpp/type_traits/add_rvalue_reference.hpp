@@ -39,7 +39,7 @@
 * path:      /inc/re_std/cpp/type_traits/add_rvalue_reference.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -55,7 +55,8 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_ADD_RVALUE_REFERENCE_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"            // RE_STD_* configuration
+#include "./add_lvalue_reference.hpp"  // internal::void_of_reference
 
 
 namespace re_std
@@ -68,58 +69,46 @@ namespace re_std
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
+    namespace internal
+    {
+
+        // rvalue_reference_of
+        //   trait: Type itself, of which no reference can be formed: void, and
+        // a function type that has const, volatile, & or && after its
+        // parameters.
+        template<typename Type,
+                 typename = void>
+        struct rvalue_reference_of
+        {
+            // type
+            //   type: Type.
+            typedef Type type;
+        };
+
+        // rvalue_reference_of<Type, void>
+        //   trait: Type&&, for every other type.
+        template<typename Type>
+        struct rvalue_reference_of<
+            Type,
+            typename void_of_reference<Type&&>::type>
+        {
+            // type
+            //   type: Type&&.
+            typedef Type&& type;
+        };
+
+    }  // internal
+
     // add_rvalue_reference
-    //   trait: yields Type&& for referenceable Type; reference collapsing
-    // turns `U& &&` into `U&` and `U&& &&` into `U&&`.
+    //   trait: yields Type&& for referenceable Type, and any other as it is;
+    // reference collapsing turns `U& &&` into `U&` and `U&& &&` into `U&&`.
     template<typename Type>
     struct add_rvalue_reference
     {
         // type
-        //   type: Type&&: an rvalue reference to Type, which collapses to Type&
+        //   type: Type&&, an rvalue reference to Type, which collapses to Type&
         // when Type is an lvalue reference.
-        typedef Type&& type;
-    };
-
-    // void specializations: `void&&` is ill-formed.
-
-    // add_rvalue_reference<void>
-    //   trait: void has no rvalue reference; it maps to itself.
-    template<>
-    struct add_rvalue_reference<void>
-    {
-        // type
-        //   type: void itself: void has no reference type.
-        typedef void type;
-    };
-
-    // add_rvalue_reference<const void>
-    //   trait: const void has no rvalue reference; it maps to itself.
-    template<>
-    struct add_rvalue_reference<const void>
-    {
-        // type
-        //   type: const void itself: void has no reference type.
-        typedef const void type;
-    };
-
-    // add_rvalue_reference<volatile void>
-    //   trait: volatile void has no rvalue reference; it maps to itself.
-    template<>
-    struct add_rvalue_reference<volatile void>
-    {
-        // type
-        //   type: volatile void itself: void has no reference type.
-        typedef volatile void type;
-    };
-
-    // add_rvalue_reference<const volatile void>
-    //   trait: const volatile void has no rvalue reference; it maps to itself.
-    template<>
-    struct add_rvalue_reference<const volatile void>
-    {
-        // type
-        //   type: const volatile void itself: void has no reference type.
-        typedef const volatile void type;
+        typedef typename internal::rvalue_reference_of<Type>::type type;
     };
 
 #else  // C++98/03: rvalue references unavailable. Passthrough.

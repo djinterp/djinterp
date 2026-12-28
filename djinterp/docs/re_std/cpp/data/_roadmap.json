@@ -357,38 +357,17 @@
     "est_min_cpp": "C++98"
   },
   {
-    "priority": 2,
-    "header": "<algorithm> min, max, equal",
-    "summary": "Catalogued as shipped until 2026-12-21, and not in the tree.",
-    "blockers": "—",
-    "est_min_cpp": "C++98"
-  },
-  {
-    "priority": 3,
-    "header": "defect: <type_traits> answers",
-    "summary": "is_nothrow_destructible and is_trivially_destructible with GCC; function types with a cv-qualifier; make_signed and make_unsigned on an enumeration.",
-    "blockers": "—",
-    "est_min_cpp": "C++98"
-  },
-  {
-    "priority": 3,
-    "header": "std::tuple_size and std::tuple_element for re_std::tuple and re_std::array",
-    "summary": "Structured bindings ask std for them.",
-    "blockers": "—",
-    "est_min_cpp": "C++17"
-  },
-  {
-    "priority": 12,
+    "priority": 0,
     "header": "<compare>",
-    "summary": "FIRST: strong_order, weak_order and partial_order refuse every type, two ints included; they need their fallback to the built-in <=>. Also missing: is_eq, is_neq, is_lt, is_lteq, is_gt, is_gteq. Then: Phase C6 — the only remaining work after Phases C1-C5 shipped 2026-05-17 (all 17 catalogued symbols delivered). C6 covers the floating-point special case in the strong_order / weak_order niebloids: per [cmp.alg], for `float`, `double`, `long double` inputs the niebloid must produce a deterministic total order even across NaN (treating NaN as ordered relative to all finite values, distinguishing +NaN from -NaN, distinguishing -0 from +0). The standard's algorithm operates on the bit pattern; implementations typically use bit_cast (C++20+) or memcpy. Deferred because the rest of the module is functionally complete without it — FP inputs currently route through path (c) of the niebloid and return their built-in partial_ordering, which fails to convert to strong/weak ordering for NaN (compile or runtime mismatch).",
-    "blockers": "Per-platform IEEE-754 sign-and-bit-pattern manipulation, ideally via re_std::bit_cast (not yet shipped) or std::memcpy.",
+    "summary": "SHIPPED 2026-05-17, and completed 2026-12-26: the total order of floating-point numbers, from C++11 and in constant expressions, the three fallbacks, is_eq and its kin, and P2404's common type. type_order (C++26) asks the compiler, and none here has it.",
+    "blockers": "",
     "est_min_cpp": "C++20 (refinement)"
   },
   {
-    "priority": 17,
+    "priority": 0,
     "header": "<iterator>",
-    "summary": "The stream iterators (istream_iterator, ostream_iterator, istreambuf_iterator, ostreambuf_iterator) and iter_concept. counted_iterator, common_iterator and the iterator base class are shipped, measured 2026-12-21. The module has no umbrella.",
-    "blockers": "<iostream> for stream iterators; <ranges> for the C++20 adaptors.",
+    "summary": "SHIPPED 2026-05-09, and completed 2026-12-26: everything in <iterator> through C++26, its concepts and the objects of ranges among it, the stream iterators on std's streams and re_std's stream buffers, and an umbrella.",
+    "blockers": "",
     "est_min_cpp": "C++11 / C++20"
   },
   {
@@ -438,7 +417,7 @@
     "priority": 43,
     "blockers": "—",
     "est_min_cpp": "n/a",
-    "summary": "MEASURED 2026-12-21. 50 headers are in a module that has an umbrella and are not reached by it: functional 12, ranges 9, optional 8, utility 6, tuple 4, memory 3, variant 3, numeric 2, span 2, typeindex 1. 179 more are in the eight modules that have no umbrella: algorithm, any, concepts, exception, ios, iterator, stdexception, streambuf. At C++98 the umbrellas of functional, memory, ranges and type_traits bring in nothing, though 97 of their headers work there. re_std_modules.html lists them."
+    "summary": "MEASURED 2026-12-26. scripts/ci/check_umbrellas.py finds no header of a module that its umbrella does not reach, but those that are left out on purpose, with why. <algorithm> alone has no umbrella yet."
   },
   {
     "priority": 0,
@@ -548,14 +527,14 @@
   {
     "priority": 76,
     "header": "<ios>",
-    "summary": "PARTLY THERE: ios/ has streamoff, streamsize, fpos and an ios_base, from C++11. ios_base, basic_ios, fmtflags / iostate / openmode / seekdir / streamoff / streampos, manipulators (boolalpha, showpoint, etc.). Foundational for the whole I/O subsystem.",
+    "summary": "PARTLY THERE: ios/ has streamoff, streamsize, fpos, io_errc and ios_base, with failure, iword, pword, xalloc and the callbacks since 2026-12-26, from C++11, and an umbrella. Still to write: basic_ios and the manipulators (boolalpha, showpoint, etc.). Foundational for the whole I/O subsystem.",
     "blockers": "<locale> for imbue; <system_error> for io_errc.",
     "est_min_cpp": "C++98 / C++11"
   },
   {
     "priority": 77,
     "header": "<streambuf>",
-    "summary": "PARTLY THERE: streambuf/basic_streambuf.hpp is the class, from C++11, held to std's by a suite; it has no umbrella and no page in the catalogue. basic_streambuf<CharT, Traits>. The buffer ABC that every iostream sits on. Virtual interface; concrete derived buffers live in <fstream>, <sstream>, <syncstream>, <spanstream>.",
+    "summary": "PARTLY THERE: streambuf/basic_streambuf.hpp is the class, from C++11, held to std's by a suite; it has no page in the catalogue. basic_streambuf<CharT, Traits>. The buffer ABC that every iostream sits on. Virtual interface; concrete derived buffers live in <fstream>, <sstream>, <syncstream>, <spanstream>.",
     "blockers": "<ios>, <locale>.",
     "est_min_cpp": "C++98"
   },

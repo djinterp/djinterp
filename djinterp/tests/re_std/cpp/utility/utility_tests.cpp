@@ -11,7 +11,7 @@
 * path:      /tests/re_std/cpp/utility/utility_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -193,6 +193,14 @@ namespace
             (is_type<decltype(re_std::move_if_noexcept(can_be_moved)),
                      moved&&>::value));
 
+        // exchange takes braces for a value, and says when it throws nothing
+        int* place = &value;
+
+        D_TEST_REQUIRE( (re_std::exchange(place, {}) == &value) && (!place) );
+        D_TEST_REQUIRE( (noexcept(re_std::exchange(value, 1))) &&
+                        (!noexcept(re_std::exchange(can_be_copied,
+                                                    can_be_copied))) );
+
         // a value as const and as movable as another type is
         D_TEST_REQUIRE(
             (is_type<decltype(re_std::forward_like<const char&>(value)),
@@ -219,6 +227,9 @@ namespace
                         (re_std::cmp_not_equal(-1, ~0u)) );
         D_TEST_REQUIRE( (!re_std::in_range<unsigned char>(256)) &&
                         (re_std::in_range<unsigned char>(255)) );
+        D_TEST_REQUIRE( (!re_std::in_range<unsigned long>(-1L))  &&
+                        (re_std::in_range<long>(0ul))            &&
+                        (!re_std::in_range<long>(~0ul)) );
         D_TEST_REQUIRE(re_std::to_underlying(letter::z) == 26);
         D_TEST_REQUIRE(
             (is_type<decltype(re_std::to_underlying(letter::a)),

@@ -214,10 +214,10 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Using-declaration from std::throw_with_nested ([[noreturn]]). Re-exporting std's implementation also sidesteps the class/final/base-of trait analysis it performs internally — re_std::type_traits does not yet ship is_class / is_base_of / decay, so a reimplementation would be blocked; the re-export is not.",
+      "notes": "re_std's own since 2026-12-26: throws the argument, and with it, where a class can be derived from its type, the exception in flight, in std's nested_exception, so that either library's rethrow_if_nested finds what the other's function threw. [[noreturn]].",
       "depends_on": [],
-      "failure_reason": "Cannot reach C++98 — depends on nested_exception / current_exception (C++11 ABI). Re-exported from std on C++11+ rather than reimplemented.",
-      "reexport": true
+      "failure_reason": "Cannot reach C++98: it stands on nested_exception and current_exception, which are the C++11 runtime's.",
+      "reexport": false
     },
     {
       "name": "rethrow_if_nested",
@@ -232,10 +232,10 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Using-declaration from std::rethrow_if_nested. Uses a polymorphic dynamic_cast over the nested_exception base internally (RTTI). Re-exported on C++11+.",
+      "notes": "re_std's own since 2026-12-26: asks the argument's dynamic type for a nested_exception, by dynamic_cast, and without RTTI its static type; nothing where that base is private or there twice.",
       "depends_on": [],
-      "failure_reason": "Cannot reach C++98 — depends on nested_exception and a polymorphic dynamic_cast over the C++11 facility. Re-exported from std on C++11+.",
-      "reexport": true
+      "failure_reason": "Cannot reach C++98: it stands on nested_exception.",
+      "reexport": false
     }
   ]
 }

@@ -2,10 +2,10 @@
 * djinterp [re_std]                                                iter_move.hpp
 *
 * iter_move header:
-*   Provides the C++20 re_std::iter_move customisation point object
-* (niebloid) and the iter_rvalue_reference_t<I> alias. In standard
-* C++ these live in std::ranges:: and <iterator>; re_std keeps them
-* in the flat re_std:: namespace to match the rest of the codebase.
+*   Provides the C++20 iter_move customisation point object
+* (niebloid) and the iter_rvalue_reference_t<I> alias. The object is
+* re_std::ranges::iter_move, where std has it, and re_std::iter_move,
+* where it was at first.
 *
 *   The iter_move CPO is a function-object-based niebloid that
 * goes one of two ways:
@@ -23,6 +23,8 @@
 *   - C++11+ for the CPO and the alias.
 *   - C++17+ uses an inline-constexpr instance; C++11/14 uses a
 *     static-constexpr instance (the standard niebloid pattern).
+*   - The object is in an inline namespace, as std's is, so that a class
+*     of re_std may have a friend iter_move of its own.
 *   - The way is chosen by class templates that detect each form with
 *     declval in a partial specialization; no concepts, and no overloaded
 *     function templates whose trailing return types name their
@@ -55,7 +57,7 @@
 * path:      /inc/re_std/cpp/iterator/iter_move.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -77,12 +79,12 @@ TABLE OF CONTENTS
 
 #include "../type_traits/type_traits.hpp"  // conditional, enable_if,
                                            // integral_constant, is_class,
-                                           // is_enum, is_lvalue_reference,
+                                           // is_enum, is_union,
+                                           // is_lvalue_reference,
                                            // add_rvalue_reference,
                                            // remove_cvref, remove_reference,
                                            // void_t
-#include "../utility/declval.hpp"          // declval
-#include "./iterator_traits.hpp"           // iterator_traits
+#include "../utility/declval.hpp"  // declval
 
 
 namespace re_std
@@ -118,26 +120,39 @@ namespace _iter_move_fn
              typename Bare = typename remove_cvref<I>::type>
     struct class_or_enum
         : integral_constant<bool,
-                            (is_class<Bare>::value || is_enum<Bare>::value)>
+                            ( (is_class<Bare>::value)  ||
+                              (is_union<Bare>::value)  ||
+                              (is_enum<Bare>::value) )>
     {};
 
-    // adl_customizes<I, Enable>
-    //   trait: whether a user's iter_move takes an I: false where none is
-    // found, or I is neither a class nor an enumeration (C++20's rule).
+    // adl_finds<I, Enable>
+    //   trait: whether argument-dependent lookup finds a user's iter_move for
+    // an I: false where it finds none.
     template<typename I,
              typename Enable = void>
+    struct adl_finds : false_type
+    {};
+
+    // adl_finds<I, void_t<...>>
+    //   trait: true where iter_move(declval<I>()) is well-formed so.
+    template<typename I>
+    struct adl_finds<I, void_t<decltype(iter_move(re_std::declval<I>()))> >
+        : true_type
+    {};
+
+    // adl_customizes<I, Looks>
+    //   trait: whether a user's iter_move takes an I: false for one that is
+    // neither a class nor an enumeration (C++20's rule), for which nothing is
+    // looked up: that would look into the type that a pointer points to.
+    template<typename I,
+             bool     Looks = class_or_enum<I>::value>
     struct adl_customizes : false_type
     {};
 
-    // adl_customizes<I, void_t<...>>
-    //   trait: true where iter_move(declval<I>()) is well-formed by
-    // argument-dependent lookup on a class or enumeration type.
+    // adl_customizes<I, true>
+    //   trait: that.
     template<typename I>
-    struct adl_customizes<I,
-                          void_t<decltype(iter_move(declval<I>())),
-                                 typename enable_if<
-                                     class_or_enum<I>::value
-                                 >::type> > : true_type
+    struct adl_customizes<I, true> : adl_finds<I>
     {};
 
     // dereferences<I, Enable>
@@ -188,7 +203,7 @@ namespace _iter_move_fn
         static RE_STD_CONSTEXPR
         result_type call(
             I&& _it
-        )
+        ) noexcept(noexcept(iter_move(static_cast<I&&>(_it))))
         {
             return iter_move(static_cast<I&&>(_it));
         }
@@ -223,7 +238,7 @@ namespace _iter_move_fn
         static RE_STD_CONSTEXPR
         result_type call(
             I&& _it
-        )
+        ) noexcept(noexcept(static_cast<result_type>(*static_cast<I&&>(_it))))
         {
             return static_cast<result_type>(*static_cast<I&&>(_it));
         }
@@ -243,7 +258,8 @@ namespace _iter_move_fn
         RE_STD_CONSTEXPR_INLINE
         typename impl<I, way<I>::value>::result_type operator()(
             I&& _it
-        ) const
+        ) const noexcept(noexcept(
+                    impl<I, way<I>::value>::call(static_cast<I&&>(_it))))
         {
             return impl<I, way<I>::value>::call(static_cast<I&&>(_it));
         }
@@ -255,33 +271,51 @@ namespace _iter_move_fn
 // iter_move
 //   variable: the CPO instance. Inline-constexpr on C++17+,
 // static-constexpr on C++11/14.
+inline namespace cpo
+{
+
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move =
-    internal::_iter_move_fn::fn();
+    inline RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move =
+        internal::_iter_move_fn::fn();
 #else
-static RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move =
-    internal::_iter_move_fn::fn();
+    static RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move =
+        internal::_iter_move_fn::fn();
 #endif
+
+}  // cpo
+
+namespace ranges
+{
+
+inline namespace cpo
+{
+
+    using re_std::iter_move;
+
+}  // cpo
+
+}  // ranges
 
 
 //==============================================================================
 // 2.  ITER_RVALUE_REFERENCE_T
 //==============================================================================
 
-// iter_rvalue_reference_t<I>
-//   alias: the type yielded by re_std::iter_move on iterator type I.
+// iter_rvalue_reference
+//   trait: the type that iter_move gives for an iterator.
 template<typename I>
 struct iter_rvalue_reference
 {
     // type
     //   type: the type iter_move gives for an lvalue I.
-    typedef decltype(re_std::iter_move(declval<I&>())) type;
+    typedef decltype(re_std::iter_move(re_std::declval<I&>())) type;
 };
 
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+// iter_rvalue_reference_t<I>
+//   alias: the same.
 template<typename I>
-using iter_rvalue_reference_t = typename iter_rvalue_reference<I>::type;
-#endif
+using iter_rvalue_reference_t =
+    decltype(re_std::iter_move(re_std::declval<I&>()));
 
 }  // re_std
 

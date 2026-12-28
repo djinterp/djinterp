@@ -22,9 +22,16 @@
 * errors when Iter wasn't actually an iterator; re_std does not
 * reproduce that footgun.
 *
-*   FROM C++20 AN ITERATOR MAY LEAVE MEMBERS OUT that its operators show, as
-* those of std's views do. What it has then is what std's iterator_traits finds
-* out by its concepts, with re_std's tag.
+*   FROM C++20 AN ITERATOR MAY LEAVE MEMBERS OUT: pointer, which is then void,
+* or all that its operators show. What it has then is worked out by C++20's
+* rules (iterator_traits_found.hpp).
+*
+*   AN ITERATOR THAT A PROGRAM DESCRIBED TO STD, by a std::iterator_traits of
+* its own, is known here too, from C++11 on, by the same five types with
+* re_std's tag.
+*
+*   iterator_concept is a pointer's alone: like std's, the primary template does
+* not hand on that of a class. iter_concept.hpp has the rule that finds it.
 *
 * TAG TRANSLATION:
 *   iterator_traits ALWAYS yields a re_std tag for iterator_category,
@@ -45,9 +52,10 @@
 *   std's tag types like any others, so no C++11 <type_traits> is needed:
 *   only <iterator>, which C++98 has, for the std tags themselves.
 *
-* specialisations:
-*   iterator_traits<T*>           random-access (or contiguous on C++20+)
-*   iterator_traits<const T*>     same, with const T as value_type
+* specialisation:
+*   iterator_traits<T*>           random-access (or contiguous on C++20+), of a
+*                                 T without const and volatile; empty for a
+*                                 pointer to a function or to void
 *
 * HOW TO USE
 * ----------
@@ -68,15 +76,15 @@
 * path:      /inc/re_std/cpp/iterator/iterator_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_TRAITS_HPP
 #define RE_STD_ITERATOR_TRAITS_HPP 1
 
 // std
-#include <cstddef>       // ptrdiff_t
-#include <iterator>      // for std::*_iterator_tag (translation source)
+#include <cstddef>   // ptrdiff_t
+#include <iterator>  // for std::*_iterator_tag (translation source)
 // re_std
 #include "../../config.hpp"                  // RE_STD_* configuration
 #include "./input_iterator_tag.hpp"          // input_iterator_tag
@@ -86,9 +94,12 @@
 #include "./random_access_iterator_tag.hpp"  // random_access_iterator_tag
 #include "../type_traits/enable_if.hpp"      // enable_if (translation)
 #include "../type_traits/is_base_of.hpp"     // is_base_of (translation)
+#include "../type_traits/is_object.hpp"      // is_object
+#include "../type_traits/remove_cv.hpp"      // remove_cv
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
     #include "./contiguous_iterator_tag.hpp"  // contiguous_iterator_tag
+    #include "./iterator_traits_found.hpp"    // iter_traits_worked_out
 #endif
 
 
@@ -256,50 +267,165 @@ namespace internal
         typedef void type;
     };
 
-    // iter_traits_found
-    //   trait: no member types: Iter lacks one of the five.
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    // told_std
+    //   trait: the category that std's iterator_traits has for an iterator:
+    // void, as it has none.
     template<typename Iter,
              typename = void>
-    struct iter_traits_found
+    struct told_std
     {
-        // primary: empty (matches C++17+ std behaviour)
+        // type
+        //   type: void.
+        typedef void type;
     };
 
-    #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        // iter_traits_found<Iter, enable_if<...>>
-        //   trait: the five member types, as std's iterator_traits has them for
-        // an input iterator that does not name them all itself.
-        template<typename Iter>
-        struct iter_traits_found
+    // told_std<Iter, iter_traits_sink<...>>
+    //   trait: that category.
+    template<typename Iter>
+    struct told_std
+    <
+        Iter,
+        typename iter_traits_sink
         <
-            Iter,
-            typename re_std::enable_if
-            <
-                re_std::is_base_of
-                <
-                    std::input_iterator_tag,
-                    typename std::iterator_traits<Iter>::iterator_category
-                >::value
-            >::type
-        >
-        {
-            // value_type, difference_type, pointer, reference
-            //   type: std's.
-            typedef typename std::iterator_traits<Iter>::value_type value_type;
-            typedef typename std::iterator_traits<Iter>::difference_type
-                difference_type;
-            typedef typename std::iterator_traits<Iter>::pointer    pointer;
-            typedef typename std::iterator_traits<Iter>::reference  reference;
+            typename std::iterator_traits<Iter>::iterator_category,
+            int, int, int, int
+        >::type
+    >
+    {
+        // type
+        //   type: std's iterator_traits<Iter>::iterator_category.
+        typedef typename std::iterator_traits<Iter>::iterator_category type;
+    };
 
-            // iterator_category
-            //   type: std's, translated to re_std's tag.
-            typedef typename translate_tag
-            <
-                typename std::iterator_traits<Iter>::iterator_category
-            >::type
-                iterator_category;
-        };
-    #endif
+    // iter_traits_of_std
+    //   trait: the five member types as std has them.
+    template<typename Iter>
+    struct iter_traits_of_std
+    {
+        // value_type, difference_type, pointer, reference
+        //   type: std's.
+        typedef typename std::iterator_traits<Iter>::value_type value_type;
+        typedef typename std::iterator_traits<Iter>::difference_type
+            difference_type;
+        typedef typename std::iterator_traits<Iter>::pointer    pointer;
+        typedef typename std::iterator_traits<Iter>::reference  reference;
+
+        // iterator_category
+        //   type: std's, translated to re_std's tag.
+        typedef typename translate_tag
+        <
+            typename std::iterator_traits<Iter>::iterator_category
+        >::type
+            iterator_category;
+    };
+
+    // iter_traits_told
+    //   trait: the same of an iterator that std knows; none, of another.
+    template<typename Iter,
+             typename Category = typename told_std<Iter>::type>
+    struct iter_traits_told
+        : iter_traits_of_std<Iter>
+    {};
+
+    // iter_traits_told<Iter, void>
+    //   trait: no member types.
+    template<typename Iter>
+    struct iter_traits_told<Iter, void>
+    {};
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    // iter_traits_found
+    //   trait: what there is of an iterator that does not name its types.
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    //   One that std says can be read through is what std says; next come
+    // C++20's rules, which may know more of it by re_std's own traits.
+    template<typename Iter,
+             bool     IsInput =
+                 ( (re_std::is_base_of
+                    <
+                        std::input_iterator_tag,
+                        typename told_std<Iter>::type
+                    >::value) ||
+                   ( (!old_iterator<Iter>) ) )>
+    struct iter_traits_found
+        : iter_traits_told<Iter>
+    {};
+
+    // iter_traits_found<Iter, false>
+    //   trait: by C++20's rules.
+    template<typename Iter>
+    struct iter_traits_found<Iter, false>
+        : iter_traits_worked_out<Iter>
+    {};
+
+#elif RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    template<typename Iter>
+    struct iter_traits_found
+        : iter_traits_told<Iter>
+    {};
+
+#else
+
+    template<typename Iter>
+    struct iter_traits_found
+    {
+        // empty (matches C++17+ std behaviour)
+    };
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER, RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    // iter_traits_impl
+    //   trait: what can be found out where Iter does not name all five.
+    template<typename Iter>
+    struct iter_traits_impl
+        : iter_traits_found<Iter>
+    {};
+
+    // iter_traits_impl<Iter>
+    //   trait: the member types, taken from Iter: all but pointer have to be
+    // named.
+    template<typename Iter>
+        requires requires
+        {
+            typename Iter::value_type;
+            typename Iter::difference_type;
+            typename Iter::reference;
+            typename Iter::iterator_category;
+        }
+    struct iter_traits_impl<Iter>
+    {
+        // value_type
+        //   type: Iter::value_type.
+        typedef typename Iter::value_type value_type;
+
+        // difference_type
+        //   type: Iter::difference_type.
+        typedef typename Iter::difference_type difference_type;
+
+        // pointer
+        //   type: Iter::pointer, or void.
+        typedef typename named_pointer<Iter>::type pointer;
+
+        // reference
+        //   type: Iter::reference.
+        typedef typename Iter::reference reference;
+
+        // iterator_category
+        //   type: Iter::iterator_category, translated to re_std's tag.
+        typedef typename translate_tag
+        <
+            typename Iter::iterator_category
+        >::type                                    iterator_category;
+    };
+
+#else
 
     // iter_traits_impl
     //   trait: what can be found out where Iter does not name all five.
@@ -349,7 +475,51 @@ namespace internal
         >::type                                    iterator_category;
     };
 
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    // iter_traits_of_pointer
+    //   trait: the member types of a pointer to T: none, of a function or of
+    // void.
+    template<typename T,
+             bool     IsObject = is_object<T>::value>
+    struct iter_traits_of_pointer
+    {};
+
+    // iter_traits_of_pointer<T, true>
+    //   trait: those of a pointer to an object.
+    template<typename T>
+    struct iter_traits_of_pointer<T, true>
+    {
+        // value_type
+        //   type: T without const and volatile, as std's is: they live in
+        // pointer and reference, where they matter for assignment.
+        typedef typename remove_cv<T>::type value_type;
+
+        // difference_type
+        //   type: std::ptrdiff_t.
+        typedef std::ptrdiff_t difference_type;
+
+        // pointer
+        //   type: T*.
+        typedef T* pointer;
+
+        // reference
+        //   type: T&.
+        typedef T& reference;
+
+        // iterator_category
+        //   type: random_access_iterator_tag.
+        typedef random_access_iterator_tag iterator_category;
+
+        #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+            // iterator_concept
+            //   type: contiguous_iterator_tag (C++20).
+            typedef contiguous_iterator_tag iterator_concept;
+        #endif
+    };
+
 }  // internal
+
 // ---- public iterator_traits ----
 
 // iterator_traits
@@ -359,71 +529,13 @@ struct iterator_traits : public internal::iter_traits_impl<Iter>
 {
 };
 
-// ---- raw-pointer specialisations ----
+// ---- raw-pointer specialisation ----
 
 // iterator_traits<T*>
 //   trait: the member types of a raw pointer.
 template<typename T>
-struct iterator_traits<T*>
+struct iterator_traits<T*> : public internal::iter_traits_of_pointer<T>
 {
-    // value_type
-    //   type: T.
-    typedef T value_type;
-
-    // difference_type
-    //   type: std::ptrdiff_t.
-    typedef std::ptrdiff_t difference_type;
-
-    // pointer
-    //   type: T*.
-    typedef T* pointer;
-
-    // reference
-    //   type: T&.
-    typedef T& reference;
-
-    // iterator_category
-    //   type: random_access_iterator_tag.
-    typedef random_access_iterator_tag iterator_category;
-
-    #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        // iterator_concept
-        //   type: contiguous_iterator_tag (C++20).
-        typedef contiguous_iterator_tag iterator_concept;
-    #endif
-};
-
-// iterator_traits<const T*>
-//   trait: the member types of a raw pointer to const.
-template<typename T>
-struct iterator_traits<const T*>
-{
-    // value_type
-    //   type: T, not const T, as std's is: the const lives in pointer and
-    // reference, where it matters for assignment.
-    typedef T value_type;
-
-    // difference_type
-    //   type: std::ptrdiff_t.
-    typedef std::ptrdiff_t difference_type;
-
-    // pointer
-    //   type: const T*.
-    typedef const T* pointer;
-
-    // reference
-    //   type: const T&.
-    typedef const T& reference;
-
-    // iterator_category
-    //   type: random_access_iterator_tag.
-    typedef random_access_iterator_tag iterator_category;
-
-    #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        // iterator_concept
-        //   type: contiguous_iterator_tag (C++20).
-        typedef contiguous_iterator_tag iterator_concept;
-    #endif
 };
 
 }  // re_std

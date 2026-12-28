@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/iterator/std_iterator_tags.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_TAGS_HPP
@@ -39,6 +39,16 @@
 
 // std
 #include <iterator>  // input_iterator_tag ... contiguous_iterator_tag
+// re_std
+#include "./bidirectional_iterator_tag.hpp"  // bidirectional_iterator_tag
+#include "./forward_iterator_tag.hpp"        // forward_iterator_tag
+#include "./input_iterator_tag.hpp"          // input_iterator_tag
+#include "./output_iterator_tag.hpp"         // output_iterator_tag
+#include "./random_access_iterator_tag.hpp"  // random_access_iterator_tag
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    #include "./contiguous_iterator_tag.hpp"  // contiguous_iterator_tag
+#endif
 
 
 namespace re_std
@@ -46,6 +56,10 @@ namespace re_std
 
 namespace internal
 {
+
+    // std_output_tag
+    //   type: that of an iterator that is written through alone.
+    typedef std::output_iterator_tag std_output_tag;
 
     // std_input_tag
     //   type: that of an iterator that reads, once.
@@ -68,6 +82,81 @@ namespace internal
     // std_contiguous_tag
     //   type: that of one whose elements lie side by side.
     typedef std::contiguous_iterator_tag std_contiguous_tag;
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    // std_tag_of
+    //   trait: std's tag for one of re_std's; any other tag itself. An iterator
+    // that adapts another gives it on so.
+    template<typename Tag>
+    struct std_tag_of
+    {
+        // type
+        //   type: Tag.
+        typedef Tag type;
+    };
+
+    // std_tag_of<output_iterator_tag>
+    //   trait: std's.
+    template<>
+    struct std_tag_of<output_iterator_tag>
+    {
+        // type
+        //   type: std's tag.
+        typedef std_output_tag type;
+    };
+
+    // std_tag_of<input_iterator_tag>
+    //   trait: std's.
+    template<>
+    struct std_tag_of<input_iterator_tag>
+    {
+        // type
+        //   type: std's tag.
+        typedef std_input_tag type;
+    };
+
+    // std_tag_of<forward_iterator_tag>
+    //   trait: std's.
+    template<>
+    struct std_tag_of<forward_iterator_tag>
+    {
+        // type
+        //   type: std's tag.
+        typedef std_forward_tag type;
+    };
+
+    // std_tag_of<bidirectional_iterator_tag>
+    //   trait: std's.
+    template<>
+    struct std_tag_of<bidirectional_iterator_tag>
+    {
+        // type
+        //   type: std's tag.
+        typedef std_bidirectional_tag type;
+    };
+
+    // std_tag_of<random_access_iterator_tag>
+    //   trait: std's.
+    template<>
+    struct std_tag_of<random_access_iterator_tag>
+    {
+        // type
+        //   type: std's tag.
+        typedef std_random_access_tag type;
+    };
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    // std_tag_of<contiguous_iterator_tag>
+    //   trait: std's.
+    template<>
+    struct std_tag_of<contiguous_iterator_tag>
+    {
+        // type
+        //   type: std's tag.
+        typedef std_contiguous_tag type;
+    };
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 

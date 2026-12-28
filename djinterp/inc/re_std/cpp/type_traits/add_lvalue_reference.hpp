@@ -10,7 +10,7 @@
 *
 *     add_lvalue_reference<int>::type             -> int&
 *     add_lvalue_reference<int&>::type            -> int&     (idempotent)
-*     add_lvalue_reference<int&&>::type           -> int&     (ref collapse, C++11+)
+*     add_lvalue_reference<int&&>::type           -> int&     (C++11+)
 *     add_lvalue_reference<void>::type            -> void     (no-op)
 *     add_lvalue_reference<const void>::type      -> const void
 *
@@ -39,7 +39,7 @@
 * path:      /inc/re_std/cpp/type_traits/add_lvalue_reference.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -66,60 +66,56 @@ namespace re_std
 // 1.  ADD_LVALUE_REFERENCE
 //==============================================================================
 
+namespace internal
+{
+
+    // void_of_reference
+    //   trait: void, given a type of which a reference can be formed.
+    template<typename Reference>
+    struct void_of_reference
+    {
+        // type
+        //   type: void.
+        typedef void type;
+    };
+
+    // lvalue_reference_of
+    //   trait: Type itself, of which no reference can be formed: void, and a
+    // function type that has const, volatile, & or && after its parameters.
+    template<typename Type,
+             typename = void>
+    struct lvalue_reference_of
+    {
+        // type
+        //   type: Type.
+        typedef Type type;
+    };
+
+    // lvalue_reference_of<Type, void>
+    //   trait: Type&, for every other type.
+    template<typename Type>
+    struct lvalue_reference_of<
+        Type,
+        typename void_of_reference<Type&>::type>
+    {
+        // type
+        //   type: Type&.
+        typedef Type& type;
+    };
+
+}  // internal
+
 // add_lvalue_reference
-//   trait: yields Type& for any referenceable Type. Reference collapsing
-// (C++11+) handles the case where Type is already a reference; pre-C++11
-// the only reference form is lvalue, and `Type&` with Type = U& folds
-// to U& by the deduction rules.
+//   trait: yields Type& for any referenceable Type, and any other as it is.
+// Reference collapsing (C++11+) handles the case where Type is already a
+// reference; pre-C++11 the only reference form is lvalue, and `Type&` with
+// Type = U& folds to U& by the deduction rules.
 template<typename Type>
 struct add_lvalue_reference
 {
     // type
-    //   type: Type&: an lvalue reference to Type.
-    typedef Type& type;
-};
-
-// void specializations: forming `void&` is ill-formed, so the four
-// cv-qualified flavors of void are explicitly mapped to themselves.
-
-// add_lvalue_reference<void>
-//   trait: void has no lvalue reference; it maps to itself.
-template<>
-struct add_lvalue_reference<void>
-{
-    // type
-    //   type: void itself: void has no reference type.
-    typedef void type;
-};
-
-// add_lvalue_reference<const void>
-//   trait: const void has no lvalue reference; it maps to itself.
-template<>
-struct add_lvalue_reference<const void>
-{
-    // type
-    //   type: const void itself: void has no reference type.
-    typedef const void type;
-};
-
-// add_lvalue_reference<volatile void>
-//   trait: volatile void has no lvalue reference; it maps to itself.
-template<>
-struct add_lvalue_reference<volatile void>
-{
-    // type
-    //   type: volatile void itself: void has no reference type.
-    typedef volatile void type;
-};
-
-// add_lvalue_reference<const volatile void>
-//   trait: const volatile void has no lvalue reference; it maps to itself.
-template<>
-struct add_lvalue_reference<const volatile void>
-{
-    // type
-    //   type: const volatile void itself: void has no reference type.
-    typedef const volatile void type;
+    //   type: Type&, an lvalue reference to Type, where there is one.
+    typedef typename internal::lvalue_reference_of<Type>::type type;
 };
 
 

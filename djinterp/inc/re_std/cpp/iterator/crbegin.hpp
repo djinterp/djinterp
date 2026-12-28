@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/iterator/crbegin.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CRBEGIN_HPP
@@ -59,7 +59,8 @@ auto
 crbegin(
     const C& _c,
     More...
-) -> typename internal::gives_way<decltype(re_std::rbegin(_c)), More...>::type
+) noexcept(noexcept(re_std::rbegin(_c)))
+    -> typename internal::gives_way<decltype(re_std::rbegin(_c)), More...>::type
 {
     return re_std::rbegin(_c);
 }

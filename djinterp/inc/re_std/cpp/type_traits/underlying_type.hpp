@@ -42,7 +42,7 @@
 * path:      /inc/re_std/cpp/type_traits/underlying_type.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -61,6 +61,7 @@ TABLE OF CONTENTS
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
+#include "./is_enum.hpp"     // is_enum
 
 
 //==============================================================================
@@ -97,17 +98,36 @@ namespace re_std
 // 1.  UNDERLYING_TYPE
 //==============================================================================
 
+namespace internal
+{
+
+    // underlying_type_if
+    //   trait: no type, for what is no enumeration.
+    template<typename Type,
+             bool     IsEnumeration>
+    struct underlying_type_if
+    {};
+
+    // underlying_type_if<Type, true>
+    //   trait: the underlying type of an enumeration.
+    template<typename Type>
+    struct underlying_type_if<Type, true>
+    {
+        // type
+        //   type: the enumeration's underlying integer type, from the
+        // compiler's builtin.
+        typedef __underlying_type(Type) type;
+    };
+
+}  // internal
+
 // underlying_type
-//   trait: yields the underlying integral type of enumeration Type.
-// Uses __underlying_type builtin.
+//   trait: yields the underlying integral type of enumeration Type, as `type`;
+// any other Type has none. Uses __underlying_type builtin.
 template<typename Type>
 struct underlying_type
-{
-    // type
-    //   type: the enumeration's underlying integer type, from the compiler's
-    // builtin.
-    typedef __underlying_type(Type) type;
-};
+    : internal::underlying_type_if<Type, is_enum<Type>::value>
+{};
 
 
 //==============================================================================

@@ -38,7 +38,7 @@
 * path:      /inc/re_std/config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -339,6 +339,24 @@ TABLE OF CONTENTS
 #endif  // RE_STD_NOEXCEPT_IF
 
 // 4.3.2
+// RE_STD_RETURNS
+//   macro: the rest of a C++11 function that is one expression - its noexcept,
+// its type and its body - so that a call is a candidate exactly where the
+// expression has a meaning, and throws only where that does:
+//     constexpr auto first(R&& _r) RE_STD_RETURNS(re_std::begin(_r))
+//   It is one macro argument: a comma that no parentheses hold, as one between
+// template arguments, asks for a pair of them around the expression.
+#ifndef RE_STD_RETURNS
+    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        #define RE_STD_RETURNS(expression)                                     \
+            noexcept(noexcept(expression)) -> decltype(expression)             \
+            {                                                                  \
+                return expression;                                             \
+            }
+    #endif
+#endif  // RE_STD_RETURNS
+
+// 4.3.3
 // RE_STD_NULLPTR
 //   macro: `nullptr` from C++11, `0` below.
 #ifndef RE_STD_NULLPTR
@@ -410,6 +428,25 @@ TABLE OF CONTENTS
         #define RE_STD_NODISCARD
     #endif  // RE_STD_NODISCARD
 #endif  // RE_STD_NODISCARD
+
+// 4.5.2
+// RE_STD_NO_UNIQUE_ADDRESS
+//   attribute: lets an empty member take no room, from C++20, where the
+// language has that; empty below, and where the compiler has not got it.
+#ifndef RE_STD_NO_UNIQUE_ADDRESS
+    #if ( defined(RE_STD_COMPILER_MSVC) &&                                     \
+          RE_STD_LANG_IS_CPP20_OR_HIGHER )
+        #define RE_STD_NO_UNIQUE_ADDRESS    [[msvc::no_unique_address]]
+    #elif ( RE_STD_LANG_IS_CPP20_OR_HIGHER &&                                  \
+            defined(__has_cpp_attribute) )
+        #if __has_cpp_attribute(no_unique_address)
+            #define RE_STD_NO_UNIQUE_ADDRESS    [[no_unique_address]]
+        #endif
+    #endif
+    #ifndef RE_STD_NO_UNIQUE_ADDRESS
+        #define RE_STD_NO_UNIQUE_ADDRESS
+    #endif
+#endif  // RE_STD_NO_UNIQUE_ADDRESS
 
 // 4.6    Static assertion
 //------------------------------------------------------------------------------

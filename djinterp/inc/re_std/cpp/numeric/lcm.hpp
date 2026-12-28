@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/numeric/lcm.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_LCM_HPP
@@ -42,8 +42,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <type_traits>  // is_same
+    // re_std
+    #include "../type_traits/common_type.hpp"    // common_type
+    #include "../type_traits/is_integral.hpp"    // is_integral
+    #include "../type_traits/is_same.hpp"        // is_same
+    #include "../type_traits/make_unsigned.hpp"  // make_unsigned
+    #include "../type_traits/remove_cv.hpp"      // remove_cv
 
     #include "./gcd.hpp"  // gcd_abs_signed, gcd_kernel
 
@@ -67,21 +71,24 @@ namespace re_std
 template<typename M,
          typename N>
 RE_STD_CONSTEXPR_CPP14
-typename std::common_type<M, N>::type
+typename re_std::common_type<M, N>::type
 lcm(
     M _a,
     N _b
 ) RE_STD_NOEXCEPT
 {
-    static_assert(std::is_integral<M>::value && std::is_integral<N>::value,
+    static_assert( ( (re_std::is_integral<M>::value) &&
+                     (re_std::is_integral<N>::value) ),
                   "re_std::lcm requires integer arguments");
-    static_assert(!std::is_same<typename std::remove_cv<M>::type, bool>::value,
+    static_assert(!re_std::is_same<
+                      typename re_std::remove_cv<M>::type, bool>::value,
                   "re_std::lcm does not accept bool");
-    static_assert(!std::is_same<typename std::remove_cv<N>::type, bool>::value,
+    static_assert(!re_std::is_same<
+                      typename re_std::remove_cv<N>::type, bool>::value,
                   "re_std::lcm does not accept bool");
 
-    typedef typename std::common_type<M, N>::type          result_type;
-    typedef typename std::make_unsigned<result_type>::type unsigned_result;
+    typedef typename re_std::common_type<M, N>::type          result_type;
+    typedef typename re_std::make_unsigned<result_type>::type unsigned_result;
 
     if (_a == 0 || _b == 0)
     {

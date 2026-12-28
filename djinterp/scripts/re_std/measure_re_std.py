@@ -63,7 +63,8 @@ MARKER = re.compile(r'^# \d+ "([^"]+)"', re.M)
 UMBRELLAS = {'array': 'array_umbrella', 'expected': 'expected_umbrella',
              'new': 'new_umbrella', 'variant': 'variant_umbrella',
              'functional': 'functional.hpp', 'memory': 'memory.hpp',
-             'numeric': 'numeric.hpp', 'type_traits': 'type_traits.hpp',
+             'numeric': 'numeric.hpp', 'stdexception': 'stdexcept',
+             'type_traits': 'type_traits.hpp',
              'utility': 'utility.hpp'}
 
 # what every probe may use: a check, and a few types and function objects

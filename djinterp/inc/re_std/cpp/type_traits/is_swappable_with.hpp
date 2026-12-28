@@ -46,7 +46,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_swappable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_SWAPPABLE_WITH_HPP
@@ -119,32 +119,45 @@ namespace re_std
                                     re_std::declval<U>() ) );
             };
 
-            // is_swappable_by_re_std
-            //   trait: whether re_std::swap(t, u) is well-formed, and noexcept.
-            template<typename T,
-                     typename U,
-                     typename = void>
-            struct is_swappable_by_re_std
-                : false_type
+            // with_re_std
+            //   namespace: where re_std's swap is found too, as by the
+            //              standard's using-declaration: a swap that is
+            //              deleted is then preferred to it, and refuses.
+            namespace with_re_std
             {
-                static constexpr bool nothrow = false;
-            };
 
-            template<typename T,
-                     typename U>
-            struct is_swappable_by_re_std<
-                T,
-                U,
-                re_std::void_t<
-                    decltype( re_std::swap( re_std::declval<T>(),
-                                            re_std::declval<U>() ) )
-                    > >
-                : true_type
-            {
-                static constexpr bool nothrow =
-                    noexcept( re_std::swap( re_std::declval<T>(),
-                                            re_std::declval<U>() ) );
-            };
+                using re_std::swap;
+
+                // is_swappable_by_re_std
+                //   trait: whether swap(t, u) is well-formed, and noexcept.
+                template<typename T,
+                         typename U,
+                         typename = void>
+                struct is_swappable_by_re_std
+                    : false_type
+                {
+                    static constexpr bool nothrow = false;
+                };
+
+                template<typename T,
+                         typename U>
+                struct is_swappable_by_re_std<
+                    T,
+                    U,
+                    re_std::void_t<
+                        decltype( swap( re_std::declval<T>(),
+                                        re_std::declval<U>() ) )
+                        > >
+                    : true_type
+                {
+                    static constexpr bool nothrow =
+                        noexcept( swap( re_std::declval<T>(),
+                                        re_std::declval<U>() ) );
+                };
+
+            }  // with_re_std
+
+            using with_re_std::is_swappable_by_re_std;
 
             // is_swappable_one_way
             //   trait: whether swap(t, u) is well-formed by either, and
@@ -188,7 +201,8 @@ namespace re_std
     #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
         template<typename T,
                  typename U>
-        RE_STD_CONSTEXPR bool is_swappable_with_v = is_swappable_with<T, U>::value;
+        RE_STD_CONSTEXPR bool is_swappable_with_v =
+            is_swappable_with<T, U>::value;
     #endif
 
 }  // re_std

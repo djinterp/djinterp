@@ -6,14 +6,19 @@
 *   ::new (static_cast<void*>(_p)) T(re_std::forward<Args>(_args)...).
 * The C++20 std introduces this so that constexpr-allocator code can
 * construct objects at known addresses without writing the placement-new
-* expression directly (which is not constexpr until C++20).
+* expression directly (which is not constexpr until C++26).
 *
 * portability:
-*   re_std back-ports the function to C++11+. The constexpr qualification
-* is honest: it is applied only on C++20+, where the compiler is
-* required to permit placement new in constant expressions. On C++11
-* through C++17 the function is plain, matching what the language
-* permits.
+*   re_std back-ports the function to C++11+. From C++20 it is constexpr:
+* GCC and Clang take a placement new in a constant expression from
+* std::construct_at alone before C++26, so there, and only as the
+* program compiles, it hands the work on to that one, which every std
+* library's <iterator> brings along. Until 2026-12-26 it did not, and
+* was no constant expression. On C++11 through C++17 the function is
+* plain, matching what the language permits.
+*
+*   The function is there for a T that can be made of the arguments, and
+* no other.
 *
 * C++11+ floor:
 *   Requires variadic templates and perfect forwarding. On C++98/03 the
@@ -39,7 +44,7 @@
 * path:      /inc/re_std/cpp/memory/construct_at.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_CONSTRUCT_AT_HPP
@@ -55,8 +60,15 @@
         // body rather than emitting a hard error.
     #else
 
-        #include <new>                     // placement new
-        #include "../utility/forward.hpp"  // forward
+// std
+#include <new>  // placement new
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    #include <iterator>  // construct_at
+#endif
+// re_std
+#include "../type_traits/is_constant_evaluated.hpp"  // is_constant_evaluated
+#include "../utility/declval.hpp"                    // declval
+#include "../utility/forward.hpp"                    // forward
 
 namespace re_std
 {
@@ -66,51 +78,32 @@ namespace re_std
 // =============================================================================
 
 /**
- * @brief Builds a T at _p from _args, by placement new; constexpr, as C++20
- *        allows placement new there.
+ * @brief Builds a T at _p from _args, by placement new; constexpr from C++20.
  *
  * @param[in] _p     the storage.
  * @param[in] _args  T's constructor's arguments, forwarded.
  * @return _p, as the new object's pointer.
  */
+template<typename    T,
+         typename... Args>
+RE_STD_CONSTEXPR_CPP20
+auto
+construct_at(
+    T*        _p,
+    Args&&... _args
+) -> decltype(::new (re_std::declval<void*>()) T(re_std::declval<Args>()...))
+{
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-
-    template<typename T,
-             typename... Args>
-    constexpr
-    T*
-    construct_at(
-        T*        _p,
-        Args&&... _args
-    )
+    if (re_std::is_constant_evaluated())
     {
-        return ::new (static_cast<void*>(_p))
-            T(re_std::forward<Args>(_args)...);
+        return std::construct_at(_p,
+                                 re_std::forward<Args>(_args)...);
     }
-
-#else
-
-    /**
-     * @brief Builds a T at _p from _args, by placement new (before C++20, not
-     *        constexpr).
-     *
-     * @param[in] _p     the storage.
-     * @param[in] _args  T's constructor's arguments, forwarded.
-     * @return _p, as the new object's pointer.
-     */
-    template<typename T,
-             typename... Args>
-    T*
-    construct_at(
-        T*        _p,
-        Args&&... _args
-    )
-    {
-        return ::new (static_cast<void*>(_p))
-            T(re_std::forward<Args>(_args)...);
-    }
-
 #endif
+
+    return ::new (const_cast<void*>(static_cast<const volatile void*>(_p)))
+        T(re_std::forward<Args>(_args)...);
+}
 
 }  // re_std
     #endif  // RE_STD_HAS_HEADER_NEW

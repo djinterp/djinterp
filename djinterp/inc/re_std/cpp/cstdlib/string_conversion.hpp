@@ -19,8 +19,9 @@
 * behaviour rather than a diagnosable error. strtol sets errno to ERANGE
 * and hands back an end pointer. The ato* family is surfaced for
 * completeness and for porting existing code, not as a recommendation.
-* From C++17 std::from_chars is better still; it is catalogued under
-* <charconv> and not yet implemented.
+* re_std::from_chars, in <charconv>, is better still, from C++98 on: it asks no
+* locale, reads no further than the characters it is given, and says where it
+* stopped.
 *
 *   C++11 FLOOR: atoll, strtof, strtold, strtoll and strtoull are C++11
 * additions; the rest are C++98. The module floors at C++11 regardless,
@@ -45,7 +46,7 @@
 * path:      /inc/re_std/cpp/cstdlib/string_conversion.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_STRING_CONVERSION_HPP

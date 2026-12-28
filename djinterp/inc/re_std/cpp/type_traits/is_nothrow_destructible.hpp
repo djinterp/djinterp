@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_destructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -52,10 +52,7 @@ TABLE OF CONTENTS
 
 // re_std
 #include "./integral_constant.hpp"   // integral_constant
-#include "./true_type.hpp"           // true_type
-#include "./false_type.hpp"          // false_type
 #include "./is_destructible.hpp"     // is_destructible
-#include "./is_reference.hpp"        // is_reference
 #include "./remove_all_extents.hpp"  // remove_all_extents
 
 #ifndef RE_STD_HAS_IS_NOTHROW_DESTRUCTIBLE
@@ -119,23 +116,36 @@ namespace re_std
         };
 
         // is_nothrow_destruct_probe<Type, true>
-        //   trait: for a destructible Type, whether its destructor is known not
-        // to throw.
+        //   trait: for a destructible Type, whether its destructor, or that of
+        // its innermost element, is known not to throw.
         template<typename Type>
         struct is_nothrow_destruct_probe<Type, true>
         {
         private:
             // element_type
             //   type: Type with its array extents peeled, whose destructor the
-            // probe asks about; a reference is vacuously nothrow destructible.
+            // probe asks about.
             typedef typename remove_all_extents<Type>::type element_type;
 
         public:
-            RE_STD_STATIC_CONSTEXPR bool value =
-                is_reference<Type>::value
-                ? true
-                : noexcept(
-                    is_nothrow_destruct_lref<element_type>().~element_type());
+            RE_STD_STATIC_CONSTEXPR bool value = noexcept(
+                is_nothrow_destruct_lref<element_type>().~element_type());
+        };
+
+        // is_nothrow_destruct_probe<Type&, true>
+        //   trait: true: a reference goes without a call.
+        template<typename Type>
+        struct is_nothrow_destruct_probe<Type&, true>
+        {
+            RE_STD_STATIC_CONSTEXPR bool value = true;
+        };
+
+        // is_nothrow_destruct_probe<Type&&, true>
+        //   trait: true: a reference goes without a call.
+        template<typename Type>
+        struct is_nothrow_destruct_probe<Type&&, true>
+        {
+            RE_STD_STATIC_CONSTEXPR bool value = true;
         };
 
     }  // internal

@@ -1,0 +1,32 @@
+/*******************************************************************************
+* djinterp [re_std]                                                    stdexcept
+*
+* <stdexcept>, whole:
+*   The exceptions of a program's logic and those of its running, std's own
+* under re_std's names.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/stdexception/stdexcept
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
+*                                                            revised: 2026.12.26
+*******************************************************************************/
+
+#ifndef RE_STD_STDEXCEPTION_STDEXCEPT_UMBRELLA
+#define RE_STD_STDEXCEPTION_STDEXCEPT_UMBRELLA 1
+
+// re_std
+#include "../../config.hpp"        // RE_STD_* configuration
+#include "./domain_error.hpp"      // domain_error
+#include "./invalid_argument.hpp"  // invalid_argument
+#include "./length_error.hpp"      // length_error
+#include "./logic_error.hpp"       // logic_error
+#include "./out_of_range.hpp"      // out_of_range
+#include "./overflow_error.hpp"    // overflow_error
+#include "./range_error.hpp"       // range_error
+#include "./runtime_error.hpp"     // runtime_error
+#include "./underflow_error.hpp"   // underflow_error
+
+
+#endif  // RE_STD_STDEXCEPTION_STDEXCEPT_UMBRELLA

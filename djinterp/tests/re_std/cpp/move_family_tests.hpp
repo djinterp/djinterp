@@ -417,7 +417,7 @@ move_family_spec()
                 { "operator[]",            "indexed access yields an xvalue.",   &tests_move_iterator_index             },
                 { "operator->",            "arrow returns the base iterator.",   &tests_move_iterator_arrow             },
                 { "make_move_iterator",    "factory wraps an iterator.",         &tests_move_iterator_make              },
-                { "category / concept",    "category preserved; concept input.", &tests_move_iterator_category          }
+                { "category / concept",    "the base's category; std's concept.", &tests_move_iterator_category          }
             }
         },
         dt::DBlockSpec

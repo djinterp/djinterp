@@ -68,7 +68,7 @@
 * path:      /inc/re_std/cpp/expected/expected.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -98,7 +98,6 @@ TABLE OF CONTENTS
 // std
 #include <initializer_list>  // initializer_list
 #include <new>               // placement new
-#include <utility>           // std::declval (used in trailing return types)
 
 #include "./unexpect.hpp"             // unexpect, unexpect_t
 #include "./bad_expected_access.hpp"  // bad_expected_access
@@ -106,20 +105,21 @@ TABLE OF CONTENTS
 #include "./expected_reinit.hpp"      // expected_reinit
 
 #include "../optional/in_place.hpp"             // in_place, in_place_t
+#include "../utility/declval.hpp"               // declval
 #include "../utility/special_member_param.hpp"  // copy_param, move_param
 
-#include "../type_traits/type_traits.hpp"  // the traits that follow
-#include "../type_traits/enable_if.hpp"                      // enable_if
-#include "../memory/addressof.hpp"                           // addressof
-#include "../type_traits/is_same.hpp"                        // is_same
-#include "../type_traits/is_void.hpp"                        // is_void
-#include "../type_traits/is_constructible.hpp"               // is_constructible
-#include "../type_traits/is_convertible.hpp"                 // is_convertible
-#include "../type_traits/is_nothrow_move_constructible.hpp"
-#include "../type_traits/is_nothrow_copy_constructible.hpp"
-#include "../type_traits/is_default_constructible.hpp"
-#include "../type_traits/decay.hpp"                          // decay, U
-#include "../type_traits/remove_cv.hpp"                      // remove_cv
+#include "../type_traits/type_traits.hpp"       // the traits that follow
+#include "../type_traits/enable_if.hpp"         // enable_if
+#include "../memory/addressof.hpp"              // addressof
+#include "../type_traits/is_same.hpp"           // is_same
+#include "../type_traits/is_void.hpp"           // is_void
+#include "../type_traits/is_constructible.hpp"  // is_constructible
+#include "../type_traits/is_convertible.hpp"    // is_convertible
+#include "../type_traits/is_nothrow_move_constructible.hpp"  // the trait
+#include "../type_traits/is_nothrow_copy_constructible.hpp"  // the trait
+#include "../type_traits/is_default_constructible.hpp"  // the trait
+#include "../type_traits/decay.hpp"             // decay, U
+#include "../type_traits/remove_cv.hpp"         // remove_cv
 
 
 //==============================================================================
@@ -1183,9 +1183,9 @@ public:
     RE_STD_CONSTEXPR_CPP20
     auto and_then(
         F&& _f
-    ) & -> decltype(static_cast<F&&>(_f)(std::declval<T&>()))
+    ) & -> decltype(static_cast<F&&>(_f)(re_std::declval<T&>()))
     {
-        typedef decltype(static_cast<F&&>(_f)(std::declval<T&>())) _ret_t;
+        typedef decltype(static_cast<F&&>(_f)(re_std::declval<T&>())) _ret_t;
 
         return m_has_value
             ? static_cast<F&&>(_f)(m_storage.m_val)
@@ -1202,9 +1202,9 @@ public:
     RE_STD_CONSTEXPR
     auto and_then(
         F&& _f
-    ) const & -> decltype(static_cast<F&&>(_f)(std::declval<T const&>()))
+    ) const & -> decltype(static_cast<F&&>(_f)(re_std::declval<T const&>()))
     {
-        typedef decltype(static_cast<F&&>(_f)(std::declval<T const&>())) _ret_t;
+        typedef decltype(static_cast<F&&>(_f)(re_std::declval<T const&>())) _ret_t;
 
         return m_has_value
             ? static_cast<F&&>(_f)(m_storage.m_val)
@@ -1221,9 +1221,9 @@ public:
     RE_STD_CONSTEXPR_CPP20
     auto and_then(
         F&& _f
-    ) && -> decltype(static_cast<F&&>(_f)(std::declval<T>()))
+    ) && -> decltype(static_cast<F&&>(_f)(re_std::declval<T>()))
     {
-        typedef decltype(static_cast<F&&>(_f)(std::declval<T>())) _ret_t;
+        typedef decltype(static_cast<F&&>(_f)(re_std::declval<T>())) _ret_t;
 
         return m_has_value
             ? static_cast<F&&>(_f)(static_cast<T&&>(m_storage.m_val))
@@ -1242,9 +1242,9 @@ public:
     RE_STD_CONSTEXPR_CPP20
     auto or_else(
         F&& _f
-    ) & -> decltype(static_cast<F&&>(_f)(std::declval<E&>()))
+    ) & -> decltype(static_cast<F&&>(_f)(re_std::declval<E&>()))
     {
-        typedef decltype(static_cast<F&&>(_f)(std::declval<E&>())) _ret_t;
+        typedef decltype(static_cast<F&&>(_f)(re_std::declval<E&>())) _ret_t;
 
         return m_has_value
             ? _ret_t(in_place, m_storage.m_val)
@@ -1261,9 +1261,9 @@ public:
     RE_STD_CONSTEXPR
     auto or_else(
         F&& _f
-    ) const & -> decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
+    ) const & -> decltype(static_cast<F&&>(_f)(re_std::declval<E const&>()))
     {
-        typedef decltype(static_cast<F&&>(_f)(std::declval<E const&>())) _ret_t;
+        typedef decltype(static_cast<F&&>(_f)(re_std::declval<E const&>())) _ret_t;
 
         return m_has_value
             ? _ret_t(in_place, m_storage.m_val)
@@ -1280,9 +1280,9 @@ public:
     RE_STD_CONSTEXPR_CPP20
     auto or_else(
         F&& _f
-    ) && -> decltype(static_cast<F&&>(_f)(std::declval<E>()))
+    ) && -> decltype(static_cast<F&&>(_f)(re_std::declval<E>()))
     {
-        typedef decltype(static_cast<F&&>(_f)(std::declval<E>())) _ret_t;
+        typedef decltype(static_cast<F&&>(_f)(re_std::declval<E>())) _ret_t;
 
         return m_has_value
             ? _ret_t(in_place, static_cast<T&&>(m_storage.m_val))
@@ -1302,11 +1302,11 @@ public:
     auto transform(
         F&& _f
     ) & -> expected<typename re_std::remove_cv<
-                        decltype(static_cast<F&&>(_f)(std::declval<T&>()))
+                        decltype(static_cast<F&&>(_f)(re_std::declval<T&>()))
                     >::type, E>
     {
         typedef expected<typename re_std::remove_cv<
-                            decltype(static_cast<F&&>(_f)(std::declval<T&>()))
+                            decltype(static_cast<F&&>(_f)(re_std::declval<T&>()))
                         >::type, E> ret_t;
 
         return m_has_value
@@ -1325,11 +1325,11 @@ public:
     auto transform(
         F&& _f
     ) const & -> expected<typename re_std::remove_cv<
-                              decltype(static_cast<F&&>(_f)(std::declval<T const&>()))
+                              decltype(static_cast<F&&>(_f)(re_std::declval<T const&>()))
                           >::type, E>
     {
         typedef expected<typename re_std::remove_cv<
-                            decltype(static_cast<F&&>(_f)(std::declval<T const&>()))
+                            decltype(static_cast<F&&>(_f)(re_std::declval<T const&>()))
                         >::type, E> ret_t;
 
         return m_has_value
@@ -1350,11 +1350,11 @@ public:
     auto transform_error(
         F&& _f
     ) & -> expected<T, typename re_std::remove_cv<
-                            decltype(static_cast<F&&>(_f)(std::declval<E&>()))
+                            decltype(static_cast<F&&>(_f)(re_std::declval<E&>()))
                         >::type>
     {
         typedef expected<T, typename re_std::remove_cv<
-                            decltype(static_cast<F&&>(_f)(std::declval<E&>()))
+                            decltype(static_cast<F&&>(_f)(re_std::declval<E&>()))
                         >::type> ret_t;
 
         return m_has_value
@@ -1374,11 +1374,11 @@ public:
     auto transform_error(
         F&& _f
     ) const & -> expected<T, typename re_std::remove_cv<
-                              decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
+                              decltype(static_cast<F&&>(_f)(re_std::declval<E const&>()))
                           >::type>
     {
         typedef expected<T, typename re_std::remove_cv<
-                            decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
+                            decltype(static_cast<F&&>(_f)(re_std::declval<E const&>()))
                         >::type> ret_t;
 
         return m_has_value
@@ -2063,9 +2063,9 @@ public:
     RE_STD_CONSTEXPR_CPP20
     auto or_else(
         F&& _f
-    ) & -> decltype(static_cast<F&&>(_f)(std::declval<E&>()))
+    ) & -> decltype(static_cast<F&&>(_f)(re_std::declval<E&>()))
     {
-        typedef decltype(static_cast<F&&>(_f)(std::declval<E&>())) _ret_t;
+        typedef decltype(static_cast<F&&>(_f)(re_std::declval<E&>())) _ret_t;
 
         return m_has_value
             ? _ret_t()
@@ -2083,9 +2083,9 @@ public:
     RE_STD_CONSTEXPR
     auto or_else(
         F&& _f
-    ) const & -> decltype(static_cast<F&&>(_f)(std::declval<E const&>()))
+    ) const & -> decltype(static_cast<F&&>(_f)(re_std::declval<E const&>()))
     {
-        typedef decltype(static_cast<F&&>(_f)(std::declval<E const&>())) _ret_t;
+        typedef decltype(static_cast<F&&>(_f)(re_std::declval<E const&>())) _ret_t;
 
         return m_has_value
             ? _ret_t()
@@ -2128,11 +2128,11 @@ public:
     auto transform_error(
         F&& _f
     ) & -> expected<void, typename re_std::remove_cv<
-                              decltype(static_cast<F&&>(_f)(std::declval<E&>()))
+                              decltype(static_cast<F&&>(_f)(re_std::declval<E&>()))
                           >::type>
     {
         typedef expected<void, typename re_std::remove_cv<
-                                  decltype(static_cast<F&&>(_f)(std::declval<E&>()))
+                                  decltype(static_cast<F&&>(_f)(re_std::declval<E&>()))
                               >::type> ret_t;
 
         return m_has_value

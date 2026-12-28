@@ -11,6 +11,8 @@
 *
 *   It gives way to std's wherever a call finds both; ./gives_way.hpp says how.
 *
+*   noexcept where what it calls is, as C++26 has it.
+*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::empty, part of re_std's <iterator>; it needs
@@ -30,7 +32,7 @@
 * path:      /inc/re_std/cpp/iterator/empty.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_EMPTY_HPP
@@ -64,7 +66,8 @@ auto
 empty(
     const C& _c,
     More...
-) -> typename internal::gives_way<decltype(_c.empty()), More...>::type
+) noexcept(noexcept(_c.empty()))
+    -> typename internal::gives_way<decltype(_c.empty()), More...>::type
 {
     return _c.empty();
 }

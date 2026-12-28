@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/utility/exchange.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_EXCHANGE_HPP
@@ -44,10 +44,12 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if RE_STD_LANG_HAS_RVALUE_REFERENCES
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "move.hpp"     // move
-#include "forward.hpp"  // forward
+#include "../type_traits/is_nothrow_assignable.hpp"          // for noexcept
+#include "../type_traits/is_nothrow_move_constructible.hpp"  // for noexcept
+#include "./forward.hpp"                                     // forward
+#include "./move.hpp"                                        // move
 
 
 namespace re_std
@@ -57,60 +59,38 @@ namespace re_std
 // EXCHANGE
 // =============================================================================
 
-#if RE_STD_LANG_IS_CPP14_OR_HIGHER
+/**
+ * @brief Replaces _obj's value with _new_value and returns the old value
+ *        (constexpr from C++14).
+ *
+ * @note    noexcept when neither the move nor the assignment throws, which std
+ *          says from C++23 on. A list in braces is a value of Type: exchange(p,
+ *          {}).
+ *
+ * @param[in,out] _obj        the object.
+ * @param[in]     _new_value  the value to give it, forwarded.
+ * @return _obj's previous value.
+ */
+template<typename Type,
+         typename Other = Type>
+RE_STD_CONSTEXPR_CPP14
+Type
+exchange(
+    Type&   _obj,
+    Other&& _new_value
+) noexcept( (is_nothrow_move_constructible<Type>::value) &&
+            (is_nothrow_assignable<Type&, Other>::value) )
+{
+    Type old = re_std::move(_obj);
 
-    /**
-     * @brief Replaces _obj's value with _new_value and returns the old value
-     *        (constexpr from C++14).
-     *
-     * @param[in,out] _obj        the object.
-     * @param[in]     _new_value  the value to give it, forwarded.
-     * @return _obj's previous value.
-     */
-    template<typename Type,
-             typename Other>
-    RE_STD_CONSTEXPR
-    Type
-    exchange(
-        Type&   _obj,
-        Other&& _new_value
-    )
-    {
-        Type old = re_std::move(_obj);
-        _obj = re_std::forward<Other>(_new_value);
+    _obj = re_std::forward<Other>(_new_value);
 
-        return old;
-    }
-
-#else  // C++11
-
-    /**
-     * @brief Replaces _obj's value with _new_value and returns the old value:
-     *        C++11, not constexpr.
-     *
-     * @param[in,out] _obj        the object.
-     * @param[in]     _new_value  the value to give it, forwarded.
-     * @return _obj's previous value.
-     */
-    template<typename Type,
-             typename Other>
-    Type
-    exchange(
-        Type&   _obj,
-        Other&& _new_value
-    )
-    {
-        Type old = re_std::move(_obj);
-        _obj = re_std::forward<Other>(_new_value);
-
-        return old;
-    }
-
-#endif
+    return old;
+}
 
 }  // re_std
 
-#endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_UTILITY_EXCHANGE_HPP

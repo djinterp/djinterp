@@ -1,6 +1,6 @@
 {
   "header": "<type_traits>",
-  "subtitle": "Measured 2026-12-22: 114 of 114 rows work (65 from C++98, 49 from C++11). Per-symbol coverage of the C++ <type_traits> header.",
+  "subtitle": "Measured 2026-12-26: 115 of 115 rows work (66 from C++98, 49 from C++11). Per-symbol coverage of the C++ <type_traits> header.",
   "legend_blurb": "Per-symbol coverage of the C++ <type_traits> header.",
   "symbols": [
     {
@@ -322,7 +322,7 @@
       "t_alias_in": "C++11",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Strips ref then adds *. void/cv-void handled. Measured 2026-12-21: a hard error for a function type with a const qualifier, void() const, which std leaves unchanged.",
+      "notes": "A pointer to the type without its reference; to void too. A type that can have none, as void() const, is left as it is.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -340,7 +340,7 @@
       "t_alias_in": "C++11",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Yields T&; void/cv-void passthrough. Measured 2026-12-21: a hard error for a function type with a const qualifier, void() const, which std leaves unchanged. Measured 2026-12-21: at C++98 GCC refuses it for a type that is already a reference.",
+      "notes": "T&; void stays void. A type that can have none, as void() const, is left as it is.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -358,7 +358,7 @@
       "t_alias_in": "C++11",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Yields T&&. Pure passthrough on C++98/03 (no rvalue refs). Measured 2026-12-21: a hard error for a function type with a const qualifier, void() const, which std leaves unchanged.",
+      "notes": "T&&; void stays void. The type itself at C++98, which has no rvalue references. A type that can have none, as void() const, is left as it is.",
       "depends_on": [],
       "failure_reason": "Rvalue references are C++11.",
       "reexport": false
@@ -412,7 +412,7 @@
       "t_alias_in": "C++11",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Maps integral types to signed equivalents. Cv-preserving. Enum / floating-point not handled. Enum mapping requires __underlying_type intrinsic; plain integers and char/wchar handled portably. Measured 2026-12-21: an enumeration is refused; std gives the signed type of its size.",
+      "notes": "The signed integer that goes with an integer. An enumeration, char, wchar_t, char8_t, char16_t and char32_t become the integer of their size, the one of smallest rank; const and volatile stay; __int128 is an integer like the others where the compiler has it.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -430,7 +430,7 @@
       "t_alias_in": "C++11",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Maps integral types to unsigned equivalents. Cv-preserving. Measured 2026-12-21: an enumeration is refused; std gives the unsigned type of its size.",
+      "notes": "The unsigned integer that goes with an integer. An enumeration, char, wchar_t, char8_t, char16_t and char32_t become the integer of their size, the one of smallest rank; const and volatile stay; __int128 is an integer like the others where the compiler has it.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -484,7 +484,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": "Explicit specs across C++98/11/20 tiers (long long, char16/32_t, char8_t).",
+      "notes": "Every integer and character type of the level, and __int128 where the compiler has it, in the strict modes too, as libc++ and newer libstdc++ have it.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -958,6 +958,24 @@
       "reexport": false
     },
     {
+      "name": "is_pod",
+      "group": "Type properties",
+      "primary_in": "C++11",
+      "secondary_min": "C++98",
+      "constexpr_in_primary": null,
+      "constexpr_in_secondary": null,
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": "C++14",
+      "deprecated_in": "C++20",
+      "notes": "Trivial and of standard layout. std put the word away in C++20; re_std keeps it.",
+      "depends_on": [],
+      "failure_reason": null,
+      "reexport": false
+    },
+    {
       "name": "is_trivially_copyable",
       "group": "Type properties (intrinsic)",
       "primary_in": "C++11",
@@ -1114,7 +1132,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": " Measured 2026-12-21: works at C++98, through its builtin.",
+      "notes": "Of an array, what its element says. Works at C++98, through its builtin.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1528,7 +1546,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": " Measured 2026-12-21: with GCC, int[] and a type whose destructor is deleted answer true, where std says false; with Clang it is right.",
+      "notes": "By the compiler's builtin. An array without bound and a type whose destructor is deleted answer no.",
       "depends_on": [],
       "failure_reason": "Intrinsic required.",
       "reexport": false
@@ -1546,7 +1564,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": " Measured 2026-12-21: with GCC a reference type is a hard error, where std says true; with Clang it is right.",
+      "notes": "A reference answers yes, an array as its elements do.",
       "depends_on": [],
       "failure_reason": "noexcept + declval required.",
       "reexport": false
@@ -1600,7 +1618,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": "C++11+ portable fallback via SFINAE; degrades to is_same on C++98/03.",
+      "notes": "Whether a function that returns To can return a From: no for an array and a function type, which no function returns; void to void yes.",
       "depends_on": [],
       "failure_reason": "Full convertibility detection requires declval + decltype.",
       "reexport": false
@@ -1618,7 +1636,7 @@
       "t_alias_in": "C++14",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "INTRINSIC REQUIRED. Trait omitted when intrinsic absent. Measured 2026-12-21: works at C++98, through its builtin.",
+      "notes": "An enumeration's integer type, by the compiler's builtin; no member type for what is no enumeration. Works at C++98, through its builtin.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1762,7 +1780,7 @@
       "t_alias_in": "C++14",
       "v_var_in": null,
       "deprecated_in": "C++23",
-      "notes": "POD storage struct of given size and alignment. Default alignment via local fundamental-types union (avoids std::max_align_t dependency). Deprecated by std in C++23 (P1413R3); re_std retains.",
+      "notes": "Raw storage of a size and an alignment, whose default is the strictest that an object of that size can ask for: 1 for one byte, 8 for eight. Deprecated by std in C++23 (P1413R3); re_std retains.",
       "depends_on": [],
       "failure_reason": "Requires alignas / alignof / decltype (C++11+).",
       "reexport": false
@@ -1798,7 +1816,7 @@
       "t_alias_in": "C++14",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Conditional-expression-based common type. Includes the P0898R3 const-lvalue-ref fallback rule from C++20, applied on all C++11+ tiers.",
+      "notes": "The type of a conditional expression of the two, decayed; else that of two const references (P0898R3, at every level); else what std's trait has, which a program or std itself specialized: chrono's durations, for one.",
       "depends_on": [],
       "failure_reason": "Requires decltype + variadic templates (C++11+).",
       "reexport": false
@@ -1834,7 +1852,7 @@
       "t_alias_in": "C++20",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "C++20 generalization of common_type that preserves reference qualifiers. Four-bullet chain: COMMON-REF, basic_common_reference, common_type, COND-RES.",
+      "notes": "The standard's four steps in their order, with the rule that a pointer has to convert too (P2655); after basic_common_reference std's is asked, from C++20, which std has specialized for its pair and tuple.",
       "depends_on": [],
       "failure_reason": "Requires alias templates (gated on RE_STD_LANG_HAS_ALIAS_TEMPLATES; C++11+).",
       "reexport": false
@@ -1907,7 +1925,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": "Two-step gate: is_invocable, then is_convertible to R (with R=void short-circuit).",
+      "notes": "Whether a call's result can be returned as an R: from C++17 on a type that nobody can move too, and from C++23 on no reference to a temporary (P2255), where the compiler can say so.",
       "depends_on": [],
       "failure_reason": "Inherits invoke_result's C++11 floor.",
       "reexport": false
@@ -1943,7 +1961,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": "Three-piece check: is_invocable_r, dispatcher noexcept, is_nothrow_convertible (with R=void short-circuit).",
+      "notes": "The same, and neither the call nor the conversion can throw.",
       "depends_on": [],
       "failure_reason": "Requires noexcept operator + invoke_result machinery (C++11+).",
       "reexport": false
@@ -1961,7 +1979,7 @@
       "t_alias_in": null,
       "v_var_in": "C++20",
       "deprecated_in": null,
-      "notes": "noexcept-of-conversion probe via internal noexcept \"implicit_takes\" function. Two-step gate via is_convertible. Backported to C++11+.",
+      "notes": "The same, and without throwing. Backported to C++11+.",
       "depends_on": [],
       "failure_reason": "Requires noexcept operator (C++11+).",
       "reexport": false
@@ -1997,7 +2015,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": "Bidirectional swap-call SFINAE probe in a dedicated lookup namespace with `using re_std::swap;`. Both directions must be well-formed.",
+      "notes": "Whether swap takes the two, both ways round: the one that argument-dependent lookup finds first, re_std's else. A swap that is deleted refuses, and is not gone round.",
       "depends_on": [],
       "failure_reason": "SFINAE probe requires decltype + declval + rvalue refs (C++11+).",
       "reexport": false

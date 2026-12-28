@@ -19,7 +19,7 @@
 * HOW TO USE
 * ----------
 *   Include this header for re_std::front_insert_iterator and
-* re_std::container_type, part of re_std's <iterator>; it needs C++11 or later.
+* re_std::front_inserter, part of re_std's <iterator>.
 *
 * OPTIONS
 * -------
@@ -31,26 +31,26 @@
 * chooses what it declares.
 *
 *
-* requires:  C++11 <--> C++26
+* requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/iterator/front_insert_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_FRONT_INSERT_ITERATOR_HPP
 #define RE_STD_ITERATOR_FRONT_INSERT_ITERATOR_HPP 1
 
+// std
+#include <cstddef>  // ptrdiff_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "../memory/addressof.hpp"  // addressof
+#include "./std_iterator_tags.hpp"  // std_output_tag
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
-    // std
-    #include <cstddef>  // size_t
-
-    #include "./output_iterator_tag.hpp"  // output_iterator_tag
-    #include "../utility/move.hpp"        // move
+    #include "../utility/move.hpp"  // move
+#endif
 
 
 namespace re_std
@@ -63,8 +63,9 @@ class front_insert_iterator
 {
 public:
     // iterator_category
-    //   type: output_iterator_tag.
-    typedef output_iterator_tag iterator_category;
+    //   type: std's output_iterator_tag, so that std's algorithms take the
+    // adaptor; re_std's iterator_traits reads it as its own.
+    typedef internal::std_output_tag iterator_category;
 
     // value_type
     //   type: void: an output iterator has no value type.
@@ -72,7 +73,11 @@ public:
 
     // difference_type
     //   type: void: an output iterator has no difference type before C++20.
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    typedef std::ptrdiff_t difference_type;
+#else
     typedef void difference_type;
+#endif
 
     // pointer
     //   type: void: an output iterator has no pointer type.
@@ -95,11 +100,11 @@ public:
      *
      * @param[in,out] _c  the container.
      */
-    explicit
+    explicit RE_STD_CONSTEXPR_CPP20
     front_insert_iterator(
         Container& _c
-    ) RE_STD_NOEXCEPT
-        : container(&_c)
+    )
+        : container(re_std::addressof(_c))
     {}
 
     /**
@@ -108,6 +113,7 @@ public:
      * @param[in] _value  the value.
      * @return *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     front_insert_iterator& operator=(
         const typename Container::value_type& _value
     )
@@ -117,12 +123,15 @@ public:
         return *this;
     }
 
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
     /**
      * @brief Prepends _value, moved.
      *
      * @param[in] _value  the value.
      * @return *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     front_insert_iterator& operator=(
         typename Container::value_type&& _value
     )
@@ -132,11 +141,15 @@ public:
         return *this;
     }
 
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
     /**
-     * @brief Returns the iterator itself, so *it = v assigns through operator=.
+     * @brief Returns the iterator itself, so *it = v assigns through operator=:
+     *        the output iterator's usual form.
      *
      * @return *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     front_insert_iterator& operator*()
     {
         return *this;
@@ -147,6 +160,7 @@ public:
      *
      * @return *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     front_insert_iterator& operator++()
     {
         return *this;
@@ -155,8 +169,9 @@ public:
     /**
      * @brief Does nothing (postfix).
      *
-     * @return *this.
+     * @return a copy of *this.
      */
+    RE_STD_CONSTEXPR_CPP20
     front_insert_iterator operator++(
         int
     )
@@ -174,6 +189,7 @@ public:
  * @return front_insert_iterator<Container>(_c).
  */
 template<typename Container>
+RE_STD_CONSTEXPR_CPP20
 front_insert_iterator<Container>
 front_inserter(
     Container& _c
@@ -183,7 +199,6 @@ front_inserter(
 }
 
 }  // re_std
-#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_ITERATOR_FRONT_INSERT_ITERATOR_HPP
