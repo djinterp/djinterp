@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_TESTS_
@@ -202,7 +202,7 @@ inline
         "encode() convenience that materialises a fresh byte_string, and the "
         "is_leaf_encodable surface.",
         {
-            // - I. medium (public vocabulary)
+            // - 1. medium (public vocabulary)
             //   --------------------------------------
             dt::DBlockSpec{ "medium",
                             "The serialization medium: the byte / byte_string "
@@ -217,7 +217,7 @@ inline
                                   &tk::tests_encode_medium_types },
                             } },
 
-            // - II. trait detection
+            // - 2. trait detection
             //   ------------------------------------------------
             dt::DBlockSpec{ "detection",
                             "The two structural traits enc_tau dispatches on: "
@@ -237,7 +237,7 @@ inline
                                   &tk::tests_encode_has_member_encode_into },
                             } },
 
-            // - III. the leaf families
+            // - 3. the leaf families
             //   ---------------------------------------------
             dt::DBlockSpec{ "leaves",
                             "The five mutually-exclusive encode_into leaf "
@@ -284,7 +284,7 @@ inline
                                   &tk::tests_encode_writer_accumulation },
                             } },
 
-            // - IV. the convenience wrapper
+            // - 4. the convenience wrapper
             //   ----------------------------------------
             dt::DBlockSpec{ "convenience",
                             "encode(value): the wrapper that runs enc_tau into "
@@ -298,7 +298,7 @@ inline
                                   &tk::tests_encode_convenience },
                             } },
 
-            // - V. leaf-encodability trait
+            // - 5. leaf-encodability trait
             //   -----------------------------------------
             dt::DBlockSpec{ "encodability",
                             "is_leaf_encodable: the trait (and its _v "

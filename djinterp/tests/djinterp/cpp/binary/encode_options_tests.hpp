@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_OPTIONS_TESTS_
@@ -171,7 +171,7 @@ inline
         "encode.hpp, "
         "and the encode_leaf<E> convenience.",
         {
-            // - I. the serial parameter enums
+            // - 1. the serial parameter enums
             //   --------------------------------------
             dt::DBlockSpec{
                 "enums",
@@ -190,7 +190,7 @@ inline
                       &tk::tests_encode_options_defaults },
                 } },
 
-            // - II. the parameterised byte writers
+            // - 2. the parameterised byte writers
             //   ---------------------------------
             dt::DBlockSpec{
                 "writers",
@@ -217,7 +217,7 @@ inline
                       &tk::tests_encode_options_put_length },
                 } },
 
-            // - III. the leaf families under both orders
+            // - 3. the leaf families under both orders
             //   ---------------------------
             dt::DBlockSpec{
                 "leaves",
@@ -258,7 +258,7 @@ inline
                       &tk::tests_encode_options_big_matches_encode },
                 } },
 
-            // - IV. the convenience wrapper
+            // - 4. the convenience wrapper
             //   ----------------------------------------
             dt::DBlockSpec{ "convenience",
                             "encode_leaf<E>(value): the wrapper that runs "

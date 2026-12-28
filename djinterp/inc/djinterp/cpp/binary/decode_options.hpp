@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/binary/decode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -87,8 +87,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean_t
-#include "./decode.hpp"              // DByteReader, DDecodeResult, the member
-                                     // surface
+#include "./decode.hpp"              // DByteReader, DDecodeResult,
+                                     // the member surface
 #include "./encode_options.hpp"      // DSerialEndian, DSerialLength
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t

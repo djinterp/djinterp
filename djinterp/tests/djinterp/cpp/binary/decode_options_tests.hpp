@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_DECODE_OPTIONS_TESTS_
@@ -189,7 +189,7 @@ inline
         "/ decode_leaf<E> and put_length / get_length round trips, and the "
         "decode_leaf<E> convenience.",
         {
-            // - I. the parameterised byte readers
+            // - 1. the parameterised byte readers
             //   ----------------------------------
             dt::DBlockSpec{
                 "readers",
@@ -217,7 +217,7 @@ inline
                       &tk::tests_decode_options_get_length },
                 } },
 
-            // - II. the leaf families under both orders
+            // - 2. the leaf families under both orders
             //   ----------------------------
             dt::DBlockSpec{
                 "leaves",
@@ -259,7 +259,7 @@ inline
                       &tk::tests_decode_options_big_matches_decode },
                 } },
 
-            // - III. the round trip
+            // - 3. the round trip
             //   ------------------------------------------------
             dt::DBlockSpec{
                 "roundtrip",
@@ -286,7 +286,7 @@ inline
                       &tk::tests_decode_options_roundtrip_length },
                 } },
 
-            // - IV. the convenience wrapper
+            // - 4. the convenience wrapper
             //   ----------------------------------------
             dt::DBlockSpec{ "convenience",
                             "decode_leaf<E>(byte_string): the wrapper that "

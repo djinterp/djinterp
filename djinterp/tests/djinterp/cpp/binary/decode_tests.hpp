@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_DECODE_TESTS_
@@ -221,7 +221,7 @@ inline
         "convenience, the encode/decode round trip, and the is_leaf_decodable "
         "surface.",
         {
-            // - I. the reader
+            // - 1. the reader
             //   ------------------------------------------------------
             dt::DBlockSpec{
                 "reader",
@@ -253,7 +253,7 @@ inline
                       &tk::tests_decode_get_uint_be },
                 } },
 
-            // - II. the result type
+            // - 2. the result type
             //   ------------------------------------------------
             dt::DBlockSpec{
                 "result",
@@ -278,7 +278,7 @@ inline
                       &tk::tests_decode_has_member_decode },
                 } },
 
-            // - III. the leaf families
+            // - 3. the leaf families
             //   ---------------------------------------------
             dt::DBlockSpec{ "leaves",
                             "The five leaf families dec_tau reads (member, "
@@ -324,7 +324,7 @@ inline
                                   &tk::tests_decode_byte_string_convenience },
                             } },
 
-            // - IV. the round trip
+            // - 4. the round trip
             //   -------------------------------------------------
             dt::DBlockSpec{ "roundtrip",
                             "The encode/decode identity: a value encoded by "
@@ -351,7 +351,7 @@ inline
                                   &tk::tests_decode_roundtrip_member },
                             } },
 
-            // - V. leaf-decodability trait
+            // - 5. leaf-decodability trait
             //   -----------------------------------------
             dt::DBlockSpec{ "decodability",
                             "is_leaf_decodable: the trait (and its _v "
