@@ -149,8 +149,9 @@ jobs:
   # -DNDEBUG), where every other job builds without optimization: what only
   # the optimizer finds, a fault or a warning, shows here (ruled 2026.12.25).
   # It takes GCC 14, the newest that the runner's archive has, where every
-  # other job has 13. A failing suite fails the job. The warnings are listed
-  # in the run's summary and fail nothing until there are none.
+  # other job has 13. It builds the benchmarks too, which no other job does,
+  # and runs none of them. A failing suite fails the job. The warnings are
+  # listed in the run's summary and fail nothing until there are none.
   optimized:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -172,7 +173,7 @@ jobs:
           CXX: g++-14
         run: >
           cmake -S build/cmake/config -B "$RUNNER_TEMP/build"
-          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_BUILD_TYPE=Release -DDJINTERP_BUILD_BENCHMARKS=ON
 
       #   the build's output is kept for the warnings' step
       - name: build
