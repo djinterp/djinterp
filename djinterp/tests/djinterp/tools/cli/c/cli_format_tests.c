@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_format_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./cli_format_tests.h"  // corresponding header
 // std
@@ -2089,23 +2089,23 @@ const struct dj_test_case_spec dj_tests_cli_format[] =
 #if (D_INTERNAL_CLI_FORMATTER == 1)
     { "cli_format_pages",
       "each help page, laid out",
-      d_tests_cli_format_pages, 0, NULL, NULL },
+      d_tests_cli_format_pages, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_format_widths",
       "help at a narrow and a wide width",
-      d_tests_cli_format_widths, 0, NULL, NULL },
+      d_tests_cli_format_widths, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_format_bare",
       "a parser with no program: subcommand optional, required",
-      d_tests_cli_format_bare, 0, NULL, NULL },
+      d_tests_cli_format_bare, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_format_modes",
       "a subcommand's help the parser's; the usage line the kit's",
-      d_tests_cli_format_modes, 0, NULL, NULL },
+      d_tests_cli_format_modes, 0, NULL, NULL, __FILE__, __LINE__ },
 #endif
     { "cli_format_help_width",
       "help's width off a terminal and on one",
-      d_tests_cli_format_help_width, 0, NULL, NULL },
+      d_tests_cli_format_help_width, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_format_json",
       "the description as JSON: help --format=json, its writer",
-      d_tests_cli_format_json, 0, NULL, NULL }
+      d_tests_cli_format_json, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_format_block

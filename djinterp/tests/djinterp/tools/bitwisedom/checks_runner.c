@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/tools/bitwisedom/checks_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t
@@ -30,16 +30,16 @@ static const struct dj_test_case_spec dj_internal_tests_bitwisedom_checks[] =
 {
     { "cli",
       "a transcript of the command line, run and compared",
-      d_tests_bitwisedom_cli, 0, NULL, NULL },
+      d_tests_bitwisedom_cli, 0, NULL, NULL, __FILE__, __LINE__ },
     { "header",
       "a generated header and its self-test, compiled",
-      d_tests_bitwisedom_header, 0, NULL, NULL },
+      d_tests_bitwisedom_header, 0, NULL, NULL, __FILE__, __LINE__ },
     { "bitfield",
       "a bitfield read and written back",
-      d_tests_bitwisedom_bitfield, 0, NULL, NULL },
+      d_tests_bitwisedom_bitfield, 0, NULL, NULL, __FILE__, __LINE__ },
     { "platform",
       "a platform example, against the platform's headers",
-      d_tests_bitwisedom_platform, 0, NULL, NULL }
+      d_tests_bitwisedom_platform, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 /**

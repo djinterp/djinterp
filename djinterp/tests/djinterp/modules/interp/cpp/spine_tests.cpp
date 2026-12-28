@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/spine_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -336,31 +336,41 @@ const struct dj_test_case_spec SECTIONS[] =
       section<reader_line>,
       0,
       NULL,
-      NULL },
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "reader_argv",
       "reader: an argv read as the shell split it",
       section<reader_argv>,
       0,
       NULL,
-      NULL },
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "grammar_pipeline",
       "grammar: tokens parsed into a pipeline",
       section<grammar_pipeline>,
       0,
       NULL,
-      NULL },
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "fold_threads",
       "fold: a value threaded through a pipeline",
       section<fold_threads>,
       0,
       NULL,
-      NULL },
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "traits_hold",
       "traits: the structural traits",
       section<traits_hold>,
       0,
       NULL,
-      NULL }
+      NULL,
+      __FILE__,
+      __LINE__ }
 };
 
 // BLOCKS

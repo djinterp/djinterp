@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/djins_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./djins_tests.hpp"  // corresponding header
 
@@ -1213,22 +1213,22 @@ static const struct dj_test_case_spec d_tests_interp_djins[] =
 {
     { "interp_djins_run",
       "a djin's command: its words parsed by its define; what it came to",
-      d_tests_interp_djins_run, 0, NULL, NULL },
+      d_tests_interp_djins_run, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_parse",
       "the words a command's parse does not go on with: help, refusals",
-      d_tests_interp_djins_parse, 0, NULL, NULL },
+      d_tests_interp_djins_parse, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_trouble",
       "nothing to run, blocks not taken, failures, a status past 2",
-      d_tests_interp_djins_trouble, 0, NULL, NULL },
+      d_tests_interp_djins_trouble, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_script",
       "a set's djins as a script's commands, by their two words",
-      d_tests_interp_djins_script, 0, NULL, NULL },
+      d_tests_interp_djins_script, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_blocks",
       "blocks given to a djin's command, run through run_block",
-      d_tests_interp_djins_blocks, 0, NULL, NULL },
+      d_tests_interp_djins_blocks, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_raw",
       "raw blocks given to a djin's command, read by the set's resolver",
-      d_tests_interp_djins_raw, 0, NULL, NULL }
+      d_tests_interp_djins_raw, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_interp_djins_blocks_spec

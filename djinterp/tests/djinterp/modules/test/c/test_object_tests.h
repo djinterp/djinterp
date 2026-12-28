@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_object_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -90,25 +90,25 @@ dj_internal_tests_test_object_node_rows[] =
 {
     { "d_tests_test_object_init",
       "init and init_typed make D_TEST_OBJECT_INIT's node, and refuse NULL",
-      d_tests_test_object_init },
+      d_tests_test_object_init, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_evaluate",
       "a verdict is a status: nonzero passed, zero failed",
-      d_tests_test_object_evaluate },
+      d_tests_test_object_evaluate, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_set_status",
       "a status is kept; one outside the set is stored as error",
-      d_tests_test_object_set_status },
+      d_tests_test_object_set_status, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_setters",
       "the type and the deferred work are kept, and NULL is refused",
-      d_tests_test_object_setters },
+      d_tests_test_object_setters, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_reads",
       "the verdict, the status and deferral read back, NULL included",
-      d_tests_test_object_reads },
+      d_tests_test_object_reads, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_result_names",
       "each result has its name, anything else is unknown",
-      d_tests_test_object_result_names },
+      d_tests_test_object_result_names, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_make",
       "a leaf carries its verdict; an interior node is pending",
-      d_tests_test_object_make }
+      d_tests_test_object_make, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_object_metadata_rows
@@ -118,22 +118,22 @@ dj_internal_tests_test_object_metadata_rows[] =
 {
     { "d_tests_test_object_metadata_init",
       "init makes D_TEST_METADATA_INIT's container, and refuses NULL",
-      d_tests_test_object_metadata_init },
+      d_tests_test_object_metadata_init, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_metadata_bind",
       "storage is bound and the container empty; NULL storage needs 0",
-      d_tests_test_object_metadata_bind },
+      d_tests_test_object_metadata_bind, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_metadata_set",
       "set adds, replaces in place, fills up, and refuses what it cannot",
-      d_tests_test_object_metadata_set },
+      d_tests_test_object_metadata_set, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_metadata_get",
       "get gives a value or MISS, and contains tells a null value apart",
-      d_tests_test_object_metadata_get },
+      d_tests_test_object_metadata_get, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_metadata_rows",
       "rows are counted and given back in insertion order",
-      d_tests_test_object_metadata_rows },
+      d_tests_test_object_metadata_rows, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_object_metadata_null",
       "a NULL container reads as empty and refuses writes",
-      d_tests_test_object_metadata_null }
+      d_tests_test_object_metadata_null, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // D_INTERNAL_TESTS_TEST_OBJECT_COUNT

@@ -42,19 +42,18 @@ d_internal_tests_shard_pass(void)
     return true;
 }
 
-// D_TESTS_SHARD_TEN
-//   macro: ten passing rows, t<_n>0 to t<_n>9.
+// D_TESTS_SHARD_ROW, D_TESTS_SHARD_TEN
+//   macros: a passing row named _name, at its place; and ten of them, t<_n>0
+// to t<_n>9.
+#define D_TESTS_SHARD_ROW(_name)                                              \
+    { _name, "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL,          \
+      __FILE__, __LINE__ }
 #define D_TESTS_SHARD_TEN(_n)                                                 \
-    { "t" #_n "0", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "1", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "2", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "3", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "4", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "5", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "6", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "7", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "8", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL },  \
-    { "t" #_n "9", "passes", &d_internal_tests_shard_pass, 0u, NULL, NULL }
+    D_TESTS_SHARD_ROW("t" #_n "0"), D_TESTS_SHARD_ROW("t" #_n "1"),           \
+    D_TESTS_SHARD_ROW("t" #_n "2"), D_TESTS_SHARD_ROW("t" #_n "3"),           \
+    D_TESTS_SHARD_ROW("t" #_n "4"), D_TESTS_SHARD_ROW("t" #_n "5"),           \
+    D_TESTS_SHARD_ROW("t" #_n "6"), D_TESTS_SHARD_ROW("t" #_n "7"),           \
+    D_TESTS_SHARD_ROW("t" #_n "8"), D_TESTS_SHARD_ROW("t" #_n "9")
 
 // thirty passes, in two blocks
 static const struct dj_test_case_spec
@@ -85,12 +84,12 @@ dj_internal_tests_shard_module =
     NULL, NULL
 };
 
-// one test with a name JSON must escape, and tags
+// one test with a name JSON must escape, tags, and a place given by hand
 static const struct dj_test_case_spec
 dj_internal_tests_shard_json_rows[] =
 {
     { "q\"uote", "a \\ back\tslash", &d_internal_tests_shard_pass, 250u,
-      "fast slow,fast", NULL }
+      "fast slow,fast", NULL, "rows\\here.c", 7u }
 };
 
 static const struct dj_test_block_spec
@@ -643,8 +642,9 @@ d_tests_test_suite_shard_json
   - one document: its first line, a test a line with a comma after each but
     the last, and its last line
   - a test's object: its path, module, block, name, descriptor, tags (its
-    own and its block's, each once), limit, and a null file and line;
-    quotes, backslashes and control characters escaped
+    own and its block's, each once), limit, and its place, the file and line
+    its row gives; quotes, backslashes and control characters escaped
+  - a row a macro writes has its place: this file, and a line
   - a shard's JSON list holds its own tests only; a list of none is a
     document still
 */
@@ -683,8 +683,8 @@ d_tests_test_suite_shard_json(void)
                           "\"json\", \"block\": \"j\", \"name\": "
                           "\"q\\\"uote\", \"descriptor\": \"a \\\\ back"
                           "\\u0009slash\", \"tags\": [\"net\", \"fast\", "
-                          "\"slow\"], \"timeout_ms\": 250, \"file\": null, "
-                          "\"line\": null}\n"
+                          "\"slow\"], \"timeout_ms\": 250, \"file\": "
+                          "\"rows\\\\here.c\", \"line\": 7}\n"
                           D_TEST_SUITE_LIST_JSON_TAIL "\n") == 0);
     free(text);
 
@@ -703,6 +703,9 @@ d_tests_test_suite_shard_json(void)
                                       &code);
     D_TEST_REQUIRE(code == D_TEST_SUITE_EXIT_PASSED);
     D_TEST_REQUIRE(d_internal_tests_shard_count(text, "{\"path\"") == 10u);
+    D_TEST_REQUIRE(d_internal_tests_shard_count(
+                       text,
+                       "test_suite_tests_shard.c\", \"line\": ") == 10u);
     D_TEST_REQUIRE(d_internal_tests_shard_count(text, "},\n") == 9u);
     D_TEST_REQUIRE(d_internal_tests_shard_count(text, "}\n]}\n") == 1u);
     D_TEST_REQUIRE(d_tests_test_suite_contains(text, "\"split/a/t10\""));

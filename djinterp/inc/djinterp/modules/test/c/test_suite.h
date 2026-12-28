@@ -807,7 +807,8 @@ struct dj_ostream;
 
 // 1.19.6
 // D_TEST_SUITE_LIST_JSON
-//   constant: a list is one JSON document, a test a line (3.18).
+//   constant: a list is one JSON document, a test a line, with its place
+// (3.18).
 #define D_TEST_SUITE_LIST_JSON       1
 
 // 1.19.7
@@ -892,6 +893,11 @@ typedef bool (*fn_test_case)(void);
 //   A test row then takes the table it runs for (test_each.h):
 // D_TEST_CASE gives NULL, a test run once, and D_TEST_CASE_EACH the
 // source's address; a row written by hand gives NULL, or the source's.
+//   Last, a row takes its place, the file and line it is written at, which
+// a JSON list names for a tool to show it by (3.18): every row macro gives
+// __FILE__ and __LINE__, and a registered test (test_register.h) its
+// function's; a row written by hand gives __FILE__ and __LINE__ too, or
+// NULL and 0 for none.
 struct dj_test_case_spec
 {
     const char*                name;
@@ -900,6 +906,8 @@ struct dj_test_case_spec
     unsigned long              timeout_ms;  // its own time limit; 0 the run's
     const char*                tags;        // its tags (test_marks.h)
     const struct dj_test_each* each;        // its cases (test_each.h)
+    const char*                file;        // the file it is written in
+    unsigned long              line;        // its line there; 0 not known
 };
 
 // 2.3.3
@@ -2799,8 +2807,10 @@ d_test_watch_free(
 //   A list (--list) names the shard's tests only. As JSON (--list=json) it is
 // one document, D_TEST_SUITE_LIST_JSON_HEAD, then a line a test, each the
 // object d_test_list_json makes and all but the last ending with a comma,
-// then D_TEST_SUITE_LIST_JSON_TAIL. The filter's pattern path:PATH picks the
-// test whose path is PATH exactly, so a tool can run one test it listed.
+// then D_TEST_SUITE_LIST_JSON_TAIL; each test's object names its place, the
+// file and line its row gives (2.3.2), for an IDE or CTest to show it by. The
+// filter's pattern path:PATH picks the test whose path is PATH exactly, so a
+// tool can run one test it listed.
 // Both faces' runners call the functions below.
 
 /**
@@ -3199,19 +3209,21 @@ d_test_list_json(
 // 4.3.1
 // D_TEST_CASE
 //   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0, NULL,
-// NULL }, so a row's name is always its function's, its time limit the
-// run's, and it has no tags and runs once. C's dj_test_case_spec and C++'s
-// DTestSpec (test_defaults.hpp) have the same six fields in the same order,
-// so it writes a row of either; a C++ table reaches it by including this
+// NULL, __FILE__, __LINE__ }, so a row's name is always its function's, its
+// time limit the run's, it has no tags and runs once, and its place is where
+// it is written. C's dj_test_case_spec and C++'s DTestSpec
+// (test_defaults.hpp) begin with the same eight fields in the same order, so
+// it writes a row of either; a C++ table reaches it by including this
 // header.
 #define D_TEST_CASE(_fn, _descriptor)                                         \
-    { #_fn, (_descriptor), &_fn, 0u, NULL, NULL }
+    { #_fn, (_descriptor), &_fn, 0u, NULL, NULL, __FILE__, __LINE__ }
 
 // 4.3.2
 // D_TEST_CASE_TIMEOUT
 //   macro: D_TEST_CASE with the test's own time limit, in milliseconds.
 #define D_TEST_CASE_TIMEOUT(_fn, _descriptor, _timeout_ms)                    \
-    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms), NULL, NULL }
+    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms), NULL, NULL,     \
+      __FILE__, __LINE__ }
 
 // 4.4    Endings
 //------------------------------------------------------------------------------

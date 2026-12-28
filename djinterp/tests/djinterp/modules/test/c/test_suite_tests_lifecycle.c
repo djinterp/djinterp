@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_lifecycle.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -1165,7 +1165,8 @@ d_tests_test_suite_life_junit(void)
         D_TEST_CASE(d_internal_tests_test_suite_life_fail, "fails"),
         D_TEST_CASE(d_internal_tests_test_suite_life_skip, "skips"),
         { "a<b & \"c\"", "escaped",
-          d_internal_tests_test_suite_life_odd_name, 0u, NULL, NULL }
+          d_internal_tests_test_suite_life_odd_name, 0u, NULL, NULL,
+          __FILE__, __LINE__ }
     };
     static const struct dj_test_block_spec blocks[] =
     {

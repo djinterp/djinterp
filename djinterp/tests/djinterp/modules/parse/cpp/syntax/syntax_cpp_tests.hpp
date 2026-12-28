@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/syntax/syntax_cpp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_PARSE_SYNTAX_CPP_TESTS_HPP
@@ -88,10 +88,10 @@ static const struct dj_test_case_spec d_tests_parse_syntax_cpp_linkage[] =
 {
     { "d_tests_syntax_cpp_names",
       "the kinds' and statements' spellings, from C++",
-      d_tests_syntax_cpp_names, 0, NULL, NULL },
+      d_tests_syntax_cpp_names, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_syntax_cpp_items",
       "items built, with and without options, and freed, from C++",
-      d_tests_syntax_cpp_items, 0, NULL, NULL }
+      d_tests_syntax_cpp_items, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_syntax_cpp_blocks

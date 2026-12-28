@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_PARSE_EXPR_FACE_TESTS_HPP
@@ -229,28 +229,28 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_face[] =
 {
     { "d_tests_face_term_storage",
       "a term on the heap, and in the caller's storage until it is full",
-      d_tests_face_term_storage, 0, NULL, NULL },
+      d_tests_face_term_storage, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_term_copies",
       "copies are deep and equal; a move leaves the source empty",
-      d_tests_face_term_copies, 0, NULL, NULL },
+      d_tests_face_term_copies, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_signature_building",
       "each form defined, refusals noted, sealed and found",
-      d_tests_face_signature_building, 0, NULL, NULL },
+      d_tests_face_signature_building, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_sources",
       "functor, callable, array and vector sources; a throw stops a parse",
-      d_tests_face_sources, 0, NULL, NULL },
+      d_tests_face_sources, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_diagnostics",
       "copied with their messages and facts, or left in the caller's sink",
-      d_tests_face_diagnostics, 0, NULL, NULL },
+      d_tests_face_diagnostics, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_render",
       "into a string, through a writer and an atom writer; a throw fails",
-      d_tests_face_render, 0, NULL, NULL },
+      d_tests_face_render, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_fold",
       "values of any type, a shared node once, holes, a throw unwinds",
-      d_tests_face_fold, 0, NULL, NULL },
+      d_tests_face_fold, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_walk",
       "depth first, skipped and stopped, parents given",
-      d_tests_face_walk, 0, NULL, NULL }
+      d_tests_face_walk, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_expr_face_parity
@@ -259,25 +259,25 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_parity[] =
 {
     { "d_tests_face_parity_signature",
       "the language built both ways holds the same rows",
-      d_tests_face_parity_signature, 0, NULL, NULL },
+      d_tests_face_parity_signature, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_built",
       "terms built and copied both ways are the same, node for node",
-      d_tests_face_parity_built, 0, NULL, NULL },
+      d_tests_face_parity_built, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_parse",
       "each text: the same term, result and diagnostics",
-      d_tests_face_parity_parse, 0, NULL, NULL },
+      d_tests_face_parity_parse, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_options",
       "the same with the error allowance, the order and the guard set",
-      d_tests_face_parity_options, 0, NULL, NULL },
+      d_tests_face_parity_options, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_render",
       "the same text, plain, kept groups and compact",
-      d_tests_face_parity_render, 0, NULL, NULL },
+      d_tests_face_parity_render, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_fold",
       "the same value at each root, from the same nodes",
-      d_tests_face_parity_fold, 0, NULL, NULL },
+      d_tests_face_parity_fold, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_walk",
       "the same visits, plain, skipped and stopped; the same digest",
-      d_tests_face_parity_walk, 0, NULL, NULL }
+      d_tests_face_parity_walk, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_expr_face_bridge
@@ -286,19 +286,19 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_bridge[] =
 {
     { "d_tests_face_bridge_to",
       "a parsed term as v1's, the same shape as the face's fold",
-      d_tests_face_bridge_to, 0, NULL, NULL },
+      d_tests_face_bridge_to, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_bridge_shares",
       "a chain's shared operand shared in v1's term too",
-      d_tests_face_bridge_shares, 0, NULL, NULL },
+      d_tests_face_bridge_shares, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_bridge_refusals",
       "holes refused unless asked for; a root that is no node",
-      d_tests_face_bridge_refusals, 0, NULL, NULL },
+      d_tests_face_bridge_refusals, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_bridge_from",
       "a v1 table defined in a v2 signature, which parses by it",
-      d_tests_face_bridge_from, 0, NULL, NULL },
+      d_tests_face_bridge_from, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_bridge_annotated",
       "v1's annotated term deduced, its results keeping the type",
-      d_tests_face_bridge_annotated, 0, NULL, NULL }
+      d_tests_face_bridge_annotated, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_expr_face_blocks

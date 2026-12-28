@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_io_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./cli_io_tests.h"  // corresponding header
 // std
@@ -1145,28 +1145,28 @@ const struct dj_test_case_spec dj_tests_cli_io[] =
 {
     { "cli_io_streams",
       "the standard streams' names, the two sinks, no terminal",
-      d_tests_cli_io_streams, 0, NULL, NULL },
+      d_tests_cli_io_streams, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_colour",
       "colour's modes, and what refuses auto",
-      d_tests_cli_io_colour, 0, NULL, NULL },
+      d_tests_cli_io_colour, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_columns",
       "COLUMNS off a terminal, the terminal's width on one",
-      d_tests_cli_io_columns, 0, NULL, NULL },
+      d_tests_cli_io_columns, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_reading",
       "files read byte for byte; missing ones refused",
-      d_tests_cli_io_reading, 0, NULL, NULL },
+      d_tests_cli_io_reading, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_writing",
       "files written, POSIX modes and links kept",
-      d_tests_cli_io_writing, 0, NULL, NULL },
+      d_tests_cli_io_writing, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_special",
       "a device and a FIFO written to, not replaced",
-      d_tests_cli_io_special, 0, NULL, NULL },
+      d_tests_cli_io_special, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_standard",
       "`-` as standard input and output, bytes as they are",
-      d_tests_cli_io_standard, 0, NULL, NULL },
+      d_tests_cli_io_standard, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_nulls",
       "EINVAL for every pointer not given",
-      d_tests_cli_io_nulls, 0, NULL, NULL }
+      d_tests_cli_io_nulls, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_io_block

@@ -18,7 +18,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_desc_of.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <cstddef>  // NULL
@@ -226,7 +226,8 @@ d_tests_dtest()
 
     // every field given, the hooks none and the time limit the run's
     static const struct dj_test_case_spec   cases[] =
-        { { "d_tests_pass", "#1: it passes", d_tests_pass, 0ul, NULL, NULL } };
+        { { "d_tests_pass", "#1: it passes", d_tests_pass, 0ul, NULL, NULL,
+        __FILE__, __LINE__ } };
     static const struct dj_test_block_spec  blocks[] =
         { { "only", "the one block", cases, 1u, NULL, NULL, NULL, NULL,
         NULL } };

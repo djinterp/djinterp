@@ -929,7 +929,8 @@ using DTestHook = std::function<bool()>;
 // Lowered to a unit_test node wrapping a test_fn leaf. In all three specs the
 // names default to "" and DTestSpec's fn to nullptr, so a spec declared
 // without braces is empty rather than indeterminate. The C face's
-// D_TEST_CASE and D_TEST_CASE_TIMEOUT make its rows too.
+// D_TEST_CASE and D_TEST_CASE_TIMEOUT make its rows too, its place, the file
+// and line it is written at, with them (c/test_suite.h, 2.3.2).
 struct DTestSpec
 {
     const char*         name       = "";       // its name
@@ -938,6 +939,8 @@ struct DTestSpec
     unsigned long       timeout_ms = 0;        // its own limit; 0 the run's
     const char*         tags       = nullptr;  // its tags (c/test_marks.h)
     const dj_test_each* each       = nullptr;  // its cases (c/test_each.h)
+    const char*         file       = nullptr;  // the file it is written in
+    unsigned long       line       = 0;        // its line there; 0 not known
     std::size_t         each_index =           // the case a test a case
         static_cast<std::size_t>(-1);          // runs; -1 for every case
 };
@@ -11707,8 +11710,8 @@ NS_INTERNAL
                                             _test.descriptor,
                                             _tags.c_str(),
                                             _test.timeout_ms,
-                                            nullptr,
-                                            0u);
+                                            _test.file,
+                                            _test.line);
 
         // no memory for its object
         if (json == nullptr)
@@ -13590,6 +13593,9 @@ run_registered(
         test.timeout_ms = r->timeout_ms;
         test.tags       = r->tags;
         test.each       = r->each;
+        test.file       = r->file;
+        test.line       = (r->line > 0) ? static_cast<unsigned long>(r->line)
+                                        : 0u;
         modules.back().blocks.back().tests.push_back(test);
     }
 

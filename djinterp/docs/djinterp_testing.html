@@ -3723,14 +3723,48 @@ document, a test a line:</p>
 <p>Each test's object holds its path, module, block and name (a case's,
 <code>name[case]</code>), its descriptor, its tags (its own, its
 block's and its module's, each once), its own time limit (0 for the
-run's), and the file and line it is written at, <code>null</code> where
-they are not known. The filter's pattern <code>path:PATH</code> picks the
+run's), and its place, the file and line it is written at:
+<code>__FILE__</code> and <code>__LINE__</code> where a row macro writes
+the row (<code>D_TEST_CASE</code> and its kin), the function's where
+<code>D_TEST</code> registers the test, and <code>null</code> where a row
+written by hand gives none. The case spec ends with the place, its
+<code>file</code> and <code>line</code>, in both faces
+(<code>dj_test_case_spec</code>, <code>DTestSpec</code>); a row written by
+hand gives <code>__FILE__, __LINE__</code>, or <code>NULL, 0</code>.
+The filter's pattern <code>path:PATH</code> picks the
 test whose path is <code>PATH</code> exactly, where a plain pattern picks
 every test it is a part of, so a tool runs the one test it listed. A
 shard's list names its own tests only. Each setting is a flag, a knob
 (<code>D_CFG_TEST_SHARD</code>, <code>_SHARD_BY</code>,
 <code>_SHARD_ENV</code>, <code>_LIST_FORMAT</code>), an option and a djin
 row.</p>
+<p><strong>CTest.</strong> <code>dtest_discover_tests</code>, in
+<code>build/cmake/djinterp/dtest_discover.cmake</code>, which
+<code>test.cmake</code> includes, makes each test a program lists a CTest
+test of its own, as CMake's <code>gtest_discover_tests</code> makes
+GoogleTest's. Once the program is built it is listed as JSON, and each test
+runs the program with <code>--filter=path:PATH</code>: named its path, after
+<code>PREFIX</code>; labelled with its tags; skipped where DTest skips it;
+and placed, where the list knows its file and line, by the property
+<code>DEF_SOURCE_LINE</code>, <code>FILE:LINE</code>, which CMake's
+<code>gtest_discover_tests</code> sets for an IDE to go to a test's source.
+The program reads DTest's flags, as a <code>main</code> does that passes its
+arguments to <code>d_test_run_modules</code> or the C++ face's
+<code>run_registered</code>, or that <code>D_TEST_MAIN</code> or
+<code>D_TEST_CPP_MAIN</code> writes.</p>
+<pre><code>dtest_discover_tests(my_tests PREFIX &quot;my_tests/&quot;
+                     EXTRA_ARGS --color=never)
+
+ctest -R parse/edges    # the tests of one block
+ctest -L fast           # the tests tagged fast</code></pre>
+<p>It takes <code>EXTRA_ARGS</code> for every run of the program, the
+list's too, <code>WORKING_DIRECTORY</code>, <code>PROPERTIES</code> for
+every test, and <code>DISCOVERY_TIMEOUT</code>, 30 seconds by default.
+A program whose code opens its tests (an imperative suite) runs them,
+quietly, to list them, as <code>--list</code> does.
+Until the program is first built, CTest has one test,
+<code>my_tests_NOT_BUILT</code> (the target's name and
+<code>_NOT_BUILT</code>), which fails.</p>
 <p><strong>The C++ face.</strong> The same flags fill
 <code>DTestOption::shard</code>, <code>shard_by</code>,
 <code>shard_env</code> and <code>list_format</code>, read by
@@ -4109,7 +4143,11 @@ Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25:
 <code>--list=FORMAT</code>, the filter's pattern <code>path:PATH</code>,
 and <code>D_CFG_TEST_SHARD</code>, <code>_SHARD_BY</code>,
 <code>_SHARD_ENV</code> and <code>_LIST_FORMAT</code>; and
-<code>scripts/dtest/dtest_state_merge.py</code>.</p>
+<code>scripts/dtest/dtest_state_merge.py</code>.
+Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25:
+<code>dj_test_case_spec</code>'s <code>file</code> and
+<code>line</code>, which every row macro fills and a registered test takes
+from its function.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -4217,7 +4255,9 @@ Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25: the
 options <code>shard</code>, <code>shard_by</code>, <code>shard_env</code>
 and <code>list_format</code>, and <code>run_shard</code>,
 <code>run_shard_by</code>, <code>run_shard_env</code> and
-<code>run_list_format</code>.</p>
+<code>run_list_format</code>; and <code>DTestSpec</code>'s
+<code>file</code> and <code>line</code>, before its
+<code>each_index</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

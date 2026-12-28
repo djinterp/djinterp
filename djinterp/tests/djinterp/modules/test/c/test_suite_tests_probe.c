@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_probe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -126,16 +126,22 @@ dj_internal_tests_probe_rows[] =
     D_TEST_CASE_TAGS(d_internal_tests_probe_body, "it holds",
                      "requires:d_tests_probe_here"),
     { "d_internal_tests_probe_gone_tag", "it does not",
-      d_internal_tests_probe_body, 0u, "requires:d_tests_probe_gone", NULL },
+      d_internal_tests_probe_body, 0u, "requires:d_tests_probe_gone", NULL,
+      __FILE__, __LINE__ },
     { "d_internal_tests_probe_not_gone", "it does not, as asked",
       d_internal_tests_probe_body, 0u, "fast requires:!d_tests_probe_gone",
-      NULL },
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "d_internal_tests_probe_not_here", "it holds, asked not to",
       d_internal_tests_probe_body, 0u, "requires:!d_tests_probe_here",
-      NULL },
+      NULL,
+      __FILE__,
+      __LINE__ },
     D_TEST_CASE(d_internal_tests_probe_asked, "asked in its body"),
     { "d_internal_tests_probe_typo", "a name no probe has",
-      d_internal_tests_probe_body, 0u, "requires:d_tests_probe_typo", NULL }
+      d_internal_tests_probe_body, 0u, "requires:d_tests_probe_typo", NULL,
+      __FILE__, __LINE__ }
 };
 
 static const struct dj_test_case_spec

@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_sweep_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./cli_sweep_tests.h"  // corresponding header
 // std
@@ -3794,20 +3794,20 @@ const struct dj_test_case_spec dj_tests_cli_sweep[] =
 {
     { "cli_sweep_making",
       "every fixture made and released",
-      d_tests_cli_sweep_making, 0, NULL, NULL },
+      d_tests_cli_sweep_making, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_sweep_endings",
       "each ending's line",
-      d_tests_cli_sweep_endings, 0, NULL, NULL },
+      d_tests_cli_sweep_endings, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_sweep_work",
       "each command's work",
-      d_tests_cli_sweep_work, 0, NULL, NULL },
+      d_tests_cli_sweep_work, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_sweep_files",
       "files read and written",
-      d_tests_cli_sweep_files, 0, NULL, NULL },
+      d_tests_cli_sweep_files, 0, NULL, NULL, __FILE__, __LINE__ },
 #if (D_INTERNAL_CLI_PLUGINS == 1)
     { "cli_sweep_plugins",
       "modules found, loaded and run",
-      d_tests_cli_sweep_plugins, 0, NULL, NULL }
+      d_tests_cli_sweep_plugins, 0, NULL, NULL, __FILE__, __LINE__ }
 #endif
 };
 

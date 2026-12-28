@@ -12934,8 +12934,8 @@ d_internal_test_suite_list_name(
                                         _test->descriptor,
                                         _tags,
                                         _test->timeout_ms,
-                                        NULL,
-                                        0u);
+                                        _test->file,
+                                        _test->line);
 
     // no memory for its object
     if (!json)
@@ -20255,6 +20255,9 @@ d_internal_test_tree_make(
         _tree->cases[i].timeout_ms = r->timeout_ms;
         _tree->cases[i].tags       = r->tags;
         _tree->cases[i].each       = r->each;
+        _tree->cases[i].file       = r->file;
+        _tree->cases[i].line       = (r->line > 0) ? (unsigned long)r->line
+                                                   : 0u;
         _tree->blocks[b - 1u].count++;
     }
 

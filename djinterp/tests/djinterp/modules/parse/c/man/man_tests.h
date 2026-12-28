@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -384,13 +384,13 @@ static const struct dj_test_case_spec dj_internal_tests_man_help_rows[] =
 {
     { "d_tests_man_help_reads",
       "djinterp's descriptions read, their version 1.0",
-      d_tests_man_help_reads, 0, NULL, NULL },
+      d_tests_man_help_reads, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_help_format",
       "no format, another, a major and a minor newer, each refused",
-      d_tests_man_help_format, 0, NULL, NULL },
+      d_tests_man_help_format, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_help_shape",
       "a member of the wrong type, or one that must be there and is not",
-      d_tests_man_help_shape, 0, NULL, NULL }
+      d_tests_man_help_shape, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_man_spans_rows
@@ -399,16 +399,16 @@ static const struct dj_test_case_spec dj_internal_tests_man_spans_rows[] =
 {
     { "d_tests_man_spans_forms",
       "each kind told by its form, and plain where it has none",
-      d_tests_man_spans_forms, 0, NULL, NULL },
+      d_tests_man_spans_forms, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_spans_marks",
       "each kind told by its mark, and a mark of no kind refused",
-      d_tests_man_spans_marks, 0, NULL, NULL },
+      d_tests_man_spans_marks, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_spans_modes",
       "off, and options alone, against forms and markup",
-      d_tests_man_spans_modes, 0, NULL, NULL },
+      d_tests_man_spans_modes, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_spans_errors",
       "a name unknown, a value not taken, and a name near a known one",
-      d_tests_man_spans_errors, 0, NULL, NULL }
+      d_tests_man_spans_errors, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_man_prose_rows
@@ -417,13 +417,13 @@ static const struct dj_test_case_spec dj_internal_tests_man_prose_rows[] =
 {
     { "d_tests_man_prose_sample",
       "djinterp's prose read with nothing said, each kind in place",
-      d_tests_man_prose_sample, 0, NULL, NULL },
+      d_tests_man_prose_sample, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_prose_refused",
       "each construct mdoc cannot hold, refused at its place",
-      d_tests_man_prose_refused, 0, NULL, NULL },
+      d_tests_man_prose_refused, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_prose_sections",
       "text before the first heading, and a section the page makes",
-      d_tests_man_prose_sections, 0, NULL, NULL }
+      d_tests_man_prose_sections, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_man_page_rows
@@ -432,13 +432,13 @@ static const struct dj_test_case_spec dj_internal_tests_man_page_rows[] =
 {
     { "d_tests_man_page_sections",
       "the sections made and the prose's, in mdoc(7)'s order",
-      d_tests_man_page_sections, 0, NULL, NULL },
+      d_tests_man_page_sections, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_page_synopsis",
       "a line for the command and for each below it, their parts",
-      d_tests_man_page_synopsis, 0, NULL, NULL },
+      d_tests_man_page_synopsis, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_page_head",
       "the page's name, line, section, date and system line",
-      d_tests_man_page_head, 0, NULL, NULL }
+      d_tests_man_page_head, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_man_write_rows
@@ -447,19 +447,19 @@ static const struct dj_test_case_spec dj_internal_tests_man_write_rows[] =
 {
     { "d_tests_man_write_golden",
       "djinterp's page in each form, as written once and checked",
-      d_tests_man_write_golden, 0, NULL, NULL },
+      d_tests_man_write_golden, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_write_escapes",
       "roff's and CommonMark's escapes, each where it is needed",
-      d_tests_man_write_escapes, 0, NULL, NULL },
+      d_tests_man_write_escapes, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_write_brackets",
       "a bracket that is an option's own, and one before its value",
-      d_tests_man_write_brackets, 0, NULL, NULL },
+      d_tests_man_write_brackets, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_write_lines",
       "no line past 80 columns where its words let it, none ending blank",
-      d_tests_man_write_lines, 0, NULL, NULL },
+      d_tests_man_write_lines, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_write_refused",
       "an output that refuses, and a form there is not",
-      d_tests_man_write_refused, 0, NULL, NULL }
+      d_tests_man_write_refused, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_man_mdoc_rows
@@ -468,16 +468,16 @@ static const struct dj_test_case_spec dj_internal_tests_man_mdoc_rows[] =
 {
     { "d_tests_man_mdoc_hand",
       "a hand-written page read, its mdoc kept as written",
-      d_tests_man_mdoc_hand, 0, NULL, NULL },
+      d_tests_man_mdoc_hand, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_mdoc_synopsis",
       "its synopsis lines: options, values, brackets and repeats",
-      d_tests_man_mdoc_synopsis, 0, NULL, NULL },
+      d_tests_man_mdoc_synopsis, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_mdoc_round_trip",
       "djinterp's page read back from its mdoc to the model it was",
-      d_tests_man_mdoc_round_trip, 0, NULL, NULL },
+      d_tests_man_mdoc_round_trip, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_man_mdoc_unread",
       "a page the mdoc reader stops at, said and not built",
-      d_tests_man_mdoc_unread, 0, NULL, NULL }
+      d_tests_man_mdoc_unread, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // D_TESTS_MAN_BLOCK

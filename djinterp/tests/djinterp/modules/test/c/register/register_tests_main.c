@@ -15,12 +15,12 @@
 * path:      /tests/djinterp/modules/test/c/register/register_tests_main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <stdio.h>   // fprintf, snprintf, remove
 #include <stdlib.h>  // free
-#include <string.h>  // strcmp
+#include <string.h>  // strcmp, strstr
 // djinterp
 #include "./register_tests.h"  // d_tests_register_log
 
@@ -70,7 +70,8 @@ d_internal_tests_register_extra(void)
 static struct dj_test_registration dj_internal_tests_register_extra =
 {
     "\"zz_extra\"", "hand", "twice", "handed over twice, run once",
-    &d_internal_tests_register_extra, 0u, "register_tests_main.c", 1, NULL
+    &d_internal_tests_register_extra, 0u, "register_tests_main.c", 1, NULL,
+    NULL, NULL
 };
 
 /**
@@ -259,6 +260,7 @@ main(
     char              filter[]     = "--filter=registered/alpha";
     char              delta[]      = "--filter=*/delta/*";
     char              list[]       = "--list";
+    char              json[]       = "--list=json";
     char              none[]       = "--output=none";
     char*             argv[4]      = { NULL, NULL, NULL, NULL };
 
@@ -312,6 +314,20 @@ main(
                 expected);
     }
 
+    free(listed);
+    (void)remove(path);
+
+    // the list as JSON: each registered test at its function's place
+    argv[1] = json;
+    argv[2] = output;
+    D_INTERNAL_TESTS_REGISTER_CHECK(D_TEST_RUN_REGISTERED(3, argv) == 0);
+    listed = d_internal_tests_register_read(path);
+    D_INTERNAL_TESTS_REGISTER_CHECK(
+        (listed != NULL)                                                &&
+        (strstr(listed, "\"name\": \"a_one\"") != NULL)                 &&
+        (strstr(listed, "register_tests_a.c\", \"line\": ") != NULL)    &&
+        (strstr(listed, "register_tests_c.cpp\", \"line\": ") != NULL)  &&
+        (strstr(listed, "\"line\": null") == NULL) );
     free(listed);
     (void)remove(path);
 

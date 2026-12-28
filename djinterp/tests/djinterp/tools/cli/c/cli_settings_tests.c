@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_settings_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./cli_settings_tests.h"  // corresponding header
 // std
@@ -2040,34 +2040,34 @@ const struct dj_test_case_spec dj_tests_cli_settings[] =
 {
     { "cli_settings_taken",
       "settings taken from the command line, either side",
-      d_tests_cli_settings_taken, 0, NULL, NULL },
+      d_tests_cli_settings_taken, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_refused",
       "unknown names, bad values and bad --set refused",
-      d_tests_cli_settings_refused, 0, NULL, NULL },
+      d_tests_cli_settings_refused, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_file",
       "the user's file binds; its failures said by line",
-      d_tests_cli_settings_file, 0, NULL, NULL },
+      d_tests_cli_settings_file, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_environment",
       "the environment binds; the command line wins",
-      d_tests_cli_settings_environment, 0, NULL, NULL },
+      d_tests_cli_settings_environment, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_shared",
       "what the shared file and environment are said for",
-      d_tests_cli_settings_shared, 0, NULL, NULL },
+      d_tests_cli_settings_shared, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_sections",
       "the user's file in sections, and read as one part",
-      d_tests_cli_settings_sections, 0, NULL, NULL },
+      d_tests_cli_settings_sections, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_unknown_djin",
       "an unknown djin told by reason and by lookup",
-      d_tests_cli_settings_unknown_djin, 0, NULL, NULL },
+      d_tests_cli_settings_unknown_djin, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_reads",
       "each setting's knob, the program's say, the sources",
-      d_tests_cli_settings_reads, 0, NULL, NULL },
+      d_tests_cli_settings_reads, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_privileged",
       "a privileged run: the caller's sources refused, or trusted",
-      d_tests_cli_settings_privileged, 0, NULL, NULL },
+      d_tests_cli_settings_privileged, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_hooked",
       "settings as the parser reads them, through its hook",
-      d_tests_cli_settings_hooked, 0, NULL, NULL }
+      d_tests_cli_settings_hooked, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_settings_block
@@ -2091,7 +2091,7 @@ const struct dj_test_block_spec dj_tests_cli_settings_block =
 // run's cannot be let go of: the suite has no sections; a table holds one
 // entry, never run
 const struct dj_test_case_spec dj_tests_cli_settings[1] =
-    { { NULL, NULL, NULL, 0, NULL, NULL } };
+    { { NULL, NULL, NULL, 0, NULL, NULL, __FILE__, __LINE__ } };
 
 // dj_tests_cli_settings_block
 //   constant: dj_tests_cli_settings as a block of the C face's spec form:

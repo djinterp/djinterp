@@ -2918,33 +2918,33 @@ const struct dj_test_case_spec dj_tests_cli_plugin[] =
 {
     { "cli_plugin_executable",
       "the runner's own file, by absolute path",
-      d_tests_cli_plugin_executable, 0, NULL, NULL },
+      d_tests_cli_plugin_executable, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_finding",
       "modules found by the list and by the program's file",
-      d_tests_cli_plugin_finding, 0, NULL, NULL },
+      d_tests_cli_plugin_finding, 0, NULL, NULL, __FILE__, __LINE__ },
 #if (D_INTERNAL_CLI_PLUGINS == 1)
     { "cli_plugin_loading",
       "probes taken and refused, with the system's words",
-      d_tests_cli_plugin_loading, 0, NULL, NULL },
+      d_tests_cli_plugin_loading, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_running",
       "modules run through the host, and refused",
-      d_tests_cli_plugin_running, 0, NULL, NULL },
+      d_tests_cli_plugin_running, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_kit",
       "a kit module's work, notes, help, failures and version",
-      d_tests_cli_plugin_kit, 0, NULL, NULL },
+      d_tests_cli_plugin_kit, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_settings",
       "the versions a program takes, and where it looks",
-      d_tests_cli_plugin_settings, 0, NULL, NULL },
+      d_tests_cli_plugin_settings, 0, NULL, NULL, __FILE__, __LINE__ },
 #endif
     { "cli_plugin_version",
       "the host's --version, plain and verbose",
-      d_tests_cli_plugin_version, 0, NULL, NULL },
+      d_tests_cli_plugin_version, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_module_side",
       "a module's program under its host's verbosity",
-      d_tests_cli_plugin_module_side, 0, NULL, NULL },
+      d_tests_cli_plugin_module_side, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_nulls",
       "every pointer not given",
-      d_tests_cli_plugin_nulls, 0, NULL, NULL }
+      d_tests_cli_plugin_nulls, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_plugin_block

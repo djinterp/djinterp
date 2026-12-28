@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -77,10 +77,10 @@ dj_internal_tests_test_common_value_rows[] =
 {
     { "d_tests_test_common_status_values",
       "the five statuses are 0 to 4, dense, and both notations agree",
-      d_tests_test_common_status_values },
+      d_tests_test_common_status_values, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_common_identifier_types",
       "the three types have the signedness and widths their knobs require",
-      d_tests_test_common_identifier_types }
+      d_tests_test_common_identifier_types, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_common_operation_rows
@@ -90,19 +90,19 @@ dj_internal_tests_test_common_operation_rows[] =
 {
     { "d_tests_test_common_is_valid",
       "only 0 to 4 are statuses, at any width the caller holds",
-      d_tests_test_common_is_valid },
+      d_tests_test_common_is_valid, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_common_or_error",
       "a status passes through, anything else becomes error",
-      d_tests_test_common_or_error },
+      d_tests_test_common_or_error, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_common_is_terminal",
       "every status but pending is an outcome",
-      d_tests_test_common_is_terminal },
+      d_tests_test_common_is_terminal, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_common_name",
       "each status has its own name, anything else is unknown",
-      d_tests_test_common_name },
+      d_tests_test_common_name, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_common_worse_of",
       "error > failed > skipped > pending > passed, and invalid is error",
-      d_tests_test_common_worse_of }
+      d_tests_test_common_worse_of, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_common_blocks

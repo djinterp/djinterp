@@ -15,6 +15,8 @@
 #   djinterp_c_test_sync: test.sync's C face, the managed threads and the
 # runs on them, over c/sync. A library of its own, so a suite that never
 # starts a thread links no thread library through DTest.
+#   dtest_discover_tests (dtest_discover.cmake): a DTest program's tests,
+# each a CTest test of its own, for a CMakeLists that asks for them.
 #   djinterp_c_test_output: test.output's C face, the report model, the
 # runner's builder and the documents it writes: the content, the page design,
 # the PDF, the layout tree, the packaging and the layout's own test module,
@@ -23,6 +25,7 @@
 # =============================================================================
 
 include("${CMAKE_CURRENT_LIST_DIR}/test_sources.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/dtest_discover.cmake")
 
 djinterp_add_library(djinterp_c_test
     SOURCES

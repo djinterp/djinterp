@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/c/test_event_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -103,13 +103,13 @@ dj_internal_tests_test_event_record_rows[] =
 {
     { "d_tests_test_event_make",
       "a record holds the id, status, message and context it was made with",
-      d_tests_test_event_make },
+      d_tests_test_event_make, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_make_coerces",
       "a status outside the set is stored as error",
-      d_tests_test_event_make_coerces },
+      d_tests_test_event_make_coerces, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_init_is_empty",
       "D_TEST_EVENT_INIT is the record d_test_event_make gives for nothing",
-      d_tests_test_event_init_is_empty }
+      d_tests_test_event_init_is_empty, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_event_alphabet_rows
@@ -119,13 +119,13 @@ dj_internal_tests_test_event_alphabet_rows[] =
 {
     { "d_tests_test_event_kind_names",
       "each built-in kind has its name from test_event_names.h, else custom",
-      d_tests_test_event_kind_names },
+      d_tests_test_event_kind_names, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_arities",
       "each kind's arity is its macro's, and -1 outside the alphabet",
-      d_tests_test_event_arities },
+      d_tests_test_event_arities, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_kind_is_builtin",
       "0 to 12 are built in; -1 and 13 and above are not",
-      d_tests_test_event_kind_is_builtin }
+      d_tests_test_event_kind_is_builtin, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_event_payload_rows
@@ -135,7 +135,7 @@ dj_internal_tests_test_event_payload_rows[] =
 {
     { "d_tests_test_event_payload_make",
       "a payload holds its kind and borrows its context",
-      d_tests_test_event_payload_make }
+      d_tests_test_event_payload_make, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_event_dispatch_rows
@@ -145,31 +145,37 @@ dj_internal_tests_test_event_dispatch_rows[] =
 {
     { "d_tests_test_event_dispatch_init",
       "init empties a table to D_TEST_DISPATCH_INIT, and refuses NULL",
-      d_tests_test_event_dispatch_init },
+      d_tests_test_event_dispatch_init, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_dispatch_bind",
       "storage is bound, rebinding keeps the totals and the bind counter",
-      d_tests_test_event_dispatch_bind },
+      d_tests_test_event_dispatch_bind, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_dispatch_on",
       "a binding takes the next order, a full table refuses, bad ones fail",
-      d_tests_test_event_dispatch_on },
+      d_tests_test_event_dispatch_on, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_dispatch_fire_order",
       "a fire calls its kind's listeners in bind order, and no others",
-      d_tests_test_event_dispatch_fire_order },
+      d_tests_test_event_dispatch_fire_order,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_dispatch_fire_consume",
       "the first listener to consume halts the rest of that fire only",
-      d_tests_test_event_dispatch_fire_consume },
+      d_tests_test_event_dispatch_fire_consume,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_dispatch_fire_totals",
       "fired, delivered, consumed and the last kind count what happened",
-      d_tests_test_event_dispatch_fire_totals },
+      d_tests_test_event_dispatch_fire_totals,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_dispatch_fire_invalid",
       "a NULL table or payload, or a negative kind, is refused and counted",
-      d_tests_test_event_dispatch_fire_invalid },
+      d_tests_test_event_dispatch_fire_invalid,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_dispatch_count_for",
       "the listeners bound to a kind are counted, and NULL counts none",
-      d_tests_test_event_dispatch_count_for },
+      d_tests_test_event_dispatch_count_for,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_event_dispatch_result_names",
       "each result has its name, anything else is unknown",
-      d_tests_test_event_dispatch_result_names }
+      d_tests_test_event_dispatch_result_names,
+      0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // D_INTERNAL_TESTS_TEST_EVENT_COUNT

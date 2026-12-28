@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_env_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -70,10 +70,10 @@ static const struct dj_test_case_spec d_tests_test_env_cpp_level_rows[] =
 {
     { "d_tests_test_env_cpp_levels",
       "each framework's language test is its level, read in C++",
-      d_tests_test_env_cpp_levels },
+      d_tests_test_env_cpp_levels, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_cpp_available",
       "in C++, available is present and the level holds, for every one",
-      d_tests_test_env_cpp_available }
+      d_tests_test_env_cpp_available, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_test_env_cpp_override_rows
@@ -82,7 +82,7 @@ static const struct dj_test_case_spec d_tests_test_env_cpp_override_rows[] =
 {
     { "d_tests_test_env_cpp_override_levels",
       "a pre-defined version or line sets the C++ level it needs",
-      d_tests_test_env_cpp_override_levels }
+      d_tests_test_env_cpp_override_levels, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_test_env_cpp_blocks

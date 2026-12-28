@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/test/c/test_each.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -591,12 +591,12 @@ D_EXTERN_C_END
 // D_TEST_CASE, its cases tests of their own, name[case], or one test, as the
 // run's each says.
 #define D_TEST_CASE_EACH(_fn, _descriptor, _each)                             \
-    { #_fn, (_descriptor), &_fn, 0u, NULL, &(_each) }
+    { #_fn, (_descriptor), &_fn, 0u, NULL, &(_each), __FILE__, __LINE__ }
 
 // D_TEST_CASE_EACH_TAGS
 //   macro: D_TEST_CASE_EACH with the row's tags (test_marks.h).
 #define D_TEST_CASE_EACH_TAGS(_fn, _descriptor, _each, _tags)                 \
-    { #_fn, (_descriptor), &_fn, 0u, (_tags), &(_each) }
+    { #_fn, (_descriptor), &_fn, 0u, (_tags), &(_each), __FILE__, __LINE__ }
 
 // 4.3    The case being run
 //------------------------------------------------------------------------------

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -75,8 +75,9 @@ d_tests_of_pass(void)
 
 static const struct dj_test_case_spec dj_internal_tests_of_cases[] =
 {
-    { "d_tests_one", "#1: one holds", d_tests_of_pass, 0, NULL, NULL },
-    { "d_tests_two", "", NULL, 0, NULL, NULL }
+    { "d_tests_one", "#1: one holds", d_tests_of_pass, 0, NULL, NULL,
+    __FILE__, __LINE__ },
+    { "d_tests_two", "", NULL, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 static const struct dj_test_block_spec dj_internal_tests_of_blocks[] =

@@ -245,6 +245,8 @@ struct dj_test_desc_case_record
     unsigned long timeout_ms;
     const char*   tags;
     const void*   each;
+    const char*   file;
+    unsigned long line;
 };
 
 // dj_test_desc_block_record
@@ -414,6 +416,8 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_case_spec, case, timeout_ms),
         D_TEST_DESC_ROW(dj_test_case_spec, case, tags),
         D_TEST_DESC_ROW(dj_test_case_spec, case, each),
+        D_TEST_DESC_ROW(dj_test_case_spec, case, file),
+        D_TEST_DESC_ROW(dj_test_case_spec, case, line),
         D_DESC_OF_LAYOUT_SIZE(dj_test_block_spec, dj_test_desc_block_record),
         D_TEST_DESC_ROW(dj_test_block_spec, block, name),
         D_TEST_DESC_ROW(dj_test_block_spec, block, descriptor),

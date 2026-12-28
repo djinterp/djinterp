@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_loop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -131,7 +131,8 @@ dj_internal_tests_loop_marks_module =
 // D_TESTS_LOOP_ROW, D_TESTS_LOOP_TEN
 //   macros: a passing row named t<_n>, and ten of them.
 #define D_TESTS_LOOP_ROW(_n)                                                  \
-    { "t" #_n, "passes", &d_internal_tests_loop_pass, 0u, NULL, NULL }
+    { "t" #_n, "passes", &d_internal_tests_loop_pass, 0u, NULL, NULL,         \
+      __FILE__, __LINE__ }
 #define D_TESTS_LOOP_TEN(_n)                                                  \
     D_TESTS_LOOP_ROW(_n##0), D_TESTS_LOOP_ROW(_n##1),                         \
     D_TESTS_LOOP_ROW(_n##2), D_TESTS_LOOP_ROW(_n##3),                         \
@@ -167,16 +168,19 @@ static const struct dj_test_case_spec
 dj_internal_tests_loop_f_rows[] =
 {
     D_TEST_CASE(d_internal_tests_loop_pass, "passes"),
-    { "again", "passes", &d_internal_tests_loop_pass, 0u, NULL, NULL }
+    { "again", "passes", &d_internal_tests_loop_pass, 0u, NULL, NULL,
+    __FILE__, __LINE__ }
 };
 
 static const struct dj_test_case_spec
 dj_internal_tests_loop_g_rows[] =
 {
-    { "g1", "passes", &d_internal_tests_loop_pass, 0u, NULL, NULL },
+    { "g1", "passes", &d_internal_tests_loop_pass, 0u, NULL, NULL,
+    __FILE__, __LINE__ },
     D_TEST_CASE_TAGS(d_internal_tests_loop_quick, "tagged focus",
                      "fast focus"),
-    { "g3", "passes", &d_internal_tests_loop_pass, 0u, NULL, NULL }
+    { "g3", "passes", &d_internal_tests_loop_pass, 0u, NULL, NULL,
+    __FILE__, __LINE__ }
 };
 
 static const struct dj_test_block_spec

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -137,20 +137,28 @@ static const struct dj_test_case_spec dj_internal_tests_test_suite_set_brk[] =
 //   constant: pass, fail, pass.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_set_pfp[] =
 {
-    { "first",  "passes", d_internal_tests_test_suite_set_passes },
-    { "second", "fails",  d_internal_tests_test_suite_set_fails },
-    { "third",  "passes", d_internal_tests_test_suite_set_passes }
+    { "first",  "passes", d_internal_tests_test_suite_set_passes,
+    0u, NULL, NULL, __FILE__, __LINE__ },
+    { "second", "fails",  d_internal_tests_test_suite_set_fails,
+    0u, NULL, NULL, __FILE__, __LINE__ },
+    { "third",  "passes", d_internal_tests_test_suite_set_passes,
+    0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_suite_set_ffff
 //   constant: fail four times, then pass.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_set_ffff[] =
 {
-    { "one",   "fails",  d_internal_tests_test_suite_set_fails },
-    { "two",   "fails",  d_internal_tests_test_suite_set_fails },
-    { "three", "fails",  d_internal_tests_test_suite_set_fails },
-    { "four",  "fails",  d_internal_tests_test_suite_set_fails },
-    { "five",  "passes", d_internal_tests_test_suite_set_passes }
+    { "one",   "fails",  d_internal_tests_test_suite_set_fails,
+    0u, NULL, NULL, __FILE__, __LINE__ },
+    { "two",   "fails",  d_internal_tests_test_suite_set_fails,
+    0u, NULL, NULL, __FILE__, __LINE__ },
+    { "three", "fails",  d_internal_tests_test_suite_set_fails,
+    0u, NULL, NULL, __FILE__, __LINE__ },
+    { "four",  "fails",  d_internal_tests_test_suite_set_fails,
+    0u, NULL, NULL, __FILE__, __LINE__ },
+    { "five",  "passes", d_internal_tests_test_suite_set_passes,
+    0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 /**

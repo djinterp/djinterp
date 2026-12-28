@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_streams.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -119,9 +119,9 @@ static const struct dj_test_case_spec
 dj_internal_tests_stream_odd_rows[] =
 {
     { "message", "the message", d_internal_tests_stream_odd_message, 0u,
-    NULL, NULL },
+    NULL, NULL, __FILE__, __LINE__ },
     { "reason", "the reason", d_internal_tests_stream_odd_reason, 0u,
-    NULL, NULL }
+    NULL, NULL, __FILE__, __LINE__ }
 };
 
 static const struct dj_test_block_spec

@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/modules/parse/c/settings/settings_tests.h
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SETTINGS_TESTS_H
@@ -127,19 +127,19 @@ static const struct dj_test_case_spec d_tests_parse_settings_rows[] =
 {
     { "d_tests_settings_defaults",
       "unbound rows read their knobs, and say so",
-      d_tests_settings_defaults, 0, NULL, NULL },
+      d_tests_settings_defaults, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_settings_sources",
       "a file, the environment and the command line bind rows",
-      d_tests_settings_sources, 0, NULL, NULL },
+      d_tests_settings_sources, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_settings_standing",
       "the higher standing holds; a forced value, then given back",
-      d_tests_settings_standing, 0, NULL, NULL },
+      d_tests_settings_standing, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_settings_named",
       "unbounded by name; out of range refused",
-      d_tests_settings_named, 0, NULL, NULL },
+      d_tests_settings_named, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_settings_suggest",
       "a misspelt row's nearest name",
-      d_tests_settings_suggest, 0, NULL, NULL }
+      d_tests_settings_suggest, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_settings_core_rows
@@ -148,13 +148,13 @@ static const struct dj_test_case_spec d_tests_parse_settings_core_rows[] =
 {
     { "d_tests_settings_parse",
       "an option of 0 reads the row; a nonzero option holds over it",
-      d_tests_settings_parse, 0, NULL, NULL },
+      d_tests_settings_parse, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_settings_unregister",
       "off the registry, the core is back on its knobs",
-      d_tests_settings_unregister, 0, NULL, NULL },
+      d_tests_settings_unregister, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_settings_switches",
       "diag_text, diag_facts and log: what diagnostics carry, and the log",
-      d_tests_settings_switches, 0, NULL, NULL }
+      d_tests_settings_switches, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_settings_blocks

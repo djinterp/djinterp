@@ -1530,7 +1530,8 @@ bool tests_life_loop()
 //   shards and lists, as the C face's: three shards run each of nine tests
 // once between them, dealt in turn or by hash, each saying how many were
 // the others'; a refused shard ends the run; a list names a shard's tests,
-// as JSON too; and the flags read into the set.
+// as JSON too, each at its place, which the C face's row macros give; and
+// the flags read into the set.
 bool tests_life_shard()
 {
     bool                       ok = true;
@@ -1628,6 +1629,34 @@ bool tests_life_shard()
         ok = D_TD_CHECK(has(text,
                             "\"line\": null}\n" D_TEST_SUITE_LIST_JSON_TAIL
                             "\n"))                                     && ok;
+    }
+
+    // a row a C face macro writes has its place, as a C row does; a spec
+    // made by hand has none, unless it gives one
+    {
+        const dt::DTestSpec row  = D_TEST_CASE(lf_pass, "passes");
+        dt::DTestSpec       made = spec("made", &lf_pass);
+
+        ok = D_TD_CHECK( (row.file != nullptr) &&
+                         (std::string(row.file).find(
+                              "test_defaults_tests_lifecycle.cpp") !=
+                          std::string::npos) )                          && ok;
+        ok = D_TD_CHECK(row.line != 0u)                                && ok;
+        ok = D_TD_CHECK( (made.file == nullptr) &&
+                         (made.line == 0u) )                            && ok;
+        made.file = "made.cpp";
+        made.line = 12u;
+
+        held                  json;
+        dt::DTestOptionSet    j   = quiet_options(json);
+        const dt::DModuleSpec one = of("placed", {made});
+
+        j.list        = true;
+        j.list_format = D_TEST_SUITE_LIST_JSON;
+        j.shard_env   = false;
+        ok = D_TD_CHECK(dt::run_module(one, "placed", nullptr, j) == 0) && ok;
+        ok = D_TD_CHECK(has(json.read(),
+                            "\"file\": \"made.cpp\", \"line\": 12}"))   && ok;
     }
 
     // the flags, into the set
