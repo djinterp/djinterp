@@ -185,12 +185,12 @@ d_tests_pdf_compress_write(
 {
     djinterp::DPdfDocument doc;
     std::string            pdf;
-    std::size_t            at;
 
     doc.set_compression(_compression);
     d_tests_pdf_compress_scene(doc);
     pdf = doc.to_bytes();
-    at  = pdf.find("/CreationDate (D:");
+
+    const std::size_t at = pdf.find("/CreationDate (D:");
 
     if (at != std::string::npos)
     {
@@ -380,7 +380,6 @@ d_tests_pdf_compress_raw(void)
     const std::string raw = d_tests_pdf_compress_write(DPdfCompression::none);
     djinterp::DPdfDocument doc;
     std::string            through;
-    std::size_t            at;
 
     D_TESTS_PDF_Z_CHECK(raw.size() == d_tests_pdf_raw_length);
     D_TESTS_PDF_Z_CHECK(d_pack_crc32(0u,
@@ -394,7 +393,9 @@ d_tests_pdf_compress_raw(void)
     d_tests_pdf_compress_scene(doc);
     D_TESTS_PDF_Z_CHECK(!doc.backend().capabilities().compression);
     through = doc.to_bytes();
-    at      = through.find("/CreationDate (D:");
+
+    const std::size_t at = through.find("/CreationDate (D:");
+
     D_TESTS_PDF_Z_CHECK(at != std::string::npos);
     through.replace(at + 17u,
                     14u,
@@ -533,7 +534,7 @@ d_tests_pdf_compress_predictors(void)
                                                  0u);
                 std::vector<unsigned char> out(stride,
                                                0u);
-                unsigned long              sums[5];
+                unsigned long              sums[5] = { 0 };
                 unsigned                   chosen = 0;
 
                 if (y > 0u)

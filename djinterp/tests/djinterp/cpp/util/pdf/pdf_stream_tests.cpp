@@ -101,7 +101,7 @@ d_tests_pdf_parity()
             const double value = (static_cast<double>(std::rand()) -
                                   (RAND_MAX / 2)) /
                                  static_cast<double>((std::rand() % 1000) + 1);
-            char         c_tier[D_PDF_NUM_MAX + 1];
+            char         c_tier[D_PDF_NUM_MAX + 1];  // filled before it is read
 
             (void)d_pdf_num(value,
                             c_tier,
