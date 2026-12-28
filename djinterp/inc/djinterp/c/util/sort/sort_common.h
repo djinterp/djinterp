@@ -76,7 +76,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../djinterp.h"       // framework root
+#include "./sort_common_codes.h"  // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // fixed-width types,
                                                    // for users
@@ -92,17 +93,17 @@ D_EXTERN_C_BEGIN
 // dj_sort_status
 //   enum: the outcome of a sort call. Values are pinned and must not be
 // reordered. The set is split: a FORMAL status says the operation was not
-// defined and no amount of storage would help, a MECHANICAL status says it
-// was defined and the machinery ran short. The first is a bug, the second a
-// resource decision.
+// defined and no amount of storage would help, a MECHANICAL status says it was
+// defined and the machinery ran short. The first is a bug, the second a
+// resource decision. Values: sort_common_codes.h, 1.
 enum dj_sort_status
 {
-    D_SORT_STATUS_OK               = 0,
+    D_SORT_STATUS_OK               = D_SORT_STATUS_OK_V,
 
-    D_SORT_STATUS_INVALID_ARGUMENT = 0x001,
-    D_SORT_STATUS_OVERFLOW         = 0x002,
+    D_SORT_STATUS_INVALID_ARGUMENT = D_SORT_STATUS_INVALID_ARGUMENT_V,
+    D_SORT_STATUS_OVERFLOW         = D_SORT_STATUS_OVERFLOW_V,
 
-    D_SORT_STATUS_BUFFER_TOO_SMALL = 0x100
+    D_SORT_STATUS_BUFFER_TOO_SMALL = D_SORT_STATUS_BUFFER_TOO_SMALL_V
 };
 
 // D_SORT_STATUS_MECHANICAL_FLOOR
