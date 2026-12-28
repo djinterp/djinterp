@@ -13,9 +13,19 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map, std::multimap
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <unordered_set>  // std::unordered_set, std::unordered_multiset
+#include <vector>         // std::vector
 // djinterp
 #include "container_multiplicity_traits_tests.hpp"  // the suite's declarations
 
@@ -37,12 +47,18 @@ bool tests_is_sequence_container()
     D_CMP_CHECK( (is_sequence_container<std::string>::value) );
 
     // not sequences
-    D_CMP_CHECK( (!is_sequence_container<std::set<int>>::value) );        // unique
-    D_CMP_CHECK( (!is_sequence_container<std::multiset<int>>::value) );   // unbounded_multiset
-    D_CMP_CHECK( (!is_sequence_container<DIntervalSeq>::value) );         // unique (interval)
-    D_CMP_CHECK( (!is_sequence_container<DOptinBounded>::value) );        // bounded_multiset
-    D_CMP_CHECK( (!is_sequence_container<std::forward_list<int>>::value) ); // unknown
-    D_CMP_CHECK( (!is_sequence_container<int>::value) );                  // unknown
+    // unique
+    D_CMP_CHECK( (!is_sequence_container<std::set<int>>::value) );
+    // unbounded_multiset
+    D_CMP_CHECK( (!is_sequence_container<std::multiset<int>>::value) );
+    // unique (interval)
+    D_CMP_CHECK( (!is_sequence_container<DIntervalSeq>::value) );
+    // bounded_multiset
+    D_CMP_CHECK( (!is_sequence_container<DOptinBounded>::value) );
+    // unknown
+    D_CMP_CHECK( (!is_sequence_container<std::forward_list<int>>::value) );
+    // unknown
+    D_CMP_CHECK( (!is_sequence_container<int>::value) );
 
     return _cmp_ok;
 }
@@ -62,12 +78,18 @@ bool tests_is_unique_container()
     D_CMP_CHECK( (is_unique_container<DOptinUnique>::value) );
 
     // not unique
-    D_CMP_CHECK( (!is_unique_container<std::vector<int>>::value) );       // sequence
-    D_CMP_CHECK( (!is_unique_container<std::multiset<int>>::value) );     // unbounded_multiset
-    D_CMP_CHECK( (!is_unique_container<DOptinBounded>::value) );          // bounded_multiset
-    D_CMP_CHECK( (!is_unique_container<DOptinUnbounded>::value) );        // unbounded_multiset
-    D_CMP_CHECK( (!is_unique_container<std::forward_list<int>>::value) ); // unknown
-    D_CMP_CHECK( (!is_unique_container<int>::value) );                    // unknown
+    // sequence
+    D_CMP_CHECK( (!is_unique_container<std::vector<int>>::value) );
+    // unbounded_multiset
+    D_CMP_CHECK( (!is_unique_container<std::multiset<int>>::value) );
+    // bounded_multiset
+    D_CMP_CHECK( (!is_unique_container<DOptinBounded>::value) );
+    // unbounded_multiset
+    D_CMP_CHECK( (!is_unique_container<DOptinUnbounded>::value) );
+    // unknown
+    D_CMP_CHECK( (!is_unique_container<std::forward_list<int>>::value) );
+    // unknown
+    D_CMP_CHECK( (!is_unique_container<int>::value) );
 
     return _cmp_ok;
 }
@@ -82,16 +104,24 @@ bool tests_is_multiset_container()
     D_CMP_CHECK( (is_multiset_container<std::multiset<int>>::value) );
     D_CMP_CHECK( (is_multiset_container<std::multimap<int, int>>::value) );
     D_CMP_CHECK( (is_multiset_container<std::unordered_multiset<int>>::value) );
-    D_CMP_CHECK( (is_multiset_container<DOptinBounded>::value) );        // bounded_multiset
-    D_CMP_CHECK( (is_multiset_container<DOptinUnbounded>::value) );      // unbounded_multiset
+    // bounded_multiset
+    D_CMP_CHECK( (is_multiset_container<DOptinBounded>::value) );
+    // unbounded_multiset
+    D_CMP_CHECK( (is_multiset_container<DOptinUnbounded>::value) );
 
     // not multisets
-    D_CMP_CHECK( (!is_multiset_container<std::vector<int>>::value) );    // sequence
-    D_CMP_CHECK( (!is_multiset_container<std::set<int>>::value) );       // unique
-    D_CMP_CHECK( (!is_multiset_container<DIntervalSeq>::value) );        // unique
-    D_CMP_CHECK( (!is_multiset_container<DOptinUnique>::value) );        // unique
-    D_CMP_CHECK( (!is_multiset_container<std::forward_list<int>>::value) ); // unknown
-    D_CMP_CHECK( (!is_multiset_container<int>::value) );                 // unknown
+    // sequence
+    D_CMP_CHECK( (!is_multiset_container<std::vector<int>>::value) );
+    // unique
+    D_CMP_CHECK( (!is_multiset_container<std::set<int>>::value) );
+    // unique
+    D_CMP_CHECK( (!is_multiset_container<DIntervalSeq>::value) );
+    // unique
+    D_CMP_CHECK( (!is_multiset_container<DOptinUnique>::value) );
+    // unknown
+    D_CMP_CHECK( (!is_multiset_container<std::forward_list<int>>::value) );
+    // unknown
+    D_CMP_CHECK( (!is_multiset_container<int>::value) );
 
     return _cmp_ok;
 }

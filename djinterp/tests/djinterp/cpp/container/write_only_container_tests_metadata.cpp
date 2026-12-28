@@ -6,8 +6,15 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_metadata.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_integral
+#include <vector>       // std::vector
 // djinterp
 #include "write_only_container_tests.hpp"  // the suite's declarations
 

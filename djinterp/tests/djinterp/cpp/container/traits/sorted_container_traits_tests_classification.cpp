@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  Sortedness classification
-// ===========================================================================
+
+//==============================================================================
+// 2.  Sortedness classification
+//==============================================================================
 //   Five states over two arms.  The cascade asks the ORDER axis first and only
 // then consults a signal, so which signal is even looked at depends on the
 // answer: an unordered container is read for its comparator, an ordered one

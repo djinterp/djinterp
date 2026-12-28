@@ -63,23 +63,23 @@
 *                     gated member exists on a cell.
 *
 * CONTENTS
-*   I.    CONSTRUCTION   (array_tests_construction.cpp)
-*   II.   ACCESS         (array_tests_access.cpp)
-*   III.  ITERATION      (array_tests_iteration.cpp)
-*   IV.   ALGORITHMS     (array_tests_algorithms.cpp)
-*   V.    TRAITS         (array_tests_traits.cpp)
-*   VI.   ITERATORS      (array_tests_iterators.cpp)
-*   VII.  ATOMIC         (array_tests_atomic.cpp)
-*   VIII. COW            (array_tests_cow.cpp)
-*   IX.   RCU            (array_tests_rcu.cpp)
-*   X.    THREADSAFE     (array_tests_threadsafe.cpp)
+*   1.  CONSTRUCTION   (array_tests_construction.cpp)
+*   2.  ACCESS         (array_tests_access.cpp)
+*   3.  ITERATION      (array_tests_iteration.cpp)
+*   4.  ALGORITHMS     (array_tests_algorithms.cpp)
+*   5.  TRAITS         (array_tests_traits.cpp)
+*   6.  ITERATORS      (array_tests_iterators.cpp)
+*   7.  ATOMIC         (array_tests_atomic.cpp)
+*   8.  COW            (array_tests_cow.cpp)
+*   9.  RCU            (array_tests_rcu.cpp)
+*   10. THREADSAFE     (array_tests_threadsafe.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/array/array_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

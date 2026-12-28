@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/container/array/circular_array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // corresponding header
 // djinterp
@@ -1967,7 +1967,7 @@ d_circular_array_copy_to(
 
 
 //==============================================================================
-// 10.  ITERATION HELPERS
+// 10. ITERATION HELPERS
 //==============================================================================
 
 /*
@@ -2032,7 +2032,7 @@ d_circular_array_foreach_reverse(
 
 
 //==============================================================================
-// 11.  UTILITY FUNCTIONS
+// 11. UTILITY FUNCTIONS
 //==============================================================================
 
 /*
@@ -2142,7 +2142,7 @@ d_circular_array_linearize(
 
 
 //==============================================================================
-// 12.  MEMORY MANAGEMENT
+// 12. MEMORY MANAGEMENT
 //==============================================================================
 
 /*

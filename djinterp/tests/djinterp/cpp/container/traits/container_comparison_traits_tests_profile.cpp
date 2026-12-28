@@ -6,12 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_profile.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>
 #include <type_traits>  // std::integral_constant, std::is_empty, std::is_same
-#include <vector>
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
 
@@ -26,8 +24,9 @@ tests_profile_members
   - the three CONTENT members: the two native rungs and the rung they share
   - the four AXIS members: discipline, lifetime, iterability, storage
   - the one VERDICT member: refinement
-  - every member is a static constexpr, so the whole profile is usable at compile
-    time - each is used as a template argument, which is the only way to prove it
+  - every member is a static constexpr, so the whole profile is usable at
+    compile time - each is used as a template argument, which is the only way to
+    prove it
   - the profile is an EMPTY type: it carries answers, not storage
 */
 bool tests_profile_members()
@@ -74,11 +73,11 @@ bool tests_profile_members()
 
 /*
 tests_profile_agrees_with_axes
-  The profile must be a faithful restatement of its axes - a convenience that can
-  disagree with what it summarizes is worse than no convenience.
-  Tests the following:
-  - all eight members agree with their standalone sources, over every fixture pair
-    the suite has
+  The profile must be a faithful restatement of its axes - a convenience that
+  can disagree with what it summarizes is worse than no convenience. Tests the
+  following:
+  - all eight members agree with their standalone sources, over every fixture
+    pair the suite has
   - content_shared is exactly content_level_coarser(content_left, content_right)
   - refinement is exactly the three nested meets of the four axis members
 */
@@ -208,9 +207,9 @@ bool tests_refinement_composition()
     D_CCM_REL(DOrderRelation::incomparable,
               (storage_relation<static_seq, DRuntimeSeq>::value));
 
-    // OPPOSING DIRECTIONS.  DConstSeq is discipline-equal to DCapacitySeq's base
-    // and less capable; give it the capacity flag and it is greater on discipline
-    // and less on iterability at once
+    // OPPOSING DIRECTIONS.  DConstSeq is discipline-equal to DCapacitySeq's
+    // base and less capable; give it the capacity flag and it is greater on
+    // discipline and less on iterability at once
     D_CCM_REL(DOrderRelation::greater,
               (discipline_relation<DCapacitySeq, DRuntimeSeq>::value));
     D_CCM_REL(DOrderRelation::less,
@@ -224,15 +223,16 @@ bool tests_refinement_composition()
 tests_refinement_non_container
   THE FINDING, ESCAPING.
 
-  tests_discipline_non_container shows that a non-container out-disciplines every
-  container, because multiplicity_kind_rank ranks `unknown` below `unique`.  It
-  also shows what usually rescues the verdict: a non-container cannot be traversed,
-  so the iterability axis says `less`, and meet(greater, less) is incomparable.
+  tests_discipline_non_container shows that a non-container out-disciplines
+  every container, because multiplicity_kind_rank ranks `unknown` below
+  `unique`.  It also shows what usually rescues the verdict: a non-container
+  cannot be traversed, so the iterability axis says `less`, and meet(greater,
+  less) is incomparable.
 
   Usually.
 
-  Pit a non-container against a container that is ALSO not traversable, and there
-  is nothing left to rescue it:
+  Pit a non-container against a container that is ALSO not traversable, and
+  there is nothing left to rescue it:
 
       discipline   greater      (the bogus one)
       lifetime     equivalent   (both runtime)
@@ -247,9 +247,9 @@ tests_refinement_non_container
       refinement_of<void, DNotIterable>::value         ==  greater
       realization_comparable<void, DNotIterable>       ==  true
 
-  The module's central trait reports that `void` is a REFINEMENT of a container -
-  "stronger discipline, and every realization at least as capable" - and that the
-  two are ORDERED, with void the stronger.
+  The module's central trait reports that `void` is a REFINEMENT of a container
+  - "stronger discipline, and every realization at least as capable" - and that
+  the two are ORDERED, with void the stronger.
 
   A caller that dispatched on realization_comparable to decide whether a
   substitution is licensed would be told yes.
@@ -259,8 +259,8 @@ tests_refinement_non_container
   - the axis-by-axis reason, so the finding is attributable
   - the CONTENT axis, which is the one thing that does say something sensible:
     content_shared is `none`, because a non-container has no rung.  It is not in
-    the refinement, so it cannot veto - but a caller reading the whole PROFILE has
-    the information, and a caller reading only refinement_of does not
+    the refinement, so it cannot veto - but a caller reading the whole PROFILE
+    has the information, and a caller reading only refinement_of does not
 */
 bool tests_refinement_non_container()
 {
@@ -301,15 +301,17 @@ bool tests_refinement_non_container()
                         DOrderRelation::equivalent),
                     DOrderRelation::equivalent) == DOrderRelation::greater);
 
-    // THE ONE THING THAT DOES SAY SO: the content axis, which is not in the fold
+    // THE ONE THING THAT DOES SAY SO: the content axis, which is not in the
+    // fold
     using p = DComparisonProfile<DNotAContainer, DNotIterable>;
 
     D_CCM_LEVEL(DContentLevel::none, p::content_left);
     D_CCM_LEVEL(DContentLevel::seq,  p::content_right);
     D_CCM_LEVEL(DContentLevel::none, p::content_shared);
 
-    // a caller reading content_shared knows.  A caller reading refinement_of does
-    // not - and refinement_of is the trait the header names as "the verdict"
+    // a caller reading content_shared knows.  A caller reading refinement_of
+    // does not - and refinement_of is the trait the header names as "the
+    // verdict"
     D_CCM_CHECK(p::content_shared == DContentLevel::none);
     D_CCM_CHECK(p::refinement == DOrderRelation::greater);
 
@@ -318,8 +320,8 @@ bool tests_refinement_non_container()
 
 /*
 tests_realization_equal
-  realization_equal - true iff the refinement is `equivalent`: the two types agree
-  on discipline and on every realization axis.  The TYPE-DECIDABLE half of
+  realization_equal - true iff the refinement is `equivalent`: the two types
+  agree on discipline and on every realization axis.  The TYPE-DECIDABLE half of
   ``equal''; full equality adds agreement of the contents at the shared rung,
   which is a value-level fact and is not decided here.
   Tests the following:
@@ -382,8 +384,8 @@ tests_realization_comparable
   - equivalent, less and greater are all comparable
   - incomparable is not
   - it is exactly `refinement != incomparable`, restated
-  - realization_equal IMPLIES realization_comparable, and not conversely - the two
-    are a nested pair, and a caller who used them interchangeably would be
+  - realization_equal IMPLIES realization_comparable, and not conversely - the
+    two are a nested pair, and a caller who used them interchangeably would be
     substituting a strictly weaker container where an equal one was required
 */
 bool tests_realization_comparable()
@@ -432,7 +434,7 @@ bool tests_realization_comparable()
 
 /*
 tests_profile_value_companions
-  The `_v` companions of section V.
+  The `_v` companions of section 5.
   Tests the following:
   - refinement_of_v, realization_equal_v and realization_comparable_v each carry
     the same value as their trait

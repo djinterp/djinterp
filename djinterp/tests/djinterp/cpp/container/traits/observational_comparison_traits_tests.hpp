@@ -31,50 +31,43 @@
 *                                    observational_comparison_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Level-resolving fixtures  (one per rung of the cascade)
-      -------------------------------------------------------
-
-III.  Cascade precedence probes (types that light several rungs at once)
-      ------------------------------------------------------------------
-
-IV.   Probe shape fixtures      (what counts as "has the operation")
-      --------------------------------------------------------------
-
-V.    Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VI.   Static-size fixtures      (the stage proxy)
-      -------------------------------------------
-
-VII.  Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Level-resolving fixtures  (one per rung of the cascade)
+    ------------------------
+3.  Cascade precedence probes (types that light several rungs at once)
+    -------------------------
+4.  Probe shape fixtures      (what counts as "has the operation")
+    --------------------
+5.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+6.  Static-size fixtures      (the stage proxy)
+    --------------------
+7.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_OBSERVATIONAL_COMPARISON_TRAITS_
 #define DJINTERP_TESTS_OBSERVATIONAL_COMPARISON_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <deque>  // std::deque
+#include <array>         // std::array
+#include <cstddef>       // std::size_t
+#include <cstdio>        // std::printf
+#include <cstring>       // std::strcmp
+#include <deque>         // std::deque
 #include <forward_list>  // std::forward_list
-#include <map>  // std::map
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <type_traits>
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <map>           // std::map
+#include <set>           // std::set, std::multiset
+#include <string>        // std::string
+#include <utility>       // std::pair
+#include <vector>        // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -98,7 +91,7 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // oct_check_failed
@@ -251,7 +244,7 @@ bool oct_stage_is_meet()
 }
 
 // ===========================================================================
-// II.  LEVEL-RESOLVING FIXTURES
+// 2.  LEVEL-RESOLVING FIXTURES
 // ===========================================================================
 //   One fixture per rung of the cascade, each carrying the MINIMUM interface
 // that reaches its rung, so a regression names the rung at fault.
@@ -347,7 +340,7 @@ struct DOctHierarchicalIndexed
 };
 
 // ===========================================================================
-// III. CASCADE PRECEDENCE PROBES
+// 3.  CASCADE PRECEDENCE PROBES
 // ===========================================================================
 //   Types that satisfy several rungs at once.  The cascade takes the finest,
 // so each of these pins one step of the order.
@@ -461,7 +454,7 @@ struct DOctFullInterface
 };
 
 // ===========================================================================
-// IV.  PROBE SHAPE FIXTURES
+// 4.  PROBE SHAPE FIXTURES
 // ===========================================================================
 //   The probes ask whether an operation is callable ON A CONST LVALUE, which
 // is narrower than "declares a member of that name".  These fixtures pin what
@@ -622,7 +615,7 @@ struct oct_count_no_value_type
 };
 
 // ===========================================================================
-// V.   STANDARD-LIBRARY CARRIERS
+// 5.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   Typedef'd so their argument lists' commas do not reach the macros, and so
 // the level each resolves is named once here rather than restated per test.
@@ -641,7 +634,7 @@ using DOctPair        = std::pair<int, int>;       // none, yet compile-stage
 using DOctRawArray   = int[4];                    // seq, built-in subscript
 
 // ===========================================================================
-// VI.  STATIC-SIZE FIXTURES
+// 6.  STATIC-SIZE FIXTURES
 // ===========================================================================
 //   The stage of an access is proxied by a static size.  These two carry one
 // without carrying anything else, so the stage axis can be moved independently
@@ -688,10 +681,10 @@ NS_TESTING
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VII. TEST DECLARATIONS
+// 7.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Interface-operation probes    (..._tests_probes.cpp)
+// 1.  Interface-operation probes    (..._tests_probes.cpp)
 bool tests_has_size_member();
 bool tests_has_subscript_index();
 bool tests_has_at_index();
@@ -704,7 +697,7 @@ bool tests_probe_void_element_safety();
 bool tests_probe_cv_ref();
 bool tests_probe_companions();
 
-// II.  The observational level       (..._tests_level_algebra.cpp)
+// 2.  The observational level       (..._tests_level_algebra.cpp)
 bool tests_observational_level_enum();
 bool tests_observational_level_name();
 bool tests_observational_level_rank();
@@ -714,7 +707,7 @@ bool tests_observational_level_subsumes();
 bool tests_level_algebra_lattice_laws();
 bool tests_level_algebra_out_of_range();
 
-// III. The level one type resolves   (..._tests_level_of.cpp)
+// 3.  The level one type resolves   (..._tests_level_of.cpp)
 bool tests_observational_level_of_cascade();
 bool tests_observational_level_of_precedence();
 bool tests_observational_level_of_std_types();
@@ -722,14 +715,14 @@ bool tests_observational_level_of_set_gap();
 bool tests_observational_level_of_cv_ref();
 bool tests_observational_level_of_companions();
 
-// IV.  The shared-interface principle (..._tests_shared_level.cpp)
+// 4.  The shared-interface principle (..._tests_shared_level.cpp)
 bool tests_shared_observational_level();
 bool tests_shared_level_is_meet();
 bool tests_shared_level_principle();
 bool tests_shared_level_cv_ref();
 bool tests_shared_level_companions();
 
-// V.   Stage of a comparison         (..._tests_stage.cpp)
+// 5.  Stage of a comparison         (..._tests_stage.cpp)
 bool tests_has_static_size_helper();
 bool tests_observed_access_stage_of();
 bool tests_observational_stage_of();
@@ -788,7 +781,7 @@ observational_comparison_traits_spec()
                       "than \"is a member of this name declared\"",
                       &tests_probe_method_shapes },
                     { "tests_probe_const_observation",
-                      "Verifies the rule that unifies section I: an operation "
+                      "Verifies the rule that unifies section 1: an operation "
                       "is an observation only if it is callable on a CONST "
                       "lvalue",
                       &tests_probe_const_observation },
@@ -797,11 +790,11 @@ observational_comparison_traits_spec()
                       "with NO element type",
                       &tests_probe_void_element_safety },
                     { "tests_probe_cv_ref",
-                      "Verifies that every section I probe honours the "
+                      "Verifies that every section 1 probe honours the "
                       "clean_t contract",
                       &tests_probe_cv_ref },
                     { "tests_probe_companions",
-                      "Verifies the `_v` companions of the section I probes",
+                      "Verifies the `_v` companions of the section 1 probes",
                       &tests_probe_companions },
                 }
             },
@@ -930,7 +923,7 @@ observational_comparison_traits_spec()
                       &tests_stage_cv_ref },
                     { "tests_stage_companions",
                       "Verifies the `_t` aliases and the `_v` companions of "
-                      "section V",
+                      "section 5",
                       &tests_stage_companions },
                 }
             },

@@ -13,13 +13,14 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_concurrent.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <atomic>  // std::atomic
-#include <thread>  // std::thread
-#include <vector>  // std::vector
+#include <atomic>   // std::atomic
+#include <cstddef>  // std::size_t
+#include <thread>   // std::thread
+#include <vector>   // std::vector
 // djinterp
 #include "threadsafe_container_tests.hpp"  // the suite's declarations
 

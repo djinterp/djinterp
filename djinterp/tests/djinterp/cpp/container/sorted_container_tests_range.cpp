@@ -11,9 +11,16 @@
 * path:      /tests/djinterp/cpp/container/sorted_container_tests_range.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>       // std::array
+#include <deque>       // std::deque
+#include <functional>  // std::greater
+#include <list>        // std::list
+#include <string>      // std::string
+#include <vector>      // std::vector
 // djinterp
 #include "sorted_container_tests.hpp"   // normal mode: header + macro
 

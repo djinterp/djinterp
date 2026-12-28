@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -103,8 +103,7 @@ TABLE OF CONTENTS
 #include "../../meta/trait_detect.hpp"      // D_VOID_T, D_TYPE_TRAIT_* macros
 #include "./element_relation_traits.hpp"    // elements_same /
                                             // elements_convertible
-#include "./iterable_container_traits.hpp"  // is_iterable_container (container
-                                            // guard)
+#include "./iterable_container_traits.hpp"  // is_iterable_container (guard)
 
 
 NS_DJINTERP

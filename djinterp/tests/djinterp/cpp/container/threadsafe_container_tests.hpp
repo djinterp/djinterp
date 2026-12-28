@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test generator                         created: 2026.10.15
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_THREADSAFE_CONTAINER_TESTS_
@@ -63,7 +63,7 @@
 // - (part 1) mode-gated includes ------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates), so both faces have it.
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"       // framework root
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/container/threadsafe_container.hpp>  // under test

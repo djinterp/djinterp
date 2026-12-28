@@ -5,18 +5,22 @@
 * raw signals, the kind and its numeric bound and name, and the three kind
 * shorthands), checked member-for-member against the standalone traits across a
 * representative of every kind - including the interval route to unique and the
-* opt-in route to bounded_multiset.  The `_v` variable-template companions of the
-* section-1/3 bool traits (and multiplicity_bound_of_v) are verified here too,
-* gated exactly as the header emits them.
+* opt-in route to bounded_multiset.  The `_v` variable-template companions of
+* the section-1/3 bool traits (and multiplicity_bound_of_v) are verified here
+* too, gated exactly as the header emits them.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <forward_list>  // std::forward_list
+#include <set>           // std::set, std::multiset
+#include <vector>        // std::vector
 // djinterp
 #include "container_multiplicity_traits_tests.hpp"  // the suite's declarations
 
@@ -154,7 +158,8 @@ bool tests_multiplicity_variable_templates()
     D_CMP_CHECK( (multiplicity_bound_of_v<std::set<int>>
                      == multiplicity_bound_of<std::set<int>>::value) );
     D_CMP_CHECK( (multiplicity_bound_of_v<DOptinBounded> == 5u) );
-    D_CMP_CHECK( (multiplicity_bound_of_v<std::vector<int>> == unbounded_multiplicity) );
+    D_CMP_CHECK( (multiplicity_bound_of_v<std::vector<int>> ==
+                  unbounded_multiplicity) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 

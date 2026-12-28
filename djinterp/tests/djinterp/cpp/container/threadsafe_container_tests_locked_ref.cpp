@@ -9,12 +9,13 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_locked_ref.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
+#include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_move_constructible
-#include <utility>  // std::move
+#include <utility>      // std::move
 // djinterp
 #include "threadsafe_container_tests.hpp"  // the suite's declarations
 

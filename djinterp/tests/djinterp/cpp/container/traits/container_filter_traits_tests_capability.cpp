@@ -2,10 +2,11 @@
 * djinterp [container]              container_filter_traits_tests_capability.cpp
 *
 *   Section 1 - capability detection: the READ capability (is_filter_source: an
-* iterable, typed container), the READ+BUILD capability (is_container_filterable:
-* a source that can also gather survivors, by push_back or a single-argument
-* insert), the source-without-build case (is_filter_input_only), and the
-* container-native filter() primitive (has_native_filter).
+* iterable, typed container), the READ+BUILD capability
+* (is_container_filterable: a source that can also gather survivors, by
+* push_back or a single-argument insert), the source-without-build case
+* (is_filter_input_only), and the container-native filter() primitive
+* (has_native_filter).
 *
 *   The conjunction in is_filter_source is pinned down from BOTH sides: a type
 * with a value_type but no traversal (value_only) and a type with a traversal
@@ -21,9 +22,19 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_capability.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <unordered_set>  // std::unordered_set
+#include <vector>         // std::vector
 // djinterp
 #include "container_filter_traits_tests.hpp"  // the suite's declarations
 
@@ -32,7 +43,8 @@ NS_DJINTERP
 NS_TESTING
 
 // tests_is_filter_source
-//   iterable AND typed (a value_type); the conjunction fails if either half does.
+//   iterable AND typed (a value_type); the conjunction fails if either half
+// does.
 bool tests_is_filter_source()
 {
     bool _cf_ok = true;
@@ -56,8 +68,10 @@ bool tests_is_filter_source()
 
     // NOT sources: each fails exactly one half of the conjunction
     D_CF_CHECK( (!is_filter_source<int>::value) );                  // neither
-    D_CF_CHECK( (!is_filter_source<value_only>::value) );          // typed, but not iterable
-    D_CF_CHECK( (!is_filter_source<DIterableNoValue>::value) );   // iterable, but untyped
+    // typed, but not iterable
+    D_CF_CHECK( (!is_filter_source<value_only>::value) );
+    // iterable, but untyped
+    D_CF_CHECK( (!is_filter_source<DIterableNoValue>::value) );
 
     return _cf_ok;
 }
@@ -84,8 +98,10 @@ bool tests_is_container_filterable()
     D_CF_CHECK( (is_container_filterable<DNativeWrongSig>::value) );
 
     // sources with NO grow operation -> not filterable
-    D_CF_CHECK( (!is_container_filterable<std::forward_list<int>>::value) );  // push_front / insert_after only
-    D_CF_CHECK( (!is_container_filterable<std::array<int, 4>>::value) );      // fixed aggregate
+    // push_front / insert_after only
+    D_CF_CHECK( (!is_container_filterable<std::forward_list<int>>::value) );
+    // fixed aggregate
+    D_CF_CHECK( (!is_container_filterable<std::array<int, 4>>::value) );
 
     // non-sources cannot be filterable
     D_CF_CHECK( (!is_container_filterable<int>::value) );

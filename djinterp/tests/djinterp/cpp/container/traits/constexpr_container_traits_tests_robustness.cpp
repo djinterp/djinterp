@@ -6,14 +6,15 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <string>
+#include <array>        // std::array
+#include <cstddef>      // std::nullptr_t
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::declval
-#include <utility>  // std::declval
-#include <vector>  // std::vector
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
@@ -194,11 +195,11 @@ bool tests_cvref_verdicts()
 /*
 tests_hostile_types_rejected
   Every trait must answer FALSE for every adversarial shape: void, const void,
-  function types, function pointers and references, bounded and unbounded arrays,
-  lvalue and rvalue references, member pointers, nullptr_t, enums, and the
-  class-type adversaries - abstract, final, private-membered,
-  ambiguously-inherited, convert-to-anything, operator&-overloading.
-  Tests the following:
+  function types, function pointers and references, bounded and unbounded
+  arrays, lvalue and rvalue references, member pointers, nullptr_t, enums, and
+  the class-type adversaries - abstract, final, private-membered,
+  ambiguously-inherited, convert-to-anything, operator&-overloading. Tests the
+  following:
   - all five signals reject all of them
   - both verdicts reject all of them (over the complete-types list; see
     tests_incomplete_type for why)
@@ -254,8 +255,8 @@ tests_hostile_types_survived
 
   This is the property that cannot be observed at run time: a trait that
   hard-errors takes the translation unit with it, so a failure here is a failed
-  BUILD.  count_holds is what makes it reliable - it does not short-circuit, so a
-  trait that explodes on the twentieth of twenty-six types is still reached.
+  BUILD.  count_holds is what makes it reliable - it does not short-circuit, so
+  a trait that explodes on the twentieth of twenty-six types is still reached.
 */
 bool tests_hostile_types_survived()
 {
@@ -280,7 +281,8 @@ bool tests_hostile_types_survived()
     D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<int(int)>::value);
     D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<int[3]>::value);
     D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<int (*)(int)>::value);
-    D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<std::nullptr_t>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               container_lifetime_of<std::nullptr_t>::value);
 
     D_CCT_CHECK(!DConstexprContainerClass<void>::is_constexpr);
     D_CCT_CHECK(!DConstexprContainerClass<int(int)>::is_constexpr);
@@ -370,17 +372,19 @@ tests_trait_shape
     and carry value_type, type, a bool conversion and a call operator
   - is_constexpr_container and is_not_constexpr_container are: they derive from
     std::integral_constant.  (Worth saying plainly, because the two verdicts in
-    bounded_container_traits.hpp - is_bounded_container / is_unbounded_container -
-    do NOT, and this header gets it right.)
-  - has_constexpr_container_tag is, PROVIDED the opt-in alias is a bool_constant.
-    It inherits the alias, so its shape is whatever the user supplied: an opt-in
-    of std::integral_constant<int, 1> makes value_type `int`, and the trait stops
-    being a bool trait.  That case is quarantined (see the hazards TU) because it
-    is one step from the case that does not compile at all
+    bounded_container_traits.hpp - is_bounded_container / is_unbounded_container
+    - do NOT, and this header gets it right.)
+  - has_constexpr_container_tag is, PROVIDED the opt-in alias is a
+    bool_constant.  It inherits the alias, so its shape is whatever the user
+    supplied: an opt-in of std::integral_constant<int, 1> makes value_type
+    `int`, and the trait stops being a bool trait.  That case is quarantined
+    (see the hazards TU) because it is one step from the case that does not
+    compile at all
   - has_constexpr_iteration is NOT a bool trait - it is a hand-written struct
-    carrying only `static constexpr bool value`, exactly like the two verdicts in
-    bounded_container_traits.hpp.  It lives in constexpr_iterator_traits.hpp, so
-    the fix is not here, but this header consumes it and the defect is inherited
+    carrying only `static constexpr bool value`, exactly like the two verdicts
+    in bounded_container_traits.hpp.  It lives in constexpr_iterator_traits.hpp,
+    so the fix is not here, but this header consumes it and the defect is
+    inherited
   - DSizeLifetime and DContainerLifetime are VALUE traits, not bool traits, and
     correctly so - but note that DContainerLifetime supplies a `::type` and
     DSizeLifetime does not
@@ -405,8 +409,10 @@ bool tests_trait_shape()
                                       D_TEST_HOSTILE_TYPES>::value));
 
     // the two verdicts: proper bool traits
-    D_CCT_CHECK(is_bool_trait<is_constexpr_container<std::array<int, 3>>>::value);
-    D_CCT_CHECK(is_bool_trait<is_not_constexpr_container<std::vector<int>>>::value);
+    D_CCT_CHECK(is_bool_trait<is_constexpr_container<std::array<int,
+                                                                3>>>::value);
+    D_CCT_CHECK(
+        is_bool_trait<is_not_constexpr_container<std::vector<int>>>::value);
     D_CCT_CHECK((trait_is_well_formed<is_constexpr_container,
                                       D_TEST_HOSTILE_TYPES_COMPLETE>::value));
     D_CCT_CHECK((trait_is_well_formed<is_not_constexpr_container,
@@ -436,7 +442,8 @@ bool tests_trait_shape()
     D_CCT_CHECK((::djinterp::is_detected<DPCall, verdict>::value));
 
     // the lifetime traits: value traits by design, and asymmetric about ::type
-    D_CCT_CHECK(!is_bool_trait<container_lifetime_of<std::array<int, 3>>>::value);
+    D_CCT_CHECK(!is_bool_trait<container_lifetime_of<std::array<int,
+                                                                3>>>::value);
     D_CCT_CHECK(!is_bool_trait<DSizeLifetime<std::array<int, 3>>>::value);
     D_CCT_CHECK((::djinterp::is_detected<p_type,
                                          container_lifetime_of<

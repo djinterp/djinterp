@@ -10,8 +10,12 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <map>     // std::map
+#include <string>  // std::string
+// djinterp
 #include "container_metadata_tests.hpp"  // corresponding header
 
 

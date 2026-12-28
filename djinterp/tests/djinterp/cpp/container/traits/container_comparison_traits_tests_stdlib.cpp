@@ -6,17 +6,8 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-// std
-#include <array>
-#include <deque>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <unordered_set>
-#include <vector>
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
 
@@ -70,8 +61,8 @@ bool tests_stdlib_content_rungs()
     D_CCM_CHECK(is_hierarchical_container<
                     std_vec_vec>::value);
 
-    // a map is KEYED and its rung is still `DSet` - the keyed-ness is an overlay
-    // flag, not a content rung, and the two are different axes
+    // a map is KEYED and its rung is still `DSet` - the keyed-ness is an
+    // overlay flag, not a content rung, and the two are different axes
     D_CCM_CHECK(overlay_of<std_map>::keyed);
     D_CCM_CHECK(!overlay_of<std_set>::keyed);
     D_CCM_LEVEL(DContentLevel::set,
@@ -88,15 +79,15 @@ tests_stdlib_sequences
   The standard sequences against each other.
   Tests the following:
   - std::vector, std::list and std::deque are REALIZATION-EQUAL.  They differ in
-    every way an engineer cares about - complexity, invalidation, layout - and in
-    no way this module reads: same discipline, same runtime lifetime, same
-    non-const iterability, same (unknown) storage.  That is not a bug.  It is what
-    the module is FOR, and it is also the sharpest statement of what it does not
-    see
+    every way an engineer cares about - complexity, invalidation, layout - and
+    in no way this module reads: same discipline, same runtime lifetime, same
+    non-const iterability, same (unknown) storage.  That is not a bug.  It is
+    what the module is FOR, and it is also the sharpest statement of what it
+    does not see
   - std::array REFINES all of them: its extent makes it capacity-bounded (a
-    stronger discipline) AND compile-time (a more static lifetime and a
-    higher iterability stage).  Three axes move at once, all the same way, so the
-    meet is `greater`
+    stronger discipline) AND compile-time (a more static lifetime and a higher
+    iterability stage).  Three axes move at once, all the same way, so the meet
+    is `greater`
   - the direction, both ways
 */
 bool tests_stdlib_sequences()
@@ -134,15 +125,15 @@ bool tests_stdlib_sequences()
                                     std_vector>::value));
 
     // ...and the reason: the extent is a capacity bound AND a compile-time
-    // lifetime.  The two are coupled, and there is no way to have one without the
-    // other for a std::array
+    // lifetime.  The two are coupled, and there is no way to have one without
+    // the other for a std::array
     D_CCM_CHECK(overlay_of<std_array>::capacity_bounded);
     D_CCM_CHECK(!overlay_of<std_vector>::capacity_bounded);
     D_CCM_CHECK(is_compile_time(container_lifetime_of<std_array>::value));
     D_CCM_CHECK(!is_compile_time(container_lifetime_of<std_vector>::value));
 
-    // two arrays of different extent are realization-EQUAL: the extent's VALUE is
-    // not on any axis, only its existence
+    // two arrays of different extent are realization-EQUAL: the extent's VALUE
+    // is not on any axis, only its existence
     D_CCM_DUAL(DOrderRelation::equivalent,
                std_array, std_array_64);
 
@@ -190,17 +181,18 @@ bool tests_stdlib_associative()
     D_CCM_CHECK(iteration_mode_of<std_vector>::value ==
                 DIterationMode::non_const);
 
-    // A MULTISET IS *LESS* THAN A SEQUENCE, not incomparable - and the reason is
-    // a finding.  multiplicity_kind_rank gives `DSequence` and `unbounded_multiset`
-    // THE SAME RANK (2), because both have m = inf.  So a multiset and a vector
-    // are DISCIPLINE-EQUAL, even though a multiset carries a genuine equivalence
-    // relation and a sequence carries none - the rank measures the multiplicity
-    // BOUND and erases whether there is an equivalence at all.
+    // A MULTISET IS *LESS* THAN A SEQUENCE, not incomparable - and the reason
+    // is a finding.  multiplicity_kind_rank gives `DSequence` and
+    // `unbounded_multiset` THE SAME RANK (2), because both have m = inf.  So a
+    // multiset and a vector are DISCIPLINE-EQUAL, even though a multiset
+    // carries a genuine equivalence relation and a sequence carries none - the
+    // rank measures the multiplicity BOUND and erases whether there is an
+    // equivalence at all.
     //
     //   With the disciplines equal, the only axis that moves is iterability (a
     // multiset's iterators are const), and the verdict is a clean `less`: the
-    // module reports that a multiset is a strictly WEAKER container than a vector,
-    // and that its equivalence relation buys it nothing
+    // module reports that a multiset is a strictly WEAKER container than a
+    // vector, and that its equivalence relation buys it nothing
     D_CCM_CHECK(multiplicity_kind_rank(DMultiplicityKind::sequence) ==
                 multiplicity_kind_rank(DMultiplicityKind::unbounded_multiset));
     D_CCM_REL(DOrderRelation::equivalent,
@@ -227,8 +219,8 @@ bool tests_stdlib_associative()
                                    DStdUnordSet>::value));
 
     // ...and neither of them declares the sorted invariant, which is opt-in and
-    // is NOT inferred from associativity - the header says so outright, and this
-    // is the check
+    // is NOT inferred from associativity - the header says so outright, and
+    // this is the check
     D_CCM_CHECK(!overlay_of<std_set>::sorted);
     D_CCM_CHECK(!overlay_of<std_map>::sorted);
 
@@ -239,8 +231,8 @@ bool tests_stdlib_associative()
 tests_stdlib_refinement
   The whole module, on the standard library, as a caller would read it.
   Tests the following:
-  - the refinement is REFLEXIVE and obeys the direction contract over the stdlib,
-    not merely over the fixtures
+  - the refinement is REFLEXIVE and obeys the direction contract over the
+    stdlib, not merely over the fixtures
   - std::array is the only standard container that refines anything
   - the associatives are incomparable with the sequences, in both directions
   - a non-container is incomparable with all of them - which is the rescue that
@@ -276,24 +268,25 @@ bool tests_stdlib_refinement()
                std_map, std_list);
     D_CCM_DUAL(DOrderRelation::less, std_multiset, std_deque);
 
-    // ...and with std::array, which is more static AND less mutable-capable than
-    // they are on one axis and more disciplined on another.  Three-way mismatch
+    // ...and with std::array, which is more static AND less mutable-capable
+    // than they are on one axis and more disciplined on another.  Three-way
+    // mismatch
     D_CCM_DUAL(DOrderRelation::incomparable,
                std_set, std_array);
 
-    // a non-container is incomparable with every real one.  The iterability axis
-    // is what saves it - see tests_refinement_non_container for the case it does
-    // not save
+    // a non-container is incomparable with every real one.  The iterability
+    // axis is what saves it - see tests_refinement_non_container for the case
+    // it does not save
     D_CCM_DUAL(DOrderRelation::incomparable, int, std_vector);
     D_CCM_DUAL(DOrderRelation::incomparable, void, std_set);
     D_CCM_DUAL(DOrderRelation::incomparable, int, std_array);
 
-    // ...and the DISCIPLINE axis alone still says the non-container is stronger -
-    // but ONLY against a container that wears no flag-restriction.  std::array
-    // wears `capacity_bounded`, and the non-container does not, so the flag clause
-    // of overlay_subsumes fails and the two come out incomparable.  The bogus
-    // `greater` needs the flag clauses to be VACUOUS, which they are for every
-    // standard container except std::array
+    // ...and the DISCIPLINE axis alone still says the non-container is stronger
+    // - but ONLY against a container that wears no flag-restriction.
+    // std::array wears `capacity_bounded`, and the non-container does not, so
+    // the flag clause of overlay_subsumes fails and the two come out
+    // incomparable.  The bogus `greater` needs the flag clauses to be VACUOUS,
+    // which they are for every standard container except std::array
     D_CCM_REL(DOrderRelation::greater,
               (discipline_relation<int, std_vector>::value));
     D_CCM_REL(DOrderRelation::greater,

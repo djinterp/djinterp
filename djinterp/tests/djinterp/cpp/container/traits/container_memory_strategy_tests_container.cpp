@@ -4,8 +4,8 @@
 * Section: the container binding.
 *   container_memory_strategy.hpp - shape detectors (cms_has_*), DCmsInferKind,
 *                                   DStrategyResolver, DContainerMemoryStrategy,
-*                                   container_uses_*_storage_v, and the container
-*                                   concepts
+*                                   container_uses_*_storage_v, and the
+*                                   container concepts
 *
 *   This is where the axis meets real containers.  It answers two questions that
 * stay deliberately SEPARATE.  Resolution: does a concrete memory strategy fall
@@ -27,15 +27,15 @@
 *                              container_memory_strategy_tests_container.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <array>  // std::array
-#include <memory>  // std::allocator
-#include <tuple>  // std::tuple
+#include <array>        // std::array
+#include <memory>       // std::allocator
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same, std::is_void
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "container_memory_strategy_tests.hpp"  // the suite's declarations
 
@@ -107,8 +107,8 @@ tests_container_strategy_resolution
   DStrategyResolver / DContainerMemoryStrategy::type / resolved.
   Tests the following:
   - each precedence path resolves to the expected strategy TYPE: an alias yields
-    the aliased strategy, an allocator_type yields an allocator strategy over it,
-    an extent yields a static_extent marker over the (possibly defaulted)
+    the aliased strategy, an allocator_type yields an allocator strategy over
+    it, an extent yields a static_extent marker over the (possibly defaulted)
     value_type, and no shape yields void
   - the extent path forgets N (tags the marker with 0), so the resolved marker's
     value_type is what is checked, not its extent
@@ -191,7 +191,8 @@ bool tests_container_strategy_precedence()
     D_CN_CHECK(!DContainerMemoryStrategy<DCnContainerAllocAndAlias>
                    ::is_dynamic);
 
-    // --- step 2 in isolation: allocator-only resolves to allocator strategy ---
+    // --- step 2 in isolation: allocator-only resolves to allocator strategy
+    // ---
     D_CN_CHECK(
         (std::is_same<container_memory_strategy_t<DCnContainerAllocator>,
                       DAllocatorMemoryStrategy<std::allocator<char>>>::value));
@@ -221,11 +222,12 @@ tests_container_kind_inference
   - shape inference maps directly: extent or tuple_size -> static, capacity +
     reserve -> dynamic, capacity without reserve -> fixed, nothing -> unknown
   - when a strategy resolves AND declares a kind, the DECLARED kind is used (the
-    allocator fixture resolves to a dynamic strategy, and the binding is dynamic)
-  - THE INDEPENDENCE: a growable container resolves to VOID (no strategy) yet its
-    binding kind is dynamic, inferred from the shape.  Resolution being false
-    does not make the kind unknown.  Likewise fixed-capacity resolves to void but
-    infers fixed
+    allocator fixture resolves to a dynamic strategy, and the binding is
+    dynamic)
+  - THE INDEPENDENCE: a growable container resolves to VOID (no strategy) yet
+    its binding kind is dynamic, inferred from the shape.  Resolution being
+    false does not make the kind unknown.  Likewise fixed-capacity resolves to
+    void but infers fixed
   - the opaque container is unknown and resolves to void: no shape, no strategy
   - is_static / is_fixed / is_dynamic on the binding track its kind and stay
     mutually exclusive
@@ -271,7 +273,8 @@ bool tests_container_kind_inference()
     D_CN_CHECK(!DContainerMemoryStrategy<DCnContainerOpaque>::is_fixed);
     D_CN_CHECK(!DContainerMemoryStrategy<DCnContainerOpaque>::is_dynamic);
 
-    // --- is_static / is_fixed / is_dynamic mutually exclusive on the binding ---
+    // --- is_static / is_fixed / is_dynamic mutually exclusive on the binding
+    // ---
     D_CN_CHECK((
         int(DContainerMemoryStrategy<std::vector<int>>::is_static)
         + int(DContainerMemoryStrategy<std::vector<int>>::is_fixed)
@@ -288,8 +291,8 @@ bool tests_container_kind_inference()
 tests_container_strategy_concepts
   container_uses_*_storage_v and the container concepts.
   Tests the following:
-  - the container_uses_*_storage_v variables agree with the binding's is_static /
-    is_fixed / is_dynamic
+  - the container_uses_*_storage_v variables agree with the binding's is_static
+    / is_fixed / is_dynamic
   - strategy_resolvable_container is satisfied exactly when a strategy resolves:
     vector and array yes, growable and opaque no (even though growable infers a
     kind, no strategy resolves)

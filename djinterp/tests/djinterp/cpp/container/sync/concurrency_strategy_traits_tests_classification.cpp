@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -61,12 +61,13 @@ bool tests_classification_aggregate_fields()
     using cow_c = DContainerConcurrencyClass<DTagCow>;
     D_CS_CHECK(cow_c::is_concurrent   == is_concurrent_container_v<DTagCow>);
     D_CS_CHECK(cow_c::is_synchronized == is_synchronized_container_v<DTagCow>);
-    D_CS_CHECK(cow_c::is_sequential   == is_unsynchronized_container_v<DTagCow>);
+    D_CS_CHECK(cow_c::is_sequential  == is_unsynchronized_container_v<DTagCow>);
 
     using plain_c = DContainerConcurrencyClass<DStPlain>;
     D_CS_CHECK(plain_c::is_synchronized ==
                is_synchronized_container_v<DStPlain>);
-    D_CS_CHECK(plain_c::is_sequential == is_unsynchronized_container_v<DStPlain>);
+    D_CS_CHECK(plain_c::is_sequential ==
+               is_unsynchronized_container_v<DStPlain>);
 
     using imm_c = DContainerConcurrencyClass<DImmutableProbe>;
     D_CS_CHECK(imm_c::is_vacuously_concurrent ==

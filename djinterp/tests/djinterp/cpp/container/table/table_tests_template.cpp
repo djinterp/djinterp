@@ -11,9 +11,10 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_template.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
@@ -45,10 +46,10 @@ bool tests_table_template()
 {
     // -----------------------------------------------------------------------
     // 1. THE SKETCH'S QUESTION, ANSWERED:
-    //    "| headers... ||||| is a shorthand ... this is saying apply placeholder
-    //     `headers` (which is multiple elements) to 5 cells.
-    //     What happens if headers... doesnt fit 1:1 for all cells?
-    //     what if headers is e.g. 4?"
+    //    "| headers... ||||| is a shorthand ... this is saying apply
+    //     placeholder `headers` (which is multiple elements) to 5 cells. What
+    //     happens if headers... doesnt fit 1:1 for all cells? what if headers
+    //     is e.g. 4?"
     // -----------------------------------------------------------------------
     // a 5-column grid whose single cell is a run placeholder spanning all 5
     const std::string tpl = "| headers...       |\n"
@@ -131,7 +132,8 @@ bool tests_table_template()
         auto p = parse_table_text<>("| hello {who} | n={n}  |\n| plain       | {miss} |\n");
         D_TBL_CHECK(p.ok());
         auto m = interpolate_cells(p.value(),
-                                   bindings<char>({{"who","world"},{"n","42"}}));
+                                   bindings<char>({{"who","world"},
+                                                   {"n","42"}}));
         D_TBL_CHECK(m.at(0,0) == "hello world");
         D_TBL_CHECK(m.at(0,1) == "n=42");
         D_TBL_CHECK(m.at(1,0) == "plain");
@@ -178,7 +180,9 @@ bool tests_table_template()
                                            DTableStrictness::exact);
         D_TBL_CHECK(e.ok());
         auto f = interpolate_cells(e.value(),
-                                   bindings<char>({{"a","1"},{"b","2"},{"c","3"}}));
+                                   bindings<char>({{"a","1"},
+                                                   {"b","2"},
+                                                   {"c","3"}}));
         D_TBL_CHECK(f.at(0,0) == "1" && f.at(0,2) == "3");
         // the header block survived both passes ...
         D_TBL_CHECK(f.metadata().has_column_headers());

@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_copy.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <memory>       // std::unique_ptr
+#include <type_traits>  // std::is_copy_constructible, std::is_base_of
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  Copy
-// ===========================================================================
+
+//==============================================================================
+// 2.  Copy
+//==============================================================================
 //   Two traits of very different character.  is_copyable_container is a
 // detected capability - a conjunction of container-hood and copy-
 // constructibility.  copy_preserves_all_axes is a NOTE: an unconditional

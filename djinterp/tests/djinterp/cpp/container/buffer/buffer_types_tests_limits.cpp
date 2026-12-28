@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [container]                             buffer_types_tests_limits.cpp
 *
-*   Sizes near the largest a std::size_t holds. A growth policy once doubled past
-* it and never returned, and a length added to what was written once wrapped to a
-* small one, which a write then took for room.
+*   Sizes near the largest a std::size_t holds. A growth policy once doubled
+* past it and never returned, and a length added to what was written once
+* wrapped to a small one, which a write then took for room.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests_limits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

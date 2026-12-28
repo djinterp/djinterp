@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_relations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <cstring>  // std::strcmp
+#include <cstring>      // std::strcmp
 #include <type_traits>  // std::underlying_type, std::is_enum
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -22,13 +22,14 @@ NS_TESTING
 tests_order_relation_enum
   The DOrderRelation enum itself.
   Tests the following:
-  - it is a scoped enum, so a caller cannot compare it against an int by accident
+  - it is a scoped enum, so a caller cannot compare it against an int by
+    accident
   - the four enumerators are distinct
-  - their VALUES are 0, 1, 2, 3.  Pinned deliberately: the relation is the thing a
-    diagnostic, a serialized profile or an agent-facing summary carries, and a
+  - their VALUES are 0, 1, 2, 3.  Pinned deliberately: the relation is the thing
+    a diagnostic, a serialized profile or an agent-facing summary carries, and a
     reordering would silently change every recorded value.  `equivalent` being
-    zero also matters - it is the unit of the meet, and a fold that started from a
-    zero-initialized accumulator would depend on it
+    zero also matters - it is the unit of the meet, and a fold that started from
+    a zero-initialized accumulator would depend on it
 */
 bool tests_order_relation_enum()
 {
@@ -62,9 +63,9 @@ tests_order_relation_name
 
   The last is a fall-through: the chain tests equivalent, less and greater and
   returns "incomparable" for anything else.  For a scoped enum that is only
-  reachable by an explicit cast, and "incomparable" is at least the SAFE default -
-  a value nobody can interpret should read as "I cannot relate these".  Contrast
-  content_level_name, whose fall-through is the FINEST rung; see
+  reachable by an explicit cast, and "incomparable" is at least the SAFE default
+  - a value nobody can interpret should read as "I cannot relate these".
+  Contrast content_level_name, whose fall-through is the FINEST rung; see
   tests_content_level_name.
 */
 bool tests_order_relation_name()
@@ -109,9 +110,9 @@ tests_order_relation_meet_table
   order_relation_meet - ALL SIXTEEN CELLS.
 
   This is the function the whole module folds through: the refinement is three
-  nested meets, so a single wrong cell corrupts every verdict that passes through
-  it, and the wrong cells are exactly the ones a spot-check never reaches.  The
-  table is written out in full rather than sampled.
+  nested meets, so a single wrong cell corrupts every verdict that passes
+  through it, and the wrong cells are exactly the ones a spot-check never
+  reaches.  The table is written out in full rather than sampled.
 
                         equivalent    less          greater       incomparable
       equivalent        equivalent    less          greater       incomparable
@@ -122,11 +123,11 @@ tests_order_relation_meet_table
   Tests the following:
   - all sixteen cells
   - the two capitalised ones are the point of the whole function: OPPOSING
-    directions collapse to incomparable.  A product order says "L refines R" only
-    if L stands at least as high on EVERY axis, so an axis that says `less` and an
-    axis that says `greater` do not average out - they mean neither refines the
-    other, and a meet that took the max, or the first non-equivalent, or the more
-    common, would be wrong here and only here
+    directions collapse to incomparable.  A product order says "L refines R"
+    only if L stands at least as high on EVERY axis, so an axis that says `less`
+    and an axis that says `greater` do not average out - they mean neither
+    refines the other, and a meet that took the max, or the first
+    non-equivalent, or the more common, would be wrong here and only here
 */
 bool tests_order_relation_meet_table()
 {
@@ -240,9 +241,9 @@ bool tests_order_relation_meet_laws()
         }
     }
 
-    // ...so the fold order in DComparisonProfile::refinement is immaterial, which
-    // is worth stating outright, because the header fixes one and a reader has no
-    // way to know it did not have to
+    // ...so the fold order in DComparisonProfile::refinement is immaterial,
+    // which is worth stating outright, because the header fixes one and a
+    // reader has no way to know it did not have to
     D_CONSTEXPR DOrderRelation as_written =
         order_relation_meet(
             order_relation_meet(

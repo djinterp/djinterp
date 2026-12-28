@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_transform_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -112,17 +112,13 @@ TABLE OF CONTENTS
                                                      // D_TYPE_TRAIT_VALUE_BOOL
 #include "../../meta/lifetime.hpp"                   // lifetime_of,
                                                      // is_compile_time (stage)
-#include "./iterable_container_traits.hpp"           // is_iterable_container
-                                                     // (read)
-#include "./element_relation_traits.hpp"             // element_type_of_t,
-                                                     // has_element_type_helper
-                                                     // (read)
-#include "./read_write_container_traits.hpp"         // build_capable_helper
-                                                     // (build)
-#include "../iterator/iterator_category_traits.hpp"  // data accessor + iterator
-                                                     // category
-#include "./ordered_container_traits.hpp"            // is_ordered_container
-                                                     // (order)
+#include "./iterable_container_traits.hpp"  // is_iterable_container (read)
+#include "./element_relation_traits.hpp"  // element_type_of_t,
+                                          // has_element_type_helper (read)
+#include "./read_write_container_traits.hpp"  // build_capable_helper (build)
+#include "../iterator/iterator_category_traits.hpp"  // data accessor +
+                                                     // iterator category
+#include "./ordered_container_traits.hpp"  // is_ordered_container (order)
 
 
 NS_DJINTERP

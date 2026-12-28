@@ -55,14 +55,14 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DBinaryRadixNode
-    -----------------
+    ----------------
 2.  binary_radix_tree
     -----------------
     1.  Bit helpers

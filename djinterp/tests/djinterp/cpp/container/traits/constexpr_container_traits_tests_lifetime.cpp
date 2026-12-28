@@ -6,13 +6,12 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <string>
+#include <array>        // std::array
 #include <type_traits>  // std::is_same
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
@@ -39,9 +38,9 @@ tests_size_lifetime_disjuncts
 
   Each fixture carries exactly one signal, so each check exercises exactly one
   disjunct.  The fifth is the odd one: a type with constexpr_begin/constexpr_end
-  and no size at all is declared to have a "compile-time-expressible SIZE".  That
-  is a defensible inference (you can count a compile-time range at compile time)
-  but it is an inference, not a signal, and it is pinned here as such.
+  and no size at all is declared to have a "compile-time-expressible SIZE".
+  That is a defensible inference (you can count a compile-time range at compile
+  time) but it is an inference, not a signal, and it is pinned here as such.
 */
 bool
 tests_size_lifetime_disjuncts()
@@ -196,9 +195,9 @@ tests_container_lifetime_meet
   header's opening formula names.
   Tests the following:
   - the four fixtures below all have DSizeLifetime = both (they carry an
-    extent), and steer lifetime_of through the opt-in `lifetime_category`.  Since
-    meet(both, X) = X, each lands on a different lattice value, and the four
-    together are the meet's second row
+    extent), and steer lifetime_of through the opt-in `lifetime_category`.
+    Since meet(both, X) = X, each lands on a different lattice value, and the
+    four together are the meet's second row
   - the meet really is the lattice AND: it is recomputed here from
     lifetime_meet directly and compared
 */
@@ -207,10 +206,13 @@ bool tests_container_lifetime_meet()
     bool ok = true;
 
     // meet(both, X) = X
-    D_CCT_LIFE(DLifetime::both,         container_lifetime_of<life_both_sized>::value);
-    D_CCT_LIFE(DLifetime::compile_time, container_lifetime_of<life_compile_sized>::value);
-    D_CCT_LIFE(DLifetime::runtime,      container_lifetime_of<life_runtime_sized>::value);
-    D_CCT_LIFE(DLifetime::none,         container_lifetime_of<life_none_sized>::value);
+    D_CCT_LIFE(DLifetime::both,  container_lifetime_of<life_both_sized>::value);
+    D_CCT_LIFE(DLifetime::compile_time,
+               container_lifetime_of<life_compile_sized>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               container_lifetime_of<life_runtime_sized>::value);
+    D_CCT_LIFE(DLifetime::none,
+               container_lifetime_of<life_none_sized>::value);
 
     // and each fixture really does have DSizeLifetime = both
     D_CCT_LIFE(DLifetime::both, DSizeLifetime<life_both_sized>::value);
@@ -243,7 +245,8 @@ bool tests_container_lifetime_meet()
     #undef D_CCT_IS_MEET
 
     // ...for every type EXCEPT one that carries the opt-in tag, which
-    // short-circuits the meet entirely (see tests_container_lifetime_tag_bypass)
+    // short-circuits the meet entirely (see
+    // tests_container_lifetime_tag_bypass)
     D_CCT_CHECK(container_lifetime_of<tag_true_nonliteral>::value !=
                 lifetime_meet(DSizeLifetime<tag_true_nonliteral>::value,
                               lifetime_of<tag_true_nonliteral>::value));
@@ -264,26 +267,31 @@ tests_container_lifetime_lattice
                    size is not - meet(runtime, compile_time) = none, because the
                    two stage-sets do not intersect
 
-  Route 2 is the one a boolean "is it constexpr?" could never have expressed, and
-  it is the reason the axis is a lattice rather than a flag.  It is also easy to
-  break: any change that makes DSizeLifetime return `both` by default would
-  silently turn it into `compile_time`.
+  Route 2 is the one a boolean "is it constexpr?" could never have expressed,
+  and it is the reason the axis is a lattice rather than a flag.  It is also
+  easy to break: any change that makes DSizeLifetime return `both` by default
+  would silently turn it into `compile_time`.
 */
 bool tests_container_lifetime_lattice()
 {
     bool ok = true;
 
-    D_CCT_LIFE(DLifetime::both,         container_lifetime_of<life_both_sized>::value);
-    D_CCT_LIFE(DLifetime::compile_time, container_lifetime_of<life_compile_sized>::value);
-    D_CCT_LIFE(DLifetime::runtime,      container_lifetime_of<extent_nonliteral>::value);
+    D_CCT_LIFE(DLifetime::both,  container_lifetime_of<life_both_sized>::value);
+    D_CCT_LIFE(DLifetime::compile_time,
+               container_lifetime_of<life_compile_sized>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               container_lifetime_of<extent_nonliteral>::value);
 
     // `none`, route 1: declared outright
     D_CCT_LIFE(DLifetime::none, container_lifetime_of<life_none_sized>::value);
 
-    // `none`, route 2: meet(runtime, compile_time) - the stage-sets are disjoint
-    D_CCT_LIFE(DLifetime::runtime,      DSizeLifetime<life_compile_unsized>::value);
-    D_CCT_LIFE(DLifetime::compile_time, lifetime_of<life_compile_unsized>::value);
-    D_CCT_LIFE(DLifetime::none, container_lifetime_of<life_compile_unsized>::value);
+    // `none`, route 2: meet(runtime, compile_time) - the stage-sets are
+    // disjoint
+    D_CCT_LIFE(DLifetime::runtime,  DSizeLifetime<life_compile_unsized>::value);
+    D_CCT_LIFE(DLifetime::compile_time,
+               lifetime_of<life_compile_unsized>::value);
+    D_CCT_LIFE(DLifetime::none,
+               container_lifetime_of<life_compile_unsized>::value);
     D_CCT_CHECK(lifetime_meet(DLifetime::runtime, DLifetime::compile_time) ==
                 DLifetime::none);
 
@@ -291,7 +299,8 @@ bool tests_container_lifetime_lattice()
     D_CCT_CHECK(is_both(container_lifetime_of<life_both_sized>::value));
     D_CCT_CHECK(is_compile_time_only(
                     container_lifetime_of<life_compile_sized>::value));
-    D_CCT_CHECK(is_runtime_only(container_lifetime_of<extent_nonliteral>::value));
+    D_CCT_CHECK(
+        is_runtime_only(container_lifetime_of<extent_nonliteral>::value));
     D_CCT_CHECK(is_none(container_lifetime_of<life_none_sized>::value));
     D_CCT_CHECK(is_none(container_lifetime_of<life_compile_unsized>::value));
 
@@ -322,7 +331,8 @@ bool tests_container_lifetime_tag_bypass()
     D_CCT_LIFE(DLifetime::runtime, lifetime_of<tag_true_nonliteral>::value);
 
     // ...and the verdict is `both` regardless
-    D_CCT_LIFE(DLifetime::both, container_lifetime_of<tag_true_nonliteral>::value);
+    D_CCT_LIFE(DLifetime::both,
+               container_lifetime_of<tag_true_nonliteral>::value);
     D_CCT_CHECK(is_constexpr_container<tag_true_nonliteral>::value);
 
     // which is NOT what the meet would have said
@@ -370,8 +380,9 @@ bool tests_container_lifetime_type()
                               DLifetimeConstant<DLifetime::none>>::value));
 
     // the _t alias names the same type
-    D_CCT_CHECK((std::is_same<container_lifetime_of_t<life_both_sized>,
-                              container_lifetime_of<life_both_sized>::type>::value));
+    D_CCT_CHECK((std::is_same<
+                     container_lifetime_of_t<life_both_sized>,
+                     container_lifetime_of<life_both_sized>::type>::value));
     D_CCT_CHECK((std::is_same<container_lifetime_of_t<std::vector<int>>,
                               container_lifetime_of<
                                   std::vector<int>>::type>::value));
@@ -405,8 +416,8 @@ bool tests_container_lifetime_type()
 
 /*
 tests_container_lifetime_value_companion
-  container_lifetime_of_v - an inline variable on C++17+, a plain variable template
-  on C++14, absent below.
+  container_lifetime_of_v - an inline variable on C++17+, a plain variable
+  template on C++14, absent below.
   Tests the following:
   - the shorthand carries the same value as the trait
   - it is typed `DLifetime`, not bool - so it cannot be folded into a boolean
@@ -429,10 +440,12 @@ bool tests_container_lifetime_value_companion()
     D_CCT_CHECK(container_lifetime_of_v<life_compile_sized> ==
                 DLifetime::compile_time);
     D_CCT_CHECK(container_lifetime_of_v<life_none_sized> == DLifetime::none);
-    D_CCT_CHECK(container_lifetime_of_v<std::vector<int>> == DLifetime::runtime);
+    D_CCT_CHECK(container_lifetime_of_v<std::vector<int>> ==
+                DLifetime::runtime);
 
-    D_CCT_CHECK((std::is_same<decltype(container_lifetime_of_v<std::vector<int>>),
-                              const DLifetime::value>::value));
+    D_CCT_CHECK((std::is_same<
+                     decltype(container_lifetime_of_v<std::vector<int>>),
+                     const DLifetime::value>::value));
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 

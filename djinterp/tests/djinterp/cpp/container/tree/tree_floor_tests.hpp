@@ -21,14 +21,15 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TREE_FLOOR_TESTS_
 #define DJINTERP_TESTS_TREE_FLOOR_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifdef DTEST_SPEC_MODE
@@ -83,7 +84,7 @@ bool tree_floor_check(
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-// the n-ary node fixtures, one per child model, for sections III and IV
+// the n-ary node fixtures, one per child model, for sections 3 and 4
 
 // DTfLcrsFields
 //   fixture: left-child, right-sibling links as fields, and a parent.
@@ -151,18 +152,18 @@ struct DTfRootlessTree
 
 #endif  // !DTEST_SPEC_MODE
 
-// I.    tree_path.hpp   (tree_floor_tests_path.cpp)
+// 1.  tree_path.hpp   (tree_floor_tests_path.cpp)
 bool tests_tree_floor_path_resolve_and_build();
 bool tests_tree_floor_path_relations();
 
-// II.   avl/AVLtree.hpp   (tree_floor_tests_avl.cpp)
+// 2.  avl/AVLtree.hpp   (tree_floor_tests_avl.cpp)
 bool tests_tree_floor_avl_alone();
 
-// III.  nary/nary_tree_traits.hpp   (tree_floor_tests_nary_traits.cpp)
+// 3.  nary/nary_tree_traits.hpp   (tree_floor_tests_nary_traits.cpp)
 bool tests_tree_floor_nary_traits_access();
 bool tests_tree_floor_nary_traits_classification();
 
-// IV.   nary/nary_tree_concepts.hpp   (tree_floor_tests_nary_concepts.cpp)
+// 4.  nary/nary_tree_concepts.hpp   (tree_floor_tests_nary_concepts.cpp)
 bool tests_tree_floor_nary_concepts();
 
 #ifdef DTEST_SPEC_MODE

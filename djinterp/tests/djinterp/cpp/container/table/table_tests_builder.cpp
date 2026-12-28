@@ -12,14 +12,15 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_builder.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
-#include <string>  // std::string
-#include <type_traits>  // std::is_same
+#include <string>                                          // std::string
+#include <type_traits>                                     // std::is_same
 #include <djinterp/cpp/container/table/table_builder.hpp>  // table_builder.hpp
 
 
@@ -66,12 +67,17 @@ using mixed = DTableBuilder< DColumns<t1, t2, t3>,
 using merged = DTableBuilder< DColumns<t1, t2, t3>,
                               DColumns<t1, t2, t3, t4>,
                               DRow< a1, b1, c1, w1, x1, y1, z1 >,
-                              DRow< a2, DMergedCell<1, 2, b2>, w2, x2, y2, z2 > >;
+                              DRow< a2,
+                                    DMergedCell<1, 2, b2>,
+                                    w2,
+                                    x2,
+                                    y2,
+                                    z2 > >;
 
 // the merge sits at row 1, column 1 and spans 2 columns -> its anchor is (1,1)
-// the covered position (1,2) DEFERS to the anchor (1,1)  [T[i] = T[anchor(cell(i))]]
-// the cell after the merge resumed at column 3, not column 2
-// row 0 is untouched: all singletons
+// the covered position (1,2) DEFERS to the anchor (1,1)  [T[i] =
+// T[anchor(cell(i))]] the cell after the merge resumed at column 3, not column
+// 2 row 0 is untouched: all singletons
 
 //    DRow<a4, b4, c4, DSplitCell<1,3,3,DRow<w4,x4,y4>>, z4>  == 1+1+1+3+1 = 7
 using with_split = DTableBuilder< DColumns<t1, t2, t3>,
@@ -85,7 +91,8 @@ using with_cells = DTableBuilder< DColumns<t1, t2, t3>,
 
 using homo = DTableBuilder< DColumns<int, int, int>, DRows<a1,b1,c1> >;
 
-using record = DTableBuilder< DColumns<int, std::string, double>, DRows<a1,b1,c1> >;
+using record = DTableBuilder< DColumns<int, std::string, double>,
+                              DRows<a1,b1,c1> >;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 using valued = DTableBuilder< DColumns<int, int, int>,

@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>  // std::strcmp
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// IV.  The aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 4.  The aggregate snapshot
+//==============================================================================
 //   DAccessContainerClass restates the whole axis for one type in eight
 // members.  It introduces no new detection, so the tests here are about
 // WIRING - that each member is fed from the trait it claims to restate, and

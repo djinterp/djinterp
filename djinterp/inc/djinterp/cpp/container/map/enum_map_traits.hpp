@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -98,7 +98,7 @@ TABLE OF CONTENTS
     2.  Enum-map container identity
     3.  Enum-map capabilities
 10. COMBINED CLASSIFICATION (DEnumMapClass)
-    ----------------------------------------
+    ---------------------------------------
 */
 
 #ifndef DJINTERP_CONTAINER_MAP_ENUM_MAP_TRAITS_HPP
@@ -990,7 +990,7 @@ constexpr bool enum_map_does_know_cardinality =
 
 
 //==============================================================================
-// 10.  COMBINED CLASSIFICATION (DEnumMapClass)
+// 10. COMBINED CLASSIFICATION (DEnumMapClass)
 //==============================================================================
 
 // DEnumMapClass

@@ -6,10 +6,20 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_reference, std::is_pointer
+#include <vector>       // std::vector
 // djinterp
 #include "read_only_container_tests.hpp"  // the suite's declarations
+#include "../../../../inc/djinterp/cpp/meta/read_only.hpp"   // DReadOnly
+#include "../../../../inc/djinterp/cpp/meta/read_write.hpp"  // DReadWrite
+#include "../../../../inc/djinterp/cpp/meta/write_only.hpp"  // DWriteOnly
 
 
 NS_DJINTERP

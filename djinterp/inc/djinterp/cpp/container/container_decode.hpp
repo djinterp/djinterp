@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/container/container_decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -105,8 +105,8 @@ TABLE OF CONTENTS
 #include "../meta/trait_detect.hpp"                // D_VOID_T,
                                                    // D_TYPE_TRAIT_VALUE_BOOL
 #include "../binary/decode.hpp"                    // DByteReader,
-                                                   // DDecodeResult, dec_tau
-                                                   // (decode)
+                                                   // DDecodeResult,
+                                                   // dec_tau (decode)
 #include "./traits/iterable_container_traits.hpp"  // is_iterable_container
 #include "./traits/element_relation_traits.hpp"    // element_type_of_t
 

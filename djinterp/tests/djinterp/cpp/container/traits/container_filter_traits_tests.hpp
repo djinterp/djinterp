@@ -28,7 +28,8 @@
 *                           filter_preserves_sortedness TRUE (a std::set is
 *                           `monotone`, not `sorted`, on the sortedness axis).
 *     - value_only          exposes a value_type but is NOT iterable, so it is
-*                           not a filter source (the iterability conjunct fails).
+*                           not a filter source (the iterability conjunct
+*                           fails).
 *     - DIterableNoValue   iterable (begin()/end()) but exposes NO value_type,
 *                           so it is not a source either (the value_type
 *                           conjunct fails) - isolating the other half of the
@@ -39,28 +40,21 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_FILTER_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_FILTER_TRAITS_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
+#include <cstddef>        // std::size_t
+#include <cstdio>         // std::printf
 #include <iterator>  // std::bidirectional_iterator_tag, std::iterator_traits
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>  // std::is_base_of
+#include <type_traits>    // std::is_base_of
 #include <unordered_set>  // std::unordered_set
-#include <vector>
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_filter_traits.hpp"  // the header under test
@@ -171,7 +165,8 @@ struct DNativeFilterable
     const int*  end()   const noexcept { return m_buf + m_size; }
 
     void        push_back(const int&) {}                     // build capability
-    void        filter(bool(*)(const int&)) const {}         // native primitive (exact shape)
+    // native primitive (exact shape)
+    void        filter(bool(*)(const int&)) const {}
 };
 
 // DNativeWrongSig
@@ -194,10 +189,12 @@ struct DNativeWrongSig
     int*        end()         noexcept { return m_buf + m_size; }
     const int*  begin() const noexcept { return m_buf; }
     const int*  end()   const noexcept { return m_buf + m_size; }
-    const int*  data()  const noexcept { return m_buf; }     // -> indexed with random-access iterator
+    // -> indexed with random-access iterator
+    const int*  data()  const noexcept { return m_buf; }
 
     void        push_back(const int&) {}
-    void        filter(int) const {}                         // WRONG signature: not detected as native
+    // WRONG signature: not detected as native
+    void        filter(int) const {}
 };
 
 // DSortedSeq
@@ -257,30 +254,30 @@ struct DIterableNoValue
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Capability detection -
+// - 1.   Capability detection -
 bool tests_is_filter_source();
 bool tests_is_container_filterable();
 bool tests_is_filter_input_only();
 bool tests_has_native_filter();
 
-// - II.  Strategy (the realization) -
+// - 2.  Strategy (the realization) -
 bool tests_filter_strategy_name();
 bool tests_container_filter_strategy();
 
-// - III. Stage (when a selection may run) -
+// - 3. Stage (when a selection may run) -
 bool tests_filter_stage_name();
 bool tests_filter_stage_of();
 
-// - IV.  Preservation -
+// - 4.  Preservation -
 bool tests_filter_preserves_order();
 bool tests_filter_preserves_sortedness();
 bool tests_filter_preserves_uniqueness();
 bool tests_filter_preserves_capacity_bounds();
 
-// - V.   Result type -
+// - 5.   Result type -
 bool tests_filter_result_type();
 
-// - VI.  Combined classification + variable-template companions -
+// - 6.  Combined classification + variable-template companions -
 bool tests_container_filter_class();
 bool tests_filter_variable_templates();
 

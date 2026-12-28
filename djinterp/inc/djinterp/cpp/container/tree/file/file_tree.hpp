@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -114,8 +114,8 @@ TABLE OF CONTENTS
 #endif
 
 #if D_FILESYS_ENABLE_WINDOWS
-    #include "./file_tree_windows.hpp"  // DFileNode, through
-                                        // file_tree_common.hpp
+    #include "./file_tree_windows.hpp"  // DFileNode,
+                                        // through file_tree_common.hpp
 #endif
 
 NS_DJINTERP

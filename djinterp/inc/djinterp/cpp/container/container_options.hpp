@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/container/container_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 4.  TYPE-CARRYING KEYS
     ------------------
 5.  DOptionsContainerBase
-    ----------------------
+    ---------------------
 6.  container_axis_value
     --------------------
 7.  container_axis_type
@@ -215,7 +215,7 @@ enum class DContainerAxis
     lock_policy,
 
     // keys a container consumes only if it has the matching hook (Section
-    // IV); DArray<> reads both, every other container ignores them
+    // 4); DArray<> reads both, every other container ignores them
     element_type,
     extent
 };

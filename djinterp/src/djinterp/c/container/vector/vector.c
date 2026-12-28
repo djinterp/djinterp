@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/container/vector/vector.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/vector.h"  // corresponding header
 
@@ -1446,7 +1446,7 @@ d_vector_copy_to(
 
 
 //==============================================================================
-// 10.  DESTRUCTOR FUNCTIONS
+// 10. DESTRUCTOR FUNCTIONS
 //==============================================================================
 
 /*

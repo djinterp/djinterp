@@ -14,9 +14,19 @@
 * path:      /tests/djinterp/cpp/container/sorted_container_tests_gating.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <unordered_map>  // std::unordered_map
+#include <unordered_set>  // std::unordered_set
+#include <vector>         // std::vector
 // djinterp
 #include "sorted_container_tests.hpp"   // normal mode: header + macro
 

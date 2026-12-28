@@ -3,22 +3,22 @@
 *
 *   Declarations, shared helpers, and helper TYPES for the
 * container_transform_traits.hpp unit-test suite.  The Transformability axis is
-* the twin of Filterability: a READ capability (iterability + a value_type) aligned
-* with a BUILD capability (push_back or associative insert), exercised over a map
-* f : tau -> sigma.  A type is a SOURCE if it can be read, TRANSFORMABLE if it can
-* also gather the images, and INPUT-ONLY if it can be read but not built into.  The
-* STRATEGY is the strongest realization its iterability grants; the STAGE is when a
-* mapping may run; and PRESERVATION records that mapping keeps arrangement and size
-* (order, both capacity bounds) but may break sortedness and uniqueness - the exact
-* complement of selection.
+* the twin of Filterability: a READ capability (iterability + a value_type)
+* aligned with a BUILD capability (push_back or associative insert), exercised
+* over a map f : tau -> sigma.  A type is a SOURCE if it can be read,
+* TRANSFORMABLE if it can also gather the images, and INPUT-ONLY if it can be
+* read but not built into.  The STRATEGY is the strongest realization its
+* iterability grants; the STAGE is when a mapping may run; and PRESERVATION
+* records that mapping keeps arrangement and size (order, both capacity bounds)
+* but may break sortedness and uniqueness - the exact complement of selection.
 *
-*   MECHANISM.  The traits are compile-time facts; each check compares a constant
-* reading against its expected result.  A failing check prints the offending
-* expression and drives the function's bool result to false, which the runner turns
-* into a non-zero exit code.
+*   MECHANISM.  The traits are compile-time facts; each check compares a
+* constant reading against its expected result.  A failing check prints the
+* offending expression and drives the function's bool result to false, which the
+* runner turns into a non-zero exit code.
 *
-*   HELPER TYPES.  Custom fixtures pin the branches the standard containers do not
-* reach on their own:
+*   HELPER TYPES.  Custom fixtures pin the branches the standard containers do
+* not reach on their own:
 *     - DNativeBox     exposes a transform(map) member  -> native strategy
 *     - DReadOnlySeq  iterable + typed, cannot build    -> input-only, external
 *     - Box<E>         a clean element-parametric ctor    -> cleanly rebindable,
@@ -35,28 +35,20 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TRANSFORM_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_TRANSFORM_TRAITS_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
+#include <cstdio>         // std::printf
 #include <iterator>  // std::bidirectional_iterator_tag, std::iterator_traits
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>  // std::is_base_of
+#include <type_traits>    // std::is_base_of
 #include <unordered_set>  // std::unordered_set
-#include <vector>
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_transform_traits.hpp"  // the header under test
@@ -76,11 +68,11 @@
 #endif  // NS_TESTING
 
 // D_TX_CHECK
-//   macro: the per-suite runtime check (unique letters: TX = TransXform).  Records
-// a failure into the enclosing function's `_tx_ok` accumulator and prints the
-// offending expression.  Always pass the condition already wrapped in parentheses
-// so interior template commas (map<int,int>, array<int,N>, DPairBox<A,B>) survive
-// macro argument splitting.
+//   macro: the per-suite runtime check (unique letters: TX = TransXform).
+// Records a failure into the enclosing function's `_tx_ok` accumulator and
+// prints the offending expression.  Always pass the condition already wrapped
+// in parentheses so interior template commas (map<int,int>, array<int,N>,
+// DPairBox<A,B>) survive macro argument splitting.
 #define D_TX_CHECK(_cond)                                                     \
     do {                                                                      \
         if (!(_cond)) {                                                       \
@@ -122,8 +114,8 @@ bool unordered_set_is_bidirectional()
 // ===========================================================================
 
 // tx_cstr_eq
-//   helper: constexpr C-string equality, so the strategy/stage name spellings can
-// be checked directly (std::strcmp is not constexpr before C++23).
+//   helper: constexpr C-string equality, so the strategy/stage name spellings
+// can be checked directly (std::strcmp is not constexpr before C++23).
 constexpr
 bool tx_cstr_eq(
     const char* _a,
@@ -137,7 +129,8 @@ bool tx_cstr_eq(
 // Helper types
 // ===========================================================================
 
-// DNativeBox: exposes its own transform(map) primitive (and can build) -> native
+// DNativeBox: exposes its own transform(map) primitive (and can build) ->
+// native
 struct DNativeBox
 {
     using value_type = int;
@@ -151,7 +144,8 @@ struct DNativeBox
     ) const;
 };
 
-// DReadOnlySeq: iterable and typed, but cannot grow -> transform source, input-only
+// DReadOnlySeq: iterable and typed, but cannot grow -> transform source,
+// input-only
 struct DReadOnlySeq
 {
     using value_type = int;
@@ -159,8 +153,8 @@ struct DReadOnlySeq
     const int* end() const;
 };
 
-// Box<E>: a clean element-parametric constructor (type-pack, no allocator) that can
-// be read and built -> transformable AND cleanly rebindable
+// Box<E>: a clean element-parametric constructor (type-pack, no allocator) that
+// can be read and built -> transformable AND cleanly rebindable
 template<typename _Elem>
 struct Box
 {
@@ -172,8 +166,8 @@ struct Box
     );
 };
 
-// DPairBox<A,B>: a two-type-parameter template (not a container), used to check that
-// rebind_element replaces only the FIRST argument and preserves the rest
+// DPairBox<A,B>: a two-type-parameter template (not a container), used to check
+// that rebind_element replaces only the FIRST argument and preserves the rest
 template<typename _First, typename _Second>
 struct DPairBox
 {};
@@ -183,30 +177,30 @@ struct DPairBox
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Capability detection -
+// - 1.   Capability detection -
 bool tests_is_transform_source();
 bool tests_is_container_transformable();
 bool tests_is_transform_input_only();
 bool tests_has_native_transform();
 
-// - II.  Strategy -
+// - 2.  Strategy -
 bool tests_transform_strategy_name();
 bool tests_container_transform_strategy();
 
-// - III. Stage -
+// - 3. Stage -
 bool tests_transform_stage_name();
 bool tests_transform_stage_of();
 
-// - IV.  Preservation -
+// - 4.  Preservation -
 bool tests_transform_preserves_order();
 bool tests_transform_preserves_size_and_capacity();
 bool tests_transform_preserves_sortedness_and_uniqueness();
 
-// - V.   Result type and element rebind -
+// - 5.   Result type and element rebind -
 bool tests_rebind_element();
 bool tests_transform_result_type();
 
-// - VI.  Combined classification + variable-template companions -
+// - 6.  Combined classification + variable-template companions -
 bool tests_container_transform_class();
 bool tests_transform_variable_templates();
 

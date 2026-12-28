@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_provisos.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::is_base_of, std::true_type
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Merge provisos
-// ===========================================================================
+
+//==============================================================================
+// 5.  Merge provisos
+//==============================================================================
 //   Three traits attached to a defined merge: the result type, the possibility
 // of a key conflict, and the possibility of an overflow.  Two of the three are
 // LEFT-BIASED - the result is taken as the left operand, and the overflow

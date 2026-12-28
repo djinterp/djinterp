@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_builder_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -45,16 +45,21 @@ using padded = DTableBuilder< DColumns<int,int,int>, DPadCounts, DRow<A,B> >;
 // ... and under lenient
 using lax = DTableBuilder< DColumns<int,int,int>, DLenientCounts, DRow<A,B> >;
 // a LONG row (4 cells) is admitted under truncate
-using trunc = DTableBuilder< DColumns<int,int,int>, DTruncateCounts, DRow<A,B,C,D> >;
+using trunc = DTableBuilder< DColumns<int,int,int>,
+                             DTruncateCounts,
+                             DRow<A,B,C,D> >;
 // exact (the default) demands one-to-one
 using exactly = DTableBuilder< DColumns<int,int,int>, DRow<A,B,C> >;
 
 // a merged cell counts for its whole box when fitting the width
-using merged_fit = DTableBuilder< DColumns<int,int,int>, DRow<A, DMergedCell<1,2,B>> >;
+using merged_fit = DTableBuilder< DColumns<int,int,int>,
+                                  DRow<A, DMergedCell<1,2,B>> >;
 
 // a flat DRows<> must fill whole rows under exact
 using flat_ok = DTableBuilder< DColumns<int,int>, DRows<A,B,C,D> >;
-using flat_partial = DTableBuilder< DColumns<int,int>, DLenientCounts, DRows<A,B,C> >;
+using flat_partial = DTableBuilder< DColumns<int,int>,
+                                    DLenientCounts,
+                                    DRows<A,B,C> >;
 
 }  // namespace
 
@@ -71,8 +76,10 @@ bool tests_table_builder_options()
     // default grade
     D_TBL_CHECK(t::cell_count_strictness == DTableStrictness::exact);
     // axis honoured
-    D_TBL_CHECK(container_axis_value_v<t::axis_options_type,
-                DContainerAxis::bounds, DContainerBounds::unbounded> == DContainerBounds::bounded);
+    D_TBL_CHECK(container_axis_value_v<
+                    t::axis_options_type,
+                    DContainerAxis::bounds,
+                    DContainerBounds::unbounded> == DContainerBounds::bounded);
     D_TBL_CHECK(t::table_options_type::size == 1);  // 1 table option
     D_TBL_CHECK(t::axis_options_type::size == 1);  // 1 axis option
     D_TBL_CHECK(padded::widths_conform);  // pad admits a shortfall

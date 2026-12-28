@@ -9,15 +9,16 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_binary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations
 #include <djinterp/cpp/container/tree/radix/binary_radix_tree.hpp>  // under test
 
 // std
-#include <map>  // std::map
-#include <new>  // std::bad_alloc
+#include <cstddef>  // std::size_t
+#include <map>      // std::map
+#include <new>      // std::bad_alloc
 
 
 NS_DJINTERP

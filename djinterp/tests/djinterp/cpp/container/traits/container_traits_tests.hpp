@@ -8,10 +8,10 @@
 * interval extraction) and re-exports the newer axis traits, uniting them in the
 * DContainerClass snapshot.  These tests cover the traits this header OWNS.
 *
-*   MECHANISM.  The traits are compile-time facts; each check compares a constant
-* reading against its expected result.  A failing check prints the offending
-* expression and drives the function's bool result to false, which the runner
-* turns into a non-zero exit code.
+*   MECHANISM.  The traits are compile-time facts; each check compares a
+* constant reading against its expected result.  A failing check prints the
+* offending expression and drives the function's bool result to false, which the
+* runner turns into a non-zero exit code.
 *
 *   DETERMINISM.  Several of this header's traits pivot on whether `T{}.size()`
 * (etc.) is a constant expression, which for std:: containers is standard- and
@@ -21,49 +21,43 @@
 * their classification is fixed regardless of toolchain:
 *     - DEmptyCt        empty + constexpr size(), no allocator -> compile-time container
 *     - fixed4          constexpr size()==max_size()==4        -> fixed size, static storage
-*     - DBoundedCap     constexpr max_size()=100 (< SIZE_MAX/2)-> bounded capacity, static storage
-*     - DAllocBounded   bounded capacity BUT an allocator_type -> dynamic (not static) storage
+*     - DBoundedCap     constexpr max_size()=100 (< SIZE_MAX/2)-> bounded
+*                       capacity, static storage
+*     - DAllocBounded   bounded capacity BUT an allocator_type -> dynamic (not
+*                       static) storage
 *     - min5            constexpr min_size()=5 (> 0)           -> lower bounded
 *     - DUnboundedHuge  constexpr max_size()=SIZE_MAX          -> unbounded, dynamic storage
 *     - adaptor         an underlying_container_type           -> underlying (not fundamental)
-*   Plus detection-only fixtures: DIntervalsBogus (size/depth/multiplicity_interval
-* aliases that are NOT valid math intervals), DMultAccessors (multiplicity_min/max),
-* hier (hierarchical accessors + node/depth types), and pusher (a push_back member).
+*   Plus detection-only fixtures: DIntervalsBogus
+* (size/depth/multiplicity_interval aliases that are NOT valid math intervals),
+* DMultAccessors (multiplicity_min/max), hier (hierarchical accessors +
+* node/depth types), and pusher (a push_back member).
 *
 *   NOTE (intervals).  math/interval/interval.hpp is not available in this test
 * environment, so the POSITIVE has_valid_*_interval branch (a genuine math
-* interval) cannot be value-exercised; these tests cover interval-alias DETECTION
-* and the NEGATIVE validity path (a non-interval alias is rejected).
+* interval) cannot be value-exercised; these tests cover interval-alias
+* DETECTION and the NEGATIVE validity path (a non-interval alias is rejected).
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_TRAITS_TESTS_ 1
 
 // std
-#include <array>
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
-#include <limits>  // std::numeric_limits
-#include <list>
-#include <map>
-#include <memory>  // std::allocator
-#include <set>
-#include <string>
-#include <type_traits>
-#include <unordered_set>
-#include <utility>
-#include <vector>  // std::vector
+#include <cstdio>   // std::printf
+#include <limits>   // std::numeric_limits
+#include <memory>   // std::allocator
+#include <vector>   // std::vector
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_traits.hpp"  // the header under test
@@ -84,9 +78,9 @@
 
 // D_CT_CHECK
 //   macro: the per-suite runtime check (unique letters: CT = Container Traits).
-// Records a failure into the enclosing function's `_ct_ok` accumulator and prints
-// the offending expression.  Always pass the condition already wrapped in
-// parentheses so interior template commas survive macro argument splitting.
+// Records a failure into the enclosing function's `_ct_ok` accumulator and
+// prints the offending expression.  Always pass the condition already wrapped
+// in parentheses so interior template commas survive macro argument splitting.
 #define D_CT_CHECK(_cond)                                                     \
     do {                                                                      \
         if (!(_cond)) {                                                       \
@@ -112,7 +106,8 @@ namespace dt = ::djinterp::test;
 // Helper types
 // ===========================================================================
 
-// - composed-trait control types (explicit constexpr members -> deterministic) -
+// - composed-trait control types (explicit constexpr members -> deterministic)
+//   -
 
 // empty + constexpr size(), no allocator -> is_compile_time_container
 struct DEmptyCt
@@ -127,7 +122,8 @@ struct DFixed4
     constexpr std::size_t max_size() const noexcept { return 4; }
 };
 
-// constexpr max_size() = 100 (< SIZE_MAX/2) -> has_bounded_capacity, static storage
+// constexpr max_size() = 100 (< SIZE_MAX/2) -> has_bounded_capacity, static
+// storage
 struct DBoundedCap
 {
     constexpr std::size_t size()     const noexcept { return 0; }
@@ -168,7 +164,8 @@ struct DAdaptor
 
 // - detection-only fixtures -
 
-// interval-protocol aliases that are NOT valid math intervals (int is no interval)
+// interval-protocol aliases that are NOT valid math intervals (int is no
+// interval)
 struct DIntervalsBogus
 {
     using size_interval         = int;
@@ -183,7 +180,8 @@ struct DMultAccessors
     std::size_t multiplicity_max() const noexcept { return 5; }
 };
 
-// hierarchical protocol: node/depth types + parent/children/root/depth accessors
+// hierarchical protocol: node/depth types + parent/children/root/depth
+// accessors
 struct DHier
 {
     using node_type  = int;
@@ -209,7 +207,7 @@ struct pusher
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Method detection -
+// - 1.   Method detection -
 bool tests_size_capacity_detection();
 bool tests_type_member_detection();
 bool tests_hierarchical_detection();
@@ -217,32 +215,32 @@ bool tests_mutation_detection();
 bool tests_iteration_detection();
 bool tests_invariant_detection();
 
-// - III. Public constexpr traits -
+// - 3. Public constexpr traits -
 bool tests_constexpr_size_traits();
 bool tests_size_shape_traits();
 bool tests_interval_validity();
 
-// - IV.  Array detection -
+// - 4.  Array detection -
 bool tests_array_detection();
 
-// - V.   Lifetime classification -
+// - 5.   Lifetime classification -
 bool tests_lifetime_classification();
 
-// - VI.  Bounds classification -
+// - 6.  Bounds classification -
 bool tests_is_lower_bounded();
 bool tests_is_upper_bounded();
 bool tests_is_unbounded_and_interval_bounded();
 
-// - VII. Storage classification -
+// - 7. Storage classification -
 bool tests_is_static_storage();
 bool tests_is_dynamic_storage();
 
-// - XII. Uniqueness and multiplicity -
+// - 12. Uniqueness and multiplicity -
 bool tests_enforces_uniqueness();
 bool tests_allows_duplicates();
 bool tests_has_bounded_multiplicity();
 
-// - XIII-XV. Underlying + extraction -
+// - XIII-15. Underlying + extraction -
 bool tests_is_underlying_container();
 bool tests_is_fundamental_container();
 bool tests_underlying_container_type_of();

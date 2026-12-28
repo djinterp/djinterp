@@ -4,15 +4,15 @@
 * table_options.hpp: how an option pack partitions into table and container
 * options.
 *
-*   Converted on 2026.11.16 from test_table_option_partition.cpp, an assert-based
-* program no leaf built: each assertion is one check, in its order.
+*   Converted on 2026.11.16 from test_table_option_partition.cpp, an
+* assert-based program no leaf built: each assertion is one check, in its order.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/table/table_tests_option_partition.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -34,14 +34,18 @@ namespace
 
 // a genuinely MIXED pack: table policies + container axis positions together
 using t_opts = select_table_options_t< DAllowJagged,
-                                       DContainerOptBounds<DContainerBounds::bounded>,
+                                       DContainerOptBounds<
+                                           DContainerBounds::bounded>,
                                        DLenientCounts,
-                                       DContainerOptOrdering<DContainerOrdering::sorted>,
+                                       DContainerOptOrdering<
+                                           DContainerOrdering::sorted>,
                                        DTrimCells >;
 using a_opts = select_axis_options_t< DAllowJagged,
-                                      DContainerOptBounds<DContainerBounds::bounded>,
+                                      DContainerOptBounds<
+                                          DContainerBounds::bounded>,
                                       DLenientCounts,
-                                      DContainerOptOrdering<DContainerOrdering::sorted>,
+                                      DContainerOptOrdering<
+                                          DContainerOrdering::sorted>,
                                       DTrimCells >;
 
 // each half is a well-formed set of its own key type (option_set's own
@@ -53,8 +57,14 @@ using a_opts = select_axis_options_t< DAllowJagged,
 
 // non-option entries (declarators, junk) are dropped by both filters
 struct some_declarator {};
-using t2 = select_table_options_t<some_declarator, DAllowJagged, int, DTrimCells>;
-using a2 = select_axis_options_t<some_declarator, DAllowJagged, int, DTrimCells>;
+using t2 = select_table_options_t<some_declarator,
+                                  DAllowJagged,
+                                  int,
+                                  DTrimCells>;
+using a2 = select_axis_options_t<some_declarator,
+                                 DAllowJagged,
+                                 int,
+                                 DTrimCells>;
 // an empty selection still defaults correctly
 
 // classification
@@ -85,8 +95,11 @@ bool tests_table_option_partition()
     D_TBL_CHECK(container_axis_value_v<a_opts, DContainerAxis::ordering,
                 DContainerOrdering::unordered> == DContainerOrdering::sorted);
     // axis default
-    D_TBL_CHECK(container_axis_value_v<a_opts, DContainerAxis::lifetime,
-                DContainerLifetime::mutable_storage> == DContainerLifetime::mutable_storage);
+    D_TBL_CHECK(
+        container_axis_value_v<a_opts,
+                               DContainerAxis::lifetime,
+                               DContainerLifetime::mutable_storage> ==
+                               DContainerLifetime::mutable_storage);
     D_TBL_CHECK(t2::size == 2);  // declarators dropped from table half
     D_TBL_CHECK(a2::size == 0);  // no axis options -> empty set
     D_TBL_CHECK(shape_of<t2> == DShapePolicy::jagged);  // still reads
@@ -95,12 +108,15 @@ bool tests_table_option_partition()
     D_TBL_CHECK(is_table_option_v<DAllowJagged>);  // table opt
     D_TBL_CHECK(!is_container_axis_option_v<DAllowJagged>);  // not an axis opt
     // axis opt
-    D_TBL_CHECK(is_container_axis_option_v<DContainerOptBounds<DContainerBounds::bounded>>);
+    D_TBL_CHECK(is_container_axis_option_v<
+                    DContainerOptBounds<DContainerBounds::bounded>>);
     // not a table opt
-    D_TBL_CHECK(!is_table_option_v<DContainerOptBounds<DContainerBounds::bounded>>);
+    D_TBL_CHECK(
+        !is_table_option_v<DContainerOptBounds<DContainerBounds::bounded>>);
     D_TBL_CHECK(is_any_table_config_v<DAllowJagged>);  // routable
     // routable
-    D_TBL_CHECK(is_any_table_config_v<DContainerOptLifetime<DContainerLifetime::immutable>>);
+    D_TBL_CHECK(is_any_table_config_v<
+                    DContainerOptLifetime<DContainerLifetime::immutable>>);
     // declarator not routable
     D_TBL_CHECK(!is_any_table_config_v<some_declarator>);
     D_TBL_CHECK(!is_any_table_config_v<int>);  // int not routable

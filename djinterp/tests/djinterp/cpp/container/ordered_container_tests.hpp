@@ -22,37 +22,30 @@
 * path:      /tests/djinterp/cpp/container/ordered_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_ORDERED_CONTAINER_TESTS_
 #define DJINTERP_TESTS_ORDERED_CONTAINER_TESTS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
-#include <functional>
+#include <algorithm>         // std::equal
+#include <array>             // std::array
+#include <cstddef>           // std::size_t
+#include <cstdio>            // std::printf
 #include <initializer_list>  // std::initializer_list
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>  // std::false_type, std::void_t, std::declval
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>  // std::declval
-#include <vector>  // std::vector
+#include <iterator>          // std::begin, std::end
+#include <type_traits>       // std::false_type, std::void_t, std::declval
+#include <utility>           // std::declval
+#include <vector>            // std::vector
 // djinterp
 // djinterp core is ALWAYS first and unconditional.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/container/ordered_container.hpp"                    // the header under test
+#include "../../../../inc/djinterp/cpp/container/ordered_container.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -274,13 +267,13 @@ struct can_contains_subsequence<_C, _S,
 
 // - declarations - visible in BOTH modes ----------------------------------
 
-// I.   classifiers   (ordered_container_tests_classifiers.cpp)
+// 1.  classifiers   (ordered_container_tests_classifiers.cpp)
 bool tests_ordered_sequences_are_ordered();
 bool tests_ordered_associatives_are_unordered();
 bool tests_ordered_non_containers_are_unordered();
 bool tests_ordered_unordered_predicate();
 
-// II.  base   (ordered_container_tests_base.cpp)
+// 2.  base   (ordered_container_tests_base.cpp)
 bool tests_ordered_front_back();
 bool tests_ordered_nth();
 bool tests_ordered_is_sorted_default();
@@ -293,7 +286,7 @@ bool tests_ordered_shift_left();
 bool tests_ordered_shift_right();
 bool tests_ordered_storage_agnostic();
 
-// III. algorithms   (ordered_container_tests_algorithms.cpp)
+// 3.  algorithms   (ordered_container_tests_algorithms.cpp)
 bool tests_ordered_starts_with();
 bool tests_ordered_ends_with();
 bool tests_ordered_contains_subsequence();

@@ -39,52 +39,44 @@
 *                                           sorted_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Base and order-axis fixtures
-      ----------------------------
-
-III.  Comparator fixtures
-      -------------------
-
-IV.   Interval-bound fixtures
-      -----------------------
-
-V.    Sorted-invariant fixtures
-      -------------------------
-
-VI.   Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VII.  Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Base and order-axis fixtures
+    ----------------------------
+3.  Comparator fixtures
+    -------------------
+4.  Interval-bound fixtures
+    -----------------------
+5.  Sorted-invariant fixtures
+    -------------------------
+6.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+7.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_SORTED_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_SORTED_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <functional>  // std::less
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <type_traits>
+#include <array>          // std::array
+#include <cstdio>         // std::printf
+#include <cstring>        // std::strcmp
+#include <functional>     // std::less
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
 #include <unordered_map>  // std::unordered_map
 #include <unordered_set>  // std::unordered_set
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>        // std::pair
+#include <vector>         // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -108,7 +100,7 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // srt_check_failed
@@ -204,7 +196,7 @@ bool srt_name_is(
 }
 
 // ===========================================================================
-// II.  BASE AND ORDER-AXIS FIXTURES
+// 2.  BASE AND ORDER-AXIS FIXTURES
 // ===========================================================================
 //   The sortedness cascade dispatches on the order axis first, so each fixture
 // below states its order-axis standing before adding a sortedness signal.
@@ -250,7 +242,7 @@ struct DSrtKeyed
 };
 
 // ===========================================================================
-// III. COMPARATOR FIXTURES
+// 3.  COMPARATOR FIXTURES
 // ===========================================================================
 
 // DSrtKeyedCompare
@@ -295,7 +287,7 @@ private:
 };
 
 // ===========================================================================
-// IV.  INTERVAL-BOUND FIXTURES
+// 4.  INTERVAL-BOUND FIXTURES
 // ===========================================================================
 //   has_interval_bounds_helper names two members through decltype and never
 // evaluates either, so it detects anything the name can stand for - a static
@@ -395,7 +387,7 @@ struct DSrtKeyedBounds
 };
 
 // ===========================================================================
-// V.   SORTED-INVARIANT FIXTURES
+// 5.  SORTED-INVARIANT FIXTURES
 // ===========================================================================
 //   sorted_invariant_helper differs from the bounds helper in that it READS
 // the member rather than merely naming it, so its answer is the member's VALUE
@@ -513,7 +505,7 @@ struct DSrtBothSignals
 };
 
 // ===========================================================================
-// VI.  STANDARD-LIBRARY CARRIERS
+// 6.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 
 using DSrtVector    = std::vector<int>;              // order_dependent
@@ -529,10 +521,10 @@ using DSrtPair      = std::pair<int, int>;           // non_container
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VII. TEST DECLARATIONS
+// 7.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Sortedness signals           (..._tests_signals.cpp)
+// 1.  Sortedness signals           (..._tests_signals.cpp)
 bool tests_has_key_compare_helper();
 bool tests_has_interval_bounds_helper();
 bool tests_interval_bounds_shapes();
@@ -540,7 +532,7 @@ bool tests_sorted_invariant_helper();
 bool tests_sorted_invariant_shapes();
 bool tests_signals_cv_ref();
 
-// II.  Sortedness classification    (..._tests_classification.cpp)
+// 2.  Sortedness classification    (..._tests_classification.cpp)
 bool tests_sortedness_enum();
 bool tests_sortedness_name();
 bool tests_sortedness_of_cascade();
@@ -550,7 +542,7 @@ bool tests_sortedness_out_of_range();
 bool tests_sortedness_cv_ref();
 bool tests_sortedness_companions();
 
-// III. Classification predicates    (..._tests_predicates.cpp)
+// 3.  Classification predicates    (..._tests_predicates.cpp)
 bool tests_is_sorted_container();
 bool tests_is_unsorted_container();
 bool tests_is_unsorted_not_complement();
@@ -561,7 +553,7 @@ bool tests_predicates_partition();
 bool tests_predicates_cv_ref();
 bool tests_predicates_companions();
 
-// V.   Aggregate snapshot           (..._tests_class.cpp)
+// 5.  Aggregate snapshot           (..._tests_class.cpp)
 bool tests_sorted_container_class_signals();
 bool tests_sorted_container_class_kind();
 bool tests_sorted_container_class_predicates();

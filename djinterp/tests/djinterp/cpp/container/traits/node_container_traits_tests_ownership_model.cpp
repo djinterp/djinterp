@@ -6,18 +6,23 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_ownership_model.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_enum, std::is_convertible, std::is_same
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
 
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// IV.  Ownership model classification
-// ===========================================================================
+
+//==============================================================================
+// 4.  Ownership model classification
+//==============================================================================
 //   Two independent questions wearing similar names.  ownership_model_of asks
 // WHICH policy a container names, by type identity, and needs only the name.
 // is_owning_container asks WHETHER that policy owns, by reading a member, and
@@ -31,7 +36,7 @@ tests_ownership_model_enum
   Tests the following:
   - it is a SCOPED enumeration: it does not implicitly convert to int, so a
     model cannot be mistaken for a count
-  - its underlying type is std::uint8_t, as declared - the header pins this
+  - its underlying type is re_std::uint8_t, as declared - the header pins this
     rather than leaving it to the implementation, so the choice is part of the
     contract
   - the four enumerators carry the values the header assigns them, and are
@@ -49,7 +54,7 @@ bool tests_ownership_model_enum()
         std::is_convertible<DOwnershipModel, int>::value == false);
     D_NC_STATIC_CHECK(
         std::is_same<std::underlying_type<DOwnershipModel>::type,
-                     std::uint8_t>::value);
+                     re_std::uint8_t>::value);
 
     // the explicitly assigned values
     D_NC_CHECK(static_cast<int>(DOwnershipModel::non_owning) == 0);
@@ -458,13 +463,13 @@ bool tests_ownership_model_orthogonality()
 
 /*
 tests_ownership_model_cv_ref
-  Verifies that section IV honours the clean_t contract throughout - both the
+  Verifies that section 4 honours the clean_t contract throughout - both the
   identity classifier and the member read strip qualification before asking.
   Tests the following:
   - ownership_model_of answers alike for all seven spellings, across every
     model
   - is_owning_container and the two model predicates do likewise
-  - the volatile spellings included, which is where section II diverges
+  - the volatile spellings included, which is where section 2 diverges
 */
 bool tests_ownership_model_cv_ref()
 {
@@ -496,7 +501,7 @@ bool tests_ownership_model_cv_ref()
 
 /*
 tests_ownership_model_companions
-  Verifies the `_v` companions of the section IV traits.
+  Verifies the `_v` companions of the section 4 traits.
   Tests the following:
   - each companion agrees with its trait's ::value
   - the model companion carries the enum, not a bool

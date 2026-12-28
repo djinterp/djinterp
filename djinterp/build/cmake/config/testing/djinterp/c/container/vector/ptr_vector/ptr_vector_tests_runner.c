@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/c/container/vector/ptr_vector/ptr_vector_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -56,8 +56,9 @@ main(
 
     (void)d_test_suite_module(suite,
                               "ptr_vector");
-    (void)d_test_suite_describe(suite,
-                                "container/vector/ptr_vector.h: the growable vector of pointers");
+    (void)d_test_suite_describe(
+              suite,
+              "container/vector/ptr_vector.h: the growable vector of pointers");
     (void)d_tests_ptr_vector_run_all(suite);
 
     rc = d_test_suite_run(suite,

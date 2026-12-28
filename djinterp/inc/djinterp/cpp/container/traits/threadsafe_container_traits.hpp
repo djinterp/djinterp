@@ -35,7 +35,7 @@
 *   Dependencies:
 *     container_traits.hpp            - container classification
 *     threadsafe.hpp                  - lock policies, DThreadSafetyLevel
-*     concurrency_strategy_tags.hpp   - DConcurrencyProgress (bridge, VI.b)
+*     concurrency_strategy_tags.hpp   - DConcurrencyProgress (bridge, 6.2)
 *
 * HOW TO USE
 * ----------
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/traits/threadsafe_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -97,12 +97,11 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::false_type, std::true_type, std::enable_if
 // djinterp
 #include "../../djinterp.hpp"                        // framework root
-#include "../../meta/type_traits.hpp"                // clean_t, through
-                                                     // type_utility.hpp
+#include "../../meta/type_traits.hpp"                // clean_t,
+                                                     // through type_utility.hpp
 #include "../../sync/threadsafe.hpp"                 // DThreadSafetyLevel,
                                                      // through lock_policy.hpp
 #include "../../sync/concurrency_strategy_tags.hpp"  // DConcurrencyProgress
-                                                     // (monograph bridge)
 #include "./container_traits.hpp"                    // D_TYPE_TRAIT_DETECTED,
                                                      // through trait_detect.hpp
 

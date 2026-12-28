@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_shared_level.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::integral_constant
 // djinterp
 #include "observational_comparison_traits_tests.hpp"  // the suite
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// IV.  The shared-interface principle
-// ===========================================================================
+
+//==============================================================================
+// 4.  The shared-interface principle
+//==============================================================================
 //   To compare c and c' one may use only the operations BOTH expose, so the
 // decidable comparison is complete for the finest level that shared interface
 // resolves and no finer.  The trait is the principle in one operation: take
@@ -238,7 +241,7 @@ bool tests_shared_level_principle()
 tests_shared_level_cv_ref
   Verifies that both operands are cleaned independently.
 
-  As in section III, the cleaning happens twice: this trait writes clean_t
+  As in section 3, the cleaning happens twice: this trait writes clean_t
   around each operand before handing it to observational_level_of, which
   cleans it again.  The outer layer is redundant and its removal is
   unobservable, so what follows pins the invariance itself rather than the

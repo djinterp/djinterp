@@ -7,7 +7,7 @@
 * cells may be overwritten, and whole rows and columns may be added or removed.
 * It is the table analogue of `std::vector` lifted to two coordinates, kept
 * rectangular (every row the same width).
-*   Its place on the first few axes (Part I, in order):
+*   Its place on the first few axes (Part 1, in order):
 *     - Lifetime  : mutable_storage  - an ordinary runtime object.
 *     - Storage   : dynamic_storage  - a heap-backed std::vector; a table whose
 *                                       row count is read at runtime is dynamic.
@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -88,18 +88,18 @@ TABLE OF CONTENTS
 #include <utility>           // std::declval
 #include <vector>            // std::vector
 // djinterp
-#include "../../djinterp.hpp"                      // framework root
+#include "../../djinterp.hpp"                         // framework root
 #include "../../../c/container/table/table_common.h"  // dj_table_status
-#include "../container_failure.hpp"                // internal::container_fail
-#include "./table_base.hpp"                        // DTableBase, row/column
-                                                   // views
-#include "../container_options.hpp"                // axis enums, options base
-#include "../traits/mutable_container_traits.hpp"  // DMutability grade
-#include "../../binary/encode_options.hpp"         // enc_tau<E>,
-                                                   // put_length<L,E>, serial
-                                                   // enums
-#include "../../binary/decode_options.hpp"         // dec_tau<E>,
-                                                   // get_length<L,E>
+#include "../container_failure.hpp"  // internal::container_fail
+#include "./table_base.hpp"                           // DTableBase,
+                                                      // row/column views
+#include "../container_options.hpp"  // axis enums, options base
+#include "../traits/mutable_container_traits.hpp"     // DMutability grade
+#include "../../binary/encode_options.hpp"            // enc_tau<E>,
+                                                      // put_length<L,E>,
+                                                      // serial enums
+#include "../../binary/decode_options.hpp"            // dec_tau<E>,
+                                                      // get_length<L,E>
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // re_std::uint64_t
 #include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected

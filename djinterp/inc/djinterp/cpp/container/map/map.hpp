@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/cpp/container/map/map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -763,7 +763,7 @@ NS_END  // traits
 
 
 //==============================================================================
-// 10.  MAP OVERLAY CRTP BASE
+// 10. MAP OVERLAY CRTP BASE
 //==============================================================================
 // djinterp::container::map.
 // The overlay base provides the map-semantic API.  The
@@ -1336,7 +1336,7 @@ private:
 
 
 //==============================================================================
-// 11.  KEY-PROJECTED ITERATORS
+// 11. KEY-PROJECTED ITERATORS
 //==============================================================================
 // djinterp::container::map.
 // Wraps an iterator over DMapEntry elements and yields only
@@ -1450,7 +1450,7 @@ private:
 
 
 //==============================================================================
-// 12.  VALUE-PROJECTED ITERATORS
+// 12. VALUE-PROJECTED ITERATORS
 //==============================================================================
 // djinterp::container::map.
 // Wraps an iterator over DMapEntry elements and yields only
@@ -1562,7 +1562,7 @@ private:
 
 
 //==============================================================================
-// 13.  FACTORY FUNCTIONS
+// 13. FACTORY FUNCTIONS
 //==============================================================================
 // djinterp::container::map.
 

@@ -32,13 +32,14 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FILE_TREE_TESTS_
 #define DJINTERP_TESTS_FILE_TREE_TESTS_ 1
 
 // std
+#include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf
 #include <string>   // std::string
 // djinterp
@@ -175,7 +176,7 @@ private:
 
 #endif  // !DTEST_SPEC_MODE
 
-// I.    file_tree_common.hpp, fs_os.hpp   (file_tree_tests_common.cpp)
+// 1.  file_tree_common.hpp, fs_os.hpp   (file_tree_tests_common.cpp)
 bool tests_file_tree_common_values();
 bool tests_file_tree_common_build_and_address();
 bool tests_file_tree_common_separation();
@@ -183,29 +184,29 @@ bool tests_file_tree_common_filter_and_rename();
 bool tests_file_tree_common_transform();
 bool tests_file_tree_common_axes();
 
-// II.   file_tree.hpp, the POSIX scanners   (file_tree_tests_scan.cpp)
+// 2.  file_tree.hpp, the POSIX scanners   (file_tree_tests_scan.cpp)
 bool tests_file_tree_scan_native();
 bool tests_file_tree_scan_posix_family();
 bool tests_file_tree_scan_null_and_missing();
 
-// III.  the apple, ios and windows scanners   (file_tree_tests_foreign.cpp)
+// 3.  the apple, ios and windows scanners   (file_tree_tests_foreign.cpp)
 bool tests_file_tree_foreign_selectors();
 bool tests_file_tree_foreign_off_platform();
 
-// IV.   file_attributes.hpp   (file_tree_tests_attributes.cpp)
+// 4.  file_attributes.hpp   (file_tree_tests_attributes.cpp)
 bool tests_file_tree_attributes_encoding();
 bool tests_file_tree_attributes_metadata();
 bool tests_file_tree_attributes_populate();
 
-// V.    file_tree_path.hpp   (file_tree_tests_path.cpp)
+// 5.  file_tree_path.hpp   (file_tree_tests_path.cpp)
 bool tests_file_tree_path_resolve_and_build();
 bool tests_file_tree_path_relations();
 
-// VI.   file_tree_filter.hpp   (file_tree_tests_filter.cpp)
+// 6.  file_tree_filter.hpp   (file_tree_tests_filter.cpp)
 bool tests_file_tree_filter_predicates();
 bool tests_file_tree_filter_query();
 
-// VII.  file_tree_traits.hpp, file_tree_concepts.hpp
+// 7.  file_tree_traits.hpp, file_tree_concepts.hpp
 //       (file_tree_tests_traits.cpp)
 bool tests_file_tree_traits_detection();
 bool tests_file_tree_traits_concepts();

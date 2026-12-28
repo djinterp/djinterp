@@ -10,8 +10,50 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TEST ROW TYPE
+    -------------
+2.  CONSTRUCTOR FUNCTION TESTS
+    --------------------------
+    1.  aggregation function
+3.  PRIMARY LOOKUP FUNCTION TESTS
+    -----------------------------
+    1.  aggregation function
+4.  ROW MANIPULATION FUNCTION TESTS
+    -------------------------------
+    1.  aggregation function
+5.  ALIAS FUNCTION TESTS
+    --------------------
+    1.  aggregation function
+6.  QUERY FUNCTION TESTS
+    --------------------
+    1.  aggregation function
+7.  LOOKUP MAINTENANCE FUNCTION TESTS
+    ---------------------------------
+    1.  aggregation function
+8.  ITERATOR FUNCTION TESTS
+    -----------------------
+    1.  aggregation function
+9.  UTILITY FUNCTION TESTS
+    ----------------------
+    1.  aggregation function
+10. DESTRUCTOR FUNCTION TESTS
+    -------------------------
+    1.  aggregation function
+11. INTERNAL COMPARISON FUNCTION TESTS
+    ----------------------------------
+    1.  aggregation function
+12. REGISTRY_COMMON FUNCTION TESTS
+    ------------------------------
+    1.  aggregation function
+13. MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_TESTS_REGISTRY_STANDALONE_
 #define DJINTERP_TESTS_REGISTRY_STANDALONE_ 1
@@ -69,7 +111,8 @@ d_tests_registry_new_from_array(
     struct dj_test_suite* _suite
 );
 
-// I. aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_constructors_all(
     struct dj_test_suite* _suite
@@ -85,7 +128,8 @@ d_tests_registry_get(
     struct dj_test_suite* _suite
 );
 
-// II. aggregation function
+// 3.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_lookup_all(
     struct dj_test_suite* _suite
@@ -126,7 +170,8 @@ d_tests_registry_clear(
     struct dj_test_suite* _suite
 );
 
-// III. aggregation function
+// 4.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_row_manipulation_all(
     struct dj_test_suite* _suite
@@ -162,7 +207,8 @@ d_tests_registry_alias_count(
     struct dj_test_suite* _suite
 );
 
-// IV. aggregation function
+// 5.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_aliases_all(
     struct dj_test_suite* _suite
@@ -203,7 +249,8 @@ d_tests_registry_is_empty(
     struct dj_test_suite* _suite
 );
 
-// V. aggregation function
+// 6.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_queries_all(
     struct dj_test_suite* _suite
@@ -224,7 +271,8 @@ d_tests_registry_sort_lookup(
     struct dj_test_suite* _suite
 );
 
-// VI. aggregation function
+// 7.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_lookup_maint_all(
     struct dj_test_suite* _suite
@@ -270,7 +318,8 @@ d_tests_registry_foreach_if(
     struct dj_test_suite* _suite
 );
 
-// VII. aggregation function
+// 8.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_iterators_all(
     struct dj_test_suite* _suite
@@ -311,7 +360,8 @@ d_tests_registry_get_all_keys(
     struct dj_test_suite* _suite
 );
 
-// VIII. aggregation function
+// 9.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_utility_all(
     struct dj_test_suite* _suite
@@ -319,7 +369,7 @@ d_tests_registry_utility_all(
 
 
 //==============================================================================
-// 10.  DESTRUCTOR FUNCTION TESTS
+// 10. DESTRUCTOR FUNCTION TESTS
 //==============================================================================
 
 bool
@@ -327,7 +377,8 @@ d_tests_registry_free(
     struct dj_test_suite* _suite
 );
 
-// IX. aggregation function
+// 10.1   aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_destructor_all(
     struct dj_test_suite* _suite
@@ -335,7 +386,7 @@ d_tests_registry_destructor_all(
 
 
 //==============================================================================
-// 11.  INTERNAL COMPARISON FUNCTION TESTS
+// 11. INTERNAL COMPARISON FUNCTION TESTS
 //==============================================================================
 
 bool
@@ -348,7 +399,8 @@ d_tests_registry_lookup_compare_nocase(
     struct dj_test_suite* _suite
 );
 
-// X. aggregation function
+// 11.1   aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_comparison_all(
     struct dj_test_suite* _suite
@@ -356,7 +408,7 @@ d_tests_registry_comparison_all(
 
 
 //==============================================================================
-// 12.  REGISTRY_COMMON FUNCTION TESTS
+// 12. REGISTRY_COMMON FUNCTION TESTS
 //==============================================================================
 
 bool
@@ -369,7 +421,8 @@ d_tests_registry_schema_max_enum_key(
     struct dj_test_suite* _suite
 );
 
-// XI. aggregation function
+// 12.1   aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_common_all(
     struct dj_test_suite* _suite
@@ -382,7 +435,7 @@ d_tests_registry_batch_all(
 
 
 //==============================================================================
-// 13.  MODULE-LEVEL AGGREGATION
+// 13. MODULE-LEVEL AGGREGATION
 //==============================================================================
 
 bool

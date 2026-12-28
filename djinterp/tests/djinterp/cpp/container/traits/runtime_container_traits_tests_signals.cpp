@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
 #include "runtime_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Structural signals
-// ===========================================================================
+
+//==============================================================================
+// 1.  Structural signals
+//==============================================================================
 //   Three independent probes.  One asks whether the type looks like a
 // container at all; the other two ask whether it actively requires runtime
 // storage.  None of the three consults either of the others, which is what

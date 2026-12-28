@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_level_algebra.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "observational_comparison_traits_tests.hpp"  // the suite
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  The observational level
-// ===========================================================================
+
+//==============================================================================
+// 2.  The observational level
+//==============================================================================
 //   The enumeration and the four constexpr functions over it - a spelling, a
 // rank, the meet, the join and the order.  The laws are checked EXHAUSTIVELY:
 // six levels give thirty-six pairs and two hundred and sixteen triples, which

@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -108,8 +108,8 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::void_t, std::true_type, std::false_type
 // djinterp
 #include "../../../djinterp.hpp"                   // framework root
-#include "../../../meta/type_traits.hpp"           // void_t, through
-                                                   // type_utility.hpp
+#include "../../../meta/type_traits.hpp"           // void_t,
+                                                   // through type_utility.hpp
 #include "../../../meta/member_types.hpp"          // has_allocator_type
 #include "../../traits/node_probes.hpp"            // the node probes
 #include "../../traits/container_traits.hpp"       // container classification
@@ -1203,7 +1203,7 @@ struct handle_form_strategy
 
 
 //==============================================================================
-// 10.  MEMORY STRATEGY ENUM
+// 10. MEMORY STRATEGY ENUM
 //==============================================================================
 
 enum class DNaryMemoryModel
@@ -1239,7 +1239,7 @@ struct memory_model_strategy
 
 
 //==============================================================================
-// 11.  COMPLEXITY CHARACTERISTICS
+// 11. COMPLEXITY CHARACTERISTICS
 //==============================================================================
 // Infers O(1) vs O(k) complexity for common operations
 // based on which links are structurally available.
@@ -1296,7 +1296,7 @@ struct has_o1_sibling_insert
 
 
 //==============================================================================
-// 12.  N-ARY TREE IDENTITY
+// 12. N-ARY TREE IDENTITY
 //==============================================================================
 // The top-level "is this an n-ary tree?" predicate.
 // Intentionally broad: anything that has a root and a way
@@ -1353,7 +1353,7 @@ struct is_nary_tree_node
 
 
 //==============================================================================
-// 13.  COMBINED CLASSIFICATION
+// 13. COMBINED CLASSIFICATION
 //==============================================================================
 
 // DNaryTreeClass

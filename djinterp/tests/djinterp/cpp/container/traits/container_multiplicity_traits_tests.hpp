@@ -13,12 +13,12 @@
 * false, which the runner reports and turns into a non-zero exit code - the
 * runtime contract the DTest runner is built around.
 *
-*   HELPER TYPES.  multiplicity_kind_of resolves by a precedence: a non-countable
-* type is unknown; an opt-in `DMultiplicity` bound is authoritative; static
-* interval bounds are unique; a comparator-less container is a sequence; and a
-* keyed container is unique or an unbounded multiset by its insert signature.
-* No standard container reaches the bounded_multiset kind, the opt-in path, or
-* the interval path, so custom types supply them:
+*   HELPER TYPES.  multiplicity_kind_of resolves by a precedence: a
+* non-countable type is unknown; an opt-in `DMultiplicity` bound is
+* authoritative; static interval bounds are unique; a comparator-less container
+* is a sequence; and a keyed container is unique or an unbounded multiset by its
+* insert signature.  No standard container reaches the bounded_multiset kind,
+* the opt-in path, or the interval path, so custom types supply them:
 *     - DIntervalSeq        static lower/upper bounds, non-keyed  -> unique
 *                           (interval wins over the sequence default)
 *     - DIntervalKeyed      interval bounds AND a key_type        -> unique
@@ -27,7 +27,8 @@
 *     - DOptinBounded       multiplicity = 5   (1 < m < inf)      -> bounded_multiset
 *     - DOptinUnbounded     multiplicity = inf                    -> unbounded_multiset
 *     - DOptinZero          multiplicity = 0   (below the floor)  -> unknown, bound 0
-*     - DOptinOverInterval multiplicity = 5 AND interval bounds  -> bounded_multiset
+*     - DOptinOverInterval multiplicity = 5 AND interval bounds  ->
+*       bounded_multiset
 *                           (the opt-in wins over the interval)
 *     - DKeyedNoSize       key_type + value_type but NO size()   -> unknown
 *                           (the countability guard precedes the keyed logic)
@@ -37,26 +38,18 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_MULTIPLICITY_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_MULTIPLICITY_TRAITS_TESTS_ 1
 
 // std
-#include <array>
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <unordered_set>
-#include <vector>
+#include <cstdio>   // std::printf
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp"  // the header under test
@@ -129,7 +122,8 @@ constexpr std::size_t cmp_inf = static_cast<std::size_t>(-1);
 // Helper container-shaped types (each isolates one verdict branch / edge)
 // ===========================================================================
 
-// DIntervalSeq -> unique  (static interval bounds win over the sequence default)
+// DIntervalSeq -> unique  (static interval bounds win over the sequence
+// default)
 struct DIntervalSeq
 {
     using value_type = int;
@@ -168,7 +162,8 @@ struct DOptinBounded
 struct DOptinUnbounded
 {
     using value_type = int;
-    static constexpr std::size_t multiplicity = cmp_inf;   // = unbounded_multiplicity
+    // = unbounded_multiplicity
+    static constexpr std::size_t multiplicity = cmp_inf;
     std::size_t size() const noexcept { return 0; }
 };
 
@@ -203,23 +198,23 @@ struct DKeyedNoSize
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Structural signals -
+// - 1.   Structural signals -
 bool tests_is_countable_container();
 bool tests_has_interval_bounds_signal();
 bool tests_has_unique_insert();
 bool tests_has_multiplicity_bound();
 
-// - II.  Verdict (kind + numeric bound) -
+// - 2.  Verdict (kind + numeric bound) -
 bool tests_multiplicity_kind_of();
 bool tests_multiplicity_kind_companions();
 bool tests_multiplicity_bound_of();
 
-// - III. Classification predicates -
+// - 3. Classification predicates -
 bool tests_is_sequence_container();
 bool tests_is_unique_container();
 bool tests_is_multiset_container();
 
-// - IV.  Aggregate snapshot + variable-template companions -
+// - 4.  Aggregate snapshot + variable-template companions -
 bool tests_multiplicity_container_class();
 bool tests_multiplicity_variable_templates();
 

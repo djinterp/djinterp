@@ -53,48 +53,36 @@
 *                write_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CONSTRUCTION  (write_only_container_tests_construction.cpp)
-      -----------------------------------------------------------
-
-II.   TRAITS        (write_only_container_tests_traits.cpp)
-      -----------------------------------------------------
-
-III.  METADATA      (write_only_container_tests_metadata.cpp)
-      -------------------------------------------------------
-
-IV.   APPEND        (write_only_container_tests_append.cpp)
-      -----------------------------------------------------
-
-V.    SEAL          (write_only_container_tests_seal.cpp)
-      ---------------------------------------------------
+1.  CONSTRUCTION  (write_only_container_tests_construction.cpp)
+    -----------------------------------------------------------
+2.  TRAITS        (write_only_container_tests_traits.cpp)
+    -----------------------------------------------------
+3.  METADATA      (write_only_container_tests_metadata.cpp)
+    -------------------------------------------------------
+4.  APPEND        (write_only_container_tests_append.cpp)
+    -----------------------------------------------------
+5.  SEAL          (write_only_container_tests_seal.cpp)
+    ---------------------------------------------------
 */
 
 #ifndef DJINTERP_CORE_CONTAINER_WRITE_ONLY_CONTAINER_TESTS_
 #define DJINTERP_CORE_CONTAINER_WRITE_ONLY_CONTAINER_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::false_type, std::true_type, std::declval
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <array>
-#include <deque>
-#include <list>
-#include <string>
-#include <vector>
 #include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // the header under test
-// the sibling overlays, for the contrast tests that show what this one seals
-#include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"
-#include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
@@ -381,7 +369,7 @@ struct wo_probe_type
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
-// I.   CONSTRUCTION   (write_only_container_tests_construction.cpp)
+// 1.  CONSTRUCTION   (write_only_container_tests_construction.cpp)
 bool tests_write_only_default_construction();
 bool tests_write_only_wraps_a_container_value();
 bool tests_write_only_emplaces_from_arguments();
@@ -390,21 +378,21 @@ bool tests_write_only_variadic_ctor_excludes_self();
 bool tests_write_only_factory_deduces_container();
 bool tests_write_only_holds_an_independent_copy();
 
-// II.  TRAITS   (write_only_container_tests_traits.cpp)
+// 2.  TRAITS   (write_only_container_tests_traits.cpp)
 bool tests_write_only_exposes_container_type();
 bool tests_write_only_exposes_value_type();
 bool tests_write_only_capability_is_write_only();
 bool tests_write_only_capability_tag_semantics();
 bool tests_write_only_typedefs_track_container();
 
-// III. METADATA   (write_only_container_tests_metadata.cpp)
+// 3.  METADATA   (write_only_container_tests_metadata.cpp)
 bool tests_write_only_size_reports_the_count();
 bool tests_write_only_empty_agrees_with_size();
 bool tests_write_only_metadata_tracks_appends();
 bool tests_write_only_metadata_is_value_free();
 bool tests_write_only_metadata_is_constexpr();
 
-// IV.  APPEND   (write_only_container_tests_append.cpp)
+// 4.  APPEND   (write_only_container_tests_append.cpp)
 bool tests_write_only_push_back_appends();
 bool tests_write_only_emplace_back_forwards_args();
 bool tests_write_only_clear_empties_the_sink();
@@ -412,7 +400,7 @@ bool tests_write_only_append_and_reset_cycle();
 bool tests_write_only_append_stores_the_element();
 bool tests_write_only_append_surface_tracks_container();
 
-// V.   SEAL   (write_only_container_tests_seal.cpp)
+// 5.  SEAL   (write_only_container_tests_seal.cpp)
 bool tests_write_only_exposes_no_reader();
 bool tests_write_only_seal_holds_for_every_container();
 bool tests_write_only_omits_positional_edits();

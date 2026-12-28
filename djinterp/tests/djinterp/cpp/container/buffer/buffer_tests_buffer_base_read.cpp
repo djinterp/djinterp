@@ -19,9 +19,12 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_buffer_base_read.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::memcmp
 // djinterp
 #include "buffer_tests.hpp"  // the suite's declarations
 

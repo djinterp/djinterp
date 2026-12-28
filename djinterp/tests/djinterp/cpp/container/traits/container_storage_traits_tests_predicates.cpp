@@ -4,19 +4,25 @@
 *   Section 3 - the boolean projections of storage_duration_of.  The exclusive
 * predicates (is_static / is_dynamic / is_hybrid) ask whether the siting is
 * PURELY that value; the component predicates (has_static_component /
-* has_dynamic_component) ask whether the siting INCLUDES that part.  They diverge
-* precisely on hybrid, which carries BOTH components, and on unknown, which
-* carries NEITHER - so each is exercised across static / dynamic / hybrid /
-* unknown representatives.
+* has_dynamic_component) ask whether the siting INCLUDES that part.  They
+* diverge precisely on hybrid, which carries BOTH components, and on unknown,
+* which carries NEITHER - so each is exercised across static / dynamic / hybrid
+* / unknown representatives.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>    // std::array
+#include <map>      // std::map
+#include <tuple>    // std::tuple
+#include <utility>  // std::pair
+#include <vector>   // std::vector
 // djinterp
 #include "container_storage_traits_tests.hpp"  // the suite's declarations
 
@@ -36,9 +42,12 @@ bool tests_is_static_storage_container()
     D_STG_CHECK( (is_static_storage_container<extent_only>::value) );
     D_STG_CHECK( (is_static_storage_container<DOptinStaticNoSize>::value) );
 
-    D_STG_CHECK( (!is_static_storage_container<std::vector<int>>::value) );  // dynamic
-    D_STG_CHECK( (!is_static_storage_container<DHybridShape>::value) );      // hybrid (not exclusive)
-    D_STG_CHECK( (!is_static_storage_container<int>::value) );               // unknown
+    // dynamic
+    D_STG_CHECK( (!is_static_storage_container<std::vector<int>>::value) );
+    // hybrid (not exclusive)
+    D_STG_CHECK( (!is_static_storage_container<DHybridShape>::value) );
+    // unknown
+    D_STG_CHECK( (!is_static_storage_container<int>::value) );
 
     return _stg_ok;
 }
@@ -54,9 +63,12 @@ bool tests_is_dynamic_storage_container()
     D_STG_CHECK( (is_dynamic_storage_container<reserve_only>::value) );
     D_STG_CHECK( (is_dynamic_storage_container<DOptinDynamicOverride>::value) );
 
-    D_STG_CHECK( (!is_dynamic_storage_container<std::array<int, 4>>::value) );  // static
-    D_STG_CHECK( (!is_dynamic_storage_container<DHybridShape>::value) );        // hybrid (not exclusive)
-    D_STG_CHECK( (!is_dynamic_storage_container<int>::value) );                 // unknown
+    // static
+    D_STG_CHECK( (!is_dynamic_storage_container<std::array<int, 4>>::value) );
+    // hybrid (not exclusive)
+    D_STG_CHECK( (!is_dynamic_storage_container<DHybridShape>::value) );
+    // unknown
+    D_STG_CHECK( (!is_dynamic_storage_container<int>::value) );
 
     return _stg_ok;
 }
@@ -67,12 +79,17 @@ bool tests_is_hybrid_storage_container()
 {
     bool _stg_ok = true;
 
-    D_STG_CHECK( (is_hybrid_storage_container<DHybridShape>::value) );   // synthesised from both signals
-    D_STG_CHECK( (is_hybrid_storage_container<DOptinHybrid>::value) );   // via opt-in
+    // synthesised from both signals
+    D_STG_CHECK( (is_hybrid_storage_container<DHybridShape>::value) );
+    // via opt-in
+    D_STG_CHECK( (is_hybrid_storage_container<DOptinHybrid>::value) );
 
-    D_STG_CHECK( (!is_hybrid_storage_container<std::array<int, 4>>::value) );  // static
-    D_STG_CHECK( (!is_hybrid_storage_container<std::vector<int>>::value) );    // dynamic
-    D_STG_CHECK( (!is_hybrid_storage_container<int>::value) );                 // unknown
+    // static
+    D_STG_CHECK( (!is_hybrid_storage_container<std::array<int, 4>>::value) );
+    // dynamic
+    D_STG_CHECK( (!is_hybrid_storage_container<std::vector<int>>::value) );
+    // unknown
+    D_STG_CHECK( (!is_hybrid_storage_container<int>::value) );
 
     return _stg_ok;
 }
@@ -83,13 +100,24 @@ bool tests_has_static_storage_component_container()
 {
     bool _stg_ok = true;
 
-    D_STG_CHECK( (has_static_storage_component_container<std::array<int, 4>>::value) );  // static
-    D_STG_CHECK( (has_static_storage_component_container<DHybridShape>::value) );        // hybrid
-    D_STG_CHECK( (has_static_storage_component_container<DOptinHybrid>::value) );        // hybrid
-    D_STG_CHECK( (has_static_storage_component_container<DOptinStaticNoSize>::value) );// static
+    // static
+    D_STG_CHECK(
+        (has_static_storage_component_container<std::array<int, 4>>::value));
+    // hybrid
+    D_STG_CHECK(
+        (has_static_storage_component_container<DHybridShape>::value));
+    // hybrid
+    D_STG_CHECK(
+        (has_static_storage_component_container<DOptinHybrid>::value));
+    // static
+    D_STG_CHECK(
+        (has_static_storage_component_container<DOptinStaticNoSize>::value));
 
-    D_STG_CHECK( (!has_static_storage_component_container<std::vector<int>>::value) );   // dynamic
-    D_STG_CHECK( (!has_static_storage_component_container<int>::value) );                // unknown
+    // dynamic
+    D_STG_CHECK(
+        (!has_static_storage_component_container<std::vector<int>>::value));
+    // unknown
+    D_STG_CHECK( (!has_static_storage_component_container<int>::value) );
 
     return _stg_ok;
 }
@@ -100,13 +128,24 @@ bool tests_has_dynamic_storage_component_container()
 {
     bool _stg_ok = true;
 
-    D_STG_CHECK( (has_dynamic_storage_component_container<std::vector<int>>::value) );  // dynamic
-    D_STG_CHECK( (has_dynamic_storage_component_container<reserve_only>::value) );      // dynamic
-    D_STG_CHECK( (has_dynamic_storage_component_container<DHybridShape>::value) );      // hybrid
-    D_STG_CHECK( (has_dynamic_storage_component_container<DOptinHybrid>::value) );      // hybrid
+    // dynamic
+    D_STG_CHECK(
+        (has_dynamic_storage_component_container<std::vector<int>>::value));
+    // dynamic
+    D_STG_CHECK(
+        (has_dynamic_storage_component_container<reserve_only>::value));
+    // hybrid
+    D_STG_CHECK(
+        (has_dynamic_storage_component_container<DHybridShape>::value));
+    // hybrid
+    D_STG_CHECK(
+        (has_dynamic_storage_component_container<DOptinHybrid>::value));
 
-    D_STG_CHECK( (!has_dynamic_storage_component_container<std::array<int, 4>>::value) ); // static
-    D_STG_CHECK( (!has_dynamic_storage_component_container<int>::value) );               // unknown
+    // static
+    D_STG_CHECK(
+        (!has_dynamic_storage_component_container<std::array<int, 4>>::value));
+    // unknown
+    D_STG_CHECK( (!has_dynamic_storage_component_container<int>::value) );
 
     return _stg_ok;
 }

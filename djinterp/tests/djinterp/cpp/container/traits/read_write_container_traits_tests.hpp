@@ -38,52 +38,45 @@
 *                                       read_write_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Read-surface fixtures
-      ---------------------
-
-III.  Write-surface fixtures
-      ----------------------
-
-IV.   Capability-tag fixtures
-      -----------------------
-
-V.    Capability-corner fixtures
-      --------------------------
-
-VI.   Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VII.  Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Read-surface fixtures
+    ---------------------
+3.  Write-surface fixtures
+    ----------------------
+4.  Capability-tag fixtures
+    -----------------------
+5.  Capability-corner fixtures
+    --------------------------
+6.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+7.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_READ_WRITE_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_READ_WRITE_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <deque>  // std::deque
-#include <forward_list>  // std::forward_list
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
-#include <type_traits>
+#include <array>          // std::array
+#include <cstddef>        // std::size_t
+#include <cstdio>         // std::printf
+#include <cstring>        // std::strcmp
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set
+#include <string>         // std::string
 #include <unordered_map>  // std::unordered_map
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>        // std::pair
+#include <vector>         // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -107,7 +100,7 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // rw_check_failed
@@ -203,7 +196,7 @@ bool rw_name_is(
 }
 
 // ===========================================================================
-// II.  READ-SURFACE FIXTURES
+// 2.  READ-SURFACE FIXTURES
 // ===========================================================================
 //   A read surface is a VALUE observer reachable on a const instance.  Each
 // fixture below isolates one of the four probes, or one way of missing them.
@@ -312,7 +305,7 @@ struct DRwMetadataOnly
 };
 
 // ===========================================================================
-// III. WRITE-SURFACE FIXTURES
+// 3.  WRITE-SURFACE FIXTURES
 // ===========================================================================
 //   A write surface is a mutator reachable on a non-const instance.  Note that
 // the three append probes name `typename clean_t<T>::value_type` while the
@@ -460,7 +453,7 @@ private:
 };
 
 // ===========================================================================
-// IV.  CAPABILITY-TAG FIXTURES
+// 4.  CAPABILITY-TAG FIXTURES
 // ===========================================================================
 //   The opt-in signal.  Only a `capability` naming a TYPE that carries both
 // bits is trusted; anything else falls back to the structural surface.  Each
@@ -648,7 +641,7 @@ private:
 };
 
 // ===========================================================================
-// V.   CAPABILITY-CORNER FIXTURES
+// 5.  CAPABILITY-CORNER FIXTURES
 // ===========================================================================
 //   One structurally-classified carrier per capability, for tests that need a
 // representative of each rather than a probe of one signal.
@@ -701,7 +694,7 @@ struct DRwInert
 };
 
 // ===========================================================================
-// VI.  STANDARD-LIBRARY CARRIERS
+// 6.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   Every one of these reads read_write, so the standard library alone
 // exercises exactly one of the four capabilities; the other three need the
@@ -723,7 +716,7 @@ using DRwPair        = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VII. TEST DECLARATIONS
+// 7.  TEST DECLARATIONS
 // ===========================================================================
 
 // I-a. The read surface           (..._tests_read_surface.cpp)
@@ -754,7 +747,7 @@ bool tests_access_bits_tagged();
 bool tests_access_bits_precedence();
 bool tests_capability_bits_cv_ref();
 
-// II.  Capability classification  (..._tests_classification.cpp)
+// 2.  Capability classification  (..._tests_classification.cpp)
 bool tests_access_capability_enum();
 bool tests_access_capability_name();
 bool tests_access_capability_name_total();
@@ -764,7 +757,7 @@ bool tests_access_capability_of_members();
 bool tests_access_capability_cv_ref();
 bool tests_access_capability_companions();
 
-// III. Predicate and tag re-emission
+// 3.  Predicate and tag re-emission
 //                                 (..._tests_predicate_and_tag.cpp)
 bool tests_is_read_write_container();
 bool tests_is_read_write_std_types();
@@ -774,7 +767,7 @@ bool tests_access_tag_round_trip();
 bool tests_predicate_cv_ref();
 bool tests_predicate_companions();
 
-// IV.  Aggregate snapshot         (..._tests_class.cpp)
+// 4.  Aggregate snapshot         (..._tests_class.cpp)
 bool tests_access_container_class_bits();
 bool tests_access_container_class_kind();
 bool tests_access_container_class_predicates();

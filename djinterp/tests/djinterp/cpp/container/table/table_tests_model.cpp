@@ -12,13 +12,16 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_model.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
-#include <djinterp/cpp/container/table/table_model.hpp>  // table_model.hpp
+#include <djinterp/cpp/container/table/table_model.hpp>    // table_model.hpp
 #include <djinterp/cpp/container/table/table_builder.hpp>  // table_builder.hpp
 
 
@@ -43,7 +46,8 @@ using m = model_of_t<bld>;
 // the option packs ride along
 
 // a model naming a heterogeneous record
-using recm = model_of_t<DTableBuilder<DColumns<int, std::string, double>, DRow<A,B,C>>>;
+using recm = model_of_t<DTableBuilder<DColumns<int, std::string, double>,
+                                      DRow<A,B,C>>>;
 
 }  // namespace
 
@@ -89,7 +93,7 @@ tests_table_model_runtime
 bool tests_table_model_runtime()
 {
     // -----------------------------------------------------------------------
-    // II. the runtime model: layout-aware access
+    // 2.  the runtime model: layout-aware access
     // -----------------------------------------------------------------------
     DTableModelValue<> v(2, 3);
     v.set(0, 0, "a");
@@ -109,7 +113,7 @@ bool tests_table_model_runtime()
     D_TBL_CHECK(v.conforms());
 
     // -----------------------------------------------------------------------
-    // III. render: the merged cell must land exactly on its span
+    // 3.  render: the merged cell must land exactly on its span
     // -----------------------------------------------------------------------
     const std::string out = render(v);
 
@@ -131,7 +135,7 @@ bool tests_table_model_runtime()
     }
 
     // -----------------------------------------------------------------------
-    // IV. an over-long merged cell widens its span's last column
+    // 4.  an over-long merged cell widens its span's last column
     // -----------------------------------------------------------------------
     {
         DTableModelValue<> w(2, 3);
@@ -149,7 +153,7 @@ bool tests_table_model_runtime()
     }
 
     // -----------------------------------------------------------------------
-    // V. headers: the sketch's grouped "coordinate over x,y,z" shape
+    // 5.  headers: the sketch's grouped "coordinate over x,y,z" shape
     //    |     |      coordinate      |
     //    | id  |  x  |  y  |  z |
     // -----------------------------------------------------------------------
@@ -196,7 +200,7 @@ bool tests_table_model_runtime()
     }
 
     // -----------------------------------------------------------------------
-    // VI. detection + an ordinary (Gamma_0) table renders plainly
+    // 6.  detection + an ordinary (Gamma_0) table renders plainly
     // -----------------------------------------------------------------------
     static_assert(is_table_model_value<DTableModelValue<>>::value,
                   "detect value model");

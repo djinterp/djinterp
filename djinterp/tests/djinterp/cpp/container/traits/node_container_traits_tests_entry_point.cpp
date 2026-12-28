@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_entry_point.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  Entry point detection
-// ===========================================================================
+
+//==============================================================================
+// 2.  Entry point detection
+//==============================================================================
 //   Nine method probes and the disjunction that decides whether a type exposes
 // an entry reference at all.  Only FOUR of the nine feed that disjunction -
 // entry_point, root, head and entries - because only those name a root; the
@@ -346,7 +347,7 @@ bool tests_has_has_entry_method()
 /*
 tests_has_release_entry_method
   Verifies the probe for release_entry() - the hatch that relinquishes
-  ownership of the entry.  This is the ONLY section II probe phrased on a
+  ownership of the entry.  This is the ONLY section 2 probe phrased on a
   modifiable object, since releasing mutates.
   Tests the following:
   - the fixtures that declare it are detected, whether or not the declaration
@@ -525,7 +526,7 @@ bool tests_has_any_entry_point()
 
 /*
 tests_entry_point_probe_qualification
-  Verifies the qualification contract of section II, which differs from the
+  Verifies the qualification contract of section 2, which differs from the
   clean_t contract the rest of the header keeps.  These probes name the type
   directly - `const _Type&` for the observers, `_Type&` for release_entry -
   rather than stripping it first, so the answer depends on the spelling.
@@ -576,12 +577,12 @@ bool tests_entry_point_probe_qualification()
 
 /*
 tests_entry_point_companions
-  Verifies the `_v` companions of the section II probes.
+  Verifies the `_v` companions of the section 2 probes.
   Tests the following:
   - each of the nine method companions agrees with its trait's ::value
   - the disjunction's companion agrees likewise
   - the companions are usable in a constant expression
-  - gated on variable-template support, as in section I
+  - gated on variable-template support, as in section 1
 */
 bool tests_entry_point_companions()
 {

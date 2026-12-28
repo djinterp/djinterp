@@ -21,9 +21,19 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_preservation.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <unordered_set>  // std::unordered_set
+#include <vector>         // std::vector
 // djinterp
 #include "container_filter_traits_tests.hpp"  // the suite's declarations
 
@@ -54,8 +64,8 @@ bool tests_filter_preserves_order()
     D_CF_CHECK( (!filter_preserves_order<std::unordered_set<int>>::value) );
     D_CF_CHECK( (!filter_preserves_order<std::map<int, int>>::value) );
 
-    // independence from source-hood: an ordered NON-source still reports ordered,
-    // while a non-iterable type does not
+    // independence from source-hood: an ordered NON-source still reports
+    // ordered, while a non-iterable type does not
     D_CF_CHECK( (filter_preserves_order<DIterableNoValue>::value) );
     D_CF_CHECK( (!filter_preserves_order<value_only>::value) );
 
@@ -80,13 +90,15 @@ bool tests_filter_preserves_sortedness()
     D_CF_CHECK( (!filter_preserves_sortedness<std::set<int>>::value) );
     D_CF_CHECK( (!filter_preserves_sortedness<std::multiset<int>>::value) );
     D_CF_CHECK( (!filter_preserves_sortedness<std::map<int, int>>::value) );
-    D_CF_CHECK( (!filter_preserves_sortedness<std::unordered_set<int>>::value) );
+    D_CF_CHECK(
+        (!filter_preserves_sortedness<std::unordered_set<int>>::value));
 
     return _cf_ok;
 }
 
 // tests_filter_preserves_uniqueness
-//   tracks is_unique_container: multiplicity can only fall, so uniqueness is kept.
+//   tracks is_unique_container: multiplicity can only fall, so uniqueness is
+// kept.
 bool tests_filter_preserves_uniqueness()
 {
     bool _cf_ok = true;
@@ -117,17 +129,21 @@ bool tests_filter_preserves_capacity_bounds()
 
     // ceiling: unconditionally true
     D_CF_CHECK( (filter_preserves_capacity_ceiling<std::vector<int>>::value) );
-    D_CF_CHECK( (filter_preserves_capacity_ceiling<std::array<int, 4>>::value) );
+    D_CF_CHECK( (filter_preserves_capacity_ceiling<std::array<int,
+                                                              4>>::value) );
     D_CF_CHECK( (filter_preserves_capacity_ceiling<std::set<int>>::value) );
-    D_CF_CHECK( (filter_preserves_capacity_ceiling<std::forward_list<int>>::value) );
+    D_CF_CHECK(
+        (filter_preserves_capacity_ceiling<std::forward_list<int>>::value));
     D_CF_CHECK( (filter_preserves_capacity_ceiling<DNativeFilterable>::value) );
-    D_CF_CHECK( (filter_preserves_capacity_ceiling<int>::value) );   // even a non-container
+    // even a non-container
+    D_CF_CHECK( (filter_preserves_capacity_ceiling<int>::value) );
 
     // floor: unconditionally false
     D_CF_CHECK( (!filter_preserves_capacity_floor<std::vector<int>>::value) );
     D_CF_CHECK( (!filter_preserves_capacity_floor<std::array<int, 4>>::value) );
     D_CF_CHECK( (!filter_preserves_capacity_floor<std::set<int>>::value) );
-    D_CF_CHECK( (!filter_preserves_capacity_floor<std::forward_list<int>>::value) );
+    D_CF_CHECK(
+        (!filter_preserves_capacity_floor<std::forward_list<int>>::value));
     D_CF_CHECK( (!filter_preserves_capacity_floor<DNativeFilterable>::value) );
     D_CF_CHECK( (!filter_preserves_capacity_floor<int>::value) );
 

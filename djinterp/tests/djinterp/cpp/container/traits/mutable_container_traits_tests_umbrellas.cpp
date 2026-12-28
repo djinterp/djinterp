@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_umbrellas.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  Capability umbrellas
-// ===========================================================================
+
+//==============================================================================
+// 2.  Capability umbrellas
+//==============================================================================
 //   The umbrellas are OR-combinations of the section 1 signals, plus one
 // conjunction (is_immutable_container) that gates on the size() marker
 // consumed from bounded_container_traits.hpp.  These tests fix both the
@@ -404,7 +405,7 @@ tests_umbrella_value_companions
   Tests the following:
   - each companion agrees with its trait's ::value
   - the companions are usable in a constant expression
-  - gated on variable-template support, as in section I
+  - gated on variable-template support, as in section 1
 */
 bool tests_umbrella_value_companions()
 {

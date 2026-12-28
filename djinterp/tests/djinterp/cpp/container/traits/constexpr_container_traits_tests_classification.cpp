@@ -6,14 +6,13 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <list>  // std::list
+#include <array>   // std::array
+#include <list>    // std::list
 #include <string>  // std::string
-#include <tuple>  // std::tuple
-#include <utility>
+#include <tuple>   // std::tuple
 #include <vector>  // std::vector
 // djinterp
 #include "constexpr_container_traits_tests.hpp"  // the suite's declarations
@@ -109,14 +108,14 @@ bool tests_is_constexpr_negative()
 
 /*
 tests_is_constexpr_is_the_compile_time_bit
-  is_constexpr_container is defined as is_compile_time(container_lifetime_of<T>),
-  and nothing else.
+  is_constexpr_container is defined as
+  is_compile_time(container_lifetime_of<T>), and nothing else.
   Tests the following:
   - the biconditional holds across the whole fixture set
   - in particular it is TRUE for lifetime::compile_time as well as for
     lifetime::both - it is the BIT, not the value.  A rewrite to
-    `container_lifetime_of<T>::value == lifetime::both` would pass every test that
-    only uses ordinary literal types and would silently exclude every
+    `container_lifetime_of<T>::value == lifetime::both` would pass every test
+    that only uses ordinary literal types and would silently exclude every
     compile-time-only container
 */
 bool tests_is_constexpr_is_the_compile_time_bit()

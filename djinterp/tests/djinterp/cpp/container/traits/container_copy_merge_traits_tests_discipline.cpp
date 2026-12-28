@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_same, std::integral_constant, std::is_base_of
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. Discipline signals  (the local overlay reading)
-// ===========================================================================
+
+//==============================================================================
+// 3.  Discipline signals  (the local overlay reading)
+//==============================================================================
 //   The header reads each operand's discipline from three structural probes
 // rather than importing the overlay axis, to stay off that include graph.  The
 // probes are tested in a fixed ORDER - keyed, then equivalence, then the
@@ -101,7 +105,7 @@ tests_discipline_boundedness_probes
   Verifies the five boundedness probes the overflow proviso is built from.
 
   These mirror the boundedness axis rather than importing it, so they are worth
-  checking here even though the proviso that uses them lives in section V.
+  checking here even though the proviso that uses them lives in section 5.
 
   Tests the following:
   - each of the four positive signals is detected on a carrier that has it

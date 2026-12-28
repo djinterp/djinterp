@@ -59,16 +59,16 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DRadixChildMap
-    ---------------
+    --------------
 2.  DTextRadixNode
-    ---------------
+    --------------
 3.  radix_storage_signals
     ---------------------
 4.  text_radix_tree

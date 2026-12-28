@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>  // std::strcmp
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 5.  Aggregate snapshot
+//==============================================================================
 //   DSortedContainerClass collects the whole axis into one instantiation, so
 // a diagnostic or a dispatch site can read every answer without naming eight
 // traits.  It must therefore agree with those traits exactly: the aggregate is

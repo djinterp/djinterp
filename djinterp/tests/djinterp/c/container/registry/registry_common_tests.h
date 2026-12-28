@@ -11,8 +11,21 @@
 * path:      /tests/djinterp/c/container/registry/registry_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  STRING COMPARISON FUNCTION TESTS (D_REGISTRY_STRCMP)
+    ----------------------------------------------------
+    1.  aggregation function
+2.  SCHEMA MAX ENUM KEY FUNCTION TESTS (D_REGISTRY_SCHEMA_MAX_ENUM_KEY)
+    -------------------------------------------------------------------
+    1.  aggregation function
+3.  MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_TESTS_REGISTRY_COMMON_
 #define DJINTERP_TESTS_REGISTRY_COMMON_ 1
@@ -22,7 +35,7 @@
 #include <stdlib.h>  // NULL (the suite's)
 // djinterp
 #include "../../../../../inc/djinterp/c/container/registry/registry_common.h"  // dj_registry_schema_row (the suite's)
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"             // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
@@ -105,7 +118,8 @@ d_tests_registry_strcmp_numeric_chars(
     struct dj_test_suite* _suite
 );
 
-// I.   aggregation function
+// 1.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_strcmp_all(
     struct dj_test_suite* _suite
@@ -174,7 +188,8 @@ d_tests_registry_schema_max_enum_key_sparse(
     struct dj_test_suite* _suite
 );
 
-// II.  aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_registry_schema_max_enum_key_all(
     struct dj_test_suite* _suite

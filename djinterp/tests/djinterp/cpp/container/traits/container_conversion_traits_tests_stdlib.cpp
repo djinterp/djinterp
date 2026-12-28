@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]              container_conversion_traits_tests_stdlib.cpp
 *
-*   Section VII - the standard containers against each other, std::array's
+*   Section 7 - the standard containers against each other, std::array's
 * extents and forward_list included.
 *
 *
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "container_conversion_traits_tests.hpp"  // the suite's declarations
@@ -25,8 +25,8 @@ tests_stdlib_identity
   - the identity is a view for every kind of container - sequence, associative,
     string, nested
   - and it is lossless, and not lossy, and not structural
-  - which is reflexivity, and is the one property of the whole module a caller can
-    take entirely for granted - and which is therefore the one nobody checks
+  - which is reflexivity, and is the one property of the whole module a caller
+    can take entirely for granted - and which is therefore the one nobody checks
 */
 bool tests_stdlib_identity()
 {
@@ -66,17 +66,17 @@ bool tests_stdlib_identity()
 tests_stdlib_sequences
   The standard sequences against each other.
   Tests the following:
-  - vector <-> list <-> deque are all CONSTRUCTIVE, in both directions.  They are
-    realization-EQUAL in the comparison module's terms - same elements, same content
-    rung, same discipline, same lifetime, same storage, same iterability - and differ
-    ONLY in their backing layout.  That difference is what stops each of them being a
-    zero-cost view of the others, and it is the whole reason the layout proxy is in
-    the view predicate
-  - the element conversion: vector<int> -> vector<long> is constructive, not a view -
-    the bits change
+  - vector <-> list <-> deque are all CONSTRUCTIVE, in both directions.  They
+    are realization-EQUAL in the comparison module's terms - same elements, same
+    content rung, same discipline, same lifetime, same storage, same iterability
+    - and differ ONLY in their backing layout.  That difference is what stops
+    each of them being a zero-cost view of the others, and it is the whole
+    reason the layout proxy is in the view predicate
+  - the element conversion: vector<int> -> vector<long> is constructive, not a
+    view - the bits change
   - vector<int> -> string is CONSTRUCTIVE, because an int converts to a char.  A
-    semantically nonsensical conversion that the model reports honestly: the element
-    relation is convertibility, and int converts to char
+    semantically nonsensical conversion that the model reports honestly: the
+    element relation is convertibility, and int converts to char
 */
 bool tests_stdlib_sequences()
 {
@@ -128,14 +128,16 @@ bool tests_stdlib_sequences()
 tests_stdlib_associative
   The associative containers, and the two canonical quotients.
   Tests the following:
-  - vector -> set is LOSSY: it forgets the order AND the multiplicity.  Deduplication
+  - vector -> set is LOSSY: it forgets the order AND the multiplicity.
+    Deduplication
   - vector -> multiset is LOSSY: it forgets the order
-  - multiset -> set is LOSSY: it forgets the multiplicity.  Deduplication, in its
-    purest form
+  - multiset -> set is LOSSY: it forgets the multiplicity.  Deduplication, in
+    its purest form
   - set -> multiset is CONSTRUCTIVE: To is FINER, nothing is lost
   - set -> vector is CONSTRUCTIVE: To is finer still
-  - so the three rungs seq > bag > set order the lossiness exactly as the content
-    hierarchy says they should, and the direction of the arrow is what decides
+  - so the three rungs seq > bag > set order the lossiness exactly as the
+    content hierarchy says they should, and the direction of the arrow is what
+    decides
 */
 bool tests_stdlib_associative()
 {
@@ -166,15 +168,16 @@ bool tests_stdlib_associative()
     D_CVT_CHECK((is_lossy_conversion<std_multiset, std_set>::value));
     D_CVT_CHECK((is_lossless_conversion<std_set, std_multiset>::value));
 
-    // ...and the shared rung a lossless conversion would preserve is the COARSER
+    // ...and the shared rung a lossless conversion would preserve is the
+    // COARSER
     D_CVT_LEVEL(DContentLevel::set,
                 (DConversionClass<std_vector, std_set>::shared_content_level));
     D_CVT_LEVEL(DContentLevel::bag,
                 (DConversionClass<std_vector,
                                   std_multiset>::shared_content_level));
 
-    // std::map is at `DSet` too - one value per key - so a vector of pairs would
-    // deduplicate into it, and a map fans out into a vector losslessly
+    // std::map is at `DSet` too - one value per key - so a vector of pairs
+    // would deduplicate into it, and a map fans out into a vector losslessly
     D_CVT_LEVEL(DContentLevel::set, native_content_level_of<std_map>::value);
 
     return ok;
@@ -182,13 +185,13 @@ bool tests_stdlib_associative()
 
 /*
 tests_stdlib_array
-  std::array - the archetypal capacity-bounded container, and the one the `lossy`
-  clamp rung exists to describe.
+  std::array - the archetypal capacity-bounded container, and the one the
+  `lossy` clamp rung exists to describe.
 
-  THE FINDING, in the standard library.  std::array is an AGGREGATE: it has no range
-  constructor and no insert.  So there is NO CONSTRUCTIVE PATH to it - not from a
-  vector, not from a list, not from another std::array.  And the module says a
-  conversion exists anyway, because the `lossy` rung never asks:
+  THE FINDING, in the standard library.  std::array is an AGGREGATE: it has no
+  range constructor and no insert.  So there is NO CONSTRUCTIVE PATH to it - not
+  from a vector, not from a list, not from another std::array.  And the module
+  says a conversion exists anyway, because the `lossy` rung never asks:
 
       conversion_tier_of<std::vector<int>, std::array<int, 3>>     ==  lossy
       is_convertible_between<std::vector<int>, std::array<int, 3>> ==  TRUE
@@ -196,13 +199,14 @@ tests_stdlib_array
 
   Tests the following:
   - array -> vector is CONSTRUCTIVE, and correctly so - a copy
-  - ...even though they share a LAYOUT.  A std::array is contiguous exactly like a
-    std::vector, and it is still a copy - because the array is compile-staged and
-    inline where the vector is heap-backed and runtime.  This is the case the view
-    predicate's realization clauses exist for, and the header's own comment names it
+  - ...even though they share a LAYOUT.  A std::array is contiguous exactly like
+    a std::vector, and it is still a copy - because the array is compile-staged
+    and inline where the vector is heap-backed and runtime.  This is the case
+    the view predicate's realization clauses exist for, and the header's own
+    comment names it
   - vector -> array is LOSSY (the clamp) and has NO PATH
-  - array<int,3> -> array<int,64> does not clamp - both are bounded - and has no path
-    either, so it is `none`.  The extent's VALUE is never read
+  - array<int,3> -> array<int,64> does not clamp - both are bounded - and has no
+    path either, so it is `none`.  The extent's VALUE is never read
 */
 bool tests_stdlib_array()
 {
@@ -213,8 +217,8 @@ bool tests_stdlib_array()
     D_CVT_CHECK((has_constructive_path<std_array, std_vector>::value));
     D_CVT_CHECK((is_lossless_conversion<std_array, std_vector>::value));
 
-    // ...even though they share a LAYOUT.  The realization axes are what separate
-    // them - the array is compile-staged and inline; the vector is not
+    // ...even though they share a LAYOUT.  The realization axes are what
+    // separate them - the array is compile-staged and inline; the vector is not
     D_CVT_CHECK((sequential_layout_of<std_array>::value ==
                  sequential_layout_of<std_vector>::value));
     D_CVT_CHECK(sequential_layout_of<std_array>::value ==
@@ -238,8 +242,8 @@ bool tests_stdlib_array()
     D_CVT_CHECK((!is_range_insertable<std_vector, std_array>::value));
 
     // array -> array of a different extent: no clamp (BOTH are bounded), so the
-    // ladder falls straight through to the view predicate - and every clause of it
-    // passes.  See tests_stdlib_array_extent, which is what that costs
+    // ladder falls straight through to the view predicate - and every clause of
+    // it passes.  See tests_stdlib_array_extent, which is what that costs
     D_CVT_CHECK(is_bounded_container<std_array>::value);
     D_CVT_CHECK(is_bounded_container<std_array_64>::value);
     D_CVT_CHECK((!conversion_clamps_capacity<std_array,
@@ -251,15 +255,16 @@ bool tests_stdlib_array()
 
 /*
 tests_stdlib_array_extent
-  THE FINDING, AND ITS FIX.  Before 2026.11.15 std::array<int, 3> was a ZERO-COST
-  VIEW of std::array<int, 64>.
+  THE FINDING, AND ITS FIX.  Before 2026.11.15 std::array<int, 3> was a
+  ZERO-COST VIEW of std::array<int, 64>.
 
       is_view_conversion<std::array<int, 3>, std::array<int, 64>>   ==   TRUE
       is_lossless_conversion<...>                                   ==   TRUE
       conversion_tier_of<...>                                       ==   view
 
-  The trait's contract is that no data moves: reinterpret the one as the other.  A
-  caller who acts on it reads SIXTY-ONE INTS PAST THE END of a three-element buffer.
+  The trait's contract is that no data moves: reinterpret the one as the other.
+  A caller who acts on it reads SIXTY-ONE INTS PAST THE END of a three-element
+  buffer.
 
   And the other direction is no better:
 
@@ -268,8 +273,8 @@ tests_stdlib_array_extent
 
   Sixty-one elements vanish, and the module does not even call it lossy.
 
-  THE MECHANISM.  Every one of the eight clauses passes, and none of them is wrong -
-  each is reading a property the two arrays genuinely share:
+  THE MECHANISM.  Every one of the eight clauses passes, and none of them is
+  wrong - each is reading a property the two arrays genuinely share:
 
       1. elements     both int
       2. content      both seq
@@ -281,24 +286,24 @@ tests_stdlib_array_extent
       8. discipline   both capacity_bounded, mult = sequence   -> EQUIVALENT
 
   THE EXTENT'S VALUE IS NEVER READ.  is_bounded_container is a BOOL - it says
-  whether there IS a bound, not what it is - and overlay_of<T>::capacity_bounded is
-  a bool for the same reason.  conversion_clamps_capacity is
-  `!bounded(From) && bounded(To)`, so it fires only when a bound is ADDED, and both
-  arrays already have one.  Nowhere in the module, or in the comparison model
+  whether there IS a bound, not what it is - and overlay_of<T>::capacity_bounded
+  is a bool for the same reason.  conversion_clamps_capacity is `!bounded(From)
+  && bounded(To)`, so it fires only when a bound is ADDED, and both arrays
+  already have one.  Nowhere in the module, or in the comparison model
   underneath it, is one extent ever compared with another.
 
-  The header's own RELIABILITY note anticipates exactly the shape of this bug and
-  stops one step short of it: VIEW "additionally requires an identical sequential
-  layout, the framework's backing-shape proxy".  A layout is a shape.  Two arrays of
-  different length have the same shape.
+  The header's own RELIABILITY note anticipates exactly the shape of this bug
+  and stops one step short of it: VIEW "additionally requires an identical
+  sequential layout, the framework's backing-shape proxy".  A layout is a shape.
+  Two arrays of different length have the same shape.
 
   THE FIX.  The view predicate needs an extent-equality clause, and
-  bounded_container_traits.hpp already detects the static `extent` it would compare.
-  Alternatively conversion_clamps_capacity should fire whenever To's bound is
-  TIGHTER than From's - not merely when From has none - which would make the
-  narrowing direction `lossy` and leave the widening one to be caught by the view
-  clause.  Both are needed: one closes the overrun, the other closes the silent
-  truncation.
+  bounded_container_traits.hpp already detects the static `extent` it would
+  compare.  Alternatively conversion_clamps_capacity should fire whenever To's
+  bound is TIGHTER than From's - not merely when From has none - which would
+  make the narrowing direction `lossy` and leave the widening one to be caught
+  by the view clause.  Both are needed: one closes the overrun, the other closes
+  the silent truncation.
 
   THE FIX (2026.11.15) is both of the above.  The view predicate requires equal
   compile-time extents where both types have one (static_extents_agree), and
@@ -350,7 +355,8 @@ bool tests_stdlib_array_extent()
     D_CVT_CHECK((discipline_relation<std_array, std_array_64>::value ==
                  DOrderRelation::equivalent));
 
-    // THE MECHANISM: boundedness is a BOOL, and the extent's value is never read
+    // THE MECHANISM: boundedness is a BOOL, and the extent's value is never
+    // read
     D_CVT_CHECK(is_bounded_container<std_array>::value);
     D_CVT_CHECK(is_bounded_container<std_array_64>::value);
     D_CVT_CHECK(is_bounded_container<std_array>::value ==
@@ -368,8 +374,8 @@ bool tests_stdlib_array_extent()
     D_CVT_CHECK((conversion_clamps_capacity<std_array_64,
                                             std_array>::value));
 
-    // ...and the LAYOUT, which the header's RELIABILITY note leans on, is a SHAPE
-    // and not a SIZE.  Two arrays of different length have the same shape
+    // ...and the LAYOUT, which the header's RELIABILITY note leans on, is a
+    // SHAPE and not a SIZE.  Two arrays of different length have the same shape
     D_CVT_CHECK(sequential_layout_of<std_array>::value ==
                 DSequentialLayout::array_like);
     D_CVT_CHECK(sequential_layout_of<std_array_64>::value ==
@@ -387,25 +393,26 @@ bool tests_stdlib_array_extent()
 
 /*
 tests_stdlib_forward_list
-  THE SECOND FINDING, AND ITS FIX.  std::forward_list has no content rung at all -
-  and so, before 2026.11.15, a faithful, range-constructible copy INTO it was
+  THE SECOND FINDING, AND ITS FIX.  std::forward_list has no content rung at all
+  - and so, before 2026.11.15, a faithful, range-constructible copy INTO it was
   classified LOSSY.
 
   A forward_list has no size().  So it is not a COUNTABLE container, so its
-  multiplicity kind is `unknown`, so its native content rung is `none` - rank ZERO,
-  the coarsest in the hierarchy.  And conversion_forgets_content is a strict rank
-  comparison, so a conversion from ANY real container into it "factors through a
-  coarsening":
+  multiplicity kind is `unknown`, so its native content rung is `none` - rank
+  ZERO, the coarsest in the hierarchy.  And conversion_forgets_content is a
+  strict rank comparison, so a conversion from ANY real container into it
+  "factors through a coarsening":
 
       conversion_tier_of<std::vector<int>, std::forward_list<int>>  ==  lossy
 
-  It does not.  std::forward_list has a range constructor, the copy is O(n), and it
-  preserves every element in order.  The module reports that data is FORGOTTEN.
+  It does not.  std::forward_list has a range constructor, the copy is O(n), and
+  it preserves every element in order.  The module reports that data is
+  FORGOTTEN.
 
-  The root cause is one level down - `none` should not be on the same scale as the
-  four real rungs, and a forward_list should not be at `none` - but the damage lands
-  here, in the one module whose whole job is to tell a caller whether a conversion
-  costs them anything.
+  The root cause is one level down - `none` should not be on the same scale as
+  the four real rungs, and a forward_list should not be at `none` - but the
+  damage lands here, in the one module whose whole job is to tell a caller
+  whether a conversion costs them anything.
 
   THE FIX (2026.11.15), at this module's level: conversion_forgets_content
   compares rungs only when both types have one.  `none` means "not a container,
@@ -444,7 +451,8 @@ bool tests_stdlib_forward_list()
     D_CVT_CHECK((!conversion_forgets_content<std_vector,
                                              std_fwd_list>::value));
 
-    // ...and it really is iterable, and really is a container in every other sense
+    // ...and it really is iterable, and really is a container in every other
+    // sense
     D_CVT_CHECK(is_iterable_container<std_fwd_list>::value);
     D_CVT_CHECK(!is_hierarchical_container<std_fwd_list>::value);
 
@@ -473,10 +481,10 @@ tests_stdlib_structural
   - vector<vector<int>> <-> vector<int> is STRUCTURAL, in both directions
   - and it is structural even though the ELEMENTS are incompatible - a
     vector<int> is not an int and does not convert to one.  Rung 1 beats rung 2,
-    and the header says why: a topology change relates the LEAVES, not the top-level
-    elements
-  - it is structural even though a construction path exists in one direction - rung 1
-    beats rung 5 as well
+    and the header says why: a topology change relates the LEAVES, not the
+    top-level elements
+  - it is structural even though a construction path exists in one direction -
+    rung 1 beats rung 5 as well
   - and it is NOT lossless, NOT lossy, and NOT a view.  `structural` is its own
     category, off the flat hierarchy entirely
   - a vector of vectors against a SET is structural too - the topology is judged
@@ -495,15 +503,16 @@ bool tests_stdlib_structural()
     // ...and the sides really are the sides
     D_CVT_CHECK(is_hierarchical_container<std_vec_vec>::value);
     D_CVT_CHECK(!is_hierarchical_container<std_vector>::value);
-    D_CVT_LEVEL(DContentLevel::str, native_content_level_of<std_vec_vec>::value);
+    D_CVT_LEVEL(DContentLevel::str,
+                native_content_level_of<std_vec_vec>::value);
 
     // *** rung 1 beats rung 2: the ELEMENTS are incompatible, and it is still
     // structural ***
     D_CVT_CHECK((!elements_compatible<std_vec_vec, std_vector>::value));
     D_CVT_TIER(DConversionTier::structural, std_vec_vec, std_vector);
 
-    // *** and rung 1 beats rung 3: it also FORGETS content (str is rank 4, seq is 3),
-    // and it is still structural ***
+    // *** and rung 1 beats rung 3: it also FORGETS content (str is rank 4, seq
+    // is 3), and it is still structural ***
     D_CVT_CHECK((conversion_forgets_content<std_vec_vec, std_vector>::value));
     D_CVT_TIER(DConversionTier::structural, std_vec_vec, std_vector);
 
@@ -517,8 +526,8 @@ bool tests_stdlib_structural()
     // ...but a conversion DOES exist, in the module's terms
     D_CVT_CHECK((is_convertible_between<std_vector, std_vec_vec>::value));
 
-    // and a nested container against another nested one is NOT structural - they are
-    // on the same side of the divide
+    // and a nested container against another nested one is NOT structural -
+    // they are on the same side of the divide
     D_CVT_CHECK((!conversion_changes_topology<std_vec_vec,
                                               std_vec_vec>::value));
     D_CVT_TIER(DConversionTier::view, std_vec_vec, std_vec_vec);

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 3.  DFileEncoding UTILITIES
     -----------------------
 4.  DFileAttrFlag
-    --------------
+    -------------
     1.  NTFS-mapped flags (low 16 bits)
     2.  POSIX-only flags (bits 16-23)
     3.  Synthetic / derived (bits 24-31)
@@ -85,7 +85,7 @@ TABLE OF CONTENTS
     9.  Version / executable (0x08-)
     10. Sentinel
 6.  DFileDetailGroup
-    -----------------
+    ----------------
 7.  DFileTimestamps
     ---------------
 8.  DFileMetadata
@@ -96,17 +96,17 @@ TABLE OF CONTENTS
     4.  Padding / reserved
     5.  Flag queries
 9.  DBasicFileAttributes (population)
-    ----------------------------------
+    ---------------------------------
     1.  Populate
     2.  Encoding detection
 10. DWin32AttrPopulator
-    --------------------
+    -------------------
     1.  Win32 constants
 11. DPosixAttrPopulator
-    --------------------
+    -------------------
     1.  Posix implementation
 12. DNullAttrPopulator
-    -------------------
+    ------------------
 13. attr_populator (DOperatingSystem -> populator policy)
     -----------------------------------------------------
 14. file_attributes
@@ -988,7 +988,7 @@ public:
 
 
 //==============================================================================
-// 10.  DWin32AttrPopulator
+// 10. DWin32AttrPopulator
 //==============================================================================
 
 #if D_FILESYS_ENABLE_WINDOWS && defined(_WIN32)
@@ -1193,7 +1193,7 @@ struct DWin32AttrPopulator
 
 
 //==============================================================================
-// 11.  DPosixAttrPopulator
+// 11. DPosixAttrPopulator
 //==============================================================================
 
 #if ( D_FILESYS_ENABLE_POSIX || D_FILESYS_ENABLE_BSD    || \
@@ -1366,7 +1366,7 @@ struct DPosixAttrPopulator
 
 
 //==============================================================================
-// 12.  DNullAttrPopulator
+// 12. DNullAttrPopulator
 //==============================================================================
 
 // DNullAttrPopulator
@@ -1388,7 +1388,7 @@ struct DNullAttrPopulator
 
 
 //==============================================================================
-// 13.  attr_populator (DOperatingSystem -> populator policy)
+// 13. attr_populator (DOperatingSystem -> populator policy)
 //==============================================================================
 
 // disabled_attr_backend_selected
@@ -1536,7 +1536,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 14.  file_attributes
+// 14. file_attributes
 //==============================================================================
 
 // DFileAttributes

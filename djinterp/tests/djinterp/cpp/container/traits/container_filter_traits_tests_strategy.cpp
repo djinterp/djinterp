@@ -24,9 +24,19 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_strategy.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <unordered_set>  // std::unordered_set
+#include <vector>         // std::vector
 // djinterp
 #include "container_filter_traits_tests.hpp"  // the suite's declarations
 
@@ -40,12 +50,19 @@ bool tests_filter_strategy_name()
 {
     bool _cf_ok = true;
 
-    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::native),        "native")) );
-    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::indexed),       "indexed")) );
-    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::bidirectional), "bidirectional")) );
-    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::forward),       "forward")) );
-    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::external),      "external")) );
-    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::unsupported),   "unsupported")) );
+    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::native),
+                            "native")) );
+    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::indexed),
+                            "indexed")) );
+    D_CF_CHECK( (cf_cstr_eq(
+                     filter_strategy_name(DFilterStrategy::bidirectional),
+                     "bidirectional")) );
+    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::forward),
+                            "forward")) );
+    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::external),
+                            "external")) );
+    D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::unsupported),
+                            "unsupported")) );
 
     D_CF_CHECK( (!cf_cstr_eq(filter_strategy_name(DFilterStrategy::forward),
                              "bidirectional")) );
@@ -72,7 +89,8 @@ bool tests_container_filter_strategy()
                      == DFilterStrategy::indexed) );
     D_CF_CHECK( (DContainerFilterStrategy<DSortedSeq>::value
                      == DFilterStrategy::indexed) );
-    // a wrong-signature filter() does NOT trigger native -> falls through to indexed
+    // a wrong-signature filter() does NOT trigger native -> falls through to
+    // indexed
     D_CF_CHECK( (DContainerFilterStrategy<DNativeWrongSig>::value
                      == DFilterStrategy::indexed) );
 

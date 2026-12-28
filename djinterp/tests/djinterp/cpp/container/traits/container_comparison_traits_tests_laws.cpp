@@ -6,13 +6,8 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_laws.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-// std
-#include <array>
-#include <list>
-#include <set>
-#include <vector>
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
 
@@ -59,8 +54,8 @@ tests_law_reflexivity
   wrongness in whatever downstream code assumed the order was reflexive.
 
   Tests the following:
-  - refinement_of<T, T> is `equivalent`, and realization_equal<T, T> is true, for
-    every fixture in the suite
+  - refinement_of<T, T> is `equivalent`, and realization_equal<T, T> is true,
+    for every fixture in the suite
   - each of the four AXES is reflexive too, separately - so a failure is
     attributable to the axis that broke it rather than to the meet
   - and over the whole hostile zoo, which is the only way to state it as a
@@ -122,17 +117,17 @@ tests_law_direction
       refinement_of<A, B> == equivalent   <=>   refinement_of<B, A> == equivalent
       refinement_of<A, B> == incomparable <=>   refinement_of<B, A> == incomparable
 
-  This is the law a ternary chain breaks with a single transposed operand, and it
-  is the law that every INDIVIDUAL cell test passes anyway: a chain that reported
-  `greater` in both directions would look right in every one-sided check ever
-  written.
+  This is the law a ternary chain breaks with a single transposed operand, and
+  it is the law that every INDIVIDUAL cell test passes anyway: a chain that
+  reported `greater` in both directions would look right in every one-sided
+  check ever written.
 
   Tests the following:
   - the duality holds for the refinement, over every fixture pair
   - it holds for each of the four axes SEPARATELY, so a failure names the axis
-  - the equivalence axis (storage) is trivially self-dual - it has no ordering to
-    invert - and is checked anyway, because "trivially" is how these things get
-    left out
+  - the equivalence axis (storage) is trivially self-dual - it has no ordering
+    to invert - and is checked anyway, because "trivially" is how these things
+    get left out
 */
 bool tests_law_direction()
 {
@@ -201,20 +196,20 @@ tests_law_transitivity
   TRANSITIVITY.  If A refines B and B refines C, then A refines C.
 
   The refinement is a product of preorders, so transitivity is inherited - but
-  "inherited" is an argument, not a test, and it is inherited only if each axis is
-  itself transitive.  The discipline axis is the one that could fail: it is a
+  "inherited" is an argument, not a test, and it is inherited only if each axis
+  is itself transitive.  The discipline axis is the one that could fail: it is a
   conjunction over a multiplicity RANK and four flags, and a rank comparison is
   transitive while a badly written flag clause need not be.
 
   Tests the following:
   - a three-link DISCIPLINE chain: DUniqueSeq (mu rank 0) > DBoundedBag (1) >
-    DRuntimeSeq (2), all other axes held equal.  Each link is `greater`, and so is
-    the composite
+    DRuntimeSeq (2), all other axes held equal.  Each link is `greater`, and so
+    is the composite
   - the chain composes through the REFINEMENT, not merely through the axis
   - a chain that mixes axes: DUniqueSeq > DRuntimeSeq on discipline, and
     DCompileSeq > DRuntimeSeq on lifetime+iterability.  The two are incomparable
-    with each other, which is what a product order is for - transitivity does not
-    mean everything is ordered
+    with each other, which is what a product order is for - transitivity does
+    not mean everything is ordered
   - transitivity of EQUIVALENCE: realization_equal is transitive, so a chain of
     equal types is equal end to end
 */
@@ -240,10 +235,11 @@ bool tests_law_transitivity()
                 (refinement_of<DUniqueSeq, DRuntimeSeq>::value ==
                  DOrderRelation::greater));
 
-    // a longer chain, adding a flag at the top: DCapacitySeq bears a restriction
-    // DRuntimeSeq does not, and DUniqueSeq's multiplicity is tighter than both -
-    // but DUniqueSeq does NOT bear the capacity flag, so it does not subsume
-    // DCapacitySeq.  Transitivity holds; totality does not, and must not
+    // a longer chain, adding a flag at the top: DCapacitySeq bears a
+    // restriction DRuntimeSeq does not, and DUniqueSeq's multiplicity is
+    // tighter than both - but DUniqueSeq does NOT bear the capacity flag, so it
+    // does not subsume DCapacitySeq.  Transitivity holds; totality does not,
+    // and must not
     D_CCM_REL(DOrderRelation::greater,
               (refinement_of<DCapacitySeq, DRuntimeSeq>::value));
     D_CCM_REL(DOrderRelation::greater,
@@ -251,7 +247,8 @@ bool tests_law_transitivity()
     D_CCM_REL(DOrderRelation::incomparable,
               (refinement_of<DUniqueSeq, DCapacitySeq>::value));
 
-    // transitivity of the ORDER, on the iterability lattice: (T,T) > (F,T) > (F,F)
+    // transitivity of the ORDER, on the iterability lattice: (T,T) > (F,T) >
+    // (F,F)
     D_CCM_REL(DOrderRelation::greater,
               (DIterabilityRelation<DCompileSeq, DRuntimeSeq>::value));
     D_CCM_REL(DOrderRelation::greater,
@@ -277,18 +274,18 @@ bool tests_law_transitivity()
 tests_law_content_excluded
   CONTENT IS NOT IN THE REFINEMENT - and that is deliberate.
 
-  The header is explicit: the content =L between two container VALUES reads their
-  contents and is a value-level operation.  What a TYPE fixes is the RUNG at which
-  such a comparison could happen, and the module reports the rung and folds only
-  the four type-decidable axes into the verdict.
+  The header is explicit: the content =L between two container VALUES reads
+  their contents and is a value-level operation.  What a TYPE fixes is the RUNG
+  at which such a comparison could happen, and the module reports the rung and
+  folds only the four type-decidable axes into the verdict.
 
-  So two types can differ on the content axis and still be REALIZATION-EQUAL, and
-  the suite must show it rather than assert it - because the alternative reading
-  ("obviously a nested container is a refinement of a flat one") is the natural
-  one, and it is wrong.
+  So two types can differ on the content axis and still be REALIZATION-EQUAL,
+  and the suite must show it rather than assert it - because the alternative
+  reading ("obviously a nested container is a refinement of a flat one") is the
+  natural one, and it is wrong.
 
-  DNestedSeq is the fixture that makes the point: nesting is a structural fact and
-  wears NO overlay restriction, so its discipline, lifetime, iterability and
+  DNestedSeq is the fixture that makes the point: nesting is a structural fact
+  and wears NO overlay restriction, so its discipline, lifetime, iterability and
   storage are DRuntimeSeq's, exactly.  The two differ on content and on nothing
   else in the fold.
 
@@ -307,7 +304,8 @@ bool tests_law_content_excluded()
 
     // the content rungs differ
     D_CCM_LEVEL(DContentLevel::str, native_content_level_of<DNestedSeq>::value);
-    D_CCM_LEVEL(DContentLevel::seq, native_content_level_of<DRuntimeSeq>::value);
+    D_CCM_LEVEL(DContentLevel::seq,
+                native_content_level_of<DRuntimeSeq>::value);
     D_CCM_CHECK((native_content_level_of<DNestedSeq>::value !=
                  native_content_level_of<DRuntimeSeq>::value));
 
@@ -373,28 +371,30 @@ tests_axis_coupling
 
   The header states the reason - "the compile-reachable bit is read from the
   Lifetime axis, per the formal entailment that a compile-time-fixed container
-  traverses at compile time" - and the entailment is sound.  But the CONSEQUENCE is
-  that the refinement DOUBLE-COUNTS staticity: a type that is more static is
+  traverses at compile time" - and the entailment is sound.  But the CONSEQUENCE
+  is that the refinement DOUBLE-COUNTS staticity: a type that is more static is
   necessarily at least as high on iterability's stage component, so the two axes
   can never disagree ABOUT STATICITY, and the meet of the two can never be
   incomparable FOR THAT REASON.
 
   That is not a bug.  It is a structural fact worth pinning, because it means:
     - the four "independent" axes are really 3.5
-    - a refinement that is `greater` on lifetime alone is `greater` on iterability
-      too, unless the MODE bit disagrees.  So `greater` on lifetime and `less` on
-      iterability is IMPOSSIBLE - the only iterability verdict that can veto a
-      lifetime `greater` is `incomparable`, and it does so through the mode bit
+    - a refinement that is `greater` on lifetime alone is `greater` on
+      iterability too, unless the MODE bit disagrees.  So `greater` on lifetime
+      and `less` on iterability is IMPOSSIBLE - the only iterability verdict
+      that can veto a lifetime `greater` is `incomparable`, and it does so
+      through the mode bit
     - and a future change that gave iterability its own compile-reachability
       signal (a constexpr_begin(), say, on a runtime-lifetime container) would
-      DECOUPLE them, and the refinement would start reporting orderings it does not
-      report today
+      DECOUPLE them, and the refinement would start reporting orderings it does
+      not report today
 
   Tests the following:
   - the two axes read the same bit, checked directly
-  - lifetime `greater` and iterability `less` never co-occur, over the fixture set
-  - the ONE way iterability vetoes a lifetime ordering is through the mode bit, and
-    the verdict is `incomparable`, not `less`
+  - lifetime `greater` and iterability `less` never co-occur, over the fixture
+    set
+  - the ONE way iterability vetoes a lifetime ordering is through the mode bit,
+    and the verdict is `incomparable`, not `less`
 */
 bool tests_axis_coupling()
 {
@@ -446,8 +446,8 @@ bool tests_axis_coupling()
     D_CCM_REL(DOrderRelation::incomparable,
               (refinement_of<DCompileConstSeq, DRuntimeSeq>::value));
 
-    // ...and when the mode bits AGREE, the two axes agree too, and the meet is a
-    // no-op
+    // ...and when the mode bits AGREE, the two axes agree too, and the meet is
+    // a no-op
     D_CCM_REL(DOrderRelation::greater,
               (lifetime_relation<DCompileSeq, DRuntimeSeq>::value));
     D_CCM_REL(DOrderRelation::greater,

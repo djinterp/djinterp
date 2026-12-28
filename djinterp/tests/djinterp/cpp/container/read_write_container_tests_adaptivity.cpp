@@ -6,10 +6,19 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_adaptivity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "read_write_container_tests.hpp"  // the suite's declarations
+#include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // DWriteOnlyContainer
+#include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"  // DReadOnlyContainer
 
 
 NS_DJINTERP

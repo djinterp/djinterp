@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_filter_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -87,25 +87,16 @@ TABLE OF CONTENTS
                                                      // D_TYPE_TRAIT_VALUE_BOOL
 #include "../../meta/lifetime.hpp"                   // is_compile_time
 #include "./constexpr_container_traits.hpp"          // container_lifetime_of
-                                                     // (filter stage)
-#include "./iterable_container_traits.hpp"           // is_iterable_container
-                                                     // (read)
-#include "./element_relation_traits.hpp"             // element_type_of_t,
-                                                     // has_element_type_helper
-                                                     // (read)
-#include "./read_write_container_traits.hpp"         // build_capable_helper
-                                                     // (build)
+#include "./iterable_container_traits.hpp"  // is_iterable_container (read)
+#include "./element_relation_traits.hpp"  // element_type_of_t,
+                                          // has_element_type_helper (read)
+#include "./read_write_container_traits.hpp"  // build_capable_helper (build)
 #include "./container_multiplicity_traits.hpp"       // is_unique_container
-                                                     // (uniqueness)
-#include "./bounded_container_traits.hpp"            // is_bounded_container
-                                                     // (capacity)
-#include "./ordered_container_traits.hpp"            // is_ordered_container
-                                                     // (order)
-#include "./sorted_container_traits.hpp"             // is_sorted_container
-                                                     // (sortedness)
+#include "./bounded_container_traits.hpp"  // is_bounded_container (capacity)
+#include "./ordered_container_traits.hpp"  // is_ordered_container (order)
+#include "./sorted_container_traits.hpp"  // is_sorted_container (sortedness)
 #include "../iterator/iterator_category_traits.hpp"  // is_*_iterable,
                                                      // iterator_category_of
-                                                     // (moved here)
 
 
 NS_DJINTERP

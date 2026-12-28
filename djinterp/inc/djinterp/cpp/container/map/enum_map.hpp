@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -97,8 +97,8 @@ TABLE OF CONTENTS
 #include <vector>            // std::vector
 // djinterp
 #include "../../djinterp.hpp"              // framework root
-#include "../traits/container_traits.hpp"  // forward, through
-                                           // iterator_traits.hpp
+#include "../traits/container_traits.hpp"  // forward,
+                                           // through iterator_traits.hpp
 #include "map_traits.hpp"                  // re-exported: DMapClass
 #include "enum_map_traits.hpp"             // re-exported: enum_info,
                                            // DEnumMapClass

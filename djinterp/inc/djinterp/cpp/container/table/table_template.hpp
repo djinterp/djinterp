@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -103,8 +103,7 @@ TABLE OF CONTENTS
 #include "../../../modules/parse/cpp/parse.hpp"  // DParseResult / DParseError
 #include "../../functional/interpolate.hpp"      // DBraceScanner,
                                                  // DInterpStringSink,
-                                                 // interpolate_into (flat in
-                                                 // djinterp)
+                                                 // djinterp::interpolate_into
 
 
 NS_DJINTERP

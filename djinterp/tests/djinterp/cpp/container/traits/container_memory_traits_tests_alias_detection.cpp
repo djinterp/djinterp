@@ -12,9 +12,13 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_alias_detection.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>   // std::array
+#include <set>     // std::set
+#include <vector>  // std::vector
 // djinterp
 #include "container_memory_traits_tests.hpp"  // the suite's declarations
 
@@ -32,8 +36,10 @@ bool tests_has_memory_strategy_alias()
     D_CM_CHECK( (has_memory_strategy_alias<pooled_via_strategy>::value) );
     D_CM_CHECK( (has_memory_strategy_alias<arena_via_strategy>::value) );
     D_CM_CHECK( (has_memory_strategy_alias<descriptive_via_strategy>::value) );
-    D_CM_CHECK( (has_memory_strategy_alias<alias_unknown_container>::value) );      // alias names a non-strategy, still present
-    D_CM_CHECK( (has_memory_strategy_alias<inconsistent_individual_static>::value) );
+    // alias names a non-strategy, still present
+    D_CM_CHECK( (has_memory_strategy_alias<alias_unknown_container>::value) );
+    D_CM_CHECK(
+        (has_memory_strategy_alias<inconsistent_individual_static>::value));
 
     // allocator_type is NOT a memory_strategy alias
     D_CM_CHECK( (!has_memory_strategy_alias<pooled_via_allocator>::value) );

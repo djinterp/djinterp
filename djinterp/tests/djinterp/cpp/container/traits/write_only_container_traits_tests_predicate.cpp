@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/write_only_container_traits_tests_predicate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
 #include "write_only_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// A.   The predicate
-// ===========================================================================
+
+//==============================================================================
+// 1.  The predicate
+//==============================================================================
 //   is_write_only_container names one point of the access lattice.  It carries
 // no detection of its own, so these tests are about which capability it
 // selects and how faithfully it reports the baseline's verdict - not about how

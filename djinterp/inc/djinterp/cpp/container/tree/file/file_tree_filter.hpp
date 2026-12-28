@@ -58,14 +58,14 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DFileNodePredicate
-    -------------------
+    ------------------
 2.  PREDICATE FACTORIES - NAME MATCHING
     -----------------------------------
 3.  PREDICATE FACTORIES - EXTENSION
@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 12. COLLECT / VISIT HELPERS
     -----------------------
 13. DFileTreeQuery
-    ---------------
+    --------------
     1.  Construction
     2.  Filtering
     3.  Ordering
@@ -706,7 +706,7 @@ by_child_count_gt(
 
 
 //==============================================================================
-// 10.  PREDICATE FACTORIES - GLOB MATCHING
+// 10. PREDICATE FACTORIES - GLOB MATCHING
 //==============================================================================
 
 NS_INTERNAL
@@ -904,7 +904,7 @@ by_path_glob(
 
 
 //==============================================================================
-// 11.  PREDICATE FACTORIES - CUSTOM
+// 11. PREDICATE FACTORIES - CUSTOM
 //==============================================================================
 
 // by_custom
@@ -926,7 +926,7 @@ by_custom(
 
 
 //==============================================================================
-// 12.  COLLECT / VISIT HELPERS
+// 12. COLLECT / VISIT HELPERS
 //==============================================================================
 
 // collect_matching
@@ -1043,7 +1043,7 @@ first_matching(
 
 
 //==============================================================================
-// 13.  DFileTreeQuery
+// 13. DFileTreeQuery
 //==============================================================================
 
 // DFileTreeQuery

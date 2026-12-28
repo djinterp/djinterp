@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/ordered_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -76,10 +76,9 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval, std::move
 // djinterp
 #include "../djinterp.hpp"                        // framework root
-#include "../meta/trait_detect.hpp"               // D_TYPE_TRAIT_* detection
-                                                  // macros, D_VOID_T
+#include "../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
+                                     // D_VOID_T
 #include "./traits/ordered_container_traits.hpp"  // order-axis classifiers
-                                                  // (canonical home)
 
 
 NS_DJINTERP

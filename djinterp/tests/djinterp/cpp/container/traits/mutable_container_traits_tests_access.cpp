@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// IV.  The access dimension  (the 2-D model)
-// ===========================================================================
+
+//==============================================================================
+// 4.  The access dimension  (the 2-D model)
+//==============================================================================
 //   The grade answers WHICH KINDS of change a container admits; this dimension
 // answers, for the element-mutation capability, WHICH COORDINATE the discipline
 // leaves settable.  The two are read by separate traits from separate evidence,

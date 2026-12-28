@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/c/container/registry/registry_common_tests_schema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
-#include "./registry_common_tests.h"                                // d_tests_registry_schema_max_enum_key_single
+#include "./registry_common_tests.h"  // d_tests_registry_schema_max_enum_key_single
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 

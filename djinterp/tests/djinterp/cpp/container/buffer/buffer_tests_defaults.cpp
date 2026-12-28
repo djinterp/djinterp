@@ -2,7 +2,7 @@
 * djinterp [container]                                 buffer_tests_defaults.cpp
 *
 *   Unit tests for the default policy aliases declared in section
-* VIII of buffer.hpp:
+* 8 of buffer.hpp:
 *     DDefaultGrowthPolicy = DExponentialGrowthPolicy
 *     DDefaultCursorPolicy = DDualCursorPolicy
 *
@@ -21,9 +21,13 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_defaults.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::memcmp
+#include <type_traits>  // std::is_same
 // djinterp
 #include "buffer_tests.hpp"  // the suite's declarations
 

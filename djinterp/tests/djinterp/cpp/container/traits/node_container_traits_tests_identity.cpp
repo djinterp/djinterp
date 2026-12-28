@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_identity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Node container identity
-// ===========================================================================
+
+//==============================================================================
+// 5.  Node container identity
+//==============================================================================
 //   The structural minimum - a node_type alias AND some entry reference - and
 // the four shape predicates layered on it.  The shapes are NOT a partition:
 // they are independent conjunctions over the same base, so a type may answer
@@ -465,15 +468,15 @@ bool tests_identity_overlap()
 tests_node_container_cv_ref_divergence
   Verifies - and pins - the fact that this header does NOT answer cv- and
   reference-qualified types uniformly, because its sections phrase their
-  questions differently.  Sections I, III and IV write clean_t<_Type> and strip
-  everything; section II writes `const _Type&` and strips nothing.  The
-  composites inherit section II's phrasing, so the divergence surfaces at
+  questions differently.  Sections 1, 3 and 4 write clean_t<_Type> and strip
+  everything; section 2 writes `const _Type&` and strips nothing.  The
+  composites inherit section 2's phrasing, so the divergence surfaces at
   is_node_container and everything above it.
 
   Two consequences are recorded here, both surprising:
 
     1. A VOLATILE container is not a node container.  The accessors are not
-       declared const volatile, so the section II probes go dark and identity
+       declared const volatile, so the section 2 probes go dark and identity
        collapses, even though the node_type alias is still perfectly findable.
 
     2. A REFERENCE is more permissive than the bare type.  `const _Type&` with
@@ -484,8 +487,8 @@ tests_node_container_cv_ref_divergence
 
   Tests the following:
   - both consequences, on dedicated fixtures
-  - the contrast with sections I, III and IV on the same carriers, so the
-    divergence is localised to section II rather than blamed on the header
+  - the contrast with sections 1, 3 and 4 on the same carriers, so the
+    divergence is localised to section 2 rather than blamed on the header
     as a whole
   - the well-behaved case: for a container whose accessors ARE const-qualified,
     the five non-volatile spellings do agree
@@ -540,7 +543,7 @@ bool tests_node_container_cv_ref_divergence()
 
 /*
 tests_identity_companions
-  Verifies the `_v` companions of the section V traits.
+  Verifies the `_v` companions of the section 5 traits.
   Tests the following:
   - each of the five companions agrees with its trait's ::value, on a positive
     and a negative carrier

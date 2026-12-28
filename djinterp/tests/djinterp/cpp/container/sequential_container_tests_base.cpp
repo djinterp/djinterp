@@ -12,9 +12,14 @@
 * path:      /tests/djinterp/cpp/container/sequential_container_tests_base.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <functional>        // std::greater
+#include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <vector>            // std::vector
 // djinterp
 #include "sequential_container_tests.hpp"   // normal mode: header + macro
 
@@ -156,7 +161,7 @@ bool tests_sequential_reverse()
 
 // tests_sequential_rotate_left
 //   rotate_left(n): n==0 no-op, ordinary rotate, n>size modulo size, the
-//   empty guard.
+// empty guard.
 bool tests_sequential_rotate_left()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
@@ -182,7 +187,7 @@ bool tests_sequential_rotate_left()
 
 // tests_sequential_rotate_right
 //   rotate_right(n): n==0 no-op, ordinary rotate, the empty guard, n>size
-//   wrap.
+// wrap.
 bool tests_sequential_rotate_right()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
@@ -208,7 +213,7 @@ bool tests_sequential_rotate_right()
 
 // tests_sequential_shift_left
 //   shift_left(n,fill): n==0 no-op, fill the tail, the n>=size clear, and a
-//   fill that is one of the elements.
+// fill that is one of the elements.
 bool tests_sequential_shift_left()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
@@ -248,7 +253,7 @@ bool tests_sequential_shift_left()
 
 // tests_sequential_shift_right
 //   shift_right(n,fill): n==0 no-op, fill the head, the n>=size clear, and a
-//   fill that is one of the elements.
+// fill that is one of the elements.
 bool tests_sequential_shift_right()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};

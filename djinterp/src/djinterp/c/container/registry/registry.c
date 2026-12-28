@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/registry/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // corresponding header
 // djinterp
@@ -2557,7 +2557,7 @@ d_registry_get_all_keys(
 
 
 //==============================================================================
-// 10.  DESTRUCTOR
+// 10. DESTRUCTOR
 //==============================================================================
 
 /*

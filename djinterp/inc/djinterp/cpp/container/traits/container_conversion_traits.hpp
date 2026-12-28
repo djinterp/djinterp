@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_conversion_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -94,8 +94,7 @@ TABLE OF CONTENTS
 #include "./element_relation_traits.hpp"      // elements_same /
                                               // elements_convertible
 #include "./bounded_container_traits.hpp"     // is_bounded_container (capacity)
-#include "./ordered_container_traits.hpp"     // sequential_layout_of (backing
-                                              // proxy)
+#include "./ordered_container_traits.hpp"     // sequential_layout_of
 
 
 NS_DJINTERP

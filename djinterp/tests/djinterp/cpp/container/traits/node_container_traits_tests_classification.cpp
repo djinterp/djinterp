@@ -6,18 +6,23 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_enum, std::is_convertible, std::is_same
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
 
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// VI.  Combined classification
-// ===========================================================================
+
+//==============================================================================
+// 6.  Combined classification
+//==============================================================================
 //   Section 5 leaves the shape predicates overlapping; this section resolves
 // the overlap into a single answer by a fixed order, and republishes the whole
 // header as one flat snapshot.  The snapshot adds no logic, so the test that
@@ -28,7 +33,7 @@ NS_TESTING
 tests_node_container_shape_enum
   Verifies the shape enumeration itself.
   Tests the following:
-  - it is a SCOPED enumeration with std::uint8_t as its declared underlying
+  - it is a SCOPED enumeration with re_std::uint8_t as its declared underlying
     type, both of which the header pins deliberately
   - the five enumerators carry the values the header assigns, and are pairwise
     distinct
@@ -46,7 +51,7 @@ bool tests_node_container_shape_enum()
         std::is_convertible<DNodeContainerShape, int>::value == false);
     D_NC_STATIC_CHECK(
         std::is_same<std::underlying_type<DNodeContainerShape>::type,
-                     std::uint8_t>::value);
+                     re_std::uint8_t>::value);
 
     // the explicitly assigned values
     D_NC_CHECK(static_cast<int>(DNodeContainerShape::unknown) == 0);
@@ -625,7 +630,7 @@ tests_node_container_class_edge_types
   - the near-miss fixtures manufacture nothing: a snapshot never reports a
     capability the individual traits declined
   - the ownership members report the default model rather than unknown for
-    every one of these, which is the same quirk section IV records
+    every one of these, which is the same quirk section 4 records
 */
 bool tests_node_container_class_edge_types()
 {

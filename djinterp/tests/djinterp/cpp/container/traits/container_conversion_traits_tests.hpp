@@ -30,25 +30,27 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_CONVERSION_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_CONVERSION_TRAITS_TESTS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>  // std::deque
+#include <array>         // std::array
+#include <cstddef>       // std::size_t
+#include <cstdio>        // std::printf
+#include <deque>         // std::deque
 #include <forward_list>  // std::forward_list
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <list>          // std::list
+#include <map>           // std::map
+#include <set>           // std::set, std::multiset
+#include <string>        // std::string
+#include <type_traits>   // std::true_type
+#include <vector>        // std::vector
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_conversion_traits.hpp"  // the header under test
@@ -154,7 +156,8 @@ struct DSortedVec
     int         m_buf[8];
     std::size_t m_size;
 
-    ~DSortedVec() noexcept {}                         // non-trivial -> runtime lifetime
+    // non-trivial -> runtime lifetime
+    ~DSortedVec() noexcept {}
 
     std::size_t size() const noexcept { return m_size; }
 
@@ -503,21 +506,21 @@ using fn_type = int(int);
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Tier vocabulary (enum + conversion_tier_name) -
+// - 1.   Tier vocabulary (enum + conversion_tier_name) -
 bool tests_conversion_tier_vocabulary();
 
-// - II.  Construction-path detection -
+// - 2.  Construction-path detection -
 bool tests_range_constructible();
 bool tests_range_insertable();
 bool tests_has_constructive_path();
 
-// - III. Per-concern analysis -
+// - 3. Per-concern analysis -
 bool tests_elements_compatible();
 bool tests_conversion_forgets_content();
 bool tests_conversion_clamps_capacity();
 bool tests_conversion_changes_topology();
 
-// - IV.  Conversion classification -
+// - 4.  Conversion classification -
 bool tests_conversion_tier_of_view();
 bool tests_conversion_tier_of_constructive();
 bool tests_conversion_tier_of_lossy();
@@ -526,17 +529,17 @@ bool tests_conversion_tier_of_none();
 bool tests_conversion_tier_of_cvref();
 bool tests_conversion_predicates();
 
-// - IV.  Aggregate + variable-template companions -
+// - 4.  Aggregate + variable-template companions -
 bool tests_conversion_class();
 bool tests_conversion_variable_templates();
 
-// - V.   Construction paths, in depth (container_conversion_traits_tests_paths.cpp) -
+// - 5.   Construction paths, in depth (container_conversion_traits_tests_paths.cpp) -
 bool tests_path_range_constructible();
 bool tests_path_range_insertable();
 bool tests_path_iterable_gate();
 bool tests_path_has_constructive_path();
 
-// - VI.  The view predicate, clause by clause (..._view.cpp) -
+// - 6.  The view predicate, clause by clause (..._view.cpp) -
 bool tests_view_baseline();
 bool tests_view_conjunct_elements();
 bool tests_view_conjunct_content();
@@ -549,7 +552,7 @@ bool tests_view_conjunct_discipline();
 bool tests_view_discipline_asymmetry();
 bool tests_view_non_container();
 
-// - VII. The standard library (..._stdlib.cpp) -
+// - 7. The standard library (..._stdlib.cpp) -
 bool tests_stdlib_identity();
 bool tests_stdlib_sequences();
 bool tests_stdlib_associative();
@@ -558,7 +561,7 @@ bool tests_stdlib_array_extent();
 bool tests_stdlib_forward_list();
 bool tests_stdlib_structural();
 
-// - VIII. Robustness: cv-ref, hostile and incomplete types (..._robustness.cpp) -
+// - 8. Robustness: cv-ref, hostile and incomplete types (..._robustness.cpp) -
 bool tests_cvref();
 bool tests_hostile_types();
 bool tests_incomplete_type();

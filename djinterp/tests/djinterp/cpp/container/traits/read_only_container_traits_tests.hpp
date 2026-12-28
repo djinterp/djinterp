@@ -39,41 +39,36 @@
 *                                        read_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Capability-corner fixtures
-      --------------------------
-
-III.  Overlay fixtures (the orthogonality pair)
-      -----------------------------------------
-
-IV.   Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-V.    Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Capability-corner fixtures
+    --------------------------
+3.  Overlay fixtures (the orthogonality pair)
+    ----------------
+4.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+5.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_READ_ONLY_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_READ_ONLY_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
+#include <array>    // std::array
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
-#include <type_traits>
+#include <cstdio>   // std::printf
+#include <map>      // std::map
+#include <set>      // std::set
+#include <string>   // std::string
 #include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -97,7 +92,7 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // ro_check_failed
@@ -155,7 +150,7 @@ bool ro_check_failed(
     } while (0)
 
 // ===========================================================================
-// II.  CAPABILITY-CORNER FIXTURES
+// 2.  CAPABILITY-CORNER FIXTURES
 // ===========================================================================
 //   One carrier per capability, so the predicate can be shown to select
 // exactly one of the four rather than merely to fire somewhere.
@@ -288,7 +283,7 @@ struct DRoMetadataOnly
 };
 
 // ===========================================================================
-// III. OVERLAY FIXTURES
+// 3.  OVERLAY FIXTURES
 // ===========================================================================
 //   The orthogonality pair.  Both wrap the SAME fully mutable container and
 // differ only in what they forward, so any difference in capability is a
@@ -356,7 +351,7 @@ private:
 };
 
 // ===========================================================================
-// IV.  STANDARD-LIBRARY CARRIERS
+// 4.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   None of these is read_only: every standard container exposes both a const
 // observer and some mutator, so the whole standard set reads read_write.  The
@@ -372,10 +367,10 @@ using DRoPair   = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// V.   TEST DECLARATIONS
+// 5.  TEST DECLARATIONS
 // ===========================================================================
 
-// A. The predicate                (..._tests_predicate.cpp)
+// 1. The predicate                (..._tests_predicate.cpp)
 bool tests_is_read_only_container();
 bool tests_is_read_only_structural();
 bool tests_is_read_only_tagged();
@@ -383,7 +378,7 @@ bool tests_is_read_only_std_types();
 bool tests_is_read_only_cv_ref();
 bool tests_is_read_only_companions();
 
-// B. Delegation, lattice and orthogonality
+// 2. Delegation, lattice and orthogonality
 //                                 (..._tests_lattice.cpp)
 bool tests_read_only_delegates();
 bool tests_read_only_lattice_exclusivity();

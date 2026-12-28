@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/content_equality.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"                           // framework root
 #include "../meta/trait_detect.hpp"                  // D_VOID_T
-#include "./traits/container_comparison_traits.hpp"  // DContentLevel, native
-                                                     // level
+#include "./traits/container_comparison_traits.hpp"  // DContentLevel,
+                                                     // native level
 #include "./traits/element_relation_traits.hpp"      // element_type_of_t
 #include "./traits/iterable_container_traits.hpp"    // is_iterable_container
 

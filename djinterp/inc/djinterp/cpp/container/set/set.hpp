@@ -37,7 +37,7 @@
 * Mutability row for a set.
 *   Portability. The traits are a C++11 baseline: each `_v` companion is emitted
 * through the trait_detect macros (inline variable on C++17+, variable template
-* on C++14, absent on C++11). The concepts are C++20-only (Part II
+* on C++14, absent on C++11). The concepts are C++20-only (Part 2
 * self-suppresses below it). The containers track their underlying std
 * counterparts - std::set / std::unordered_set are C++11, but the node-handle
 * surface they re-expose (node_type, extract, merge) is C++17, so the containers
@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/set/set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -128,15 +128,14 @@ TABLE OF CONTENTS
 #include "../../meta/member_types.hpp"     // has_key_type / has_value_type /
                                            // has_mapped_type
 #include "../../meta/multiplicity.hpp"     // DMultiplicityKind vocabulary
-#include "../../meta/flat.hpp"             // DFlat tag (structure_category
-                                           // opt-in)
+#include "../../meta/flat.hpp"  // DFlat tag (structure_category opt-in)
 #include "../traits/container_traits.hpp"  // DContainerClass + the ordered /
                                            // sorted /
 
 NS_DJINTERP
 
 // ###########################################################################
-// ##  PART I  -  TRAITS                                                    ##
+// ##  PART 1  -  TRAITS                                                    ##
 // ###########################################################################
 
 
@@ -668,7 +667,7 @@ public:
 
 
 //==============================================================================
-// 10.  TYPE EXTRACTORS
+// 10. TYPE EXTRACTORS
 //==============================================================================
 //   SFINAE-safe extraction of a set's characteristic member types, each
 // yielding void when the type does not carry it. Built through the framework's
@@ -691,9 +690,9 @@ D_TYPE_TRAIT_MEMBER_TYPE_OR(set_key_compare_of, key_compare, void)
 D_TYPE_TRAIT_MEMBER_TYPE_OR(set_hasher_of, hasher, void)
 
 // ###########################################################################
-// ##  PART II  -  CONCEPTS  (C++20)                                        ##
+// ##  PART 2  -  CONCEPTS  (C++20)                                         ##
 // ###########################################################################
-//   The concept faces of the Part I traits.  Named in PascalCase after their
+//   The concept faces of the Part 1 traits.  Named in PascalCase after their
 // trait (leading is_/has_ dropped), per the framework's concept-naming
 // convention; each is a thin face over the corresponding `_v` shorthand, for
 // call sites that prefer concept syntax to the SFINAE traits. Empty below
@@ -884,7 +883,7 @@ concept ClassifiedSet = DSetClass<Type>::is_set;
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // ###########################################################################
-// ##  PART III  -  CONTAINERS                                              ##
+// ##  PART 3  -  CONTAINERS                                                ##
 // ###########################################################################
 //   The four concrete sets.  Each delegates to the corresponding standard
 // container and re-exposes the surface the classifier reads: the member types,
@@ -897,7 +896,7 @@ concept ClassifiedSet = DSetClass<Type>::is_set;
 
 
 //==============================================================================
-// 11.  SET - MONOTONE UNIQUE
+// 11. SET - MONOTONE UNIQUE
 //==============================================================================
 
 // DSet
@@ -1321,7 +1320,7 @@ public:
 
 
 //==============================================================================
-// 12.  MULTISET - MONOTONE MULTI
+// 12. MULTISET - MONOTONE MULTI
 //==============================================================================
 
 // DMultiset
@@ -1747,7 +1746,7 @@ public:
 
 
 //==============================================================================
-// 13.  unordered_set - HASHED UNIQUE
+// 13. unordered_set - HASHED UNIQUE
 //==============================================================================
 
 // DUnorderedSet
@@ -2143,7 +2142,7 @@ public:
 
 
 //==============================================================================
-// 14.  unordered_multiset - HASHED MULTI
+// 14. unordered_multiset - HASHED MULTI
 //==============================================================================
 
 // DUnorderedMultiset

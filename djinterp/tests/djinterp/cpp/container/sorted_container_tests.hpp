@@ -20,35 +20,24 @@
 * path:      /tests/djinterp/cpp/container/sorted_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SORTED_CONTAINER_TESTS_
 #define DJINTERP_TESTS_SORTED_CONTAINER_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>  // std::printf
-#include <deque>
-#include <functional>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::false_type, std::void_t, std::declval
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>  // std::declval
-#include <vector>
+#include <utility>      // std::declval
 // djinterp
 // djinterp core is ALWAYS first and unconditional.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/container/sorted_container.hpp"                     // the header under test
+#include "../../../../inc/djinterp/cpp/container/sorted_container.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -105,13 +94,13 @@ struct can_sorted_range<_C,
 
 // - declarations - visible in BOTH modes ----------------------------------
 
-// I.   range   (sorted_container_tests_range.cpp)
+// 1.  range   (sorted_container_tests_range.cpp)
 bool tests_sorted_default_basic();
 bool tests_sorted_default_duplicates_and_boundary();
 bool tests_sorted_custom_comparator();
 bool tests_sorted_across_containers();
 
-// II.  gating   (sorted_container_tests_gating.cpp)
+// 2.  gating   (sorted_container_tests_gating.cpp)
 bool tests_sorted_gating_ordered_enabled();
 bool tests_sorted_gating_associative_disabled();
 bool tests_sorted_gating_non_container_disabled();

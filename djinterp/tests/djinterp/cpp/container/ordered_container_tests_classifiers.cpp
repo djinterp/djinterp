@@ -11,9 +11,20 @@
 * path:      /tests/djinterp/cpp/container/ordered_container_tests_classifiers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map, std::multimap
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <unordered_map>  // std::unordered_map, std::unordered_multimap
+#include <unordered_set>  // std::unordered_set, std::unordered_multiset
+#include <vector>         // std::vector
 // djinterp
 #include "ordered_container_tests.hpp"   // normal mode
 

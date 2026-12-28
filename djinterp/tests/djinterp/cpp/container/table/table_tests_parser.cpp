@@ -11,13 +11,15 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_parser.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
-#include <djinterp/cpp/container/table/table_parser.hpp>  // table_parser.hpp
+#include <djinterp/cpp/container/table/table_parser.hpp>   // table_parser.hpp
 #include <djinterp/cpp/container/table/table_builder.hpp>  // table_builder.hpp
 
 
@@ -88,7 +90,8 @@ bool tests_table_parser()
     D_TBL_CHECK(m.conforms());
 
     // -----------------------------------------------------------------------
-    // 2. A MERGED BODY CELL becomes a merge in the cover, anchored where it starts
+    // 2. A MERGED BODY CELL becomes a merge in the cover, anchored where it
+    //    starts
     // -----------------------------------------------------------------------
     const std::string body_merge =
         "| a | bc     |\n"
@@ -99,7 +102,8 @@ bool tests_table_parser()
     D_TBL_CHECK(m2.cols() == 3 && m2.rows() == 2);
     D_TBL_CHECK(m2.has_merges());
     D_TBL_CHECK(m2.layout().merge_count() == 1);
-    // T[i] = T[anchor(cell(i))] : the covered position reports the merge's value
+    // T[i] = T[anchor(cell(i))] : the covered position reports the merge's
+    // value
     D_TBL_CHECK(m2.at(0,1) == "bc");
     D_TBL_CHECK(m2.at(0,2) == "bc");
     D_TBL_CHECK(m2.layout().owner_of(0,2).anchor_col() == 1);
@@ -107,7 +111,8 @@ bool tests_table_parser()
 
     // -----------------------------------------------------------------------
     // 3. THE ROUND-TRIP LAW:  parse . render = id
-    //    A model built by hand renders to text that parses back to the same model.
+    //    A model built by hand renders to text that parses back to the same
+    //    model.
     // -----------------------------------------------------------------------
     {
         DTableModelValue<> v(2, 3);
@@ -140,7 +145,8 @@ bool tests_table_parser()
         const std::string canonical = "| a | bc    |\n| d | e | f |\n";
         D_TBL_CHECK(renders_to_same_text(canonical));
         // a NON-canonical but equivalent grid parses to the same model and
-        // renders to the canonical spelling - which is what a canonical form is for
+        // renders to the canonical spelling - which is what a canonical form is
+        // for
         const std::string sloppy = "|a|bc|\n|d|e|f|\n";
         auto ra = parse_table_text<>(canonical);
         auto rb = parse_table_text<>(sloppy);

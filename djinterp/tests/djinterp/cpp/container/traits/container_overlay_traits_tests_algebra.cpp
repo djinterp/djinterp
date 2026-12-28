@@ -3,8 +3,8 @@
 *
 *   Section 3 - the overlay descriptor and its meet-semilattice algebra:
 * overlay_top (the empty overlay worn by everything), is_order_blind (bears no
-* sigma), overlay_subsumes (the strength order: _a <= _b iff [_a] is contained in
-* [_b], i.e. _a is the MORE restrictive), and overlay_meet (the union of
+* sigma), overlay_subsumes (the strength order: _a <= _b iff [_a] is contained
+* in [_b], i.e. _a is the MORE restrictive), and overlay_meet (the union of
 * restrictions - the tighter multiplicity, the disjunction of flags).
 *
 *   The strength order is checked on all fronts: reflexivity, top as the weakest
@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_algebra.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -33,12 +33,39 @@ NS_TESTING
 namespace
 {
     constexpr DOverlay ovl_top   = overlay_top();
-    constexpr DOverlay ovl_set{  DMultiplicityKind::unique,             false, false, false, false };
-    constexpr DOverlay ovl_bset{ DMultiplicityKind::unique,             false, false, true,  false };  // bounded set
-    constexpr DOverlay ovl_map{  DMultiplicityKind::unique,             true,  false, false, false };
-    constexpr DOverlay ovl_mset{ DMultiplicityKind::unbounded_multiset, false, false, false, false };
-    constexpr DOverlay ovl_srt{  DMultiplicityKind::sequence,           false, true,  false, false };  // sorted sequence
-    constexpr DOverlay ovl_dom{  DMultiplicityKind::unique,             false, false, true,  true  };  // bounded + domain (interval)
+    constexpr DOverlay ovl_set{  DMultiplicityKind::unique,
+                                 false,
+                                 false,
+                                 false,
+                                 false };
+    // bounded set
+    constexpr DOverlay ovl_bset{ DMultiplicityKind::unique,
+                                 false,
+                                 false,
+                                 true,
+                                 false };
+    constexpr DOverlay ovl_map{  DMultiplicityKind::unique,
+                                 true,
+                                 false,
+                                 false,
+                                 false };
+    constexpr DOverlay ovl_mset{ DMultiplicityKind::unbounded_multiset,
+                                 false,
+                                 false,
+                                 false,
+                                 false };
+    // sorted sequence
+    constexpr DOverlay ovl_srt{  DMultiplicityKind::sequence,
+                                 false,
+                                 true,
+                                 false,
+                                 false };
+    // bounded + domain (interval)
+    constexpr DOverlay ovl_dom{  DMultiplicityKind::unique,
+                                 false,
+                                 false,
+                                 true,
+                                 true  };
 }
 
 // tests_overlay_top
@@ -65,8 +92,10 @@ bool tests_is_order_blind()
 
     D_OVL_CHECK( (is_order_blind(ovl_top)) );
     D_OVL_CHECK( (is_order_blind(ovl_set)) );
-    D_OVL_CHECK( (is_order_blind(ovl_dom)) );          // bounded + domain, but not sorted
-    D_OVL_CHECK( (!is_order_blind(ovl_srt)) );         // sorted -> NOT order-blind
+    // bounded + domain, but not sorted
+    D_OVL_CHECK( (is_order_blind(ovl_dom)) );
+    // sorted -> NOT order-blind
+    D_OVL_CHECK( (!is_order_blind(ovl_srt)) );
 
     return _ovl_ok;
 }
@@ -123,7 +152,10 @@ bool tests_overlay_meet()
     {
         constexpr DOverlay m = overlay_meet(ovl_set, ovl_mset);
         D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );
-        D_OVL_CHECK( (!m.m_keyed && !m.m_sorted && !m.m_capacity_bounded && !m.m_domain_bounded) );
+        D_OVL_CHECK( (!m.m_keyed             &&
+                      !m.m_sorted            &&
+                      !m.m_capacity_bounded  &&
+                      !m.m_domain_bounded) );
     }
 
     // meet(set, map): equal multiplicity, keyed flag unions in
@@ -135,12 +167,16 @@ bool tests_overlay_meet()
                       !m.m_domain_bounded) );
     }
 
-    // meet(bounded set, sorted sequence): tighter mult (unique) + union of flags
+    // meet(bounded set, sorted sequence): tighter mult (unique) + union of
+    // flags
     {
         constexpr DOverlay m = overlay_meet(ovl_bset, ovl_srt);
-        D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );   // unique (rank 0) < sequence (rank 2)
-        D_OVL_CHECK( (m.m_sorted) );                              // from the sorted operand
-        D_OVL_CHECK( (m.m_capacity_bounded) );                   // from the bounded operand
+        // unique (rank 0) < sequence (rank 2)
+        D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );
+        // from the sorted operand
+        D_OVL_CHECK( (m.m_sorted) );
+        // from the bounded operand
+        D_OVL_CHECK( (m.m_capacity_bounded) );
         D_OVL_CHECK( (!m.m_keyed && !m.m_domain_bounded) );
     }
 

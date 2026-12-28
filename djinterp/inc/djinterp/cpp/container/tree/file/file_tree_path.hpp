@@ -41,14 +41,14 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DFileTreePathPolicy
-    ---------------------
+    -------------------
     1.  Construction
     2.  Policy interface
 2.  file_tree_path

@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/concepts/concurrency_strategy_tag_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -50,8 +50,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                        // framework root
 #include "../../meta/concepts.hpp"                   // D_CONCEPT_HAS_TYPE
-#include "../../sync/concurrency_strategy_tags.hpp"  // the strategy tags these
-                                                     // name
+#include "../../sync/concurrency_strategy_tags.hpp"  // the strategy tags named
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

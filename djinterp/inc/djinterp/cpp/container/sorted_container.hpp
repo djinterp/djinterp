@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/sorted_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -81,10 +81,9 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::enable_if
 // djinterp
 #include "../djinterp.hpp"                       // framework root
-#include "../meta/trait_detect.hpp"              // D_TYPE_TRAIT_* detection
-                                                 // macros, D_VOID_T
+#include "../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
+                                     // D_VOID_T
 #include "./traits/sorted_container_traits.hpp"  // DSortedness classifiers
-                                                 // (canonical home)
 
 
 NS_DJINTERP

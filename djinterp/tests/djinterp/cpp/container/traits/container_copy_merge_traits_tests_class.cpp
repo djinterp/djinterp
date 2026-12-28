@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_base_of, std::true_type, std::is_same
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// VI.  Aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 6.  Aggregate snapshot
+//==============================================================================
 //   DMergeClass restates the whole reading of a pair in eight members.  It
 // introduces no detection, so the tests here are about WIRING - that each
 // member is fed from the trait it claims to restate, and that no two members

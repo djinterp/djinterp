@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [container]                               buffer_types_tests_text.cpp
 *
-*   The text buffer. A model test runs the same random calls on a buffer and on a
-* std::string, under each growth policy and each cursor policy, and compares them
-* after every call; the rest cover the terminator, a buffer's own text appended to
-* it, and a buffer that cannot grow.
+*   The text buffer. A model test runs the same random calls on a buffer and on
+* a std::string, under each growth policy and each cursor policy, and compares
+* them after every call; the rest cover the terminator, a buffer's own text
+* appended to it, and a buffer that cannot grow.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests_text.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

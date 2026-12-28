@@ -61,18 +61,18 @@
 * path:      /inc/djinterp/cpp/container/array/array_option_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DArrayOptionsConstexprBase (CRTP) - CONSTEXPR LAYER
-    -----------------------------------------------------
+    ---------------------------------------------------
 2.  DArrayOptionsImmutableBase (CRTP) - RUNTIME IMMUTABLE
-    -------------------------------------------------------
+    -----------------------------------------------------
 3.  DArrayOptionsMutableBase (CRTP) - MUTATING LAYER
-    --------------------------------------------------
+    ------------------------------------------------
 4.  FREE-FUNCTION OPTION LOOKUP
     ---------------------------
 5.  FREE-FUNCTION BULK OPTION APPLICATION

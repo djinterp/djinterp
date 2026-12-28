@@ -12,9 +12,14 @@
 * path:      /tests/djinterp/cpp/container/ordered_container_tests_base.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <functional>        // std::greater
+#include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <vector>            // std::vector
 // djinterp
 #include "ordered_container_tests.hpp"   // normal mode
 
@@ -55,7 +60,7 @@ bool tests_ordered_nth()
 
 // tests_ordered_is_sorted_default
 //   is_sorted() over the default order: true for non-descending, empty,
-//   single.
+// single.
 bool tests_ordered_is_sorted_default()
 {
     DVecSeq<int> _sorted{1, 2, 2, 3, 5};

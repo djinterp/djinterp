@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_RADIX_TREE_TESTS_
@@ -76,18 +76,18 @@ bool radix_tree_check(
     }                                                                         \
     while (0)
 
-// I.    radix_tree_common.hpp   (radix_tree_tests_common.cpp)
+// 1.  radix_tree_common.hpp   (radix_tree_tests_common.cpp)
 bool tests_radix_tree_common_key_kinds();
 bool tests_radix_tree_common_key_bits();
 bool tests_radix_tree_common_node_probes();
 
-// II.   binary_radix_tree.hpp   (radix_tree_tests_binary.cpp)
+// 2.  binary_radix_tree.hpp   (radix_tree_tests_binary.cpp)
 bool tests_radix_tree_binary_insert_find_erase();
 bool tests_radix_tree_binary_structure();
 bool tests_radix_tree_binary_fixed();
 bool tests_radix_tree_binary_iterate();
 
-// III.  text_radix_tree.hpp   (radix_tree_tests_text.cpp)
+// 3.  text_radix_tree.hpp   (radix_tree_tests_text.cpp)
 bool tests_radix_tree_text_insert_find_erase();
 bool tests_radix_tree_text_prefixes();
 bool tests_radix_tree_text_structure();

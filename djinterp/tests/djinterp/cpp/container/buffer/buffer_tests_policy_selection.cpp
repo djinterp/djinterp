@@ -19,9 +19,11 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_policy_selection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "buffer_tests.hpp"  // the suite's declarations
 
@@ -226,19 +228,22 @@ bool tests_select_growth_policy()
         static_assert(
             !std::is_same<
                 select_growth_policy_t<DBufferGrowthStrategy::linear>,
-                select_growth_policy_t<DBufferGrowthStrategy::exponential>>::value,
+                select_growth_policy_t<
+                    DBufferGrowthStrategy::exponential>>::value,
             "linear and exponential must map to distinct policies");
 
         static_assert(
             !std::is_same<
                 select_growth_policy_t<DBufferGrowthStrategy::exponential>,
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>>::value,
+                select_growth_policy_t<
+                    DBufferGrowthStrategy::page_aligned>>::value,
             "exponential and page_aligned must map to distinct policies");
 
         static_assert(
             !std::is_same<
                 select_growth_policy_t<DBufferGrowthStrategy::none>,
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>>::value,
+                select_growth_policy_t<
+                    DBufferGrowthStrategy::page_aligned>>::value,
             "none and page_aligned must map to distinct policies");
 
         record_assertion(ok,
@@ -247,22 +252,27 @@ bool tests_select_growth_policy()
                 select_growth_policy_t<DBufferGrowthStrategy::linear>>::value),
             "select_growth_policy: none vs linear are distinct");
 
-        record_assertion(ok,
-            (!std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::linear>,
-                select_growth_policy_t<DBufferGrowthStrategy::exponential>>::value),
+        record_assertion(
+            ok,
+            (!std::is_same<select_growth_policy_t<
+                               DBufferGrowthStrategy::linear>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::exponential>>::value),
             "select_growth_policy: linear vs exponential are distinct");
 
-        record_assertion(ok,
-            (!std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::exponential>,
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>>::value),
+        record_assertion(
+            ok,
+            (!std::is_same<select_growth_policy_t<
+                               DBufferGrowthStrategy::exponential>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::page_aligned>>::value),
             "select_growth_policy: exponential vs page_aligned are distinct");
 
-        record_assertion(ok,
-            (!std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::none>,
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>>::value),
+        record_assertion(
+            ok,
+            (!std::is_same<select_growth_policy_t<DBufferGrowthStrategy::none>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::page_aligned>>::value),
             "select_growth_policy: none vs page_aligned are distinct");
     }
 

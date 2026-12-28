@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -86,8 +86,7 @@ TABLE OF CONTENTS
 #include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_TRUE
 #include "../../meta/type_traits.hpp"      // void_t, through type_utility.hpp
 #include "./iterator_category_traits.hpp"  // container-level is_*_iterable,
-                                           // iterator_category_of (canonical
-                                           // home)
+                                           // iterator_category_of
 
 
 NS_DJINTERP

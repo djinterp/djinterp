@@ -12,8 +12,29 @@
 * path:      /tests/djinterp/c/container/array/array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  HELPER FUNCTION DECLARATIONS
+    ----------------------------
+2.  D_ARRAY CREATION FUNCTION TESTS
+    -------------------------------
+3.  D_ARRAY_S CREATION FUNCTION TESTS
+    ---------------------------------
+4.  D_ARRAY MANIPULATION FUNCTION TESTS
+    -----------------------------------
+5.  MEMORY MANAGEMENT FUNCTION TESTS
+    --------------------------------
+6.  INTEGRATION AND EDGE CASE TESTS
+    -------------------------------
+7.  TEST GROUP RUNNERS
+    ------------------
+8.  COMPREHENSIVE TEST SUITE RUNNERS
+    --------------------------------
+*/
 
 #ifndef DJINTERP_TESTING_CONTAINER_ARRAY_
 #define DJINTERP_TESTING_CONTAINER_ARRAY_ 1

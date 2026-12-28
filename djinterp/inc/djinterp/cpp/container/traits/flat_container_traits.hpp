@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/traits/flat_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -65,10 +65,8 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::integral_constant
 // djinterp
 #include "../../djinterp.hpp"                   // framework root
-#include "../../meta/trait_detect.hpp"          // D_TYPE_TRAIT_* detection
-                                                // macros
-#include "../../meta/flat.hpp"                  // DFlat tag (structure_category
-                                                // opt-in)
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
+#include "../../meta/flat.hpp"  // DFlat tag (structure_category opt-in)
 #include "./hierarchical_container_traits.hpp"  // is_container_shape,
                                                 // is_hierarchical_container,
                                                 // container_depth,

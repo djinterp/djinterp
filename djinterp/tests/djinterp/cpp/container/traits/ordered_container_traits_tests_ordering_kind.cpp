@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_ordering_kind.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "ordered_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  The ordering kind
-// ===========================================================================
+
+//==============================================================================
+// 2.  The ordering kind
+//==============================================================================
 //   The two predicates of section 1 are complementary only over containers, so
 // the axis needs a third state for everything that is not one.  DOrderingKind
 // supplies it, and ordering_kind_of collapses the pair of predicates into a
@@ -172,7 +176,7 @@ bool tests_ordering_kind_of()
 
 /*
 tests_ordering_kind_of_agreement
-  Verifies that the classification and the two predicates of section I are one
+  Verifies that the classification and the two predicates of section 1 are one
   statement in two forms, so neither can drift from the other.
   Tests the following:
   - ordered exactly when is_ordered_container, on every carrier

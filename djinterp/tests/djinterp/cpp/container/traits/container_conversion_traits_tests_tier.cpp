@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_tier.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -29,8 +29,9 @@ bool tests_conversion_tier_vocabulary()
     // - names (the stable, agent-facing spellings) -
     D_CCV_CHECK( ccv_cstr_eq(conversion_tier_name(DConversionTier::view),
                              "view") );
-    D_CCV_CHECK( ccv_cstr_eq(conversion_tier_name(DConversionTier::constructive),
-                             "constructive") );
+    D_CCV_CHECK( ccv_cstr_eq(
+                     conversion_tier_name(DConversionTier::constructive),
+                     "constructive") );
     D_CCV_CHECK( ccv_cstr_eq(conversion_tier_name(DConversionTier::lossy),
                              "lossy") );
     D_CCV_CHECK( ccv_cstr_eq(conversion_tier_name(DConversionTier::structural),

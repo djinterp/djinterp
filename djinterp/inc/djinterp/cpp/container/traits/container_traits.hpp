@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -104,23 +104,23 @@ TABLE OF CONTENTS
 #include "../../meta/trait_detect.hpp"       // D_TYPE_TRAIT_*
 #include "./node_probes.hpp"                 // has_version_method
 #include "../../meta/type_traits.hpp"        // is_bounded
-#include "../../meta/member_types.hpp"       // D_TYPE_TRAIT_*, through
-                                             // trait_detect.hpp
+#include "../../meta/member_types.hpp"       // D_TYPE_TRAIT_*,
+                                             // through trait_detect.hpp
 #include "./interval_protocol.hpp"           // is_interval_protocol
 #include "../iterator/iterator_traits.hpp"   // has_reverse_iteration
 #include "./container_storage_traits.hpp"    // is_static_storage_container
-#include "./bounded_container_traits.hpp"    // D_TYPE_TRAIT_*, through
-                                             // trait_detect.hpp
-#include "./iterable_container_traits.hpp"   // D_TYPE_TRAIT_*, through
-                                             // trait_detect.hpp
-#include "./mutable_container_traits.hpp"    // D_TYPE_TRAIT_*, through
-                                             // trait_detect.hpp
-#include "./constexpr_container_traits.hpp"  // D_TYPE_TRAIT_*, through
-                                             // trait_detect.hpp
-#include "./runtime_container_traits.hpp"    // D_TYPE_TRAIT_*, through
-                                             // trait_detect.hpp
-#include "./sorted_container_traits.hpp"     // D_TYPE_TRAIT_*, through
-                                             // trait_detect.hpp
+#include "./bounded_container_traits.hpp"    // D_TYPE_TRAIT_*,
+                                             // through trait_detect.hpp
+#include "./iterable_container_traits.hpp"   // D_TYPE_TRAIT_*,
+                                             // through trait_detect.hpp
+#include "./mutable_container_traits.hpp"    // D_TYPE_TRAIT_*,
+                                             // through trait_detect.hpp
+#include "./constexpr_container_traits.hpp"  // D_TYPE_TRAIT_*,
+                                             // through trait_detect.hpp
+#include "./runtime_container_traits.hpp"    // D_TYPE_TRAIT_*,
+                                             // through trait_detect.hpp
+#include "./sorted_container_traits.hpp"     // D_TYPE_TRAIT_*,
+                                             // through trait_detect.hpp
 #include "./node_container_traits.hpp"       // has_root_method, unique
 #include "./container_overlay_traits.hpp"    // capacity
 
@@ -878,7 +878,7 @@ struct is_interval_bounded
 
 
 //==============================================================================
-// 10.  REVERSE ITERATION CLASSIFICATION
+// 10. REVERSE ITERATION CLASSIFICATION
 //==============================================================================
 //
 //   The canonical `has_reverse_iteration` / `has_reverse_iteration_v`
@@ -891,7 +891,7 @@ struct is_interval_bounded
 
 
 //==============================================================================
-// 11.  UNIQUENESS AND MULTIPLICITY CLASSIFICATION
+// 11. UNIQUENESS AND MULTIPLICITY CLASSIFICATION
 //==============================================================================
 // Multiplicity describes how many copies of an equivalent
 // element a container allows.
@@ -1019,7 +1019,7 @@ using underlying_container_type_of_t =
 
 
 //==============================================================================
-// 12.  INTERVAL EXTRACTION
+// 12. INTERVAL EXTRACTION
 //==============================================================================
 // Type aliases that extract the interval types from containers
 // that declare them, yielding void when absent.
@@ -1130,7 +1130,7 @@ using multiplicity_interval_of_t =
 
 
 //==============================================================================
-// 13.  COMBINED CLASSIFICATION
+// 13. COMBINED CLASSIFICATION
 //==============================================================================
 
 // DContainerClass

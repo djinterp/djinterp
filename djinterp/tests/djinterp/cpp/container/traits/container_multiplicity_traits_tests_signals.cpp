@@ -4,21 +4,32 @@
 *   Section 1 - the structural signals the verdict is read from: the
 * countability guard (a value_type AND a const size()), the closed-interval
 * signal (static lower_bound / upper_bound), the unique-insert signal (a single-
-* element insert returning a `.second`), and the opt-in `DMultiplicity` constant.
+* element insert returning a `.second`), and the opt-in `DMultiplicity`
+* constant.
 *
 *   Two library facts drive the edges: std::forward_list has NO size(), so it
-* fails the countability guard despite carrying a value_type; and a std::multiset
-* insert returns a bare iterator (no `.second`), so it fails the unique-insert
-* signal while a std::set (pair<iterator,bool>) passes it.
+* fails the countability guard despite carrying a value_type; and a
+* std::multiset insert returns a bare iterator (no `.second`), so it fails the
+* unique-insert signal while a std::set (pair<iterator,bool>) passes it.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <unordered_set>  // std::unordered_set, std::unordered_multiset
+#include <vector>         // std::vector
 // djinterp
 #include "container_multiplicity_traits_tests.hpp"  // the suite's declarations
 
@@ -67,7 +78,8 @@ bool tests_has_interval_bounds_signal()
 
     D_CMP_CHECK( (!has_interval_bounds_signal<std::vector<int>>::value) );
     D_CMP_CHECK( (!has_interval_bounds_signal<std::set<int>>::value) );
-    D_CMP_CHECK( (!has_interval_bounds_signal<DOptinUnique>::value) );   // opt-in, but no bounds
+    // opt-in, but no bounds
+    D_CMP_CHECK( (!has_interval_bounds_signal<DOptinUnique>::value) );
     D_CMP_CHECK( (!has_interval_bounds_signal<int>::value) );
 
     return _cmp_ok;
@@ -104,7 +116,8 @@ bool tests_has_multiplicity_bound()
     D_CMP_CHECK( (has_multiplicity_bound<DOptinUnique>::value) );
     D_CMP_CHECK( (has_multiplicity_bound<DOptinBounded>::value) );
     D_CMP_CHECK( (has_multiplicity_bound<DOptinUnbounded>::value) );
-    D_CMP_CHECK( (has_multiplicity_bound<DOptinZero>::value) );     // present, even though it declares 0
+    // present, even though it declares 0
+    D_CMP_CHECK( (has_multiplicity_bound<DOptinZero>::value) );
     D_CMP_CHECK( (has_multiplicity_bound<DOptinOverInterval>::value) );
 
     D_CMP_CHECK( (!has_multiplicity_bound<std::vector<int>>::value) );

@@ -41,47 +41,42 @@
 *                                          runtime_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Shape fixtures
-      --------------
-
-III.  Storage-signal fixtures
-      -----------------------
-
-IV.   Lifetime-verdict fixtures
-      -------------------------
-
-V.    Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VI.   Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Shape fixtures
+    --------------
+3.  Storage-signal fixtures
+    -----------------------
+4.  Lifetime-verdict fixtures
+    -------------------------
+5.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+6.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_RUNTIME_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_RUNTIME_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <deque>  // std::deque
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <cstring>      // std::strcmp
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <map>          // std::map
+#include <set>          // std::set
+#include <string>       // std::string
 #include <type_traits>  // std::false_type, std::true_type
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -105,7 +100,7 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // rt_check_failed
@@ -223,7 +218,7 @@ struct rt_has_nested_type<_Type,
 {};
 
 // ===========================================================================
-// II.  SHAPE FIXTURES
+// 2.  SHAPE FIXTURES
 // ===========================================================================
 //   The "looks like a container" half.  The probe asks for size() on a CONST
 // instance, so const-ness and access control both participate.
@@ -281,7 +276,7 @@ struct DRtSizeVoid
 };
 
 // ===========================================================================
-// III. STORAGE-SIGNAL FIXTURES
+// 3.  STORAGE-SIGNAL FIXTURES
 // ===========================================================================
 //   The two signals that actively REQUIRE runtime storage.  Neither consults
 // the container shape, which is what makes requires_runtime_storage
@@ -379,7 +374,7 @@ struct DRtReserveConst
 };
 
 // ===========================================================================
-// IV.  LIFETIME-VERDICT FIXTURES
+// 4.  LIFETIME-VERDICT FIXTURES
 // ===========================================================================
 //   Carriers for each of the four DContainerLifetime verdicts.  Two of them
 // are reachable only through the opt-in lifetime_category member: the shared
@@ -412,7 +407,8 @@ struct DRtConstexprSize
 // BOTTOM - and is_runtime_only, being exact equality, reads false.
 struct DRtCategoryCompileTime
 {
-    static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
+    static constexpr DLifetime::value lifetime_category =
+        DLifetime::compile_time;
 
     std::size_t size() const;
 };
@@ -423,7 +419,8 @@ struct DRtCategoryCompileTime
 // for a reason other than carrying the runtime bit.
 struct DRtCategoryCompileTimeSized
 {
-    static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
+    static constexpr DLifetime::value lifetime_category =
+        DLifetime::compile_time;
 
     constexpr std::size_t size() const { return 2; }
 };
@@ -448,7 +445,7 @@ struct DRtCategoryRuntime
 };
 
 // ===========================================================================
-// V.   STANDARD-LIBRARY CARRIERS
+// 5.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   std::array is the one standard container that is NOT runtime-only: its
 // tuple_size gives the size a compile-time reading and its elements are
@@ -466,10 +463,10 @@ using DRtPair   = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VI.  TEST DECLARATIONS
+// 6.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Structural signals          (..._tests_signals.cpp)
+// 1.  Structural signals          (..._tests_signals.cpp)
 bool tests_has_size_accessor_signal();
 bool tests_has_allocator_alias();
 bool tests_has_reserve_method_signal();
@@ -478,7 +475,7 @@ bool tests_signals_std_types();
 bool tests_signals_cv_ref();
 bool tests_signals_companions();
 
-// II.  Classification umbrella     (..._tests_classification.cpp)
+// 2.  Classification umbrella     (..._tests_classification.cpp)
 bool tests_is_runtime_container();
 bool tests_is_runtime_container_needs_shape();
 bool tests_is_runtime_container_needs_runtime_only();
@@ -489,7 +486,7 @@ bool tests_classification_std_types();
 bool tests_classification_cv_ref();
 bool tests_classification_companions();
 
-// III. Aggregate snapshot          (..._tests_class.cpp)
+// 3.  Aggregate snapshot          (..._tests_class.cpp)
 bool tests_runtime_container_class_signals();
 bool tests_runtime_container_class_verdicts();
 bool tests_runtime_container_class_life();

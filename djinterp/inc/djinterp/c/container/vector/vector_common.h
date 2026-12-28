@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/container/vector/vector_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -92,11 +92,11 @@ TABLE OF CONTENTS
 #include <stdarg.h>  // va_list
 #include <stdlib.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../memory/dmemory.h"  // d_memset (the source's)
+#include "../../djinterp.h"         // framework root
+#include "../../memory/dmemory.h"   // d_memset (the source's)
 #include "../container.h"  // dj_merge_conflict_flag, dj_container_batch
 #include "../array/array_common.h"  // d_array_common_init_sized
-#include "../container_codes.h"  // dj_container_status_t
+#include "../container_codes.h"     // dj_container_status_t
 
 
 D_EXTERN_C_BEGIN

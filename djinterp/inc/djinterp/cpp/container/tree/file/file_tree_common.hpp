@@ -114,7 +114,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -131,7 +131,7 @@ TABLE OF CONTENTS
 5.  DNullScanner
     ------------
 6.  DFileTreeCore
-    --------------
+    -------------
     1.  The guard
     2.  Axes and options surface
     3.  Construction / scanning
@@ -178,8 +178,8 @@ TABLE OF CONTENTS
 #include "../../container_failure.hpp"  // internal::container_fail_alloc
 #include "./fs_os.hpp"                              // re-exported:
                                                     // DOperatingSystem
-#include "../../../memory/pool.hpp"                 // DPool, DRawPool: the node
-                                                    // pool
+#include "../../../memory/pool.hpp"                 // DPool, DRawPool:
+                                                    // the node pool
 #include "../../container_options.hpp"              // the nine axes
 #include "../../../meta/hierarchical.hpp"           // structure_category
 #include "../../../meta/type_traits.hpp"            // clean_t, void_t
@@ -1232,9 +1232,8 @@ public:
         // about its DESCENDANTS, so they must be settled first. The arena has
         // no free list, so we decide BEFORE building rather than building and
         // undoing.
-        //     A DFileNodeId is a POINTER now, so it indexes nothing: the
-        //     keep-set that used to be a vector sized by arena.size() is a
-        //     hash set.
+        //   A DFileNodeId is a POINTER now, so it indexes nothing: the keep-set
+        // that used to be a vector sized by arena.size() is a hash set.
         keep_set keep;
 
         m_mark_closure(r, _pred, keep);

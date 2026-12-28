@@ -4,20 +4,21 @@
 *   Declarations, shared helpers, and helper TYPES for the
 * flat_container_traits.hpp unit-test suite.  Flatness is the COMPLEMENT of
 * hierarchy over container-shaped types: a container is flat exactly when it is
-* container-shaped and NOT hierarchical (depth 1, leaves only).  The header is thin
+* container-shaped and NOT hierarchical (depth 1, leaves only).  The header is
+* thin
 * - the heavy lifting (the container-shape guard, the depth recursion, the
-* node_type tell, the structure_category tag) lives in hierarchical_container_traits.hpp
-* and is inherited here - so these tests exercise how each of those signals
-* propagates through the flat verdict, plus the one place flatness and the depth
-* measure can diverge.
+* node_type tell, the structure_category tag) lives in
+* hierarchical_container_traits.hpp and is inherited here - so these tests
+* exercise how each of those signals propagates through the flat verdict, plus
+* the one place flatness and the depth measure can diverge.
 *
-*   MECHANISM.  The traits are compile-time facts; each check compares a constant
-* reading against its expected result.  A failing check prints the offending
-* expression and drives the function's bool result to false, which the runner turns
-* into a non-zero exit code.
+*   MECHANISM.  The traits are compile-time facts; each check compares a
+* constant reading against its expected result.  A failing check prints the
+* offending expression and drives the function's bool result to false, which the
+* runner turns into a non-zero exit code.
 *
-*   HELPER TYPES.  Custom container-shaped fixtures (a value_type + a const size())
-* pin every signal path:
+*   HELPER TYPES.  Custom container-shaped fixtures (a value_type + a const
+* size()) pin every signal path:
 *     - flat_leaf         value_type=int                     -> flat, depth 1, strict
 *     - strlike           value_type=char (a string-like leaf, container-shaped)
 *     - nested_box        value_type=flat_leaf               -> hierarchical (depth 2)
@@ -30,31 +31,25 @@
 *     - hier_tagged       value_type=int + hierarchical tag   -> hierarchical at depth 1
 *   The standard containers supply the realistic cases: std::vector/std::string/
 * std::array/std::set/std::map are flat; std::vector<std::vector<int>> and
-* std::vector<std::string> are hierarchical (the string element reads as a nested
-* level); std::set/std::map stay flat despite their node-handle node_type (it is not
-* container-shaped); and std::forward_list (no size()) and int are non-containers.
+* std::vector<std::string> are hierarchical (the string element reads as a
+* nested level); std::set/std::map stay flat despite their node-handle node_type
+* (it is not container-shaped); and std::forward_list (no size()) and int are
+* non-containers.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/flat_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_FLAT_CONTAINER_TRAITS_TESTS_
 #define DJINTERP_FLAT_CONTAINER_TRAITS_TESTS_ 1
 
 // std
-#include <array>
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <forward_list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <cstdio>   // std::printf
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -76,10 +71,10 @@
 
 // D_FC_CHECK
 //   macro: the per-suite runtime check (unique letters: FC = Flat Container).
-// Records a failure into the enclosing function's `_fc_ok` accumulator and prints
-// the offending expression.  Always pass the condition already wrapped in
-// parentheses so interior template commas (map<int,int>, array<int,N>) survive
-// macro argument splitting.
+// Records a failure into the enclosing function's `_fc_ok` accumulator and
+// prints the offending expression.  Always pass the condition already wrapped
+// in parentheses so interior template commas (map<int,int>, array<int,N>)
+// survive macro argument splitting.
 #define D_FC_CHECK(_cond)                                                     \
     do {                                                                      \
         if (!(_cond)) {                                                       \
@@ -106,8 +101,8 @@ namespace dt = ::djinterp::test;
 // ===========================================================================
 
 // fc_cstr_eq
-//   helper: constexpr C-string equality, so the kind name spellings can be checked
-// directly (std::strcmp is not constexpr before C++23).
+//   helper: constexpr C-string equality, so the kind name spellings can be
+// checked directly (std::strcmp is not constexpr before C++23).
 constexpr
 bool fc_cstr_eq(
     const char* _a,
@@ -135,16 +130,18 @@ struct strlike
     std::size_t size() const;
 };
 
-// nested_box: a value_type that is itself container-shaped -> depth 2, hierarchical
+// nested_box: a value_type that is itself container-shaped -> depth 2,
+// hierarchical
 struct nested_box
 {
     using value_type = flat_leaf;
     std::size_t size() const;
 };
 
-// tagged_flat_str: a container-shaped value_type (depth 2) asserted flat via the tag;
-// is_flat is true (tag suppresses the depth heuristic) but is_strictly_flat is FALSE
-// (container_depth is unaffected by the tag and still reads 2)
+// tagged_flat_str: a container-shaped value_type (depth 2) asserted flat via
+// the tag; is_flat is true (tag suppresses the depth heuristic) but
+// is_strictly_flat is FALSE (container_depth is unaffected by the tag and still
+// reads 2)
 struct tagged_flat_str
 {
     using value_type         = strlike;
@@ -152,8 +149,8 @@ struct tagged_flat_str
     std::size_t size() const;
 };
 
-// node_box: a container-shaped node_type - the strong hierarchy tell; hierarchical
-// even though the value_type chain is depth 1
+// node_box: a container-shaped node_type - the strong hierarchy tell;
+// hierarchical even though the value_type chain is depth 1
 struct node_box
 {
     using value_type = int;
@@ -161,8 +158,8 @@ struct node_box
     std::size_t size() const;
 };
 
-// node_box_flat_tagged: node_type AND a flat tag - still hierarchical, since the flat
-// tag cannot override the strong node_type signal
+// node_box_flat_tagged: node_type AND a flat tag - still hierarchical, since
+// the flat tag cannot override the strong node_type signal
 struct node_box_flat_tagged
 {
     using value_type         = int;
@@ -171,7 +168,8 @@ struct node_box_flat_tagged
     std::size_t size() const;
 };
 
-// hier_tagged: a hierarchical tag on a depth-1 container -> hierarchical outright
+// hier_tagged: a hierarchical tag on a depth-1 container -> hierarchical
+// outright
 struct hier_tagged
 {
     using value_type         = int;
@@ -184,11 +182,11 @@ struct hier_tagged
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.  Flat classification -
+// - 1.  Flat classification -
 bool tests_is_flat_container();
 bool tests_is_strictly_flat_container();
 
-// - II. Aggregate snapshot + variable-template companions -
+// - 2. Aggregate snapshot + variable-template companions -
 bool tests_flat_container_class();
 bool tests_variable_templates();
 

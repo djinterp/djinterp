@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1218,7 +1218,7 @@ struct node_derives_from
 
 
 //==============================================================================
-// 10.  SELF-REFERENTIAL NODE DETECTION
+// 10. SELF-REFERENTIAL NODE DETECTION
 //==============================================================================
 // Integration with djinterp::self / djinterp::resolve_self.
 
@@ -1241,7 +1241,7 @@ struct node_is_self
 
 
 //==============================================================================
-// 11.  TOPOLOGY DETECTION
+// 11. TOPOLOGY DETECTION
 //==============================================================================
 // Probes for node structural types (dynamic containers, heterogeneous
 // tuples) to power constexpr traversal logic.
@@ -1435,7 +1435,7 @@ struct node_edge_group_count<N,
 
 
 //==============================================================================
-// 12.  LINK UTILITIES
+// 12. LINK UTILITIES
 //==============================================================================
 
 NS_INTERNAL
@@ -1500,7 +1500,7 @@ is_null_link(
 
 
 //==============================================================================
-// 13.  VERTEX ARITY REGIMES AND PAYLOAD
+// 13. VERTEX ARITY REGIMES AND PAYLOAD
 //==============================================================================
 //   The monograph classifies a vertex by the ARITY of its node - the
 // capacity of the edge collection K_N - into four regimes:

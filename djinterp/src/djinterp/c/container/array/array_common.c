@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/array/array_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_common.h"  // corresponding header
 // std
@@ -21,7 +21,7 @@
 #include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "../container_internal.h"  // d_internal_container_put
+#include "../container_internal.h"                  // d_internal_container_put
 
 
 /*

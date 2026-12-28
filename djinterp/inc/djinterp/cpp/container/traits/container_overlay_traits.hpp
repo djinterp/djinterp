@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_overlay_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -90,14 +90,13 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::integral_constant
 // djinterp
 #include "../../djinterp.hpp"                   // framework root
-#include "../../meta/trait_detect.hpp"          // D_TYPE_TRAIT_* detection
-                                                // macros, D_VOID_T
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
+                                        // D_VOID_T
 #include "../../meta/multiplicity.hpp"          // DMultiplicityKind + ranks
-#include "./container_multiplicity_traits.hpp"  // multiplicity_kind_of (mu, the
-                                                // E+m parameter)
-#include "./bounded_container_traits.hpp"       // is_bounded_container (gamma),
-                                                // is_domain_bounded_container
-                                                // (delta)
+#include "./container_multiplicity_traits.hpp"  // mu, the E+m parameter:
+                                                // multiplicity_kind_of
+#include "./bounded_container_traits.hpp"  // gamma: is_bounded_container;
+                                           // delta: is_domain_bounded_container
 
 
 NS_DJINTERP

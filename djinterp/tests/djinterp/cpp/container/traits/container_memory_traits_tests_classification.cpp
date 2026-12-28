@@ -15,9 +15,12 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>   // std::array
+#include <vector>  // std::vector
 // djinterp
 #include "container_memory_traits_tests.hpp"  // the suite's declarations
 
@@ -72,7 +75,8 @@ bool tests_container_memory_class()
         D_CM_CHECK( (C::resolved) );
         D_CM_CHECK( (C::siting == DStorageDuration::unknown) );
         D_CM_CHECK( (cm_cstr_eq(C::siting_name, "unknown")) );
-        D_CM_CHECK( (C::siting_consistent) );          // holds via the unknown-siting clause
+        // holds via the unknown-siting clause
+        D_CM_CHECK( (C::siting_consistent) );
     }
 
     // - arena_via_strategy: arena discipline -
@@ -101,24 +105,28 @@ bool tests_container_memory_class()
         D_CM_CHECK( (C::siting_consistent) );
     }
 
-    // - alloc_beats_static: individual discipline, HYBRID siting (both signals) -
+    // - alloc_beats_static: individual discipline, HYBRID siting (both signals)
+    //   -
     {
         using C = DContainerMemoryClass<alloc_beats_static>;
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::individual) );
         D_CM_CHECK( (C::is_individual) );
         D_CM_CHECK( (C::siting == DStorageDuration::hybrid_storage) );
         D_CM_CHECK( (cm_cstr_eq(C::siting_name, "hybrid_storage")) );
-        D_CM_CHECK( (C::siting_consistent) );          // hybrid carries a dynamic component
+        // hybrid carries a dynamic component
+        D_CM_CHECK( (C::siting_consistent) );
     }
 
-    // - inconsistent_individual_static: the aggregate reports the contradiction -
+    // - inconsistent_individual_static: the aggregate reports the contradiction
+    //   -
     {
         using C = DContainerMemoryClass<inconsistent_individual_static>;
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::individual) );
         D_CM_CHECK( (C::is_individual) );
         D_CM_CHECK( (C::siting == DStorageDuration::static_storage) );
         D_CM_CHECK( (cm_cstr_eq(C::siting_name, "static_storage")) );
-        D_CM_CHECK( (!C::siting_consistent) );         // individual discipline over static-only storage
+        // individual discipline over static-only storage
+        D_CM_CHECK( (!C::siting_consistent) );
     }
 
     return _cm_ok;
@@ -134,16 +142,16 @@ bool tests_memory_variable_templates()
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     // strategy-alias detection
-    D_CM_CHECK( (has_memory_strategy_alias_v<pooled_via_strategy>
-                     == has_memory_strategy_alias<pooled_via_strategy>::value) );
+    D_CM_CHECK( (has_memory_strategy_alias_v<pooled_via_strategy> ==
+                 has_memory_strategy_alias<pooled_via_strategy>::value) );
     D_CM_CHECK( (has_memory_strategy_alias_v<pooled_via_strategy>) );
     D_CM_CHECK( (!has_memory_strategy_alias_v<std::vector<int>>) );
 
     // the discipline predicates
-    D_CM_CHECK( (container_has_inline_storage_v<std::array<int, 4>>
-                     == container_has_inline_storage<std::array<int, 4>>::value) );
-    D_CM_CHECK( (container_uses_individual_heap_v<std::vector<int>>
-                     == container_uses_individual_heap<std::vector<int>>::value) );
+    D_CM_CHECK( (container_has_inline_storage_v<std::array<int, 4>> ==
+                 container_has_inline_storage<std::array<int, 4>>::value) );
+    D_CM_CHECK( (container_uses_individual_heap_v<std::vector<int>> ==
+                 container_uses_individual_heap<std::vector<int>>::value) );
     D_CM_CHECK( (container_uses_pool_v<pooled_via_strategy>
                      == container_uses_pool<pooled_via_strategy>::value) );
     D_CM_CHECK( (container_uses_arena_v<arena_via_strategy>
@@ -165,7 +173,8 @@ bool tests_memory_variable_templates()
     D_CM_CHECK( (container_memory_consistent_v<std::vector<int>>
                      == container_memory_consistent<std::vector<int>>::value) );
     D_CM_CHECK( (container_memory_consistent_v<std::vector<int>>) );
-    D_CM_CHECK( (!container_memory_consistent_v<inconsistent_individual_static>) );
+    D_CM_CHECK(
+        (!container_memory_consistent_v<inconsistent_individual_static>));
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 

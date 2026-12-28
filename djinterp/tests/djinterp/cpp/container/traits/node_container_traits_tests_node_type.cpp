@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_node_type.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. Node type extraction
-// ===========================================================================
+
+//==============================================================================
+// 3.  Node type extraction
+//==============================================================================
 //   One probe and one extractor.  The extractor is total - it answers for
 // every type - because it falls back to nonesuch rather than failing to
 // instantiate, which is what lets DNodeContainerClass name a node member for
@@ -213,11 +216,11 @@ bool tests_node_type_of_t_fallback()
 
 /*
 tests_node_type_cv_ref
-  Verifies that the section III probe honours the clean_t contract.
+  Verifies that the section 3 probe honours the clean_t contract.
   Tests the following:
   - has_node_type answers identically for all seven cv- and reference-qualified
     spellings, on a positive and a negative carrier
-  - the volatile spellings in particular, which is where section II diverges -
+  - the volatile spellings in particular, which is where section 2 diverges -
     a container's node_type is still findable through a volatile handle even
     though its accessors are not
 */

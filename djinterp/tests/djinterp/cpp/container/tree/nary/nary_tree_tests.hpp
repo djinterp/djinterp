@@ -5,15 +5,15 @@
 * DTEST_SPEC_MODE:
 *     - default: the declarations of every tests_* predicate, which the
 *       nary_tree_tests_<section>.cpp files define;
-*     - DTEST_SPEC_MODE: the same, and nary_tree_spec(), which the runner hands to
-*       run_module.
+*     - DTEST_SPEC_MODE: the same, and nary_tree_spec(), which the runner hands
+*       to run_module.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_NARY_TREE_TESTS_

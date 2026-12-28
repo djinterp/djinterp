@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_level_of.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::integral_constant
 // djinterp
 #include "observational_comparison_traits_tests.hpp"  // the suite
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. The level a single type's interface resolves
-// ===========================================================================
+
+//==============================================================================
+// 3.  The level a single type's interface resolves
+//==============================================================================
 //   A cascade from finest to coarsest, which is the maximum over the
 // completeness levels of the operations present - a finer operation subsumes
 // the coarser, so reading the sequence also reads the bag, the set and the

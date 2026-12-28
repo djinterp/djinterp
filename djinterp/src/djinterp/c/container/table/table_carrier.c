@@ -11,14 +11,14 @@
 * path:      /src/djinterp/c/container/table/table_carrier.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_carrier.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memcpy, memmove, memset
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
-#include "../container_internal.h"  // d_internal_container_put
+#include "../container_internal.h"                  // d_internal_container_put
 
 
 /**

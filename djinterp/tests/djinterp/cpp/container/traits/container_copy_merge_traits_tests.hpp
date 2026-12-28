@@ -43,56 +43,48 @@
 *                                   container_copy_merge_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Enum walkers
-      ------------
-
-III.  Discipline fixtures
-      -------------------
-
-IV.   Boundedness fixtures
-      --------------------
-
-V.    Copy fixtures
-      -------------
-
-VI.   Element-compatibility fixtures
-      ------------------------------
-
-VII.  Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VIII. Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Enum walkers
+    ------------
+3.  Discipline fixtures
+    -------------------
+4.  Boundedness fixtures
+    --------------------
+5.  Copy fixtures
+    -------------
+6.  Element-compatibility fixtures
+    ------------------------------
+7.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+8.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_CONTAINER_COPY_MERGE_TRAITS_
 #define DJINTERP_TESTS_CONTAINER_COPY_MERGE_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <deque>  // std::deque
-#include <list>  // std::list
-#include <map>  // std::map, std::multimap
-#include <memory>  // std::unique_ptr
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <type_traits>
+#include <array>          // std::array
+#include <cstddef>        // std::size_t
+#include <cstdio>         // std::printf
+#include <cstring>        // std::strcmp
+#include <deque>          // std::deque
+#include <list>           // std::list
+#include <map>            // std::map, std::multimap
+#include <memory>         // std::unique_ptr
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
 #include <unordered_map>  // std::unordered_map
 #include <unordered_set>  // std::unordered_set
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>        // std::pair
+#include <vector>         // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -116,7 +108,7 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // cm_check_failed
@@ -198,7 +190,7 @@ bool cm_check_failed(
     } while (0)
 
 // ===========================================================================
-// II.  ENUM WALKERS
+// 2.  ENUM WALKERS
 // ===========================================================================
 //   Both enums are walked in full rather than sampled, so a new enumerator
 // added upstream shows up as a failure rather than passing unnoticed.
@@ -271,7 +263,7 @@ bool cm_kind_is(
 }
 
 // ===========================================================================
-// III. DISCIPLINE FIXTURES
+// 3.  DISCIPLINE FIXTURES
 // ===========================================================================
 //   One carrier per discipline, built from the three local signals directly
 // rather than borrowed from the standard library, so each signal can be varied
@@ -493,7 +485,7 @@ private:
 };
 
 // ===========================================================================
-// IV.  BOUNDEDNESS FIXTURES
+// 4.  BOUNDEDNESS FIXTURES
 // ===========================================================================
 //   The four routes to a capacity-bounded result, one carrier each, plus the
 // growable carrier that shows the reserve() anti-signal switching the
@@ -576,7 +568,7 @@ struct DCmUnbounded
 };
 
 // ===========================================================================
-// V.   COPY FIXTURES
+// 5.  COPY FIXTURES
 // ===========================================================================
 
 // DCmMoveOnly
@@ -606,7 +598,7 @@ struct DCmCopyableNotContainer
 };
 
 // ===========================================================================
-// VI.  ELEMENT-COMPATIBILITY FIXTURES
+// 6.  ELEMENT-COMPATIBILITY FIXTURES
 // ===========================================================================
 //   Element compatibility is same-type OR convertible in EITHER direction, so
 // the fixtures come as a one-way-convertible pair to show the disjunction is
@@ -664,7 +656,7 @@ struct DCmUnrelatedElem
 };
 
 // ===========================================================================
-// VII. STANDARD-LIBRARY CARRIERS
+// 7.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   The standard containers the local signals are meant to agree with.
 // DCmPairVector is the standard-library witness for the pair-sequence
@@ -700,17 +692,17 @@ using DCmUniqueVector = std::vector<std::unique_ptr<int> >;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VIII. TEST DECLARATIONS
+// 8.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Operand prerequisites       (..._tests_prerequisites.cpp)
+// 1.  Operand prerequisites       (..._tests_prerequisites.cpp)
 bool tests_merge_elements_compatible();
 bool tests_merge_elements_needs_containers();
 bool tests_merge_elements_convertibility_is_either_way();
 bool tests_merge_elements_cv_ref();
 bool tests_merge_elements_companions();
 
-// II.  Copy                        (..._tests_copy.cpp)
+// 2.  Copy                        (..._tests_copy.cpp)
 bool tests_is_copyable_container();
 bool tests_copy_needs_both_conjuncts();
 bool tests_copy_capability_false_positive();
@@ -718,7 +710,7 @@ bool tests_copy_preserves_all_axes();
 bool tests_copy_cv_ref();
 bool tests_copy_companions();
 
-// III. Discipline signals          (..._tests_discipline.cpp)
+// 3.  Discipline signals          (..._tests_discipline.cpp)
 bool tests_discipline_signal_probes();
 bool tests_discipline_boundedness_probes();
 bool tests_merge_discipline_enum();
@@ -731,7 +723,7 @@ bool tests_discipline_signal_order();
 bool tests_merge_discipline_cv_ref();
 bool tests_merge_discipline_companions();
 
-// IV.  Merge kind                  (..._tests_merge_kind.cpp)
+// 4.  Merge kind                  (..._tests_merge_kind.cpp)
 bool tests_merge_kind_enum();
 bool tests_merge_kind_name();
 bool tests_enum_names_fall_through();
@@ -744,7 +736,7 @@ bool tests_is_mergeable();
 bool tests_merge_kind_cv_ref();
 bool tests_merge_kind_companions();
 
-// V.   Merge provisos              (..._tests_provisos.cpp)
+// 5.  Merge provisos              (..._tests_provisos.cpp)
 bool tests_merge_result_type();
 bool tests_merge_has_key_conflict();
 bool tests_merge_has_key_conflict_needs_keyed_merge();
@@ -754,7 +746,7 @@ bool tests_merge_may_overflow_is_left_biased();
 bool tests_provisos_cv_ref();
 bool tests_provisos_companions();
 
-// VI.  Aggregate snapshot          (..._tests_class.cpp)
+// 6.  Aggregate snapshot          (..._tests_class.cpp)
 bool tests_merge_class_disciplines();
 bool tests_merge_class_kind();
 bool tests_merge_class_provisos();

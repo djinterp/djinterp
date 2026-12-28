@@ -7,7 +7,7 @@
 * type and whose whole value is a static constant: the cells are determined at c
 * (compile time), so the object is denotable as a constexpr value and every cell
 * read is a constant expression.
-*   Its place on the first few axes (Part I, in order):
+*   Its place on the first few axes (Part 1, in order):
 *     - Lifetime  : constexpr_storage - the value is fixed at compile time.
 *     - Storage   : static_storage    - an inline std::array, no allocation.
 *     - Mutability: immutable         - only const observation; no cell may be
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/table/static_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -77,13 +77,13 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                      // framework root
-#include "./table_base.hpp"                        // DTableBase, row/column
-                                                   // views
+#include "./table_base.hpp"                        // DTableBase,
+                                                   // row/column views
 #include "../container_options.hpp"                // axis enums, options base
 #include "../traits/mutable_container_traits.hpp"  // DMutability grade
 #include "../../binary/encode_options.hpp"         // enc_tau<E>,
-                                                   // put_length<L,E>, serial
-                                                   // enums
+                                                   // put_length<L,E>,
+                                                   // serial enums
 #include "../../binary/decode_options.hpp"         // dec_tau<E>,
                                                    // get_length<L,E>
 // re_std

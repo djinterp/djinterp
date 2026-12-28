@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_predicate_and_tag.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::is_base_of, std::true_type
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. The read_write predicate, and tag re-emission
-// ===========================================================================
+
+//==============================================================================
+// 3.  The read_write predicate, and tag re-emission
+//==============================================================================
 //   The predicate names this header's own corner of the lattice.  access_tag_of
 // then converts the verdict back into a capability TAG TYPE, closing the loop
 // with the access/ headers that define the vocabulary - so a classified type

@@ -26,16 +26,16 @@
 *     table_tests_parser.cpp           - table_parser.hpp
 *     table_tests_template.cpp         - table_template.hpp
 *
-*   The floor suite (2026.11.16): the ten assert-based test_table_*.cpp programs,
-* built by no leaf, are converted into the shape .. template sections; the
-* eight table headers no program reached have sections written for them.
+*   The floor suite (2026.11.16): the ten assert-based test_table_*.cpp
+* programs, built by no leaf, are converted into the shape .. template sections;
+* the eight table headers no program reached have sections written for them.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/table/table_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #ifndef DJINTERP_CONTAINER_TABLE_TESTS_
 #define DJINTERP_CONTAINER_TABLE_TESTS_ 1

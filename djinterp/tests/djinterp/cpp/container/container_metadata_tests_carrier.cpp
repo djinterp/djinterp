@@ -10,8 +10,11 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_carrier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::is_default_constructible
+// djinterp
 #include "container_metadata_tests.hpp"  // corresponding header
 
 

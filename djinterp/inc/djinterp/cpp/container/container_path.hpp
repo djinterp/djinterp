@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/cpp/container/container_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -780,7 +780,7 @@ container_path_relative(
 
 
 //==============================================================================
-// 10.  container_path_is_ancestor
+// 10. container_path_is_ancestor
 //==============================================================================
 
 // container_path_is_ancestor_or_self
@@ -829,7 +829,7 @@ container_path_is_ancestor(
 
 
 //==============================================================================
-// 11.  SEPARATION
+// 11. SEPARATION
 //==============================================================================
 
 // container_path_is_separating
@@ -929,7 +929,7 @@ container_path_round_trips(
 
 
 //==============================================================================
-// 12.  STRING CONVENIENCE
+// 12. STRING CONVENIENCE
 //==============================================================================
 //
 // The following are convenience wrappers for policies whose component_type is

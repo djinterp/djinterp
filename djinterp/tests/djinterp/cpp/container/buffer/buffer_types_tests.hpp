@@ -5,15 +5,15 @@
 * selected by DTEST_SPEC_MODE:
 *     - default: the declarations of every tests_* predicate, which the
 *       buffer_types_tests_<section>.cpp files define;
-*     - DTEST_SPEC_MODE: the same, and buffer_types_spec(), which the runner hands to
-*       run_module.
+*     - DTEST_SPEC_MODE: the same, and buffer_types_spec(), which the runner
+*       hands to run_module.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_BUFFER_TYPES_TESTS_
@@ -60,7 +60,8 @@ buffer_types_spec()
     dt::DModuleSpec m;
 
     m.name       = "buffer_types";
-    m.descriptor = "Growable text and bytes, over every growth and cursor policy.";
+    m.descriptor =
+        "Growable text and bytes, over every growth and cursor policy.";
     m.blocks     =
     {
         dt::DBlockSpec{

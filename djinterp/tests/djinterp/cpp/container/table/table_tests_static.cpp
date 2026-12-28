@@ -10,10 +10,11 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_static.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <array>        // std::array
+#include <cstddef>      // std::size_t
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector

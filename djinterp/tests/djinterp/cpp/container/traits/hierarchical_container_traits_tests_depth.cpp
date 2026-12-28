@@ -1,25 +1,31 @@
 /*******************************************************************************
 * djinterp [container]             hierarchical_container_traits_tests_depth.cpp
 *
-*   Section 2 - the value_type-chain nesting depth: 1 for a flat container, 2 for
-* vector<vector<T>>, 0 for a non-container.  It measures the REGULAR (uniform)
-* nesting visible in the value_type chain; composite hierarchy advertised only
-* through node_type is NOT counted here (it is caught by is_hierarchical_container).
-* _MaxDepth caps the recursion, and max_depth_of is a plain alias of container_depth.
+*   Section 2 - the value_type-chain nesting depth: 1 for a flat container, 2
+* for vector<vector<T>>, 0 for a non-container.  It measures the REGULAR
+* (uniform) nesting visible in the value_type chain; composite hierarchy
+* advertised only through node_type is NOT counted here (it is caught by
+* is_hierarchical_container).  _MaxDepth caps the recursion, and max_depth_of is
+* a plain alias of container_depth.
 *
-*   Two things pinned: the depth is blind to the node_type - node_box reads depth 1
-* even though it is hierarchical - and a flat tag does NOT change the depth (only the
-* verdict), so tagged_flat_str still reads depth 2.  The cap truncates the count:
-* vec3 is depth 3 uncapped but reads 2, 1, 0 as the cap tightens.
+*   Two things pinned: the depth is blind to the node_type - node_box reads
+* depth 1 even though it is hierarchical - and a flat tag does NOT change the
+* depth (only the verdict), so tagged_flat_str still reads depth 2.  The cap
+* truncates the count: vec3 is depth 3 uncapped but reads 2, 1, 0 as the cap
+* tightens.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_depth.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <forward_list>  // std::forward_list
+#include <string>        // std::string
+#include <vector>        // std::vector
 // djinterp
 #include "hierarchical_container_traits_tests.hpp"  // the suite's declarations
 
@@ -43,15 +49,19 @@ bool tests_container_depth()
     D_HC_CHECK( (container_depth<vec2>::value == 2) );
     D_HC_CHECK( (container_depth<vec3>::value == 3) );
     D_HC_CHECK( (container_depth<nested_box>::value == 2) );
-    D_HC_CHECK( (container_depth<std::vector<std::string>>::value == 2) );  // string element -> nested level
+    // string element -> nested level
+    D_HC_CHECK( (container_depth<std::vector<std::string>>::value == 2) );
 
     // depth 0: non-containers
     D_HC_CHECK( (container_depth<int>::value == 0) );
-    D_HC_CHECK( (container_depth<std::forward_list<int>>::value == 0) );    // not container-shaped
+    // not container-shaped
+    D_HC_CHECK( (container_depth<std::forward_list<int>>::value == 0) );
 
     // the depth is blind to node_type and to the flat tag
-    D_HC_CHECK( (container_depth<node_box>::value == 1) );        // hierarchical via node_type, yet depth 1
-    D_HC_CHECK( (container_depth<tagged_flat_str>::value == 2) ); // flat by tag, yet depth 2
+    // hierarchical via node_type, yet depth 1
+    D_HC_CHECK( (container_depth<node_box>::value == 1) );
+    // flat by tag, yet depth 2
+    D_HC_CHECK( (container_depth<tagged_flat_str>::value == 2) );
 
     return _hc_ok;
 }
@@ -65,9 +75,9 @@ bool tests_container_depth_maxdepth_cap()
     // vec3 is depth 3; the cap tightens the reading
     D_HC_CHECK( (container_depth<vec3, 32>::value == 3) );
     D_HC_CHECK( (container_depth<vec3, 3>::value  == 3) );
-    D_HC_CHECK( (container_depth<vec3, 2>::value  == 2) );   // capped
-    D_HC_CHECK( (container_depth<vec3, 1>::value  == 1) );   // capped
-    D_HC_CHECK( (container_depth<vec3, 0>::value  == 0) );   // capped to nothing
+    D_HC_CHECK( (container_depth<vec3, 2>::value  == 2) );  // capped
+    D_HC_CHECK( (container_depth<vec3, 1>::value  == 1) );  // capped
+    D_HC_CHECK( (container_depth<vec3, 0>::value  == 0) );  // capped to nothing
 
     // vec2 capped at 1
     D_HC_CHECK( (container_depth<vec2, 1>::value == 1) );

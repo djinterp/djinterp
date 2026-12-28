@@ -6,13 +6,15 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>  // std::array
+#include <array>        // std::array
+#include <cstddef>      // std::nullptr_t
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::declval
-#include <utility>  // std::declval
-#include <vector>  // std::vector
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
@@ -188,20 +190,20 @@ bool tests_cvref_verdicts()
 /*
 tests_hostile_types_rejected
   Every trait must answer FALSE for every type in the toolkit's adversarial zoo:
-  void, const void, function types, function pointers and references, bounded and
-  unbounded arrays, lvalue and rvalue references, member pointers, nullptr_t,
-  enums, and the class-type adversaries - an abstract class, a final class, a
-  class whose members are private, one whose members are ambiguously inherited,
-  one that converts to anything, one that overloads operator& and operator,, and
-  an incomplete type.
+  void, const void, function types, function pointers and references, bounded
+  and unbounded arrays, lvalue and rvalue references, member pointers,
+  nullptr_t, enums, and the class-type adversaries - an abstract class, a final
+  class, a class whose members are private, one whose members are ambiguously
+  inherited, one that converts to anything, one that overloads operator& and
+  operator,, and an incomplete type.
   Tests the following:
   - all ten traits reject all twenty-six of them
 
   A note on the raw array: `int[3]` has a compile-time extent, and is rejected -
   it has no MEMBER named `extent` and no std::tuple_size specialization, so
   nothing promotes it.  The archetypal fixed-extent object classifies as
-  `unknown`.  Whether that is a gap or a deliberate scoping to class types, it is
-  pinned here.
+  `unknown`.  Whether that is a gap or a deliberate scoping to class types, it
+  is pinned here.
 */
 bool tests_hostile_types_rejected()
 {
@@ -248,9 +250,9 @@ tests_hostile_types_survived
   This is the one property that cannot be observed at run time: a trait that
   hard-errors takes the translation unit with it, so a failure here is a failed
   BUILD, not a failed check.  The function returns true if it was compiled at
-  all; the work it does is forcing the instantiations.  count_holds is what makes
-  that reliable - it does not short-circuit, so a trait that explodes on the
-  twentieth of twenty-six types is still reached.
+  all; the work it does is forcing the instantiations.  count_holds is what
+  makes that reliable - it does not short-circuit, so a trait that explodes on
+  the twentieth of twenty-six types is still reached.
 */
 bool tests_hostile_types_survived()
 {
@@ -296,12 +298,13 @@ tests_incomplete_type
   Tests the following:
   - every trait answers false for a type that is declared and never defined
 
-  This is the probe property that is easiest to lose.  `std::tuple_size<T>::value`
-  on an incomplete T, or `declval<const T&>().size()` on one, is an error in the
-  IMMEDIATE context of the substitution - which is what makes it a substitution
-  failure rather than a diagnostic.  A probe rewritten to complete the type first
-  (say, by taking sizeof, or by inheriting from it) would compile against every
-  other fixture in this suite and fail only here.
+  This is the probe property that is easiest to lose.
+  `std::tuple_size<T>::value` on an incomplete T, or `declval<const
+  T&>().size()` on one, is an error in the IMMEDIATE context of the substitution
+  - which is what makes it a substitution failure rather than a diagnostic.  A
+  probe rewritten to complete the type first (say, by taking sizeof, or by
+  inheriting from it) would compile against every other fixture in this suite
+  and fail only here.
 */
 bool tests_incomplete_type()
 {
@@ -366,11 +369,11 @@ tests_trait_shape
       static_assert(is_bounded_container<T>{})         DOES NOT (wants a bool)
 
   and any generic code that treats the framework's traits uniformly - a
-  trait-composition combinator, a concept face forwarding to `::type` - breaks on
-  exactly these two and on nothing else in the header.  The fix is one line each:
-  derive from `bool_constant<...>` instead of declaring `value`.  The checks below
-  pin the CURRENT shape, so that fix flips the four negative assertions and the
-  suite tells you it worked.
+  trait-composition combinator, a concept face forwarding to `::type` - breaks
+  on exactly these two and on nothing else in the header.  The fix is one line
+  each: derive from `bool_constant<...>` instead of declaring `value`.  The
+  checks below pin the CURRENT shape, so that fix flips the four negative
+  assertions and the suite tells you it worked.
 */
 bool tests_trait_shape()
 {

@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_layout.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "ordered_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. The sequential layout
-// ===========================================================================
+
+//==============================================================================
+// 3.  The sequential layout
+//==============================================================================
 //   A REPRESENTATION classification, offered for code that must dispatch on
 // storage shape - the Order axis proper abstracts backing away.  Only an
 // ordered container has a layout; within one, the checks run

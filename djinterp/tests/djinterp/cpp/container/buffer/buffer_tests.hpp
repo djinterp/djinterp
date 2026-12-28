@@ -20,25 +20,25 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    growth strategy enum               (buffer_tests_enums.cpp)
+1.  growth strategy enum               (buffer_tests_enums.cpp)
       -----------------------------------------------------------
 
-II.   cursor model enum                  (buffer_tests_enums.cpp)
+2.  cursor model enum                  (buffer_tests_enums.cpp)
       -----------------------------------------------------------
 
-III.  growth policies                    (buffer_tests_growth_policies.cpp)
+3.  growth policies                    (buffer_tests_growth_policies.cpp)
       ---------------------------------------------------------------------
 
-IV.   cursor policies                    (buffer_tests_cursor_policies.cpp)
+4.  cursor policies                    (buffer_tests_cursor_policies.cpp)
       ---------------------------------------------------------------------
 
-V.    DBufferBase
+5.  DBufferBase
       -----------
 
       - aliases / constants / predicates (buffer_tests_buffer_base_state.cpp)
@@ -49,13 +49,13 @@ V.    DBufferBase
 
       - lifecycle / move / reserve       (buffer_tests_buffer_base_lifecycle.cpp)
 
-VI.   growth policy selection            (buffer_tests_policy_selection.cpp)
+6.  growth policy selection            (buffer_tests_policy_selection.cpp)
       ----------------------------------------------------------------------
 
-VII.  cursor policy selection            (buffer_tests_policy_selection.cpp)
+7.  cursor policy selection            (buffer_tests_policy_selection.cpp)
       ----------------------------------------------------------------------
 
-VIII. default policy aliases             (buffer_tests_defaults.cpp)
+8.  default policy aliases             (buffer_tests_defaults.cpp)
       --------------------------------------------------------------
 */
 
@@ -63,12 +63,10 @@ VIII. default policy aliases             (buffer_tests_defaults.cpp)
 #define DJINTERP_TEST_CONTAINER_BUFFER_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>   // std::printf
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::memset, std::memcpy
-#include <new>  // std::nothrow
-#include <type_traits>
-#include <utility>
+#include <new>      // std::nothrow
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -348,23 +346,23 @@ private:
 //  test function declarations
 // =============================================================================
 
-// --- I.   growth strategy enum ---
+// --- 1.   growth strategy enum ---
 bool tests_buffer_growth_strategy();
 
-// --- II.  cursor model enum ---
+// --- 2.  cursor model enum ---
 bool tests_buffer_cursor_model();
 
-// --- III. growth policies ---
+// --- 3. growth policies ---
 bool tests_fixed_growth_policy();
 bool tests_linear_growth_policy();
 bool tests_exponential_growth_policy();
 bool tests_page_growth_policy();
 
-// --- IV.  cursor policies ---
+// --- 4.  cursor policies ---
 bool tests_write_only_cursor_policy();
 bool tests_dual_cursor_policy();
 
-// --- V.   DBufferBase ---
+// --- 5.   DBufferBase ---
 //   aliases / constants / predicates
 bool tests_buffer_base_aliases();
 bool tests_buffer_base_constants();
@@ -393,13 +391,13 @@ bool tests_buffer_base_reserve();
 bool tests_buffer_base_move_construction();
 bool tests_buffer_base_move_assignment();
 
-// --- VI.  growth policy selection ---
+// --- 6.  growth policy selection ---
 bool tests_select_growth_policy();
 
-// --- VII. cursor policy selection ---
+// --- 7. cursor policy selection ---
 bool tests_select_cursor_policy();
 
-// --- VIII. default policy aliases ---
+// --- 8. default policy aliases ---
 bool tests_default_policy_aliases();
 
 // - the spec provider: spec mode only ----------------------------------------

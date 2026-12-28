@@ -14,9 +14,12 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>   // std::array
+#include <vector>  // std::vector
 // djinterp
 #include "container_traits_tests.hpp"  // the suite's declarations
 
@@ -37,7 +40,8 @@ bool tests_lifetime_classification()
     D_CT_CHECK( (is_compile_time_container<DMin5>::value) );
     D_CT_CHECK( (is_compile_time_container<DUnboundedHuge>::value) );
 
-    // NOT compile-time: an allocator disqualifies (even though empty + constexpr)
+    // NOT compile-time: an allocator disqualifies (even though empty +
+    // constexpr)
     D_CT_CHECK( (!is_compile_time_container<DAllocBounded>::value) );
     // NOT compile-time: size() is not constexpr here
     D_CT_CHECK( (!is_compile_time_container<DAdaptor>::value) );

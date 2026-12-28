@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/cpp/container/traits/observational_comparison_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -105,12 +105,9 @@ TABLE OF CONTENTS
 #include "../../meta/trait_detect.hpp"        // D_TYPE_TRAIT_* macros
 #include "../../meta/lifetime.hpp"            // DLifetime, lifetime_meet,
                                               // is_compile_time
-#include "./iterable_container_traits.hpp"    // is_iterable_container (const
-                                              // iteration)
-#include "./element_relation_traits.hpp"      // element_type_of_t
-                                              // (count/contains argument)
+#include "./iterable_container_traits.hpp"    // is_iterable_container (const)
+#include "./element_relation_traits.hpp"  // element_type_of_t (count/contains)
 #include "hierarchical_container_traits.hpp"  // is_hierarchical_container
-                                              // (shape, for =str)
 
 
 NS_DJINTERP

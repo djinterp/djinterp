@@ -7,7 +7,7 @@
 * type, held in inline storage, whose cells may be overwritten but whose shape
 * never changes. It is the table analogue of `std::array` lifted to two
 * coordinates: value-mutable, no growth.
-*   Its place on the first few axes (Part I, in order):
+*   Its place on the first few axes (Part 1, in order):
 *     - Lifetime  : mutable_storage  - an ordinary runtime object.
 *     - Storage   : static_storage   - an inline std::array, no allocation; the
 *                                       compile-time bounds are exactly what an
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -78,13 +78,13 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                      // framework root
 #include "../container_failure.hpp"                // internal::container_fail
-#include "./table_base.hpp"                        // DTableBase, row/column
-                                                   // views
+#include "./table_base.hpp"                        // DTableBase,
+                                                   // row/column views
 #include "../container_options.hpp"                // axis enums, options base
 #include "../traits/mutable_container_traits.hpp"  // DMutability grade
 #include "../../binary/encode_options.hpp"         // enc_tau<E>,
-                                                   // put_length<L,E>, serial
-                                                   // enums
+                                                   // put_length<L,E>,
+                                                   // serial enums
 #include "../../binary/decode_options.hpp"         // dec_tau<E>,
                                                    // get_length<L,E>
 // re_std

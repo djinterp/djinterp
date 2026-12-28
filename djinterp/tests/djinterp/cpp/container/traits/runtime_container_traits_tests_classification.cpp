@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_trivially_destructible, std::is_base_of
 // djinterp
 #include "runtime_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  Classification umbrellas
-// ===========================================================================
+
+//==============================================================================
+// 2.  Classification umbrellas
+//==============================================================================
 //   Two traits, and they answer different questions.  is_runtime_container is
 // a Lifetime statement conjoined with a shape test; requires_runtime_storage
 // is a Storage statement with no shape test at all.  The header calls the
@@ -225,7 +228,8 @@ bool tests_runtime_only_is_exact_equality()
     D_RT_CHECK(runtime_only_count == 1);
 
     // a container-shaped carrier for each verdict
-    D_RT_CHECK(container_lifetime_of<DRtCategoryNone>::value == DLifetime::none);
+    D_RT_CHECK(container_lifetime_of<DRtCategoryNone>::value ==
+               DLifetime::none);
     D_RT_CHECK(container_lifetime_of<DRtCategoryCompileTimeSized>::value
                    == DLifetime::compile_time);
     D_RT_CHECK(container_lifetime_of<DRtShaped>::value == DLifetime::runtime);

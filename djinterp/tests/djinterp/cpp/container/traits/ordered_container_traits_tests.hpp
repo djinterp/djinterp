@@ -33,48 +33,43 @@
 *                                          ordered_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Order-axis fixtures
-      -------------------
-
-III.  Layout fixtures
-      ---------------
-
-IV.   Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-V.    Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Order-axis fixtures
+    -------------------
+3.  Layout fixtures
+    ---------------
+4.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+5.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_ORDERED_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_ORDERED_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::ptrdiff_t
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <deque>  // std::deque
-#include <forward_list>  // std::forward_list
-#include <iterator>  // std::input_iterator_tag
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <type_traits>
+#include <array>          // std::array
+#include <cstddef>        // std::ptrdiff_t
+#include <cstdio>         // std::printf
+#include <cstring>        // std::strcmp
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <iterator>       // std::input_iterator_tag
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
 #include <unordered_map>  // std::unordered_map
 #include <unordered_set>  // std::unordered_set
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>        // std::pair
+#include <vector>         // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -98,7 +93,7 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // ord_check_failed
@@ -222,7 +217,7 @@ bool ord_layout_name_is(
 }
 
 // ===========================================================================
-// II.  ORDER-AXIS FIXTURES
+// 2.  ORDER-AXIS FIXTURES
 // ===========================================================================
 
 // DOrdBare
@@ -299,7 +294,7 @@ private:
 };
 
 // ===========================================================================
-// III. LAYOUT FIXTURES
+// 3.  LAYOUT FIXTURES
 // ===========================================================================
 
 // DOrdInputIterator
@@ -435,7 +430,7 @@ struct DOrdRandomNoData
 };
 
 // ===========================================================================
-// IV.  STANDARD-LIBRARY CARRIERS
+// 4.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   Typedef'd so their argument lists' commas do not reach the macros, and so
 // the classification each carries is named once here rather than per test.
@@ -457,10 +452,10 @@ using DOrdPair        = std::pair<int, int>;       // non_container
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// V.   TEST DECLARATIONS
+// 5.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Order-axis predicates        (..._tests_order_axis.cpp)
+// 1.  Order-axis predicates        (..._tests_order_axis.cpp)
 bool tests_has_key_type_helper();
 bool tests_is_ordered_container();
 bool tests_is_unordered_container();
@@ -469,7 +464,7 @@ bool tests_order_axis_keyed_gap();
 bool tests_order_axis_cv_ref();
 bool tests_order_axis_companions();
 
-// II.  The ordering kind            (..._tests_ordering_kind.cpp)
+// 2.  The ordering kind            (..._tests_ordering_kind.cpp)
 bool tests_ordering_kind_enum();
 bool tests_ordering_kind_name();
 bool tests_ordering_kind_of();
@@ -478,7 +473,7 @@ bool tests_ordering_kind_out_of_range();
 bool tests_ordering_kind_cv_ref();
 bool tests_ordering_kind_companions();
 
-// III. The sequential layout        (..._tests_layout.cpp)
+// 3.  The sequential layout        (..._tests_layout.cpp)
 bool tests_has_c_str_helper();
 bool tests_sequential_layout_enum();
 bool tests_sequential_layout_name();
@@ -551,7 +546,7 @@ ordered_container_traits_spec()
                       &tests_ordering_kind_of },
                     { "tests_ordering_kind_of_agreement",
                       "Verifies that the classification and the two "
-                      "predicates of section I are one statement in two "
+                      "predicates of section 1 are one statement in two "
                       "forms, so neither can drift from the other",
                       &tests_ordering_kind_of_agreement },
                     { "tests_ordering_kind_out_of_range",

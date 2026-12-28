@@ -52,52 +52,38 @@
 *                read_write_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CONSTRUCTION    (read_write_container_tests_construction.cpp)
-      -------------------------------------------------------------
-
-II.   TRAITS          (read_write_container_tests_traits.cpp)
-      -------------------------------------------------------
-
-III.  OBSERVATION     (read_write_container_tests_observation.cpp)
-      ------------------------------------------------------------
-
-IV.   ELEMENT_ACCESS  (read_write_container_tests_element_access.cpp)
-      ---------------------------------------------------------------
-
-V.    MUTATION        (read_write_container_tests_mutation.cpp)
-      ---------------------------------------------------------
-
-VI.   ADAPTIVITY      (read_write_container_tests_adaptivity.cpp)
-      -----------------------------------------------------------
+1.  CONSTRUCTION    (read_write_container_tests_construction.cpp)
+    -------------------------------------------------------------
+2.  TRAITS          (read_write_container_tests_traits.cpp)
+    -------------------------------------------------------
+3.  OBSERVATION     (read_write_container_tests_observation.cpp)
+    ------------------------------------------------------------
+4.  ELEMENT_ACCESS  (read_write_container_tests_element_access.cpp)
+    ---------------------------------------------------------------
+5.  MUTATION        (read_write_container_tests_mutation.cpp)
+    ---------------------------------------------------------
+6.  ADAPTIVITY      (read_write_container_tests_adaptivity.cpp)
+    -----------------------------------------------------------
 */
 
 #ifndef DJINTERP_TESTS_READ_WRITE_CONTAINER_TESTS_
 #define DJINTERP_TESTS_READ_WRITE_CONTAINER_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::false_type, std::true_type, std::declval
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <array>
-#include <deque>
-#include <list>
-#include <string>
-#include <vector>
 #include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"  // the header under test
-// the sibling overlays, for the contrast tests that show read_write really is
-// the unrestricted member of the trio
-#include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"
-#include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
@@ -415,7 +401,7 @@ struct rw_probe_type
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
-// I.   CONSTRUCTION   (read_write_container_tests_construction.cpp)
+// 1.  CONSTRUCTION   (read_write_container_tests_construction.cpp)
 bool tests_read_write_default_construction();
 bool tests_read_write_wraps_a_container_value();
 bool tests_read_write_emplaces_from_arguments();
@@ -424,14 +410,14 @@ bool tests_read_write_variadic_ctor_excludes_self();
 bool tests_read_write_factory_deduces_container();
 bool tests_read_write_holds_an_independent_copy();
 
-// II.  TRAITS   (read_write_container_tests_traits.cpp)
+// 2.  TRAITS   (read_write_container_tests_traits.cpp)
 bool tests_read_write_exposes_container_type();
 bool tests_read_write_exposes_value_type();
 bool tests_read_write_capability_is_read_write();
 bool tests_read_write_capability_tag_semantics();
 bool tests_read_write_typedefs_track_container();
 
-// III. OBSERVATION   (read_write_container_tests_observation.cpp)
+// 3.  OBSERVATION   (read_write_container_tests_observation.cpp)
 bool tests_read_write_size_and_empty();
 bool tests_read_write_const_subscript_reads();
 bool tests_read_write_const_front_and_back();
@@ -440,7 +426,7 @@ bool tests_read_write_cbegin_cend_are_const();
 bool tests_read_write_const_handle_keeps_observers();
 bool tests_read_write_observers_track_mutations();
 
-// IV.  ELEMENT_ACCESS   (read_write_container_tests_element_access.cpp)
+// 4.  ELEMENT_ACCESS   (read_write_container_tests_element_access.cpp)
 bool tests_read_write_subscript_returns_mutable_ref();
 bool tests_read_write_front_and_back_are_mutable();
 bool tests_read_write_data_returns_mutable_pointer();
@@ -449,7 +435,7 @@ bool tests_read_write_writes_reach_the_container();
 bool tests_read_write_const_handle_narrows_to_const();
 bool tests_read_write_both_overload_sets_coexist();
 
-// V.   MUTATION   (read_write_container_tests_mutation.cpp)
+// 5.  MUTATION   (read_write_container_tests_mutation.cpp)
 bool tests_read_write_push_back_appends();
 bool tests_read_write_push_front_prepends();
 bool tests_read_write_emplace_back_forwards_args();
@@ -461,7 +447,7 @@ bool tests_read_write_clear_empties_the_container();
 bool tests_read_write_resize_changes_the_count();
 bool tests_read_write_reserve_affects_capacity_only();
 
-// VI.  ADAPTIVITY   (read_write_container_tests_adaptivity.cpp)
+// 6.  ADAPTIVITY   (read_write_container_tests_adaptivity.cpp)
 bool tests_read_write_mirrors_the_container_exactly();
 bool tests_read_write_array_gains_no_mutator();
 bool tests_read_write_list_keeps_both_ends();

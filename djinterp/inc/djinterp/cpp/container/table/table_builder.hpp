@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -112,8 +112,8 @@ TABLE OF CONTENTS
 #include "./table_shape.hpp"       // DTableShape, dynamic_extent,
                                    // realization_of
 #include "./table_layout.hpp"  // DRegion, DTableLayout, layout_valid, DSplit
-#include "./table_options.hpp"     // the strictness vocabulary (C++11) + the
-                                   // option surface / pack partition (C++17)
+#include "./table_options.hpp"  // the strictness vocabulary (C++11) +
+                                // the option surface / pack partition (C++17)
 
 
 NS_DJINTERP
@@ -1158,7 +1158,7 @@ D_CONSTEXPR bool is_table_builder_v = is_table_builder<Type>::value;
 
 
 //==============================================================================
-// 10.  CONCEPTS (C++20 analogs)
+// 10. CONCEPTS (C++20 analogs)
 //==============================================================================
 
 #if D_INTERNAL_TABLE_CONCEPTS

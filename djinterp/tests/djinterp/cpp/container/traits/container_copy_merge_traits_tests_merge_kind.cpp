@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_merge_kind.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// IV.  Merge kind
-// ===========================================================================
+
+//==============================================================================
+// 4.  Merge kind
+//==============================================================================
 //   The combining operation of a pair.  Two layers: a pure function of two
 // disciplines, which can be exercised over the whole 6x6 grid without any
 // carrier types at all, and the trait that feeds it two detected disciplines

@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_summary.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <cstring>  // std::strcmp
-#include <list>  // std::list
-#include <tuple>  // std::tuple
+#include <array>        // std::array
+#include <cstring>      // std::strcmp
+#include <list>         // std::list
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::underlying_type, std::is_enum
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
 

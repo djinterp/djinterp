@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 2.  model_of
     --------
 3.  DTableModelValue
-    -----------------
+    ----------------
 4.  RENDER
     ------
 5.  DETECTION TRAITS
@@ -96,12 +96,12 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::false_type, std::true_type
 #include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"   // framework root
-#include "./table_shape.hpp"    // DTableShape, realization_of
-#include "./table_layout.hpp"   // DTableLayout, DRuntimeLayout, DRegionValue
-#include "./table_options.hpp"  // the policy vocabulary (+ surface)
+#include "../../djinterp.hpp"         // framework root
+#include "./table_shape.hpp"          // DTableShape, realization_of
+#include "./table_layout.hpp"  // DTableLayout, DRuntimeLayout, DRegionValue
+#include "./table_options.hpp"        // the policy vocabulary (+ surface)
 #include "./table_model_options.hpp"  // DRenderOptions
-#include "table_metadata.hpp"   // DTableMetadata: headers + metadata
+#include "table_metadata.hpp"         // DTableMetadata: headers + metadata
 // config
 #include "../../../config/cpp/container/table/cfg_table.h"  // the dialect +
                                                             // gates

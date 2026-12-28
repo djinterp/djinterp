@@ -17,9 +17,14 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_bounds.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>   // std::array
+#include <deque>   // std::deque
+#include <list>    // std::list
+#include <vector>  // std::vector
 // djinterp
 #include "container_traits_tests.hpp"  // the suite's declarations
 
@@ -38,7 +43,8 @@ bool tests_is_lower_bounded()
     // no min_size / no valid interval -> not lower-bounded
     D_CT_CHECK( (!is_lower_bounded<DFixed4>::value) );
     D_CT_CHECK( (!is_lower_bounded<DBoundedCap>::value) );
-    D_CT_CHECK( (!is_lower_bounded<DIntervalsBogus>::value) );   // bogus interval is rejected
+    // bogus interval is rejected
+    D_CT_CHECK( (!is_lower_bounded<DIntervalsBogus>::value) );
     D_CT_CHECK( (!is_lower_bounded<std::array<int, 4>>::value) );
     D_CT_CHECK( (!is_lower_bounded<std::vector<int>>::value) );
     D_CT_CHECK( (!is_lower_bounded<int>::value) );
@@ -62,8 +68,10 @@ bool tests_is_upper_bounded()
     // no upper signal -> not upper-bounded
     D_CT_CHECK( (!is_upper_bounded<DMin5>::value) );             // lower only
     D_CT_CHECK( (!is_upper_bounded<DEmptyCt>::value) );         // no max_size()
-    D_CT_CHECK( (!is_upper_bounded<DUnboundedHuge>::value) );   // capacity not bounded
-    D_CT_CHECK( (!is_upper_bounded<std::deque<int>>::value) );  // not constexpr-sized
+    // capacity not bounded
+    D_CT_CHECK( (!is_upper_bounded<DUnboundedHuge>::value) );
+    // not constexpr-sized
+    D_CT_CHECK( (!is_upper_bounded<std::deque<int>>::value) );
     D_CT_CHECK( (!is_upper_bounded<int>::value) );
 
     return _ct_ok;
@@ -97,8 +105,10 @@ bool tests_is_unbounded_and_interval_bounded()
     D_CT_CHECK( (!is_interval_bounded<int>::value) );
 
     // spot-check the complement relation directly
-    D_CT_CHECK( (is_interval_bounded<std::array<int, 4>>::value != is_unbounded<std::array<int, 4>>::value) );
-    D_CT_CHECK( (is_interval_bounded<std::deque<int>>::value    != is_unbounded<std::deque<int>>::value) );
+    D_CT_CHECK( (is_interval_bounded<std::array<int, 4>>::value !=
+                 is_unbounded<std::array<int, 4>>::value) );
+    D_CT_CHECK( (is_interval_bounded<std::deque<int>>::value !=
+                 is_unbounded<std::deque<int>>::value) );
 
     return _ct_ok;
 }

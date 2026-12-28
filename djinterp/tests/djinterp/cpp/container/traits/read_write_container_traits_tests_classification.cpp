@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  Capability classification
-// ===========================================================================
+
+//==============================================================================
+// 2.  Capability classification
+//==============================================================================
 //   Four capabilities, and the pure function that maps a pair of bits onto
 // them.  Unlike the classifications in the neighbouring axis headers, this
 // enumeration's four states exactly fill the value range its enumerators

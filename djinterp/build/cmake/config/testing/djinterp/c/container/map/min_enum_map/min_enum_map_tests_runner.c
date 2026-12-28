@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/c/container/map/min_enum_map/min_enum_map_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -56,8 +56,9 @@ main(
 
     (void)d_test_suite_module(suite,
                               "min_enum_map");
-    (void)d_test_suite_describe(suite,
-                                "container/map/min_enum_map.h: the sorted enum-keyed map");
+    (void)d_test_suite_describe(
+              suite,
+              "container/map/min_enum_map.h: the sorted enum-keyed map");
     (void)d_tests_min_enum_map_run_all(suite);
 
     rc = d_test_suite_run(suite,

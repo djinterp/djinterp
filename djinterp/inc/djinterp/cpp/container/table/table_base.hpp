@@ -2,7 +2,7 @@
 * djinterp [container]                                            table_base.hpp
 *
 * The read-only core of the rank-2 tables: views, cursors and a CRTP base.
-*   Shared support for the rank-2 table containers of Part II (static_table,
+*   Shared support for the rank-2 table containers of Part 2 (static_table,
 * fixed_table, table). A table is a container whose positions are addressed by
 * multi-indices of fixed rank - a tuple presented as a container - with
 *     Pos(T) = I_T subset N^k,   val_T : Pos(T) -> cell type,   |T| = |I_T|.
@@ -28,7 +28,7 @@
 *        allocates.
 *   Axes carried here (shared by all three tables). Beyond the read-only
 * cell/subtable/projection surface, this base supplies the shared face of
-* several Part I axes: Structure (element_type, node_type, the hierarchical
+* several Part 1 axes: Structure (element_type, node_type, the hierarchical
 * structure_category tag, and depth = rank - a rank-k table is the
 * uniformly-nested F_1[..F_k[tau]..]), Iterability (the cell, row, and column
 * cursors), Multiplicity (count, the per-class occurrence count #_E under
@@ -36,7 +36,7 @@
 * checkable "sits in comparator order" predicates). Boundedness and the
 * structural side of Sortedness (sort_rows) differ per concrete table and live
 * there. The three axes that separate the concrete tables - Lifetime, Storage,
-* Mutability (Part I, in order) - also live in the derived classes; this base is
+* Mutability (Part 1, in order) - also live in the derived classes; this base is
 * the material they share.
 *   Portability. C++14 baseline (relaxed constexpr for the checked accessors).
 *
@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -92,16 +92,11 @@ TABLE OF CONTENTS
 // djinterp - axis detection traits (the classifiers the tables answer to)
 #include "../traits/iterable_container_traits.hpp"      // Iterability
 #include "../iterator/iterator_category_traits.hpp"     // iterator-category
-                                                        // (needed below)
 #include "../traits/bounded_container_traits.hpp"       // Boundedness
 #include "../traits/container_multiplicity_traits.hpp"  // Multiplicity
-#include "../traits/ordered_container_traits.hpp"       // Ordering (needs
-                                                        // iterator-category)
-#include "../traits/sorted_container_traits.hpp"        // Sortedness (includes
-                                                        // ordered)
+#include "../traits/ordered_container_traits.hpp"       // Ordering
+#include "../traits/sorted_container_traits.hpp"        // Sortedness
 #include "../traits/flat_container_traits.hpp"          // Structure
-                                                        // (flat/hierarchical +
-                                                        // tags)
 // NOTE: the composite axes Filterability (container_filter_traits.hpp) and
 // Transformability (container_transform_traits.hpp) are DETECTION-ONLY and are
 // deliberately NOT pulled in here. They are derived (read + build), and the
@@ -745,8 +740,8 @@ NS_END  // internal
 // hooks it must expose publicly:
 //     const_pointer data() const; // contiguous, row-major cell buffer
 //     size_type rows() const; // m_1 + 1
-//     size_type cols() const; // m_2 + 1 The base stores nothing and allocates
-// nothing.
+//     size_type cols() const; // m_2 + 1
+//   The base stores nothing and allocates nothing.
 template<typename Derived,
          typename Type,
          typename SizeType,

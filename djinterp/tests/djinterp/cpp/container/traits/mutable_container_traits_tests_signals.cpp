@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   SFINAE mutator detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  SFINAE mutator detection
+//==============================================================================
 //   One test per signal, each run against the std battery (the realism check)
 // and against the mc_* probes (the precision check).  A probe carries exactly
 // one lit signal, so a regression names the detector at fault.

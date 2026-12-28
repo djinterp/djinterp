@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/container/tree/file/file_tree.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -100,8 +100,8 @@ TABLE OF CONTENTS
                                      // dj_container_batch
 #include "../../container_codes.h"   // dj_container_status_t
 #include "../../../dstring.h"        // dj_string
-#include "../../../filesys/dfile.h"  // D_FILE_PATH_SEP, dj_stat64_t
-                                     // (file_tree.c)
+#include "../../../filesys/dfile.h"  // D_FILE_PATH_SEP,
+                                     // dj_stat64_t (file_tree.c)
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t,
 

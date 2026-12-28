@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/container/registry/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -95,8 +95,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"        // framework root
 #include "../container_failure.hpp"  // internal::container_fail
-#include "./registry_update.hpp"     // update_at, rekey strategies, sorted-key
-                                     // kernel
+#include "./registry_update.hpp"     // update_at, rekey strategies,
+                                     // sorted-key kernel
 #include "../container_options.hpp"  // axis enums, DOptionsContainerBase
 #include "../../meta/kv_pair.hpp"    // DKvPair (DKvRegistry)
 

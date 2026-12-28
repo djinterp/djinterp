@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. Classification predicates
-// ===========================================================================
+
+//==============================================================================
+// 3.  Classification predicates
+//==============================================================================
 //   Four convenience predicates over the five states.  Three name a single
 // state; one - admits_sorted_enumeration - names a union, and it is that union
 // which carries the header's real dispatch question.

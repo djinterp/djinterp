@@ -34,37 +34,30 @@
 * path:      /tests/djinterp/cpp/container/sequential_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_
 #define DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
-#include <functional>
+#include <algorithm>         // std::equal
+#include <array>             // std::array
+#include <cstddef>           // std::size_t
+#include <cstdio>            // std::printf
 #include <initializer_list>  // std::initializer_list
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>  // std::false_type, std::void_t, std::declval
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>  // std::declval
-#include <vector>  // std::vector
+#include <iterator>          // std::begin, std::end
+#include <type_traits>       // std::false_type, std::void_t, std::declval
+#include <utility>           // std::declval
+#include <vector>            // std::vector
 // djinterp
 // djinterp core is ALWAYS first and unconditional.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/container/sequential_container.hpp"                 // the header under test
+#include "../../../../inc/djinterp/cpp/container/sequential_container.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below
@@ -272,7 +265,7 @@ struct can_contains_subsequence<_C, _S,
 
 // - declarations - visible in BOTH modes ----------------------------------
 
-// I.   traits   (sequential_container_tests_traits.cpp)
+// 1.  traits   (sequential_container_tests_traits.cpp)
 bool tests_sequential_sequences_are_sequential();
 bool tests_sequential_ordered_associatives_pinned();
 bool tests_sequential_hashed_associatives_excluded();
@@ -281,7 +274,7 @@ bool tests_sequential_kind_classification();
 bool tests_sequential_kind_deque_pinned();
 bool tests_sequential_kind_v_matches();
 
-// II.  base   (sequential_container_tests_base.cpp)
+// 2.  base   (sequential_container_tests_base.cpp)
 bool tests_sequential_front_back();
 bool tests_sequential_nth();
 bool tests_sequential_is_sorted_default();
@@ -294,7 +287,7 @@ bool tests_sequential_shift_left();
 bool tests_sequential_shift_right();
 bool tests_sequential_storage_agnostic();
 
-// III. algorithms   (sequential_container_tests_algorithms.cpp)
+// 3.  algorithms   (sequential_container_tests_algorithms.cpp)
 bool tests_sequential_starts_with();
 bool tests_sequential_ends_with();
 bool tests_sequential_contains_subsequence();

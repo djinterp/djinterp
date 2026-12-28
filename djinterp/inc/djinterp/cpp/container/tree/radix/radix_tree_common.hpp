@@ -5,7 +5,7 @@
 *   Everything text_radix_tree and binary_radix_tree share: key traits, node
 * shape traits, the option surface, the prefix utilities, the node bases, and
 * the traversal frame. radix_tree_traits.hpp is gone - its contents are sections
-* I-IV below.
+* 1-4 below.
 *   What changed, and why:
 *     1. The traits header could not coexist with the framework. It opened
 *        `namespace djinterp` and redefined void_t and clean_t there, on the
@@ -110,7 +110,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -163,7 +163,7 @@ TABLE OF CONTENTS
 #include "../../../djinterp.hpp"        // framework root
 #include "../../container_options.hpp"  // the nine axes
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"            // re_std::uintptr_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
 #include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // re_std::bool_constant
 // re_std::string_view - basic_string_view<char>, back-ported to C++98. This
 // used to be std::string_view, which is C++17, and the TEXT half of this
@@ -1151,7 +1151,7 @@ struct DRadixTraversalFrame
 
 
 //==============================================================================
-// 10.  CONSTANTS
+// 10. CONSTANTS
 //==============================================================================
 //   These were object-like macros.  A macro does not respect namespaces, cannot
 // be qualified, and will happily rewrite an unrelated identifier in a header

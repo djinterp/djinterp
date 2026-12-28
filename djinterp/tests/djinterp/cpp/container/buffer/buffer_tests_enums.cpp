@@ -11,9 +11,11 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_enums.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::is_convertible
 // djinterp
 #include "buffer_tests.hpp"  // the suite's declarations
 

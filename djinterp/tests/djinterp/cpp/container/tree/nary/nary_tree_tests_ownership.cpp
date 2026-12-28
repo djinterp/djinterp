@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [container]                             nary_tree_tests_ownership.cpp
 *
-*   Who ends a tree's nodes: the tree, whoever detached them, or the last owner of
-* a shared root. The values count themselves, so a node ended twice or never
+*   Who ends a tree's nodes: the tree, whoever detached them, or the last owner
+* of a shared root. The values count themselves, so a node ended twice or never
 * shows without a sanitizer too.
 *
 *
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests_ownership.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

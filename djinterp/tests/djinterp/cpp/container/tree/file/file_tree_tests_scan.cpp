@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_scan.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include <djinterp/env/env.h>  // D_ENV_OS_ID, before the knobs it decides
@@ -22,7 +22,9 @@
 #include <djinterp/cpp/container/tree/file/file_tree.hpp>  // under test
 
 // std
-#include <set>  // std::set
+#include <cstddef>  // std::size_t
+#include <set>      // std::set
+#include <string>   // std::string, std::to_string
 
 NS_DJINTERP
 NS_TESTING

@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <list>  // std::list
-#include <tuple>  // std::tuple
+#include <array>    // std::array
+#include <list>     // std::list
+#include <tuple>    // std::tuple
 #include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
@@ -269,8 +269,8 @@ bool tests_signal_size()
 
 /*
 tests_signal_value_companions
-  Every signal trait carries a `_v` companion emitted by D_TYPE_TRAIT_VALUE_BOOL.
-  Tests the following:
+  Every signal trait carries a `_v` companion emitted by
+  D_TYPE_TRAIT_VALUE_BOOL. Tests the following:
   - each of the seven `_v` shorthands agrees with its trait's ::value, on both
     a positive and a negative subject
 

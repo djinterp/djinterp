@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>  // std::strcmp
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 5.  Aggregate snapshot
+//==============================================================================
 //   DMutableContainerClass republishes, as one flat set of members, everything
 // the four sections above compute.  It adds no logic of its own, so the tests
 // that matter most are the AGREEMENT tests: every member must equal the trait

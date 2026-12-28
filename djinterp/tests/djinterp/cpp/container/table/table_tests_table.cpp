@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_table.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -44,7 +44,8 @@ std::vector<int> tb_cells(const tb_int_table& _t)
 // tb_big
 //   constant: 2 to half the bits of std::size_t, so its square does not fit
 // std::size_t (2^32 on a 64-bit target, 2^16 on a 32-bit one).
-const std::size_t tb_big = (static_cast<std::size_t>(1) << ((sizeof(std::size_t) * 4)));
+const std::size_t tb_big =
+    (static_cast<std::size_t>(1) << ((sizeof(std::size_t) * 4)));
 
 }  // namespace
 
@@ -376,7 +377,8 @@ bool tests_table_algorithms()
     t.sort_rows([](tb_row _a, tb_row _b) { return (_a[0] < _b[0]); });
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 1, 1, 3, 2, 0, 2, 2 }));
 
-    DTable<std::string> s = t.map([](const int& _x) { return std::to_string(_x); });
+    DTable<std::string> s =
+        t.map([](const int& _x) { return std::to_string(_x); });
     D_TBL_CHECK(s.rows() == 4);
     D_TBL_CHECK(s.cols() == 2);
     D_TBL_CHECK(s(3, 1) == "2");

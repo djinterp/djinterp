@@ -14,8 +14,11 @@
 * path:      /tests/djinterp/cpp/container/traits/node_probes_tests_answers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstddef>  // std::nullptr_t
+#include <string>   // std::string
 // djinterp
 #include "node_probes_tests.hpp"  // the probe types, D_NP_ROW8, D_NP_ROW1
 

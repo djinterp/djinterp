@@ -1,22 +1,28 @@
 /*******************************************************************************
 * djinterp [container]         container_overlay_traits_tests_classification.cpp
 *
-*   Section 6 - DOverlayContainerClass, the assembled overlay snapshot (the
-* five borne restrictions, the order-blind bit, and the canonical overlay with
-* its name), checked member-for-member against the standalone traits across a
-* representative of every canonical kind - including the sorted (not order-blind)
-* case and the interval carrier (a bounded, domain-bounded set).  The `_v`
-* variable-template companions (is_keyed_container_v, is_order_blind_overlay_v,
-* canonical_overlay_of_v) are verified here too, gated as the header emits them.
+*   Section 6 - DOverlayContainerClass, the assembled overlay snapshot (the five
+* borne restrictions, the order-blind bit, and the canonical overlay with its
+* name), checked member-for-member against the standalone traits across a
+* representative of every canonical kind - including the sorted (not
+* order-blind) case and the interval carrier (a bounded, domain-bounded set).
+* The `_v` variable-template companions (is_keyed_container_v,
+* is_order_blind_overlay_v, canonical_overlay_of_v) are verified here too, gated
+* as the header emits them.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <array>   // std::array
+#include <map>     // std::map, std::multimap
+#include <set>     // std::set, std::multiset
+#include <vector>  // std::vector
 // djinterp
 #include "container_overlay_traits_tests.hpp"  // the suite's declarations
 
@@ -34,7 +40,10 @@ bool tests_overlay_container_class()
     {
         using C = DOverlayContainerClass<std::vector<int>>;
         D_OVL_CHECK( (C::mult == DMultiplicityKind::sequence) );
-        D_OVL_CHECK( (!C::keyed && !C::sorted && !C::capacity_bounded && !C::domain_bounded) );
+        D_OVL_CHECK( (!C::keyed             &&
+                      !C::sorted            &&
+                      !C::capacity_bounded  &&
+                      !C::domain_bounded) );
         D_OVL_CHECK( (C::order_blind) );
         D_OVL_CHECK( (C::canonical == DCanonicalOverlay::none) );
         D_OVL_CHECK( (ovl_cstr_eq(C::canonical_name, "none")) );
@@ -113,7 +122,10 @@ bool tests_overlay_container_class()
     {
         using C = DOverlayContainerClass<int>;
         D_OVL_CHECK( (C::mult == DMultiplicityKind::unknown) );
-        D_OVL_CHECK( (!C::keyed && !C::sorted && !C::capacity_bounded && !C::domain_bounded) );
+        D_OVL_CHECK( (!C::keyed             &&
+                      !C::sorted            &&
+                      !C::capacity_bounded  &&
+                      !C::domain_bounded) );
         D_OVL_CHECK( (C::order_blind) );
         D_OVL_CHECK( (C::canonical == DCanonicalOverlay::none) );
         D_OVL_CHECK( (ovl_cstr_eq(C::canonical_name, "none")) );
@@ -146,10 +158,14 @@ bool tests_overlay_variable_templates()
     // canonical_overlay_of_v
     D_OVL_CHECK( (canonical_overlay_of_v<std::set<int>>
                      == canonical_overlay_of<std::set<int>>::value) );
-    D_OVL_CHECK( (canonical_overlay_of_v<std::map<int, int>>   == DCanonicalOverlay::map) );
-    D_OVL_CHECK( (canonical_overlay_of_v<std::multiset<int>>   == DCanonicalOverlay::multiset) );
-    D_OVL_CHECK( (canonical_overlay_of_v<DBoundedMultimapSeq> == DCanonicalOverlay::multimap) );
-    D_OVL_CHECK( (canonical_overlay_of_v<std::vector<int>>     == DCanonicalOverlay::none) );
+    D_OVL_CHECK( (canonical_overlay_of_v<std::map<int, int>> ==
+                  DCanonicalOverlay::map) );
+    D_OVL_CHECK( (canonical_overlay_of_v<std::multiset<int>> ==
+                  DCanonicalOverlay::multiset) );
+    D_OVL_CHECK( (canonical_overlay_of_v<DBoundedMultimapSeq> ==
+                  DCanonicalOverlay::multimap) );
+    D_OVL_CHECK( (canonical_overlay_of_v<std::vector<int>> ==
+                  DCanonicalOverlay::none) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 

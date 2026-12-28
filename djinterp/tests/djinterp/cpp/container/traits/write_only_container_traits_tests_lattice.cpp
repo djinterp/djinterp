@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/write_only_container_traits_tests_lattice.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "write_only_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// B.   Delegation, the metadata exclusion, the lattice, and orthogonality
-// ===========================================================================
+
+//==============================================================================
+// 2.  Delegation, the metadata exclusion, the lattice, and orthogonality
+//==============================================================================
 //   The claims the header makes beyond the predicate's plain reading: that it
 // defers entirely to the baseline, that value-free metadata is not observation
 // (which is what makes this corner reachable at all), that it names one corner

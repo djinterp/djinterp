@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_stage.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::integral_constant
 // djinterp
 #include "observational_comparison_traits_tests.hpp"  // the suite
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Stage of a comparison
-// ===========================================================================
+
+//==============================================================================
+// 5.  Stage of a comparison
+//==============================================================================
 //   A comparison carries the latest stage of the accesses it uses, so it is
 // compile-time only when BOTH operands are - the meet of meta/lifetime.hpp.
 // Each operand's stage is PROXIED by a static size signal, which is a
@@ -420,7 +423,7 @@ bool tests_stage_cv_ref()
 
 /*
 tests_stage_companions
-  Verifies the `_t` aliases and the `_v` companions of section V.
+  Verifies the `_t` aliases and the `_v` companions of section 5.
   Tests the following:
   - both `_t` aliases are the integral_constants naming the stage
   - the three `_v` companions agree with their traits' ::value

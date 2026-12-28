@@ -9,8 +9,11 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_filter.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "file_tree_tests.hpp"  // D_FT_CHECK, the declarations
 #include <djinterp/cpp/container/tree/file/file_tree_filter.hpp>  // under test

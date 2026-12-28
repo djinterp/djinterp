@@ -62,51 +62,36 @@
 *                read_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CONSTRUCTION  (read_only_container_tests_construction.cpp)
-      ----------------------------------------------------------
-
-II.   TRAITS        (read_only_container_tests_traits.cpp)
-      ----------------------------------------------------
-
-III.  OBSERVATION   (read_only_container_tests_observation.cpp)
-      ---------------------------------------------------------
-
-IV.   SEAL          (read_only_container_tests_seal.cpp)
-      --------------------------------------------------
-
-V.    ADAPTIVITY    (read_only_container_tests_adaptivity.cpp)
-      --------------------------------------------------------
+1.  CONSTRUCTION  (read_only_container_tests_construction.cpp)
+    ----------------------------------------------------------
+2.  TRAITS        (read_only_container_tests_traits.cpp)
+    ----------------------------------------------------
+3.  OBSERVATION   (read_only_container_tests_observation.cpp)
+    ---------------------------------------------------------
+4.  SEAL          (read_only_container_tests_seal.cpp)
+    --------------------------------------------------
+5.  ADAPTIVITY    (read_only_container_tests_adaptivity.cpp)
+    --------------------------------------------------------
 */
 
 #ifndef DJINTERP_TESTS_READ_ONLY_CONTAINER_TESTS_
 #define DJINTERP_TESTS_READ_ONLY_CONTAINER_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::false_type, std::true_type, std::declval
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <array>
-#include <deque>
-#include <list>
-#include <string>
-#include <vector>
 #include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"  // the header under test
-// the seal block contrasts this overlay against its unrestricted sibling -
-// same held container, different handle - which is what shows the constness
-// of the returned references to be the WRAPPER's doing rather than the
-// container's.  Included here so every section TU sees one consistent set.
-#include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"
-#include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
@@ -374,7 +359,7 @@ struct ro_probe_type
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
-// I.   CONSTRUCTION   (read_only_container_tests_construction.cpp)
+// 1.  CONSTRUCTION   (read_only_container_tests_construction.cpp)
 bool tests_read_only_default_construction();
 bool tests_read_only_wraps_a_container_value();
 bool tests_read_only_emplaces_from_arguments();
@@ -383,14 +368,14 @@ bool tests_read_only_variadic_ctor_excludes_self();
 bool tests_read_only_factory_deduces_container();
 bool tests_read_only_holds_an_independent_copy();
 
-// II.  TRAITS   (read_only_container_tests_traits.cpp)
+// 2.  TRAITS   (read_only_container_tests_traits.cpp)
 bool tests_read_only_exposes_container_type();
 bool tests_read_only_exposes_value_type();
 bool tests_read_only_capability_is_read_only();
 bool tests_read_only_capability_tag_semantics();
 bool tests_read_only_typedefs_track_container();
 
-// III. OBSERVATION   (read_only_container_tests_observation.cpp)
+// 3.  OBSERVATION   (read_only_container_tests_observation.cpp)
 bool tests_read_only_size_and_empty();
 bool tests_read_only_subscript_reads_elements();
 bool tests_read_only_front_and_back();
@@ -401,7 +386,7 @@ bool tests_read_only_observers_work_on_const_handle();
 bool tests_read_only_observes_an_empty_container();
 bool tests_read_only_forwards_element_values_faithfully();
 
-// IV.  SEAL   (read_only_container_tests_seal.cpp)
+// 4.  SEAL   (read_only_container_tests_seal.cpp)
 bool tests_read_only_exposes_no_mutator();
 bool tests_read_only_seal_holds_for_every_container();
 bool tests_read_only_subscript_returns_const_reference();
@@ -412,7 +397,7 @@ bool tests_read_only_never_yields_the_container();
 bool tests_read_only_seal_is_independent_of_container();
 bool tests_read_only_value_type_is_not_itself_const();
 
-// V.   ADAPTIVITY   (read_only_container_tests_adaptivity.cpp)
+// 5.  ADAPTIVITY   (read_only_container_tests_adaptivity.cpp)
 bool tests_read_only_observers_mirror_the_container();
 bool tests_read_only_omits_subscript_for_list();
 bool tests_read_only_omits_data_for_node_containers();

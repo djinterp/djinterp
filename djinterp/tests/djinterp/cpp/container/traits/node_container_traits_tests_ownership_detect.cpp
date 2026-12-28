@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_ownership_detect.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Ownership policy detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  Ownership policy detection
+//==============================================================================
 //   Three structural probes for the ownership half of a node container's
 // interface.  Two ask for a nested alias; the third asks for a static constant
 // of an EXACT type, which is a stricter question than the others and is tested
@@ -178,7 +179,7 @@ bool tests_has_entry_owns_constant()
 
 /*
 tests_ownership_detect_cv_ref
-  Verifies that all three section I probes honour the clean_t contract: each
+  Verifies that all three section 1 probes honour the clean_t contract: each
   writes clean_t<_Type> before asking its question, so cv-qualification and
   reference-ness are stripped and every spelling of a type answers alike.
   Tests the following:
@@ -186,7 +187,7 @@ tests_ownership_detect_cv_ref
     seven cv- and reference-qualified spellings
   - the volatile spellings in particular, since these are the ones the section
     II probes get wrong - the divergence is not a property of the header as a
-    whole, only of how section II phrases its question
+    whole, only of how section 2 phrases its question
 */
 bool tests_ownership_detect_cv_ref()
 {
@@ -210,7 +211,7 @@ bool tests_ownership_detect_cv_ref()
 
 /*
 tests_ownership_detect_companions
-  Verifies the `_v` companions of the section I probes.
+  Verifies the `_v` companions of the section 1 probes.
   Tests the following:
   - each companion agrees with its trait's ::value on a positive and a negative
     carrier

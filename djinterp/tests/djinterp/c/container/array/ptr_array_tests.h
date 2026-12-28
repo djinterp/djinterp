@@ -11,8 +11,24 @@
 * path:      /tests/djinterp/c/container/array/ptr_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CONSTRUCTOR FUNCTION TESTS
+    --------------------------
+    1.  aggregation function
+2.  ELEMENT MANIPULATION FUNCTION TESTS
+    -----------------------------------
+    1.  aggregation function
+3.  DESTRUCTOR FUNCTION TESTS
+    -------------------------
+    1.  aggregation function
+4.  MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_TESTS_PTR_ARRAY_
 #define DJINTERP_TESTS_PTR_ARRAY_ 1
@@ -22,7 +38,7 @@
 #include <stdlib.h>  // NULL, size_t, free (the suite's)
 // djinterp
 #include "../../../../../inc/djinterp/c/container/array/ptr_array.h"  // dj_ptr_array (the suite's)
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"    // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
@@ -71,7 +87,8 @@ d_tests_ptr_array_new_slice_through(
     struct dj_test_suite* _suite
 );
 
-// I.   aggregation function
+// 1.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_ptr_array_constructor_all(
     struct dj_test_suite* _suite
@@ -167,7 +184,8 @@ d_tests_ptr_array_sort(
     struct dj_test_suite* _suite
 );
 
-// II.  aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_ptr_array_element_all(
     struct dj_test_suite* _suite
@@ -188,7 +206,8 @@ d_tests_ptr_array_deep_free(
     struct dj_test_suite* _suite
 );
 
-// III. aggregation function
+// 3.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_ptr_array_destructor_all(
     struct dj_test_suite* _suite

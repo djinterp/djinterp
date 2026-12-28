@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/container/array/circular_array_mtx.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -54,7 +54,7 @@ TABLE OF CONTENTS
          4.  d_circular_array_mtx_back
          5.  d_circular_array_mtx_peek
          6.  d_circular_array_mtx_peek_back
-    4.  IV.1  Push and pop
+    4.  4.1  Push and pop
          1.  d_circular_array_mtx_push
          2.  d_circular_array_mtx_push_front
          3.  d_circular_array_mtx_push_back
@@ -63,11 +63,11 @@ TABLE OF CONTENTS
          6.  d_circular_array_mtx_pop_to
          7.  d_circular_array_mtx_pop_front_to
          8.  d_circular_array_mtx_pop_back_to
-    5.  IV.2  Overwriting pushes
+    5.  4.2  Overwriting pushes
          1.  d_circular_array_mtx_push_overwrite
          2.  d_circular_array_mtx_push_front_overwrite
          3.  d_circular_array_mtx_push_all_overwrite
-    6.  IV.3  Bulk operations
+    6.  4.3  Bulk operations
          1.  d_circular_array_mtx_clear
          2.  d_circular_array_mtx_fill
          3.  d_circular_array_mtx_rotate_left
@@ -412,7 +412,7 @@ d_circular_array_mtx_peek_back(
     void*                         _out_value
 );
 
-// 1.4    IV.1  Push and pop
+// 1.4    4.1  Push and pop
 //------------------------------------------------------------------------------
 // 1.4.1
 /**
@@ -549,7 +549,7 @@ d_circular_array_mtx_pop_back_to(
     void*                         _out_value
 );
 
-// 1.5    IV.2  Overwriting pushes
+// 1.5    4.2  Overwriting pushes
 //------------------------------------------------------------------------------
 // 1.5.1
 /**
@@ -601,7 +601,7 @@ d_circular_array_mtx_push_all_overwrite(
     size_t                        _count
 );
 
-// 1.6    IV.3  Bulk operations
+// 1.6    4.3  Bulk operations
 //------------------------------------------------------------------------------
 // 1.6.1
 /**

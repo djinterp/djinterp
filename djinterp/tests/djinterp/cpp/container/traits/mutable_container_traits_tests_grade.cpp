@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_grade.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. The mutability grade
-// ===========================================================================
+
+//==============================================================================
+// 3.  The mutability grade
+//==============================================================================
 //   The grade summarises the two independent capabilities as the four corners
 // of the (element, structural) square.  Its value-level surface - the enum,
 // the spelling, the four corner predicates and the two admission predicates -
@@ -333,10 +337,10 @@ bool tests_mutability_of_companions()
     bool ok = true;
 
     // ::type is the integral_constant carrying the grade
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_of<DMcVectorInt>::type,
-                     std::integral_constant<DMutability,
-                                            DMutability::fully_mutable>>::value);
+    D_MC_STATIC_CHECK(std::is_same<mutability_of<DMcVectorInt>::type,
+                                   std::integral_constant<
+                                       DMutability,
+                                       DMutability::fully_mutable>>::value);
     D_MC_STATIC_CHECK(
         std::is_same<mutability_of<DMcSetInt>::type,
                      std::integral_constant<

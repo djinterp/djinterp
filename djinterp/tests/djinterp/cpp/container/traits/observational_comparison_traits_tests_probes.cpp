@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_probes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_void
 // djinterp
 #include "observational_comparison_traits_tests.hpp"  // the suite
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Interface-operation probes
-// ===========================================================================
+
+//==============================================================================
+// 1.  Interface-operation probes
+//==============================================================================
 //   One SFINAE probe per inspection operation of the interface I.  All of them
 // strip cv-ref through clean_t and read on a CONST lvalue, which is the
 // operative constraint: observation must leave the container invariant, so an
@@ -379,7 +382,7 @@ bool tests_probe_method_shapes()
 
 /*
 tests_probe_const_observation
-  Verifies the rule that unifies section I: an operation is an observation only
+  Verifies the rule that unifies section 1: an operation is an observation only
   if it is callable on a CONST lvalue.  Observation must leave the container
   invariant, so a mutating operation of the right name is not an inspection
   surface.
@@ -475,7 +478,7 @@ bool tests_probe_void_element_safety()
 
 /*
 tests_probe_cv_ref
-  Verifies that every section I probe honours the clean_t contract.  Each
+  Verifies that every section 1 probe honours the clean_t contract.  Each
   writes clean_t<_Type> before forming its const lvalue, so cv-qualification
   and reference-ness are stripped and all seven spellings of a type answer
   alike - including the volatile ones, which a probe phrased on the unstripped
@@ -522,7 +525,7 @@ bool tests_probe_cv_ref()
 
 /*
 tests_probe_companions
-  Verifies the `_v` companions of the section I probes.
+  Verifies the `_v` companions of the section 1 probes.
   Tests the following:
   - each of the six companions agrees with its trait's ::value on a positive
     and a negative carrier

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_order_axis.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "ordered_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Order-axis predicates
-// ===========================================================================
+
+//==============================================================================
+// 1.  Order-axis predicates
+//==============================================================================
 //   Two predicates over one signal.  Both gate on iterability first, then
 // split on whether an associative key_type is present: a keyed container's
 // identity is its mapping, so no rearrangement of it is a different container

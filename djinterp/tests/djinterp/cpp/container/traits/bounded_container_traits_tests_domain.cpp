@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_domain.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
-#include <array>  // std::array
+#include <array>   // std::array
 #include <vector>  // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
@@ -56,7 +56,8 @@ tests_domain_implies_bounded
     header states this; the two traits read the same signal, so the implication
     is structural rather than coincidental, and this is the check that keeps it
     that way if either ever grows a second clause
-  - it is a one-way implication: the converse is tested in tests_domain_orthogonal
+  - it is a one-way implication: the converse is tested in
+    tests_domain_orthogonal
 */
 bool tests_domain_implies_bounded()
 {
@@ -74,7 +75,8 @@ bool tests_domain_implies_bounded()
     D_BCT_CHECK(is_domain_bounded_container<DEverySignal>::value &&
                 is_bounded_container<DEverySignal>::value);
 
-    // stated as an implication: domain -> capacity, i.e. never domain && !capacity
+    // stated as an implication: domain -> capacity, i.e. never domain &&
+    // !capacity
     D_BCT_CHECK(!(is_domain_bounded_container<DBoundsBoth>::value &&
                   !is_bounded_container<DBoundsBoth>::value));
     D_BCT_CHECK(!(is_domain_bounded_container<DBoundsAndGrowable>::value &&
@@ -94,8 +96,8 @@ tests_domain_orthogonal
   - unbounded + domain-free      : std::vector
   - unbounded + domain-bounded   : EMPTY, and necessarily so - the domain signal
                                    promotes capacity, so nothing can be
-                                   domain-bounded and capacity-unbounded at once.
-                                   The axes are orthogonal in the header's
+                                   domain-bounded and capacity-unbounded at
+                                   once. The axes are orthogonal in the header's
                                    framing but not independent in this
                                    implementation, and that is the honest
                                    statement of it

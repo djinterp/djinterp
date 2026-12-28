@@ -13,12 +13,13 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // std::size_t
+#include <memory>   // std::allocator
 #include <set>      // std::set
 #include <string>   // std::string
 #include <vector>   // std::vector

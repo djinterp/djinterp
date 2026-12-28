@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_prerequisites.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_base_of, std::true_type, std::is_same
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Operand prerequisites
-// ===========================================================================
+
+//==============================================================================
+// 1.  Operand prerequisites
+//==============================================================================
 //   One trait, three conjuncts: both operands must be containers, and their
 // elements must combine.  The element clause is itself a three-way
 // disjunction - same type, or convertible in either direction - which makes

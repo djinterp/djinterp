@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [container]                     container_comparison_traits_tests.hpp
 *
-*   Declarations, fixtures and the check macros for the container_comparison_traits
-* suite.  The section TUs define the tests_* functions declared at the bottom;
-* the runner calls them.
+*   Declarations, fixtures and the check macros for the
+* container_comparison_traits suite.  The section TUs define the tests_*
+* functions declared at the bottom; the runner calls them.
 *
 *   WHAT THIS HEADER IS TESTING.
-*   container_comparison_traits.hpp compares two container TYPES on five axes and
-* folds four of them into one verdict:
+*   container_comparison_traits.hpp compares two container TYPES on five axes
+* and folds four of them into one verdict:
 *
 *       refinement = meet( meet( meet( discipline, lifetime ), iterability ),
 *                          storage )
@@ -26,12 +26,12 @@
 *     4. does the profile faithfully restate its axes?
 *
 *   THE FIXTURES ARE LEVERS.
-*   Every axis has an independent opt-in, and the fixtures below pull exactly one
-* at a time, from a single common origin (`DRuntimeSeq`).  That is what makes an
-* answer attributable: when refinement_of<DCapacitySeq, DRuntimeSeq> says
-* `greater`, it is because ONE overlay flag differs and nothing else does, and the
-* suite knows which.  Two fixtures differing on two axes prove nothing about
-* either.
+*   Every axis has an independent opt-in, and the fixtures below pull exactly
+* one at a time, from a single common origin (`DRuntimeSeq`).  That is what
+* makes an answer attributable: when refinement_of<DCapacitySeq, DRuntimeSeq>
+* says `greater`, it is because ONE overlay flag differs and nothing else does,
+* and the suite knows which.  Two fixtures differing on two axes prove nothing
+* about either.
 *
 *   The two couplings that could not be broken are called out where they bite:
 *
@@ -41,18 +41,19 @@
 *                               axis alone
 *     interval bounds           set domain_bounded, capacity_bounded AND make the
 *                               multiplicity `unique`.  There is no lever that
-*                               moves domain alone, so the suite does not pretend
-*                               there is
+*                               moves domain alone, so the suite does not
+*                               pretend there is
 *
 *   COMPLETENESS.
-*   native_content_level_of, discipline_relation and storage_relation all tolerate
-* an INCOMPLETE type.  lifetime_relation, DIterabilityRelation, DComparisonProfile
-* and refinement_of do not: they route through DContainerLifetime -> lifetime_of
-* -> is_literal_type -> std::is_trivially_destructible, whose mandate is a complete
-* type.  The batteries therefore run the first three over D_TEST_HOSTILE_TYPES and
-* the rest over D_TEST_HOSTILE_TYPES_COMPLETE, and tests_incomplete_type pins where
-* the line falls.  The defect is lifetime.hpp's and is inherited here, exactly as
-* it is inherited by constexpr_container_traits.hpp.
+*   native_content_level_of, discipline_relation and storage_relation all
+* tolerate an INCOMPLETE type.  lifetime_relation, DIterabilityRelation,
+* DComparisonProfile and refinement_of do not: they route through
+* DContainerLifetime -> lifetime_of -> is_literal_type ->
+* std::is_trivially_destructible, whose mandate is a complete type.  The
+* batteries therefore run the first three over D_TEST_HOSTILE_TYPES and the rest
+* over D_TEST_HOSTILE_TYPES_COMPLETE, and tests_incomplete_type pins where the
+* line falls.  The defect is lifetime.hpp's and is inherited here, exactly as it
+* is inherited by constexpr_container_traits.hpp.
 *
 *
 * requires:  C++20
@@ -60,16 +61,16 @@
 *                                   container_comparison_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CHECK MACROS
+1.  CHECK MACROS
       ------------
 
-II.   FIXTURES
+2.  FIXTURES
       --------
       i.    the origin
       ii.   content rungs
@@ -78,7 +79,7 @@ II.   FIXTURES
       v.    iterability lattice
       vi.   storage levers
 
-III.  TEST DECLARATIONS
+3.  TEST DECLARATIONS
       -----------------
 */
 
@@ -86,23 +87,23 @@ III.  TEST DECLARATIONS
 #define DJINTERP_TESTING_CONTAINER_COMPARISON_TRAITS_TESTS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>  // std::deque
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <type_traits>  // std::true_type
+#include <array>          // std::array
+#include <cstddef>        // std::size_t
+#include <cstdio>         // std::printf
+#include <deque>          // std::deque
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <type_traits>    // std::true_type
 #include <unordered_set>  // std::unordered_set
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>        // std::pair
+#include <vector>         // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/container_comparison_traits.hpp"   // the header under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit
+#include "../../../../../inc/djinterp/cpp/container/traits/container_comparison_traits.hpp"  // the header under test
+#include "djinterp/modules/test/cpp/test_traits.hpp"  // the trait-testing toolkit
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -123,8 +124,8 @@ namespace dt = ::djinterp::test;
 
 // the trait-testing toolkit, by name.  The traits under test need no
 // qualification: djinterp::testing nests inside djinterp, so `refinement_of`,
-// `DOrderRelation`, `DContentLevel` and friends are found by ordinary unqualified
-// lookup.
+// `DOrderRelation`, `DContentLevel` and friends are found by ordinary
+// unqualified lookup.
 using ::djinterp::test::count_holds;
 using ::djinterp::test::holds_for_all;
 using ::djinterp::test::holds_for_none;
@@ -137,7 +138,7 @@ using ::djinterp::test::trait_is_well_formed;
 namespace fixtures = ::djinterp::test::fixtures;
 
 ///////////////////////////////////////////////////////////////////////////////
-///                I.   CHECK MACROS                                         ///
+///                1.   CHECK MACROS                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // ccm_report_failure
@@ -161,18 +162,18 @@ void ccm_report_failure(
 
 // ccm_dual
 //   function: the relation read the other way round.  The DIRECTION contract of
-// the whole module - "a relation is read of the LEFT operand against the right" -
-// says that swapping the operands must invert an ordering and preserve
+// the whole module - "a relation is read of the LEFT operand against the right"
+// - says that swapping the operands must invert an ordering and preserve
 // everything else:
 //
 //       greater  <->  less
 //       equivalent    stays equivalent
 //       incomparable  stays incomparable
 //
-//   That is a law, not an observation, and it is the law most easily broken by a
-// one-character slip in a ternary chain - a chain that gets every INDIVIDUAL cell
-// right and still fails it.  D_CCM_DUAL checks both directions at once so it
-// cannot be forgotten.
+//   That is a law, not an observation, and it is the law most easily broken by
+// a one-character slip in a ternary chain - a chain that gets every INDIVIDUAL
+// cell right and still fails it.  D_CCM_DUAL checks both directions at once so
+// it cannot be forgotten.
 D_INLINE D_CONSTEXPR
 DOrderRelation ccm_dual(
     DOrderRelation _relation
@@ -206,9 +207,9 @@ DOrderRelation ccm_dual(
 
 // D_CCM_REL
 //   macro: a DOrderRelation check that, on failure, PRINTS the relation it
-// actually got.  There are four of them and the interesting failures are the ones
-// that land on the wrong one - `expected greater, got incomparable` is a bug
-// report; `false` is a puzzle.
+// actually got.  There are four of them and the interesting failures are the
+// ones that land on the wrong one - `expected greater, got incomparable` is a
+// bug report; `false` is a puzzle.
 #define D_CCM_REL(EXPECTED, ...)                                              \
     do                                                                        \
     {                                                                         \
@@ -267,15 +268,15 @@ DOrderRelation ccm_dual(
     } while (false)
 
 ///////////////////////////////////////////////////////////////////////////////
-///                II.  FIXTURES                                             ///
+///                2.   FIXTURES                                             ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // i.   the origin
 //////////////////////////////////////////
 
 // DRuntimeSeq
-//   struct: the origin of the fixture lattice, and the point every other fixture
-// is one lever away from.  A plain sequence:
+//   struct: the origin of the fixture lattice, and the point every other
+// fixture is one lever away from.  A plain sequence:
 //
 //       content      seq        (a sequence's native rung)
 //       discipline   mult = sequence, no keyed / sorted / capacity / domain
@@ -303,19 +304,19 @@ struct DRuntimeSeq
 // ii.  content rungs
 //////////////////////////////////////////
 //   native_content_level_of reads the structure verdict first and the
-// multiplicity kind second: a nested container compares STRUCTURALLY whatever its
-// multiplicity, and only a flat one falls through to its mu.  So there are five
-// rungs and one precedence rule, and there is a fixture for each.
+// multiplicity kind second: a nested container compares STRUCTURALLY whatever
+// its multiplicity, and only a flat one falls through to its mu.  So there are
+// five rungs and one precedence rule, and there is a fixture for each.
 
 // DNotAContainer
 //   struct: no size(), no iterators, no value_type.  Its multiplicity is
 // `unknown` and its content rung is `none`.
 //
 //   It is also the fixture that carries THE FINDING.  multiplicity_kind_rank
-// gives `unknown` the value -1 - the LOWEST - and overlay_subsumes reads a lower
-// rank as a TIGHTER multiplicity.  So an overlay with no multiplicity at all
-// subsumes every overlay that has one, and this empty struct comes out with a
-// STRONGER DISCIPLINE than std::set.  See tests_discipline_non_container.
+// gives `unknown` the value -1 - the LOWEST - and overlay_subsumes reads a
+// lower rank as a TIGHTER multiplicity.  So an overlay with no multiplicity at
+// all subsumes every overlay that has one, and this empty struct comes out with
+// a STRONGER DISCIPLINE than std::set.  See tests_discipline_non_container.
 struct DNotAContainer
 {
 };
@@ -329,9 +330,9 @@ struct DUniqueSeq : DRuntimeSeq
 };
 
 // DBoundedBag
-//   struct: opts in to 1 < m < inf - a bounded multiset.  Native rung: bag.  Rank
-// 1, between unique and sequence, so it sits strictly inside the discipline chain
-// and is what makes a TRANSITIVITY test possible at all.
+//   struct: opts in to 1 < m < inf - a bounded multiset.  Native rung: bag.
+// Rank 1, between unique and sequence, so it sits strictly inside the
+// discipline chain and is what makes a TRANSITIVITY test possible at all.
 struct DBoundedBag : DRuntimeSeq
 {
     static constexpr std::size_t multiplicity = 3;
@@ -350,9 +351,9 @@ struct DUnboundedBag : DRuntimeSeq
 // DNestedSeq
 //   struct: a sequence whose element is itself a container.  Native rung: str.
 //
-//   Its OVERLAY is identical to DRuntimeSeq's - nesting is a structural fact and
-// wears no restriction - so the two differ on the content axis and on nothing
-// else.  That makes this the fixture that proves CONTENT IS NOT IN THE
+//   Its OVERLAY is identical to DRuntimeSeq's - nesting is a structural fact
+// and wears no restriction - so the two differ on the content axis and on
+// nothing else.  That makes this the fixture that proves CONTENT IS NOT IN THE
 // REFINEMENT: refinement_of<DNestedSeq, DRuntimeSeq> must be `equivalent` while
 // their content rungs are str and seq.
 struct DNestedSeq
@@ -372,9 +373,9 @@ struct DNestedSeq
 
 // DHierarchicalUnique
 //   struct: nested AND m = 1.  The precedence case: a nested container compares
-// structurally REGARDLESS of its multiplicity, so its native rung is str and not
-// set.  A helper that read the multiplicity first would say `DSet`, and would be
-// wrong in exactly the case the hierarchy exists for.
+// structurally REGARDLESS of its multiplicity, so its native rung is str and
+// not set.  A helper that read the multiplicity first would say `DSet`, and
+// would be wrong in exactly the case the hierarchy exists for.
 struct DHierarchicalUnique
 {
     using value_type     = DRuntimeSeq;
@@ -394,12 +395,12 @@ struct DHierarchicalUnique
 
 // iii. discipline levers
 //////////////////////////////////////////
-//   overlay_subsumes is a conjunction over five components: the multiplicity rank
-// and four flag-restrictions.  `a` subsumes `b` iff a's multiplicity is at least
-// as tight AND a bears every flag b requires.  So there are two ways to be
-// GREATER (tighter mu, or a superset of flags) and one way to be INCOMPARABLE
-// (each bears a flag the other does not, or one is tighter on mu and looser on
-// flags), and there is a lever for each.
+//   overlay_subsumes is a conjunction over five components: the multiplicity
+// rank and four flag-restrictions.  `a` subsumes `b` iff a's multiplicity is at
+// least as tight AND a bears every flag b requires.  So there are two ways to
+// be GREATER (tighter mu, or a superset of flags) and one way to be
+// INCOMPARABLE (each bears a flag the other does not, or one is tighter on mu
+// and looser on flags), and there is a lever for each.
 
 // DSortedSeq
 //   struct: opts in to the sorted invariant.  One flag, and no change to mu.
@@ -409,8 +410,8 @@ struct DSortedSeq : DRuntimeSeq
 };
 
 // DCapacitySeq
-//   struct: a capacity() with no reserve() - the bounded_container_traits signal
-// for a fixed capacity.  One flag, and no change to mu.
+//   struct: a capacity() with no reserve() - the bounded_container_traits
+// signal for a fixed capacity.  One flag, and no change to mu.
 //
 //   Deliberately NOT spelled with a static `extent`, which would have been the
 // obvious way: an extent sets capacity_bounded AND makes the lifetime
@@ -451,8 +452,8 @@ struct DKeyedSeq
 //   Note what it also moves, and cannot help moving: the iterability axis reads
 // its compile-reachability from the SAME bit the lifetime axis reads (both go
 // through is_compile_stage_helper).  So a fixture that is more static is
-// necessarily also higher on the iterability lattice's stage component - the two
-// axes are not independent, and tests_axis_coupling says so outright.
+// necessarily also higher on the iterability lattice's stage component - the
+// two axes are not independent, and tests_axis_coupling says so outright.
 struct DCompileSeq : DRuntimeSeq
 {
     using is_constexpr_container = std::true_type;
@@ -462,8 +463,8 @@ struct DCompileSeq : DRuntimeSeq
 //////////////////////////////////////////
 //   Five elements: not-iterable at the bottom, then the product of
 // compile-reachable x non-const-reachable.  The two MIXED kinds - compile/const
-// and runtime/non-const - are incomparable, which is the whole reason the axis is
-// a lattice and not a chain.  There is a fixture for each of the five.
+// and runtime/non-const - are incomparable, which is the whole reason the axis
+// is a lattice and not a chain.  There is a fixture for each of the five.
 
 // DNotIterable
 //   struct: countable - it has a size() and a value_type, so the multiplicity
@@ -509,11 +510,11 @@ struct DCompileConstSeq : DConstSeq
 
 // vi.  storage levers
 //////////////////////////////////////////
-//   An EQUIVALENCE axis: content is invariant under siting, so the verdict is only
-// `equivalent` or `incomparable` and never an ordering.  storage_of is opt-in
-// only, which has a consequence worth knowing: nothing in the standard library
-// declares it, so every stdlib type reports `unknown` and the axis is INERT for
-// all of them.  See tests_storage_inert.
+//   An EQUIVALENCE axis: content is invariant under siting, so the verdict is
+// only `equivalent` or `incomparable` and never an ordering.  storage_of is
+// opt-in only, which has a consequence worth knowing: nothing in the standard
+// library declares it, so every stdlib type reports `unknown` and the axis is
+// INERT for all of them.  See tests_storage_inert.
 
 // static_seq
 //   struct: declares static (in-object) siting.
@@ -547,8 +548,8 @@ struct DHybridSeq : DRuntimeSeq
 // and a macro argument containing a top-level comma is TWO arguments.  Only
 // parentheses protect a comma; a template argument list does not.  So
 // `std::array<int, 3>` cannot be passed to a two-argument macro at all, and the
-// variadic trick that saves a UNARY macro does not save a binary one - it can only
-// rescue the LAST parameter.
+// variadic trick that saves a UNARY macro does not save a binary one - it can
+// only rescue the LAST parameter.
 //
 //   Aliasing is the fix, and it reads better than the alternative would have.
 using std_vector    = std::vector<int>;
@@ -569,16 +570,16 @@ using lref_type  = int&;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 ///////////////////////////////////////////////////////////////////////////////
-///                III. TEST DECLARATIONS                                    ///
+///                3.   TEST DECLARATIONS                                    ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// I.   comparison relations
+// 1.  comparison relations
 bool tests_order_relation_enum();
 bool tests_order_relation_name();
 bool tests_order_relation_meet_table();
 bool tests_order_relation_meet_laws();
 
-// II.  content: the native level lambda
+// 2.  content: the native level lambda
 bool tests_content_level_enum();
 bool tests_content_level_name();
 bool tests_content_level_rank();
@@ -587,13 +588,13 @@ bool tests_native_content_level_rungs();
 bool tests_native_content_level_precedence();
 bool tests_native_content_level_value_companion();
 
-// III. discipline: the overlay strength order
+// 3.  discipline: the overlay strength order
 bool tests_discipline_equivalent();
 bool tests_discipline_ordered();
 bool tests_discipline_incomparable();
 bool tests_discipline_non_container();
 
-// IV.  realization preorders
+// 4.  realization preorders
 bool tests_lifetime_relation();
 bool tests_lifetime_is_total();
 bool tests_iterability_bottom();
@@ -602,7 +603,7 @@ bool tests_iterability_mixed_kinds();
 bool tests_storage_relation();
 bool tests_storage_inert();
 
-// V.   the comparison profile
+// 5.  the comparison profile
 bool tests_profile_members();
 bool tests_profile_agrees_with_axes();
 bool tests_refinement_composition();
@@ -611,21 +612,21 @@ bool tests_realization_equal();
 bool tests_realization_comparable();
 bool tests_profile_value_companions();
 
-// VI.  the order-theoretic laws  (cross-cutting)
+// 6.  the order-theoretic laws  (cross-cutting)
 bool tests_law_reflexivity();
 bool tests_law_direction();
 bool tests_law_transitivity();
 bool tests_law_content_excluded();
 bool tests_axis_coupling();
 
-// VII. robustness  (cross-cutting)
+// 7.  robustness  (cross-cutting)
 bool tests_cvref_axes();
 bool tests_cvref_profile();
 bool tests_hostile_types();
 bool tests_incomplete_type();
 bool tests_trait_shape();
 
-// VIII. standard library
+// 8.  standard library
 bool tests_stdlib_content_rungs();
 bool tests_stdlib_sequences();
 bool tests_stdlib_associative();
@@ -786,7 +787,7 @@ container_comparison_traits_spec()
                       "(or equal) on the refinement: not incomparable",
                       &tests_realization_comparable },
                     { "tests_profile_value_companions",
-                      "The `_v` companions of section V",
+                      "The `_v` companions of section 5",
                       &tests_profile_value_companions },
                 }
             },

@@ -6,8 +6,16 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_append.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <array>    // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
+#include <deque>    // std::deque
+#include <list>     // std::list
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "write_only_container_tests.hpp"  // the suite's declarations
 

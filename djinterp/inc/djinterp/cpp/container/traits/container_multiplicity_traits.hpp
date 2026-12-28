@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -84,8 +84,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
                                         // D_VOID_T
-#include "../../meta/member_types.hpp"  // has_key_type (canonical member-type
-                                        // detection)
+#include "../../meta/member_types.hpp"  // has_key_type (member-type detection)
 #include "../../meta/multiplicity.hpp"  // DMultiplicityKind + bounds vocabulary
 
 

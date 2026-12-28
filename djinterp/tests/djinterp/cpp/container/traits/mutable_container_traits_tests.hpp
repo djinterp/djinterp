@@ -5,11 +5,11 @@
 * suite.  The suite is split one translation unit per section of the header
 * under test, so a section's tests sit next to nothing else:
 *
-*     _signals.cpp     I.   SFINAE mutator detection
-*     _umbrellas.cpp   II.  Capability umbrellas
-*     _grade.cpp       III. The mutability grade
-*     _access.cpp      IV.  The access dimension (the 2-D model)
-*     _aggregate.cpp   V.   Aggregate snapshot
+*     _signals.cpp     1.   SFINAE mutator detection
+*     _umbrellas.cpp   2.  Capability umbrellas
+*     _grade.cpp       3. The mutability grade
+*     _access.cpp      4.  The access dimension (the 2-D model)
+*     _aggregate.cpp   5.   Aggregate snapshot
 *
 *   THE PROBE FIXTURES:
 *   The std containers are the realism check; the `mc_*` probes below are the
@@ -40,29 +40,46 @@
 *                                          mutable_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ASSERTION PLUMBING
+    ------------------
+2.  COMMA-FREE ALIASES FOR THE std BATTERY
+    --------------------------------------
+3.  PROBE FIXTURES
+    --------------
+4.  TEST DECLARATIONS
+    -----------------
+    1.  SFINAE mutator detection            (..._tests_signals.cpp)
+    2.  Capability umbrellas                (..._tests_umbrellas.cpp)
+    3.  The mutability grade                (..._tests_grade.cpp)
+    4.  The access dimension                (..._tests_access.cpp)
+    5.  Aggregate snapshot                  (..._tests_aggregate.cpp)
+*/
 
 #ifndef DJINTERP_MUTABLE_CONTAINER_TRAITS_TESTS_
 #define DJINTERP_MUTABLE_CONTAINER_TRAITS_TESTS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>
-#include <deque>  // std::deque
-#include <forward_list>  // std::forward_list
+#include <array>             // std::array
+#include <cstddef>           // std::size_t
+#include <cstdio>            // std::printf
+#include <deque>             // std::deque
+#include <forward_list>      // std::forward_list
 #include <initializer_list>  // std::initializer_list
-#include <list>  // std::list
-#include <map>  // std::map, std::multimap
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <tuple>  // std::tuple
-#include <unordered_map>  // std::unordered_map
-#include <unordered_set>  // std::unordered_set
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <list>              // std::list
+#include <map>               // std::map, std::multimap
+#include <set>               // std::set, std::multiset
+#include <string>            // std::string
+#include <tuple>             // std::tuple
+#include <unordered_map>     // std::unordered_map
+#include <unordered_set>     // std::unordered_set
+#include <utility>           // std::pair
+#include <vector>            // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -97,9 +114,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-// ===========================================================================
-// I.   ASSERTION PLUMBING
-// ===========================================================================
+
+//==============================================================================
+// 1.  ASSERTION PLUMBING
+//==============================================================================
 
 // mc_check_failed
 //   function: reports one failed assertion and yields false, so a check reads
@@ -177,9 +195,10 @@ int mc_grade_predicate_count(
 #define D_MC_CV_REF_VALUE(TRAIT, TYPE, EXPECT)                                \
     D_MC_CV_REF_AGREE(TRAIT, TYPE, EXPECT)
 
-// ===========================================================================
-// II.  COMMA-FREE ALIASES FOR THE std BATTERY
-// ===========================================================================
+
+//==============================================================================
+// 2.  COMMA-FREE ALIASES FOR THE std BATTERY
+//==============================================================================
 //   Multi-argument template-ids cannot cross a macro boundary intact, so every
 // type the check macros touch gets a single-token spelling here.
 
@@ -215,9 +234,10 @@ using DMcIntArray    = int[4];
     using DMcSpanInt = std::span<int>;
 #endif
 
-// ===========================================================================
-// III. PROBE FIXTURES
-// ===========================================================================
+
+//==============================================================================
+// 3.  PROBE FIXTURES
+//==============================================================================
 
 // --- the two matrix probes (value_type dependency of every signal) ---
 
@@ -641,11 +661,13 @@ struct DMcElementAndElementConst
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// IV.  TEST DECLARATIONS
-// ===========================================================================
 
-// I.   SFINAE mutator detection            (..._tests_signals.cpp)
+//==============================================================================
+// 4.  TEST DECLARATIONS
+//==============================================================================
+
+// 4.1    SFINAE mutator detection            (..._tests_signals.cpp)
+//------------------------------------------------------------------------------
 bool tests_has_push_back_signal();
 bool tests_has_push_front_signal();
 bool tests_has_insert_signal();
@@ -658,7 +680,8 @@ bool tests_signal_value_type_dependency();
 bool tests_signal_cv_ref_invariance();
 bool tests_signal_value_companions();
 
-// II.  Capability umbrellas                (..._tests_umbrellas.cpp)
+// 4.2    Capability umbrellas                (..._tests_umbrellas.cpp)
+//------------------------------------------------------------------------------
 bool tests_is_element_mutable_container();
 bool tests_is_structurally_mutable_container();
 bool tests_is_mutable_container();
@@ -667,7 +690,8 @@ bool tests_umbrella_signal_composition();
 bool tests_umbrella_cv_ref_invariance();
 bool tests_umbrella_value_companions();
 
-// III. The mutability grade                (..._tests_grade.cpp)
+// 4.3    The mutability grade                (..._tests_grade.cpp)
+//------------------------------------------------------------------------------
 bool tests_mutability_enum();
 bool tests_mutability_name();
 bool tests_mutability_grade_predicates();
@@ -678,7 +702,8 @@ bool tests_mutability_grade_aliases();
 bool tests_mutability_of_umbrella_agreement();
 bool tests_mutability_of_cv_ref_invariance();
 
-// IV.  The access dimension                (..._tests_access.cpp)
+// 4.4    The access dimension                (..._tests_access.cpp)
+//------------------------------------------------------------------------------
 bool tests_access_internal_marks();
 bool tests_access_restriction_enum();
 bool tests_access_restriction_name();
@@ -689,7 +714,8 @@ bool tests_constrains_key();
 bool tests_access_restriction_cv_ref_invariance();
 bool tests_access_grade_orthogonality();
 
-// V.   Aggregate snapshot                  (..._tests_aggregate.cpp)
+// 4.5    Aggregate snapshot                  (..._tests_aggregate.cpp)
+//------------------------------------------------------------------------------
 bool tests_mutable_container_class_signals();
 bool tests_mutable_container_class_capabilities();
 bool tests_mutable_container_class_grade();

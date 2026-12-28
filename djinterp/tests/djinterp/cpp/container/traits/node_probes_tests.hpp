@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_probes_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #ifndef DJINTERP_TESTS_NODE_PROBES_TESTS_HPP
 #define DJINTERP_TESTS_NODE_PROBES_TESTS_HPP 1
@@ -28,9 +28,10 @@ NS_TESTING
 
 namespace np {
 
-// ===========================================================================
-// I.   The probe types
-// ===========================================================================
+
+//==============================================================================
+// 1.  The probe types
+//==============================================================================
 //   For each method a probe asks about, the same 35 shapes: the method
 // const, mutable, ref-qualified, static, deleted, private, protected,
 // templated, taking arguments, overloaded, inherited, ambiguous; a data
@@ -375,9 +376,10 @@ namespace fx_node_type {
 
 }  // np
 
-// ===========================================================================
-// II.  The answers
-// ===========================================================================
+
+//==============================================================================
+// 2.  The answers
+//==============================================================================
 //   A block of rows sets D_NP_PROBE (the probe), D_NP_FAMILY (the shapes
 // it is asked of) and D_NP_ARGS (the argument types after Type, with a
 // leading comma, or nothing).  Each answer asserts three things: the

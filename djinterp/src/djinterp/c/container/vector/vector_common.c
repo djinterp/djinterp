@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/vector/vector_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // corresponding header
 // std
@@ -20,7 +20,7 @@
 #include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
-#include "../container_internal.h"  // d_internal_container_put
+#include "../container_internal.h"                  // d_internal_container_put
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 

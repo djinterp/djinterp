@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [container]                              buffer_types_tests_bytes.cpp
 *
-*   The byte buffer: the same random calls on a buffer and on a std::vector, under
-* each growth policy and each cursor policy; its own bytes appended to it; and
-* values put into it and read back in order.
+*   The byte buffer: the same random calls on a buffer and on a std::vector,
+* under each growth policy and each cursor policy; its own bytes appended to it;
+* and values put into it and read back in order.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests_bytes.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std

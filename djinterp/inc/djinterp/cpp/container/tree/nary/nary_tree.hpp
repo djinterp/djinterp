@@ -127,7 +127,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -184,16 +184,13 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../../../djinterp.hpp"                      // framework root
-#include "../../../meta/hierarchical.hpp"             // the structure_category
-                                                      // opt-in tag
+#include "../../../meta/hierarchical.hpp"  // the structure_category opt-in tag
 #include "../../../functional/functional_common.hpp"  // is_predicate
 #include "../../container_options.hpp"                // DOptionsContainerBase,
                                                       // the axes
 #include "../tree_container.hpp"                      // DTreeContainer
-#include "./nary_tree_node.hpp"                       // THE node. No local
-                                                      // copy.
-#include "./nary_tree_iterator.hpp"                   // THE iterators. No local
-                                                      // copy.
+#include "./nary_tree_node.hpp"  // THE node. No local copy.
+#include "./nary_tree_iterator.hpp"  // THE iterators. No local copy.
 
 
 NS_DJINTERP

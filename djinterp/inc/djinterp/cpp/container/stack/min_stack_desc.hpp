@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/stack/min_stack_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../desc/desc_session.hpp"                     // DSessionView
 #include "../../../c/container/stack/min_stack_desc.h"     // the C binding
-#include "./min_stack_desc_grammar.hpp"                   // en::stack::*
+#include "./min_stack_desc_grammar.hpp"                    // en::stack::*
 
 
 NS_DJINTERP

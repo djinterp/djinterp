@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "runtime_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. The aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 3.  The aggregate snapshot
+//==============================================================================
 //   DRuntimeContainerClass restates the axis for one type in five members.
 // It introduces no new detection, so the tests here are about WIRING - that
 // each member is fed from the trait it claims to restate, and that no two

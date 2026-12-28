@@ -6,8 +6,15 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_observation.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <list>         // std::list
+#include <type_traits>  // std::is_same, std::is_assignable
+#include <vector>       // std::vector
 // djinterp
 #include "read_write_container_tests.hpp"  // the suite's declarations
 

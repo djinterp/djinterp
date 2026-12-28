@@ -16,9 +16,12 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_cursor_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::memset, std::memcpy, std::memcmp
 // djinterp
 #include "buffer_tests.hpp"  // the suite's declarations
 
@@ -354,7 +357,8 @@ bool tests_dual_cursor_policy()
             "the front (memmove)");
     }
 
-    // --- compact() shape 4: no consumption (read_pos == 0, but data present) ---
+    // --- compact() shape 4: no consumption (read_pos == 0, but data present)
+    // ---
     {
         char  data[16];
         state u = { 6, 0 };  // wrote 6 bytes; nothing consumed

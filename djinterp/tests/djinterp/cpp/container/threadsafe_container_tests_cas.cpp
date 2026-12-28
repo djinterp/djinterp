@@ -9,11 +9,12 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_cas.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
-#include <atomic>  // std::atomic
+#include <atomic>   // std::atomic
+#include <cstddef>  // std::size_t
 // djinterp
 #include "threadsafe_container_tests.hpp"  // the suite's declarations
 

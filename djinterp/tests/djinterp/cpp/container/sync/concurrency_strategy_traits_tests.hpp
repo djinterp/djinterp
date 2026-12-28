@@ -52,7 +52,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONCURRENCY_STRATEGY_TRAITS_TESTS_
@@ -64,9 +64,9 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>   // std::printf
 #include <cstddef>  // std::size_t
-#include <atomic>  // std::atomic
+#include <atomic>   // std::atomic
 
 
 // - (part 1) mode-gated includes ------------------------------------------
@@ -84,7 +84,7 @@
 #include "../../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"  // DHazardDomain
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"     // DModuleSpec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
 #endif
 
 // ensure the ::djinterp::test namespace name exists for the unconditional dt
@@ -256,18 +256,18 @@ using real_mhaz_t   = DMultiHazardDomain<2>;    // DHazardStrategyTag
 // One flat list, grouped by section; each banner names the .cpp that defines
 // the group.
 
-// I/II.  tags            (concurrency_strategy_traits_tests_tags.cpp)
+// I/2.  tags            (concurrency_strategy_traits_tests_tags.cpp)
 bool tests_tags_enum_values();
 bool tests_tags_has_strategy_tag();
 
-// III.   structural      (concurrency_strategy_traits_tests_structural.cpp)
+// 3.  structural      (concurrency_strategy_traits_tests_structural.cpp)
 bool tests_structural_locked_members();
 bool tests_structural_cow_members();
 bool tests_structural_rcu_members();
 bool tests_structural_atomic_members();
 bool tests_structural_hazard_member();
 
-// IV.    predicates      (concurrency_strategy_traits_tests_predicates.cpp)
+// 4.  predicates      (concurrency_strategy_traits_tests_predicates.cpp)
 bool tests_predicates_locked();
 bool tests_predicates_cow();
 bool tests_predicates_rcu();
@@ -275,20 +275,20 @@ bool tests_predicates_atomic();
 bool tests_predicates_hazard();
 bool tests_predicates_tag_precedence();
 
-// IV.b   aggregate       (concurrency_strategy_traits_tests_aggregate.cpp)
+// 4.2    aggregate       (concurrency_strategy_traits_tests_aggregate.cpp)
 bool tests_aggregate_synchronized();
 bool tests_aggregate_vacuous();
 bool tests_aggregate_concurrent();
 bool tests_aggregate_sequential();
 
-// V.     deduction       (concurrency_strategy_traits_tests_deduction.cpp)
+// 5.  deduction       (concurrency_strategy_traits_tests_deduction.cpp)
 bool tests_deduction_tagged();
 bool tests_deduction_structural();
 bool tests_deduction_hybrid();
 bool tests_deduction_tag_over_structure();
 bool tests_deduction_cvref();
 
-// VI.    signature       (concurrency_strategy_traits_tests_signature.cpp)
+// 6.  signature       (concurrency_strategy_traits_tests_signature.cpp)
 bool tests_signature_none_locked();
 bool tests_signature_cow_rcu();
 bool tests_signature_atomic_hazard();
@@ -296,7 +296,7 @@ bool tests_signature_hybrid();
 bool tests_signature_projections();
 bool tests_signature_shorthands();
 
-// VII. classification (concurrency_strategy_traits_tests_classification.cpp)
+// 7.  classification (concurrency_strategy_traits_tests_classification.cpp)
 bool tests_classification_strategy_fields();
 bool tests_classification_aggregate_fields();
 bool tests_classification_signature_fields();
@@ -336,7 +336,7 @@ dt::DModuleSpec concurrency_strategy_traits_spec()
             },
             dt::DBlockSpec{
                 "structural",
-                "the section-III structural member detectors, each on a type "
+                "the section-3 structural member detectors, each on a type "
                 "that has the member and one that does not",
                 {
                     { "tests_structural_locked_members",

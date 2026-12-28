@@ -12,13 +12,13 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_layout.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
-#include <type_traits>  // std::is_same
+#include <type_traits>                                    // std::is_same
 #include <djinterp/cpp/container/table/table_layout.hpp>  // table_layout.hpp
 
 
@@ -34,9 +34,9 @@ namespace
 // std
 // djinterp
 
-using single = DRegion<0, 0, 1, 1>;          // a singleton cell
-using wide   = DRegion<0, 1, 1, 3>;          // "coordinate" spanning x,y,z (1x3)
-using block  = DRegion<2, 0, 2, 2>;          // a 2x2 block
+using single = DRegion<0, 0, 1, 1>;  // a singleton cell
+using wide   = DRegion<0, 1, 1, 3>;  // "coordinate" spanning x,y,z (1x3)
+using block  = DRegion<2, 0, 2, 2>;  // a 2x2 block
 
 // anchor = min_lex R_C
 
@@ -56,13 +56,19 @@ using overlapping = DTableLayout<DRegion<0,0,2,2>, DRegion<1,1,2,2>>;
 using touching = DTableLayout<DRegion<0,0,1,2>, DRegion<0,2,1,2>>;
 
 // split a 1x3 into three 1x1s
-using good_split = DSplit<wide, DRegion<0,1,1,1>, DRegion<0,2,1,1>, DRegion<0,3,1,1>>;
+using good_split = DSplit<wide,
+                          DRegion<0,1,1,1>,
+                          DRegion<0,2,1,1>,
+                          DRegion<0,3,1,1>>;
 // a piece missing -> area short
 using short_split = DSplit<wide, DRegion<0,1,1,1>, DRegion<0,2,1,1>>;
 // overlapping pieces -> not a partition
 using overlap_split = DSplit<block, DRegion<2,0,2,1>, DRegion<2,0,2,2>>;
 // a piece outside the parent
-using outside_split = DSplit<wide, DRegion<0,1,1,1>, DRegion<0,2,1,1>, DRegion<5,5,1,1>>;
+using outside_split = DSplit<wide,
+                             DRegion<0,1,1,1>,
+                             DRegion<0,2,1,1>,
+                             DRegion<5,5,1,1>>;
 // 2x2 block split into two 1x2 halves
 using half_split = DSplit<block, DRegion<2,0,1,2>, DRegion<3,0,1,2>>;
 
@@ -233,7 +239,7 @@ tests_table_layout_runtime
 bool tests_table_layout_runtime()
 {
     // -----------------------------------------------------------------------
-    // VII. runtime layout: same vocabulary, value level
+    // 7.  runtime layout: same vocabulary, value level
     // -----------------------------------------------------------------------
     DRuntimeLayout L;
     D_TBL_CHECK(L.wears_no_merges());

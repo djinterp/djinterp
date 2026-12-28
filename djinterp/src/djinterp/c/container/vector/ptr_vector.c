@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/container/vector/ptr_vector.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/ptr_vector.h"  // corresponding header
 
@@ -1673,7 +1673,7 @@ d_ptr_vector_copy_to(
 
 
 //==============================================================================
-// 10.  ITERATION HELPERS
+// 10. ITERATION HELPERS
 //==============================================================================
 
 /*
@@ -1702,7 +1702,7 @@ d_ptr_vector_foreach(
 
 
 //==============================================================================
-// 11.  DESTRUCTOR FUNCTIONS
+// 11. DESTRUCTOR FUNCTIONS
 //==============================================================================
 
 /*

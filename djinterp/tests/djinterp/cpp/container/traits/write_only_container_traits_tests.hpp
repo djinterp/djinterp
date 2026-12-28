@@ -41,44 +41,38 @@
 *                                       write_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Capability-corner fixtures
-      --------------------------
-
-III.  Metadata fixtures (the exclusion that makes the corner reachable)
-      -----------------------------------------------------------------
-
-IV.   Overlay fixtures (the orthogonality pair)
-      -----------------------------------------
-
-V.    Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VI.   Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Capability-corner fixtures
+    --------------------------
+3.  Metadata fixtures (the exclusion that makes the corner reachable)
+    -----------------
+4.  Overlay fixtures (the orthogonality pair)
+    ----------------
+5.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+6.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
+#include <array>    // std::array
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
-#include <type_traits>
+#include <cstdio>   // std::printf
+#include <map>      // std::map
+#include <set>      // std::set
+#include <string>   // std::string
 #include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
@@ -102,7 +96,7 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // wo_check_failed
@@ -160,7 +154,7 @@ bool wo_check_failed(
     } while (0)
 
 // ===========================================================================
-// II.  CAPABILITY-CORNER FIXTURES
+// 2.  CAPABILITY-CORNER FIXTURES
 // ===========================================================================
 //   One carrier per capability, so the predicate can be shown to select
 // exactly one of the four rather than merely to fire somewhere.  Each mutator
@@ -318,7 +312,7 @@ struct DWoInert
 };
 
 // ===========================================================================
-// III. METADATA FIXTURES
+// 3.  METADATA FIXTURES
 // ===========================================================================
 //   The exclusion this corner depends on.  Value-free metadata reveals no
 // element value and so is not a read surface; these carriers isolate metadata
@@ -369,7 +363,7 @@ struct DWoSinkWithObserver
 };
 
 // ===========================================================================
-// IV.  OVERLAY FIXTURES
+// 4.  OVERLAY FIXTURES
 // ===========================================================================
 //   The orthogonality pair.  Both wrap the SAME fully mutable container and
 // differ only in what they forward, so any difference in capability is a
@@ -414,7 +408,7 @@ private:
 };
 
 // ===========================================================================
-// V.   STANDARD-LIBRARY CARRIERS
+// 5.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   None of these is write_only: every standard container exposes a const
 // observer alongside its mutators, so the whole standard set reads read_write.
@@ -430,10 +424,10 @@ using DWoPair   = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VI.  TEST DECLARATIONS
+// 6.  TEST DECLARATIONS
 // ===========================================================================
 
-// A. The predicate                (..._tests_predicate.cpp)
+// 1. The predicate                (..._tests_predicate.cpp)
 bool tests_is_write_only_container();
 bool tests_is_write_only_structural();
 bool tests_is_write_only_tagged();
@@ -441,7 +435,7 @@ bool tests_is_write_only_std_types();
 bool tests_is_write_only_cv_ref();
 bool tests_is_write_only_companions();
 
-// B. Delegation, metadata, lattice and orthogonality
+// 2. Delegation, metadata, lattice and orthogonality
 //                                 (..._tests_lattice.cpp)
 bool tests_write_only_delegates();
 bool tests_write_only_metadata_exclusion();

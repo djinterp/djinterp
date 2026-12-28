@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/text_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -83,23 +83,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>  // std::min
-#include <cstdarg>    // va_list, va_start, va_copy, va_end
-#include <cstddef>    // std::size_t, std::ptrdiff_t
-#include <cstdio>     // std::vsnprintf
-#include <cstdlib>    // std::abort
-#include <cstring>    // std::memcpy, std::strlen, std::memset
+#include <algorithm>   // std::min
+#include <cstdarg>     // va_list, va_start, va_copy, va_end
+#include <cstddef>     // std::size_t, std::ptrdiff_t
+#include <cstdio>      // std::vsnprintf
+#include <cstdlib>     // std::abort
+#include <cstring>     // std::memcpy, std::strlen, std::memset
 #include <functional>  // std::hash
-#include <iterator>   // std::reverse_iterator
-#include <limits>     // std::numeric_limits
-#include <new>        // std::nothrow
-#include <ostream>    // std::ostream
-#include <stdexcept>  // std::out_of_range
-#include <string>     // std::string
+#include <iterator>    // std::reverse_iterator
+#include <limits>      // std::numeric_limits
+#include <new>         // std::nothrow
+#include <ostream>     // std::ostream
+#include <stdexcept>   // std::out_of_range
+#include <string>      // std::string
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"        // framework root
 #include "../container_failure.hpp"  // container_fail_alloc
-#include "buffer.hpp"          // DBufferBase, DDefaultGrowthPolicy
+#include "buffer.hpp"                // DBufferBase, DDefaultGrowthPolicy
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
@@ -1199,7 +1199,8 @@ make_fixed_text_buffer(
 // anything a std::string_view is made from, in either order.
 
 // operator==
-//   function: whether two buffers, or a buffer and a string, hold the same text.
+//   function: whether two buffers, or a buffer and a string, hold the same
+// text.
 template<typename GrowthA,
          typename CursorA,
          typename GrowthB,
@@ -1310,8 +1311,8 @@ operator!=(
 }
 
 // operator<, operator>, operator<=, operator>=
-//   function: the order of two buffers' texts, by the values of their characters.
-// Against a string, compare() gives it.
+//   function: the order of two buffers' texts, by the values of their
+// characters. Against a string, compare() gives it.
 template<typename GrowthA,
          typename CursorA,
          typename GrowthB,

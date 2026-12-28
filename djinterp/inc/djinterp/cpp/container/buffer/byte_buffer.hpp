@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/byte_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -127,12 +127,12 @@ TABLE OF CONTENTS
 #include <string_view>  // std::string_view, its comparison and hash
 #include <type_traits>  // std::enable_if, std::enable_if_t
 // djinterp
-#include "../../djinterp.hpp"       // framework root
-#include "../../binary/encode.hpp"  // DByte, DByteString, encode_into,
-                                    // DEncodeLengthType
-#include "../../binary/decode.hpp"  // DByteReader, DDecodeResult, decode<T>
+#include "../../djinterp.hpp"        // framework root
+#include "../../binary/encode.hpp"   // DByte, DByteString, encode_into,
+                                     // DEncodeLengthType
+#include "../../binary/decode.hpp"   // DByteReader, DDecodeResult, decode<T>
 #include "../container_failure.hpp"  // container_fail_alloc
-#include "./buffer.hpp"             // DDefaultGrowthPolicy, DBufferBase
+#include "./buffer.hpp"              // DDefaultGrowthPolicy, DBufferBase
 
 // the library's feature macros come with the framework root
 #if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                         \
