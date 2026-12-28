@@ -34,6 +34,12 @@
 * by the linker, as any unreferenced object is: put registered tests in the
 * executable, or link the library whole.
 *
+*   D_TEST_BESIDE writes a test beside the code it tests, in a production
+* source. It registers in a build that defines D_TESTING (D_CFG_TEST_BESIDE
+* says when), and elsewhere its body is still checked by the compiler but
+* never built, so a release build needs DTest's headers and not its library.
+* D_CFG_TEST_ENABLED 0 does the same to every D_TEST.
+*
 * HOW TO USE
 * ----------
 *     #define D_TEST_MODULE strings
@@ -62,6 +68,9 @@
 *   D_CFG_TEST_REGISTER, in modules/test/config/c/cfg_test_suite.h: how a
 * test registers itself: 0 not at all, 1 by section, 2 by constructor, 3 (the
 * default) by section where the toolchain has one, else by constructor.
+* D_CFG_TEST_ENABLED: 1, the default, builds registered tests; 0 checks
+* their bodies and builds none. D_CFG_TEST_BESIDE: when D_TEST_BESIDE
+* registers: 0 never, 1 (the default) under D_TESTING, 2 always.
 *
 *
 * requires:  C99   <--> C23, or
@@ -93,8 +102,10 @@ TABLE OF CONTENTS
     ------
     1.  D_TEST
     2.  D_TEST_TIMEOUT
-    3.  D_TEST_RUN_REGISTERED
-    4.  D_TEST_MAIN
+    3.  D_TEST_BESIDE
+    4.  D_TEST_BESIDE_TIMEOUT
+    5.  D_TEST_RUN_REGISTERED
+    6.  D_TEST_MAIN
 */
 
 #ifndef DJINTERP_C_TEST_REGISTER_H
@@ -546,24 +557,87 @@ D_EXTERN_C_END
     D_INTERNAL_TEST_ENTER(_block, _name)                                       \
     static bool D_INTERNAL_TEST_ID(case, _block, _name)(void)
 
+// D_INTERNAL_TEST_DEFINE_UNUSED
+//   macro: a test that is not built: the head of a function whose body the
+// compiler checks and, being inline and never called, does not emit; no
+// record, no entry, and nothing of DTest's library called.
+#define D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, _timeout_ms) \
+    D_INTERNAL_TEST_MAYBE_UNUSED                                               \
+    D_STATIC_INLINE bool D_INTERNAL_TEST_ID(unused, _block, _name)(void)
+
+// D_INTERNAL_TEST_BESIDE_ON
+//   constant: 1 where D_TEST_BESIDE registers, as D_CFG_TEST_BESIDE says,
+// in a build of registered tests.
+#if ( (D_INTERNAL_TEST_SUITE_ENABLED)                     &&                   \
+      ( (D_INTERNAL_TEST_SUITE_BESIDE == 2) ||                                 \
+        ( (D_INTERNAL_TEST_SUITE_BESIDE == 1) &&                               \
+          defined(D_TESTING) ) ) )
+    #if ( (D_INTERNAL_TEST_SUITE_BESIDE == 1) &&                               \
+          ((D_TESTING + 0) == 0) )
+        #define D_INTERNAL_TEST_BESIDE_ON  0
+    #else
+        #define D_INTERNAL_TEST_BESIDE_ON  1
+    #endif  // D_TESTING's value
+#else
+    #define D_INTERNAL_TEST_BESIDE_ON  0
+#endif  // D_INTERNAL_TEST_BESIDE_ON
+
 // 4.1    D_TEST
 //------------------------------------------------------------------------------
 // D_TEST
 //   macro: defines a test, block/name in the file's module, and registers
 // it; the test's body, a bool (void)'s, follows. _block and _name are
-// identifiers; _descriptor says what the test verifies.
-#define D_TEST(_block, _name, _descriptor)                                     \
-    D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u)
+// identifiers; _descriptor says what the test verifies. With
+// D_CFG_TEST_ENABLED 0 the body is checked and not built.
+#if D_INTERNAL_TEST_SUITE_ENABLED
+    #define D_TEST(_block, _name, _descriptor)                                 \
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u)
+#else
+    #define D_TEST(_block, _name, _descriptor)                                 \
+        D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
+#endif  // D_INTERNAL_TEST_SUITE_ENABLED
 
 // 4.2    D_TEST_TIMEOUT
 //------------------------------------------------------------------------------
 // D_TEST_TIMEOUT
 //   macro: D_TEST with the test's own time limit, in milliseconds, as
 // D_TEST_CASE_TIMEOUT gives a row's.
-#define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)                \
-    D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms))
+#if D_INTERNAL_TEST_SUITE_ENABLED
+    #define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)            \
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms))
+#else
+    #define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)            \
+        D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
+#endif  // D_INTERNAL_TEST_SUITE_ENABLED
 
-// 4.3    D_TEST_RUN_REGISTERED
+// 4.3    D_TEST_BESIDE
+//------------------------------------------------------------------------------
+// D_TEST_BESIDE
+//   macro: D_TEST for a test beside the code it tests, in a production
+// source: it registers where D_CFG_TEST_BESIDE says, by default in a build
+// that defines D_TESTING, and elsewhere its body is checked and not built,
+// so a release build needs DTest's headers and not its library.
+#if D_INTERNAL_TEST_BESIDE_ON
+    #define D_TEST_BESIDE(_block, _name, _descriptor)                          \
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, 0u)
+#else
+    #define D_TEST_BESIDE(_block, _name, _descriptor)                          \
+        D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
+#endif  // D_INTERNAL_TEST_BESIDE_ON
+
+// 4.4    D_TEST_BESIDE_TIMEOUT
+//------------------------------------------------------------------------------
+// D_TEST_BESIDE_TIMEOUT
+//   macro: D_TEST_BESIDE with the test's own time limit, in milliseconds.
+#if D_INTERNAL_TEST_BESIDE_ON
+    #define D_TEST_BESIDE_TIMEOUT(_block, _name, _descriptor, _timeout_ms)     \
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms))
+#else
+    #define D_TEST_BESIDE_TIMEOUT(_block, _name, _descriptor, _timeout_ms)     \
+        D_INTERNAL_TEST_DEFINE_UNUSED(_block, _name, _descriptor, 0u)
+#endif  // D_INTERNAL_TEST_BESIDE_ON
+
+// 4.5    D_TEST_RUN_REGISTERED
 //------------------------------------------------------------------------------
 // D_TEST_RUN_REGISTERED
 //   macro: runs every registered test (d_test_run_registered), the section
@@ -574,7 +648,7 @@ D_EXTERN_C_END
                           D_INTERNAL_TEST_SECTION_BEGIN,                       \
                           D_INTERNAL_TEST_SECTION_END)
 
-// 4.4    D_TEST_MAIN
+// 4.6    D_TEST_MAIN
 //------------------------------------------------------------------------------
 // D_TEST_MAIN
 //   macro: a main that runs every registered test, at file scope.

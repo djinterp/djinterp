@@ -2881,6 +2881,35 @@ time in either mode. A comma inside template arguments needs no
 parentheses.</p>
 <pre><code>D_TEST_STATIC_REQUIRE(sizeof(struct header) == 16);
 D_TEST_STATIC_REQUIRE(std::is_trivially_copyable&lt;header&gt;::value);</code></pre>
+<h3 id="1217-tests-beside-the-code">12.17 Tests beside the code</h3>
+<p><code>D_TEST_BESIDE(block, name, "what it verifies")</code> writes a
+registered test beside the code it tests, in a production source, as
+<code>D_TEST</code> writes one in a test file. It registers where
+<code>D_CFG_TEST_BESIDE</code> says: 0 never, 1 (the default) in a build
+that defines <code>D_TESTING</code> to a value other than 0, as every
+djinterp test build does, and 2 always. Elsewhere its body is still
+checked by the compiler, so it cannot rot, but it is an inline function
+nothing calls: nothing is registered, nothing is emitted, and a release
+build needs DTest's headers and not its library.
+<code>D_TEST_BESIDE_TIMEOUT</code> gives it a time limit.
+<code>D_CFG_TEST_ENABLED</code> 0 does the same to every
+<code>D_TEST</code> in a unit, for a build that keeps test files but
+builds none of them.</p>
+<pre><code>int
+twice(int _value)
+{
+    return 2 * _value;
+}
+
+D_TEST_BESIDE(twice, doubles, &quot;twice doubles a number&quot;)
+{
+    D_TEST_REQUIRE_EQ_INT(twice(21), 42);
+
+    return true;
+}</code></pre>
+<p>A library's tests run where a test build of the library is linked
+whole into a program of registered tests (12.13): a test in a static
+library that nothing else reaches is left out by the linker.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -3065,7 +3094,10 @@ Added 2027-01-01 (12.15), by the owner's word of 2026-12-23:
 <code>D_CFG_TEST_POLL_MS</code>.
 Added 2027-01-01 (12.16), by the same word: <code>test_static.h</code>'s
 <code>D_TEST_STATIC_REQUIRE</code>, <code>_EXPECT</code> and
-<code>_CHECK</code>, and <code>D_CFG_TEST_STATIC_DEFER</code>.</p>
+<code>_CHECK</code>, and <code>D_CFG_TEST_STATIC_DEFER</code>.
+Added 2027-01-01 (12.17), by the owner's ruling of 2026-12-23:
+<code>D_TEST_BESIDE</code> and <code>D_TEST_BESIDE_TIMEOUT</code>,
+<code>D_CFG_TEST_BESIDE</code> and <code>D_CFG_TEST_ENABLED</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>

@@ -467,6 +467,34 @@
     #error "D_CFG_TEST_VALUE_WIDTH must be 0 (whole) or 12 to 65535"
 #endif
 
+// D_CFG_TEST_ENABLED
+//   brief: whether registered tests are built (test_register.h). Default
+// 1; 0 makes every D_TEST and D_TEST_BESIDE a function whose body the
+// compiler checks and never emits, with nothing registered and nothing of
+// DTest's library called: a release build of code with tests beside it.
+#ifndef D_CFG_TEST_ENABLED
+    #define D_CFG_TEST_ENABLED 1
+#endif  // D_CFG_TEST_ENABLED
+
+#if ( (D_CFG_NORM(D_CFG_TEST_ENABLED) < 0) ||                                 \
+      (D_CFG_NORM(D_CFG_TEST_ENABLED) > 1) )
+    #error "D_CFG_TEST_ENABLED must be 0 (none built) or 1 (built)"
+#endif
+
+// D_CFG_TEST_BESIDE
+//   brief: when D_TEST_BESIDE, a test beside the code it tests, registers
+// (test_register.h): 0 never; 1, the default, where the build defines
+// D_TESTING to a value other than 0; 2 always. Where it does not, its body
+// is checked and never emitted, as D_CFG_TEST_ENABLED 0 makes it.
+#ifndef D_CFG_TEST_BESIDE
+    #define D_CFG_TEST_BESIDE 1
+#endif  // D_CFG_TEST_BESIDE
+
+#if ( (D_CFG_NORM(D_CFG_TEST_BESIDE) < 0) ||                                  \
+      (D_CFG_NORM(D_CFG_TEST_BESIDE) > 2) )
+    #error "D_CFG_TEST_BESIDE must be 0 (never), 1 (under D_TESTING) or 2"
+#endif
+
 // D_CFG_TEST_STATIC_DEFER
 //   brief: when a false D_TEST_STATIC_REQUIRE fails (test_static.h): 0, the
 // default, stops the build there; 1 fails the check as the test runs.
@@ -640,6 +668,14 @@
 //   brief: the resolved value width; 0 for a value whole.
 #define D_INTERNAL_TEST_SUITE_VALUE_WIDTH                                      \
     D_CFG_NORM(D_CFG_TEST_VALUE_WIDTH)
+
+// D_INTERNAL_TEST_SUITE_ENABLED
+//   brief: the resolved switch for registered tests.
+#define D_INTERNAL_TEST_SUITE_ENABLED         D_CFG_NORM(D_CFG_TEST_ENABLED)
+
+// D_INTERNAL_TEST_SUITE_BESIDE
+//   brief: the resolved rule for tests beside the code.
+#define D_INTERNAL_TEST_SUITE_BESIDE          D_CFG_NORM(D_CFG_TEST_BESIDE)
 
 // D_INTERNAL_TEST_SUITE_STATIC_DEFER
 //   brief: the resolved deferral of static checks.
