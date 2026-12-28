@@ -144,6 +144,16 @@ jobs:
           python3 -I scripts/ci/check_one_program.py
           --flag=-fno-exceptions c++98 c++11 c++17 c++20
 
+      #   macOS and the BSDs have LLVM's C++ library, and Linux GCC's, which
+      # every build here links: what LLVM's lacks shows in no other step
+      - name: every header with LLVM's C++ library
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libc++-18-dev libc++abi-18-dev
+          python3 -I scripts/ci/check_one_program.py --cxx clang++-18 \
+              --flag=-stdlib=libc++ c++98 c++11 c++17 c++20 c++23
+
       - name: single hyphens in prose
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         run: python3 -I scripts/ci/check_hyphens.py
