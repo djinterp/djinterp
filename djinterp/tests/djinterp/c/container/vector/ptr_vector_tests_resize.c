@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_resize.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // djinterp
@@ -92,15 +92,16 @@ d_tests_ptr_vector_resize(
                                      &g_resize_test_values[4]);
     if (vec)
     {
+        const bool resized = d_container_ok(d_ptr_vector_resize(vec, 2));
+        const bool kept    =
+            ( resized                                         &&
+              (vec->count == 2)                               &&
+              (vec->elements[0] == &g_resize_test_values[0])  &&
+              (vec->elements[1] == &g_resize_test_values[1]) );
+
         result &= D_TEST_CHECK_MSG(_suite,
                                    "resize_smaller",
-                                   ( (d_container_ok(d_ptr_vector_resize(vec,
-                                                                         2))) &&
-                                     (vec->count == 2) &&
-                                     (vec->elements[0] ==
-                                      &g_resize_test_values[0]) &&
-                                     (vec->elements[1] ==
-                                      &g_resize_test_values[1]) ),
+                                   kept,
                                    "Resize smaller should truncate");
 
         d_ptr_vector_free(vec);
