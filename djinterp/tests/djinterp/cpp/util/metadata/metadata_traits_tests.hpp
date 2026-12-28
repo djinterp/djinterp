@@ -22,7 +22,7 @@
 * function, nested type alias.  Two properties of that design carry most of
 * the risk, and both are pinned below.
 *
-*   First, all six expression probes go through `const _Type&`.  A member
+*   First, all six expression probes go through `const Type&`.  A member
 * function that is not const-qualified is therefore NOT detected, even though
 * it exists and is spelled correctly.  DMdNonconstMethod is the fixture for
 * that, and it is the difference between "the name is present" and "the name
@@ -59,7 +59,7 @@
 * path:      /tests/djinterp/cpp/util/metadata/metadata_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -85,10 +85,10 @@ V.    spec provider         (metadata_traits_spec)
 #define DJINTERP_TESTS_METADATA_TRAITS_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <type_traits>
+#include <cstdio>       // std::printf
+#include <type_traits>  // std::false_type, std::true_type
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"              // the module under test
 #include "djinterp/modules/test/cpp/test_traits.hpp"    // hostile type zoo, quantifiers
@@ -296,42 +296,42 @@ struct DMdAllNames
 // ===========================================================================
 
 // mt_extracts_metadata
-//   trait: whether `metadata_t<_Type>` is a well-formed type.  The module
+//   trait: whether `metadata_t<Type>` is a well-formed type.  The module
 // documents extraction as ill-formed when no shape is present; this asks
 // that question without tripping the error, so a test can state the negative
 // case rather than only demonstrating the positive one.
-template<typename _Type,
+template<typename Type,
          typename = void>
 struct mt_extracts_metadata : std::false_type
 {};
 
-template<typename _Type>
-struct mt_extracts_metadata<_Type, D_VOID_T<metadata_t<_Type>>>
+template<typename Type>
+struct mt_extracts_metadata<Type, D_VOID_T<metadata_t<Type>>>
     : std::true_type
 {};
 
 // mt_extracts_metadata_type
-//   trait: as above, for `metadata_type_t<_Type>`.
-template<typename _Type,
+//   trait: as above, for `metadata_type_t<Type>`.
+template<typename Type,
          typename = void>
 struct mt_extracts_metadata_type : std::false_type
 {};
 
-template<typename _Type>
-struct mt_extracts_metadata_type<_Type, D_VOID_T<metadata_type_t<_Type>>>
+template<typename Type>
+struct mt_extracts_metadata_type<Type, D_VOID_T<metadata_type_t<Type>>>
     : std::true_type
 {};
 
 // mt_extracts_container_type
-//   trait: as above, for `metadata_container_type_t<_Type>`.
-template<typename _Type,
+//   trait: as above, for `metadata_container_type_t<Type>`.
+template<typename Type,
          typename = void>
 struct mt_extracts_container_type : std::false_type
 {};
 
-template<typename _Type>
-struct mt_extracts_container_type<_Type,
-    D_VOID_T<metadata_container_type_t<_Type>>>
+template<typename Type>
+struct mt_extracts_container_type<Type,
+    D_VOID_T<metadata_container_type_t<Type>>>
     : std::true_type
 {};
 

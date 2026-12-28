@@ -17,18 +17,18 @@
 *   The three nested-alias concepts must clean their argument, as their trait
 * counterparts already do:
 *     concept has_metadata_nested_type =
-*         requires { typename clean_t<_Type>::metadata; };
+*         requires { typename clean_t<Type>::metadata; };
 * and likewise for metadata_type and metadata_container_type.  As shipped
-* they name into `_Type` directly.  Cv-qualifiers are ignored inside a
+* they name into `Type` directly.  Cv-qualifiers are ignored inside a
 * nested-name-specifier, so const and volatile forms behave correctly by
 * accident, but a REFERENCE type cannot be named through at all - so
 * has_metadata_nested_type<T&> is false where the trait of the same name is
 * true.  The expression-based shapes are unaffected, since both
-* implementations bind `const _Type&` and reference collapsing absorbs the
+* implementations bind `const Type&` and reference collapsing absorbs the
 * qualifier for them; the divergence is confined to the alias shape.
 *
 *   This is reachable rather than theoretical: a forwarding-reference
-* template deduces _Type as T& for any lvalue argument, so a function
+* template deduces Type as T& for any lvalue argument, so a function
 * constrained on has_metadata would silently reject lvalues of a type that
 * declares its protocol as a nested alias, while the trait-based spelling of
 * the same constraint accepted them.  The agreement block's qualified test
@@ -76,7 +76,7 @@
 * path:      /tests/djinterp/cpp/util/metadata/metadata_concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -102,10 +102,10 @@ V.    spec provider         (metadata_concepts_spec)
 #define DJINTERP_TESTS_METADATA_CONCEPTS_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <type_traits>
+#include <cstdio>       // std::printf
+#include <type_traits>  // std::false_type, std::true_type
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/util/metadata/metadata_concepts.hpp"            // the module under test
 #include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"              // the traits it must agree with
@@ -145,18 +145,18 @@ namespace dt = ::djinterp::test;
 
 // D_MC_AGREES
 //   macro: states that the concept and the trait of the SAME name give the
-// same answer for _Type.  The name is written once and read out of both
+// same answer for _type.  The name is written once and read out of both
 // namespaces, so the two sides cannot drift apart in the test itself the way
 // they could if each were spelled separately.
-#define D_MC_AGREES(_name, _Type)                                             \
+#define D_MC_AGREES(_name, _type)                                             \
     do                                                                        \
     {                                                                         \
-        if ((::djinterp::concepts::_name<_Type>)                              \
-                != (::djinterp::_name<_Type>::value))                         \
+        if ((::djinterp::concepts::_name<_type>)                              \
+                != (::djinterp::_name<_type>::value))                         \
         {                                                                     \
             std::printf("    check failed: concepts::%s<%s>"                  \
                         " == %s<%s>::value\n    at: %s:%d\n",                 \
-                        #_name, #_Type, #_name, #_Type,                       \
+                        #_name, #_type, #_name, #_type,                       \
                         __FILE__, __LINE__);                                  \
             return false;                                                     \
         }                                                                     \
@@ -231,7 +231,7 @@ struct DMcCallableMember
 
 // DMcNonconstMethod
 //   fixture: `metadata()` present but not const-qualified, so the
-// requires-expressions - which all bind `const _Type&` - reject it.
+// requires-expressions - which all bind `const Type&` - reject it.
 struct DMcNonconstMethod
 {
     DMcPayload metadata()
@@ -315,19 +315,19 @@ struct DMcAllNames
 // if the atomic concept subsumes the disjunction; without subsumption both
 // candidates are viable and the call is ambiguous, so this failing to
 // compile IS the negative result.
-template<::djinterp::concepts::has_metadata _Type>
+template<::djinterp::concepts::has_metadata Type>
 constexpr
 int mc_pick(
-    const _Type&
+    const Type&
 )
 {
     return 1;
 }
 
-template<::djinterp::concepts::has_metadata_data_member _Type>
+template<::djinterp::concepts::has_metadata_data_member Type>
 constexpr
 int mc_pick(
-    const _Type&
+    const Type&
 )
 {
     return 2;
@@ -336,27 +336,27 @@ int mc_pick(
 // mc_accepts
 //   function: constrained on the unifying concept alone, so a fixture can be
 // checked for admissibility without the ordering question above.
-template<::djinterp::concepts::has_metadata _Type>
+template<::djinterp::concepts::has_metadata Type>
 constexpr
 int mc_accepts(
-    const _Type&
+    const Type&
 )
 {
     return 7;
 }
 
 // mc_is_admissible
-//   trait: whether mc_accepts may be called with a _Type.  States the
+//   trait: whether mc_accepts may be called with a Type.  States the
 // negative case - that a non-conforming type is REJECTED - as an assertion
 // rather than as a compile error nobody can observe.
-template<typename _Type,
+template<typename Type,
          typename = void>
 struct mc_is_admissible : std::false_type
 {};
 
-template<typename _Type>
-struct mc_is_admissible<_Type,
-    D_VOID_T<decltype(mc_accepts(std::declval<const _Type&>()))>>
+template<typename Type>
+struct mc_is_admissible<Type,
+    D_VOID_T<decltype(mc_accepts(std::declval<const Type&>()))>>
     : std::true_type
 {};
 
