@@ -8,15 +8,18 @@
 * has to remember either; d_file_dup_fd keeps its copy from a child the same
 * way. Each call is one platform call behind a per-platform helper; on Windows
 * the path goes in the build's text, UTF-16 where it reads paths as UTF-8
-* (file_common.h, 6.6). On the ISO C backend there are no descriptors, and
-* every function here is a stub that reports ENOSYS.
+* (file_common.h, 6.6). A file opened there only to append goes past the CRT,
+* whose append is a move to the end and then a write: CreateFile gives a handle
+* that may append and not write, and the system puts its writes at the end. On
+* the ISO C backend there are no descriptors, and every function here is a stub
+* that reports ENOSYS.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/filesys/file_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"  // corresponding header
 // std
@@ -30,6 +33,8 @@
 #include "../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intptr_t
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     // posix
     #include <fcntl.h>      // open, fcntl, O_CLOEXEC, F_DUPFD_CLOEXEC
@@ -38,11 +43,14 @@
 #endif  // D_CFG_FILE_HAS_POSIX
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
     // djinterp
+    #include "../../../../inc/djinterp/env/os/env_windows.h"  // D_ENV_WIN_IS_MINGW
     #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
     // windows
-    #include <fcntl.h>    // _O_BINARY, _O_NOINHERIT, _O_U8TEXT
-    #include <io.h>       // _open, _wopen, _get_osfhandle, _dup, _close
-    #include <windows.h>  // GetFileType, SetHandleInformation, GetConsoleMode
+    #include <fcntl.h>     // _O_BINARY, _O_NOINHERIT, _O_APPEND, _O_U8TEXT
+    #include <io.h>        // _open, _wopen, _open_osfhandle, _dup, _close
+    #include <stdlib.h>    // _get_fmode, _fmode
+    #include <sys/stat.h>  // _S_IWRITE
+    #include <windows.h>   // CreateFileW, DuplicateHandle, GetFileType
 #endif  // D_CFG_FILE_HAS_WIN32
 
 
@@ -160,13 +168,53 @@ d_internal_desc_mode(
 #define D_INTERNAL_DESC_TEXT_MODES                                             \
     (_O_TEXT | _O_WTEXT | _O_U16TEXT | _O_U8TEXT)
 
+// D_INTERNAL_DESC_MARKED_MODES
+//   constant: the text modes whose open reads the file's byte order mark: the
+// wide and UTF-8 ones.
+#define D_INTERNAL_DESC_MARKED_MODES (_O_WTEXT | _O_U16TEXT | _O_U8TEXT)
+
+// D_INTERNAL_DESC_APPENDER
+//   constant: the rights of a handle that only appends. Without the right to
+// write, FILE_WRITE_DATA, a file's handle has every write put at the end by
+// the system, in one operation with the write.
+#define D_INTERNAL_DESC_APPENDER                                               \
+    (FILE_APPEND_DATA | FILE_READ_ATTRIBUTES | SYNCHRONIZE)
+
+// D_INTERNAL_DESC_SHARE
+//   constant: what others may do with a file that is open here to append:
+// read it, write it, and rename or delete it, as on POSIX.
+#define D_INTERNAL_DESC_SHARE                                                  \
+    (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+
+// D_INTERNAL_DESC_DEVICE_MAX
+//   constant: room for a device's name in the form GetFullPathName gives it,
+// "\\\\.\\NUL" or "\\\\.\\CONOUT$", and its terminator.
+#define D_INTERNAL_DESC_DEVICE_MAX 16
+
 // D_INTERNAL_DESC_OPEN_CALL
 //   macro: the CRT's _open, in the form the build's path text takes
-// (file_common.h, 6.6): _wopen where Windows is handed UTF-16.
+// (file_common.h, 6.6): _wopen where Windows is handed UTF-16. The two below
+// are likewise.
 #if (D_INTERNAL_FILE_WIDE == 1)
     #define D_INTERNAL_DESC_OPEN_CALL _wopen
 #else
     #define D_INTERNAL_DESC_OPEN_CALL _open
+#endif  // D_INTERNAL_FILE_WIDE == 1
+
+// D_INTERNAL_DESC_CREATE_FILE
+//   macro: CreateFileW, or CreateFileA.
+#if (D_INTERNAL_FILE_WIDE == 1)
+    #define D_INTERNAL_DESC_CREATE_FILE CreateFileW
+#else
+    #define D_INTERNAL_DESC_CREATE_FILE CreateFileA
+#endif  // D_INTERNAL_FILE_WIDE == 1
+
+// D_INTERNAL_DESC_FULL_PATH
+//   macro: GetFullPathNameW, or GetFullPathNameA.
+#if (D_INTERNAL_FILE_WIDE == 1)
+    #define D_INTERNAL_DESC_FULL_PATH GetFullPathNameW
+#else
+    #define D_INTERNAL_DESC_FULL_PATH GetFullPathNameA
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
 /**
@@ -205,6 +253,356 @@ d_internal_desc_flags(
 }
 
 /**
+ * @brief Says whether an open asks to append and to do nothing else, which the
+ *        system does itself.
+ *
+ * @param[in] _flags  the open flags, the build's policy applied.
+ * @return nonzero for _O_WRONLY with _O_APPEND.
+ *
+ * One that reads as well keeps the CRT's append: a move to the end before each
+ * write. So does one in a wide or UTF-8 text mode, whose open reads the file's
+ * byte order mark.
+ */
+static
+int
+d_internal_desc_only_appends(
+    int _flags
+)
+{
+    return ( ((_flags & (_O_RDONLY | _O_WRONLY | _O_RDWR)) == _O_WRONLY)  &&
+             ((_flags & _O_APPEND) != 0)                                  &&
+             ((_flags & D_INTERNAL_DESC_MARKED_MODES) == 0) );
+}
+
+/**
+ * @brief Says whether a character separates a path's components.
+ *
+ * @param[in] _c  the character.
+ * @return nonzero for either of Windows' separators.
+ */
+static
+int
+d_internal_desc_is_sep(
+    dj_internal_file_nchar_t _c
+)
+{
+    return ( (_c == '\\') ||
+             (_c == '/') );
+}
+
+/**
+ * @brief Says whether a path that starts with two separators names a device or
+ *        a pipe.
+ *
+ * @param[in] _path  the path, in the build's text; must not be `NULL`.
+ * @return nonzero for \\.\name, and for \\host\pipe\name, whose host is a
+ *         machine, or "." or "?" for this one; 0 for a share's file.
+ */
+static
+int
+d_internal_desc_is_rooted_device(
+    const dj_internal_file_nchar_t* _path
+)
+{
+    const char* const pipe = "pipe";
+    size_t            at   = 2;
+
+    // the first component: a machine, "." or "?"
+    while ( (_path[at] != 0) &&
+            (!d_internal_desc_is_sep(_path[at])) )
+    {
+        at++;
+    }
+
+    // this machine's devices, its pipes among them
+    if ( (at == 3) &&
+         (_path[2] == '.') )
+    {
+        return 1;
+    }
+
+    // the second, letter by letter: "pipe" in either case
+    for (size_t idx = 0; idx < 4; ++idx)
+    {
+        // too short, or another name
+        if ( (_path[at] == 0) ||
+             ((_path[at + 1 + idx] | 0x20) != pipe[idx]) )
+        {
+            return 0;
+        }
+    }
+
+    return d_internal_desc_is_sep(_path[at + 5]);
+}
+
+/**
+ * @brief Says whether a path names a device or a pipe rather than a file.
+ *
+ * @param[in] _path  the path, in the build's text; must not be `NULL`.
+ * @return nonzero for a device or a pipe.
+ *
+ * Neither has an end to append at, a console is opened only to read or to
+ * write, and a pipe takes the right to append for the right to make another of
+ * its instances. Windows itself says which short names are devices - NUL, CON
+ * or COM1, in any directory - by the form GetFullPathName gives them, \\.\NUL.
+ */
+static
+int
+d_internal_desc_is_device(
+    const dj_internal_file_nchar_t* _path
+)
+{
+    dj_internal_file_nchar_t full[D_INTERNAL_DESC_DEVICE_MAX] = {0};
+
+    // a share, a device or a pipe says so itself
+    if ( (d_internal_desc_is_sep(_path[0])) &&
+         (d_internal_desc_is_sep(_path[1])) )
+    {
+        return d_internal_desc_is_rooted_device(_path);
+    }
+
+    const DWORD length = D_INTERNAL_DESC_FULL_PATH(_path,
+                                                   D_INTERNAL_DESC_DEVICE_MAX,
+                                                   full,
+                                                   NULL);
+
+    // no device's name is as long as the room, nor as short as its prefix
+    return ( (length > 4)                                  &&
+             (length < (DWORD)D_INTERNAL_DESC_DEVICE_MAX)  &&
+             (full[0] == '\\')                             &&
+             (full[1] == '\\')                             &&
+             (full[2] == '.')                              &&
+             (full[3] == '\\') );
+}
+
+/**
+ * @brief Which file an open with these flags makes, finds or empties, as
+ *        CreateFile names it.
+ *
+ * @param[in] _flags  the open flags.
+ * @return the disposition, as the CRT's own open reads the flags: _O_EXCL
+ *         means nothing without _O_CREAT.
+ */
+static
+DWORD
+d_internal_desc_disposition(
+    int _flags
+)
+{
+    const int creates   = ((_flags & _O_CREAT) != 0);
+    const int truncates = ((_flags & _O_TRUNC) != 0);
+
+    // it has to be new
+    if ( (creates) &&
+         ((_flags & _O_EXCL) != 0) )
+    {
+        return CREATE_NEW;
+    }
+
+    // or it may be there, and be emptied
+    if (creates)
+    {
+        return (truncates) ? CREATE_ALWAYS : OPEN_ALWAYS;
+    }
+
+    return (truncates) ? TRUNCATE_EXISTING : OPEN_EXISTING;
+}
+
+/**
+ * @brief The attributes and hints an open with these flags gives CreateFile.
+ *
+ * @param[in] _flags  the open flags.
+ * @param[in] _mode   the creation mode.
+ * @return the attributes, as the CRT's own open reads the flags and the mode,
+ *         but for its umask: a file created without _S_IWRITE is read-only.
+ *
+ * The CRT's umask, which could make it so too, is not asked: it can be read
+ * only by setting it, and another thread's open would meet what was set.
+ */
+static
+DWORD
+d_internal_desc_attributes(
+    int _flags,
+    int _mode
+)
+{
+    const int   creates = ((_flags & _O_CREAT) != 0);
+    const DWORD access  = ( (creates) &&
+                            ((_mode & _S_IWRITE) == 0) )
+                        ? FILE_ATTRIBUTE_READONLY
+                        : FILE_ATTRIBUTE_NORMAL;
+    const DWORD life    =
+        (((_flags & _O_SHORT_LIVED) != 0) ? FILE_ATTRIBUTE_TEMPORARY : 0) |
+        (((_flags & _O_TEMPORARY) != 0) ? FILE_FLAG_DELETE_ON_CLOSE : 0);
+    const DWORD order   =
+        ((_flags & _O_SEQUENTIAL) != 0) ? FILE_FLAG_SEQUENTIAL_SCAN
+      : ((_flags & _O_RANDOM) != 0)     ? FILE_FLAG_RANDOM_ACCESS
+                                        : 0;
+
+    return access | life | order;
+}
+
+#if (D_ENV_WIN_IS_MINGW)
+
+/**
+ * @brief The translation the CRT gives an open whose flags name none.
+ *
+ * @return _O_BINARY, or anything else for text: _fmode itself, since the older
+ *         of the two runtimes MinGW links has no _get_fmode.
+ */
+static
+int
+d_internal_desc_translation(void)
+{
+    return _fmode;
+}
+
+#else
+
+/**
+ * @brief The translation the CRT gives an open whose flags name none.
+ *
+ * @return _O_BINARY, or anything else for text.
+ */
+static
+int
+d_internal_desc_translation(void)
+{
+    int result = _O_TEXT;
+
+    (void)_get_fmode(&result);
+
+    return result;
+}
+
+#endif  // D_ENV_WIN_IS_MINGW
+
+/**
+ * @brief The flags a descriptor made on a handle keeps of an open's.
+ *
+ * @param[in] _flags  the open flags.
+ * @return _O_NOINHERIT where it is there, and _O_TEXT for a text mode: the one
+ *         the flags name or, where they name none, the CRT's default.
+ *
+ * _O_APPEND is not among them. With it the CRT would move to the end before
+ * each write, which the system does for this handle.
+ */
+static
+int
+d_internal_desc_kept_flags(
+    int _flags
+)
+{
+    const int kept = _flags & (_O_NOINHERIT | _O_TEXT);
+
+    // a translation is named, or the CRT's own is none
+    if ( ((_flags & (_O_BINARY | _O_TEXT)) != 0)  ||
+         (d_internal_desc_translation() == _O_BINARY) )
+    {
+        return kept;
+    }
+
+    return kept | _O_TEXT;
+}
+
+/**
+ * @brief Gives a handle the rights of one that only appends.
+ *
+ * @param[in] _handle    the handle, which is closed; must be open.
+ * @param[in] _inherits  whether a child process inherits the new one.
+ * @return the handle to use, or `INVALID_HANDLE_VALUE`, GetLastError() saying
+ *         why.
+ */
+static
+HANDLE
+d_internal_desc_to_appender(
+    HANDLE _handle,
+    BOOL   _inherits
+)
+{
+    HANDLE result = INVALID_HANDLE_VALUE;
+
+    return (DuplicateHandle(GetCurrentProcess(),
+                            _handle,
+                            GetCurrentProcess(),
+                            &result,
+                            D_INTERNAL_DESC_APPENDER,
+                            _inherits,
+                            DUPLICATE_CLOSE_SOURCE)) ? result
+                                                     : INVALID_HANDLE_VALUE;
+}
+
+/**
+ * @brief Opens a file only to append, on a handle that may do nothing else.
+ *
+ * @param[in] _path   the path, in the build's text; must not be `NULL`.
+ * @param[in] _flags  the open flags, the build's policy applied.
+ * @param[in] _mode   the creation mode, read where the flags may create.
+ * @return the descriptor, or -1 with `errno` set.
+ *
+ * The CRT appends by moving to the end and then writing, and another process
+ * can write in between. A handle with FILE_APPEND_DATA and not
+ * FILE_WRITE_DATA has the system do both in one, whatever its file pointer
+ * says. Only TRUNCATE_EXISTING takes the right to write, which the handle
+ * gives up again once the file is empty.
+ */
+static
+int
+d_internal_desc_open_append(
+    const dj_internal_file_nchar_t* _path,
+    int                             _flags,
+    int                             _mode
+)
+{
+    const DWORD disposition = d_internal_desc_disposition(_flags);
+    const int   truncates   = (disposition == TRUNCATE_EXISTING);
+    const DWORD rights      = (truncates) ? GENERIC_WRITE
+                                          : D_INTERNAL_DESC_APPENDER;
+    const BOOL  inherits    = ((_flags & _O_NOINHERIT) == 0) ? TRUE : FALSE;
+
+    SECURITY_ATTRIBUTES security = { sizeof(security), NULL, inherits };
+    HANDLE              handle   =
+        D_INTERNAL_DESC_CREATE_FILE(_path,
+                                    rights,
+                                    D_INTERNAL_DESC_SHARE,
+                                    &security,
+                                    disposition,
+                                    d_internal_desc_attributes(_flags,
+                                                               _mode),
+                                    NULL);
+
+    // emptied: the right to write goes again
+    if ( (truncates) &&
+         (handle != INVALID_HANDLE_VALUE) )
+    {
+        handle = d_internal_desc_to_appender(handle,
+                                             inherits);
+    }
+
+    // Windows has said why
+    if (handle == INVALID_HANDLE_VALUE)
+    {
+        const int code = d_internal_file_errno_win32(GetLastError());
+
+        D_INTERNAL_FILE_SET_ERR(code);
+        (void)code;
+
+        return -1;
+    }
+
+    const int result = _open_osfhandle((intptr_t)handle,
+                                       d_internal_desc_kept_flags(_flags));
+
+    // the CRT has no descriptor left, and has set errno
+    if (result < 0)
+    {
+        (void)CloseHandle(handle);
+    }
+
+    return result;
+}
+
+/**
  * @brief Opens a descriptor with the platform's call.
  *
  * @param[in] _path   the path, NUL-terminated; must not be `NULL`.
@@ -212,8 +610,9 @@ d_internal_desc_flags(
  * @param[in] _mode   the creation mode, read where the flags may create.
  * @return the descriptor, or -1 with `errno` set.
  *
- * The CRT's _open, or _wopen, which take the mode as an int, given the path in
- * the build's text (d_internal_file_to_native): a path that will not convert
+ * The CRT's _open, or _wopen, which take the mode as an int, or, for a file
+ * opened only to append, d_internal_desc_open_append. Either is given the path
+ * in the build's text (d_internal_file_to_native): a path that will not convert
  * fails here, with its reason in errno.
  */
 static
@@ -235,9 +634,14 @@ d_internal_desc_open(
         return -1;
     }
 
-    const int result = D_INTERNAL_DESC_OPEN_CALL(path,
-                                                 _flags,
-                                                 _mode);
+    const int appends = ( (d_internal_desc_only_appends(_flags)) &&
+                          (!d_internal_desc_is_device(path)) );
+    const int result  = (appends) ? d_internal_desc_open_append(path,
+                                                                _flags,
+                                                                _mode)
+                                  : D_INTERNAL_DESC_OPEN_CALL(path,
+                                                              _flags,
+                                                              _mode);
 
     d_internal_file_native_release(&held);
 

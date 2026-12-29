@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/filesys/file_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -86,6 +86,14 @@ D_EXTERN_C_BEGIN
  *          on Windows it is binary unless `_flags` names a text mode.
  * @note    With D_CFG_FILE_WIDE_PATHS, `_path` is UTF-8 on Windows as
  *          everywhere, and one that is not fails with EILSEQ.
+ * @note    With O_WRONLY and O_APPEND the system puts each write at the end
+ *          of the file, in one operation with the move there, on Windows as
+ *          on POSIX, and others can rename or remove the file meanwhile. A
+ *          Windows descriptor opened so does nothing else: truncating or
+ *          locking the file through it fails with EACCES, and the CRT's umask
+ *          does not apply to a file it creates. One opened O_RDWR | O_APPEND
+ *          there can do both, but moves to the end and then writes, so
+ *          processes that share a file that way take its lock first.
  * @warning Pass the creation mode whenever `_flags` contains O_CREAT, or
  *          Linux's O_TMPFILE. A mode of 0 is taken for a forgotten argument
  *          and replaced with D_CFG_FILE_DESC_CREATE_MODE.

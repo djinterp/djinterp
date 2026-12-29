@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_fault.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -556,7 +556,7 @@ d_internal_tests_fault_streams(
     (void)d_io_fault_set(&hook);
 
     d_test_suite_test(_suite, "a stream opens asking by its path, followed");
-    stream = d_file_open_stream(path, "w+");
+    stream = d_file_open_stream(path, "w+b");
     D_FS_CHECK(_suite, stream != NULL);
     D_FS_CHECK(_suite, rec.last_op == D_IO_OP_OPEN);
     D_FS_CHECK(_suite, rec.opened_stream == stream);

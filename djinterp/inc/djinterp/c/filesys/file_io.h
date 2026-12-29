@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/filesys/file_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -360,10 +360,11 @@ d_file_write_all(
 /**
  * @brief Appends a buffer to a file, creating it if it does not exist.
  *
- * @note On POSIX the move to the end and the write are one operation, so two
- *       processes appending to one file interleave records rather than
- *       overwrite each other. Atomic replacement does not apply. A file this
- *       creates gets D_CFG_FILE_WRITE_CREATE_MODE, under the umask, and
+ * @note The move to the end and the write are one operation, on Windows as on
+ *       POSIX (d_file_open), so two processes appending to one local file
+ *       interleave records rather than overwrite each other. Atomic
+ *       replacement does not apply. A file this creates gets
+ *       D_CFG_FILE_WRITE_CREATE_MODE, on POSIX under the umask, and
  *       D_CFG_FILE_WRITE_SYNC syncs as for d_file_write_all.
  *
  * @param[in] _path  the file to append to.

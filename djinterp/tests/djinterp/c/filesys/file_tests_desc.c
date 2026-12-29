@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -316,6 +316,7 @@ void d_fs_tests_desc(
     d_internal_tests_fs_desc_dup(_suite);
     d_internal_tests_fs_desc_dup2(_suite);
     d_internal_tests_fs_desc_close(_suite);
+    d_fs_tests_append(_suite);
 #endif
 
     return;

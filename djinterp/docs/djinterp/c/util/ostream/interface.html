@@ -393,11 +393,11 @@ the program does.</li>
 <li>A build whose file layer has no descriptors (the ISO C one) appends
 through stdio, and promises nothing.</li>
 </ul></li>
-<li><strong>On Windows,</strong> the guarantee needs the file layer's
-<code>d_file_open</code> to open <code>O_APPEND</code> with
-<code>FILE_APPEND_DATA</code> alone. Until it does, Windows appends as
-the C runtime does: it moves to the end, then writes, and another
-process can come between the two.</li>
+<li><strong>On Windows</strong> it is the file layer's
+<code>d_file_open</code> that opens the file so: the C runtime's own
+append moves to the end and then writes, and another process can come
+between the two. The file can be renamed or deleted while the stream has
+it open, as on POSIX.</li>
 <li>A file opened to append is created, when it doesn't exist, with
 <code>D_CFG_FILE_WRITE_CREATE_MODE</code> (0644 under the umask), as
 every file the file layer writes.</li>

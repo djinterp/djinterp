@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_FILE_TESTS_H_
@@ -165,6 +165,11 @@ void d_fs_tests_open(
 
 // III.  Descriptors     - open / fileno / dup / dup2 / close (file_desc)
 void d_fs_tests_desc(
+    struct dj_test_suite* _suite
+);
+
+// III.f Appending       - open, only to append (file_desc); a block of III.
+void d_fs_tests_append(
     struct dj_test_suite* _suite
 );
 
