@@ -13,6 +13,16 @@
 *   The trees part, if they do, at the first node of that walk with more
 * than one family: every node before it has one way to be derived, and that
 * node has two.
+*   A binarized forest is read as it is. An intermediate node is walked as
+* part of the node above it, its children in its run's place, and is never a
+* match; a node's ways to be derived are its families' and, where it has one,
+* the intermediate nodes' along that family's run, so the walk meets the
+* node where the trees part at the same place in either form. A node's
+* families come in an order that rises child by child, by each child's end
+* (glr.c's seal), and k-best's ties go by it, so without a hook, whose
+* values split nodes of one span, the best derivation is the same in either
+* form. In a cyclic forest, which family was made before its node depends
+* on the form, and so may the tree.
 *
 *
 * requires:  C99 <--> C23
@@ -499,6 +509,48 @@ d_internal_grow(
 }
 
 /**
+ * @brief Whether a node can be derived more than one way of its own: it has
+ *        two or more families, or its one family is a binarized production's
+ *        and an intermediate node along that family's run has two or more.
+ *
+ * @param[in] _forest  the forest.
+ * @param[in] _node    the node.
+ * @return 1 if it can; 0 if it has one way to be derived, or none.
+ */
+static int
+d_internal_ambiguous(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _node
+)
+{
+    uint32_t node = _node;
+
+    // down the run's intermediate nodes while each has one family
+    while (_forest->nodes[node].family_count == 1u)
+    {
+        const uint32_t family = _forest->nodes[node].first_family;
+        const uint32_t count  = _forest->families[family].child_count;
+        const uint32_t last   = (count > 0u)
+                                ? d_parsegen_forest_child(_forest,
+                                                          family,
+                                                          count - 1u)
+                                : D_INTERNAL_READER_NONE;
+
+        // a run with no intermediate node left is derived one way
+        if ( (last == D_INTERNAL_READER_NONE)                           ||
+             ((_forest->nodes[last].flags &
+               D_PARSEGEN_FOREST_INTERMEDIATE) == 0u)                  )
+        {
+            return 0;
+        }
+
+        node = last;
+    }
+
+    return (_forest->nodes[node].family_count > 1u) ? 1 : 0;
+}
+
+/**
  * @brief The family a node's derivation takes, and its children's ranks:
  *        k-best's, or in a cyclic forest the first family whose children all
  *        came before it.
@@ -666,19 +718,24 @@ d_internal_push(
         return -1;
     }
 
-    // the first node with more than one family marks the input ambiguous
-    if ( (n->family_count > 1u) &&
-         (_walk->split == D_INTERNAL_READER_NONE) )
+    // the first node derived more than one way marks the input ambiguous;
+    // an intermediate node's ways are its node's, found from there
+    if ( (_walk->split == D_INTERNAL_READER_NONE)             &&
+         ((n->flags & D_PARSEGEN_FOREST_INTERMEDIATE) == 0u)  &&
+         (d_internal_ambiguous(_walk->forest,
+                               _node) != 0)                   )
     {
         _walk->split       = _node;
         _walk->split_start = start;
         _walk->split_end   = end;
     }
 
-    // a node of a reported rule, other than the top, is a match
-    if ( (n->symbol < _walk->reader->tables->symbol_count)  &&
-         (_walk->reader->report[n->symbol])                 &&
-         ((n->flags & D_PARSEGEN_FOREST_TOP) == 0u)         )
+    // a node of a reported rule, other than the top, is a match; an
+    // intermediate node's symbol is a production, and it is never one
+    if ( ((n->flags & (D_PARSEGEN_FOREST_TOP |
+                       D_PARSEGEN_FOREST_INTERMEDIATE)) == 0u)  &&
+         (n->symbol < _walk->reader->tables->symbol_count)      &&
+         (_walk->reader->report[n->symbol])                     )
     {
         // room for one more match, and for its last child
         if ( ( (_walk->count == _walk->capacity)                         &&
@@ -978,32 +1035,16 @@ d_parsegen_abnf_parse(
         return -1;
     }
 
-    const char* const                bytes = (const char*)_bytes;
-    struct dj_parsegen_parse_options whole;
+    const char* const bytes = (const char*)_bytes;
 
     memset(_result,
            0,
            sizeof(*_result));
 
-    // the caller's options, or none
-    if (_options != NULL)
-    {
-        whole = *_options;
-    }
-    else
-    {
-        memset(&whole,
-               0,
-               sizeof(whole));
-    }
-
-    // the reading walks whole families: every production is kept whole
-    whole.binarize_from = D_PARSEGEN_BINARIZE_NEVER;
-
     if (d_parsegen_parse_bytes(_reader->tables,
                                _bytes,
                                _length,
-                               &whole,
+                               _options,
                                _arena,
                                &_result->forest,
                                NULL) != 0)

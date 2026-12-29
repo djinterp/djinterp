@@ -248,15 +248,16 @@ range of configuration and sensible defaults, and a warning wherever a
 value is permitted but extreme. "Configuration", below, is that design.
 Its default, ruled at 13:31 (58, A), is <code>never</code>: the forest
 there is now, at every layer, until desc and the ABNF reader read whole
-runs through <code>d_parsegen_forest_runs</code> or the binary view. Where
-accuracy and
+runs through <code>d_parsegen_forest_runs</code> or the binary view. The
+ABNF reader reads the binary view from the third window on; desc's reader
+still walks whole families. Where accuracy and
 speed pull apart, accuracy comes first: every setting here changes the
 forest's form and the parse's cost, never which derivations it holds.
 The first window after v0.9.0 built the walk and the forest, the slider in
 the build and in a parse's options, the cap on partial reductions, and
 <code>d_parsegen_forest_runs</code> ("What landed", below); the second, a
-hooked parse's walk. <code>PATHS</code> and the run layer come in later
-windows.</p>
+hooked parse's walk; the third, the ABNF reader's reading of a binarized
+forest. <code>PATHS</code> and the run layer come in later windows.</p>
 
 <h2>What the parse costs now</h2>
 
@@ -383,9 +384,9 @@ the caps, below.</p>
   the binarized walk and forest. At 0 the parser is the one there is now,
   smaller, and a request to binarize is served by whole productions with a
   warning, since the derivations are the same.</li>
-  <li><code>D_CFG_PARSEGEN_GLR_PATHS</code>, 0 or 1, default 1, once
-  parsegen's own readers read whole runs, since without the whole walk they
-  would be handed binarized forests: compiles the whole-path walk and its
+  <li><code>D_CFG_PARSEGEN_GLR_PATHS</code>, 0 or 1, default 1, once desc's
+  reader reads a binarized forest as the ABNF reader does, since without the
+  whole walk it would be handed one: compiles the whole-path walk and its
   memo. At 0 every production of three or more
   symbols is binarized, whatever is asked, with a warning when a row or an
   option asks for <code>never</code> or a number; the smallest parser for a
@@ -591,16 +592,16 @@ harness; then evaluation and <code>d_parsegen_forest_runs</code>; then the
 hook's keying; then the djin and the warning for the new cap. The warnings
 for the caps there are now landed on 12-31. The first window brought
 evaluation, <code>d_parsegen_forest_runs</code> and the new cap's warning
-forward with the table; the second window brought the hook's keying.
-<code>PATHS</code> follows parsegen's readers reading whole runs; then the
-djin.</li>
+forward with the table; the second window brought the hook's keying; the
+third, the ABNF reader's reading of a binarized forest. The djin comes
+next; <code>PATHS</code> follows desc's reader reading one too.</li>
 <li>Measured on desc's grammars and the corpus, a later default, if the
 owner wants one other than the one ruled.</li>
 </ol>
 
 <h2>What landed</h2>
 
-<p>The first window after v0.9.0 (revised 2026.12.31):</p>
+<p>The first window after v0.9.0:</p>
 
 <ul>
 <li><code>glr.c</code>: the binarized walk. A reduction by a binarized
@@ -626,7 +627,8 @@ copies; the corpus's most at one position is 722.</li>
 <li><code>forest.c</code>: <code>d_parsegen_forest_runs</code>; a caller's
 semiring weighs an intermediate node's families one.</li>
 <li><code>abnf_reader.c</code>: the ABNF reader reads whole families, so it
-parses with every production whole, whatever is asked.</li>
+parses with every production whole, whatever is asked, until the third
+window.</li>
 <li>Five sections of the general suite, and the matrix's three builds.</li>
 </ul>
 
@@ -651,7 +653,7 @@ that builds tables, of 126,558 conflicts, parses its forty inputs in 0.37
 seconds at <code>all</code>, from 2.6 whole, and its forests hold 351,456
 families, from 3,143,979.</p>
 
-<p>The second window (revised 2026.12.31):</p>
+<p>The second window:</p>
 
 <ul>
 <li><code>glr.c</code>: a hooked parse binarized. An intermediate node is
@@ -675,6 +677,35 @@ is offered no run more often at <code>all</code>; at 4, on one input, a
 whole production's walks repeated more. The corpus's slowest grammar parses
 its forty inputs hooked in 4.3 seconds at <code>all</code>, from 29.9
 whole.</p>
+
+<p>The third window:</p>
+
+<ul>
+<li><code>abnf_reader.c</code>: the ABNF reader reads a binarized forest as
+it is, and parses at the setting its options or the build ask for. An
+intermediate node is walked as part of the node above it, and is never a
+match. A node is derived more than one way where it has two families, or
+an intermediate node along its one family's run has, so the reading finds
+where an ambiguous input's readings part at the same node in either form.
+A node's families are sealed rising child by child, by each child's end,
+and k-best's ties go by that order, so without a hook the best derivation
+is the same in either form.</li>
+<li>A seventh section, <code>parsegen_general_binarized_reader</code>: a URI
+spec and five others read at <code>all</code>, at 4 and at
+<code>auto</code> as whole.</li>
+</ul>
+
+<p>On the corpus, 364 grammars, a hundred inputs each (a third random
+bytes, two thirds sentences generated from the tables, up to 32 bytes),
+read with and without <code>D_PARSEGEN_ABNF_BEST</code> at 3, 4 and
+<code>auto</code> against every production whole: every reading of a
+forest that is not cyclic is the same, matches and all, except where the
+whole parse stops at a cap and the binarized one does not, on 13 grammars.
+Where the forest is cyclic, on 275 grammars, the status, span, line and
+column are the same, and the tree differs on 5,140 inputs: in a cyclic
+forest the reader takes each node's first family made before it, and the
+two forms make their nodes in different orders. Decision 65 asks whether
+to make that choice a property of the derivations.</p>
 
 <h2>As ruled</h2>
 

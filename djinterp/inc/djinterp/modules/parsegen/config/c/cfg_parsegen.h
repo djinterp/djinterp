@@ -201,9 +201,9 @@ TABLE OF CONTENTS
 //   brief: the binarize slider's default, which a parse whose options leave
 // it 0 runs with: 1 to 4,294,967,295, or one of the names above. Default
 // D_PARSEGEN_BINARIZE_NEVER, the forest there was before the slider, until
-// parsegen's own readers read whole runs through d_parsegen_forest_runs. 0
-// stops the build with an error, as it is the options' "unset"; so does a
-// value other than never where D_CFG_PARSEGEN_GLR_BINARIZED is 0.
+// desc's reader reads a binarized forest as the ABNF reader does. 0 stops
+// the build with an error, as it is the options' "unset"; so does a value
+// other than never where D_CFG_PARSEGEN_GLR_BINARIZED is 0.
 #ifndef D_CFG_PARSEGEN_GLR_BINARIZE_FROM
 #   define D_CFG_PARSEGEN_GLR_BINARIZE_FROM     D_PARSEGEN_BINARIZE_NEVER
 #endif  // D_CFG_PARSEGEN_GLR_BINARIZE_FROM

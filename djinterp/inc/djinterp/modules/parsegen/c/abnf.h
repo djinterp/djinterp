@@ -371,10 +371,16 @@ d_parsegen_abnf_reader_build(
  * @param[in]     _length   its length.
  * @param[in]     _flags    D_PARSEGEN_ABNF_BEST, or 0.
  * @param[in]     _options  the parse's caps; may be NULL for the defaults. A
- *                          hook in them runs as with any parse. The reader
- *                          reads whole families, so it parses with every
- *                          production kept whole, whatever their
- *                          binarize_from or the build's slider says.
+ *                          hook in them runs as with any parse, and their
+ *                          binarize_from, or the build's slider, is the
+ *                          parse's: the reading walks a binarized forest's
+ *                          intermediate nodes as part of the nodes above
+ *                          them, so its status, and where an ambiguous
+ *                          input's readings part, are the same at every
+ *                          setting; so, without a hook, is the tree of an
+ *                          input with finitely many readings. Where an
+ *                          input has infinitely many, the tree
+ *                          D_PARSEGEN_ABNF_BEST reads may differ.
  * @param[in,out] _arena    where the reading lives.
  * @param[out]    _result   receives the reading.
  * @param[in,out] _diag     receives a failure to match, an ambiguity unless
