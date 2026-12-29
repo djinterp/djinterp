@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/tree/file/file_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/container/tree/file/file_tree.h"  // corresponding header
 // std
@@ -2583,28 +2583,36 @@ d_file_tree_node_path(
     // build path from root to node
     const char sep[2] = { _tree->separator, '\0' };
 
+    bool whole = true;  // no part of the path is missing
+
     // walk stack in reverse (root first), skipping the root itself
-    for (size_t i = stack_size; i > 0; i--)
+    for (size_t i = stack_size; ( (whole) &&
+                                  (i > 0) ); i--)
     {
-        if (stack[i - 1] == _tree->root)
+        const struct dj_file_tree_node* const node = stack[i - 1];
+
+        if (node == _tree->root)
         {
             continue;
         }
 
-        if (!d_string_is_empty(result))
-        {
-            d_string_append_cstr(result,
-                                 sep);
-        }
-
-        if (stack[i - 1]->name)
-        {
-            d_string_append(result,
-                            stack[i - 1]->name);
-        }
+        whole = ( ( (d_string_is_empty(result))      ||
+                    (d_string_append_cstr(result,
+                                          sep)) )    &&
+                  ( (node->name == NULL)             ||
+                    (d_string_append(result,
+                                     node->name)) ) );
     }
 
     free((void*)stack);
+
+    // a path that lacks a name is another file's
+    if (!whole)
+    {
+        d_string_free(result);
+
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
 
     *_out = result;
 
