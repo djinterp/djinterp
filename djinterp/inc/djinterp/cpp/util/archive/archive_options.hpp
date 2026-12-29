@@ -117,51 +117,56 @@ NS_DJINTERP
 // zip_method
 //   type: the kernel's dj_zip_method, with its constants below.
 typedef enum dj_zip_method zip_method;
-D_STATIC const zip_method zip_method_store   = D_ZIP_METHOD_STORE;
-D_STATIC const zip_method zip_method_deflate = D_ZIP_METHOD_DEFLATE;
-D_STATIC const zip_method zip_method_bzip2   = D_ZIP_METHOD_BZIP2;
-D_STATIC const zip_method zip_method_lzma    = D_ZIP_METHOD_LZMA;
-D_STATIC const zip_method zip_method_zstd    = D_ZIP_METHOD_ZSTD;
-D_STATIC const zip_method zip_method_xz      = D_ZIP_METHOD_XZ;
+D_CONSTEXPR_INLINE_VAR zip_method zip_method_store   = D_ZIP_METHOD_STORE;
+D_CONSTEXPR_INLINE_VAR zip_method zip_method_deflate = D_ZIP_METHOD_DEFLATE;
+D_CONSTEXPR_INLINE_VAR zip_method zip_method_bzip2   = D_ZIP_METHOD_BZIP2;
+D_CONSTEXPR_INLINE_VAR zip_method zip_method_lzma    = D_ZIP_METHOD_LZMA;
+D_CONSTEXPR_INLINE_VAR zip_method zip_method_zstd    = D_ZIP_METHOD_ZSTD;
+D_CONSTEXPR_INLINE_VAR zip_method zip_method_xz      = D_ZIP_METHOD_XZ;
 
 // zip_encryption
 //   type: the kernel's dj_zip_encryption, with its constants below.
 typedef enum dj_zip_encryption zip_encryption;
-D_STATIC const zip_encryption zip_encryption_none    = D_ZIP_ENCRYPTION_NONE;
-D_STATIC const zip_encryption zip_encryption_legacy  = D_ZIP_ENCRYPTION_LEGACY;
-D_STATIC const zip_encryption zip_encryption_aes_128 = D_ZIP_ENCRYPTION_AES_128;
-D_STATIC const zip_encryption zip_encryption_aes_192 = D_ZIP_ENCRYPTION_AES_192;
-D_STATIC const zip_encryption zip_encryption_aes_256 = D_ZIP_ENCRYPTION_AES_256;
+D_CONSTEXPR_INLINE_VAR zip_encryption zip_encryption_none    =
+    D_ZIP_ENCRYPTION_NONE;
+D_CONSTEXPR_INLINE_VAR zip_encryption zip_encryption_legacy  =
+    D_ZIP_ENCRYPTION_LEGACY;
+D_CONSTEXPR_INLINE_VAR zip_encryption zip_encryption_aes_128 =
+    D_ZIP_ENCRYPTION_AES_128;
+D_CONSTEXPR_INLINE_VAR zip_encryption zip_encryption_aes_192 =
+    D_ZIP_ENCRYPTION_AES_192;
+D_CONSTEXPR_INLINE_VAR zip_encryption zip_encryption_aes_256 =
+    D_ZIP_ENCRYPTION_AES_256;
 
 // tar_format
 //   type: the kernel's dj_tar_format, with its constants below.
 typedef enum dj_tar_format tar_format;
-D_STATIC const tar_format tar_format_ustar = D_TAR_FORMAT_USTAR;
-D_STATIC const tar_format tar_format_gnu   = D_TAR_FORMAT_GNU;
-D_STATIC const tar_format tar_format_pax   = D_TAR_FORMAT_PAX;
-D_STATIC const tar_format tar_format_v7    = D_TAR_FORMAT_V7;
+D_CONSTEXPR_INLINE_VAR tar_format tar_format_ustar = D_TAR_FORMAT_USTAR;
+D_CONSTEXPR_INLINE_VAR tar_format tar_format_gnu   = D_TAR_FORMAT_GNU;
+D_CONSTEXPR_INLINE_VAR tar_format tar_format_pax   = D_TAR_FORMAT_PAX;
+D_CONSTEXPR_INLINE_VAR tar_format tar_format_v7    = D_TAR_FORMAT_V7;
 
 // sevenzip_method
 //   type: the kernel's dj_sevenzip_method, with its constants below.
 typedef enum dj_sevenzip_method sevenzip_method;
-D_STATIC const sevenzip_method sevenzip_method_lzma2   =
+D_CONSTEXPR_INLINE_VAR sevenzip_method sevenzip_method_lzma2   =
     D_SEVENZIP_METHOD_LZMA2;
-D_STATIC const sevenzip_method sevenzip_method_lzma    =
+D_CONSTEXPR_INLINE_VAR sevenzip_method sevenzip_method_lzma    =
     D_SEVENZIP_METHOD_LZMA;
-D_STATIC const sevenzip_method sevenzip_method_bzip2   =
+D_CONSTEXPR_INLINE_VAR sevenzip_method sevenzip_method_bzip2   =
     D_SEVENZIP_METHOD_BZIP2;
-D_STATIC const sevenzip_method sevenzip_method_deflate =
+D_CONSTEXPR_INLINE_VAR sevenzip_method sevenzip_method_deflate =
     D_SEVENZIP_METHOD_DEFLATE;
-D_STATIC const sevenzip_method sevenzip_method_zstd    =
+D_CONSTEXPR_INLINE_VAR sevenzip_method sevenzip_method_zstd    =
     D_SEVENZIP_METHOD_ZSTD;
-D_STATIC const sevenzip_method sevenzip_method_copy    =
+D_CONSTEXPR_INLINE_VAR sevenzip_method sevenzip_method_copy    =
     D_SEVENZIP_METHOD_COPY;
 
 // archive_knob_unset
 //   constant: the pristine value of a numeric container knob, re-exported so a
 // C++ caller can test "was this touched?" without naming a D_ prefixed macro.
 // Aliases D_ARCHIVE_KNOB_UNSET.
-D_STATIC const int archive_knob_unset = D_ARCHIVE_KNOB_UNSET;
+D_CONSTEXPR_INLINE_VAR int archive_knob_unset = D_ARCHIVE_KNOB_UNSET;
 
 
 //==============================================================================

@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -119,68 +119,82 @@ NS_DJINTERP
 // DDeflateStrategy
 //   type: the kernel's dj_deflate_strategy, with its constants below.
 typedef enum dj_deflate_strategy DDeflateStrategy;
-D_STATIC const DDeflateStrategy deflate_strategy_default      =
+D_CONSTEXPR_INLINE_VAR DDeflateStrategy deflate_strategy_default      =
     D_DEFLATE_STRATEGY_DEFAULT;
-D_STATIC const DDeflateStrategy deflate_strategy_filtered     =
+D_CONSTEXPR_INLINE_VAR DDeflateStrategy deflate_strategy_filtered     =
     D_DEFLATE_STRATEGY_FILTERED;
-D_STATIC const DDeflateStrategy deflate_strategy_huffman_only =
+D_CONSTEXPR_INLINE_VAR DDeflateStrategy deflate_strategy_huffman_only =
     D_DEFLATE_STRATEGY_HUFFMAN_ONLY;
-D_STATIC const DDeflateStrategy deflate_strategy_rle          =
+D_CONSTEXPR_INLINE_VAR DDeflateStrategy deflate_strategy_rle          =
     D_DEFLATE_STRATEGY_RLE;
-D_STATIC const DDeflateStrategy deflate_strategy_fixed        =
+D_CONSTEXPR_INLINE_VAR DDeflateStrategy deflate_strategy_fixed        =
     D_DEFLATE_STRATEGY_FIXED;
 
 // DLzmaCheck
 //   type: the kernel's dj_lzma_check, with its constants below.
 typedef enum dj_lzma_check DLzmaCheck;
-D_STATIC const DLzmaCheck lzma_check_none   = D_LZMA_CHECK_NONE;
-D_STATIC const DLzmaCheck lzma_check_crc32  = D_LZMA_CHECK_CRC32;
-D_STATIC const DLzmaCheck lzma_check_crc64  = D_LZMA_CHECK_CRC64;
-D_STATIC const DLzmaCheck lzma_check_sha256 = D_LZMA_CHECK_SHA256;
+D_CONSTEXPR_INLINE_VAR DLzmaCheck lzma_check_none   = D_LZMA_CHECK_NONE;
+D_CONSTEXPR_INLINE_VAR DLzmaCheck lzma_check_crc32  = D_LZMA_CHECK_CRC32;
+D_CONSTEXPR_INLINE_VAR DLzmaCheck lzma_check_crc64  = D_LZMA_CHECK_CRC64;
+D_CONSTEXPR_INLINE_VAR DLzmaCheck lzma_check_sha256 = D_LZMA_CHECK_SHA256;
 
 // DLzmaMode
 //   type: the kernel's dj_lzma_mode, with its constants below.
 typedef enum dj_lzma_mode DLzmaMode;
-D_STATIC const DLzmaMode lzma_mode_fast   = D_LZMA_MODE_FAST;
-D_STATIC const DLzmaMode lzma_mode_normal = D_LZMA_MODE_NORMAL;
+D_CONSTEXPR_INLINE_VAR DLzmaMode lzma_mode_fast   = D_LZMA_MODE_FAST;
+D_CONSTEXPR_INLINE_VAR DLzmaMode lzma_mode_normal = D_LZMA_MODE_NORMAL;
 
 // DLzmaMf
 //   type: the kernel's dj_lzma_mf, with its constants below.
 typedef enum dj_lzma_mf DLzmaMf;
-D_STATIC const DLzmaMf lzma_mf_hc3 = D_LZMA_MF_HC3;
-D_STATIC const DLzmaMf lzma_mf_hc4 = D_LZMA_MF_HC4;
-D_STATIC const DLzmaMf lzma_mf_bt2 = D_LZMA_MF_BT2;
-D_STATIC const DLzmaMf lzma_mf_bt3 = D_LZMA_MF_BT3;
-D_STATIC const DLzmaMf lzma_mf_bt4 = D_LZMA_MF_BT4;
+D_CONSTEXPR_INLINE_VAR DLzmaMf lzma_mf_hc3 = D_LZMA_MF_HC3;
+D_CONSTEXPR_INLINE_VAR DLzmaMf lzma_mf_hc4 = D_LZMA_MF_HC4;
+D_CONSTEXPR_INLINE_VAR DLzmaMf lzma_mf_bt2 = D_LZMA_MF_BT2;
+D_CONSTEXPR_INLINE_VAR DLzmaMf lzma_mf_bt3 = D_LZMA_MF_BT3;
+D_CONSTEXPR_INLINE_VAR DLzmaMf lzma_mf_bt4 = D_LZMA_MF_BT4;
 
 // DZstdStrategy
 //   type: the kernel's dj_zstd_strategy, with its constants below.
 typedef enum dj_zstd_strategy DZstdStrategy;
-D_STATIC const DZstdStrategy zstd_strategy_fast     = D_ZSTD_STRATEGY_FAST;
-D_STATIC const DZstdStrategy zstd_strategy_dfast    = D_ZSTD_STRATEGY_DFAST;
-D_STATIC const DZstdStrategy zstd_strategy_greedy   = D_ZSTD_STRATEGY_GREEDY;
-D_STATIC const DZstdStrategy zstd_strategy_lazy     = D_ZSTD_STRATEGY_LAZY;
-D_STATIC const DZstdStrategy zstd_strategy_lazy2    = D_ZSTD_STRATEGY_LAZY2;
-D_STATIC const DZstdStrategy zstd_strategy_btlazy2  = D_ZSTD_STRATEGY_BTLAZY2;
-D_STATIC const DZstdStrategy zstd_strategy_btopt    = D_ZSTD_STRATEGY_BTOPT;
-D_STATIC const DZstdStrategy zstd_strategy_btultra  = D_ZSTD_STRATEGY_BTULTRA;
-D_STATIC const DZstdStrategy zstd_strategy_btultra2 = D_ZSTD_STRATEGY_BTULTRA2;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_fast     =
+    D_ZSTD_STRATEGY_FAST;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_dfast    =
+    D_ZSTD_STRATEGY_DFAST;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_greedy   =
+    D_ZSTD_STRATEGY_GREEDY;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_lazy     =
+    D_ZSTD_STRATEGY_LAZY;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_lazy2    =
+    D_ZSTD_STRATEGY_LAZY2;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_btlazy2  =
+    D_ZSTD_STRATEGY_BTLAZY2;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_btopt    =
+    D_ZSTD_STRATEGY_BTOPT;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_btultra  =
+    D_ZSTD_STRATEGY_BTULTRA;
+D_CONSTEXPR_INLINE_VAR DZstdStrategy zstd_strategy_btultra2 =
+    D_ZSTD_STRATEGY_BTULTRA2;
 
 // DLz4BlockSize
 //   type: the kernel's dj_lz4_block_size, with its constants below.
 typedef enum dj_lz4_block_size DLz4BlockSize;
-D_STATIC const DLz4BlockSize lz4_block_size_default = D_LZ4_BLOCK_SIZE_DEFAULT;
-D_STATIC const DLz4BlockSize lz4_block_size_64kb    = D_LZ4_BLOCK_SIZE_64KB;
-D_STATIC const DLz4BlockSize lz4_block_size_256kb   = D_LZ4_BLOCK_SIZE_256KB;
-D_STATIC const DLz4BlockSize lz4_block_size_1mb     = D_LZ4_BLOCK_SIZE_1MB;
-D_STATIC const DLz4BlockSize lz4_block_size_4mb     = D_LZ4_BLOCK_SIZE_4MB;
+D_CONSTEXPR_INLINE_VAR DLz4BlockSize lz4_block_size_default =
+    D_LZ4_BLOCK_SIZE_DEFAULT;
+D_CONSTEXPR_INLINE_VAR DLz4BlockSize lz4_block_size_64kb    =
+    D_LZ4_BLOCK_SIZE_64KB;
+D_CONSTEXPR_INLINE_VAR DLz4BlockSize lz4_block_size_256kb   =
+    D_LZ4_BLOCK_SIZE_256KB;
+D_CONSTEXPR_INLINE_VAR DLz4BlockSize lz4_block_size_1mb     =
+    D_LZ4_BLOCK_SIZE_1MB;
+D_CONSTEXPR_INLINE_VAR DLz4BlockSize lz4_block_size_4mb     =
+    D_LZ4_BLOCK_SIZE_4MB;
 
 // DLz4BlockMode
 //   type: the kernel's dj_lz4_block_mode, with its constants below.
 typedef enum dj_lz4_block_mode DLz4BlockMode;
-D_STATIC const DLz4BlockMode lz4_block_mode_linked      =
+D_CONSTEXPR_INLINE_VAR DLz4BlockMode lz4_block_mode_linked      =
     D_LZ4_BLOCK_MODE_LINKED;
-D_STATIC const DLz4BlockMode lz4_block_mode_independent =
+D_CONSTEXPR_INLINE_VAR DLz4BlockMode lz4_block_mode_independent =
     D_LZ4_BLOCK_MODE_INDEPENDENT;
 
 // gzip_os_*
@@ -188,16 +202,16 @@ D_STATIC const DLz4BlockMode lz4_block_mode_independent =
 // compress_common.h): defer to the next level (a header to the option set,
 // the option set to the build), zlib's own byte, and "unknown", which the
 // build gives unless it was changed.
-D_STATIC const int32_t gzip_os_default = D_GZIP_OS_DEFAULT;
-D_STATIC const int32_t gzip_os_zlib    = D_GZIP_OS_ZLIB;
-D_STATIC const int32_t gzip_os_unknown = D_GZIP_OS_UNKNOWN;
+D_CONSTEXPR_INLINE_VAR int32_t gzip_os_default = D_GZIP_OS_DEFAULT;
+D_CONSTEXPR_INLINE_VAR int32_t gzip_os_zlib    = D_GZIP_OS_ZLIB;
+D_CONSTEXPR_INLINE_VAR int32_t gzip_os_unknown = D_GZIP_OS_UNKNOWN;
 
 // DBrotliMode
 //   type: the kernel's dj_brotli_mode, with its constants below.
 typedef enum dj_brotli_mode DBrotliMode;
-D_STATIC const DBrotliMode brotli_mode_generic = D_BROTLI_MODE_GENERIC;
-D_STATIC const DBrotliMode brotli_mode_text    = D_BROTLI_MODE_TEXT;
-D_STATIC const DBrotliMode brotli_mode_font    = D_BROTLI_MODE_FONT;
+D_CONSTEXPR_INLINE_VAR DBrotliMode brotli_mode_generic = D_BROTLI_MODE_GENERIC;
+D_CONSTEXPR_INLINE_VAR DBrotliMode brotli_mode_text    = D_BROTLI_MODE_TEXT;
+D_CONSTEXPR_INLINE_VAR DBrotliMode brotli_mode_font    = D_BROTLI_MODE_FONT;
 
 
 //==============================================================================

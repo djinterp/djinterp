@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/util/sort/heap_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -86,9 +86,9 @@ NS_DJINTERP
 //                        every input costs O(n log n))
 struct heap_sort_traits
 {
-    static const bool is_stable   = false;
-    static const bool is_in_place = true;
-    static const bool is_adaptive = false;
+    static D_CONSTEXPR_VAR bool is_stable   = false;
+    static D_CONSTEXPR_VAR bool is_in_place = true;
+    static D_CONSTEXPR_VAR bool is_adaptive = false;
 };
 
 

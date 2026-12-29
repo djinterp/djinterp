@@ -145,14 +145,16 @@ NS_INTERNAL
              typename = void>
     struct has_model_tag_helper
     {
-        static const bool value = false;
+        static D_CONSTEXPR_VAR bool value = false;
     };
 
     template<typename Type>
     struct has_model_tag_helper<
         Type,
         typename color_detail_void<typename Type::model_tag>::type>
-    { static const bool value = true; };
+    {
+        static D_CONSTEXPR_VAR bool value = true;
+    };
 
 NS_END   // internal
 

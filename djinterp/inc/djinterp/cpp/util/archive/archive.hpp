@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -222,12 +222,12 @@ namespace formats
 // unchanged: zip = 0, tar = 1, gz = 2, tar_gz = 3, sevenzip = 4, rar = 5.
 typedef enum dj_format_id format_id;
 
-D_STATIC const format_id format_id_zip      = D_FORMAT_ID_ZIP;
-D_STATIC const format_id format_id_tar      = D_FORMAT_ID_TAR;
-D_STATIC const format_id format_id_gz       = D_FORMAT_ID_GZ;
-D_STATIC const format_id format_id_tar_gz   = D_FORMAT_ID_TAR_GZ;
-D_STATIC const format_id format_id_sevenzip = D_FORMAT_ID_SEVENZIP;
-D_STATIC const format_id format_id_rar      = D_FORMAT_ID_RAR;
+D_CONSTEXPR_INLINE_VAR format_id format_id_zip      = D_FORMAT_ID_ZIP;
+D_CONSTEXPR_INLINE_VAR format_id format_id_tar      = D_FORMAT_ID_TAR;
+D_CONSTEXPR_INLINE_VAR format_id format_id_gz       = D_FORMAT_ID_GZ;
+D_CONSTEXPR_INLINE_VAR format_id format_id_tar_gz   = D_FORMAT_ID_TAR_GZ;
+D_CONSTEXPR_INLINE_VAR format_id format_id_sevenzip = D_FORMAT_ID_SEVENZIP;
+D_CONSTEXPR_INLINE_VAR format_id format_id_rar      = D_FORMAT_ID_RAR;
 
 
 //==============================================================================

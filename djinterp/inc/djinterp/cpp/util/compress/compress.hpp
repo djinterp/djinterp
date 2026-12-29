@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -152,32 +152,32 @@ typedef enum dj_pack_status DPackStatus;
 
 //   The original six enumerators, preserved.  A caller writing `status_ok` or
 // `status_unavailable` is unaffected by the re-basing.
-D_STATIC const DPackStatus status_ok               =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_ok               =
     D_PACK_STATUS_OK;
-D_STATIC const DPackStatus status_unavailable      =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_unavailable      =
     D_PACK_STATUS_UNAVAILABLE;
-D_STATIC const DPackStatus status_invalid_argument =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_invalid_argument =
     D_PACK_STATUS_INVALID_ARGUMENT;
-D_STATIC const DPackStatus status_unsupported      =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_unsupported      =
     D_PACK_STATUS_UNSUPPORTED;
-D_STATIC const DPackStatus status_backend_error    =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_backend_error    =
     D_PACK_STATUS_BACKEND_ERROR;
 //   status_buffer_error was documented as "allocation or size-overflow
 // failure", which the kernel now splits in two because they call for different
 // responses: a buffer that is merely too small can be grown and retried, and
 // an allocation that failed cannot.  The old name keeps the retryable meaning.
-D_STATIC const DPackStatus status_buffer_error     =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_buffer_error     =
     D_PACK_STATUS_BUFFER_TOO_SMALL;
 
 //   New, from the kernel: distinctions a facade over real backends needs and
 // could not previously express.
-D_STATIC const DPackStatus status_corrupt_input    =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_corrupt_input    =
     D_PACK_STATUS_CORRUPT_INPUT;
-D_STATIC const DPackStatus status_truncated_input  =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_truncated_input  =
     D_PACK_STATUS_TRUNCATED_INPUT;
-D_STATIC const DPackStatus status_wrong_password   =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_wrong_password   =
     D_PACK_STATUS_WRONG_PASSWORD;
-D_STATIC const DPackStatus status_no_memory        =
+D_CONSTEXPR_INLINE_VAR DPackStatus status_no_memory        =
     D_PACK_STATUS_NO_MEMORY;
 
 /**
@@ -276,15 +276,15 @@ namespace codecs
 // implicit ordering is one insertion away from selecting the wrong codec.
 typedef enum dj_codec_id DCodecId;
 
-D_STATIC const DCodecId codec_id_store   = D_CODEC_ID_STORE;
-D_STATIC const DCodecId codec_id_deflate = D_CODEC_ID_DEFLATE;
-D_STATIC const DCodecId codec_id_zlib    = D_CODEC_ID_ZLIB;
-D_STATIC const DCodecId codec_id_gzip    = D_CODEC_ID_GZIP;
-D_STATIC const DCodecId codec_id_bzip2   = D_CODEC_ID_BZIP2;
-D_STATIC const DCodecId codec_id_xz      = D_CODEC_ID_XZ;
-D_STATIC const DCodecId codec_id_zstd    = D_CODEC_ID_ZSTD;
-D_STATIC const DCodecId codec_id_lz4     = D_CODEC_ID_LZ4;
-D_STATIC const DCodecId codec_id_brotli  = D_CODEC_ID_BROTLI;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_store   = D_CODEC_ID_STORE;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_deflate = D_CODEC_ID_DEFLATE;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_zlib    = D_CODEC_ID_ZLIB;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_gzip    = D_CODEC_ID_GZIP;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_bzip2   = D_CODEC_ID_BZIP2;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_xz      = D_CODEC_ID_XZ;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_zstd    = D_CODEC_ID_ZSTD;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_lz4     = D_CODEC_ID_LZ4;
+D_CONSTEXPR_INLINE_VAR DCodecId codec_id_brotli  = D_CODEC_ID_BROTLI;
 
 
 //==============================================================================
@@ -684,7 +684,7 @@ namespace internal
 // gzip_name_max
 //   constant: the longest name read back whole, in bytes. A longer one is cut
 // to it, and the header says name_truncated.
-D_STATIC const std::size_t gzip_name_max = 65536u;
+D_CONSTEXPR_INLINE_VAR std::size_t gzip_name_max = 65536u;
 
 // DGzipHeader
 //   struct: the parts of a gzip header a caller chooses and reads back.
