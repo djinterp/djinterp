@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/dstring.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dstring.h"  // corresponding header
 // std
@@ -23,10 +23,9 @@
 #include <string.h>   // strlen, strstr, memmove, ...
 // djinterp
 #include "../../../inc/djinterp/c/djinterp.h"        // framework root
-#include "../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul: growth
+#include "../../../inc/djinterp/c/dckdint.h"         // d_ckd_add, d_ckd_mul
 #include "../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 #include "../../../inc/djinterp/c/string_fn.h"       // d_str* primitives
-#include "../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul
 #include "../../../inc/djinterp/c/dio.h"             // d_vformat_length
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uintptr_t
@@ -379,7 +378,8 @@ d_string_new_copy(
 
 /*
 d_string_new_fill
-  Fills with d_memset() and writes the terminator separately.
+  Fills with d_memset() and writes the terminator separately. A length that
+leaves no room for the terminator, as (size_t)-1, is refused.
 */
 struct dj_string*
 d_string_new_fill(
@@ -387,7 +387,17 @@ d_string_new_fill(
     char   _fill_char
 )
 {
-    struct dj_string* new_string = d_string_new_with_capacity(_length + 1);
+    size_t bytes = 0;
+
+    // a length whose terminator does not fit would allocate next to nothing
+    if (d_ckd_add(&bytes,
+                  _length,
+                  1))
+    {
+        return NULL;
+    }
+
+    struct dj_string* new_string = d_string_new_with_capacity(bytes);
 
     // ensure that new `dstring` was created successfully
     if (!new_string)
@@ -535,7 +545,8 @@ d_string_capacity(
 d_string_resize
   Growth goes through d_string_internal_grow() first, so a failed allocation
 leaves the string unchanged; the terminator is rewritten at the new size in
-every case, which is what truncates when shrinking.
+every case, which is what truncates when shrinking. A size that leaves no room
+for the terminator, as the -1 of a search that found nothing, is refused.
 */
 bool
 d_string_resize(
@@ -543,10 +554,16 @@ d_string_resize(
     size_t            _new_size
 )
 {
-    // must be non-NULL, and grown first if the new size needs room
-    if ( (!_string) ||
+    size_t bytes = 0;
+
+    // must be non-NULL, of a size whose terminator fits, and grown first if
+    // the new size needs room
+    if ( (!_string)      ||
+         (d_ckd_add(&bytes,
+                    _new_size,
+                    1))  ||
          (!d_string_internal_grow(_string,
-                                  _new_size + 1)) )
+                                  bytes)) )
     {
         return false;
     }
@@ -2187,7 +2204,8 @@ d_string_assign_buffer(
 
 /*
 d_string_assign_char
-  Grows first, fills with d_memset(), and writes the terminator separately.
+  Grows first, fills with d_memset(), and writes the terminator separately. A
+count that leaves no room for the terminator is refused.
 */
 bool
 d_string_assign_char(
@@ -2201,8 +2219,14 @@ d_string_assign_char(
         return false;
     }
 
-    if (!d_string_internal_grow(_string,
-                                _count + 1))
+    size_t bytes = 0;
+
+    // a count whose terminator does not fit would grow to nothing
+    if ( (d_ckd_add(&bytes,
+                    _count,
+                    1))  ||
+         (!d_string_internal_grow(_string,
+                                  bytes)) )
     {
         return false;
     }
@@ -2884,7 +2908,8 @@ d_string_replace_all_cstr
 copies the text between matches and the replacement into a temporary string.
 The temporary's buffer is then adopted and only its struct freed, so the
 result is never copied a second time. Matches are found left to right and do
-not overlap.
+not overlap. A result longer than a size_t can say, which a few megabytes reach
+where a size_t has 32 bits, is refused.
 */
 bool
 d_string_replace_all_cstr(
@@ -2927,12 +2952,28 @@ d_string_replace_all_cstr(
         return true;
     }
 
-    // calculate new size (result length excluding '\0')
-    const size_t new_size = _string->size + (count * new_len) -
-                            (count * old_len);
+    // what stays of the string; the matches lie in it, so this cannot wrap
+    const size_t kept = _string->size - (count * old_len);
 
-    // create temporary result (+1 for '\0')
-    struct dj_string* result = d_string_new_with_capacity(new_size + 1);
+    size_t new_size = 0;  // the result's length, excluding '\0'
+    size_t bytes    = 0;  // and with it
+
+    // a result that does not fit would be written past a short allocation
+    if ( (d_ckd_mul(&new_size,
+                    count,
+                    new_len))  ||
+         (d_ckd_add(&new_size,
+                    new_size,
+                    kept))     ||
+         (d_ckd_add(&bytes,
+                    new_size,
+                    1)) )
+    {
+        return false;
+    }
+
+    // create temporary result
+    struct dj_string* result = d_string_new_with_capacity(bytes);
 
     if (result == NULL)
     {
