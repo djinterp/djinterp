@@ -1,127 +1,138 @@
 /*******************************************************************************
 * djinterp [parse]                                                cpp_parser.hpp
 *
-* C++ source parser (libclang-backed):
-*   This header defines a concrete parser that processes C++ source code
-* through libclang and populates a symbol_tree arena.  It derives from
-* parser_base via CRTP and conforms to the standard parser structural
-* contract.
-*
-* Interface:
-*   - input_type   = char      (source text)
-*   - result_type  = node_id   (root of the parsed symbol subtree)
-*   - do_parse(parse_state<char>&) -> parse_result<node_id>
+* DCppParser: C++ read through libclang, its declarations recorded as symbols.
+*   The compiler reads the buffer as a translation unit, headers and all, and
+* each declaration, macro definition and #include becomes a symbol of the parse
+* context (symbol_model.hpp), under the one it stands in: a namespace's under
+* the namespace, a class's bases and members under the class, a function's
+* parameters, template parameters and local variables under the function. A
+* symbol has its name, its type, its place, its text, its comment, its access,
+* its qualifiers and an identity that is the same wherever the entity is read,
+* by which a DCrossRef finds a function's definition from its declaration.
+*   Its kinds are cpp.hpp's symbol_kind; a template has the kind of what it
+* makes, with the template qualifier, and a union a struct's. What the compiler
+* makes unasked, an implicit member or a template's instance, is not recorded.
 *
 * HOW TO USE
 * ----------
-*   With libclang configured, make a DCppParser over a DParseContext and parse
-* C++ source; the symbols land in the context's tree.
+*   Make one over a parse context, and parse; the result is the translation
+* unit's node, the root of the rest:
+*     DParseContext<>             context;
+*     DCppParser                  parser(context);
+*     DParseState<char>           state(text, length);
+*     const DParseResult<DNodeId> root = parser.parse(state);
+*   A parse that fails says why in its error, and what the compiler said of the
+* buffer is in the context's diagnostics.
 *
 * OPTIONS
 * -------
-*   The file name and the compiler's extra arguments are chosen at run time by
-* the constructor.
+*   A DClangOptions (clang_options.hpp), given to the constructor: the buffer's
+* name, the language's level, include paths and macros, files held in memory,
+* which diagnostics refuse the parse, and what is recorded.
 *
 * CONFIGURATION
 * -------------
-*   The D_CFG_ knobs it reads, each described where it is set:
-* D_CFG_PARSE_LIBCLANG, set in modules/parse/config/c/cfg_parse.h.
+*   D_CFG_PARSE_LIBCLANG, set in modules/parse/config/c/cfg_parse.h: at 0, the
+* default, this file is empty. At 1, a program compiles its unit,
+* src/djinterp/modules/parse/cpp/parsers/cpp/cpp_parser.cpp, with clang_util.cpp
+* and clang_reader.cpp beside it, and links libclang, 14 or newer; where the
+* compiler finds no <clang-c/Index.h>, every parse fails with
+* clang_status::unavailable. Compiles from C++17; below it this file is empty.
+*   What is recorded does not depend on the LLVM, but for two things: the
+* spelling of a type and of a declaration's text, which are the compiler's, and
+* a concept's template parameters, which LLVM 14 does not give.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_parser.hpp
-* link(s):   TBA
+* link(s):   https://clang.llvm.org/docs/LibClang.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_PARSER_HPP
 #define DJINTERP_PARSE_PARSERS_CPP_PARSER_HPP 1
 
-// D_INTERNAL_PARSE_LIBCLANG (cfg_parse.h)
-//   switch: 1 when D_CFG_PARSE_LIBCLANG is on and libclang's C API,
-// <clang-c/Index.h>, is found. Off by default, so this header compiles to
-// nothing until the LLVM adapter ports the parser to today's arena.
-#include "../../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_LIBCLANG
+// the floor symbol_sink.hpp has, and whether the front ends are asked for
+#include "../../../../../env/env.h"       // D_ENV_LANG_*
+#include "../../../config/c/cfg_parse.h"  // D_CFG_PARSE_LIBCLANG
+#if ( D_ENV_LANG_IS_CPP17_OR_HIGHER &&                                        \
+      D_CFG_IS_ON(D_CFG_PARSE_LIBCLANG) )
 
-#if (D_INTERNAL_PARSE_LIBCLANG == 1)
-
-// std
-#include <vector>  // std::vector
-// clang
-#include <clang-c/Index.h>  // libclang's C interface
 // djinterp
 #include "../../../../../cpp/djinterp.hpp"               // framework root
-#include "../../../../../cpp/container/arena/arena.hpp"  // node_id
+#include "../../../../../cpp/container/arena/arena.hpp"  // DNodeId
 #include "../../parse.hpp"                               // DParseResult,
                                                          // DParseState
-#include "../../parser/parser.hpp"  // the parser kit the port will derive from
-#include "../../parse_context.hpp"                       // DParseContext
-#include "./clang_util.hpp"  // cx_to_string and the libclang helpers
-// re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include "../../parser/parser.hpp"                       // DParserExpr
+#include "../../symbol_sink.hpp"                         // DSymbolSink
+#include "./clang_options.hpp"                           // DClangOptions
 
 
 NS_DJINTERP
 NS_PARSE
 
-// ================================================================
-//  C++ storage flag encoding
-// ================================================================
-
-// cpp_storage_flag
-//   constants: packed into symbol_data::storage for C++ method
-// qualifiers.  The lower two bits match the C encoding (static,
-// extern); the upper bits carry C++-specific qualifiers.
-namespace cpp_storage_flag
-{
-    constexpr re_std::uint8_t none          = 0x00;
-    constexpr re_std::uint8_t static_       = 0x01;
-    constexpr re_std::uint8_t extern_       = 0x02;
-    constexpr re_std::uint8_t virtual_      = 0x04;
-    constexpr re_std::uint8_t pure_virtual  = 0x08;
-    constexpr re_std::uint8_t const_        = 0x10;
-    constexpr re_std::uint8_t inline_       = 0x20;
-    constexpr re_std::uint8_t constexpr_    = 0x40;
-};
-
-// ================================================================
-//  cpp_parser
-// ================================================================
-
-// cpp_parser
-//   class: parses C++ source code via libclang and populates a
-// symbol_tree arena.  Conforms to the parser_base structural
-// contract.
+// DCppParser
+//   class: a parser of C++ declarations, whose result is the node of the
+// translation unit it recorded.
 class DCppParser
-    : public parser_base<DCppParser>
+    : public DParserExpr<DCppParser>
 {
 public:
     using input_type  = char;
-    using result_type = arena::node_id;
+    using result_type = DNodeId;
 
-    explicit DCppParser
-    (
-        DParseContext&                  _ctx,
-        const char*                     _filename   = "input.cpp",
-        const char*                     _standard   = "-std=c++17",
-        const std::vector<const char*>& _extra_args = {}
-    );
+    /**
+     * @brief Makes a parser that writes into a context.
+     *
+     * @param[in] _sink     the context, any DParseContext, which must outlive
+     *                      the parser.
+     * @param[in] _options  what is asked for, which the parser copies.
+     */
+    explicit DCppParser(
+        const DSymbolSink&   _sink,
+        const DClangOptions& _options = DClangOptions()
+    )
+        : m_sink(_sink),
+          m_options(_options)
+    {
+    }
 
-    DParseResult<result_type> do_parse(
-        DParseState<input_type>& _state
-    );
+    /**
+     * @brief What the parser was asked for.
+     *
+     * @return the options.
+     */
+    D_NODISCARD
+    const DClangOptions& options() const D_NOEXCEPT
+    {
+        return m_options;
+    }
+
+    /**
+     * @brief Reads the rest of a buffer as a translation unit: what parse()
+     *        calls.
+     *
+     * @param[in,out] _state  the buffer; at its end after a parse that
+     *                        succeeds, unmoved after one that fails.
+     * @return the translation unit's node; or an error, of a status that
+     *         clang_options.hpp describes.
+     * @throws what the context's string table throws.
+     */
+    DParseResult<DNodeId> parse_impl(
+        DParseState<char>& _state
+    ) const;
 
 private:
-    DParseContext&              m_ctx;
-    const char*                 m_filename;
-    std::vector<const char*>    m_args;
+    DSymbolSink   m_sink;
+    DClangOptions m_options;
 };
 
 NS_END  // parse
 NS_END  // djinterp
 
-#endif  // D_INTERNAL_PARSE_LIBCLANG
+#endif  // the floor, and D_CFG_PARSE_LIBCLANG
 
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_PARSER_HPP
