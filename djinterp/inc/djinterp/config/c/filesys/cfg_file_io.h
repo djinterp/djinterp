@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/config/c/filesys/cfg_file_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -259,7 +259,9 @@ TABLE OF CONTENTS
 //       D_CFG_FILE_WRITE_SYNC adds.
 //   It needs descriptors, so the ISO C backend refuses it. Turn it on for
 // config files, save files, and anything a second process may read while you
-// write it. Leave it off for logs and scratch output.
+// write it. Leave it off for logs and scratch output. It is what a call gets
+// that does not say: d_file_write_all_with's D_FILE_WRITE_ATOMIC and
+// D_FILE_WRITE_IN_PLACE choose for one call.
 #ifndef D_CFG_FILE_WRITE_ATOMIC
     #define D_CFG_FILE_WRITE_ATOMIC 0
 #endif  // D_CFG_FILE_WRITE_ATOMIC
@@ -282,7 +284,8 @@ TABLE OF CONTENTS
 // guarantee people assume atomic replace provides on its own. Windows has no
 // directory sync through the C runtime; a replacement's MoveFileEx is made
 // write-through instead. The ISO C backend cannot sync at all, and
-// D_FILE_WRITE_IS_DURABLE says 0 there.
+// D_FILE_WRITE_IS_DURABLE says 0 there. d_file_write_all_with's
+// D_FILE_WRITE_SYNC and D_FILE_WRITE_NO_SYNC choose for one call.
 #ifndef D_CFG_FILE_WRITE_SYNC
     #define D_CFG_FILE_WRITE_SYNC 0
 #endif  // D_CFG_FILE_WRITE_SYNC

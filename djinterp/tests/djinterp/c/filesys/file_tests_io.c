@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -757,6 +757,7 @@ void d_fs_tests_io(
     d_internal_tests_fs_io_fread_all_into(_suite);
     d_internal_tests_fs_io_fwrite_all(_suite);
     d_internal_tests_fs_io_fappend_all(_suite);
+    d_fs_tests_write(_suite);
 
     return;
 }

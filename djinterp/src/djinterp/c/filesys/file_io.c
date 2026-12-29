@@ -10,9 +10,9 @@
 * lies past the stream's position - and grow a buffer when it cannot, never
 * past the read ceiling. The whole-file writers go through a descriptor
 * where the backend has one, so a file they create has the configured mode;
-* they sync the file and its directory when the build asks, and - when
-* configured - replace the file with a sibling, made exclusively, that is
-* renamed into place.
+* they sync the file and its directory, and replace the file with a sibling,
+* made exclusively, that is renamed into place, each when the build asks or the
+* call does.
 *   The positional calls are implemented once, as the 64-bit twins; the
 * 32-bit ones widen the offset and call them.
 *
@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/filesys/file_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_io.h"  // corresponding header
 // std
@@ -81,6 +81,19 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
               ? (size_t)0                                                      \
               : (size_t)(D_INTERNAL_FILE_READ_MAX_SIZE) )
 #endif  // D_INTERNAL_FILE_READ_MAX_SIZE == 0
+
+// D_INTERNAL_IO_HOW_NAMED
+//   constant: d_file_write_all_with's two flags for what the file's name leads
+// to: a new file, or the old one rewritten.
+#define D_INTERNAL_IO_HOW_NAMED (D_FILE_WRITE_ATOMIC | D_FILE_WRITE_IN_PLACE)
+
+// D_INTERNAL_IO_HOW_LASTS
+//   constant: its two flags for where the bytes are when it returns.
+#define D_INTERNAL_IO_HOW_LASTS (D_FILE_WRITE_SYNC | D_FILE_WRITE_NO_SYNC)
+
+// D_INTERNAL_IO_HOW
+//   constant: every flag it takes.
+#define D_INTERNAL_IO_HOW (D_INTERNAL_IO_HOW_NAMED | D_INTERNAL_IO_HOW_LASTS)
 
 /**
  * @brief Clamps a transfer's size to what one platform call can carry.
@@ -1360,6 +1373,7 @@ d_internal_file_write_stream(
  * @param[in] _data    the bytes; must not be `NULL` unless `_size` is 0.
  * @param[in] _size    the bytes to write.
  * @param[in] _append  nonzero to append, 0 to rewrite.
+ * @param[in] _sync    unused: there is nothing to sync with here.
  * @return 0, or -1 with `errno` set.
  *
  * The ISO C backend has only streams: fopen's mode creates a missing file with
@@ -1374,9 +1388,12 @@ d_internal_io_store(
     const char* _path,
     const void* _data,
     size_t      _size,
-    int         _append
+    int         _append,
+    int         _sync
 )
 {
+    (void)_sync;
+
     FILE* const file = d_file_open_stream(_path,
                                           _append ? "ab" : "wb");
 
@@ -1406,54 +1423,6 @@ d_internal_io_store(
 }
 
 #else
-
-#if (D_INTERNAL_FILE_WRITE_SYNC == 1)
-
-/**
- * @brief Moves the kernel's copy of a file onto the device, where the build
- *        waits for durable storage.
- *
- * @param[in] _fd  the descriptor.
- * @return 0, or -1 with `errno` set.
- *
- * Moves the kernel's copy of a file onto the device, as d_file_sync_fd does on
- * this platform (d_internal_file_sync_raw): F_FULLFSYNC on Apple's systems,
- * whose fsync stops short of the drive's cache, under cfg_file_sync.h's
- * choices.
- */
-static
-int
-d_internal_io_sync_fd(
-    int _fd
-)
-{
-    return d_internal_file_sync_raw(_fd);
-}
-
-#else
-
-/**
- * @brief Moves the kernel's copy of a file onto the device, where the build
- *        waits for durable storage.
- *
- * @param[in] _fd  the descriptor.
- * @return 0, or -1 with `errno` set.
- *
- * This build does not wait for durable storage, so there is nothing to do:
- * success means the kernel has the data.
- */
-static
-int
-d_internal_io_sync_fd(
-    int _fd
-)
-{
-    (void)_fd;
-
-    return 0;
-}
-
-#endif  // D_INTERNAL_FILE_WRITE_SYNC == 1
 
 #if (D_INTERNAL_FILE_WRITE_PREALLOC == 1)
 
@@ -1513,24 +1482,30 @@ d_internal_io_prealloc(
 #endif  // D_INTERNAL_FILE_WRITE_PREALLOC == 1
 
 /**
- * @brief Puts a whole buffer through a descriptor and, where the build waits
- *        for durable storage, onto the device.
+ * @brief Puts a whole buffer through a descriptor and, where the call waits for
+ *        durable storage, onto the device.
  *
  * @param[in] _fd    the descriptor.
  * @param[in] _data  the bytes; must not be `NULL` unless `_size` is 0.
  * @param[in] _size  the bytes to write.
+ * @param[in] _sync  nonzero to wait for the device; otherwise success means
+ *                   the kernel has the data.
  * @return 0, or -1 with `errno` set.
  *
  * d_file_write_full_fd moves everything or fails, so its count is compared in
  * size_t: a buffer past SSIZE_MAX comes back as the same bits, and -1 is never
- * a size a buffer can have.
+ * a size a buffer can have. The kernel's copy reaches the device as
+ * d_file_sync_fd moves one on this platform (d_internal_file_sync_raw):
+ * F_FULLFSYNC on Apple's systems, whose fsync stops short of the drive's cache,
+ * under cfg_file_sync.h's choices.
  */
 static
 int
 d_internal_io_fill(
     int         _fd,
     const void* _data,
-    size_t      _size
+    size_t      _size,
+    int         _sync
 )
 {
     const ssize_t moved = d_file_write_full_fd(_fd,
@@ -1543,7 +1518,7 @@ d_internal_io_fill(
         return -1;
     }
 
-    return d_internal_io_sync_fd(_fd);
+    return (_sync) ? d_internal_file_sync_raw(_fd) : 0;
 }
 
 /**
@@ -1585,6 +1560,7 @@ d_internal_io_finish(
  * @param[in] _data    the bytes; must not be `NULL` unless `_size` is 0.
  * @param[in] _size    the bytes to write.
  * @param[in] _append  nonzero to append, 0 to rewrite.
+ * @param[in] _sync    nonzero to wait for the device.
  * @return 0, or -1 with `errno` set.
  *
  * A file this creates gets D_CFG_FILE_WRITE_CREATE_MODE under the umask; one
@@ -1598,7 +1574,8 @@ d_internal_io_store(
     const char* _path,
     const void* _data,
     size_t      _size,
-    int         _append
+    int         _append,
+    int         _sync
 )
 {
     const int fd = d_file_open(_path,
@@ -1622,17 +1599,17 @@ d_internal_io_store(
     return d_internal_io_finish(fd,
                                 d_internal_io_fill(fd,
                                                    _data,
-                                                   _size));
+                                                   _size,
+                                                   _sync));
 }
 
 #endif  // D_FILE_BACKEND_IS_STDC
 
-#if ( (D_INTERNAL_FILE_WRITE_SYNC == 1) &&                                     \
+#if ( (!D_FILE_BACKEND_IS_STDC) &&                                             \
       D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32) )
 
 /**
- * @brief Syncs the directory a path's entry is in, where the build waits for
- *        durable storage.
+ * @brief Syncs the directory a path's entry is in.
  *
  * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
  * @return 0, or -1 with `errno` set.
@@ -1690,15 +1667,13 @@ d_internal_io_sync_dir(
 #else
 
 /**
- * @brief Syncs the directory a path's entry is in, where the build waits for
- *        durable storage.
+ * @brief Syncs the directory a path's entry is in.
  *
  * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
  * @return 0, or -1 with `errno` set.
  *
- * Nothing to do: the build does not wait for durable storage, or this is
- * Windows, where the C runtime cannot sync a directory and a replacement's
- * MoveFileEx write-through is all there is.
+ * Nothing to do: ISO C cannot sync, and on Windows the C runtime cannot sync a
+ * directory, where a replacement's MoveFileEx write-through is all there is.
  */
 static
 int
@@ -1711,13 +1686,15 @@ d_internal_io_sync_dir(
     return 0;
 }
 
-#endif  // D_INTERNAL_FILE_WRITE_SYNC == 1 && !D_CFG_FILE_HAS_WIN32
+#endif  // !D_FILE_BACKEND_IS_STDC && !D_CFG_FILE_HAS_WIN32
 
 /**
  * @brief The last step of a whole-file write that went through: its directory
- *        is synced, when the build asks (d_internal_io_sync_dir).
+ *        is synced, where the call waits for the device
+ *        (d_internal_io_sync_dir).
  *
  * @param[in] _path  the path written, NUL-terminated; must not be `NULL`.
+ * @param[in] _sync  nonzero to wait for the device.
  * @param[in] _fn    the public function asked, for the notice.
  * @return 0, or -1 with `errno` set and the failure reported.
  *
@@ -1729,13 +1706,15 @@ static
 int
 d_internal_io_settle(
     const char* _path,
+    int         _sync,
     const char* _fn
 )
 {
     (void)_fn;
 
     // the file is written; whether its entry is durable is the question
-    if (d_internal_io_sync_dir(_path) != 0)
+    if ( (_sync) &&
+         (d_internal_io_sync_dir(_path) != 0) )
     {
         D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_ERROR,
                                errno,
@@ -1750,7 +1729,7 @@ d_internal_io_settle(
     return 0;
 }
 
-#if (D_INTERNAL_FILE_WRITE_ATOMIC == 1)
+#if !D_FILE_BACKEND_IS_STDC
 
 /**
  * @brief Writes a replacement's template: the target's own path, the temporary
@@ -2063,6 +2042,7 @@ d_internal_io_discard(
  * @param[in,out] _temp  the template; receives the replacement's name.
  * @param[in]     _data  the bytes; must not be `NULL` unless `_size` is 0.
  * @param[in]     _size  the bytes to write.
+ * @param[in]     _sync  nonzero to wait for the device.
  * @return 0, or -1 with `errno` set.
  *
  * The replacement is a sibling made exclusively, under a name no one else can
@@ -2070,7 +2050,7 @@ d_internal_io_discard(
  * nothing planted at a predictable name is written through. It takes the
  * target's permission bits, as a rewritten file keeps them, or for a new target
  * D_CFG_FILE_WRITE_CREATE_MODE under the umask; it is synced before it is
- * closed, when the build asks. A replacement that failed is removed.
+ * closed, where the call waits for that. A replacement that failed is removed.
  */
 static
 int
@@ -2078,7 +2058,8 @@ d_internal_io_stage(
     const char* _path,
     char*       _temp,
     const void* _data,
-    size_t      _size
+    size_t      _size,
+    int         _sync
 )
 {
     const int bits = d_internal_io_kept_bits(_path);
@@ -2101,7 +2082,8 @@ d_internal_io_stage(
     if (d_internal_io_finish(fd,
                              d_internal_io_fill(fd,
                                                 _data,
-                                                _size)) != 0)
+                                                _size,
+                                                _sync)) != 0)
     {
         d_internal_io_discard(_temp);
 
@@ -2118,6 +2100,8 @@ d_internal_io_stage(
  *                         `NULL`.
  * @param[in]  _data       the bytes; must not be `NULL` unless `_size` is 0.
  * @param[in]  _size       the bytes to write.
+ * @param[in]  _sync       nonzero to wait for the device.
+ * @param[in]  _fn         the public function asked, for the notice.
  * @param[out] _temp_room  room for the replacement's name, of
  *                         `D_INTERNAL_FILE_PATH_ROOM` bytes.
  * @return 0, or -1 with `errno` set and the failure reported.
@@ -2131,14 +2115,18 @@ d_internal_io_stage(
  */
 static
 int
-d_internal_io_write_all_in(
+d_internal_io_replace_in(
     const char* _path,
     const void* _data,
     size_t      _size,
+    int         _sync,
+    const char* _fn,
     char*       _temp_room
 )
 {
     char* const temp = _temp_room;
+
+    (void)_fn;
 
     // the template is a sibling, so the rename stays within one filesystem
     if (d_internal_io_temp_name(_path,
@@ -2146,7 +2134,7 @@ d_internal_io_write_all_in(
                                 D_FILE_PATH_MAX) != 0)
     {
         D_INTERNAL_FILE_FAIL(ENAMETOOLONG,
-                             "d_file_write_all",
+                             _fn,
                              _path,
                              "no room for a temporary name",
                              -1);
@@ -2156,11 +2144,12 @@ d_internal_io_write_all_in(
     if (d_internal_io_stage(_path,
                             temp,
                             _data,
-                            _size) != 0)
+                            _size,
+                            _sync) != 0)
     {
         D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_ERROR,
                                errno,
-                               "d_file_write_all",
+                               _fn,
                                D_INTERNAL_FILE_NOTIFY_PATH(_path),
                                "write failed; target is unchanged");
 
@@ -2173,7 +2162,7 @@ d_internal_io_write_all_in(
     {
         D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_ERROR,
                                errno,
-                               "d_file_write_all",
+                               _fn,
                                D_INTERNAL_FILE_NOTIFY_PATH(_path),
                                "replace failed; target is unchanged");
         d_internal_io_discard(temp);
@@ -2182,27 +2171,31 @@ d_internal_io_write_all_in(
     }
 
     return d_internal_io_settle(_path,
-                                "d_file_write_all");
+                                _sync,
+                                _fn);
 }
 
 /**
- * @brief Replaces a file's contents.
+ * @brief Replaces a file with new contents, atomically.
  *
  * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
  * @param[in] _data  the bytes; must not be `NULL` unless `_size` is 0.
  * @param[in] _size  the bytes to write.
- * @return 0, or -1 with `errno` set.
+ * @param[in] _sync  nonzero to wait for the device.
+ * @param[in] _fn    the public function asked, for the notice.
+ * @return 0, or -1 with `errno` set and the failure reported.
  *
- * d_internal_io_write_all's work is d_internal_io_write_all_in; this keeps the
- * room it builds a path in, on the heap where that is 32 KiB
- * (dj_internal_file_path).
+ * The work is d_internal_io_replace_in's; this keeps the room it builds a path
+ * in, on the heap where that is 32 KiB (dj_internal_file_path).
  */
 static
 int
-d_internal_io_write_all(
+d_internal_io_replace(
     const char* _path,
     const void* _data,
-    size_t      _size
+    size_t      _size,
+    int         _sync,
+    const char* _fn
 )
 {
     struct dj_internal_file_path temp_held = {0};
@@ -2216,10 +2209,12 @@ d_internal_io_write_all(
         return -1;
     }
 
-    const int result = d_internal_io_write_all_in(_path,
-                                                  _data,
-                                                  _size,
-                                                  temp);
+    const int result = d_internal_io_replace_in(_path,
+                                                _data,
+                                                _size,
+                                                _sync,
+                                                _fn,
+                                                temp);
 
     d_internal_file_path_release(&temp_held);
 
@@ -2229,33 +2224,75 @@ d_internal_io_write_all(
 #else
 
 /**
- * @brief Replaces a file's contents.
+ * @brief Refuses to replace a file: a sibling made exclusively takes a
+ *        descriptor, and ISO C has none.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @param[in] _data  unused.
+ * @param[in] _size  unused.
+ * @param[in] _sync  unused.
+ * @param[in] _fn    the public function asked, for the notice.
+ * @return -1, with `errno` `ENOSYS`.
+ */
+static
+int
+d_internal_io_replace(
+    const char* _path,
+    const void* _data,
+    size_t      _size,
+    int         _sync,
+    const char* _fn
+)
+{
+    (void)_path;
+    (void)_data;
+    (void)_size;
+    (void)_sync;
+    (void)_fn;
+
+    D_INTERNAL_FILE_FAIL(ENOSYS,
+                         _fn,
+                         _path,
+                         "no atomic replacement on the ISO C backend",
+                         -1);
+}
+
+#endif  // !D_FILE_BACKEND_IS_STDC
+
+/**
+ * @brief Rewrites a file in place, through its own name (d_internal_io_store):
+ *        a reader arriving mid-call sees a truncated file, and a crash can
+ *        leave one.
  *
  * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
  * @param[in] _data  the bytes; must not be `NULL` unless `_size` is 0.
  * @param[in] _size  the bytes to write.
- * @return 0, or -1 with `errno` set.
- *
- * Rewrites the target in place, through its own name (d_internal_io_store): a
- * reader arriving mid-call sees a truncated file, and a crash can leave one.
+ * @param[in] _sync  nonzero to wait for the device.
+ * @param[in] _fn    the public function asked, for the notice.
+ * @return 0, or -1 with `errno` set and the failure reported.
  */
 static
 int
-d_internal_io_write_all(
+d_internal_io_rewrite(
     const char* _path,
     const void* _data,
-    size_t      _size
+    size_t      _size,
+    int         _sync,
+    const char* _fn
 )
 {
+    (void)_fn;
+
     // report the failure; the file may be left truncated
     if (d_internal_io_store(_path,
                             _data,
                             _size,
-                            0) != 0)
+                            0,
+                            _sync) != 0)
     {
         D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_ERROR,
                                errno,
-                               "d_file_write_all",
+                               _fn,
                                D_INTERNAL_FILE_NOTIFY_PATH(_path),
                                "write failed; file may be truncated");
 
@@ -2263,10 +2300,208 @@ d_internal_io_write_all(
     }
 
     return d_internal_io_settle(_path,
-                                "d_file_write_all");
+                                _sync,
+                                _fn);
 }
 
-#endif  // D_INTERNAL_FILE_WRITE_ATOMIC == 1
+/**
+ * @brief One choice of a whole-file write: the call's where it makes one, and
+ *        otherwise the build's.
+ *
+ * @param[in] _how    the call's flags.
+ * @param[in] _yes    the flag that asks for it.
+ * @param[in] _no     the flag that asks against it.
+ * @param[in] _built  the build's choice, 0 or 1.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_io_chosen(
+    int _how,
+    int _yes,
+    int _no,
+    int _built
+)
+{
+    // the call says yes, whatever the build does
+    if ((_how & _yes) != 0)
+    {
+        return 1;
+    }
+
+    return ((_how & _no) != 0) ? 0 : _built;
+}
+
+/**
+ * @brief Checks what a whole-file write was given.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _data  the bytes.
+ * @param[in] _size  how many.
+ * @param[in] _how   the call's flags.
+ * @param[in] _fn    the public function asked, for a notice.
+ * @return 0, or -1 with the failure reported: `errno` `EINVAL`, or `ENOSYS`
+ *         for a sync where there is none.
+ */
+static
+int
+d_internal_io_write_check(
+    const char* _path,
+    const void* _data,
+    size_t      _size,
+    int         _how,
+    const char* _fn
+)
+{
+    // each named only where a check or a notice that reads it is compiled in
+    (void)_path;
+    (void)_data;
+    (void)_size;
+    (void)_fn;
+
+    D_INTERNAL_FILE_REQUIRE(_path != NULL,
+                            EINVAL,
+                            _fn,
+                            NULL,
+                            "path is NULL",
+                            -1);
+    D_INTERNAL_FILE_REQUIRE(( (_data != NULL) ||
+                              (_size == 0) ),
+                            EINVAL,
+                            _fn,
+                            _path,
+                            "data is NULL with a non-zero size",
+                            -1);
+
+    // a flag that is none of these, or two that ask for opposite things
+    if ( ((_how & ~D_INTERNAL_IO_HOW) != 0)                             ||
+         ((_how & D_INTERNAL_IO_HOW_NAMED) == D_INTERNAL_IO_HOW_NAMED)  ||
+         ((_how & D_INTERNAL_IO_HOW_LASTS) == D_INTERNAL_IO_HOW_LASTS) )
+    {
+        D_INTERNAL_FILE_FAIL(EINVAL,
+                             _fn,
+                             _path,
+                             "flags unknown, or against each other",
+                             -1);
+    }
+
+    // a promise the ISO C backend cannot keep is not made
+    if ( (D_FILE_BACKEND_IS_STDC) &&
+         ((_how & D_FILE_WRITE_SYNC) != 0) )
+    {
+        D_INTERNAL_FILE_FAIL(ENOSYS,
+                             _fn,
+                             _path,
+                             "no sync on the ISO C backend",
+                             -1);
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Writes a file whole, replaced or in place, synced or not, as the call
+ *        and the build choose.
+ *
+ * @param[in] _path  the path, NUL-terminated.
+ * @param[in] _data  the bytes; may be `NULL` when `_size` is 0.
+ * @param[in] _size  the bytes to write.
+ * @param[in] _how   the call's flags, D_FILE_WRITE_*; 0 for the build's
+ *                   choices.
+ * @param[in] _fn    the public function asked, for a notice.
+ * @return 0, or -1 with `errno` set and the failure reported.
+ */
+static
+int
+d_internal_io_write_all(
+    const char* _path,
+    const void* _data,
+    size_t      _size,
+    int         _how,
+    const char* _fn
+)
+{
+    // parameter validation, which has reported what it refuses
+    if (d_internal_io_write_check(_path,
+                                  _data,
+                                  _size,
+                                  _how,
+                                  _fn) != 0)
+    {
+        return -1;
+    }
+
+    const int atomic = d_internal_io_chosen(_how,
+                                            D_FILE_WRITE_ATOMIC,
+                                            D_FILE_WRITE_IN_PLACE,
+                                            D_INTERNAL_FILE_WRITE_ATOMIC);
+    const int sync   = d_internal_io_chosen(_how,
+                                            D_FILE_WRITE_SYNC,
+                                            D_FILE_WRITE_NO_SYNC,
+                                            D_INTERNAL_FILE_WRITE_SYNC);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault points, one for each operation it makes on the file,
+    // asked before any is made: its open and its write, its sync where it
+    // syncs, and the rename that replaces it where it replaces
+    // (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_OPEN,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          _fn,
+                          -1);
+    D_INTERNAL_FILE_FAULT(D_IO_OP_WRITE,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          _fn,
+                          -1);
+
+    // the two that are not in every write
+    if (sync)
+    {
+        D_INTERNAL_FILE_FAULT(D_IO_OP_SYNC,
+                              _path,
+                              NULL,
+                              -1,
+                              NULL,
+                              _fn,
+                              -1);
+    }
+
+    if (atomic)
+    {
+        D_INTERNAL_FILE_FAULT(D_IO_OP_RENAME,
+                              NULL,
+                              _path,
+                              -1,
+                              NULL,
+                              _fn,
+                              -1);
+    }
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
+    const int result = (atomic) ? d_internal_io_replace(_path,
+                                                        _data,
+                                                        _size,
+                                                        sync,
+                                                        _fn)
+                                : d_internal_io_rewrite(_path,
+                                                        _data,
+                                                        _size,
+                                                        sync,
+                                                        _fn);
+
+    D_INTERNAL_IO_QUIET_END;
+
+    return result;
+}
 
 
 //==============================================================================
@@ -3054,70 +3289,31 @@ d_file_write_all(
     size_t      _size
 )
 {
-    // parameter validation
-    D_INTERNAL_FILE_REQUIRE(_path != NULL,
-                            EINVAL,
-                            "d_file_write_all",
-                            NULL,
-                            "path is NULL",
-                            -1);
-    D_INTERNAL_FILE_REQUIRE(( (_data != NULL) ||
-                              (_size == 0) ),
-                            EINVAL,
-                            "d_file_write_all",
-                            _path,
-                            "data is NULL with a non-zero size",
-                            -1);
+    return d_internal_io_write_all(_path,
+                                   _data,
+                                   _size,
+                                   0,
+                                   "d_file_write_all");
+}
 
-    D_INTERNAL_IO_FAULT_SCOPE;
-
-    // a test's fault points, one for each operation it makes on the file,
-    // asked before any is made: its open and its write, its sync where the
-    // build syncs, and the rename that replaces it where the build replaces
-    // (file_common.h, 6.2.7)
-    D_INTERNAL_FILE_FAULT(D_IO_OP_OPEN,
-                          _path,
-                          NULL,
-                          -1,
-                          NULL,
-                          "d_file_write_all",
-                          -1);
-    D_INTERNAL_FILE_FAULT(D_IO_OP_WRITE,
-                          _path,
-                          NULL,
-                          -1,
-                          NULL,
-                          "d_file_write_all",
-                          -1);
-#if (D_INTERNAL_FILE_WRITE_SYNC == 1)
-    D_INTERNAL_FILE_FAULT(D_IO_OP_SYNC,
-                          _path,
-                          NULL,
-                          -1,
-                          NULL,
-                          "d_file_write_all",
-                          -1);
-#endif  // D_INTERNAL_FILE_WRITE_SYNC == 1
-#if (D_INTERNAL_FILE_WRITE_ATOMIC == 1)
-    D_INTERNAL_FILE_FAULT(D_IO_OP_RENAME,
-                          NULL,
-                          _path,
-                          -1,
-                          NULL,
-                          "d_file_write_all",
-                          -1);
-#endif  // D_INTERNAL_FILE_WRITE_ATOMIC == 1
-
-    // what it does for itself through other calls is not asked about again
-    D_INTERNAL_IO_QUIET_BEGIN;
-
-    const int result = d_internal_io_write_all(_path,
-                                               _data,
-                                               _size);
-
-    D_INTERNAL_IO_QUIET_END;
-
-    return result;
+/*
+d_file_write_all_with
+  d_file_write_all, with the call's flags in place of the build's choices
+(d_internal_io_chosen).
+*/
+int
+d_file_write_all_with(
+    const char* _path,
+    const void* _data,
+    size_t      _size,
+    int         _how
+)
+{
+    return d_internal_io_write_all(_path,
+                                   _data,
+                                   _size,
+                                   _how,
+                                   "d_file_write_all_with");
 }
 
 /*
@@ -3186,7 +3382,8 @@ d_file_append_all(
     int result = d_internal_io_store(_path,
                                      _data,
                                      _size,
-                                     1);
+                                     1,
+                                     D_INTERNAL_FILE_WRITE_SYNC);
 
     // report the failure; errno is the platform's
     if (result != 0)
@@ -3202,6 +3399,7 @@ d_file_append_all(
     }
 
     result = d_internal_io_settle(_path,
+                                  D_INTERNAL_FILE_WRITE_SYNC,
                                   "d_file_append_all");
 
     D_INTERNAL_IO_QUIET_END;

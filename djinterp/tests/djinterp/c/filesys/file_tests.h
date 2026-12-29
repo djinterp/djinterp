@@ -180,6 +180,11 @@ void d_fs_tests_io(
     struct dj_test_suite* _suite
 );
 
+// IV.i  Whole writes    - write_all_with (file_io); a block of IV.
+void d_fs_tests_write(
+    struct dj_test_suite* _suite
+);
+
 // V.    Position        - fseeko / ftello / rewind / ftruncate /
 //                          ftruncate_stream (file_seek)
 void d_fs_tests_seek(
