@@ -81,7 +81,6 @@ inc/djinterp/config/env/ui/cfg_env_qt.h	H	1
 inc/djinterp/config/env/util/archive/cfg_env_archive.h	H	1
 inc/djinterp/config/env/util/compress/cfg_env_compress.h	H	1
 inc/djinterp/config/env/util/compress/cfg_env_compress_link.h	H	1
-inc/djinterp/cpp/util/git.hpp	H	1
 inc/djinterp/cpp/util/table_index.hpp	H	1
 inc/djinterp/modules/math/cpp/expression.hpp	B	1
 inc/djinterp/modules/math/cpp/numeric_compare.hpp	B	1
@@ -101,7 +100,6 @@ scripts/gen/for_each_pair_msvc.h	B	1
 scripts/prompt/prompt.cpp	B	1
 scripts/prompt/prompt.cpp	S	11
 src/djinterp/c/util/swap.c	B	1
-src/djinterp/cpp/util/git.cpp	B	1
 src/djinterp/modules/math/cpp/geometry/edge.cpp	B	1
 src/djinterp/modules/math/cpp/interval.cpp	B	1
 src/djinterp/modules/math/cpp/math.cpp	B	1
