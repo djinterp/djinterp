@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -1609,8 +1609,8 @@ always, but for the folds a style leaves out; a bad fold line is refused
   - d_desc_fact folds a term; a term no fold fits is itself
   - a style that leaves out "container.stack:holds.there" says "There are
     two numbers on the stack.", and still "The stack is empty."
-  - a fold line with no name, no " : " or no " => ", or whose fact has a slot
-    its variant has not, is refused
+  - a fold line with no name, no " : ", no " => " or no variant, or whose
+    fact has a slot its variant has not, is refused
 */
 static void
 d_tests_desc_fold(
@@ -1624,6 +1624,8 @@ d_tests_desc_fold(
         "fold : (a $1) => (b $1)\n",
         "fold x (a $1) => (b $1)\n",
         "fold x : (a $1) (b $1)\n",
+        "fold x : => (b a)\n",
+        "fold x :  => (b a)\n",
         "fold x : (a $1) => (b $2)\n"
     };
     struct dj_desc_report      report = { 0 };
