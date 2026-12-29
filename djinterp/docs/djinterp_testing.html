@@ -1939,7 +1939,8 @@ compare line by line. A program prints the same with
 2026-11-16)</h3>
 <p>A text check compares what a test produced with what it should be,
 and when they differ, its note says where. Each side is a
-<code>struct dj_test_text</code>:</p>
+<code>struct dj_test_text</code>, which patterns (12.36) take too, to
+match a text loosely:</p>
 <table>
 <thead>
 <tr class="header">
@@ -4526,6 +4527,78 @@ clang package's Python bindings and the library they load
 the configure step finds none, the helper says so and writes nothing, and
 <code>D_TEST_WRITTEN_MOCKS</code> is 0 for the program's sources, 1 where
 the mocks were written.</p>
+<h3 id="1236-patterns">12.36 Patterns</h3>
+<p>A text can be checked against a script of directives, as LLVM's
+FileCheck checks one, where an exact text (12.6) or a snapshot (12.20)
+would churn on addresses, times or order
+(<code>modules/test/c/test_pattern.h</code>, in
+<code>djinterp_c_test_text</code>, which a program that uses them links).
+The text is any a test has, as a <code>dj_test_text</code> gives it: what
+it captured (12.9), a file or a string; so are the patterns.</p>
+<pre><code>D_TEST(router, ports, "the report lists each port up")
+{
+    D_TEST_REQUIRE(d_test_capture(D_TEST_STDOUT));
+    print_ports(&amp;router);
+    D_TEST_EXPECT_MATCHES(d_test_captured(D_TEST_STDOUT),
+                          d_test_text_cstr("CHECK: ports: [[N:[0-9]+]]\n"
+                                           "CHECK-NEXT: eth0 up\n"
+                                           "CHECK-NOT: down\n"
+                                           "CHECK: eth1 up"));
+
+    return true;
+}</code></pre>
+<p><strong>Directives.</strong> A line of the patterns holding the prefix
+(CHECK by default), then a colon, is a directive, wherever it stands in
+the line, so patterns may sit in a source file's comments; every other
+line is passed over. <code>CHECK:</code> matches first at or after the
+last match's end; <code>CHECK-NEXT:</code> on the line right after the
+last match's; <code>CHECK-SAME:</code> on that line, after it;
+<code>CHECK-EMPTY:</code> holds when the line after it is empty;
+<code>CHECK-NOT:</code> holds when nothing matches between the last match
+and the next, or the text's end; a run of <code>CHECK-DAG:</code> lines
+match after the last match in any order, no two of their matches
+overlapping, and the next directive goes on after the farthest;
+<code>CHECK-COUNT-n:</code> matches n times, each after the one before;
+and the <code>CHECK-LABEL:</code> lines are found first, in order,
+cutting the text into pieces, the directives after each keeping to the
+piece it begins.</p>
+<p><strong>Patterns.</strong> The rest of the line after the colon, its
+spaces trimmed, is the pattern, and it matches within one line. Its text
+matches itself, a run of spaces and tabs any run of them unless the
+check's options make spaces strict. <code>{{regex}}</code> is a POSIX
+extended regular expression (<code>c/util/dregex.h</code>), which ends at
+the first <code>}}</code>; <code>[[NAME:regex]]</code> matches as its
+regex does, which ends at the first <code>]]</code> outside its brackets,
+and defines NAME as what it matched; and <code>[[NAME]]</code> matches
+what NAME holds, for the directives after it. With whole lines, a pattern
+matches a line from its start to its end, spaces around it allowed unless
+they are strict.</p>
+<p><strong>Failures.</strong> A failed check says which directive failed,
+by its line in the patterns, and where its search began in the text;
+beneath it, the text's line nearest what the directive wanted (by edit
+distance, the pattern's regexes and variables left out), or the line
+that should have matched, beside the pattern. Patterns that cannot be
+read as patterns fail the check, saying why: no directive, a word that is
+no directive's (<code>CHECK-NXT:</code>), a NEXT, SAME or EMPTY with no
+match before it, an empty pattern, a count of 0, a variable used before
+any directive defines it, a regex <code>dregex</code> does not compile,
+and a label or a NOT that defines one.</p>
+<p><strong>Checks and options.</strong>
+<code>D_TEST_EXPECT_MATCHES(text, patterns)</code> and
+<code>D_TEST_REQUIRE_MATCHES</code> in a spec test, and
+<code>D_TEST_CHECK_MATCHES(suite, name, text, patterns)</code> against a
+suite, each with a <code>_WITH</code> form taking a
+<code>dj_test_pattern_options</code>: the prefix, strict spaces and whole
+lines, which <code>d_test_pattern_options_init</code> fills from
+<code>D_CFG_TEST_PATTERN_PREFIX</code>, <code>_STRICT</code> and
+<code>_WHOLE_LINES</code>; <code>D_CFG_TEST_PATTERN_VARIABLES</code> is
+the room for one check's variables. <code>d_test_pattern_match</code>
+matches without a check, its <code>dj_test_pattern_result</code> keeping
+the outcome, the directive at fault, its lines and the words. In C++11 and
+later, <code>matches_patterns(patterns)</code> and
+<code>matches_patterns_in(path)</code> (<code>cpp/test_pattern.hpp</code>)
+are matchers for 12.21's <code>D_TEST_EXPECT_MATCH</code>, a failure's
+description saying the fault.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -5017,7 +5090,20 @@ typedefs <code>name_fake_argN_t</code>; and CMake's
 Added 2027-01-01 (12.35), by the same ruling: <code>test_mock.h</code>'s
 <code>fn_test_mock_watch</code>, <code>d_test_mocks_watch</code> and
 <code>_unwatch</code>, by which the C++ face's mock methods watch a
-frame.</p>
+frame.
+Added 2027-01-01 (12.36), by the owner's ruling of 2026-12-27:
+<code>test_pattern.h</code>'s <code>dj_test_pattern_options</code>,
+<code>D_TEST_PATTERN_OPTIONS_INIT</code> and
+<code>d_test_pattern_options_init</code>;
+<code>dj_test_pattern_result</code> and the <code>D_TEST_PATTERN_*</code>
+directives and outcomes; <code>d_test_pattern_match</code>,
+<code>d_test_pattern_name</code> and <code>d_test_pattern_check</code>;
+<code>D_TEST_CHECK_MATCHES</code>, <code>D_TEST_EXPECT_MATCHES</code> and
+<code>D_TEST_REQUIRE_MATCHES</code>, each with its <code>_WITH</code>
+form; the knobs <code>D_CFG_TEST_PATTERN_PREFIX</code>,
+<code>_STRICT</code>, <code>_WHOLE_LINES</code> and
+<code>_VARIABLES</code>; and the library
+<code>djinterp_c_test_text</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -5164,7 +5250,10 @@ Added 2027-01-01 (12.35), by the same ruling:
 <code>DTestStrictMock</code>; <code>D_TEST_WRITTEN_MOCKS</code>; and
 <code>scripts/dtest/dtest_mocks.py</code> with its options and the file
 it writes, <code>NAME_mocks.hpp</code>, and CMake's
-<code>dtest_mocks</code>.</p>
+<code>dtest_mocks</code>.
+Added 2027-01-01 (12.36), by the same ruling:
+<code>cpp/test_pattern.hpp</code>'s <code>DTestPatterns</code>,
+<code>matches_patterns</code> and <code>matches_patterns_in</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

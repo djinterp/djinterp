@@ -18,6 +18,11 @@
 # them through dio's fault hook so a test's faults do; a library of the two
 # units, each pulled in by the calls the program wraps, which a program
 # links by dtest_wrap_libc (dtest_wrap.cmake), as its link wraps them.
+#   djinterp_c_test_text: the checks of a text by its patterns
+# (test_pattern.c, test_pattern_options.c), as LLVM's FileCheck has them,
+# with the regular expressions they match by (c/util/dregex.c, which no
+# other library holds); a library of its own, so that a suite that matches
+# no pattern links no regular expressions through DTest.
 #   djinterp_c_test_sync: test.sync's C face, the managed threads and the
 # runs on them, over c/sync. A library of its own, so a suite that never
 # starts a thread links no thread library through DTest.
@@ -61,6 +66,14 @@ djinterp_add_library(djinterp_c_test_wrap
     SOURCES
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_wrap.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_wrap_files.c"
+    LINKS
+        djinterp_c_test)
+
+djinterp_add_library(djinterp_c_test_text
+    SOURCES
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_pattern.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_pattern_options.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/util/dregex.c"
     LINKS
         djinterp_c_test)
 
