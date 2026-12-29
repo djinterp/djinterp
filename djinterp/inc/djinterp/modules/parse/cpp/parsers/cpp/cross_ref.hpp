@@ -1,48 +1,33 @@
 /*******************************************************************************
 * djinterp [parse]                                                 cross_ref.hpp
 *
-*   Not in the stable set of 0.9.0: this header declares DCrossRefEntry's
-* constructors and operators and every DCrossRef member but bind_arena, and
-* nothing in the tree defines them, so a program that calls one, bind_arena
-* included (it calls bind), does not link. It stays where it is, out of the
-* release's promises, until they are defined; it may change before then.
-*
-* Cross-reference index:
-*   This header defines a type-erased cross-reference index that maps
-* stable identity keys to (domain, node_id) pairs across multiple
-* arenas.  It is the bridge between independently-owned arenas — the
-* parser's symbol tree, the extension's diff tree, the wiki's document
-* tree — enabling O(1) lookup from a logical entity to all of its
-* physical representations.
-*
-* Contents:
-*   - domain_id         domain classifier
-*   - cross_ref_entry   single (domain, node_id) binding
-*   - cross_ref         the index itself
-*
-* Design:
-*   The index is intentionally decoupled from `DNodeArena`.  It
-* stores only integer identifiers and does not hold references or
-* pointers into any arena.  This means arenas can reallocate freely
-* without invalidating the index.  The cost is one hash-map lookup per
-* cross-reference query — acceptable for the wiki/sync paths where it
-* is used, and never on the hot parse loop.
+* DCrossRef: which nodes, in which trees, stand for one entity.
+*   Trees that are owned apart - a parser's symbols, a file tree, a document's
+* tree, the changes between two of them - each hold their own node for the same
+* function or file. The nodes share the entity's stable id, and the index maps
+* it to each (domain, node) pair that carries it, and each pair back to it.
+*   The index is apart from the arenas: it holds integers alone, never a
+* reference or a pointer into one, so an arena may reallocate freely. A node
+* that an arena frees is unbound by its owner.
 *
 * HOW TO USE
 * ----------
-*   bind a stable id to a (domain, node id) pair in each arena that holds the
-* entity, or bind_arena a whole arena at once; find an id's bindings, or
-* find_in_domain its node in one domain; unbind or unbind_domain when an arena
-* drops it.
+*   bind a stable id to a node in a domain, or bind_arena every live node of an
+* arena at once; find an id's bindings, or find_in_domain its first node in one
+* domain; stable_id_of goes back from a node to its id; unbind or unbind_domain
+* what an arena drops:
+*     DCrossRef index;
+*     index.bind_arena(domain::symbol, context.symbols());
+*     const DNodeId node = index.find_in_domain(id, domain::symbol);
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time. The index holds only
-* integers, so arenas may reallocate freely.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   Compiles from C++17; below it this file is empty.
+*   None: no knob of its own changes it. Compiles from C++17; below it this file
+* is empty.
 *
 *
 * requires:  C++17 <--> C++26
@@ -51,6 +36,23 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
 *                                                            revised: 2026.12.28
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DOMAINS
+    -------
+    1.  The identifier
+         1.  DDomainId
+    2.  The well-known domains
+         1.  domain
+2.  THE INDEX
+    ---------
+    1.  A binding
+         1.  DCrossRefEntry
+    2.  The index
+         1.  DCrossRef
+*/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP
 #define DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP 1
@@ -63,32 +65,36 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>        // std::size_t
+#include <cstddef>        // std::ptrdiff_t, std::size_t
 #include <unordered_map>  // std::unordered_map
 #include <vector>         // std::vector
 // djinterp
 #include "../../../../../cpp/djinterp.hpp"               // framework root
-#include "../../../../../cpp/container/arena/arena.hpp"  // node_id
+#include "../../../../../cpp/container/arena/arena.hpp"  // DNodeArena, DNodeId,
+                                                         // null_node
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                             // uint64_t
+#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint16_t, uint64_t
 
 
 NS_DJINTERP
 
-// ================================================================
-//  DDomainId
-// ================================================================
 
+//==============================================================================
+// 1.  DOMAINS
+//==============================================================================
+
+// 1.1    The identifier
+//------------------------------------------------------------------------------
+// 1.1.1
 // DDomainId
-//   typedef: identifies which subsystem (arena) a node belongs
-// to.
+//   type: which subsystem's arena a node belongs to.
 typedef re_std::uint16_t DDomainId;
 
-// ================================================================
-//  well-known domains
-// ================================================================
-
+// 1.2    The well-known domains
+//------------------------------------------------------------------------------
+// 1.2.1
+// domain
+//   constants: the domains djinterp names. A program's own begin at user_base.
 namespace domain
 {
     constexpr DDomainId file_system = 0x0001;
@@ -97,117 +103,377 @@ namespace domain
     constexpr DDomainId diff        = 0x0004;
 
     // user_base
-    //   constant: starting domain_id for user-defined domains.
+    //   constant: the first DDomainId a program may give a domain of its own.
     constexpr DDomainId user_base   = 0x0100;
-};
+}
 
-// ================================================================
-//  DCrossRefEntry
-// ================================================================
 
+//==============================================================================
+// 2.  THE INDEX
+//==============================================================================
+
+// 2.1    A binding
+//------------------------------------------------------------------------------
+// 2.1.1
 // DCrossRefEntry
-//   struct: a single binding from a logical entity to a physical
-// node within a specific domain's arena.
+//   struct: one node that stands for an entity: its domain, and its id in that
+// domain's arena.
 struct DCrossRefEntry
 {
-    DDomainId   m_domain;
-    DNodeId     m_id;
+    DDomainId m_domain;
+    DNodeId   m_id;
 
-    DCrossRefEntry();
+    /**
+     * @brief Makes a binding to no node, in no domain.
+     */
+    DCrossRefEntry() D_NOEXCEPT
+        : m_domain(0),
+          m_id(null_node)
+    {
+    }
 
+    /**
+     * @brief Makes a binding to a node.
+     *
+     * @param[in] _domain  the node's domain.
+     * @param[in] _id      its id there.
+     */
     DCrossRefEntry(
         DDomainId _domain,
         DNodeId   _id
-    );
+    ) D_NOEXCEPT
+        : m_domain(_domain),
+          m_id(_id)
+    {
+    }
 
+    /**
+     * @brief Whether two bindings are to one node.
+     *
+     * @param[in] _other  the other binding.
+     * @return `true` when the domain and the id are the same.
+     */
+    D_NODISCARD
     bool operator==(
         const DCrossRefEntry& _other
-    ) const;
+    ) const D_NOEXCEPT
+    {
+        return ( (m_domain == _other.m_domain) &&
+                 (m_id == _other.m_id) );
+    }
+
+    /**
+     * @brief Whether two bindings are to different nodes.
+     *
+     * @param[in] _other  the other binding.
+     * @return `true` when the domain or the id differs.
+     */
+    D_NODISCARD
     bool operator!=(
         const DCrossRefEntry& _other
-    ) const;
+    ) const D_NOEXCEPT
+    {
+        return !(*this == _other);
+    }
 };
 
-// ================================================================
-//  DCrossRef
-// ================================================================
-
+// 2.2    The index
+//------------------------------------------------------------------------------
+// 2.2.1
 // DCrossRef
-//   class: maps stable_id -> all (domain, node_id) pairs
-// representing that logical entity across all arenas.
+//   class: maps an entity's stable id to every node that stands for it, in the
+// order they were bound, and each node back to its entity. A node stands for
+// one entity at a time; an entity may have several nodes in one domain, as a
+// function declared twice has.
 class DCrossRef
 {
 public:
-
-    // registration
+    /**
+     * @brief Binds a node to an entity.
+     *
+     * @note Binding a pair again to the entity it has does nothing; binding it
+     *       to another entity takes it from the first.
+     *
+     * @param[in] _stable_id  the entity.
+     * @param[in] _domain     the node's domain.
+     * @param[in] _id         its id there.
+     * @post the vector find gave for either entity may be invalid.
+     */
     void bind(
         re_std::uint64_t _stable_id,
         DDomainId        _domain,
         DNodeId          _id
-    );
-    void unbind(
-        DDomainId _domain,
-        DNodeId   _id
-    );
-
-    // forward lookup: stable_id -> entries
-    const std::vector<DCrossRefEntry>* find(
-        re_std::uint64_t _stable_id
-    ) const;
-    DNodeId find_in_domain(
-        re_std::uint64_t _stable_id,
-        DDomainId        _domain
-    ) const;
-
-    // reverse lookup: (domain, node_id) -> stable_id
-    re_std::uint64_t stable_id_of(
-        DDomainId _domain,
-        DNodeId   _id
-    ) const;
-
-    // bulk operations
-    void unbind_domain(
-        DDomainId _domain
-    );
-    void clear();
-    std::size_t size() const;
-
-    // arena convenience — template, stays in header
-    template<typename Payload>
-    void bind_arena(
-        DDomainId                  _domain,
-        const DNodeArena<Payload>& _arena
     )
     {
-        for (std::size_t i = 0; i < _arena.size(); ++i)
-        {
-            DNodeId id = static_cast<DNodeId>(i);
+        const re_std::uint64_t key   = m_reverse_key(_domain,
+                                                     _id);
+        const auto             bound = m_reverse.find(key);
 
-            bind(_arena[id].stable_id,
-                 _domain,
-                 id);
+        // a node that is bound already
+        if (bound != m_reverse.end())
+        {
+            // to this entity: there is nothing to do
+            if (bound->second == _stable_id)
+            {
+                return;
+            }
+
+            unbind(_domain,
+                   _id);
+        }
+
+        m_forward[_stable_id].push_back(DCrossRefEntry(_domain,
+                                                       _id));
+        m_reverse[key] = _stable_id;
+
+        return;
+    }
+
+    /**
+     * @brief Binds every live node of an arena to its own stable id.
+     *
+     * @param[in] _domain  the arena's domain.
+     * @param[in] _arena   the arena.
+     */
+    template<typename Payload,
+             typename LinkPolicy,
+             typename Allocator>
+    void bind_arena(
+        DDomainId                                         _domain,
+        const DNodeArena<Payload, LinkPolicy, Allocator>& _arena
+    )
+    {
+        // each slot; a freed one holds no node
+        for (std::size_t at = 0u; at < _arena.arena_size(); ++at)
+        {
+            const DNodeId id = static_cast<DNodeId>(at);
+
+            // a node that is there to be found
+            if (_arena[id].alive)
+            {
+                bind(_arena[id].stable_id,
+                     _domain,
+                     id);
+            }
         }
 
         return;
     }
 
-private:
-
-    D_STATIC
-    re_std::uint64_t m_make_reverse_key(
+    /**
+     * @brief Takes a node from its entity; one bound to none is let be.
+     *
+     * @param[in] _domain  the node's domain.
+     * @param[in] _id      its id there.
+     * @post the vector find gave for the entity is invalid when this was its
+     *       last node.
+     */
+    void unbind(
         DDomainId _domain,
         DNodeId   _id
-    );
+    )
+    {
+        const auto bound = m_reverse.find(m_reverse_key(_domain,
+                                                        _id));
 
-    std::unordered_map<
-        re_std::uint64_t,
-        std::vector<DCrossRefEntry>
-    > m_forward;
+        // bound to nothing
+        if (bound == m_reverse.end())
+        {
+            return;
+        }
 
-    std::unordered_map<
-        re_std::uint64_t,
-        re_std::uint64_t
-    > m_reverse;
+        const auto                   entity = m_forward.find(bound->second);
+        const DCrossRefEntry         target(_domain,
+                                            _id);
+        std::vector<DCrossRefEntry>& nodes  = entity->second;
+
+        // its one entry among the entity's, the others kept in order
+        for (std::size_t at = 0u; at < nodes.size(); ++at)
+        {
+            if (nodes[at] == target)
+            {
+                nodes.erase(nodes.begin() +
+                            static_cast<std::ptrdiff_t>(at));
+
+                break;
+            }
+        }
+
+        // an entity with no node left is no longer known
+        if (nodes.empty())
+        {
+            m_forward.erase(entity);
+        }
+
+        m_reverse.erase(bound);
+
+        return;
+    }
+
+    /**
+     * @brief Takes every node of a domain from its entity, as when its arena is
+     *        built again.
+     *
+     * @param[in] _domain  the domain.
+     */
+    void unbind_domain(
+        DDomainId _domain
+    )
+    {
+        std::vector<DNodeId> nodes;
+
+        // the domain's nodes first, since unbinding changes the map walked
+        for (const auto& bound : m_reverse)
+        {
+            if (static_cast<DDomainId>(bound.first >> 32) == _domain)
+            {
+                nodes.push_back(static_cast<DNodeId>(bound.first &
+                                                     0xFFFFFFFFu));
+            }
+        }
+
+        for (const DNodeId id : nodes)
+        {
+            unbind(_domain,
+                   id);
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Forgets every binding.
+     */
+    void clear()
+    {
+        m_forward.clear();
+        m_reverse.clear();
+
+        return;
+    }
+
+    /**
+     * @brief The nodes that stand for an entity.
+     *
+     * @param[in] _stable_id  the entity.
+     * @return its nodes, in the order they were bound, until the next bind or
+     *         unbind; NULL when it has none.
+     */
+    D_NODISCARD
+    const std::vector<DCrossRefEntry>* find(
+        re_std::uint64_t _stable_id
+    ) const
+    {
+        const auto entity = m_forward.find(_stable_id);
+
+        return (entity != m_forward.end()) ? &entity->second
+                                           : D_NULLPTR;
+    }
+
+    /**
+     * @brief The first node that stands for an entity in one domain.
+     *
+     * @param[in] _stable_id  the entity.
+     * @param[in] _domain     the domain.
+     * @return the node bound first there, or null_node.
+     */
+    D_NODISCARD
+    DNodeId find_in_domain(
+        re_std::uint64_t _stable_id,
+        DDomainId        _domain
+    ) const
+    {
+        const std::vector<DCrossRefEntry>* const nodes = find(_stable_id);
+
+        // an entity no node stands for
+        if (nodes == D_NULLPTR)
+        {
+            return null_node;
+        }
+
+        // the first of the domain's
+        for (const DCrossRefEntry& node : *nodes)
+        {
+            if (node.m_domain == _domain)
+            {
+                return node.m_id;
+            }
+        }
+
+        return null_node;
+    }
+
+    /**
+     * @brief Whether a node is bound to an entity.
+     *
+     * @param[in] _domain  the node's domain.
+     * @param[in] _id      its id there.
+     * @return `true` when it is; a node's stable id may be any number, 0 among
+     *         them, so this and not stable_id_of tells an unbound one.
+     */
+    D_NODISCARD
+    bool is_bound(
+        DDomainId _domain,
+        DNodeId   _id
+    ) const
+    {
+        return (m_reverse.find(m_reverse_key(_domain,
+                                             _id)) != m_reverse.end());
+    }
+
+    /**
+     * @brief The entity a node stands for.
+     *
+     * @param[in] _domain  the node's domain.
+     * @param[in] _id      its id there.
+     * @return the entity's stable id; 0 when the node is bound to none.
+     */
+    D_NODISCARD
+    re_std::uint64_t stable_id_of(
+        DDomainId _domain,
+        DNodeId   _id
+    ) const
+    {
+        const auto bound = m_reverse.find(m_reverse_key(_domain,
+                                                        _id));
+
+        return (bound != m_reverse.end()) ? bound->second
+                                          : 0u;
+    }
+
+    /**
+     * @brief How many entities have a node.
+     *
+     * @return the count of stable ids bound, not of nodes.
+     */
+    D_NODISCARD
+    std::size_t size() const D_NOEXCEPT
+    {
+        return m_forward.size();
+    }
+
+private:
+    /**
+     * @brief A node's key in the map back to entities: its domain above its id.
+     *
+     * @param[in] _domain  the node's domain.
+     * @param[in] _id      its id there.
+     * @return the key.
+     */
+    static
+    re_std::uint64_t m_reverse_key(
+        DDomainId _domain,
+        DNodeId   _id
+    ) D_NOEXCEPT
+    {
+        return ( (static_cast<re_std::uint64_t>(_domain) << 32) |
+                 static_cast<re_std::uint64_t>(_id) );
+    }
+
+    std::unordered_map<re_std::uint64_t,
+                       std::vector<DCrossRefEntry>> m_forward;
+    std::unordered_map<re_std::uint64_t,
+                       re_std::uint64_t>            m_reverse;
 };
 
 NS_END  // djinterp

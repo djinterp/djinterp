@@ -31,9 +31,14 @@
 *       re_std::uint32_t intern(const std::string& s);
 *       const std::string& lookup(re_std::uint32_t id) const;
 *
-* — anything providing those two members works.  Callers supplying
-* a project string_table get a strongly-typed context; callers who
-* don't can default to the supplied identity stub.
+* — anything providing those two members works.  Id 0 is the empty
+* text's: it is what a field holding no text reads as.  Callers
+* supplying a project string_table get a strongly-typed context;
+* callers who don't can default to the supplied identity stub.
+*
+*   FRONT ENDS.  A front end that is compiled once for every string
+* table takes a DSymbolSink (symbol_sink.hpp), which a context
+* becomes on the way, in place of the context.
 *
 *   DIAGNOSTICS.  `DParseError` from parse.hpp is the diagnostic
 * type.  The context owns a vector of them; record_error appends
@@ -68,7 +73,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parse_context.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
