@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/text_region.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_region.h"  // corresponding header
 // std
@@ -104,7 +104,6 @@ d_internal_marker(
     static const char opener[] = "<!-- ";
     static const char closer[] = " -->\n";
     const size_t      word     = strlen(_word);
-    size_t            total    = 0u;
     size_t            at       = 0u;
 
     // a name the rule refuses makes no marker
@@ -114,7 +113,8 @@ d_internal_marker(
         return 0u;
     }
 
-    total = (sizeof(opener) - 1u) + word + 1u + _length + (sizeof(closer) - 1u);
+    const size_t total =
+        (sizeof(opener) - 1u) + word + 1u + _length + (sizeof(closer) - 1u);
 
     // too small, or no buffer: measured, not written
     if ( (!_out) ||
@@ -212,11 +212,8 @@ d_text_region_write(
                                            _name_length,
                                            NULL,
                                            0u);
-    bool         eol   = false;
     size_t       total = 0u;
     size_t       size  = 0u;
-    size_t       at    = 0u;
-    char*        out   = NULL;
 
     // nothing is written until everything is known to be good
     if (_out_length)
@@ -233,8 +230,8 @@ d_text_region_write(
     }
 
     // the end marker starts a line of its own
-    eol   = ( (_text_length > 0u) &&
-              (_text[_text_length - 1u] != '\n') );
+    const bool eol = ( (_text_length > 0u) &&
+                       (_text[_text_length - 1u] != '\n') );
 
     // the two markers, the text, its line ending and a terminator, checked
     if ( (d_ckd_add(&total,
@@ -253,7 +250,7 @@ d_text_region_write(
         return NULL;
     }
 
-    out = (char*)malloc(size);
+    char* out = (char*)malloc(size);
 
     // no memory
     if (!out)
@@ -261,10 +258,10 @@ d_text_region_write(
         return NULL;
     }
 
-    at = d_text_region_begin(_name,
-                             _name_length,
-                             out,
-                             size);
+    size_t at = d_text_region_begin(_name,
+                                    _name_length,
+                                    out,
+                                    size);
 
     // the text as it is, and a line ending it lacks
     if (_text_length > 0u)

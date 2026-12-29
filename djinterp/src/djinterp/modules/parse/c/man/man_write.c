@@ -24,7 +24,7 @@
 * path:      /src/djinterp/modules/parse/c/man/man_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"  // corresponding header
 // std
@@ -84,7 +84,6 @@ d_internal_man_put(
 )
 {
     uint32_t columns = 0u;
-    size_t   i       = 0u;
 
     // nothing more once the output refused
     if ( (_w->ok == 0u) ||
@@ -148,7 +147,7 @@ d_internal_man_put(
 
     // the columns the bytes fill: a character's bytes after its first fill
     // none
-    for (i = 0u; i < _size; ++i)
+    for (size_t i = 0u; i < _size; ++i)
     {
         columns += ( ((unsigned char)_bytes[i] & 0xC0u) != 0x80u ) ? 1u : 0u;
     }
@@ -282,7 +281,6 @@ d_internal_man_utf8(
     const unsigned char c     = (unsigned char)_text[0];
     uint32_t            need  = 0u;
     uint32_t            value = 0u;
-    uint32_t            i     = 1u;
 
     // the lead byte's length and bits
     if (c < 0x80u)
@@ -316,7 +314,7 @@ d_internal_man_utf8(
         return 1u;
     }
 
-    for (i = 1u; i < need; ++i)
+    for (uint32_t i = 1u; i < need; ++i)
     {
         const unsigned char next = (unsigned char)_text[i];
 
@@ -352,7 +350,6 @@ d_internal_man_roff_cp(
     char              out[12];  // filled before it is read
     uint32_t          used   = 0u;
     uint32_t          digits = (_cp > 0xFFFFu) ? 5u : 4u;
-    uint32_t          i      = 0u;
 
     // a code point past five digits' reach has six
     if (_cp > 0xFFFFFu)
@@ -364,7 +361,7 @@ d_internal_man_roff_cp(
     out[used++] = '[';
     out[used++] = 'u';
 
-    for (i = digits; i > 0u; --i)
+    for (uint32_t i = digits; i > 0u; --i)
     {
         out[used++] = hex[(_cp >> ((i - 1u) * 4u)) & 0xFu];
     }
@@ -616,15 +613,13 @@ d_internal_man_delimiters(
     uint32_t    _size
 )
 {
-    uint32_t i = 0u;
-
     // an empty word is none
     if (_size == 0u)
     {
         return false;
     }
 
-    for (i = 0u; i < _size; ++i)
+    for (uint32_t i = 0u; i < _size; ++i)
     {
         if (strchr(".,:;?!)]([",
                    _text[i]) == NULL)
@@ -755,8 +750,6 @@ d_internal_man_mdoc_opt(
 {
     const uint32_t name     = d_internal_man_option_name(_text,
                                                          _size);
-    uint32_t       i        = 0u;
-    bool           optional = false;
 
     d_internal_man_puts(_w,
                         "Fl");
@@ -771,8 +764,8 @@ d_internal_man_mdoc_opt(
         return;
     }
 
-    optional = (_text[name] == '[');
-    i        = name + (optional ? 2u : 1u);
+    const bool     optional = (_text[name] == '[');
+    const uint32_t i        = name + (optional ? 2u : 1u);
 
     // the value, its brackets' close left off
     {
@@ -827,7 +820,6 @@ d_internal_man_mdoc_code(
         "Li"   // lit
     };
     uint32_t start = 0u;
-    uint32_t i     = 0u;
 
     // an option has its own form
     if (_kind == (uint8_t)D_PARSE_MAN_KIND_OPT)
@@ -874,7 +866,7 @@ d_internal_man_mdoc_code(
     // a command path: each word an argument
     if (_kind == (uint8_t)D_PARSE_MAN_KIND_CMD)
     {
-        for (i = 0u; i <= _size; ++i)
+        for (uint32_t i = 0u; i <= _size; ++i)
         {
             if ( (i == _size) ||
                  (_text[i] == ' ') )
@@ -924,7 +916,6 @@ d_internal_man_mdoc_words(
         const struct dj_parse_man_page_node* node  = &page->nodes[at];
         const char*                          text  = page->text + node->text;
         uint32_t                             start = 0u;
-        uint32_t                             i     = 0u;
 
         // a nested inline's words, and a break's space
         if ( (node->type != (uint8_t)D_PARSE_MAN_NODE_TEXT) &&
@@ -938,7 +929,7 @@ d_internal_man_mdoc_words(
         }
 
         // each word of a text an argument
-        for (i = 0u; i <= node->size; ++i)
+        for (uint32_t i = 0u; i <= node->size; ++i)
         {
             if ( (i == node->size)  ||
                  (text[i] == ' ')   ||
@@ -1214,7 +1205,6 @@ d_internal_man_mdoc_after(
             const char*    ntext = page->text + next->text;
             const uint32_t word  = d_internal_man_head_word(ntext,
                                                             next->size);
-            uint32_t       i     = 0u;
 
             // nothing touches it
             if (word == 0u)
@@ -1226,7 +1216,7 @@ d_internal_man_mdoc_after(
             if (d_internal_man_delimiters(ntext,
                                           word))
             {
-                for (i = 0u; i < word; ++i)
+                for (uint32_t i = 0u; i < word; ++i)
                 {
                     d_internal_man_put(_w,
                                        " ",
@@ -1367,13 +1357,11 @@ d_internal_man_mdoc_head_word(
     uint32_t                       _size
 )
 {
-    uint32_t j = 0u;
-
     // punctuation is mdoc's delimiters, written bare
     if (d_internal_man_delimiters(_word,
                                   _size))
     {
-        for (j = 0u; j < _size; ++j)
+        for (uint32_t j = 0u; j < _size; ++j)
         {
             d_internal_man_put(_w,
                                " ",
@@ -1416,9 +1404,8 @@ d_internal_man_mdoc_head_text(
     const struct dj_parse_man_page_node* node  = &_w->page->nodes[_node];
     const char*                          text  = _w->page->text + node->text;
     uint32_t                             start = 0u;
-    uint32_t                             i     = 0u;
 
-    for (i = 0u; i <= node->size; ++i)
+    for (uint32_t i = 0u; i <= node->size; ++i)
     {
         if ( (i != node->size) &&
              (text[i] != ' ') )
@@ -1868,10 +1855,9 @@ d_internal_man_mdoc_literal(
     {
         const char* text  = page->text + node->text;
         uint32_t    start = 0u;
-        uint32_t    i     = 0u;
 
         // each line on its own, a leading space kept
-        for (i = 0u; i <= size; ++i)
+        for (uint32_t i = 0u; i <= size; ++i)
         {
             if ( (i == size) ||
                  (text[i] == '\n') )
@@ -2058,10 +2044,9 @@ d_internal_man_mdoc_prologue(
     uint32_t                        size = (root->size < 127u)
                                            ? root->size
                                            : 127u;
-    uint32_t                        i    = 0u;
 
     // the title in upper case
-    for (i = 0u; i < size; ++i)
+    for (uint32_t i = 0u; i < size; ++i)
     {
         upper[i] = ( (name[i] >= 'a') &&
                      (name[i] <= 'z') )
@@ -2724,7 +2709,6 @@ d_internal_man_man_literal(
     const char*                          text  = page->text + node->text;
     uint32_t                             size  = node->size;
     uint32_t                             start = 0u;
-    uint32_t                             i     = 0u;
 
     // its last line's ending is the block's
     if ( (size != 0u) &&
@@ -2736,7 +2720,7 @@ d_internal_man_man_literal(
     d_internal_man_puts(_w,
                         _lead ? ".RS 4\n.nf\n" : ".PP\n.RS 4\n.nf\n");
 
-    for (i = 0u; i <= size; ++i)
+    for (uint32_t i = 0u; i <= size; ++i)
     {
         if ( (i == size) ||
              (text[i] == '\n') )
@@ -3061,9 +3045,7 @@ d_internal_man_md_text(
     uint32_t                       _size
 )
 {
-    uint32_t i = 0u;
-
-    for (i = 0u; i < _size; ++i)
+    for (uint32_t i = 0u; i < _size; ++i)
     {
         const char c = _text[i];
 
@@ -3200,20 +3182,18 @@ d_internal_man_md_code(
 {
     uint32_t longest = 0u;
     uint32_t run     = 0u;
-    uint32_t i       = 0u;
-    bool     pad     = false;
 
-    for (i = 0u; i < _size; ++i)
+    for (uint32_t i = 0u; i < _size; ++i)
     {
         run     = (_text[i] == '`') ? run + 1u : 0u;
         longest = (run > longest) ? run : longest;
     }
 
-    pad = ( (_size != 0u) &&
-            ( (_text[0] == '`') ||
-              (_text[_size - 1u] == '`') ) );
+    const bool pad = ( (_size != 0u) &&
+                       ( (_text[0] == '`') ||
+                         (_text[_size - 1u] == '`') ) );
 
-    for (i = 0u; i <= longest; ++i)
+    for (uint32_t i = 0u; i <= longest; ++i)
     {
         d_internal_man_put(_w,
                            "`",
@@ -3238,7 +3218,7 @@ d_internal_man_md_code(
                            1u);
     }
 
-    for (i = 0u; i <= longest; ++i)
+    for (uint32_t i = 0u; i <= longest; ++i)
     {
         d_internal_man_put(_w,
                            "`",
@@ -3651,12 +3631,11 @@ d_internal_man_md_literal(
     const char*                          text    = page->text + node->text;
     uint32_t                             longest = 2u;
     uint32_t                             run     = 0u;
-    uint32_t                             i       = 0u;
     uint32_t                             start   = 0u;
     uint32_t                             size    = node->size;
 
     // a fence longer than any run of backticks in it
-    for (i = 0u; i < size; ++i)
+    for (uint32_t i = 0u; i < size; ++i)
     {
         run     = (text[i] == '`') ? run + 1u : 0u;
         longest = (run > longest) ? run : longest;
@@ -3668,7 +3647,7 @@ d_internal_man_md_literal(
         size -= 1u;
     }
 
-    for (i = 0u; i <= longest; ++i)
+    for (uint32_t i = 0u; i <= longest; ++i)
     {
         d_internal_man_put(_w,
                            "`",
@@ -3680,7 +3659,7 @@ d_internal_man_md_literal(
                        (size_t)node->info_size);
     d_internal_man_end_line(_w);
 
-    for (i = 0u; i <= size; ++i)
+    for (uint32_t i = 0u; i <= size; ++i)
     {
         if ( (i == size) ||
              (text[i] == '\n') )
@@ -3699,7 +3678,7 @@ d_internal_man_md_literal(
         }
     }
 
-    for (i = 0u; i <= longest; ++i)
+    for (uint32_t i = 0u; i <= longest; ++i)
     {
         d_internal_man_put(_w,
                            "`",

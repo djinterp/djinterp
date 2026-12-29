@@ -712,9 +712,8 @@ public:
 
         // header underline: dashes per column, joined at the separators
         std::string rule;
-        size_type   c = 0;
 
-        for (c = 0; c < cols; ++c)
+        for (size_type c = 0; c < cols; ++c)
         {
             if (c > size_type(0))
             {
@@ -729,9 +728,7 @@ public:
         m_out += '\n';
 
         // data rows
-        size_type r = 0;
-
-        for (r = 0; r < m_rows.size(); ++r)
+        for (size_type r = 0; r < m_rows.size(); ++r)
         {
             m_emit_row(m_rows[r],
                        widths,
@@ -773,9 +770,8 @@ private:
     size_type m_column_count() const
     {
         size_type cols = m_headers.size();
-        size_type r    = 0;
 
-        for (r = 0; r < m_rows.size(); ++r)
+        for (size_type r = 0; r < m_rows.size(); ++r)
         {
             if (m_rows[r].size() > cols)
             {
@@ -800,10 +796,9 @@ private:
     {
         std::vector<size_type> w(_cols,
                                  size_type(0));
-        size_type              c = 0;
 
         // seed from headers and per-column hints
-        for (c = 0; c < _cols; ++c)
+        for (size_type c = 0; c < _cols; ++c)
         {
             if (c < m_headers.size())
             {
@@ -818,11 +813,9 @@ private:
         }
 
         // widen to the data
-        size_type r = 0;
-
-        for (r = 0; r < m_rows.size(); ++r)
+        for (size_type r = 0; r < m_rows.size(); ++r)
         {
-            for (c = 0; c < m_rows[r].size(); ++c)
+            for (size_type c = 0; c < m_rows[r].size(); ++c)
             {
                 const size_type cw = m_display_width(m_rows[r][c]);
 
@@ -854,9 +847,8 @@ private:
     )
     {
         std::string line;
-        size_type   c = 0;
 
-        for (c = 0; c < _cols; ++c)
+        for (size_type c = 0; c < _cols; ++c)
         {
             if (c > size_type(0))
             {

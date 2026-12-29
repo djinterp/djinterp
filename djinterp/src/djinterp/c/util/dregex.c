@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/util/dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dregex.h"  // corresponding header
 // std
@@ -884,13 +884,12 @@ d_internal_parse_interval(
     const size_t saved   = _parser->position;
     int          minimum = 0;
     int          maximum = -1;
-    int          read    = 0;
 
     _parser->position++;  // consume '{'
 
     // the lower bound, which an interval must state
-    read = d_internal_parse_bound(_parser,
-                                  &minimum);
+    int read = d_internal_parse_bound(_parser,
+                                      &minimum);
 
     // reject a bound beyond the expansion limit
     if (read < 0)

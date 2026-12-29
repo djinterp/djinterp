@@ -32,7 +32,7 @@
 * path:      /src/djinterp/tools/djman/djman.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./djman.h"  // corresponding header
 // std
@@ -191,7 +191,6 @@ d_internal_djman_value(
         d_arg_option_values(d_arg_command_option(_command,
                                                  _name),
                             &count);
-    size_t                           at     = 0u;
 
     _buffer[0] = '\0';
 
@@ -204,7 +203,7 @@ d_internal_djman_value(
         return false;
     }
 
-    at = (_place == (size_t)-1) ? count - 1u : _place;
+    const size_t at = (_place == (size_t)-1) ? count - 1u : _place;
 
     // too long for the room
     if (values[at].length >= _size)
@@ -247,7 +246,6 @@ d_internal_djman_spans(
     const char* at    = _text;
     unsigned    mode  = 0u;
     bool        named = false;
-    uint32_t    i     = 0u;
 
     // each name to its comma
     while (*at != '\0')
@@ -257,7 +255,7 @@ d_internal_djman_spans(
         const size_t size  = (end != NULL) ? (size_t)(end - at) : strlen(at);
         bool         found = false;
 
-        for (i = 0u; i < 4u; ++i)
+        for (uint32_t i = 0u; i < 4u; ++i)
         {
             if ( (strlen(names[i]) == size) &&
                  (memcmp(names[i],
@@ -348,7 +346,6 @@ d_internal_djman_today(
     size_t    length = 0u;
     struct tm day    = { 0 };
     time_t    now    = time(NULL);
-    time_t    when   = 0;
 
     // a build's own time, where it gives one
     if (d_getenv_copy("SOURCE_DATE_EPOCH",
@@ -361,7 +358,7 @@ d_internal_djman_today(
                                         &end,
                                         10);
 
-        when = (time_t)value;
+        time_t when = (time_t)value;
 
         if ( (length != 0u)  &&
              (end != NULL)   &&
@@ -422,9 +419,7 @@ d_internal_djman_say(
     uint32_t                         _count
 )
 {
-    uint32_t i = 0u;
-
-    for (i = 0u; i < _sink->count; ++i)
+    for (uint32_t i = 0u; i < _sink->count; ++i)
     {
         const struct dj_parse_diagnostic* diag    = d_parse_diag_at(_sink,
                                                                     i);
@@ -433,21 +428,21 @@ d_internal_djman_say(
                                                           _sink,
                                                           diag)
                                                     : NULL;
-        const char*                       file    = NULL;
-        int                               level   = 0;
 
         if (diag == NULL)
         {
             continue;
         }
 
-        file  = (diag->span.source < _count) ? _names[diag->span.source]
-                                             : NULL;
-        level = (diag->severity >= (uint8_t)D_PARSE_SEVERITY_ERROR)
-                ? (int)D_CLI_SEVERITY_ERROR
-                : ( (diag->severity == (uint8_t)D_PARSE_SEVERITY_WARNING)
-                    ? (int)D_CLI_SEVERITY_WARNING
-                    : (int)D_CLI_SEVERITY_NOTE );
+        const char* file  = (diag->span.source < _count)
+                            ? _names[diag->span.source]
+                            : NULL;
+        const int   level =
+            (diag->severity >= (uint8_t)D_PARSE_SEVERITY_ERROR)
+            ? (int)D_CLI_SEVERITY_ERROR
+            : ( (diag->severity == (uint8_t)D_PARSE_SEVERITY_WARNING)
+                ? (int)D_CLI_SEVERITY_WARNING
+                : (int)D_CLI_SEVERITY_NOTE );
         d_cli_report_at(_program,
                         level,
                         file,
@@ -481,15 +476,14 @@ d_internal_djman_collect(
     {
         size_t capacity = (buffer->capacity != 0u) ? buffer->capacity
                                                    : 4096u;
-        char*  data     = NULL;
 
         while (capacity < buffer->used + _size)
         {
             capacity *= 2u;
         }
 
-        data = (char*)realloc(buffer->data,
-                              capacity);
+        char* data = (char*)realloc(buffer->data,
+                                    capacity);
 
         // the room could not grow
         if (data == NULL)
@@ -760,7 +754,6 @@ d_internal_djman_make(
     const char*                       names[3];  // filled before it is read
     int                               status = D_CLI_EXIT_OK;
     uint32_t                          errors = 0u;
-    uint32_t                          i      = 0u;
 
     names[0] = NULL;
     names[1] = _page->input;
@@ -787,7 +780,7 @@ d_internal_djman_make(
 
     // an error said, or none and no page: no page written, and the answer
     // no at --check, else trouble
-    for (i = 0u; i < sink.count; ++i)
+    for (uint32_t i = 0u; i < sink.count; ++i)
     {
         const struct dj_parse_diagnostic* diag = d_parse_diag_at(&sink,
                                                                  i);
@@ -808,7 +801,7 @@ d_internal_djman_make(
     }
 
     // each form asked for, unless only checking
-    for (i = 0u; i < D_INTERNAL_DJMAN_FORMATS; ++i)
+    for (uint32_t i = 0u; i < D_INTERNAL_DJMAN_FORMATS; ++i)
     {
         if ( (status == D_CLI_EXIT_OK)  &&
              (_run->check == 0u)        &&
@@ -937,17 +930,17 @@ d_internal_djman_string(
     uint32_t*                                _node
 )
 {
-    const struct dj_parse_json_node* node = NULL;
-    uint32_t                         size = 0u;
+    uint32_t size = 0u;
 
     *_node = d_parse_json_tree_member(_manifest->tree,
                                       _object,
                                       _name,
                                       (uint32_t)strlen(_name));
-    node   = (*_node != D_PARSE_JSON_NO_NODE)
-             ? d_parse_json_tree_node(_manifest->tree,
-                                      *_node)
-             : NULL;
+    const struct dj_parse_json_node* node =
+        (*_node != D_PARSE_JSON_NO_NODE)
+        ? d_parse_json_tree_node(_manifest->tree,
+                                 *_node)
+        : NULL;
 
     return ( (node != NULL) &&
              (node->kind == (uint8_t)D_PARSE_JSON_STRING) )
@@ -1070,9 +1063,8 @@ d_internal_djman_manifest_outputs(
     static char paths[D_INTERNAL_DJMAN_FORMATS][D_INTERNAL_DJMAN_ROOM];
     uint32_t    node    = D_PARSE_JSON_NO_NODE;
     uint32_t    written = 0u;
-    uint32_t    i       = 0u;
 
-    for (i = 0u; i < D_INTERNAL_DJMAN_FORMATS; ++i)
+    for (uint32_t i = 0u; i < D_INTERNAL_DJMAN_FORMATS; ++i)
     {
         const char* out = d_internal_djman_string(
                               _manifest,
@@ -1218,7 +1210,6 @@ d_internal_djman_manifest_page(
                                                     _object,
                                                     "page",
                                                     &other);
-    const char*                   prose       = NULL;
     int                           status      = D_CLI_EXIT_OK;
 
     // a description or an mdoc page, one of them
@@ -1245,10 +1236,10 @@ d_internal_djman_manifest_page(
     }
 
     page.input = paths[0];
-    prose      = d_internal_djman_string(_manifest,
-                                         _object,
-                                         "prose",
-                                         &node);
+    const char* prose = d_internal_djman_string(_manifest,
+                                                _object,
+                                                "prose",
+                                                &node);
 
     // its prose, with a description only
     if (node != D_PARSE_JSON_NO_NODE)
@@ -1313,17 +1304,15 @@ d_internal_djman_manifest(
     struct dj_internal_djman_manifest manifest = { 0 };
     const uint32_t                    root     = d_parse_json_tree_root(_tree);
     uint32_t                          node     = D_PARSE_JSON_NO_NODE;
-    const struct dj_parse_json_node*  pages    = NULL;
     uint32_t                          at       = D_PARSE_JSON_NO_NODE;
     int                               status   = D_CLI_EXIT_OK;
-    size_t                            i        = 0u;
 
     manifest.run  = _run;
     manifest.path = _path;
     manifest.tree = _tree;
 
     // its folder, to its last separator
-    for (i = strlen(_path); i > 0u; --i)
+    for (size_t i = strlen(_path); i > 0u; --i)
     {
         if ( (_path[i - 1u] == '/') ||
              (_path[i - 1u] == '\\') )
@@ -1348,10 +1337,10 @@ d_internal_djman_manifest(
                                      root,
                                      "pages",
                                      5u);
-    pages = (node != D_PARSE_JSON_NO_NODE)
-            ? d_parse_json_tree_node(_tree,
-                                     node)
-            : NULL;
+    const struct dj_parse_json_node* pages = (node != D_PARSE_JSON_NO_NODE)
+                                             ? d_parse_json_tree_node(_tree,
+                                                                      node)
+                                             : NULL;
 
     // its pages, an array of objects
     if ( (pages == NULL) ||
@@ -1658,7 +1647,6 @@ d_internal_djman_main(
     char*                               text   = NULL;
     size_t                              length = 0u;
     int                                 status = D_CLI_EXIT_OK;
-    int                                 failed = 0;
 
     (void)_context;
     memset(&run,
@@ -1678,9 +1666,9 @@ d_internal_djman_main(
                                  0u,
                                  input,
                                  sizeof(input));
-    failed = d_cli_read_file(input,
-                             &text,
-                             &length);
+    const int failed = d_cli_read_file(input,
+                                       &text,
+                                       &length);
 
     // the operand could not be read
     if (failed != 0)
@@ -1734,15 +1722,7 @@ d_djman_program_make(
     struct dj_arg_parser*  _parser
 )
 {
-    struct dj_arg_command* root    = &_parser->command;
-    struct dj_arg_option*  input   = NULL;
-    struct dj_arg_option*  prose   = NULL;
-    struct dj_arg_option*  format  = NULL;
-    struct dj_arg_option*  output  = NULL;
-    struct dj_arg_option*  spans   = NULL;
-    struct dj_arg_option*  section = NULL;
-    struct dj_arg_option*  date    = NULL;
-    struct dj_arg_option*  os      = NULL;
+    struct dj_arg_command* root = &_parser->command;
 
     // the program, its name and version, one command
     if (d_cli_program_init(_program,
@@ -1754,39 +1734,47 @@ d_djman_program_make(
         return false;
     }
 
-    input   = d_arg_command_add_option(root,
-                                       "INPUT",
-                                       "a help description, a manifest, "
-                                       "or an mdoc page");
-    prose   = d_arg_command_add_option(root,
-                                       "PROSE",
-                                       "the description's prose, "
-                                       "CommonMark");
-    format  = d_arg_command_add_option(root,
-                                       "--format",
-                                       "the page's form: mdoc, man or "
-                                       "wiki; mdoc by default");
-    output  = d_arg_command_add_option(root,
-                                       "-o,--output",
-                                       "the file the page is written to; "
-                                       "standard output by default");
-    spans   = d_arg_command_add_option(root,
-                                       "--spans",
-                                       "how code spans are read: off, "
-                                       "forms, markup, forms,markup or "
-                                       "options");
-    section = d_arg_command_add_option(root,
-                                       "--section",
-                                       "the page's section, 1 to 9; 1 by "
-                                       "default");
-    date    = d_arg_command_add_option(root,
-                                       "--date",
-                                       "the page's date; SOURCE_DATE_EPOCH's "
-                                       "day, or today, by default");
-    os      = d_arg_command_add_option(root,
-                                       "--os",
-                                       "the page's system line; the program "
-                                       "and its version by default");
+    struct dj_arg_option* input   =
+        d_arg_command_add_option(root,
+                                 "INPUT",
+                                 "a help description, a manifest, "
+                                 "or an mdoc page");
+    struct dj_arg_option* prose   =
+        d_arg_command_add_option(root,
+                                 "PROSE",
+                                 "the description's prose, "
+                                 "CommonMark");
+    struct dj_arg_option* format  =
+        d_arg_command_add_option(root,
+                                 "--format",
+                                 "the page's form: mdoc, man or "
+                                 "wiki; mdoc by default");
+    struct dj_arg_option* output  =
+        d_arg_command_add_option(root,
+                                 "-o,--output",
+                                 "the file the page is written to; "
+                                 "standard output by default");
+    struct dj_arg_option* spans   =
+        d_arg_command_add_option(root,
+                                 "--spans",
+                                 "how code spans are read: off, "
+                                 "forms, markup, forms,markup or "
+                                 "options");
+    struct dj_arg_option* section =
+        d_arg_command_add_option(root,
+                                 "--section",
+                                 "the page's section, 1 to 9; 1 by "
+                                 "default");
+    struct dj_arg_option* date    =
+        d_arg_command_add_option(root,
+                                 "--date",
+                                 "the page's date; SOURCE_DATE_EPOCH's "
+                                 "day, or today, by default");
+    struct dj_arg_option* os      =
+        d_arg_command_add_option(root,
+                                 "--os",
+                                 "the page's system line; the program "
+                                 "and its version by default");
     (void)d_arg_command_add_flag(root,
                                  "--check",
                                  "read and check the page, and write "

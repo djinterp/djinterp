@@ -1415,10 +1415,9 @@ private:
     ) const
     {
         std::string out;
-        size_type   i = size_type(0);
 
         // the standard hint keys, in a stable order
-        for (i = size_type(0); i < m_vocabulary_size(); ++i)
+        for (size_type i = size_type(0); i < m_vocabulary_size(); ++i)
         {
             m_append_attribute(out,
                                _attrs,
@@ -1440,7 +1439,7 @@ private:
                            "title");
 
         // whatever else the dialect declared
-        for (i = size_type(0);
+        for (size_type i = size_type(0);
              i < m_profile.extra_attribute_keys.size();
              ++i)
         {

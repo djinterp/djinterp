@@ -348,9 +348,7 @@ public:
                                 m_centred(title_page_style_field));
         }
 
-        size_type i = 0;
-
-        for (i = 0; i < m_fields.size(); ++i)
+        for (size_type i = 0; i < m_fields.size(); ++i)
         {
             _renderer.key_value(m_fields[i].first,
                                 m_fields[i].second,

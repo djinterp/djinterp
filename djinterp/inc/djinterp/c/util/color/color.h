@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/util/color/color.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -294,27 +294,22 @@ d_color_delta_e(
     struct dj_color_lab _lab2
 )
 {
-    float c1      = sqrtf(_lab1.a * _lab1.a + _lab1.b * _lab1.b);
-    float c2      = sqrtf(_lab2.a * _lab2.a + _lab2.b * _lab2.b);
-    float c_mean  = (c1 + c2) * 0.5f;
-    float c_mean7 = c_mean * c_mean * c_mean * c_mean *
-                    c_mean * c_mean * c_mean;
-    float g       = 0.5f * (1.0f - sqrtf(c_mean7 /
-                                         (c_mean7 + 6103515625.0f)));
-    float a1_prime = _lab1.a * (1.0f + g);
-    float a2_prime = _lab2.a * (1.0f + g);
+    float c1           = sqrtf(_lab1.a * _lab1.a + _lab1.b * _lab1.b);
+    float c2           = sqrtf(_lab2.a * _lab2.a + _lab2.b * _lab2.b);
+    float c_mean       = (c1 + c2) * 0.5f;
+    float c_mean7      = c_mean * c_mean * c_mean * c_mean *
+                         c_mean * c_mean * c_mean;
+    float g            = 0.5f * (1.0f - sqrtf(c_mean7 /
+                                              (c_mean7 + 6103515625.0f)));
+    float a1_prime     = _lab1.a * (1.0f + g);
+    float a2_prime     = _lab2.a * (1.0f + g);
     float c1_prime     = sqrtf(a1_prime * a1_prime + _lab1.b * _lab1.b);
     float c2_prime     = sqrtf(a2_prime * a2_prime + _lab2.b * _lab2.b);
     float c_prime_mean = (c1_prime + c2_prime) * 0.5f;
-    float h1_prime = atan2f(_lab1.b,
-                            a1_prime) * 180.0f / D_COLOR_PI;
-    float h2_prime = atan2f(_lab2.b,
-                            a2_prime) * 180.0f / D_COLOR_PI;
-    float h_mean   = 0.0f;
-    float l_dev    = 0.0f;
-    float delta_l  = 0.0f;
-    float delta_c  = 0.0f;
-    float delta_h  = 0.0f;
+    float h1_prime     = atan2f(_lab1.b,
+                                a1_prime) * 180.0f / D_COLOR_PI;
+    float h2_prime     = atan2f(_lab2.b,
+                                a2_prime) * 180.0f / D_COLOR_PI;
 
     if (h1_prime < 0.0f)
     {
@@ -326,22 +321,25 @@ d_color_delta_e(
         h2_prime += 360.0f;
     }
 
-    h_mean = d_internal_color_de_hue_mean(h1_prime,
-                                          h2_prime,
-                                          c1_prime * c2_prime);
-    l_dev  = (_lab1.l + _lab2.l) * 0.5f - 50.0f;
+    const float h_mean = d_internal_color_de_hue_mean(h1_prime,
+                                                      h2_prime,
+                                                      c1_prime * c2_prime);
+    const float l_dev  = (_lab1.l + _lab2.l) * 0.5f - 50.0f;
 
     // each difference over its weighting function S_L, S_C or S_H
-    delta_l = (_lab2.l - _lab1.l) /
-              (1.0f + (0.015f * l_dev * l_dev) / sqrtf(20.0f + l_dev * l_dev));
-    delta_c = (c2_prime - c1_prime) / (1.0f + 0.045f * c_prime_mean);
-    delta_h = 2.0f * sqrtf(c1_prime * c2_prime) *
-              sinf(d_internal_color_de_hue_delta(h1_prime,
-                                                 h2_prime,
-                                                 c1_prime * c2_prime) *
-                   D_COLOR_PI / 360.0f) /
-              (1.0f + 0.015f * c_prime_mean *
-                      d_internal_color_de_hue_weight(h_mean));
+    const float delta_l =
+        (_lab2.l - _lab1.l) /
+        (1.0f + (0.015f * l_dev * l_dev) / sqrtf(20.0f + l_dev * l_dev));
+    const float delta_c =
+        (c2_prime - c1_prime) / (1.0f + 0.045f * c_prime_mean);
+    const float delta_h =
+        2.0f * sqrtf(c1_prime * c2_prime) *
+        sinf(d_internal_color_de_hue_delta(h1_prime,
+                                           h2_prime,
+                                           c1_prime * c2_prime) *
+             D_COLOR_PI / 360.0f) /
+        (1.0f + 0.015f * c_prime_mean *
+                d_internal_color_de_hue_weight(h_mean));
 
     return sqrtf(delta_l * delta_l + delta_c * delta_c + delta_h * delta_h +
                  d_internal_color_de_rotation(h_mean,

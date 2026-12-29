@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/parse/c/man/man_mdoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"  // corresponding header
 // std
@@ -119,15 +119,13 @@ d_internal_man_md_is(
     uint16_t                           _macro
 )
 {
-    const struct dj_parse_mdoc_tree_node* node = NULL;
-
     if (_index == D_PARSE_MDOC_NO_NODE)
     {
         return false;
     }
 
-    node = d_internal_man_md_node(_m,
-                                  _index);
+    const struct dj_parse_mdoc_tree_node* node = d_internal_man_md_node(_m,
+                                                                        _index);
 
     return ( (node->type == _type) &&
              ( (_macro == (uint16_t)D_PARSE_MDOC_MACRO_NONE) ||
@@ -714,7 +712,6 @@ d_internal_man_md_link(
                                  first,
                                  &dsize)
         : "";
-    uint32_t                              size    = 0u;
     bool                                  against = false;
     uint32_t                              made    = D_PARSE_MAN_NO_NODE;
 
@@ -724,9 +721,9 @@ d_internal_man_md_link(
         memcpy(words,
                "mailto:",
                7u);
-        size = (dsize < D_INTERNAL_MAN_WORDS_MAX - 7u)
-               ? dsize
-               : D_INTERNAL_MAN_WORDS_MAX - 7u;
+        const uint32_t size = (dsize < D_INTERNAL_MAN_WORDS_MAX - 7u)
+                              ? dsize
+                              : D_INTERNAL_MAN_WORDS_MAX - 7u;
         memcpy(words + 7u,
                dest,
                (size_t)size);
@@ -750,7 +747,7 @@ d_internal_man_md_link(
     }
 
     // the words after the address, the link's text
-    size = 0u;
+    uint32_t size = 0u;
 
     if (first != D_PARSE_MDOC_NO_NODE)
     {
@@ -878,7 +875,6 @@ d_internal_man_md_exit(
         &_m->page->nodes[_m->page->root];
     uint32_t                              names = 0u;
     uint32_t                              at    = node->first;
-    const char*                           rest  = NULL;
 
     // how many it names
     while (at != D_PARSE_MDOC_NO_NODE)
@@ -926,9 +922,10 @@ d_internal_man_md_exit(
                                  _parent,
                                  names);
 
-    rest = (names > 1u)
-           ? " utilities exit 0 on success, and >0 if an error occurs."
-           : " utility exits 0 on success, and >0 if an error occurs.";
+    const char* rest =
+        (names > 1u)
+        ? " utilities exit 0 on success, and >0 if an error occurs."
+        : " utility exits 0 on success, and >0 if an error occurs.";
     d_internal_man_md_text(_m,
                            _parent,
                            rest,
@@ -1376,7 +1373,6 @@ d_internal_man_md_value(
                                                        &optional);
     uint32_t       ns       = D_PARSE_MDOC_NO_NODE;
     uint32_t       value    = D_PARSE_MDOC_NO_NODE;
-    uint32_t       size     = 0u;
 
     // the = itself, then .Ns, then the value, then, in brackets, nothing
     if ( (equals == D_PARSE_MDOC_NO_NODE)                            ||
@@ -1420,10 +1416,10 @@ d_internal_man_md_value(
         return _index;
     }
 
-    size = d_internal_man_md_words(_m,
-                                   value,
-                                   words,
-                                   D_INTERNAL_MAN_WORDS_MAX);
+    const uint32_t size = d_internal_man_md_words(_m,
+                                                  value,
+                                                  words,
+                                                  D_INTERNAL_MAN_WORDS_MAX);
 
     // =VALUE, or [=VALUE], where it fits
     if (!d_internal_man_md_join(_words,
@@ -1468,7 +1464,6 @@ d_internal_man_md_block_inline(
     const struct dj_parse_mdoc_tree_node* node  = d_internal_man_md_node(
                                                       _m,
                                                       _index);
-    uint32_t                              size  = 0u;
     const char*                           open  = NULL;
     const char*                           close = NULL;
 
@@ -1480,10 +1475,10 @@ d_internal_man_md_block_inline(
     // .Ql: a code span of its words
     if (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_QL)
     {
-        size = d_internal_man_md_words(_m,
-                                       _index,
-                                       words,
-                                       D_INTERNAL_MAN_WORDS_MAX);
+        const uint32_t size = d_internal_man_md_words(_m,
+                                                      _index,
+                                                      words,
+                                                      D_INTERNAL_MAN_WORDS_MAX);
         d_internal_man_md_code(_m,
                                _parent,
                                (uint8_t)D_PARSE_MAN_KIND_PLAIN,
@@ -1497,13 +1492,14 @@ d_internal_man_md_block_inline(
     // a SYNOPSIS line kept as words: its name, then its parts
     if (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_NM)
     {
-        size = d_internal_man_md_words(
-                   _m,
-                   d_internal_man_md_child(_m,
-                                           _index,
-                                           (uint8_t)D_PARSE_MDOC_NODE_HEAD),
-                   words,
-                   D_INTERNAL_MAN_WORDS_MAX);
+        const uint32_t size =
+            d_internal_man_md_words(
+                _m,
+                d_internal_man_md_child(_m,
+                                        _index,
+                                        (uint8_t)D_PARSE_MDOC_NODE_HEAD),
+                words,
+                D_INTERNAL_MAN_WORDS_MAX);
         d_internal_man_md_code(_m,
                                _parent,
                                (uint8_t)D_PARSE_MAN_KIND_CMD,
@@ -1577,7 +1573,6 @@ d_internal_man_md_element(
     const struct dj_parse_mdoc_tree_node* node = d_internal_man_md_node(
                                                      _m,
                                                      _index);
-    uint32_t                              size = 0u;
     uint32_t                              last = _index;
     uint8_t                               kind = 0u;
 
@@ -1621,10 +1616,10 @@ d_internal_man_md_element(
          (d_internal_man_md_kind(node->macro,
                                  &kind)) )
     {
-        size = d_internal_man_md_words(_m,
-                                       _index,
-                                       words,
-                                       D_INTERNAL_MAN_WORDS_MAX);
+        uint32_t size = d_internal_man_md_words(_m,
+                                                _index,
+                                                words,
+                                                D_INTERNAL_MAN_WORDS_MAX);
         last = d_internal_man_md_value(_m,
                                        _index,
                                        words,
@@ -2255,7 +2250,6 @@ d_internal_man_md_numbered(
                                                        words,
                                                        15u);
         uint32_t       value = 0u;
-        uint32_t       i     = 0u;
 
         // a number and a dot, and nothing else
         if ( (size < 2u) ||
@@ -2264,7 +2258,7 @@ d_internal_man_md_numbered(
             return false;
         }
 
-        for (i = 0u; i + 1u < size; ++i)
+        for (uint32_t i = 0u; i + 1u < size; ++i)
         {
             if ( (words[i] < '0') ||
                  (words[i] > '9') )
@@ -2933,7 +2927,6 @@ d_internal_man_md_date(
     struct dj_parse_man_page* page  = _m->page;
     uint32_t                  size  = _size;
     uint32_t                  start = 0u;
-    uint32_t                  i     = 0u;
 
     // $Mdocdate$ alone is no date; $Mdocdate: X $ is X
     if ( (size >= 11u) &&
@@ -2971,7 +2964,7 @@ d_internal_man_md_date(
         uint32_t spaces = 0u;
         uint32_t second = 0u;
 
-        for (i = start; i < size; ++i)
+        for (uint32_t i = start; i < size; ++i)
         {
             if (_words[i] == ' ')
             {
@@ -3067,11 +3060,10 @@ d_internal_man_md_prologue(
 {
     // filled before it is read
     char                      words[D_INTERNAL_MAN_WORDS_MAX];
-    struct dj_parse_man_page* page  = _m->page;
-    uint32_t                  at    = d_internal_man_md_node(_m,
-                                                             _doc)->first;
-    uint32_t                  size  = 0u;
-    uint32_t                  i     = 0u;
+    struct dj_parse_man_page* page = _m->page;
+    uint32_t                  at   = d_internal_man_md_node(_m,
+                                                            _doc)->first;
+    uint32_t                  i    = 0u;
 
     page->nodes[page->root].start = ( (_options->section >= 1u) &&
                                       (_options->section <= 9u) )
@@ -3091,10 +3083,10 @@ d_internal_man_md_prologue(
             continue;
         }
 
-        size = d_internal_man_md_words(_m,
-                                       at,
-                                       words,
-                                       D_INTERNAL_MAN_WORDS_MAX);
+        const uint32_t size = d_internal_man_md_words(_m,
+                                                      at,
+                                                      words,
+                                                      D_INTERNAL_MAN_WORDS_MAX);
 
         switch (node->macro)
         {
@@ -3172,7 +3164,6 @@ d_internal_man_md_name(
     struct dj_parse_man_page* page  = _m->page;
     uint32_t                  at    = _body;
     bool                      named = false;
-    uint32_t                  size  = 0u;
 
     while (at != D_PARSE_MDOC_NO_NODE)
     {
@@ -3180,10 +3171,10 @@ d_internal_man_md_name(
             d_internal_man_md_node(_m,
                                    at);
 
-        size = d_internal_man_md_words(_m,
-                                       at,
-                                       words,
-                                       D_INTERNAL_MAN_WORDS_MAX);
+        const uint32_t size = d_internal_man_md_words(_m,
+                                                      at,
+                                                      words,
+                                                      D_INTERNAL_MAN_WORDS_MAX);
 
         if ( (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_NM)  &&
              (!named)                                          &&
@@ -3228,7 +3219,6 @@ d_internal_man_md_sections(
     struct dj_parse_man_page* page = _m->page;
     uint32_t                  at   = d_internal_man_md_node(_m,
                                                             _doc)->first;
-    uint32_t                  size = 0u;
 
     while (at != D_PARSE_MDOC_NO_NODE)
     {
@@ -3239,13 +3229,14 @@ d_internal_man_md_sections(
         if ( (node->type == (uint8_t)D_PARSE_MDOC_NODE_BLOCK) &&
              (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_SH) )
         {
-            size = d_internal_man_md_words(
-                       _m,
-                       d_internal_man_md_child(_m,
-                                               at,
-                                               (uint8_t)D_PARSE_MDOC_NODE_HEAD),
-                       title,
-                       D_INTERNAL_MAN_WORDS_MAX);
+            const uint32_t size =
+                d_internal_man_md_words(
+                    _m,
+                    d_internal_man_md_child(_m,
+                                            at,
+                                            (uint8_t)D_PARSE_MDOC_NODE_HEAD),
+                    title,
+                    D_INTERNAL_MAN_WORDS_MAX);
 
             // NAME is the page's own; each other section its blocks
             if ( (size != 4u) ||
@@ -3355,7 +3346,6 @@ d_internal_man_md_page(
     struct dj_parse_man_page* page  = _m->page;
     const uint32_t            doc   = d_parse_mdoc_tree_root(_m->tree);
     uint32_t                  tsize = 0u;
-    bool                      named = false;
     uint32_t                  root  = d_internal_man_add(
                                           page,
                                           D_PARSE_MAN_NO_NODE,
@@ -3377,8 +3367,8 @@ d_internal_man_md_page(
                                &tsize);
 
     // NAME, wherever it stands
-    named = d_internal_man_md_find_name(_m,
-                                        doc);
+    bool named = d_internal_man_md_find_name(_m,
+                                             doc);
 
     // no NAME: .Dt's title, or nothing to call the page
     if ( (!named) &&
@@ -3443,7 +3433,6 @@ d_parse_man_page_from_mdoc(
     struct dj_parse_mdoc_tree   tree     = { 0 };
     struct dj_parse_man_options defaults = { 0 };
     struct dj_internal_man_mdoc m        = { 0 };
-    bool                        ok       = false;
 
     // a page already built, or nothing to read
     if ( (_page == NULL)       ||
@@ -3484,8 +3473,8 @@ d_parse_man_page_from_mdoc(
                              _source,
                              _sink,
                              D_PARSE_MDOC_OPT_NONE);
-    ok = d_parse_mdoc_tree_read(&tree,
-                                &reader);
+    const bool ok = d_parse_mdoc_tree_read(&tree,
+                                           &reader);
 
     // the reader stopped: nothing of it is read into the page
     if (!ok)

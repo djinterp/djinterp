@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/text/numeric/number_to_string_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // corresponding header
 // std
@@ -739,10 +739,9 @@ d_internal_split_triplets(
 )
 {
     uint64_t work = _mag;
-    int      i    = 0;
-    int      hi   = 0;
+    int      hi = 0;
 
-    for (i = 0; i < 7; ++i)
+    for (int i = 0; i < 7; ++i)
     {
         _triplets[i] = (unsigned)(work % 1000u);
         work /= 1000u;
@@ -841,7 +840,6 @@ d_internal_cardinal_i64_raw(
 )
 {
     size_t total = 0u;
-    int    hi    = 0;
     int    wrote = 0;
 
     if (_value == 0)
@@ -867,9 +865,9 @@ d_internal_cardinal_i64_raw(
                            9u);
     }
 
-    unsigned triplets[7];  // filled before it is read
-    hi = d_internal_split_triplets(mag,
-                                   triplets);
+    unsigned  triplets[7];  // filled before it is read
+    const int hi = d_internal_split_triplets(mag,
+                                             triplets);
 
     uint64_t remaining = mag;
 
@@ -937,7 +935,6 @@ d_internal_ordinal_i64_raw(
 )
 {
     size_t total  = 0u;
-    int    hi     = 0;
     int    target = 0;
     int    wrote  = 0;
 
@@ -964,9 +961,9 @@ d_internal_ordinal_i64_raw(
                            9u);
     }
 
-    unsigned triplets[7];  // filled before it is read
-    hi = d_internal_split_triplets(mag,
-                                   triplets);
+    unsigned  triplets[7];  // filled before it is read
+    const int hi = d_internal_split_triplets(mag,
+                                             triplets);
 
     for (target = 0;
          ( (target < 7) &&

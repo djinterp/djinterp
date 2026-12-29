@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/util/color/color_convert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -208,10 +208,6 @@ d_color_convert_hsl_to_rgb(
     struct dj_color_hsl _hsl
 )
 {
-    float q      = 0.0f;
-    float p      = 0.0f;
-    float h_norm = 0.0f;
-
     if (_hsl.s < D_COLOR_EPSILON)
     {
         return d_color_rgb_make(_hsl.l,
@@ -219,11 +215,11 @@ d_color_convert_hsl_to_rgb(
                                 _hsl.l);
     }
 
-    q = (_hsl.l < 0.5f)
-      ? _hsl.l * (1.0f + _hsl.s)
-      : _hsl.l + _hsl.s - _hsl.l * _hsl.s;
-    p = 2.0f * _hsl.l - q;
-    h_norm = _hsl.h / 360.0f;
+    const float q      = (_hsl.l < 0.5f)
+                       ? _hsl.l * (1.0f + _hsl.s)
+                       : _hsl.l + _hsl.s - _hsl.l * _hsl.s;
+    const float p      = 2.0f * _hsl.l - q;
+    const float h_norm = _hsl.h / 360.0f;
 
     return d_color_rgb_make(d_color_hsl_hue_to_rgb(p,
                                                    q,
@@ -305,13 +301,6 @@ d_color_convert_hsv_to_rgb(
     struct dj_color_hsv _hsv
 )
 {
-    float h      = 0.0f;
-    int   sector = 0;
-    float f      = 0.0f;
-    float p      = 0.0f;
-    float q      = 0.0f;
-    float t      = 0.0f;
-
     if (_hsv.s < D_COLOR_EPSILON)
     {
         return d_color_rgb_make(_hsv.v,
@@ -319,14 +308,14 @@ d_color_convert_hsv_to_rgb(
                                 _hsv.v);
     }
 
-    h      = d_color_fmodf(_hsv.h,
-                           360.0f) / 60.0f;
-    sector = (int)h;
-    f      = h - (float)sector;
+    const float h      = d_color_fmodf(_hsv.h,
+                                       360.0f) / 60.0f;
+    const int   sector = (int)h;
+    const float f      = h - (float)sector;
 
-    p = _hsv.v * (1.0f - _hsv.s);
-    q = _hsv.v * (1.0f - _hsv.s * f);
-    t = _hsv.v * (1.0f - _hsv.s * (1.0f - f));
+    const float p = _hsv.v * (1.0f - _hsv.s);
+    const float q = _hsv.v * (1.0f - _hsv.s * f);
+    const float t = _hsv.v * (1.0f - _hsv.s * (1.0f - f));
 
     switch (sector)
     {
@@ -406,7 +395,6 @@ d_color_convert_rgb_to_cmyk(
     float k     = 1.0f - d_color_max3(_rgb.r,
                                       _rgb.g,
                                       _rgb.b);
-    float k_inv = 0.0f;
 
     if (k >= 1.0f - D_COLOR_EPSILON)
     {
@@ -416,7 +404,7 @@ d_color_convert_rgb_to_cmyk(
                                  1.0f);
     }
 
-    k_inv = 1.0f / (1.0f - k);
+    const float k_inv = 1.0f / (1.0f - k);
 
     return d_color_cmyk_make((1.0f - _rgb.r - k) * k_inv,
                              (1.0f - _rgb.g - k) * k_inv,

@@ -138,10 +138,9 @@ NS_INTERNAL
     )
     {
         std::size_t seen = 0;
-        std::size_t i    = 0;
 
         // walk the run, accumulating spans until _pos is covered
-        for (i = 0; i < _level.size(); ++i)
+        for (std::size_t i = 0; i < _level.size(); ++i)
         {
             const std::size_t span = (_level[i].span > std::size_t(0))
                                          ? _level[i].span
@@ -179,9 +178,8 @@ NS_INTERNAL
     )
     {
         std::string out;
-        std::size_t l = 0;
 
-        for (l = 0; l < _stack.size(); ++l)
+        for (std::size_t l = 0; l < _stack.size(); ++l)
         {
             const std::string label = header_label_at_helper(_stack[l],
                                                              _pos);
@@ -253,7 +251,6 @@ NS_INTERNAL
     )
     {
         const std::size_t cols = static_cast<std::size_t>(_model.cols());
-        std::size_t       c    = 0;
 
         // the corner cell above a row-header column carries no label
         if (_row_heads)
@@ -262,7 +259,7 @@ NS_INTERNAL
                                    DDocAttributes());
         }
 
-        for (c = 0; c < cols; ++c)
+        for (std::size_t c = 0; c < cols; ++c)
         {
             const DDocAttributes attrs =
                 internal::align_attrs_helper(_opts.column_aligns,
@@ -321,9 +318,8 @@ NS_INTERNAL
     {
         const std::size_t cols   = static_cast<std::size_t>(_model.cols());
         const std::size_t levels = _model.metadata().column_headers().size();
-        std::size_t       l      = 0;
 
-        for (l = 0; (l + std::size_t(1)) < levels; ++l)
+        for (std::size_t l = 0; (l + std::size_t(1)) < levels; ++l)
         {
             _renderer.begin_row(DDocAttributes());
 
@@ -335,9 +331,8 @@ NS_INTERNAL
             }
 
             std::size_t pos = 0;
-            std::size_t k   = 0;
 
-            for (k = 0;
+            for (std::size_t k = 0;
                  ( (k < _model.metadata().column_headers()[l].size()) &&
                    (pos < cols) );
                  ++k)
@@ -365,9 +360,7 @@ NS_INTERNAL
                 // under `fill` the covered positions still need their cells
                 if (_opts.spans == DSpanPolicy::fill)
                 {
-                    std::size_t f = 1;
-
-                    for (f = 1; f < span; ++f)
+                    for (std::size_t f = 1; f < span; ++f)
                     {
                         _renderer.cell(std::string(),
                                        DDocAttributes());
@@ -454,7 +447,6 @@ NS_INTERNAL
     )
     {
         const std::size_t cols = static_cast<std::size_t>(_model.cols());
-        std::size_t       c    = 0;
 
         _renderer.begin_row(DDocAttributes());
 
@@ -468,7 +460,7 @@ NS_INTERNAL
                            DDocAttributes());
         }
 
-        for (c = 0; c < cols; ++c)
+        for (std::size_t c = 0; c < cols; ++c)
         {
             // the layout cell owning this position; a singleton owns itself
             const std::size_t ar =
@@ -546,7 +538,6 @@ render_table_model(
     const std::size_t rows      = static_cast<std::size_t>(_model.rows());
     const bool        row_heads = ( (_opts.emit_row_headers) &&
                                     (_model.metadata().has_row_headers()) );
-    std::size_t       r         = 0;
 
     _renderer.begin_table(DDocAttributes());
 
@@ -571,7 +562,7 @@ render_table_model(
     }
 
     // body
-    for (r = 0; r < rows; ++r)
+    for (std::size_t r = 0; r < rows; ++r)
     {
         internal::render_body_row_helper(_model,
                                          _renderer,

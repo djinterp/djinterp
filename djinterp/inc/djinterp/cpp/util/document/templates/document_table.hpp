@@ -334,25 +334,20 @@ public:
         _renderer.begin_table(m_attrs);
 
         // declare the columns (header + alignment / width / style hints)
-        size_type c = 0;
-
-        for (c = 0; c < m_columns.size(); ++c)
+        for (size_type c = 0; c < m_columns.size(); ++c)
         {
             _renderer.table_column(m_columns[c].header,
                                    col_attrs[c]);
         }
 
         // emit the data rows
-        size_type r = 0;
-
-        for (r = 0; r < m_rows.size(); ++r)
+        for (size_type r = 0; r < m_rows.size(); ++r)
         {
             _renderer.begin_row(DDocAttributes());
 
             const row_type& row = m_rows[r];
-            size_type       k   = 0;
 
-            for (k = 0; k < row.size(); ++k)
+            for (size_type k = 0; k < row.size(); ++k)
             {
                 // a cell inherits its column's style when one exists; cells
                 // past the declared columns carry no style
@@ -396,9 +391,7 @@ private:
         _col_attrs.reserve(m_columns.size());
         _cell_attrs.reserve(m_columns.size());
 
-        size_type c = 0;
-
-        for (c = 0; c < m_columns.size(); ++c)
+        for (size_type c = 0; c < m_columns.size(); ++c)
         {
             const DDocumentColumn& col = m_columns[c];
 

@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/parse/c/man/man_build.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"  // corresponding header
 // std
@@ -90,9 +90,7 @@ d_internal_man_standard_at(
     uint32_t    _size
 )
 {
-    uint32_t i = 0u;
-
-    for (i = 0u; i < dj_internal_man_standard_count; ++i)
+    for (uint32_t i = 0u; i < dj_internal_man_standard_count; ++i)
     {
         if ( (strlen(dj_internal_man_standard[i]) == (size_t)_size) &&
              (memcmp(dj_internal_man_standard[i],
@@ -206,8 +204,6 @@ d_internal_man_order(
     uint32_t sections[D_INTERNAL_MAN_SORT_MAX];  // filled before it is read
     uint32_t count = 0u;
     uint32_t at    = _page->nodes[_page->root].first;
-    uint32_t key   = 0u;
-    uint32_t i     = 0u;
 
     // the sections in their order now
     while ( (at != D_PARSE_MAN_NO_NODE) &&
@@ -219,9 +215,9 @@ d_internal_man_order(
     }
 
     // each key's sections to the end in turn, in their order
-    for (key = 0u; key <= dj_internal_man_standard_count * 2u; ++key)
+    for (uint32_t key = 0u; key <= dj_internal_man_standard_count * 2u; ++key)
     {
-        for (i = 0u; i < count; ++i)
+        for (uint32_t i = 0u; i < count; ++i)
         {
             if (_page->nodes[sections[i]].start == key)
             {
@@ -234,12 +230,11 @@ d_internal_man_order(
     // in each section, its subsections after its own blocks, the lists the
     // page makes among them: in mdoc, a block after .Ss is the
     // subsection's
-    for (i = 0u; i < count; ++i)
+    for (uint32_t i = 0u; i < count; ++i)
     {
         // filled before it is read
         uint32_t subsections[D_INTERNAL_MAN_SORT_MAX];
         uint32_t found = 0u;
-        uint32_t j     = 0u;
 
         at = _page->nodes[sections[i]].first;
 
@@ -256,7 +251,7 @@ d_internal_man_order(
             at = _page->nodes[at].next;
         }
 
-        for (j = 0u; j < found; ++j)
+        for (uint32_t j = 0u; j < found; ++j)
         {
             d_internal_man_to_last(_page,
                                    subsections[j]);
@@ -433,9 +428,7 @@ d_internal_man_xref_find(
     uint32_t*   _end
 )
 {
-    uint32_t i = 0u;
-
-    for (i = 1u; i + 2u < _size; ++i)
+    for (uint32_t i = 1u; i + 2u < _size; ++i)
     {
         uint32_t start = i;
         uint32_t close = i + 2u;
@@ -607,7 +600,6 @@ d_internal_man_mark_after(
         d_internal_man_cm(_prose,
                           _next);
     uint32_t                                    size = 0u;
-    const char*                                 text = NULL;
     uint32_t                                    end  = 2u;
 
     // only text right after the span holds a mark
@@ -617,9 +609,9 @@ d_internal_man_mark_after(
         return 0u;
     }
 
-    text = d_parse_commonmark_tree_text(_prose->tree,
-                                        _next,
-                                        &size);
+    const char* text = d_parse_commonmark_tree_text(_prose->tree,
+                                                    _next,
+                                                    &size);
 
     // "{." first
     if ( (size < 4u)       ||
@@ -1570,7 +1562,6 @@ d_internal_man_prose(
     struct dj_parse_commonmark_reader reader = { 0 };
     struct dj_parse_commonmark_tree   tree   = { 0 };
     struct dj_internal_man_prose      prose  = { 0 };
-    bool                              ok     = false;
 
     // the tree's first storage
     if (!d_parse_commonmark_tree_init_heap(&tree))
@@ -1595,8 +1586,8 @@ d_internal_man_prose(
                                    _source,
                                    _build->sink,
                                    D_PARSE_COMMONMARK_OPT_NONE);
-    ok = d_parse_commonmark_tree_read(&tree,
-                                      &reader);
+    const bool ok = d_parse_commonmark_tree_read(&tree,
+                                                 &reader);
 
     // the reader stopped: nothing of it is walked
     if (!ok)
@@ -3152,7 +3143,6 @@ d_internal_man_head(
                                      _build->command,
                                      "summary",
                                      &ssize);
-    uint32_t                           i       = 0u;
     const uint32_t                     root    =
         d_internal_man_add(page,
                            D_PARSE_MAN_NO_NODE,
@@ -3182,7 +3172,7 @@ d_internal_man_head(
     }
 
     // a dash for each space of the path
-    for (i = 0u; i < psize; ++i)
+    for (uint32_t i = 0u; i < psize; ++i)
     {
         if (page->text[page->nodes[root].text + i] == ' ')
         {

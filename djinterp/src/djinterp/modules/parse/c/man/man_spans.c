@@ -25,7 +25,7 @@
 * path:      /src/djinterp/modules/parse/c/man/man_spans.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./man_internal.h"  // corresponding header
 // std
@@ -94,7 +94,6 @@ d_internal_man_distance(
 {
     uint32_t row[D_INTERNAL_MAN_NEAR_BYTES + 1u];  // filled before it is read
     uint32_t i = 0u;
-    uint32_t j = 0u;
 
     // too long, or too far apart in length, to be near
     if ( (_a_size > D_INTERNAL_MAN_NEAR_BYTES)              ||
@@ -108,7 +107,7 @@ d_internal_man_distance(
     }
 
     // the first row: each prefix of b is as many inserts
-    for (j = 0u; j <= _b_size; ++j)
+    for (uint32_t j = 0u; j <= _b_size; ++j)
     {
         row[j] = j;
     }
@@ -120,7 +119,7 @@ d_internal_man_distance(
 
         row[0] = i;
 
-        for (j = 1u; j <= _b_size; ++j)
+        for (uint32_t j = 1u; j <= _b_size; ++j)
         {
             const uint32_t above = row[j];
             uint32_t       best  = diagonal +
@@ -200,8 +199,6 @@ d_internal_man_all_upper(
     uint32_t    _size
 )
 {
-    uint32_t i = 0u;
-
     // a letter first
     if ( (_size == 0u)     ||
          (_text[0] < 'A')  ||
@@ -210,7 +207,7 @@ d_internal_man_all_upper(
         return false;
     }
 
-    for (i = 1u; i < _size; ++i)
+    for (uint32_t i = 1u; i < _size; ++i)
     {
         if (!d_internal_man_upper(_text[i]))
         {
@@ -238,8 +235,6 @@ d_internal_man_name(
     bool        _dots
 )
 {
-    uint32_t i = 0u;
-
     // a letter first
     if ( (_size == 0u)     ||
          (_text[0] < 'a')  ||
@@ -248,7 +243,7 @@ d_internal_man_name(
         return false;
     }
 
-    for (i = 1u; i < _size; ++i)
+    for (uint32_t i = 1u; i < _size; ++i)
     {
         if ( (_dots)            &&
              (_text[i] == '.')  &&
@@ -2106,9 +2101,8 @@ d_internal_man_mark(
         "val",
         "lit"
     };
-    uint32_t i = 1u;
 
-    for (i = 1u; i < (uint32_t)(sizeof(words) / sizeof(words[0])); ++i)
+    for (uint32_t i = 1u; i < (uint32_t)(sizeof(words) / sizeof(words[0])); ++i)
     {
         if (d_internal_man_same(_text,
                                 _size,

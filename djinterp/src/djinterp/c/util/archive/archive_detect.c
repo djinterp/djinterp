@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/archive/archive_detect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/archive/archive_detect.h"  // corresponding header
@@ -38,7 +38,6 @@ d_archive_zip_find_eocd(
 )
 {
     const unsigned char* p = (const unsigned char*)_data;
-    size_t               i = 0;
 
     // the smallest record is 22 bytes
     if ( (p == NULL) ||
@@ -48,7 +47,7 @@ d_archive_zip_find_eocd(
     }
 
     // backward from the last place one can begin
-    for (i = (_size - 22u) + 1u; i-- > 0u; )
+    for (size_t i = (_size - 22u) + 1u; i-- > 0u; )
     {
         if ( (p[i]      == (unsigned char)'P')  &&
              (p[i + 1u] == (unsigned char)'K')  &&
@@ -147,10 +146,6 @@ d_archive_zip_local_methods(
             ((pos + 4u) <= _size)  &&
             (d_load_le32(in + pos) == 0x04034B50u) )
     {
-        uint32_t method    = 0u;
-        uint32_t comp_size = 0u;
-        size_t   data_at   = 0;
-
         // a local header is 30 bytes before its name, extra and data
         if ((pos + 30u) > _size)
         {
@@ -159,11 +154,11 @@ d_archive_zip_local_methods(
             break;
         }
 
-        method    = d_load_le16(in + pos + 8u);
-        comp_size = d_load_le32(in + pos + 18u);
-        data_at   = pos + 30u +
-                    (size_t)d_load_le16(in + pos + 26u) +
-                    (size_t)d_load_le16(in + pos + 28u);
+        const uint32_t method    = d_load_le16(in + pos + 8u);
+        const uint32_t comp_size = d_load_le32(in + pos + 18u);
+        const size_t   data_at   = pos + 30u +
+                                   (size_t)d_load_le16(in + pos + 26u) +
+                                   (size_t)d_load_le16(in + pos + 28u);
 
         // the member's data runs past the end
         if ( (data_at > _size) ||
@@ -221,7 +216,6 @@ d_archive_tar_is_terminated(
 )
 {
     const unsigned char* p = (const unsigned char*)_data;
-    size_t               i = 0;
 
     // too short to end so
     if ( (p == NULL) ||
@@ -231,7 +225,7 @@ d_archive_tar_is_terminated(
     }
 
     // each byte of the last two blocks
-    for (i = _size - 1024u; i < _size; ++i)
+    for (size_t i = _size - 1024u; i < _size; ++i)
     {
         if (p[i] != 0u)
         {

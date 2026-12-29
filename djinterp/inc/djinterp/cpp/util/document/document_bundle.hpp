@@ -410,7 +410,6 @@ write(
 {
     const DDocumentBundle::item_list& items = _bundle.items();
     const std::size_t                 total = items.size();
-    std::size_t                       i     = 0;
 
     // an empty bundle writes nothing and succeeds
     if (total == std::size_t(0))
@@ -427,7 +426,7 @@ write(
 
         entries.reserve(total);
 
-        for (i = 0; i < total; ++i)
+        for (std::size_t i = 0; i < total; ++i)
         {
             DArchiveEntry e;
             e.name = internal::resolve_name(_cfg,
@@ -458,7 +457,7 @@ write(
     }
 
     // none / compress: each document is an independent write
-    for (i = 0; i < total; ++i)
+    for (std::size_t i = 0; i < total; ++i)
     {
         std::string name  = internal::resolve_name(_cfg,
                                                    items[i].name,

@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/util/sort/bubble_sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/bubble_sort_common.h"  // corresponding header
 // std
@@ -48,18 +48,16 @@ d_bubble_pass(
     }
 
     size_t last_exchange = 0;
-    void*  earlier       = NULL;
-    void*  later         = NULL;
 
     // walk the run, carrying each out-of-order element one place to the right
     for (size_t index = _begin; index < _end; ++index)
     {
-        earlier = d_sort_at(_base,
-                            index - 1,
-                            _elem_size);
-        later   = d_sort_at(_base,
-                            index,
-                            _elem_size);
+        void* earlier = d_sort_at(_base,
+                                  index - 1,
+                                  _elem_size);
+        void* later   = d_sort_at(_base,
+                                  index,
+                                  _elem_size);
 
         if (d_bubble_compare_exchange(earlier,
                                       later,

@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/util/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dvalue.h"  // corresponding header
 // std
@@ -207,7 +207,6 @@ d_internal_dup(
 )
 {
     size_t bytes = 0u;
-    char*  copy  = NULL;
 
     if (d_ckd_add(&bytes,
                   _length,
@@ -216,7 +215,7 @@ d_internal_dup(
         return NULL;
     }
 
-    copy = malloc(bytes);
+    char* copy = malloc(bytes);
 
     if (!copy)
     {
@@ -475,16 +474,13 @@ d_internal_slot(
     size_t                       _hash
 )
 {
-    size_t mask = 0u;
-    size_t at   = 0u;
-
     if (_table->slot_count == 0u)
     {
         return SIZE_MAX;
     }
 
-    mask = _table->slot_count - 1u;
-    at   = _hash & mask;
+    size_t mask = _table->slot_count - 1u;
+    size_t at   = _hash & mask;
 
     // linear probing; the index is never full, so an empty slot ends it
     for (;;)
@@ -532,8 +528,7 @@ d_internal_index(
     size_t                 _slot_count
 )
 {
-    size_t  bytes = 0u;
-    size_t* slots = NULL;
+    size_t bytes = 0u;
 
     if (d_ckd_mul(&bytes,
                   _slot_count,
@@ -542,7 +537,7 @@ d_internal_index(
         return false;
     }
 
-    slots = malloc(bytes);
+    size_t* slots = malloc(bytes);
 
     if (!slots)
     {
@@ -555,14 +550,12 @@ d_internal_index(
 
     for (size_t i = 0u; i < _table->used; ++i)
     {
-        size_t at = 0u;
-
         if (!_table->entries[i].live)
         {
             continue;
         }
 
-        at = _table->entries[i].hash & (_slot_count - 1u);
+        size_t at = _table->entries[i].hash & (_slot_count - 1u);
 
         while (slots[at] != 0u)
         {
@@ -699,9 +692,6 @@ d_internal_walk(
     size_t*                _out_length
 )
 {
-    struct dj_value_table* table = NULL;
-    size_t                 at    = 0u;
-
     if ( (!_table)                       ||
          (_table->tag != D_VALUE_TABLE)  ||
          (!_cursor) )
@@ -709,9 +699,9 @@ d_internal_walk(
         return NULL;
     }
 
-    table = _table->as.table;
-    at    = d_internal_after(table,
-                                   *_cursor);
+    struct dj_value_table* table = _table->as.table;
+    const size_t           at    = d_internal_after(table,
+                                                    *_cursor);
 
     if (at >= table->used)
     {
@@ -935,14 +925,13 @@ d_internal_fill(
         for (size_t i = 0u; i < source->used; ++i)
         {
             const struct dj_value_internal_entry* from = &source->entries[i];
-            struct dj_value_internal_entry*       to   = NULL;
 
             if (!from->live)
             {
                 continue;
             }
 
-            to         = &table->entries[table->used];
+            struct dj_value_internal_entry* to = &table->entries[table->used];
             to->key    = d_internal_dup(from->key,
                                         from->length);
             to->length = from->length;
@@ -996,7 +985,6 @@ d_value_copy(
 )
 {
     struct dj_value_internal_box* pending = NULL;
-    bool                          made    = true;
 
     if ( (!_out) ||
          (!_value) )
@@ -1006,9 +994,9 @@ d_value_copy(
 
     struct dj_value copy;  // filled before it is read
     d_value_init(&copy);
-    made = d_internal_copy_one(&copy,
-                               _value,
-                               &pending);
+    bool made = d_internal_copy_one(&copy,
+                                    _value,
+                                    &pending);
 
     // each shell, filled; its own shells join the stack
     while ( (made) &&
@@ -1138,8 +1126,6 @@ d_value_set_text(
     size_t           _length
 )
 {
-    char* copy = NULL;
-
     if ( (!_value) ||
          ( (!_text) &&
            (_length > 0u) ) )
@@ -1154,8 +1140,8 @@ d_value_set_text(
         return false;
     }
 
-    copy = d_internal_dup(_text,
-                          _length);
+    char* copy = d_internal_dup(_text,
+                                _length);
 
     if (!copy)
     {
@@ -1182,8 +1168,6 @@ d_value_set_bytes(
     size_t           _length
 )
 {
-    uint8_t* copy = NULL;
-
     if ( (!_value) ||
          ( (!_bytes) &&
            (_length > 0u) ) )
@@ -1191,8 +1175,8 @@ d_value_set_bytes(
         return false;
     }
 
-    copy = (uint8_t*)d_internal_dup(_bytes,
-                                    _length);
+    uint8_t* copy = (uint8_t*)d_internal_dup(_bytes,
+                                             _length);
 
     if (!copy)
     {
@@ -1216,14 +1200,12 @@ d_value_set_list(
     struct dj_value* _value
 )
 {
-    struct dj_value_list* list = NULL;
-
     if (!_value)
     {
         return false;
     }
 
-    list = d_internal_list_new(0u);
+    struct dj_value_list* list = d_internal_list_new(0u);
 
     if (!list)
     {
@@ -1246,14 +1228,12 @@ d_value_set_table(
     struct dj_value* _value
 )
 {
-    struct dj_value_table* table = NULL;
-
     if (!_value)
     {
         return false;
     }
 
-    table = d_internal_table_new(0u);
+    struct dj_value_table* table = d_internal_table_new(0u);
 
     if (!table)
     {
@@ -1514,21 +1494,18 @@ d_value_list_push(
     struct dj_value* _list
 )
 {
-    struct dj_value_list* list = NULL;
-
     if ( (!_list) ||
          (_list->tag != D_VALUE_LIST) )
     {
         return NULL;
     }
 
-    list = _list->as.list;
+    struct dj_value_list* list = _list->as.list;
 
     if (list->count == list->capacity)
     {
-        size_t           capacity = (list->capacity > 0u) ? list->capacity : 2u;
-        size_t           bytes    = 0u;
-        struct dj_value* grown    = NULL;
+        size_t capacity = (list->capacity > 0u) ? list->capacity : 2u;
+        size_t bytes    = 0u;
 
         if ( (d_ckd_mul(&capacity,
                         capacity,
@@ -1540,8 +1517,8 @@ d_value_list_push(
             return NULL;
         }
 
-        grown = realloc(list->items,
-                        bytes);
+        struct dj_value* grown = realloc(list->items,
+                                         bytes);
 
         if (!grown)
         {
@@ -1567,8 +1544,6 @@ d_value_list_remove(
     size_t           _index
 )
 {
-    struct dj_value_list* list = NULL;
-
     if ( (!_list)                      ||
          (_list->tag != D_VALUE_LIST)  ||
          (_index >= _list->as.list->count) )
@@ -1576,7 +1551,7 @@ d_value_list_remove(
         return false;
     }
 
-    list = _list->as.list;
+    struct dj_value_list* list = _list->as.list;
     d_value_clear(&list->items[_index]);
 
     if (_index + 1u < list->count)
@@ -1621,9 +1596,6 @@ d_value_table_find(
     size_t           _length
 )
 {
-    struct dj_value_table* table = NULL;
-    size_t                 at    = 0u;
-
     if ( (!_table)                       ||
          (_table->tag != D_VALUE_TABLE)  ||
          ( (!_key) &&
@@ -1632,12 +1604,12 @@ d_value_table_find(
         return NULL;
     }
 
-    table = _table->as.table;
-    at    = d_internal_slot(table,
-                            _key,
-                            _length,
-                            d_internal_hash(_key,
-                                            _length));
+    struct dj_value_table* table = _table->as.table;
+    const size_t           at    = d_internal_slot(table,
+                                                   _key,
+                                                   _length,
+                                                   d_internal_hash(_key,
+                                                                   _length));
 
     return (at == SIZE_MAX) ? NULL
                             : &table->entries[table->slots[at] - 1u].value;
@@ -1654,9 +1626,6 @@ d_value_table_get(
     size_t                 _length
 )
 {
-    const struct dj_value_table* table = NULL;
-    size_t                       at    = 0u;
-
     if ( (!_table)                       ||
          (_table->tag != D_VALUE_TABLE)  ||
          ( (!_key) &&
@@ -1665,12 +1634,13 @@ d_value_table_get(
         return NULL;
     }
 
-    table = _table->as.table;
-    at    = d_internal_slot(table,
-                            _key,
-                            _length,
-                            d_internal_hash(_key,
-                                            _length));
+    const struct dj_value_table* table = _table->as.table;
+    const size_t                 at    =
+        d_internal_slot(table,
+                        _key,
+                        _length,
+                        d_internal_hash(_key,
+                                        _length));
 
     return (at == SIZE_MAX) ? NULL
                             : &table->entries[table->slots[at] - 1u].value;
@@ -1691,9 +1661,7 @@ d_internal_entry_room(
     struct dj_value_table* _table
 )
 {
-    size_t                          capacity = 0u;
-    size_t                          bytes    = 0u;
-    struct dj_value_internal_entry* grown    = NULL;
+    size_t bytes = 0u;
 
     if (_table->used < _table->capacity)
     {
@@ -1708,7 +1676,7 @@ d_internal_entry_room(
         return true;
     }
 
-    capacity = (_table->capacity > 0u) ? _table->capacity : 4u;
+    size_t capacity = (_table->capacity > 0u) ? _table->capacity : 4u;
 
     if ( ( (_table->capacity > 0u) &&
            (d_ckd_mul(&capacity,
@@ -1721,8 +1689,8 @@ d_internal_entry_room(
         return false;
     }
 
-    grown = realloc(_table->entries,
-                    bytes);
+    struct dj_value_internal_entry* grown = realloc(_table->entries,
+                                                    bytes);
 
     if (!grown)
     {
@@ -1794,12 +1762,6 @@ d_value_table_insert(
     size_t           _length
 )
 {
-    struct dj_value_table*          table = NULL;
-    struct dj_value_internal_entry* entry = NULL;
-    size_t                          hash  = 0u;
-    size_t                          at    = 0u;
-    char*                           key   = NULL;
-
     if ( (!_table)                       ||
          (_table->tag != D_VALUE_TABLE)  ||
          ( (!_key) &&
@@ -1808,13 +1770,13 @@ d_value_table_insert(
         return NULL;
     }
 
-    table = _table->as.table;
-    hash  = d_internal_hash(_key,
-                            _length);
-    at    = d_internal_slot(table,
-                            _key,
-                            _length,
-                            hash);
+    struct dj_value_table* table = _table->as.table;
+    const size_t           hash  = d_internal_hash(_key,
+                                                   _length);
+    size_t                 at    = d_internal_slot(table,
+                                                   _key,
+                                                   _length,
+                                                   hash);
 
     // a key already there
     if (at != SIZE_MAX)
@@ -1823,8 +1785,8 @@ d_value_table_insert(
     }
 
     // its copy
-    key = d_internal_dup(_key,
-                         _length);
+    char* key = d_internal_dup(_key,
+                               _length);
 
     if (!key)
     {
@@ -1855,7 +1817,7 @@ d_value_table_insert(
     }
 
     // the entry, at the end of the order
-    entry         = &table->entries[table->used];
+    struct dj_value_internal_entry* entry = &table->entries[table->used];
     entry->key    = key;
     entry->length = _length;
     entry->hash   = hash;
@@ -1895,10 +1857,6 @@ d_value_table_delete(
     size_t           _length
 )
 {
-    struct dj_value_table*          table = NULL;
-    struct dj_value_internal_entry* entry = NULL;
-    size_t                          at    = 0u;
-
     if ( (!_table)                       ||
          (_table->tag != D_VALUE_TABLE)  ||
          ( (!_key) &&
@@ -1907,19 +1865,20 @@ d_value_table_delete(
         return false;
     }
 
-    table = _table->as.table;
-    at    = d_internal_slot(table,
-                            _key,
-                            _length,
-                            d_internal_hash(_key,
-                                            _length));
+    struct dj_value_table* table = _table->as.table;
+    const size_t           at    = d_internal_slot(table,
+                                                   _key,
+                                                   _length,
+                                                   d_internal_hash(_key,
+                                                                   _length));
 
     if (at == SIZE_MAX)
     {
         return false;
     }
 
-    entry = &table->entries[table->slots[at] - 1u];
+    struct dj_value_internal_entry* entry =
+        &table->entries[table->slots[at] - 1u];
     free(entry->key);
     entry->key  = NULL;
     entry->live = false;
@@ -2175,8 +2134,6 @@ d_internal_pair(
     void*                           _context
 )
 {
-    int result = 0;
-
     if ( ( (_a->tag == D_VALUE_LIST) &&
            (_b->tag == D_VALUE_LIST) ) ||
          ( (_a->tag == D_VALUE_TABLE) &&
@@ -2187,11 +2144,11 @@ d_internal_pair(
                                _b);
     }
 
-    result = (_scalar) ? _scalar(_a,
-                                 _b,
-                                 _context)
-                       : d_internal_same(_a,
-                                         _b);
+    const int result = (_scalar) ? _scalar(_a,
+                                           _b,
+                                           _context)
+                                 : d_internal_same(_a,
+                                                   _b);
 
     return ( (result == 0) ||
              (result == 1) ) ? result : -1;
@@ -2221,12 +2178,6 @@ d_internal_step(
     const struct dj_value**         _b
 )
 {
-    const struct dj_value_table*          ta = NULL;
-    const struct dj_value_table*          tb = NULL;
-    const struct dj_value_internal_entry* ea = NULL;
-    const struct dj_value_internal_entry* eb = NULL;
-    size_t                                at = 0u;
-
     // a list: the next pair by index
     if (_top->a->tag == D_VALUE_LIST)
     {
@@ -2243,8 +2194,8 @@ d_internal_step(
     }
 
     // a table: a's next live key
-    ta = _top->a->as.table;
-    tb = _top->b->as.table;
+    const struct dj_value_table* ta = _top->a->as.table;
+    const struct dj_value_table* tb = _top->b->as.table;
 
     while ( (_top->at_a < ta->used) &&
             (!ta->entries[_top->at_a].live) )
@@ -2257,17 +2208,17 @@ d_internal_step(
         return 2;
     }
 
-    ea  = &ta->entries[_top->at_a];
+    const struct dj_value_internal_entry* ea = &ta->entries[_top->at_a];
     *_a = &ea->value;
     ++_top->at_a;
 
     // unordered: its partner by name
     if (!_ordered)
     {
-        at = d_internal_slot(tb,
-                             ea->key,
-                             ea->length,
-                             ea->hash);
+        const size_t at = d_internal_slot(tb,
+                                          ea->key,
+                                          ea->length,
+                                          ea->hash);
 
         if (at == SIZE_MAX)
         {
@@ -2285,7 +2236,7 @@ d_internal_step(
         ++_top->at_b;
     }
 
-    eb = &tb->entries[_top->at_b];
+    const struct dj_value_internal_entry* eb = &tb->entries[_top->at_b];
     ++_top->at_b;
 
     if ( (ea->length != eb->length) ||
@@ -2318,7 +2269,6 @@ d_value_equal_with(
 {
     const bool ordered =
         ((_flags & D_VALUE_EQUAL_RECORD_ORDERED) != 0u);
-    int        result  = 1;
 
     if ( (!_a) ||
          (!_b) )
@@ -2331,11 +2281,11 @@ d_value_equal_with(
     stack.count                          = 0u;
     stack.capacity                       = D_VALUE_INTERNAL_FRAMES;
 
-    result = d_internal_pair(&stack,
-                             _a,
-                             _b,
-                             _scalar,
-                             _context);
+    int result = d_internal_pair(&stack,
+                                 _a,
+                                 _b,
+                                 _scalar,
+                                 _context);
 
     while ( (result == 1) &&
             (stack.count > 0u) )
@@ -2466,19 +2416,17 @@ d_value_equal(
     const struct dj_value* _b
 )
 {
-    int result = 0;
-
     if ( (!_a) ||
          (!_b) )
     {
         return false;
     }
 
-    result = d_value_equal_with(_a,
-                                _b,
-                                NULL,
-                                NULL,
-                                D_VALUE_EQUAL_RECORD_ORDERED);
+    const int result = d_value_equal_with(_a,
+                                          _b,
+                                          NULL,
+                                          NULL,
+                                          D_VALUE_EQUAL_RECORD_ORDERED);
 
     return (result >= 0) ? (result == 1)
                          : d_internal_equal_deep(_a,

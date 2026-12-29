@@ -716,15 +716,16 @@ public:
 
         // a quoted URL whole, its escapes undone; otherwise up to the
         // first whitespace, before an `as` or a `with`
-        const DSassString&      pre = this->prelude();
-        std::size_t             a   = 0;
-        std::size_t             end = 0;
+        const DSassString& pre = this->prelude();
+        std::size_t        a   = 0;
+
         while ( (a < pre.size()) &&
                 ( (pre[a] == ' ') ||
                   (pre[a] == '\t') ) )
         {
             ++a;
         }
+
         if ( (a < pre.size()) &&
              ( (pre[a] == '\'') ||
                (pre[a] == '"') ) )
@@ -733,12 +734,14 @@ public:
                                                              a);
         }
 
-        for (end = a;
-             ( (end < pre.size())  &&
-               (pre[end] != ' ')   &&
-               (pre[end] != '\t') );
-             ++end)
-        {}
+        std::size_t end = a;
+
+        while ( (end < pre.size())  &&
+                (pre[end] != ' ')   &&
+                (pre[end] != '\t') )
+        {
+            ++end;
+        }
 
         return pre.substr(a,
                           end - a);

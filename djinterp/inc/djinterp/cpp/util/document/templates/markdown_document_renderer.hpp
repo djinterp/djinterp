@@ -1350,11 +1350,9 @@ private:
         const std::vector<std::string>& _cells
     )
     {
-        size_type i = size_type(0);
-
         m_out += '|';
 
-        for (i = size_type(0); i < _cells.size(); ++i)
+        for (size_type i = size_type(0); i < _cells.size(); ++i)
         {
             m_out += ' ';
             m_out += _cells[i];
@@ -1372,8 +1370,6 @@ private:
      */
     void m_flush_head()
     {
-        size_type i = size_type(0);
-
         // already flushed, or a table with no columns at all
         if ( (m_head_open) ||
              (m_headers.empty()) )
@@ -1385,7 +1381,7 @@ private:
 
         m_out += '|';
 
-        for (i = size_type(0); i < m_headers.size(); ++i)
+        for (size_type i = size_type(0); i < m_headers.size(); ++i)
         {
             const DTextAlignment a = (i < m_aligns.size())
                                          ? m_aligns[i]
