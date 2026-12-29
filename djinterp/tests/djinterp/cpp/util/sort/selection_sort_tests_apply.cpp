@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests_apply.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./selection_sort_tests.hpp"  // corresponding header
 // std
@@ -27,7 +27,6 @@ tests_selection_sort_apply_degenerate_ranges()
     std::vector<int> single;
     std::vector<int> ordered_pair;
     std::vector<int> reversed_pair;
-    std::vector<int> populated;
 
     // an empty range takes the _first == _last early return
     selection_apply_ints(empty.begin(),
@@ -56,7 +55,7 @@ tests_selection_sort_apply_degenerate_ranges()
     result.check(reversed_pair[0] == 1);
     result.check(reversed_pair[1] == 2);
 
-    populated = shape_descending(8);
+    std::vector<int> populated = shape_descending(8);
     selection_apply_ints(populated.begin(),
                          populated.begin());
     result.check(ranges_equal(populated,
@@ -82,8 +81,7 @@ tests_selection_sort_apply_ordering_battery()
 bool
 tests_selection_sort_apply_comparison_count()
 {
-    verdict          result;
-    std::vector<int> data;
+    verdict result;
 
     //   Selection sort is NOT adaptive: the inner scan always runs to the
     // end of the suffix, so the comparison count is exactly n(n-1)/2 for
@@ -91,7 +89,7 @@ tests_selection_sort_apply_comparison_count()
     // pins the outer loop's extra final pass - which contributes an empty
     // scan and therefore no comparisons.
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         std::size_t length   = battery_size_at(size_index);
@@ -103,12 +101,12 @@ tests_selection_sort_apply_comparison_count()
         }
 
         for (std::size_t shape_index = 0;
-             shape_index < battery_shape_count;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            data = make_shape(shape_index,
-                              length);
-            std::size_t comparisons = 0;
+            std::vector<int> data        = make_shape(shape_index,
+                                                      length);
+            std::size_t      comparisons = 0;
 
             ::djinterp::internal::selection_sort_apply(data.begin(),
                                                        data.end(),
@@ -129,17 +127,14 @@ tests_selection_sort_apply_swap_bound()
 {
     verdict                  result;
     std::vector<DTrackedInt> data;
-    std::vector<int>         values;
-    std::size_t              length = 0;
-    std::size_t              swaps  = 0;
 
     //   The defining property of selection sort: at most (n - 1) exchanges,
     // whatever the input.  Checked over the whole corpus.
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length < 2)
         {
@@ -147,12 +142,12 @@ tests_selection_sort_apply_swap_bound()
         }
 
         for (std::size_t shape_index = 0;
-             shape_index < battery_shape_count;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            values = make_shape(shape_index,
-                                length);
-            swaps  = 0;
+            std::vector<int> values = make_shape(shape_index,
+                                                 length);
+            std::size_t      swaps  = 0;
 
             data.clear();
             data.reserve(length);
@@ -180,8 +175,8 @@ tests_selection_sort_apply_swap_bound()
     // floor(n / 2) exchanges: each swap places two elements at once, and the
     // middle element of an odd-length run is already home.  A non-zero count
     // here is also what proves the ADL swap hook is being reached at all.
-    length = 32;
-    swaps  = 0;
+    std::size_t length = 32;
+    std::size_t swaps  = 0;
 
     data.clear();
     data.reserve(length);

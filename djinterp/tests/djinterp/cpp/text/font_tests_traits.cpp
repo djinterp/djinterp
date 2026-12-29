@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/text/font_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./font_tests.hpp"  // corresponding header
 // std
@@ -831,10 +831,10 @@ can see.
 bool
 tests_traits_track_the_flags_across_the_lattice()
 {
-    static_assert(traits_track_the_flags<ff_none>(),
-                  "the traits must track the flags");
-    static_assert(traits_track_the_flags<ff_all>(),
-                  "the traits must track the flags");
+    D_STATIC_ASSERT(traits_track_the_flags<ff_none>(),
+                    "the traits must track the flags");
+    D_STATIC_ASSERT(traits_track_the_flags<ff_all>(),
+                    "the traits must track the flags");
 
     // the empty set and the full set
     D_FT_CHECK(traits_track_the_flags<ff_none>());

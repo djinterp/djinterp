@@ -59,7 +59,7 @@
 * path:      /tests/djinterp/cpp/util/metadata/metadata_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -88,14 +88,13 @@ TABLE OF CONTENTS
 #include <cstdio>       // std::printf
 #include <type_traits>  // std::false_type, std::true_type
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>  // framework root
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"  // the module under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo,
-                                                      // quantifiers
+#include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo, quantifiers
 #endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif  // DTEST_SPEC_MODE
 
 
@@ -310,8 +309,7 @@ struct mt_extracts_metadata : std::false_type
 {};
 
 template<typename Type>
-struct mt_extracts_metadata<Type, D_VOID_T<metadata_t<Type>>>
-    : std::true_type
+struct mt_extracts_metadata<Type, D_VOID_T<metadata_t<Type>>> : std::true_type
 {};
 
 // mt_extracts_metadata_type
@@ -335,8 +333,7 @@ struct mt_extracts_container_type : std::false_type
 
 template<typename Type>
 struct mt_extracts_container_type<Type,
-    D_VOID_T<metadata_container_type_t<Type>>>
-    : std::true_type
+    D_VOID_T<metadata_container_type_t<Type>>> : std::true_type
 {};
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -406,7 +403,8 @@ tests_metadata_qualifier_transparency();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::DModuleSpec metadata_traits_spec()
+dt::DModuleSpec
+metadata_traits_spec()
 {
     return dt::DModuleSpec{
         "metadata_traits",

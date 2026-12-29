@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_conformance_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -97,8 +97,7 @@ namespace dt = ::djinterp::test;
 template<typename Void,
          typename Iterator,
          typename Compare>
-struct unqualified_sort3_probe_impl
-    : std::false_type
+struct unqualified_sort3_probe_impl : std::false_type
 {};
 
 template<typename Iterator,
@@ -108,8 +107,7 @@ struct unqualified_sort3_probe_impl<
                        std::declval<Iterator>(),
                        std::declval<Compare>()))),
     Iterator,
-    Compare>
-    : std::true_type
+    Compare> : std::true_type
 {};
 
 template<typename Iterator,
@@ -124,21 +122,18 @@ struct DUnqualifiedSort3Probe
 //   trait: the detection behind DUnqualifiedSort2Probe.
 template<typename Void,
          typename Iterator>
-struct unqualified_sort2_probe_impl
-    : std::false_type
+struct unqualified_sort2_probe_impl : std::false_type
 {};
 
 template<typename Iterator>
 struct unqualified_sort2_probe_impl<
     decltype(void(sort(std::declval<Iterator>(),
                        std::declval<Iterator>()))),
-    Iterator>
-    : std::true_type
+    Iterator> : std::true_type
 {};
 
 template<typename Iterator>
-struct DUnqualifiedSort2Probe
-    : unqualified_sort2_probe_impl<void, Iterator>
+struct DUnqualifiedSort2Probe : unqualified_sort2_probe_impl<void, Iterator>
 {};
 
 
@@ -194,7 +189,8 @@ tests_sort_conformance_ordered_means_the_same();
 // sort_conformance_adl_block
 //   provider: the "adl" block of sort_conformance_spec.
 inline
-dt::DBlockSpec sort_conformance_adl_block()
+dt::DBlockSpec
+sort_conformance_adl_block()
 {
     return dt::DBlockSpec
     {
@@ -218,7 +214,8 @@ dt::DBlockSpec sort_conformance_adl_block()
 // sort_conformance_surface_block
 //   provider: the "surface" block of sort_conformance_spec.
 inline
-dt::DBlockSpec sort_conformance_surface_block()
+dt::DBlockSpec
+sort_conformance_surface_block()
 {
     return dt::DBlockSpec
     {
@@ -243,7 +240,8 @@ dt::DBlockSpec sort_conformance_surface_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_conformance_tests_runner.cpp.
 inline
-dt::DModuleSpec sort_conformance_spec()
+dt::DModuleSpec
+sort_conformance_spec()
 {
     return dt::DModuleSpec
     {

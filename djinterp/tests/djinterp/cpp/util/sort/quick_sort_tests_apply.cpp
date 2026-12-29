@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests_apply.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./quick_sort_tests.hpp"  // corresponding header
 // std
@@ -23,16 +23,12 @@ NS_TESTING
 bool
 tests_quick_sort_apply_threshold_boundary()
 {
-    verdict          result;
-    std::vector<int> quick_path;
-    std::vector<int> insertion_path;
+    verdict result;
 
     std::size_t threshold = static_cast<std::size_t>(
         quick_sort_traits::insertion_threshold);
 
-    std::size_t length                = 0;
-    std::size_t quick_comparisons     = 0;
-    std::size_t insertion_comparisons = 0;
+    std::size_t length = 0;
 
     //   At or below the threshold the while loop is never entered and the
     // whole range is handed to insertion sort.  "Never entered" is checked
@@ -42,14 +38,14 @@ tests_quick_sort_apply_threshold_boundary()
     for (length = 0; length <= threshold; ++length)
     {
         for (std::size_t shape_index = 0;
-             shape_index < battery_shape_count;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            quick_path            = make_shape(shape_index,
-                                               length);
-            insertion_path        = quick_path;
-            quick_comparisons     = 0;
-            insertion_comparisons = 0;
+            std::vector<int> quick_path            = make_shape(shape_index,
+                                                                length);
+            std::vector<int> insertion_path        = quick_path;
+            std::size_t      quick_comparisons     = 0;
+            std::size_t      insertion_comparisons = 0;
 
             ::djinterp::internal::quick_sort_apply(quick_path.begin(),
                                                    quick_path.end(),
@@ -74,10 +70,10 @@ tests_quick_sort_apply_threshold_boundary()
     // sort costs (n-1)(n+2)/2 comparisons on it, and partitioning first
     // must come in well under that.
     length                = (threshold + 1);
-    quick_path            = shape_descending(length);
-    insertion_path        = quick_path;
-    quick_comparisons     = 0;
-    insertion_comparisons = 0;
+    std::vector<int> quick_path            = shape_descending(length);
+    std::vector<int> insertion_path        = quick_path;
+    std::size_t      quick_comparisons     = 0;
+    std::size_t      insertion_comparisons = 0;
 
     ::djinterp::internal::quick_sort_apply(quick_path.begin(),
                                            quick_path.end(),
@@ -116,31 +112,28 @@ tests_quick_sort_apply_ordering_battery()
 bool
 tests_quick_sort_apply_adversarial_shapes()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> expected;
+    verdict result;
 
     //   The shapes that break naive quicksorts, at sizes large enough for a
     // quadratic blow-up to be unmistakable.  Median-of-three plus the
     // "swap-and-step on equivalence" partitioner handles all of them; the
     // check here is that the results stay correct and the work stays
     // sub-quadratic.
-    std::size_t length      = 2048;
-    std::size_t comparisons = 0;
+    std::size_t length = 2048;
 
     for (std::size_t shape_index = 0;
-         shape_index < battery_shape_count;
+         shape_index < BATTERY_SHAPE_COUNT;
          ++shape_index)
     {
-        data     = make_shape(shape_index,
-                              length);
-        expected = data;
+        std::vector<int> data     = make_shape(shape_index,
+                                               length);
+        std::vector<int> expected = data;
 
         std::stable_sort(expected.begin(),
                          expected.end(),
                          std::less<int>());
 
-        comparisons = 0;
+        std::size_t comparisons = 0;
 
         ::djinterp::internal::quick_sort_apply(data.begin(),
                                                data.end(),
@@ -159,8 +152,8 @@ tests_quick_sort_apply_adversarial_shapes()
     //   Random input is the case that should be comfortably n log n, so it
     // gets the tighter bound.
     length      = 4096;
-    data        = shape_random(length);
-    comparisons = 0;
+    std::vector<int> data        = shape_random(length);
+    std::size_t      comparisons = 0;
 
     ::djinterp::internal::quick_sort_apply(data.begin(),
                                            data.end(),

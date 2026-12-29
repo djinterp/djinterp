@@ -76,7 +76,7 @@
 * path:      /tests/djinterp/cpp/util/metadata/metadata_concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -104,15 +104,14 @@ TABLE OF CONTENTS
 #include <cstdio>       // std::printf
 #include <type_traits>  // std::false_type, std::true_type
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>  // framework root
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/util/metadata/metadata_concepts.hpp"  // the module under test
 #include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"  // the traits it must agree with
-#include "djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo,
-                                                      // quantifiers
+#include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo, quantifiers
 #endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif  // DTEST_SPEC_MODE
 
 
@@ -165,9 +164,9 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE
 
-static_assert(D_ENV_CPP_FEATURE_LANG_CONCEPTS,
-    "metadata_concepts_tests requires language concept support; the module "
-    "under test compiles to nothing without it");
+D_STATIC_ASSERT(D_ENV_CPP_FEATURE_LANG_CONCEPTS,
+                "metadata_concepts_tests requires language concept support; "
+                "the module under test compiles to nothing without it");
 
 
 //==============================================================================
@@ -320,7 +319,8 @@ struct DMcAllNames
 // compile IS the negative result.
 template<::djinterp::concepts::has_metadata Type>
 constexpr
-int mc_pick(
+int
+mc_pick(
     const Type&
 )
 {
@@ -329,7 +329,8 @@ int mc_pick(
 
 template<::djinterp::concepts::has_metadata_data_member Type>
 constexpr
-int mc_pick(
+int
+mc_pick(
     const Type&
 )
 {
@@ -341,7 +342,8 @@ int mc_pick(
 // checked for admissibility without the ordering question above.
 template<::djinterp::concepts::has_metadata Type>
 constexpr
-int mc_accepts(
+int
+mc_accepts(
     const Type&
 )
 {
@@ -418,7 +420,8 @@ tests_metadata_concepts_reexports();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::DModuleSpec metadata_concepts_spec()
+dt::DModuleSpec
+metadata_concepts_spec()
 {
     return dt::DModuleSpec{
         "metadata_concepts",

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests_merge.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./merge_sort_tests.hpp"  // corresponding header
 // std
@@ -40,13 +40,12 @@ tests_merge_sort_merge_runs_basic()
     static const int pair[]        = { 2, 1 };
 
     verdict          result;
-    std::vector<int> src;
     std::vector<int> dst;
 
     //   [1, 3, 5 | 2, 4, 6] - the fully interleaved case, where the merge
     // alternates runs on every step until the very end.
-    src = ints_from(interleaved,
-                    6);
+    std::vector<int> src = ints_from(interleaved,
+                                     6);
     dst.assign(6,
                0);
 
@@ -91,11 +90,10 @@ tests_merge_sort_merge_runs_empty_runs()
     static const int values[] = { 3, 7, 9 };
 
     verdict          result;
-    std::vector<int> src;
     std::vector<int> dst;
 
-    src = ints_from(values,
-                    3);
+    std::vector<int> src = ints_from(values,
+                                     3);
 
     //   An empty LEFT run (mid == begin): nothing to interleave, so the span
     // is a straight copy - with no comparison, since the comparator is not
@@ -160,14 +158,13 @@ tests_merge_sort_merge_runs_exhaustion_tails()
     static const int rotated[]     = { 1, 2, 3, 8, 9 };
 
     verdict          result;
-    std::vector<int> src;
     std::vector<int> dst;
 
     //   [1, 4 | 2, 3, 5] exhausts the LEFT run first - 1, 2, 3, 4 - so the
     // last element comes from the right; [3, 4, 5 | 1, 2] exhausts the RIGHT
     // run first, so the rest of the span comes from the left.
-    src = ints_from(left_first,
-                    5);
+    std::vector<int> src = ints_from(left_first,
+                                     5);
     dst.assign(5,
                0);
     merge_runs_ints(src,
@@ -292,16 +289,15 @@ tests_merge_sort_merge_runs_ordered_pair_copied()
     static const int crossed[] = { 1, 2, 4, 3, 5, 6 };
 
     verdict          result;
-    std::vector<int> src;
     std::vector<int> dst;
 
     //   When the right run's first element does not precede the left run's
     // last, every left element belongs first: one comparison settles it and
     // the span is copied.  This is the source of merge_sort_traits'
     // is_adaptive, and the equal pair at the seam (3 | 3) is still ordered.
-    src = ints_from(ordered,
-                    6);
-    std::size_t comparisons = 0;
+    std::vector<int> src         = ints_from(ordered,
+                                             6);
+    std::size_t      comparisons = 0;
     dst.assign(6,
                0);
 

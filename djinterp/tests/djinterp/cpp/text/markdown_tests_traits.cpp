@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./markdown_tests.hpp"  // corresponding header
 // std
@@ -30,25 +30,16 @@
 //   probe: a block kind, and nothing else.
 struct DTestsMarkdownKindOnly
 {
-    djinterp::markdown::DMarkdownBlockKind block_kind() const
-    {
-        return djinterp::markdown::DMarkdownBlockKind::paragraph;
-    }
+    djinterp::markdown::DMarkdownBlockKind block_kind() const;
 };
 
 // DTestsMarkdownGetterInline
 //   probe: an inline through getters alone.
 struct DTestsMarkdownGetterInline
 {
-    djinterp::markdown::DMarkdownInlineKind get_inline_kind() const
-    {
-        return djinterp::markdown::DMarkdownInlineKind::link;
-    }
+    djinterp::markdown::DMarkdownInlineKind get_inline_kind() const;
 
-    std::string get_url() const
-    {
-        return std::string();
-    }
+    std::string get_url() const;
 };
 
 // DTestsMarkdownRenderOnly
@@ -56,11 +47,8 @@ struct DTestsMarkdownGetterInline
 struct DTestsMarkdownRenderOnly
 {
     void render_to_html(
-        std::ostream&
-    ) const
-    {
-        return;
-    }
+        std::ostream& _out
+    ) const;
 };
 
 /*

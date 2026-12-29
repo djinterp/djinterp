@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/bubble_sort_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./bubble_sort_tests.hpp"  // corresponding header
 // std
@@ -23,9 +23,7 @@ NS_TESTING
 bool
 tests_bubble_sort_entry_default()
 {
-    verdict          result;
-    std::vector<int> through_entry;
-    std::vector<int> through_apply;
+    verdict result;
 
     // the two-argument entry point across the whole corpus
     verify_battery_reference(&bubble_sort_ints,
@@ -34,8 +32,8 @@ tests_bubble_sort_entry_default()
 
     //   the defaulted comparator must be exactly std::less<value_type>: the
     // entry point and the internal driver have to agree element for element.
-    through_entry = shape_random(64);
-    through_apply = through_entry;
+    std::vector<int> through_entry = shape_random(64);
+    std::vector<int> through_apply = through_entry;
 
     bubble_sort_ints(through_entry.begin(),
                      through_entry.end());
@@ -52,8 +50,7 @@ tests_bubble_sort_entry_default()
 bool
 tests_bubble_sort_entry_comparator()
 {
-    verdict          result;
-    std::vector<int> data;
+    verdict result;
 
     // the explicit-comparator entry point, driven descending
     verify_battery_reference(&bubble_sort_ints_descending,
@@ -62,8 +59,8 @@ tests_bubble_sort_entry_comparator()
 
     //   the comparator is taken by value and must still be the one actually
     // consulted: a counting wrapper has to see traffic.
-    data = shape_random(48);
-    std::size_t comparisons = 0;
+    std::vector<int> data        = shape_random(48);
+    std::size_t      comparisons = 0;
 
     bubble_sort(data.begin(),
                 data.end(),
@@ -82,11 +79,7 @@ tests_bubble_sort_entry_comparator()
 bool
 tests_bubble_sort_entry_ordered()
 {
-    verdict          result;
-    std::vector<int> ascending_out;
-    std::vector<int> descending_out;
-    std::vector<int> expected_ascending;
-    std::vector<int> expected_descending;
+    verdict result;
 
     typedef std::vector<int>::iterator iterator_type;
 
@@ -98,10 +91,10 @@ tests_bubble_sort_entry_ordered()
 
     result.check(callable);
 
-    ascending_out       = shape_random(64);
-    descending_out      = ascending_out;
-    expected_ascending  = ascending_out;
-    expected_descending = ascending_out;
+    std::vector<int> ascending_out       = shape_random(64);
+    std::vector<int> descending_out      = ascending_out;
+    std::vector<int> expected_ascending  = ascending_out;
+    std::vector<int> expected_descending = ascending_out;
 
     std::stable_sort(expected_ascending.begin(),
                      expected_ascending.end(),

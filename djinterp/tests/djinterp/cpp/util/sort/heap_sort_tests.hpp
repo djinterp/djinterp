@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -257,7 +257,8 @@ tests_heap_sort_entry_pointer_iterators();
 // heap_sort_traits_block
 //   provider: the "traits" block of heap_sort_spec.
 inline
-dt::DBlockSpec heap_sort_traits_block()
+dt::DBlockSpec
+heap_sort_traits_block()
 {
     return dt::DBlockSpec
     {
@@ -276,7 +277,8 @@ dt::DBlockSpec heap_sort_traits_block()
 // heap_sort_sift_block
 //   provider: the "sift" block of heap_sort_spec.
 inline
-dt::DBlockSpec heap_sort_sift_block()
+dt::DBlockSpec
+heap_sort_sift_block()
 {
     return dt::DBlockSpec
     {
@@ -326,7 +328,8 @@ dt::DBlockSpec heap_sort_sift_block()
 // heap_sort_apply_block
 //   provider: the "apply" block of heap_sort_spec.
 inline
-dt::DBlockSpec heap_sort_apply_block()
+dt::DBlockSpec
+heap_sort_apply_block()
 {
     return dt::DBlockSpec
     {
@@ -355,7 +358,8 @@ dt::DBlockSpec heap_sort_apply_block()
 // heap_sort_entry_block
 //   provider: the "entry" block of heap_sort_spec.
 inline
-dt::DBlockSpec heap_sort_entry_block()
+dt::DBlockSpec
+heap_sort_entry_block()
 {
     return dt::DBlockSpec
     {
@@ -395,7 +399,8 @@ dt::DBlockSpec heap_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // heap_sort_tests_runner.cpp.
 inline
-dt::DModuleSpec heap_sort_spec()
+dt::DModuleSpec
+heap_sort_spec()
 {
     return dt::DModuleSpec
     {

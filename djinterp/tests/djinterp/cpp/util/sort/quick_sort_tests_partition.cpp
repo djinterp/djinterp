@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests_partition.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./quick_sort_tests.hpp"  // corresponding header
 // std
@@ -21,10 +21,7 @@ NS_TESTING
 bool
 tests_quick_sort_partition_postcondition()
 {
-    verdict                    result;
-    std::vector<int>           data;
-    std::vector<int>           original;
-    std::vector<int>::iterator pivot;
+    verdict result;
 
     //   The partitioner's contract, asserted over the whole corpus: the
     // returned iterator is inside the range, the element it names is the
@@ -38,7 +35,7 @@ tests_quick_sort_partition_postcondition()
     // precondition of the function, not an oversight of this test - see
     // tests_quick_sort_partition_minimal_ranges.
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         std::size_t length = battery_size_at(size_index);
@@ -49,16 +46,17 @@ tests_quick_sort_partition_postcondition()
         }
 
         for (std::size_t shape_index = 0;
-             shape_index < battery_shape_count;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            data     = make_shape(shape_index,
-                                  length);
-            original = data;
-            int pivot_value = data[0];
+            std::vector<int> data        = make_shape(shape_index,
+                                                      length);
+            std::vector<int> original    = data;
+            int              pivot_value = data[0];
 
-            pivot = quick_partition_ints(data.begin(),
-                                         data.end());
+            std::vector<int>::iterator pivot =
+                quick_partition_ints(data.begin(),
+                                     data.end());
 
             std::size_t index = static_cast<std::size_t>(pivot - data.begin());
 
@@ -89,9 +87,7 @@ tests_quick_sort_partition_postcondition()
 bool
 tests_quick_sort_partition_all_equal()
 {
-    verdict                    result;
-    std::vector<int>           data;
-    std::vector<int>::iterator pivot;
+    verdict result;
 
     //   All-equal input is the classic quicksort trap: a partitioner that
     // sends every equivalent element to one side degrades to O(n^2).  This
@@ -102,7 +98,7 @@ tests_quick_sort_partition_all_equal()
     //   The meeting point is exactly n - 1 - (n / 2), i.e. dead centre, so
     // the recursion stays balanced.
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         std::size_t length = battery_size_at(size_index);
@@ -112,10 +108,11 @@ tests_quick_sort_partition_all_equal()
             continue;
         }
 
-        data  = shape_constant(length);
-        pivot = quick_partition_ints(data.begin(),
-                                     data.end());
-        std::size_t index = static_cast<std::size_t>(pivot - data.begin());
+        std::vector<int>           data  = shape_constant(length);
+        std::vector<int>::iterator pivot = quick_partition_ints(data.begin(),
+                                                                data.end());
+        std::size_t                index =
+            static_cast<std::size_t>(pivot - data.begin());
 
         result.check(index == ((length - 1) - (length / 2)));
         result.check(ranges_equal(data,
@@ -129,9 +126,8 @@ tests_quick_sort_partition_all_equal()
 bool
 tests_quick_sort_partition_extreme_pivots()
 {
-    verdict                    result;
-    std::vector<int>           data;
-    std::vector<int>::iterator pivot;
+    verdict          result;
+    std::vector<int> data;
 
     //   Pivot is the strict MINIMUM: the left-hand scan stops immediately
     // and the right-hand scan retreats the whole way down, so the pivot
@@ -145,9 +141,10 @@ tests_quick_sort_partition_extreme_pivots()
     data.push_back(1);
     data.push_back(2);
 
-    pivot = quick_partition_ints(data.begin(),
-                                 data.end());
-    std::size_t index = static_cast<std::size_t>(pivot - data.begin());
+    std::vector<int>::iterator pivot = quick_partition_ints(data.begin(),
+                                                            data.end());
+    std::size_t                index =
+        static_cast<std::size_t>(pivot - data.begin());
 
     result.check(index == 0);
     result.check(data[0] == 0);
@@ -209,9 +206,8 @@ tests_quick_sort_partition_extreme_pivots()
 bool
 tests_quick_sort_partition_minimal_ranges()
 {
-    verdict                    result;
-    std::vector<int>           data;
-    std::vector<int>::iterator pivot;
+    verdict          result;
+    std::vector<int> data;
 
     //   Length 1 is the shortest range the partitioner accepts: lo starts
     // one past hi, both scans fail their guard, the crossing test fires on
@@ -219,8 +215,8 @@ tests_quick_sort_partition_minimal_ranges()
     data.clear();
     data.push_back(7);
 
-    pivot = quick_partition_ints(data.begin(),
-                                 data.end());
+    std::vector<int>::iterator pivot = quick_partition_ints(data.begin(),
+                                                            data.end());
 
     result.check(pivot == data.begin());
     result.check(data[0] == 7);

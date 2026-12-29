@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_dispatch_tests.hpp"  // corresponding header
 // std
@@ -23,23 +23,20 @@ NS_TESTING
 bool
 tests_sort_dispatch_entry_compile_time_forms()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> expected_ascending;
-    std::vector<int> expected_descending;
+    verdict result;
 
-    expected_ascending = shape_random(64);
+    std::vector<int> expected_ascending = shape_random(64);
     std::stable_sort(expected_ascending.begin(),
                      expected_ascending.end(),
                      std::less<int>());
 
-    expected_descending = shape_random(64);
+    std::vector<int> expected_descending = shape_random(64);
     std::stable_sort(expected_descending.begin(),
                      expected_descending.end(),
                      std::greater<int>());
 
     //   Form A1: sort(tag(), first, last, comp).
-    data = shape_random(64);
+    std::vector<int> data = shape_random(64);
     sort(DMergeSortTag(),
          data.begin(),
          data.end(),
@@ -116,10 +113,7 @@ tests_sort_dispatch_entry_compile_time_forms()
 bool
 tests_sort_dispatch_entry_runtime_forms()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> expected_ascending;
-    std::vector<int> expected_descending;
+    verdict result;
 
     const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
                                       DSortAlgorithm::selection,
@@ -128,12 +122,12 @@ tests_sort_dispatch_entry_runtime_forms()
                                       DSortAlgorithm::quick,
                                       DSortAlgorithm::heap };
 
-    expected_ascending = shape_random(64);
+    std::vector<int> expected_ascending = shape_random(64);
     std::stable_sort(expected_ascending.begin(),
                      expected_ascending.end(),
                      std::less<int>());
 
-    expected_descending = shape_random(64);
+    std::vector<int> expected_descending = shape_random(64);
     std::stable_sort(expected_descending.begin(),
                      expected_descending.end(),
                      std::greater<int>());
@@ -144,7 +138,7 @@ tests_sort_dispatch_entry_runtime_forms()
     // be mistaken for the compile-time sort(first, last, comp).
     for (std::size_t i = 0; i < 6; ++i)
     {
-        data = shape_random(64);
+        std::vector<int> data = shape_random(64);
         sort(every[i],
              data.begin(),
              data.end());
@@ -154,7 +148,7 @@ tests_sort_dispatch_entry_runtime_forms()
     //   Form B1: sort(algorithm, first, last, comp).
     for (std::size_t i = 0; i < 6; ++i)
     {
-        data = shape_random(64);
+        std::vector<int> data = shape_random(64);
         sort(every[i],
              data.begin(),
              data.end(),
@@ -165,7 +159,7 @@ tests_sort_dispatch_entry_runtime_forms()
     //   Form B3: sort(algorithm, first, last, comp, order).
     for (std::size_t i = 0; i < 6; ++i)
     {
-        data = shape_random(64);
+        std::vector<int> data = shape_random(64);
         sort(every[i],
              data.begin(),
              data.end(),
@@ -184,8 +178,8 @@ tests_sort_dispatch_entry_runtime_forms()
 
     //   An unrecognised enumerator is a no-op here too, through all three
     // run-time forms.
-    data = shape_random(64);
-    std::size_t comparisons = 0;
+    std::vector<int> data        = shape_random(64);
+    std::size_t      comparisons = 0;
 
     sort(unrecognised_algorithm(),
          data.begin(),
@@ -220,20 +214,18 @@ tests_sort_dispatch_entry_runtime_forms()
 bool
 tests_sort_dispatch_entry_default_tag()
 {
-    verdict          result;
-    std::vector<int> defaulted;
-    std::vector<int> named;
+    verdict result;
 
     //   sort(first, last, comp) with no explicit tag must be exactly
     // sort(DDefaultSortTag(), first, last, comp).  Identical output is not
     // enough to show that - every correct sort of ints produces identical
     // output - so the comparison COUNT is checked too.  Two different
     // algorithms would essentially never agree on it.
-    defaulted = shape_random(256);
-    named     = defaulted;
-    std::size_t defaulted_comparisons = 0;
-    std::size_t named_comparisons     = 0;
-    std::size_t foreign_comparisons   = 0;
+    std::vector<int> defaulted             = shape_random(256);
+    std::vector<int> named                 = defaulted;
+    std::size_t      defaulted_comparisons = 0;
+    std::size_t      named_comparisons     = 0;
+    std::size_t      foreign_comparisons   = 0;
 
     //   Qualified deliberately.  An unqualified sort(first, last, comp) on a
     // standard-library iterator is AMBIGUOUS: ordinary lookup finds

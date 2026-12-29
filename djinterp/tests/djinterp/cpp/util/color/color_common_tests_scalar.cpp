@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_common_tests_scalar.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_common_tests.hpp"  // corresponding header
 // std
@@ -320,12 +320,12 @@ tests_color_common_clamp_channel_is_constexpr()
                                                   channel_t(0),
                                                   channel_t(1));
 
-    static_assert(lo_arm == channel_t(0),
-                  "clamp_channel low arm constexpr");
-    static_assert(hi_arm == channel_t(1),
-                  "clamp_channel high arm constexpr");
-    static_assert(mid_arm == channel_t(0.5),
-                  "clamp_channel mid arm constexpr");
+    D_STATIC_ASSERT(lo_arm == channel_t(0),
+                    "clamp_channel low arm constexpr");
+    D_STATIC_ASSERT(hi_arm == channel_t(1),
+                    "clamp_channel high arm constexpr");
+    D_STATIC_ASSERT(mid_arm == channel_t(0.5),
+                    "clamp_channel mid arm constexpr");
 
     D_CC_CHECK(lo_arm == channel_t(0));
     D_CC_CHECK(hi_arm == channel_t(1));
@@ -612,10 +612,10 @@ tests_color_common_approx_equal_is_constexpr()
                                         channel_t(1),
                                         channel_t(0.25));
 
-    static_assert(near,
-                  "approx_equal true case must be constexpr");
-    static_assert(!far,
-                  "approx_equal false case must be constexpr");
+    D_STATIC_ASSERT(near,
+                    "approx_equal true case must be constexpr");
+    D_STATIC_ASSERT(!far,
+                    "approx_equal false case must be constexpr");
 
     D_CC_CHECK(near);
     D_CC_CHECK(!far);

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./heap_sort_tests.hpp"  // corresponding header
 // std
@@ -23,16 +23,14 @@ NS_TESTING
 bool
 tests_heap_sort_entry_default()
 {
-    verdict          result;
-    std::vector<int> through_entry;
-    std::vector<int> through_apply;
+    verdict result;
 
     verify_battery_reference(&heap_sort_ints,
                              std::less<int>(),
                              result);
 
-    through_entry = shape_random(64);
-    through_apply = through_entry;
+    std::vector<int> through_entry = shape_random(64);
+    std::vector<int> through_apply = through_entry;
 
     heap_sort_ints(through_entry.begin(),
                    through_entry.end());
@@ -49,8 +47,7 @@ tests_heap_sort_entry_default()
 bool
 tests_heap_sort_entry_comparator()
 {
-    verdict          result;
-    std::vector<int> data;
+    verdict result;
 
     //   Under std::greater<int> the "max-heap" is a min-heap on the values, so
     // the descending battery also proves the heap logic is expressed purely
@@ -59,8 +56,8 @@ tests_heap_sort_entry_comparator()
                              std::greater<int>(),
                              result);
 
-    data = shape_random(48);
-    std::size_t comparisons = 0;
+    std::vector<int> data        = shape_random(48);
+    std::size_t      comparisons = 0;
 
     heap_sort(data.begin(),
               data.end(),
@@ -79,20 +76,15 @@ tests_heap_sort_entry_comparator()
 bool
 tests_heap_sort_entry_ordered()
 {
-    verdict          result;
-    std::vector<int> ascending_out;
-    std::vector<int> descending_out;
-    std::vector<int> none_out;
-    std::vector<int> expected_ascending;
-    std::vector<int> expected_descending;
+    verdict result;
 
     //   heap_sort_ordered takes a real sort_order::value, so unlike the bubble,
     // selection and insertion entry points it can simply be called.
-    ascending_out       = shape_random(64);
-    descending_out      = ascending_out;
-    none_out            = ascending_out;
-    expected_ascending  = ascending_out;
-    expected_descending = ascending_out;
+    std::vector<int> ascending_out       = shape_random(64);
+    std::vector<int> descending_out      = ascending_out;
+    std::vector<int> none_out            = ascending_out;
+    std::vector<int> expected_ascending  = ascending_out;
+    std::vector<int> expected_descending = ascending_out;
 
     std::stable_sort(expected_ascending.begin(),
                      expected_ascending.end(),

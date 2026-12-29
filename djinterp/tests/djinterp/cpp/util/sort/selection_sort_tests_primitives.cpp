@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./selection_sort_tests.hpp"  // corresponding header
 // std
@@ -89,14 +89,13 @@ tests_selection_sort_pass_sub_run()
 {
     verdict          result;
     std::vector<int> data;
-    std::vector<int> original;
 
     data.push_back(9);
     data.push_back(3);
     data.push_back(2);
     data.push_back(1);
     data.push_back(0);
-    original = data;
+    std::vector<int> original = data;
 
     //   A run of fewer than two elements is already sorted.
     ::djinterp::internal::selection_pass(data.begin(),

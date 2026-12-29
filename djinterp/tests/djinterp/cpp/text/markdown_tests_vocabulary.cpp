@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests_vocabulary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./markdown_tests.hpp"  // corresponding header
 // std
@@ -31,15 +31,15 @@ typedef djinterp::markdown::DMarkdownBlockKind  md_block_kind;
 typedef djinterp::markdown::DMarkdownInlineKind md_inline_kind;
 
 // a constant predicate holds at compile time
-static_assert(djinterp::markdown::is_heading_block_kind(
-                  md_block_kind::heading_3),
-              "heading_3 is a heading");
-static_assert(djinterp::markdown::heading_level_from_kind(
-                  md_block_kind::heading_6) == 6,
-              "heading_6 is level 6");
-static_assert(!djinterp::markdown::is_container_inline_kind(
-                  md_inline_kind::code_span),
-              "a code span wraps nothing");
+D_STATIC_ASSERT(djinterp::markdown::is_heading_block_kind(
+                    md_block_kind::heading_3),
+                "heading_3 is a heading");
+D_STATIC_ASSERT(djinterp::markdown::heading_level_from_kind(
+                    md_block_kind::heading_6) == 6,
+                "heading_6 is level 6");
+D_STATIC_ASSERT(!djinterp::markdown::is_container_inline_kind(
+                    md_inline_kind::code_span),
+                "a code span wraps nothing");
 
 /*
 d_tests_markdown_runtime_block

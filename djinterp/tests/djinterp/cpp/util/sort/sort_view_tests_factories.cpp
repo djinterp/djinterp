@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_view_tests_factories.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_view_tests.hpp"  // corresponding header
 // std
@@ -23,12 +23,10 @@ NS_TESTING
 bool
 tests_sort_view_sorted_default_algorithm()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
+    verdict result;
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -57,9 +55,7 @@ tests_sort_view_sorted_default_algorithm()
 bool
 tests_sort_view_sorted_explicit_algorithm()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
+    verdict result;
 
     const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
                                       DSortAlgorithm::selection,
@@ -68,8 +64,8 @@ tests_sort_view_sorted_explicit_algorithm()
                                       DSortAlgorithm::quick,
                                       DSortAlgorithm::heap };
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -91,13 +87,11 @@ tests_sort_view_sorted_explicit_algorithm()
 bool
 tests_sort_view_sorted_by_comparator()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
-    std::greater<int>     named;
+    verdict           result;
+    std::greater<int> named;
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -134,9 +128,7 @@ tests_sort_view_sorted_by_comparator()
 bool
 tests_sort_view_sorted_by_explicit_algorithm()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
+    verdict result;
 
     const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
                                       DSortAlgorithm::selection,
@@ -145,8 +137,8 @@ tests_sort_view_sorted_by_explicit_algorithm()
                                       DSortAlgorithm::quick,
                                       DSortAlgorithm::heap };
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -177,13 +169,11 @@ bool
 tests_sort_view_pipe_from_container()
 {
     verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
     std::vector<int> empty;
     std::vector<int> single;
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),

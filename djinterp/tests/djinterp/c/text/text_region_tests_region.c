@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/text/text_region_tests_region.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./text_region_tests.h"  // corresponding header
 // std
@@ -254,7 +254,6 @@ bool
 d_tests_text_region_write(void)
 {
     size_t length = 99u;
-    char*  out    = NULL;
 
     D_TEST_EXPECT(d_tests_text_region_gives("gen",
                                             "a\nb",
@@ -273,11 +272,11 @@ d_tests_text_region_write(void)
                                             "<!-- dawk:begin gen -->\n"
                                             "<!-- dawk:end gen -->\n"));
 
-    out = d_text_region_write("api docs",
-                              3u,
-                              NULL,
-                              0u,
-                              &length);
+    char* out = d_text_region_write("api docs",
+                                    3u,
+                                    NULL,
+                                    0u,
+                                    &length);
     D_TEST_EXPECT( (out != NULL)                             &&
                    (strcmp(out,
                            "<!-- dawk:begin api -->\n"

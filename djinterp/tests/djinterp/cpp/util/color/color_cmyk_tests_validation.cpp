@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_cmyk_tests_validation.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_cmyk_tests.hpp"  // corresponding header
 // std
@@ -269,10 +269,10 @@ tests_color_cmyk_is_valid_is_constexpr()
     D_CONSTEXPR bool good_v = good.is_valid();
     D_CONSTEXPR bool bad_v  = bad.is_valid();
 
-    static_assert(good_v,
-                  "is_valid true case must be constexpr");
-    static_assert(!bad_v,
-                  "is_valid false case must be constexpr");
+    D_STATIC_ASSERT(good_v,
+                    "is_valid true case must be constexpr");
+    D_STATIC_ASSERT(!bad_v,
+                    "is_valid false case must be constexpr");
 
     D_CK_CHECK(good_v);
     D_CK_CHECK(!bad_v);
@@ -319,8 +319,7 @@ tests_color_cmyk_is_valid_agrees_with_kernel()
               channel_t(0.5)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const dj_color_cmyk pod = probes[i];
         D_CK_CHECK(probes[i].is_valid() == d_color_cmyk_is_valid(pod));

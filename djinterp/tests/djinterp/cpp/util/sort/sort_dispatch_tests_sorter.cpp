@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_sorter.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_dispatch_tests.hpp"  // corresponding header
 // std
@@ -71,9 +71,7 @@ tests_sort_dispatch_sorter_static_surface()
 bool
 tests_sort_dispatch_sorter_static_calls()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> expected;
+    verdict result;
 
     //   The two-argument call operator, over the whole corpus, for every
     // tag.
@@ -97,8 +95,8 @@ tests_sort_dispatch_sorter_static_calls()
                              result);
 
     //   The three-argument call operator forwards an explicit comparator.
-    data     = shape_random(64);
-    expected = data;
+    std::vector<int> data     = shape_random(64);
+    std::vector<int> expected = data;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -150,9 +148,7 @@ tests_sort_dispatch_sorter_dynamic_construction()
 bool
 tests_sort_dispatch_sorter_dynamic_rebinding()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> expected;
+    verdict result;
 
     DSorter<DDynamicAlgorithm> dispatcher;
 
@@ -163,7 +159,7 @@ tests_sort_dispatch_sorter_dynamic_rebinding()
                                       DSortAlgorithm::quick,
                                       DSortAlgorithm::heap };
 
-    expected = shape_random(64);
+    std::vector<int> expected = shape_random(64);
     std::stable_sort(expected.begin(),
                      expected.end(),
                      std::less<int>());
@@ -178,7 +174,7 @@ tests_sort_dispatch_sorter_dynamic_rebinding()
         result.check(names_equal(dispatcher.name(),
                                  name_of(every[i])));
 
-        data = shape_random(64);
+        std::vector<int> data = shape_random(64);
 
         dispatcher(data.begin(),
                    data.end());
@@ -190,7 +186,7 @@ tests_sort_dispatch_sorter_dynamic_rebinding()
     // rather than a fault - it inherits dispatch_runtime's fall-through.
     dispatcher.set_algorithm(unrecognised_algorithm());
 
-    data     = shape_random(64);
+    std::vector<int> data = shape_random(64);
     expected = data;
 
     dispatcher(data.begin(),
@@ -262,19 +258,16 @@ tests_sort_dispatch_sorter_dynamic_properties()
 bool
 tests_sort_dispatch_sorter_ordered_overloads()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> expected_ascending;
-    std::vector<int> expected_descending;
+    verdict result;
 
     DSorter<DDynamicAlgorithm> dispatcher(DSortAlgorithm::merge);
 
-    expected_ascending = shape_random(64);
+    std::vector<int> expected_ascending = shape_random(64);
     std::stable_sort(expected_ascending.begin(),
                      expected_ascending.end(),
                      std::less<int>());
 
-    expected_descending = shape_random(64);
+    std::vector<int> expected_descending = shape_random(64);
     std::stable_sort(expected_descending.begin(),
                      expected_descending.end(),
                      std::greater<int>());
@@ -283,7 +276,7 @@ tests_sort_dispatch_sorter_ordered_overloads()
     // comparator in an DOrderComparator.  Unlike the bubble, selection and
     // insertion *_sort_ordered free functions, these take a real sort_order
     // and so are callable as documented.
-    data = shape_random(64);
+    std::vector<int> data = shape_random(64);
     DSorter<DMergeSortTag>()(data.begin(),
                              data.end(),
                              std::less<int>(),

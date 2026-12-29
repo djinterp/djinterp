@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -304,7 +304,8 @@ tests_sort_common_include_guard();
 // sort_common_order_block
 //   provider: the "order" block of sort_common_spec.
 inline
-dt::DBlockSpec sort_common_order_block()
+dt::DBlockSpec
+sort_common_order_block()
 {
     return dt::DBlockSpec
     {
@@ -333,7 +334,8 @@ dt::DBlockSpec sort_common_order_block()
 // sort_common_order_comparator_block
 //   provider: the "order_comparator" block of sort_common_spec.
 inline
-dt::DBlockSpec sort_common_order_comparator_block()
+dt::DBlockSpec
+sort_common_order_comparator_block()
 {
     return dt::DBlockSpec
     {
@@ -382,7 +384,8 @@ dt::DBlockSpec sort_common_order_comparator_block()
 // sort_common_algebra_block
 //   provider: the "algebra" block of sort_common_spec.
 inline
-dt::DBlockSpec sort_common_algebra_block()
+dt::DBlockSpec
+sort_common_algebra_block()
 {
     return dt::DBlockSpec
     {
@@ -416,7 +419,8 @@ dt::DBlockSpec sort_common_algebra_block()
 // sort_common_header_block
 //   provider: the "header" block of sort_common_spec.
 inline
-dt::DBlockSpec sort_common_header_block()
+dt::DBlockSpec
+sort_common_header_block()
 {
     return dt::DBlockSpec
     {
@@ -436,7 +440,8 @@ dt::DBlockSpec sort_common_header_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_common_tests_runner.cpp.
 inline
-dt::DModuleSpec sort_common_spec()
+dt::DModuleSpec
+sort_common_spec()
 {
     return dt::DModuleSpec
     {

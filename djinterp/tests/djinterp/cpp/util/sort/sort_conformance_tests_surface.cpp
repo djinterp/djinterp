@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_conformance_tests_surface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_conformance_tests.hpp"  // corresponding header
 // std
@@ -68,11 +68,7 @@ typedef void (*plain_entry)(std::vector<int>::iterator,
 bool
 tests_sort_conformance_ordered_means_the_same()
 {
-    verdict          result;
-    std::vector<int> ordered;
-    std::vector<int> reversed;
-    std::vector<int> unspecified;
-    std::vector<int> ascending;
+    verdict result;
 
     const ordered_entry ordered_entries[6] =
     {
@@ -103,18 +99,19 @@ tests_sort_conformance_ordered_means_the_same()
     for (std::size_t algorithm = 0; algorithm < 6; ++algorithm)
     {
         for (std::size_t size_index = 0;
-             size_index < battery_size_count;
+             size_index < BATTERY_SIZE_COUNT;
              ++size_index)
         {
             for (std::size_t shape_index = 0;
-                 shape_index < battery_shape_count;
+                 shape_index < BATTERY_SHAPE_COUNT;
                  ++shape_index)
             {
-                ordered = make_shape(shape_index,
-                                     battery_size_at(size_index));
-                reversed    = ordered;
-                unspecified = ordered;
-                ascending   = ordered;
+                std::vector<int> ordered     =
+                    make_shape(shape_index,
+                               battery_size_at(size_index));
+                std::vector<int> reversed    = ordered;
+                std::vector<int> unspecified = ordered;
+                std::vector<int> ascending   = ordered;
 
                 ordered_entries[algorithm](ordered.begin(),
                                            ordered.end(),

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_monoid_tests_factories.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_monoid_tests.hpp"  // corresponding header
 // std
@@ -24,17 +24,13 @@ NS_TESTING
 bool
 tests_sort_monoid_make_sorted_run()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
-
-    DSortedRun<int, std::greater<int> > descending;
+    verdict result;
 
     //   make_sorted_run is the SORTING factory: it takes arbitrary data,
     // orders it with ::djinterp::merge_sort, and wraps the result.  Checked
     // over the whole corpus against std::stable_sort.
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         std::size_t length = battery_size_at(size_index);
@@ -45,12 +41,12 @@ tests_sort_monoid_make_sorted_run()
         }
 
         for (std::size_t shape_index = 0;
-             shape_index < battery_shape_count;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            source   = make_shape(shape_index,
-                                  length);
-            expected = source;
+            std::vector<int> source   = make_shape(shape_index,
+                                                   length);
+            std::vector<int> expected = source;
 
             std::stable_sort(expected.begin(),
                              expected.end(),
@@ -66,10 +62,11 @@ tests_sort_monoid_make_sorted_run()
     }
 
     //   An explicit comparator is honoured, and the run remembers it.
-    source     = shape_random(32);
-    expected   = source;
-    descending = make_sorted_run(source,
-                                 std::greater<int>());
+    std::vector<int>                    source     = shape_random(32);
+    std::vector<int>                    expected   = source;
+    DSortedRun<int, std::greater<int> > descending =
+        make_sorted_run(source,
+                        std::greater<int>());
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -91,13 +88,10 @@ tests_sort_monoid_make_sorted_run()
 bool
 tests_sort_monoid_make_sorted_run_default()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
-    DIntRun          defaulted;
+    verdict result;
 
-    source   = shape_random(64);
-    expected = source;
+    std::vector<int> source   = shape_random(64);
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -106,7 +100,7 @@ tests_sort_monoid_make_sorted_run_default()
     //   The one-argument overload supplies std::less<T> - ascending.  Its
     // return type is the run parameterised on that comparator, so it
     // interoperates with DIntRun without a cast.
-    defaulted = make_sorted_run(source);
+    DIntRun defaulted = make_sorted_run(source);
 
     result.check(ranges_equal(defaulted.data(),
                               expected));
@@ -130,10 +124,6 @@ tests_sort_monoid_adopt_sorted_run()
     static const int ordered[]   = { 1, 2, 2, 5 };
     static const int unordered[] = { 5, 1, 2 };
 
-    DIntRun adopted;
-    DIntRun misused;
-    DIntRun sorted_the_other_way;
-
     //   adopt_sorted_run is the ZERO-COST path: it wraps without sorting.
     // Distinguishing it from make_sorted_run requires an input where the two
     // would disagree - so the test feeds it data that violates its
@@ -141,12 +131,12 @@ tests_sort_monoid_adopt_sorted_run()
     // quietly sorted would fail here, and that is exactly the regression
     // worth catching, because the two factories are one keyword apart at the
     // call site.
-    adopted = adopt_sorted_run(ints_of(ordered,
-                                       4),
-                               std::less<int>());
-    misused = adopt_sorted_run(ints_of(unordered,
-                                       3),
-                               std::less<int>());
+    DIntRun adopted = adopt_sorted_run(ints_of(ordered,
+                                               4),
+                                       std::less<int>());
+    DIntRun misused = adopt_sorted_run(ints_of(unordered,
+                                               3),
+                                       std::less<int>());
 
     result.check(ranges_equal(adopted.data(),
                               ints_of(ordered,
@@ -159,8 +149,8 @@ tests_sort_monoid_adopt_sorted_run()
     result.check(misused.data()[0] == 5);
 
     //   For comparison, the sorting factory on the same input.
-    sorted_the_other_way = make_sorted_run(ints_of(unordered,
-                                                   3));
+    DIntRun sorted_the_other_way = make_sorted_run(ints_of(unordered,
+                                                           3));
 
     result.check(sorted_the_other_way.data()[0] == 1);
     result.check(!ranges_equal(sorted_the_other_way.data(),
@@ -184,14 +174,10 @@ tests_sort_monoid_singleton_run()
 {
     verdict result;
 
-    DSortedRun<int, std::greater<int> > descending_one;
-    DIntRun                        defaulted_one;
-    DKeyedRun                      keyed_one;
-
     //   A one-element run is trivially sorted, so the factory needs no
     // comparison at all - it is the atom the bottom-up merge sort is built
     // from.
-    defaulted_one = singleton_run(7);
+    DIntRun defaulted_one = singleton_run(7);
 
     result.check(defaulted_one.size() == 1);
     result.check(!defaulted_one.empty());
@@ -201,8 +187,9 @@ tests_sort_monoid_singleton_run()
 
     //   With an explicit comparator, which the run carries into any later
     // combine.
-    descending_one = singleton_run(7,
-                                   std::greater<int>());
+    DSortedRun<int, std::greater<int> > descending_one =
+        singleton_run(7,
+                      std::greater<int>());
 
     result.check(descending_one.size() == 1);
     result.check(descending_one.data()[0] == 7);
@@ -224,9 +211,9 @@ tests_sort_monoid_singleton_run()
 
     //   Singletons of a user type work the same way, and the merge's
     // a-before-b rule makes two equivalent singletons keep their order.
-    keyed_one = singleton_run(make_keyed(1,
-                                         0),
-                              keyed_value_less());
+    DKeyedRun keyed_one = singleton_run(make_keyed(1,
+                                                   0),
+                                        keyed_value_less());
 
     result.check(keyed_one.size() == 1);
     result.check(keyed_one.data()[0] == make_keyed(1,
@@ -244,20 +231,17 @@ tests_sort_monoid_singleton_run()
 bool
 tests_sort_monoid_to_singleton_runs()
 {
-    verdict                  result;
-    std::vector<int>         source;
-    std::vector<DIntRun>     runs;
-    std::vector<DKeyedValue> keyed_source;
+    verdict result;
 
     static const int values[] = { 5, 1, 4 };
 
     //   to_singleton_runs lifts a sequence into a Foldable of atoms.  Every
     // run holds exactly one element, in input order - the lift itself sorts
     // nothing.
-    source = ints_of(values,
-                     3);
-    runs   = to_singleton_runs(source,
-                               std::less<int>());
+    std::vector<int>     source = ints_of(values,
+                                          3);
+    std::vector<DIntRun> runs   = to_singleton_runs(source,
+                                                    std::less<int>());
 
     result.check(runs.size() == 3);
 
@@ -282,7 +266,8 @@ tests_sort_monoid_to_singleton_runs()
 
     //   The round trip on a larger, user-typed input: lift, fold, and the
     // result is the stable sort of the original.
-    keyed_source = keyed_battery()[(8 * keyed_modulus_count) + 2].data;
+    std::vector<DKeyedValue> keyed_source =
+        keyed_battery()[(8 * KEYED_MODULUS_COUNT) + 2].data;
 
     result.check(keyed_source.size() == 33);
 

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests_buffered.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./merge_sort_tests.hpp"  // corresponding header
 // std
@@ -88,8 +88,6 @@ bool
 tests_merge_sort_buffered_parity_with_merge_sort()
 {
     verdict          result;
-    std::vector<int> owned;
-    std::vector<int> lent;
     std::vector<int> scratch;
 
     //   merge_sort and merge_sort_buffered are one algorithm with two answers
@@ -97,16 +95,16 @@ tests_merge_sort_buffered_parity_with_merge_sort()
     // comparison count: equal results with different counts would mean the
     // two had drifted apart even while they still agree on this corpus.
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         for (std::size_t shape_index = 0;
-             shape_index < battery_shape_count;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            owned = make_shape(shape_index,
-                               battery_size_at(size_index));
-            lent  = owned;
+            std::vector<int> owned = make_shape(shape_index,
+                                                battery_size_at(size_index));
+            std::vector<int> lent  = owned;
             scratch.assign(lent.size(),
                            0);
 
@@ -153,8 +151,6 @@ tests_merge_sort_buffered_reuses_scratch()
 {
     verdict          result;
     std::vector<int> scratch;
-    std::vector<int> data;
-    std::vector<int> expected;
 
     //   The reason the entry point exists: one scratch, sized for the
     // largest range, serves a loop of sorts of every smaller size, whatever
@@ -164,8 +160,8 @@ tests_merge_sort_buffered_reuses_scratch()
 
     for (std::size_t length = 0; length <= 257; length += 17)
     {
-        data     = shape_random(length);
-        expected = data;
+        std::vector<int> data     = shape_random(length);
+        std::vector<int> expected = data;
         std::stable_sort(expected.begin(),
                          expected.end());
 

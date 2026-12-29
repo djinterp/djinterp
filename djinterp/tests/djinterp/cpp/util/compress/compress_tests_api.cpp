@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_api.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 
@@ -285,7 +285,7 @@ tests_compress_api_decompress_garbage_brotli()
 }
 
 /*
-tests_compress_api_deflate_bad_level
+tests_compress_api_bad_level_invalid
   Confirms an out-of-range level is refused before any backend sees it: the
   kernel validates every knob against its range (the generic level is 0..9)
   and answers invalid_argument, so the result does not depend on which zlib

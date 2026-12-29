@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/text_core_tests_detached.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./text_core_tests.hpp"  // corresponding header
 // std
@@ -25,84 +25,97 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
-/*
-DTestsCountedNode
-  A node that counts how many of it are alive, with the children and parent
-adoption needs.
-*/
+// DTestsCountedNode
+//   struct: a node that counts how many of it are alive, with the children and
+// parent adoption needs.
 struct DTestsCountedNode
 {
-    static int s_live;
+    static int s_live;  // how many are alive
 
     int                                             value;
     std::vector<std::unique_ptr<DTestsCountedNode>> children;
     DTestsCountedNode*                              parent;
 
+    // DTestsCountedNode
+    //   constructor: a node of value 0.
     DTestsCountedNode()
-    :   value(0),
-        children(),
-        parent(nullptr)
+        : value(0),
+          children(),
+          parent(nullptr)
     {
         ++s_live;
     }
 
+    // DTestsCountedNode
+    //   constructor: a node of a value.
     explicit
     DTestsCountedNode(
         int _value
     )
-    :   value(_value),
-        children(),
-        parent(nullptr)
+        : value(_value),
+          children(),
+          parent(nullptr)
     {
         ++s_live;
     }
 
+    // ~DTestsCountedNode
+    //   destructor: one fewer alive.
     ~DTestsCountedNode()
     {
         --s_live;
     }
 
+    // copying, which would count a node twice
     DTestsCountedNode(
-        const DTestsCountedNode&
+        const DTestsCountedNode& _other
     ) = delete;
 
     DTestsCountedNode& operator=(
-        const DTestsCountedNode&
+        const DTestsCountedNode& _other
     ) = delete;
 };
 
 int DTestsCountedNode::s_live = 0;
 
-/*
-DTestsCounted
-  A facade over a counted node, shaped as the markup facades are.
-*/
+// DTestsCounted
+//   class: a facade over a counted node, shaped as the markup facades are.
 class DTestsCounted
 {
 public:
     using node_type = DTestsCountedNode;
 
+    // DTestsCounted
+    //   constructor: a facade over no node.
     DTestsCounted()
-    :   m_node(nullptr)
+        : m_node(nullptr)
     {}
 
+    // DTestsCounted
+    //   constructor: a facade over a node.
     explicit
     DTestsCounted(
         node_type* _node
     )
-    :   m_node(_node)
+        : m_node(_node)
     {}
 
+    // valid
+    //   whether it stands over a node.
     bool valid() const
     {
         return (m_node != nullptr);
     }
 
+    // value
+    //   the node's value.
     int value() const
     {
         return m_node->value;
     }
 
+    // backend_handle
+    //   the node, as adoption asks for it.
     node_type* backend_handle() const
     {
         return m_node;
@@ -123,52 +136,60 @@ protected:
     node_type* m_node;
 };
 
-/*
-DTestsCountedLeaf
-  A facade that converts to DTestsCounted, as a Less rule's does to a CSS
-rule's.
-*/
-class DTestsCountedLeaf
-:   public DTestsCounted
+// DTestsCountedLeaf
+//   class: a facade that converts to DTestsCounted, as a Less rule's does to a
+// CSS rule's.
+class DTestsCountedLeaf : public DTestsCounted
 {
 public:
+    // DTestsCountedLeaf
+    //   constructor: a facade over no node.
     DTestsCountedLeaf()
-    :   DTestsCounted()
+        : DTestsCounted()
     {}
 
+    // DTestsCountedLeaf
+    //   constructor: a facade over a node.
     explicit
     DTestsCountedLeaf(
         node_type* _node
     )
-    :   DTestsCounted(_node)
+        : DTestsCounted(_node)
     {}
 
+    // doubled
+    //   twice the node's value, which only a leaf gives.
     int doubled() const
     {
         return (2 * m_node->value);
     }
 };
 
-/*
-DTestsOther
-  A facade over another node type, which no counted handle converts to.
-*/
+// DTestsOther
+//   class: a facade over another node type, which no counted handle converts
+// to.
 class DTestsOther
 {
 public:
     using node_type = int;
 
+    // DTestsOther
+    //   constructor: a facade over no node.
     DTestsOther()
-    :   m_node(nullptr)
+        : m_node(nullptr)
     {}
 
+    // DTestsOther
+    //   constructor: a facade over a node.
     explicit
     DTestsOther(
         node_type* _node
     )
-    :   m_node(_node)
+        : m_node(_node)
     {}
 
+    // backend_handle
+    //   the node, as adoption asks for it.
     node_type* backend_handle() const
     {
         return m_node;
@@ -339,7 +360,6 @@ d_tests_text_core_detached_adopt(void)
         DTestsCounted first = top.adopt(counted::make(2));
         counted       sub   = counted::make(3);
         DTestsCounted leaf  = sub->adopt(counted::make(4));
-        DTestsCounted placed;
 
         D_TESTS_TEXT_CHECK(
             ( (first.valid())       &&
@@ -353,7 +373,7 @@ d_tests_text_core_detached_adopt(void)
         D_TESTS_TEXT_CHECK( (!leaf.adopt(std::move(sub)).valid()) &&
                             (sub.valid()) );
         D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before + 4);
-        placed = top.adopt(std::move(sub));
+        DTestsCounted placed = top.adopt(std::move(sub));
         D_TESTS_TEXT_CHECK( (!sub.valid())                                 &&
                             (placed.value() == 3)                          &&
                             (top.backend_handle()->children.size() == 2u)  &&

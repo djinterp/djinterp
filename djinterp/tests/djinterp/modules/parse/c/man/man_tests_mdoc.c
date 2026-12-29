@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_mdoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 // std
@@ -320,7 +320,6 @@ d_tests_man_mdoc_unread(void)
     struct dj_source               source;  // filled before it is read
     struct dj_parse_man_page       page;    // filled before it is read
     size_t                         used = 0u;
-    size_t                         i    = 0u;
 
     // a page that nests deeper than the reader goes
     used = (size_t)snprintf(deep,
@@ -329,7 +328,7 @@ d_tests_man_mdoc_unread(void)
                             ".Dd December 20, 2026\n.Dt X 1\n.Os\n.Sh NAME\n"
                             ".Nm x\n.Nd y\n.Sh DESCRIPTION\n.Op");
 
-    for (i = 0u; i < 300u; ++i)
+    for (size_t i = 0u; i < 300u; ++i)
     {
         memcpy(deep + used,
                " Op",

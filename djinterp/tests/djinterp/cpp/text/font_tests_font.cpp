@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/text/font_tests_font.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./font_tests.hpp"  // corresponding header
 // std
@@ -130,10 +130,10 @@ tests_font_features_constant_echoes_feat
 bool
 tests_font_features_constant_echoes_feat()
 {
-    static_assert((bare_font::features == static_cast<unsigned>(ff_none)),
-                  "font<>::features must echo Feat");
-    static_assert((full_font::features == static_cast<unsigned>(ff_all)),
-                  "font<>::features must echo Feat");
+    D_STATIC_ASSERT((bare_font::features == static_cast<unsigned>(ff_none)),
+                    "font<>::features must echo Feat");
+    D_STATIC_ASSERT((full_font::features == static_cast<unsigned>(ff_all)),
+                    "font<>::features must echo Feat");
 
     D_FT_CHECK(bare_font::features        == static_cast<unsigned>(ff_none));
     D_FT_CHECK(underline_font_t::features ==
@@ -168,10 +168,10 @@ checks all seventeen at once, so the sweep below covers 17 x 12 gates.
 bool
 tests_font_static_flags_agree_with_has_ff()
 {
-    static_assert(static_flags_agree<ff_none>(),
-                  "flags must track Feat");
-    static_assert(static_flags_agree<ff_all>(),
-                  "flags must track Feat");
+    D_STATIC_ASSERT(static_flags_agree<ff_none>(),
+                    "flags must track Feat");
+    D_STATIC_ASSERT(static_flags_agree<ff_all>(),
+                    "flags must track Feat");
 
     D_FT_CHECK(static_flags_agree<ff_none>());
     D_FT_CHECK(static_flags_agree<ff_underline>());
@@ -207,10 +207,10 @@ so they must be usable where only a constant expression will do.
 bool
 tests_font_static_flags_are_constant_expressions()
 {
-    static_assert(underline_font_t::has_underline,
-                  "has_underline must be a constant expression");
-    static_assert(!underline_font_t::has_overline,
-                  "has_overline must be a constant expression");
+    D_STATIC_ASSERT(underline_font_t::has_underline,
+                    "has_underline must be a constant expression");
+    D_STATIC_ASSERT(!underline_font_t::has_overline,
+                    "has_overline must be a constant expression");
 
     using probe = std::integral_constant<bool, full_font::has_variable_axes>;
 

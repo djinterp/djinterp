@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -314,7 +314,8 @@ tests_quick_sort_entry_pointer_iterators();
 // quick_sort_traits_block
 //   provider: the "traits" block of quick_sort_spec.
 inline
-dt::DBlockSpec quick_sort_traits_block()
+dt::DBlockSpec
+quick_sort_traits_block()
 {
     return dt::DBlockSpec
     {
@@ -333,7 +334,8 @@ dt::DBlockSpec quick_sort_traits_block()
 // quick_sort_median_block
 //   provider: the "median" block of quick_sort_spec.
 inline
-dt::DBlockSpec quick_sort_median_block()
+dt::DBlockSpec
+quick_sort_median_block()
 {
     return dt::DBlockSpec
     {
@@ -362,7 +364,8 @@ dt::DBlockSpec quick_sort_median_block()
 // quick_sort_partition_block
 //   provider: the "partition" block of quick_sort_spec.
 inline
-dt::DBlockSpec quick_sort_partition_block()
+dt::DBlockSpec
+quick_sort_partition_block()
 {
     return dt::DBlockSpec
     {
@@ -396,7 +399,8 @@ dt::DBlockSpec quick_sort_partition_block()
 // quick_sort_apply_block
 //   provider: the "apply" block of quick_sort_spec.
 inline
-dt::DBlockSpec quick_sort_apply_block()
+dt::DBlockSpec
+quick_sort_apply_block()
 {
     return dt::DBlockSpec
     {
@@ -425,7 +429,8 @@ dt::DBlockSpec quick_sort_apply_block()
 // quick_sort_entry_block
 //   provider: the "entry" block of quick_sort_spec.
 inline
-dt::DBlockSpec quick_sort_entry_block()
+dt::DBlockSpec
+quick_sort_entry_block()
 {
     return dt::DBlockSpec
     {
@@ -465,7 +470,8 @@ dt::DBlockSpec quick_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // quick_sort_tests_runner.cpp.
 inline
-dt::DModuleSpec quick_sort_spec()
+dt::DModuleSpec
+quick_sort_spec()
 {
     return dt::DModuleSpec
     {

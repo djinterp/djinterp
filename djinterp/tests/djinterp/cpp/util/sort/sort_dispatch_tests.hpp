@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -370,7 +370,8 @@ tests_sort_dispatch_entry_pointer_iterators();
 // sort_dispatch_selector_block
 //   provider: the "selector" block of sort_dispatch_spec.
 inline
-dt::DBlockSpec sort_dispatch_selector_block()
+dt::DBlockSpec
+sort_dispatch_selector_block()
 {
     return dt::DBlockSpec
     {
@@ -394,7 +395,8 @@ dt::DBlockSpec sort_dispatch_selector_block()
 // sort_dispatch_tags_block
 //   provider: the "tags" block of sort_dispatch_spec.
 inline
-dt::DBlockSpec sort_dispatch_tags_block()
+dt::DBlockSpec
+sort_dispatch_tags_block()
 {
     return dt::DBlockSpec
     {
@@ -438,7 +440,8 @@ dt::DBlockSpec sort_dispatch_tags_block()
 // sort_dispatch_bridge_block
 //   provider: the "bridge" block of sort_dispatch_spec.
 inline
-dt::DBlockSpec sort_dispatch_bridge_block()
+dt::DBlockSpec
+sort_dispatch_bridge_block()
 {
     return dt::DBlockSpec
     {
@@ -477,7 +480,8 @@ dt::DBlockSpec sort_dispatch_bridge_block()
 // sort_dispatch_runtime_block
 //   provider: the "runtime" block of sort_dispatch_spec.
 inline
-dt::DBlockSpec sort_dispatch_runtime_block()
+dt::DBlockSpec
+sort_dispatch_runtime_block()
 {
     return dt::DBlockSpec
     {
@@ -506,7 +510,8 @@ dt::DBlockSpec sort_dispatch_runtime_block()
 // sort_dispatch_DSorter_block
 //   provider: the "DSorter" block of sort_dispatch_spec.
 inline
-dt::DBlockSpec sort_dispatch_DSorter_block()
+dt::DBlockSpec
+sort_dispatch_DSorter_block()
 {
     return dt::DBlockSpec
     {
@@ -550,7 +555,8 @@ dt::DBlockSpec sort_dispatch_DSorter_block()
 // sort_dispatch_entry_block
 //   provider: the "entry" block of sort_dispatch_spec.
 inline
-dt::DBlockSpec sort_dispatch_entry_block()
+dt::DBlockSpec
+sort_dispatch_entry_block()
 {
     return dt::DBlockSpec
     {
@@ -590,7 +596,8 @@ dt::DBlockSpec sort_dispatch_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_dispatch_tests_runner.cpp.
 inline
-dt::DModuleSpec sort_dispatch_spec()
+dt::DModuleSpec
+sort_dispatch_spec()
 {
     return dt::DModuleSpec
     {

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_view_tests_terminals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_view_tests.hpp"  // corresponding header
 // std
@@ -24,15 +24,13 @@ NS_TESTING
 bool
 tests_sort_view_default_terminal_applies()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
+    verdict result;
 
     ::djinterp::internal::DSortDefaultTerminal terminal(
         DSortAlgorithm::quick);
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -80,9 +78,7 @@ tests_sort_view_default_terminal_applies()
 bool
 tests_sort_view_with_terminal_applies()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
+    verdict result;
 
     ::djinterp::internal::DSortWithTerminal<std::greater<int> > descending(
         std::greater<int>(),
@@ -92,8 +88,8 @@ tests_sort_view_with_terminal_applies()
         std::less<int>(),
         DSortAlgorithm::merge);
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -126,9 +122,7 @@ tests_sort_view_with_terminal_applies()
 bool
 tests_sort_view_terminal_algorithm_selection()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
+    verdict result;
 
     const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
                                       DSortAlgorithm::selection,
@@ -137,8 +131,8 @@ tests_sort_view_terminal_algorithm_selection()
                                       DSortAlgorithm::quick,
                                       DSortAlgorithm::heap };
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),

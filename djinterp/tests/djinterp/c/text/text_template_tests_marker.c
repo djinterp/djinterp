@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests_marker.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./text_template_tests.h"  // corresponding header
 // std
@@ -53,8 +53,6 @@ d_tests_text_template_set_markers(
     bool test_sfx_len = false;
 
     enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
-    const char*                 pfx = NULL;
-    const char*                 sfx = NULL;
     if (tmpl)
     {
         // test 1: set markers succeeds
@@ -64,7 +62,7 @@ d_tests_text_template_set_markers(
         test_success = (err == D_TEXT_TEMPLATE_SUCCESS);
 
         // test 2: prefix updated
-        pfx = d_text_template_get_prefix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
         test_prefix = ( (pfx != NULL) &&
                         (d_strequals(pfx,
                                      d_strnlen(pfx,
@@ -73,7 +71,7 @@ d_tests_text_template_set_markers(
                                      2)) );
 
         // test 3: suffix updated
-        sfx = d_text_template_get_suffix(tmpl);
+        const char* sfx = d_text_template_get_suffix(tmpl);
         test_suffix = ( (sfx != NULL) &&
                         (d_strequals(sfx,
                                      d_strnlen(sfx,
@@ -174,8 +172,8 @@ d_tests_text_template_set_markers(
                                           "${",
                                           "}");
 
-        pfx = d_text_template_get_prefix(tmpl);
-        sfx = d_text_template_get_suffix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
+        const char* sfx = d_text_template_get_suffix(tmpl);
         test_repeated = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
                           (pfx != NULL)                     &&
                           (sfx != NULL)                     &&
@@ -286,10 +284,9 @@ d_tests_text_template_get_prefix(
     // test 1: default
     struct dj_text_template* tmpl         = d_text_template_new();
     bool                     test_default = false;
-    const char*              pfx          = NULL;
     if (tmpl)
     {
-        pfx = d_text_template_get_prefix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
         test_default = ( (pfx != NULL) &&
                          (d_strequals(pfx,
                                       d_strnlen(pfx,
@@ -306,7 +303,7 @@ d_tests_text_template_get_prefix(
         d_text_template_set_markers(tmpl,
                                     "@@",
                                     "@@");
-        pfx = d_text_template_get_prefix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
         test_after_set = ( (pfx != NULL) &&
                            (d_strequals(pfx,
                                         d_strnlen(pfx,
@@ -317,8 +314,8 @@ d_tests_text_template_get_prefix(
     }
 
     // test 3: NULL template
-    pfx = d_text_template_get_prefix(NULL);
-    bool test_null = (pfx == NULL);
+    const char* pfx       = d_text_template_get_prefix(NULL);
+    bool        test_null = (pfx == NULL);
 
     // build result tree
     d_test_suite_test(_suite,
@@ -356,10 +353,9 @@ d_tests_text_template_get_suffix(
     // test 1: default
     struct dj_text_template* tmpl         = d_text_template_new();
     bool                     test_default = false;
-    const char*              sfx          = NULL;
     if (tmpl)
     {
-        sfx = d_text_template_get_suffix(tmpl);
+        const char* sfx = d_text_template_get_suffix(tmpl);
         test_default = ( (sfx != NULL) &&
                          (d_strequals(sfx,
                                       d_strnlen(sfx,
@@ -376,7 +372,7 @@ d_tests_text_template_get_suffix(
         d_text_template_set_markers(tmpl,
                                     "##",
                                     "##");
-        sfx = d_text_template_get_suffix(tmpl);
+        const char* sfx = d_text_template_get_suffix(tmpl);
         test_after_set = ( (sfx != NULL) &&
                            (d_strequals(sfx,
                                         d_strnlen(sfx,
@@ -387,8 +383,8 @@ d_tests_text_template_get_suffix(
     }
 
     // test 3: NULL template
-    sfx = d_text_template_get_suffix(NULL);
-    bool test_null = (sfx == NULL);
+    const char* sfx       = d_text_template_get_suffix(NULL);
+    bool        test_null = (sfx == NULL);
 
     // build result tree
     d_test_suite_test(_suite,

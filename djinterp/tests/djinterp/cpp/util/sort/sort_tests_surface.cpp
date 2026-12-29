@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_tests_surface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_tests.hpp"  // corresponding header
 // std
@@ -102,8 +102,6 @@ bool
 tests_sort_facade_core_symbols_visible()
 {
     std::vector<int> data;
-    sort_traits      properties;
-    DSortedRun<int>  run;
 
     bool ok = true;
 
@@ -131,7 +129,7 @@ tests_sort_facade_core_symbols_visible()
            (algorithm_tag_t<DSortAlgorithm::heap>::value ==
             DSortAlgorithm::heap) );
 
-    properties = properties_of(DSortAlgorithm::merge);
+    sort_traits properties = properties_of(DSortAlgorithm::merge);
     ok         = ( (ok) &&
                    (properties.is_stable) );
     ok         = ( (ok) &&
@@ -179,7 +177,7 @@ tests_sort_facade_core_symbols_visible()
            (data[2] == 3) );
 
     //   From sort_monoid.hpp: the run type, the algebra and the factories.
-    run = make_sorted_run(data);
+    DSortedRun<int> run = make_sorted_run(data);
     ok  = ( (ok) &&
             (run.size() == 3) );
     ok  = ( (ok) &&

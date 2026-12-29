@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests_render.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./markdown_tests.hpp"  // corresponding header
 // std
@@ -316,9 +316,11 @@ d_tests_markdown_html_table(void)
                          static_cast<char>(
                              ((part == 0) ? 'A' : '1') + column))));
         }
+
         section->add_block(std::move(row));
         table->add_block(std::move(section));
     }
+
     tables.root_block().add_block(std::move(table));
 
     D_TESTS_TEXT_CHECK(d_tests_text_same(

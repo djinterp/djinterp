@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/insertion_sort_tests_apply.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./insertion_sort_tests.hpp"  // corresponding header
 // std
@@ -27,7 +27,6 @@ tests_insertion_sort_apply_degenerate_ranges()
     std::vector<int> single;
     std::vector<int> ordered_pair;
     std::vector<int> reversed_pair;
-    std::vector<int> populated;
 
     // an empty range takes the _first == _last early return
     insertion_apply_ints(empty.begin(),
@@ -56,7 +55,7 @@ tests_insertion_sort_apply_degenerate_ranges()
     result.check(reversed_pair[0] == 1);
     result.check(reversed_pair[1] == 2);
 
-    populated = shape_descending(8);
+    std::vector<int> populated = shape_descending(8);
     insertion_apply_ints(populated.begin(),
                          populated.begin());
     result.check(ranges_equal(populated,
@@ -82,11 +81,10 @@ tests_insertion_sort_apply_ordering_battery()
 bool
 tests_insertion_sort_apply_fast_path()
 {
-    verdict          result;
-    std::vector<int> data;
+    verdict result;
 
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         std::size_t length = battery_size_at(size_index);
@@ -100,8 +98,8 @@ tests_insertion_sort_apply_fast_path()
         // single fast-path comparison and the shift loop never runs, so the
         // total is exactly n-1.  This is the O(n) best case the header
         // claims.
-        data = shape_ascending(length);
-        std::size_t comparisons = 0;
+        std::vector<int> data        = shape_ascending(length);
+        std::size_t      comparisons = 0;
 
         ::djinterp::internal::insertion_sort_apply(data.begin(),
                                                    data.end(),
@@ -133,9 +131,7 @@ bool
 tests_insertion_sort_apply_full_shift()
 {
     verdict                  result;
-    std::vector<int>         data;
     std::vector<DTrackedInt> tracked;
-    std::vector<int>         values;
 
     std::size_t length = 32;
 
@@ -145,8 +141,8 @@ tests_insertion_sort_apply_full_shift()
     //
     //   Cost: (n-2) fast-path comparisons for the ordered prefix, then 1
     // fast-path plus (n-1) shift comparisons for the traveller, i.e. 2n-2.
-    data = shape_single_outlier(length);
-    std::size_t comparisons = 0;
+    std::vector<int> data        = shape_single_outlier(length);
+    std::size_t      comparisons = 0;
 
     ::djinterp::internal::insertion_sort_apply(data.begin(),
                                                data.end(),
@@ -162,8 +158,8 @@ tests_insertion_sort_apply_full_shift()
     //   Insertion sort is shift-based, not exchange-based: it assigns over
     // the hole and never calls swap.  A tracked element type therefore sees
     // no swap traffic at all, even on the maximal-shift input.
-    std::size_t swaps = 0;
-    values = shape_single_outlier(length);
+    std::size_t      swaps  = 0;
+    std::vector<int> values = shape_single_outlier(length);
 
     tracked.reserve(length);
 
@@ -191,11 +187,10 @@ tests_insertion_sort_apply_full_shift()
 bool
 tests_insertion_sort_apply_comparison_counts()
 {
-    verdict          result;
-    std::vector<int> data;
+    verdict result;
 
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         std::size_t length = battery_size_at(size_index);
@@ -209,9 +204,9 @@ tests_insertion_sort_apply_comparison_counts()
         // fast-path comparison plus k shift comparisons, so the total is
         //     sum(k = 1 .. n-1) of (k + 1)  =  (n-1)(n+2)/2
         // - quadratic, and exactly so.
-        data = shape_descending(length);
-        std::size_t comparisons = 0;
-        std::size_t expected    = (((length - 1) * (length + 2)) / 2);
+        std::vector<int> data        = shape_descending(length);
+        std::size_t      comparisons = 0;
+        std::size_t      expected    = (((length - 1) * (length + 2)) / 2);
 
         ::djinterp::internal::insertion_sort_apply(data.begin(),
                                                    data.end(),

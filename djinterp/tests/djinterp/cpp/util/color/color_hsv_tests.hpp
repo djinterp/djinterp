@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_hsv_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -284,7 +284,8 @@ tests_color_hsv_clamp_agrees_with_kernel();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::DModuleSpec color_hsv_spec()
+dt::DModuleSpec
+color_hsv_spec()
 {
     return dt::DModuleSpec{
         "color_hsv",

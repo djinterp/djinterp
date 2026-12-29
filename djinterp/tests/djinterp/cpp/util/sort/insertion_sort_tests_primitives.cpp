@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/insertion_sort_tests_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./insertion_sort_tests.hpp"  // corresponding header
 // std
@@ -40,7 +40,6 @@ tests_insertion_sort_place_landing_index()
 {
     verdict          result;
     std::vector<int> data;
-    std::vector<int> original;
 
     //   [1, 3, 5, 2]: the candidate at 3 travels back over 5 and 3 and lands
     // at 1, and the call reports where.
@@ -59,8 +58,8 @@ tests_insertion_sort_place_landing_index()
 
     //   Already in order relative to its predecessor: one comparison, no
     // move, and the candidate reports its own index - the O(n) best case.
-    original = data;
-    std::size_t comparisons = 0;
+    std::vector<int> original    = data;
+    std::size_t      comparisons = 0;
 
     result.check(::djinterp::internal::insertion_place(
                                            data.begin(),
@@ -145,14 +144,13 @@ tests_insertion_sort_pass_sub_run()
 {
     verdict          result;
     std::vector<int> data;
-    std::vector<int> original;
 
     data.push_back(9);
     data.push_back(3);
     data.push_back(2);
     data.push_back(1);
     data.push_back(0);
-    original = data;
+    std::vector<int> original = data;
 
     //   A run of fewer than two elements is already sorted.
     ::djinterp::internal::insertion_pass(data.begin(),

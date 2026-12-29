@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -171,7 +171,8 @@ tests_color_umbrella_reads_what_the_pdf_and_css_write();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::DModuleSpec color_spec()
+dt::DModuleSpec
+color_spec()
 {
     return dt::DModuleSpec{
         "color",

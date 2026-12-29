@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -208,7 +208,8 @@ tests_selection_sort_entry_pointer_iterators();
 // selection_sort_primitives_block
 //   provider: the "primitives" block of selection_sort_spec.
 inline
-dt::DBlockSpec selection_sort_primitives_block()
+dt::DBlockSpec
+selection_sort_primitives_block()
 {
     return dt::DBlockSpec
     {
@@ -232,7 +233,8 @@ dt::DBlockSpec selection_sort_primitives_block()
 // selection_sort_apply_block
 //   provider: the "apply" block of selection_sort_spec.
 inline
-dt::DBlockSpec selection_sort_apply_block()
+dt::DBlockSpec
+selection_sort_apply_block()
 {
     return dt::DBlockSpec
     {
@@ -271,7 +273,8 @@ dt::DBlockSpec selection_sort_apply_block()
 // selection_sort_entry_block
 //   provider: the "entry" block of selection_sort_spec.
 inline
-dt::DBlockSpec selection_sort_entry_block()
+dt::DBlockSpec
+selection_sort_entry_block()
 {
     return dt::DBlockSpec
     {
@@ -311,7 +314,8 @@ dt::DBlockSpec selection_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // selection_sort_tests_runner.cpp.
 inline
-dt::DModuleSpec selection_sort_spec()
+dt::DModuleSpec
+selection_sort_spec()
 {
     return dt::DModuleSpec
     {

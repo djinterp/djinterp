@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/font_tests_enums.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./font_tests.hpp"  // corresponding header
 // std
@@ -32,9 +32,9 @@ tests_font_weight_underlying_type
 bool
 tests_font_weight_underlying_type()
 {
-    static_assert(std::is_same<std::underlying_type<DFontWeight>::type,
-                               uint16_t>::value,
-                  "DFontWeight must be backed by uint16_t");
+    D_STATIC_ASSERT((std::is_same<std::underlying_type<DFontWeight>::type,
+                                  uint16_t>::value),
+                    "DFontWeight must be backed by uint16_t");
 
     D_FT_CHECK(std::is_enum<DFontWeight>::value);
     D_FT_CHECK(!std::is_convertible<DFontWeight,
@@ -119,9 +119,9 @@ tests_font_slant_underlying_type
 bool
 tests_font_slant_underlying_type()
 {
-    static_assert(std::is_same<std::underlying_type<DFontSlant>::type,
-                               uint8_t>::value,
-                  "font_slant must be backed by uint8_t");
+    D_STATIC_ASSERT((std::is_same<std::underlying_type<DFontSlant>::type,
+                                  uint8_t>::value),
+                    "font_slant must be backed by uint8_t");
 
     D_FT_CHECK(!std::is_convertible<DFontSlant,
                int>::value);
@@ -160,9 +160,9 @@ tests_font_stretch_underlying_type
 bool
 tests_font_stretch_underlying_type()
 {
-    static_assert(std::is_same<std::underlying_type<DFontStretch>::type,
-                               uint8_t>::value,
-                  "DFontStretch must be backed by uint8_t");
+    D_STATIC_ASSERT((std::is_same<std::underlying_type<DFontStretch>::type,
+                                  uint8_t>::value),
+                    "DFontStretch must be backed by uint8_t");
 
     D_FT_CHECK(!std::is_convertible<DFontStretch,
                int>::value);
@@ -250,9 +250,9 @@ tests_font_spacing_underlying_type
 bool
 tests_font_spacing_underlying_type()
 {
-    static_assert(std::is_same<std::underlying_type<DFontSpacing>::type,
-                               uint8_t>::value,
-                  "font_spacing must be backed by uint8_t");
+    D_STATIC_ASSERT((std::is_same<std::underlying_type<DFontSpacing>::type,
+                                  uint8_t>::value),
+                    "font_spacing must be backed by uint8_t");
 
     D_FT_CHECK(!std::is_convertible<DFontSpacing,
                int>::value);
@@ -291,9 +291,9 @@ tests_font_size_unit_underlying_type
 bool
 tests_font_size_unit_underlying_type()
 {
-    static_assert(std::is_same<std::underlying_type<DFontSizeUnit>::type,
-                               uint8_t>::value,
-                  "font_size_unit must be backed by uint8_t");
+    D_STATIC_ASSERT((std::is_same<std::underlying_type<DFontSizeUnit>::type,
+                                  uint8_t>::value),
+                    "font_size_unit must be backed by uint8_t");
 
     D_FT_CHECK(!std::is_convertible<DFontSizeUnit,
                int>::value);

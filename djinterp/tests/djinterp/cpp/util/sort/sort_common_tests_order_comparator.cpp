@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_common_tests_order_comparator.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_common_tests.hpp"  // corresponding header
 // std
@@ -215,9 +215,8 @@ tests_sort_common_order_comparator_non_const()
 bool
 tests_sort_common_order_comparator_copies_from_const()
 {
-    verdict          result;
-    DGreedyLess      greedy;
-    std::vector<int> data;
+    verdict     result;
+    DGreedyLess greedy;
 
     //   The wrapper is constructed from a non-const lvalue, copied, assigned
     // and handed by value to a sort.  Each of those copies the held
@@ -240,7 +239,7 @@ tests_sort_common_order_comparator_copies_from_const()
     result.check(!assigned(1,
                            2));
 
-    data = shape_random(32);
+    std::vector<int> data = shape_random(32);
 
     insertion_sort(data.begin(),
                    data.end(),
@@ -257,18 +256,13 @@ tests_sort_common_order_comparator_copies_from_const()
 bool
 tests_sort_common_order_comparator_drives_a_sort()
 {
-    verdict          result;
-    std::vector<int> ascending_out;
-    std::vector<int> descending_out;
-    std::vector<int> none_out;
-    std::vector<int> expected_ascending;
-    std::vector<int> expected_descending;
+    verdict result;
 
-    ascending_out       = shape_random(64);
-    descending_out      = ascending_out;
-    none_out            = ascending_out;
-    expected_ascending  = ascending_out;
-    expected_descending = ascending_out;
+    std::vector<int> ascending_out       = shape_random(64);
+    std::vector<int> descending_out      = ascending_out;
+    std::vector<int> none_out            = ascending_out;
+    std::vector<int> expected_ascending  = ascending_out;
+    std::vector<int> expected_descending = ascending_out;
 
     std::stable_sort(expected_ascending.begin(),
                      expected_ascending.end(),

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/util/pdf/pdf_stream_tests_compress.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./pdf_stream_tests.hpp"  // corresponding header
 // std
@@ -42,10 +42,11 @@ static dj_test_suite* g_compress_suite = NULL;
     (void)d_test_suite_check(g_compress_suite, ((expr) ? true : false),       \
                              #expr, __FILE__, __LINE__)
 
-// the raw scene as the backend wrote it before it compressed, its creation
-// date's fourteen digits made zeros
-static const std::size_t   d_tests_pdf_raw_length = 3363u;
-static const unsigned long d_tests_pdf_raw_crc    = 0x48F6EB12ul;
+// RAW_SCENE_LENGTH, RAW_SCENE_CRC
+//   constant: the raw scene as the backend wrote it before it compressed, its
+// creation date's fourteen digits made zeros.
+static const std::size_t   RAW_SCENE_LENGTH = 3363u;
+static const unsigned long RAW_SCENE_CRC    = 0x48F6EB12ul;
 
 /*
 DTestsPdfStream
@@ -95,6 +96,7 @@ d_tests_pdf_compress_scene(
     {
         gray.samples[i] = static_cast<unsigned char>((i * 17u) & 0xffu);
     }
+
     for (std::size_t y = 0; y < ramp.height; ++y)
     {
         for (std::size_t x = 0; x < ramp.width; ++x)
@@ -106,6 +108,7 @@ d_tests_pdf_compress_scene(
             px[2] = static_cast<unsigned char>((x + y) * 8u);
         }
     }
+
     for (std::size_t i = 0; i < noise.samples.size(); ++i)
     {
         seed             = (seed * 1103515245u) + 12345u;
@@ -184,11 +187,10 @@ d_tests_pdf_compress_write(
 )
 {
     djinterp::DPdfDocument doc;
-    std::string            pdf;
 
     doc.set_compression(_compression);
     d_tests_pdf_compress_scene(doc);
-    pdf = doc.to_bytes();
+    std::string pdf = doc.to_bytes();
 
     const std::size_t at = pdf.find("/CreationDate (D:");
 
@@ -377,22 +379,22 @@ d_tests_pdf_compress_raw(void)
 {
     using djinterp::DPdfCompression;
 
-    const std::string raw = d_tests_pdf_compress_write(DPdfCompression::none);
+    const std::string      raw =
+        d_tests_pdf_compress_write(DPdfCompression::none);
     djinterp::DPdfDocument doc;
-    std::string            through;
 
-    D_TESTS_PDF_Z_CHECK(raw.size() == d_tests_pdf_raw_length);
+    D_TESTS_PDF_Z_CHECK(raw.size() == RAW_SCENE_LENGTH);
     D_TESTS_PDF_Z_CHECK(d_pack_crc32(0u,
                                      raw.data(),
                                      raw.size()) ==
-                        d_tests_pdf_raw_crc);
+                        RAW_SCENE_CRC);
     D_TESTS_PDF_Z_CHECK(raw.find("/Filter") == std::string::npos);
 
     djinterp::DPdfOptions().set_compression(DPdfCompression::none)
                            .apply_to(doc);
     d_tests_pdf_compress_scene(doc);
     D_TESTS_PDF_Z_CHECK(!doc.backend().capabilities().compression);
-    through = doc.to_bytes();
+    std::string through = doc.to_bytes();
 
     const std::size_t at = through.find("/CreationDate (D:");
 
@@ -506,7 +508,6 @@ d_tests_pdf_compress_predictors(void)
         {
             std::string samples(width * colors * 6u,
                                 '\0');
-            std::string predicted;
 
             for (std::size_t i = 0; i < samples.size(); ++i)
             {
@@ -515,10 +516,10 @@ d_tests_pdf_compress_predictors(void)
                                  ? ((seed >> 16) & 0xffu) : (i * 7u));
             }
 
-            predicted = pdf_png_predict(samples,
-                                        width,
-                                        6u,
-                                        colors);
+            std::string predicted = pdf_png_predict(samples,
+                                                    width,
+                                                    6u,
+                                                    colors);
             round     = ( (round) &&
                           (d_tests_pdf_unpredict(predicted,
                                                  width,
@@ -553,6 +554,7 @@ d_tests_pdf_compress_predictors(void)
                                                  out.data());
                     chosen  = (sums[f] < sums[chosen]) ? f : chosen;
                 }
+
                 least =
                     ( (least) &&
                       (static_cast<unsigned char>(

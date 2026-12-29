@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/bubble_sort_tests_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./bubble_sort_tests.hpp"  // corresponding header
 // std
@@ -147,14 +147,13 @@ tests_bubble_sort_pass_degenerate_runs()
 {
     verdict          result;
     std::vector<int> data;
-    std::vector<int> original;
 
     data.push_back(9);
     data.push_back(3);
     data.push_back(2);
     data.push_back(1);
     data.push_back(0);
-    original = data;
+    std::vector<int> original = data;
 
     //   A pass that starts at 0 would read the element before the range, so
     // it is refused: no pairs, nothing moved.
@@ -193,9 +192,7 @@ tests_bubble_sort_pass_degenerate_runs()
 bool
 tests_bubble_sort_pass_bound_invariant()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> sorted;
+    verdict result;
 
     //   The driver's shrinking bound is sound only if everything at or after
     // a pass's last exchange is already in its final place.  That is
@@ -203,16 +200,16 @@ tests_bubble_sort_pass_bound_invariant()
     // strictly falls, the suffix it leaves behind matches the sorted
     // reference, and the number of passes never exceeds the length.
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         for (std::size_t shape_index = 0;
-             shape_index < battery_shape_count;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            data   = make_shape(shape_index,
-                                battery_size_at(size_index));
-            sorted = data;
+            std::vector<int> data   = make_shape(shape_index,
+                                                 battery_size_at(size_index));
+            std::vector<int> sorted = data;
             std::sort(sorted.begin(),
                       sorted.end());
 

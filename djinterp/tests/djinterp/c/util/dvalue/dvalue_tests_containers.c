@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests_containers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./dvalue_tests.h"  // corresponding header
 
@@ -138,10 +138,8 @@ d_tests_dvalue_list_push
 bool
 d_tests_dvalue_list_push(void)
 {
-    struct dj_value*       pushed = NULL;
-    const struct dj_value* read   = NULL;
-    int64_t                whole  = 0;
-    bool                   order  = true;
+    int64_t whole = 0;
+    bool    order = true;
 
     struct dj_value list;  // filled before it is read
     d_value_init(&list);
@@ -150,10 +148,10 @@ d_tests_dvalue_list_push(void)
 
     for (int64_t i = 0; i < 1000; ++i)
     {
-        pushed = d_value_list_push(&list);
-        order  = ( (order)           &&
-                   (pushed != NULL)  &&
-                   (d_value_tag(pushed) == D_VALUE_NONE) );
+        struct dj_value* pushed = d_value_list_push(&list);
+        order = ( (order)           &&
+                  (pushed != NULL)  &&
+                  (d_value_tag(pushed) == D_VALUE_NONE) );
         d_value_set_integer(pushed,
                             i);
     }
@@ -176,12 +174,12 @@ d_tests_dvalue_list_push(void)
 
     D_TEST_EXPECT(order);
 
-    pushed = d_value_list_push(&list);
+    struct dj_value* pushed = d_value_list_push(&list);
     D_TEST_REQUIRE( (pushed != NULL) &&
                     (d_value_set_list(pushed)) );
     D_TEST_REQUIRE(d_value_list_push(pushed) != NULL);
-    read = d_value_list_get(&list,
-                            1000u);
+    const struct dj_value* read = d_value_list_get(&list,
+                                                   1000u);
     D_TEST_EXPECT( (d_value_tag(read) == D_VALUE_LIST) &&
                    (d_value_list_count(read) == 1u) );
 
@@ -298,9 +296,8 @@ d_tests_dvalue_table_keys
 bool
 d_tests_dvalue_table_keys(void)
 {
-    struct dj_value* value = NULL;
-    int64_t          whole = 0;
-    bool             found = true;
+    int64_t whole = 0;
+    bool    found = true;
 
     struct dj_value table;  // filled before it is read
     d_value_init(&table);
@@ -309,9 +306,9 @@ d_tests_dvalue_table_keys(void)
     D_TEST_REQUIRE(d_tests_dvalue_put(&table,
                                       "",
                                       1));
-    value = d_value_table_insert(&table,
-                                 "a\0b",
-                                 3u);
+    struct dj_value* value = d_value_table_insert(&table,
+                                                  "a\0b",
+                                                  3u);
     D_TEST_REQUIRE(value != NULL);
     d_value_set_integer(value,
                         2);
@@ -416,10 +413,9 @@ d_tests_dvalue_table_order
 bool
 d_tests_dvalue_table_order(void)
 {
-    size_t           cursor = 0u;
-    const char*      key    = NULL;
-    size_t           length = 0u;
-    struct dj_value* value  = NULL;
+    size_t      cursor = 0u;
+    const char* key    = NULL;
+    size_t      length = 0u;
 
     struct dj_value table;  // filled before it is read
     d_value_init(&table);
@@ -456,10 +452,10 @@ d_tests_dvalue_table_order(void)
     D_TEST_EXPECT(d_tests_dvalue_order_is(&table,
                                           "alpha mid zeta"));
 
-    value = d_value_table_next(&table,
-                               &cursor,
-                               &key,
-                               &length);
+    struct dj_value* value = d_value_table_next(&table,
+                                                &cursor,
+                                                &key,
+                                                &length);
     D_TEST_EXPECT( (value == d_value_table_find(&table,
                                                 "alpha",
                                                 5u))  &&

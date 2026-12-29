@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_conformance_tests_adl.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_conformance_tests.hpp"  // corresponding header
 // std
@@ -60,18 +60,16 @@ tests_sort_conformance_unqualified_sort_unambiguous()
 bool
 tests_sort_conformance_qualified_sort_dispatches()
 {
-    verdict          result;
-    std::vector<int> qualified;
-    std::vector<int> tagged;
+    verdict result;
 
     //   The positive control for the probe above: fully qualified, the call
     // is exactly sort(DDefaultSortTag(), ...).  Identical output alone would
     // not show that - every correct sort of ints agrees - so the comparison
     // COUNT is checked too.
-    qualified = shape_random(128);
-    tagged    = qualified;
-    std::size_t qualified_comparisons = 0;
-    std::size_t tagged_comparisons    = 0;
+    std::vector<int> qualified             = shape_random(128);
+    std::vector<int> tagged                = qualified;
+    std::size_t      qualified_comparisons = 0;
+    std::size_t      tagged_comparisons    = 0;
 
     ::djinterp::sort(qualified.begin(),
                      qualified.end(),

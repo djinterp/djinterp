@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/html_tests_detached.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./html_tests.hpp"  // corresponding header
 // std
@@ -41,8 +41,7 @@ adoption refuses.
 template<typename Parent,
          typename Child,
          typename = void>
-struct d_tests_html_adopts
-:   public std::false_type
+struct d_tests_html_adopts : public std::false_type
 {};
 
 template<typename Parent,
@@ -153,7 +152,6 @@ d_tests_html_detached_adopt(void)
     html_new     div  = make_div<html_backend>("d");
     html_element seen = div.get();
     html_element span = div->adopt(make_span<html_backend>("x"));
-    html_element placed;
 
     D_TESTS_TEXT_CHECK(
         ( (span.valid())           &&
@@ -167,7 +165,7 @@ d_tests_html_detached_adopt(void)
     D_TESTS_TEXT_CHECK( (!span.adopt(std::move(div)).valid()) &&
                         (div.valid()) );
 
-    placed = body.adopt(std::move(div));
+    html_element placed = body.adopt(std::move(div));
     D_TESTS_TEXT_CHECK( (!div.valid()) &&
                         (placed.backend_handle() == seen.backend_handle()) );
     D_TESTS_TEXT_CHECK(

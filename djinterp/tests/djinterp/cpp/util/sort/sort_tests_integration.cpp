@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_tests_integration.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_tests.hpp"  // corresponding header
 // std
@@ -40,13 +40,11 @@ every_form_agrees(
         DSortAlgorithm::heap
     };
 
-    std::vector<int> c;
-
     bool ok = true;
 
     for (std::size_t j = 0; j < 6; ++j)
     {
-        c = _source;
+        std::vector<int> c = _source;
         sort(every[j],
              c.begin(),
              c.end());
@@ -55,7 +53,7 @@ every_form_agrees(
     }
 
     //   The compile-time family, over the same input.
-    c = _source;
+    std::vector<int> c = _source;
     sort(DBubbleSortTag(),
          c.begin(),
          c.end());
@@ -142,7 +140,6 @@ bool
 tests_sort_facade_every_algorithm_agrees()
 {
     std::vector<int> source;
-    std::vector<int> reference;
 
     bool         ok    = true;
     unsigned int state = 987654321u;
@@ -168,7 +165,7 @@ tests_sort_facade_every_algorithm_agrees()
             source.push_back(static_cast<int>((state >> 16) % 17));
         }
 
-        reference = source;
+        std::vector<int> reference = source;
         std::sort(reference.begin(),
                   reference.end());
 
@@ -185,7 +182,6 @@ bool
 tests_sort_facade_dispatch_and_monoid_agree()
 {
     std::vector<int> source;
-    std::vector<int> reference;
 
     bool         ok    = true;
     unsigned int state = 24680u;
@@ -206,7 +202,7 @@ tests_sort_facade_dispatch_and_monoid_agree()
             source.push_back(static_cast<int>((state >> 16) % 11));
         }
 
-        reference = source;
+        std::vector<int> reference = source;
         std::stable_sort(reference.begin(),
                          reference.end());
 
@@ -242,8 +238,6 @@ bool
 tests_sort_facade_comparator_algebra_end_to_end()
 {
     std::vector<int> data;
-    std::vector<int> ascending;
-    std::vector<int> descending;
 
     bool ok = true;
 
@@ -256,11 +250,11 @@ tests_sort_facade_comparator_algebra_end_to_end()
     data.push_back(1);
     data.push_back(9);
 
-    ascending = data;
+    std::vector<int> ascending = data;
     std::stable_sort(ascending.begin(),
                      ascending.end());
 
-    descending = ascending;
+    std::vector<int> descending = ascending;
     std::reverse(descending.begin(),
                  descending.end());
 

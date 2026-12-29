@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/text/document_templates_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -66,7 +66,8 @@ namespace testing
 // contains
 //   whether _needle occurs in _hay.
 inline
-bool contains(
+bool
+contains(
     const std::string& _hay,
     const std::string& _needle
 )
@@ -77,7 +78,8 @@ bool contains(
 // looks_like_pdf
 //   whether _bytes begin with the PDF signature.
 inline
-bool looks_like_pdf(
+bool
+looks_like_pdf(
     const std::string& _bytes
 )
 {
@@ -94,49 +96,52 @@ bool looks_like_pdf(
 
 // a set key reads back; an absent key yields the fallback.
 inline
-bool tests_attr_set_and_read()
+bool
+tests_attr_set_and_read()
 {
-    DDocAttributes _a;
-    _a.set(doc_attr_color,
-           std::string("#2E7D32"));
+    DDocAttributes a;
+    a.set(doc_attr_color,
+          std::string("#2E7D32"));
 
-    return ( (attr_has(_a,
+    return ( (attr_has(a,
                        doc_attr_color))                        &&
-             (attr_or(_a,
+             (attr_or(a,
                       doc_attr_color,
                       std::string("x")) == "#2E7D32")          &&
-             (attr_or(_a,
+             (attr_or(a,
                       doc_attr_width,
                       std::string("fallback")) == "fallback")  &&
-             (!attr_has(_a,
+             (!attr_has(a,
                         doc_attr_width)) );
 }
 
 // face flags parse; an absent flag yields the fallback.
 inline
-bool tests_attr_flag_parsing()
+bool
+tests_attr_flag_parsing()
 {
-    DDocAttributes _a;
-    _a.set(doc_attr_bold,
-           std::string("true"));
-    _a.set(doc_attr_italic,
-           std::string("false"));
+    DDocAttributes a;
+    a.set(doc_attr_bold,
+          std::string("true"));
+    a.set(doc_attr_italic,
+          std::string("false"));
 
-    return ( (attr_flag(_a,
+    return ( (attr_flag(a,
                         doc_attr_bold,
                         false) == true)   &&
-             (attr_flag(_a,
+             (attr_flag(a,
                         doc_attr_italic,
                         true)  == false)  &&
              // unset: fallback
-             (attr_flag(_a,
+             (attr_flag(a,
                         doc_attr_wrap,
                         true)  == true) );
 }
 
 // alignment tokens round-trip; only the first character is significant.
 inline
-bool tests_align_token_roundtrip()
+bool
+tests_align_token_roundtrip()
 {
     return ( (std::string(align_to_string(DTextAlignment::center)) ==
               "center")                                                 &&
@@ -151,17 +156,18 @@ bool tests_align_token_roundtrip()
 
 // attr_align reads the align key, falling back when unset.
 inline
-bool tests_attr_align_reads_key()
+bool
+tests_attr_align_reads_key()
 {
-    DDocAttributes _a;
-    _a.set(doc_attr_align,
-           std::string("center"));
+    DDocAttributes a;
+    a.set(doc_attr_align,
+          std::string("center"));
 
-    DDocAttributes _empty;
+    DDocAttributes empty;
 
-    return ( (attr_align(_a,
+    return ( (attr_align(a,
                          DTextAlignment::left)  == DTextAlignment::center) &&
-             (attr_align(_empty,
+             (attr_align(empty,
                          DTextAlignment::right) == DTextAlignment::right) );
 }
 
@@ -173,83 +179,87 @@ bool tests_attr_align_reads_key()
 
 // a level-1 heading is underlined; a paragraph follows as its own line.
 inline
-bool tests_plain_heading_and_paragraph()
+bool
+tests_plain_heading_and_paragraph()
 {
-    DPlainDocumentRenderer _r;
-    _r.heading(1,
-               "Overview",
-               DDocAttributes());
-    _r.paragraph("a paragraph line",
-                 DDocAttributes());
+    DPlainDocumentRenderer r;
+    r.heading(1,
+              "Overview",
+              DDocAttributes());
+    r.paragraph("a paragraph line",
+                DDocAttributes());
 
-    const std::string _s = _r.str();
+    const std::string s = r.str();
 
-    return ( (contains(_s,
+    return ( (contains(s,
                        "Overview"))  &&
              // 8-wide '=' underline for "Overview"
-             (contains(_s,
+             (contains(s,
                        "========"))  &&
-             (contains(_s,
+             (contains(s,
                        "a paragraph line")) );
 }
 
 // an ordered list numbers its items.
 inline
-bool tests_plain_ordered_list()
+bool
+tests_plain_ordered_list()
 {
-    DPlainDocumentRenderer _r;
-    _r.begin_list(true,
-                  DDocAttributes());
-    _r.list_item("first",
+    DPlainDocumentRenderer r;
+    r.begin_list(true,
                  DDocAttributes());
-    _r.list_item("second",
-                 DDocAttributes());
-    _r.end_list();
+    r.list_item("first",
+                DDocAttributes());
+    r.list_item("second",
+                DDocAttributes());
+    r.end_list();
 
-    const std::string _s = _r.str();
+    const std::string s = r.str();
 
-    return ( (contains(_s,
+    return ( (contains(s,
                        "1. first")) &&
-             (contains(_s,
+             (contains(s,
                        "2. second")) );
 }
 
 // key_value renders "key: value"; a rule is a run of dashes.
 inline
-bool tests_plain_key_value_and_rule()
+bool
+tests_plain_key_value_and_rule()
 {
-    DPlainDocumentRenderer _r;
-    _r.key_value("Author",
-                 "teer",
-                 DDocAttributes());
-    _r.rule(DDocAttributes());
+    DPlainDocumentRenderer r;
+    r.key_value("Author",
+                "teer",
+                DDocAttributes());
+    r.rule(DDocAttributes());
 
-    const std::string _s = _r.str();
+    const std::string s = r.str();
 
-    return ( (contains(_s,
+    return ( (contains(s,
                        "Author: teer")) &&
-             (contains(_s,
+             (contains(s,
                        "----------")) );
 }
 
 // a page break emits the form-feed character.
 inline
-bool tests_plain_page_break()
+bool
+tests_plain_page_break()
 {
-    DPlainDocumentRenderer _r;
-    _r.paragraph("before",
-                 DDocAttributes());
-    _r.page_break();
-    _r.paragraph("after",
-                 DDocAttributes());
+    DPlainDocumentRenderer r;
+    r.paragraph("before",
+                DDocAttributes());
+    r.page_break();
+    r.paragraph("after",
+                DDocAttributes());
 
-    const std::string _s = _r.str();
+    const std::string s = r.str();
 
-    return ( (contains(_s,
+    return ( (contains(s,
                        "\f"))      &&
-             (contains(_s,
+             (contains(s,
                        "before"))  &&
-             (contains(_s,
+             (contains(s,
                        "after")) );
 }
 
@@ -260,65 +270,69 @@ bool tests_plain_page_break()
 
 // the build API and queries agree on shape.
 inline
-bool tests_table_build_queries()
+bool
+tests_table_build_queries()
 {
-    DDocumentTable _t;
-    _t.add_column("Module").add_column("Rate",
-                                       DTextAlignment::right);
-    _t.add_row({ "color", "100.00%" });
-    _t.add_row({ "table", "97.50%"  });
+    DDocumentTable t;
+    t.add_column("Module").add_column("Rate",
+                                      DTextAlignment::right);
+    t.add_row({ "color", "100.00%" });
+    t.add_row({ "table", "97.50%"  });
 
-    return ( (_t.column_count() == 2)    &&
-             (_t.row_count()    == 2)    &&
-             (_t.columns().size() == 2)  &&
-             (_t.rows().size()    == 2) );
+    return ( (t.column_count() == 2)    &&
+             (t.row_count()    == 2)    &&
+             (t.columns().size() == 2)  &&
+             (t.rows().size()    == 2) );
 }
 
 // to_string carries the caption, a column separator, and the cells.
 inline
-bool tests_table_render_monospace()
+bool
+tests_table_render_monospace()
 {
-    DDocumentTable _t;
-    _t.set_caption("Summary",
-                   2);
-    _t.add_column("K").add_column("V",
-                                  DTextAlignment::right,
-                                  8);
-    _t.add_row({ "alpha", "1" });
+    DDocumentTable t;
+    t.set_caption("Summary",
+                  2);
+    t.add_column("K").add_column("V",
+                                 DTextAlignment::right,
+                                 8);
+    t.add_row({ "alpha", "1" });
 
-    const std::string _s = _t.to_string();
+    const std::string s = t.to_string();
 
-    return ( (contains(_s,
+    return ( (contains(s,
                        "Summary"))  &&
              // level-2 caption underline
-             (contains(_s,
+             (contains(s,
                        "-------"))  &&
-             (contains(_s,
+             (contains(s,
                        "alpha"))    &&
              // column separator
-             (contains(_s,
+             (contains(s,
                        " | ")) );
 }
 
 // a row shorter than the column list renders (padded, never truncated).
 inline
-bool tests_table_ragged_row()
+bool
+tests_table_ragged_row()
 {
-    DDocumentTable _t;
-    _t.add_column("A").add_column("B").add_column("C");
-    _t.add_row({ "only-one" });
+    DDocumentTable t;
+    t.add_column("A").add_column("B").add_column("C");
+    t.add_row({ "only-one" });
 
-    return contains(_t.to_string(),
+    return contains(t.to_string(),
                     "only-one");
 }
 
 // the factory seats the given headers.
 inline
-bool tests_make_document_table_factory()
+bool
+tests_make_document_table_factory()
 {
-    DDocumentTable _t = make_document_table({ "X", "Y", "Z" });
+    DDocumentTable t = make_document_table({ "X", "Y", "Z" });
 
-    return (_t.column_count() == 3);
+    return (t.column_count() == 3);
 }
 
 
@@ -328,55 +342,58 @@ bool tests_make_document_table_factory()
 
 // the cover carries title, subtitle, banner, author, date, and fields.
 inline
-bool tests_title_page_composition()
+bool
+tests_title_page_composition()
 {
-    DTitlePage _p;
-    _p.set_title("Report")
-      .set_subtitle("subtitle")
-      .set_author("teer")
-      .set_date("2026-07-11")
-      .set_banner("PASS",
-                  "verdict.pass")
-      .add_field("Rate",
-                 "100.00%");
+    DTitlePage p;
+    p.set_title("Report")
+     .set_subtitle("subtitle")
+     .set_author("teer")
+     .set_date("2026-07-11")
+     .set_banner("PASS",
+                 "verdict.pass")
+     .add_field("Rate",
+                "100.00%");
 
-    const std::string _s = _p.to_string();
+    const std::string s = p.to_string();
 
-    return ( (contains(_s,
+    return ( (contains(s,
                        "Report"))            &&
-             (contains(_s,
+             (contains(s,
                        "subtitle"))          &&
-             (contains(_s,
+             (contains(s,
                        "PASS"))              &&
-             (contains(_s,
+             (contains(s,
                        "Author: teer"))      &&
-             (contains(_s,
+             (contains(s,
                        "Date: 2026-07-11"))  &&
-             (contains(_s,
+             (contains(s,
                        "Rate: 100.00%")) );
 }
 
 // the page-break knob toggles the trailing form feed.
 inline
-bool tests_title_page_page_break_toggle()
+bool
+tests_title_page_page_break_toggle()
 {
-    DTitlePage _on;
-    _on.set_title("T");
-    const bool _has_break = contains(_on.to_string(),
-                                     "\f");
+    DTitlePage on;
+    on.set_title("T");
+    const bool has_break = contains(on.to_string(),
+                                    "\f");
 
-    DTitlePage _off;
-    _off.set_title("T").set_page_break(false);
-    const bool _no_break = !contains(_off.to_string(),
-                                     "\f");
+    DTitlePage off;
+    off.set_title("T").set_page_break(false);
+    const bool no_break = !contains(off.to_string(),
+                                    "\f");
 
-    return ( (_has_break) &&
-             (_no_break) );
+    return ( (has_break) &&
+             (no_break) );
 }
 
 // the emitted style-name constants are the documented values.
 inline
-bool tests_title_page_style_name_constants()
+bool
+tests_title_page_style_name_constants()
 {
     return ( (std::string(title_page_style_title)    == "title_page.title")  &&
              (std::string(title_page_style_subtitle) ==
@@ -392,64 +409,68 @@ bool tests_title_page_style_name_constants()
 
 // a title page drives cleanly to a well-formed PDF.
 inline
-bool tests_pdf_renders_title_page()
+bool
+tests_pdf_renders_title_page()
 {
-    DPdfCanvasDocumentRenderer _r;
+    DPdfCanvasDocumentRenderer r;
 
-    DTitlePage _p;
-    _p.set_title("T").set_banner("PASS",
-                                 "verdict.pass");
-    _p.render(_r);
+    DTitlePage p;
+    p.set_title("T").set_banner("PASS",
+                                "verdict.pass");
+    p.render(r);
 
-    return looks_like_pdf(_r.to_bytes());
+    return looks_like_pdf(r.to_bytes());
 }
 
 // a table forwards through the monospace engine to a well-formed PDF.
 inline
-bool tests_pdf_renders_table()
+bool
+tests_pdf_renders_table()
 {
-    DPdfCanvasDocumentRenderer _r;
+    DPdfCanvasDocumentRenderer r;
 
-    DDocumentTable _t;
-    _t.add_column("A").add_column("B",
-                                  DTextAlignment::right);
-    _t.add_row({ "x", "1" });
-    _t.render(_r);
+    DDocumentTable t;
+    t.add_column("A").add_column("B",
+                                 DTextAlignment::right);
+    t.add_row({ "x", "1" });
+    t.render(r);
 
-    return looks_like_pdf(_r.to_bytes());
+    return looks_like_pdf(r.to_bytes());
 }
 
 // text containing braces is escaped rather than mistaken for placeholders.
 inline
-bool tests_pdf_handles_brace_text()
+bool
+tests_pdf_handles_brace_text()
 {
-    DPdfCanvasDocumentRenderer _r;
+    DPdfCanvasDocumentRenderer r;
 
-    _r.paragraph("value with {curly} and {{already}}",
-                 DDocAttributes());
+    r.paragraph("value with {curly} and {{already}}",
+                DDocAttributes());
 
-    return looks_like_pdf(_r.to_bytes());
+    return looks_like_pdf(r.to_bytes());
 }
 
 // a registered style name resolves during rendering.
 inline
-bool tests_pdf_resolves_registered_style()
+bool
+tests_pdf_resolves_registered_style()
 {
-    DPdfCanvasDocumentRenderer _r;
+    DPdfCanvasDocumentRenderer r;
 
-    DCanvasStyle _style(DPdfFont(DPdfBaseFont::helvetica_bold,
-                                 20.0));
-    _style.color = DPdfColor::green();
-    _r.register_style("verdict.pass",
-                      _style);
+    DCanvasStyle style(DPdfFont(DPdfBaseFont::helvetica_bold,
+                                20.0));
+    style.color = DPdfColor::green();
+    r.register_style("verdict.pass",
+                     style);
 
-    DDocAttributes _a;
-    _a.set(doc_attr_style,
-           std::string("verdict.pass"));
-    _r.paragraph("PASS",
-                 _a);
+    DDocAttributes a;
+    a.set(doc_attr_style,
+          std::string("verdict.pass"));
+    r.paragraph("PASS",
+                a);
 
-    return looks_like_pdf(_r.to_bytes());
+    return looks_like_pdf(r.to_bytes());
 }
 
 }  // namespace testing

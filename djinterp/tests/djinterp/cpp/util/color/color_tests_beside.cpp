@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_tests_beside.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_tests.hpp"  // corresponding header
 
@@ -199,9 +199,9 @@ tests_color_umbrella_reads_what_the_pdf_and_css_write()
     D_CU_CHECK(cu_near(channel_t(printed.b),
                        channel_t(129.0 / 255.0)));
 
-    static_assert(d_color_rgb_to_hex(d_color_rgb_from_hex(0x336699u)) ==
-                      0x336699u,
-                  "hex must be read and written in a constant expression");
+    D_STATIC_ASSERT(d_color_rgb_to_hex(d_color_rgb_from_hex(0x336699u)) ==
+                        0x336699u,
+                    "hex must be read and written in a constant expression");
 #endif
 
     return true;

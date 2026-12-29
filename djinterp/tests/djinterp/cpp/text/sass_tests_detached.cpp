@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/text/sass_tests_detached.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sass_tests.hpp"  // corresponding header
 // std
@@ -45,8 +45,7 @@ adoption refuses.
 template<typename Parent,
          typename Child,
          typename = void>
-struct d_tests_sass_adopts
-:   public std::false_type
+struct d_tests_sass_adopts : public std::false_type
 {};
 
 template<typename Parent,

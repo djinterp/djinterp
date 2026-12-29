@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests_writer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "./pdf_stream_tests.h"  // corresponding header
@@ -786,8 +786,6 @@ static
 void
 d_tests_pdf_writer_compression(void)
 {
-    size_t full = 0u;
-
     d_tests_pdf_w_open("compression",
                        "the facade's compression calls reach the built-in's "
                        "slots, as the C++ document's do");
@@ -847,7 +845,7 @@ d_tests_pdf_writer_compression(void)
     D_TESTS_PDF_W_CHECK(context.options.level == 0);
 
     // an older table, which does not reach the slots
-    full         = backend.size;
+    size_t full = backend.size;
     backend.size = offsetof(struct dj_pdf_backend,
                             set_compression);
     D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression(

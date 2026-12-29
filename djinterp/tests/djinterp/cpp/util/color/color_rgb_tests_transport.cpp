@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests_transport.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_rgb_tests.hpp"  // corresponding header
 // std
@@ -93,12 +93,12 @@ tests_color_rgba_to_rgb_is_constexpr()
                         channel_t(0.5));
     D_CONSTEXPR DRgb c = v.to_rgb();
 
-    static_assert(c.r == channel_t(1),
-                  "to_rgb must be constexpr");
-    static_assert(c.g == channel_t(0),
-                  "to_rgb must be constexpr");
-    static_assert(c.b == channel_t(0),
-                  "to_rgb must be constexpr");
+    D_STATIC_ASSERT(c.r == channel_t(1),
+                    "to_rgb must be constexpr");
+    D_STATIC_ASSERT(c.g == channel_t(0),
+                    "to_rgb must be constexpr");
+    D_STATIC_ASSERT(c.b == channel_t(0),
+                    "to_rgb must be constexpr");
 
     D_CR_CHECK(c.r == channel_t(1));
     D_CR_CHECK(c == DRgb(channel_t(1),
@@ -128,8 +128,7 @@ tests_color_rgba_round_trips_through_rgb()
         channel_t(0), channel_t(0.25), channel_t(0.5), channel_t(1),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(alphas) / sizeof(alphas[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(alphas) / sizeof(alphas[0]); ++i)
     {
         const DRgba wrapped(source,
                             alphas[i]);

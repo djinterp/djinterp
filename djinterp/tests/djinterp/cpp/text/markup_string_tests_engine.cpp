@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/markup_string_tests_engine.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./markup_string_tests.hpp"  // corresponding header
 // std
@@ -317,7 +317,6 @@ d_tests_markup_string_partials(void)
     xml_template                  mid("<{>leaf}>");
     const xml_template            leaf("{text}");
     xml_context                   ctx;
-    xml_context                   over;
 
     ctx.set("title",
             "T");
@@ -339,7 +338,7 @@ d_tests_markup_string_partials(void)
     shared->set_source("<b>{text}</b>");
     D_TESTS_TEXT_CHECK(page.render(ctx) == "<h1>T</h1><b>a&lt;b</b>");
 
-    over = ctx;
+    xml_context over = ctx;
     over.set_partial("body",
                      std::make_shared<xml_template>("[{text}]"));
     D_TESTS_TEXT_CHECK(page.render(over) == "<h1>T</h1>[a&lt;b]");

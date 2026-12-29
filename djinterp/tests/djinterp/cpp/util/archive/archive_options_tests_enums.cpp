@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests_enums.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "./archive_options_tests.hpp"  // corresponding header
@@ -174,6 +174,7 @@ tests_enum_wire_values()
     {
         D_AO_CHECK(ao_zip_encryptions[i] == i);
     }
+
     D_AO_CHECK((int)tar_format_ustar == 0);
     D_AO_CHECK((int)tar_format_gnu   == 1);
     D_AO_CHECK((int)tar_format_pax   == 2);

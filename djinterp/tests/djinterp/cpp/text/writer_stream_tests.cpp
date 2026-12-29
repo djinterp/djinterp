@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/text/writer_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./writer_stream_tests.hpp"  // corresponding header
 // std
@@ -64,27 +64,36 @@ static dj_test_suite* g_suite = NULL;
 #define D_TESTS_WRITER_CHECK(expr)                                             \
     d_tests_writer_check(((expr) ? true : false), #expr, __LINE__)
 
-// a node of the printer's protocol: a name and its children
+// DTestsNode
+//   struct: a node of the printer's protocol, a name and its children.
 struct DTestsNode
 {
     std::string             m_name;
     std::vector<DTestsNode> m_children;
 
+    // name
+    //   the element's name.
     std::string name() const
     {
         return m_name;
     }
 
+    // children
+    //   the elements inside it.
     const std::vector<DTestsNode>& children() const
     {
         return m_children;
     }
 };
 
-// a std::streambuf that refuses every byte, so its std::ostream goes bad
+// DTestsRefusingBuf
+//   class: a std::streambuf that refuses every byte, so its std::ostream goes
+// bad.
 class DTestsRefusingBuf : public std::streambuf
 {
 protected:
+    // overflow
+    //   refuses a byte.
     int_type overflow(
         int_type _c
     ) override
@@ -94,6 +103,8 @@ protected:
         return traits_type::eof();
     }
 
+    // xsputn
+    //   refuses a run of bytes: none written.
     std::streamsize xsputn(
         const char*     _data,
         std::streamsize _size

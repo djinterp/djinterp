@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/xml_tests_tree.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./xml_tests.hpp"  // corresponding header
 // std
@@ -103,14 +103,13 @@ d_tests_xml_tree_nodes(void)
     using djinterp::xml::DXmlAttribute;
     using djinterp::DXmlNodeKind;
 
-    xml_document         doc("catalog");
-    xml_node             root  = doc.root_element();
-    xml_node             book  = root.add_child("book");
-    xml_node             title = book.add_child("title");
-    xml_node             other = root.add_child("shelf");
-    xml_node             twin  = root.add_child("shelf");
-    const xml_node       unset;
-    const DXmlAttribute* id    = NULL;
+    xml_document   doc("catalog");
+    xml_node       root  = doc.root_element();
+    xml_node       book  = root.add_child("book");
+    xml_node       title = book.add_child("title");
+    xml_node       other = root.add_child("shelf");
+    xml_node       twin  = root.add_child("shelf");
+    const xml_node unset;
 
     D_TESTS_TEXT_CHECK( (root.valid())              &&
                         (root.name() == "catalog")  &&
@@ -141,7 +140,7 @@ d_tests_xml_tree_nodes(void)
                         (book.attribute_count() == 2) );
     D_TESTS_TEXT_CHECK( (book.attributes()[0].name == "id") &&
                         (book.attributes()[1].name == "lang") );
-    id = book.find_attribute("id");
+    const DXmlAttribute* id = book.find_attribute("id");
     D_TESTS_TEXT_CHECK( (id != NULL) &&
                         (id->value == "b2") );
     D_TESTS_TEXT_CHECK(book.find_attribute("missing") == NULL);
@@ -188,7 +187,6 @@ d_tests_xml_tree_documents(void)
 
     const xml_document none;
     xml_document       doc("a");
-    xml_node           b;
 
     D_TESTS_TEXT_CHECK(!none.root_element().valid());
     D_TESTS_TEXT_CHECK( (none.version() == "1.0")     &&
@@ -204,7 +202,7 @@ d_tests_xml_tree_documents(void)
 
     D_TESTS_TEXT_CHECK(d_tests_xml_same(doc.root_element(),
                                         doc.document_element()));
-    b = doc.set_root("b");
+    xml_node b = doc.set_root("b");
     D_TESTS_TEXT_CHECK( (b.name() == "b") &&
                         (d_tests_xml_same(doc.root_element(),
                                           b)) );

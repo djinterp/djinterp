@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests_hub.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_convert_tests.hpp"  // corresponding header
 // std
@@ -309,8 +309,7 @@ tests_color_convert_hsl_round_trip
 bool
 tests_color_convert_hsl_round_trip()
 {
-    std::size_t i = 0;
-    for (i = 0; i < cx_primary_count; ++i)
+    for (std::size_t i = 0; i < cx_primary_count; ++i)
     {
         D_CX_CHECK(cx_rgb_round_trip<DHsl>(cx_primaries(i)));
     }
@@ -328,8 +327,7 @@ tests_color_convert_hsv_round_trip
 bool
 tests_color_convert_hsv_round_trip()
 {
-    std::size_t i = 0;
-    for (i = 0; i < cx_primary_count; ++i)
+    for (std::size_t i = 0; i < cx_primary_count; ++i)
     {
         D_CX_CHECK(cx_rgb_round_trip<DHsv>(cx_primaries(i)));
     }
@@ -348,8 +346,7 @@ tests_color_convert_cmyk_round_trip
 bool
 tests_color_convert_cmyk_round_trip()
 {
-    std::size_t i = 0;
-    for (i = 0; i < cx_primary_count; ++i)
+    for (std::size_t i = 0; i < cx_primary_count; ++i)
     {
         D_CX_CHECK(cx_rgb_round_trip<DCmyk>(cx_primaries(i)));
     }
@@ -369,8 +366,7 @@ tests_color_convert_ycbcr_round_trip
 bool
 tests_color_convert_ycbcr_round_trip()
 {
-    std::size_t i = 0;
-    for (i = 0; i < cx_primary_count; ++i)
+    for (std::size_t i = 0; i < cx_primary_count; ++i)
     {
         D_CX_CHECK(cx_rgb_round_trip<DYcbcr>(cx_primaries(i)));
     }
@@ -388,8 +384,7 @@ tests_color_convert_xyz_round_trip
 bool
 tests_color_convert_xyz_round_trip()
 {
-    std::size_t i = 0;
-    for (i = 0; i < cx_primary_count; ++i)
+    for (std::size_t i = 0; i < cx_primary_count; ++i)
     {
         D_CX_CHECK(cx_rgb_round_trip<DCieXyz>(cx_primaries(i)));
     }

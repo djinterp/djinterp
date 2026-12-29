@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 // std
@@ -44,9 +44,7 @@ d_tests_man_datum(
     const char* _name
 )
 {
-    size_t i = 0u;
-
-    for (i = 0u; i < dj_tests_man_data_count; ++i)
+    for (size_t i = 0u; i < dj_tests_man_data_count; ++i)
     {
         if (strcmp(dj_tests_man_data[i].name,
                    _name) == 0)
@@ -214,35 +212,33 @@ d_tests_man_diags(
     size_t                         _capacity
 )
 {
-    size_t   used = 0u;
-    uint32_t i    = 0u;
+    size_t used = 0u;
 
     _out[0] = '\0';
 
-    for (i = 0u; i < _run->sink.count; ++i)
+    for (uint32_t i = 0u; i < _run->sink.count; ++i)
     {
-        const struct dj_parse_diagnostic* diag  = d_parse_diag_at(&_run->sink,
-                                                                  i);
-        const size_t                      room  = _capacity - used;
-        int                               wrote = 0;
+        const struct dj_parse_diagnostic* diag = d_parse_diag_at(&_run->sink,
+                                                                 i);
+        const size_t                      room = _capacity - used;
 
         if (diag == NULL)
         {
             continue;
         }
 
-        wrote = snprintf(_out + used,
-                         room,
-                         "%s%u:%u:%s",
-                         (used != 0u) ? " " : "",
-                         (unsigned)diag->span.line,
-                         (unsigned)diag->span.column,
-                         ( (diag->domain == D_PARSE_DIAG_DOMAIN_MAN) &&
-                           (diag->code <
-                            sizeof(dj_internal_names) /
-                            sizeof(dj_internal_names[0])) )
-                         ? dj_internal_names[diag->code]
-                         : "other");
+        int wrote = snprintf(_out + used,
+                             room,
+                             "%s%u:%u:%s",
+                             (used != 0u) ? " " : "",
+                             (unsigned)diag->span.line,
+                             (unsigned)diag->span.column,
+                             ( (diag->domain == D_PARSE_DIAG_DOMAIN_MAN) &&
+                               (diag->code <
+                                sizeof(dj_internal_names) /
+                                sizeof(dj_internal_names[0])) )
+                             ? dj_internal_names[diag->code]
+                             : "other");
 
         // the line is full
         if ( (wrote < 0) ||
@@ -337,14 +333,12 @@ d_tests_man_write(
     struct dj_tests_man_out*        _out
 )
 {
-    bool ok = false;
-
     _out->used = 0u;
     _out->full = false;
-    ok         = d_parse_man_write(_page,
-                                   _format,
-                                   d_internal_take,
-                                   _out);
+    bool ok = d_parse_man_write(_page,
+                                _format,
+                                d_internal_take,
+                                _out);
     _out->bytes[_out->used] = '\0';
 
     return ( (ok) &&
@@ -429,9 +423,7 @@ d_internal_hold(
     size_t                   _size
 )
 {
-    size_t i = 0u;
-
-    for (i = 0u; i < _size; ++i)
+    for (size_t i = 0u; i < _size; ++i)
     {
         const bool space = ( (_text[i] == ' ')   ||
                              (_text[i] == '\n')  ||
@@ -528,7 +520,6 @@ d_internal_node(
                                                                        &isize);
     char                                 head[64];  // filled before it is read
     uint32_t                             at    = 0u;
-    int                                  wrote = 0;
 
     // text, and a line's break, are held
     if (node->type == (uint8_t)D_PARSE_MAN_NODE_TEXT)
@@ -553,20 +544,21 @@ d_internal_node(
     // list's first number, its text, and its info but a literal's
     d_internal_flush(_dump,
                      false);
-    wrote = snprintf(head,
-                     sizeof(head),
-                     "%c%u.%x%s%u",
-                     (node->type < sizeof(dj_internal_letters) - 1u)
-                     ? dj_internal_letters[node->type]
-                     : '?',
-                     (unsigned)(dj_internal_classes[node->kind % 10u] - '0'),
-                     (unsigned)(node->flags &
-                                (uint16_t)~D_PARSE_MAN_FLAG_WRITTEN),
-                     ((node->flags & D_PARSE_MAN_FLAG_ORDERED) != 0u) ? "#"
-                                                                      : "",
-                     ((node->flags & D_PARSE_MAN_FLAG_ORDERED) != 0u)
-                     ? (unsigned)node->start
-                     : 0u);
+    int wrote =
+        snprintf(head,
+                 sizeof(head),
+                 "%c%u.%x%s%u",
+                 (node->type < sizeof(dj_internal_letters) - 1u)
+                 ? dj_internal_letters[node->type]
+                 : '?',
+                 (unsigned)(dj_internal_classes[node->kind % 10u] - '0'),
+                 (unsigned)(node->flags &
+                            (uint16_t)~D_PARSE_MAN_FLAG_WRITTEN),
+                 ((node->flags & D_PARSE_MAN_FLAG_ORDERED) != 0u) ? "#"
+                                                                  : "",
+                 ((node->flags & D_PARSE_MAN_FLAG_ORDERED) != 0u)
+                 ? (unsigned)node->start
+                 : 0u);
 
     if (wrote > 0)
     {

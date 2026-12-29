@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests_sift.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./heap_sort_tests.hpp"  // corresponding header
 // std
@@ -57,15 +57,13 @@ tests_heap_sort_index_arithmetic()
 bool
 tests_heap_sort_sift_down_leaf_exit()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> original;
+    verdict result;
 
     //   A root whose left child is off the end is a leaf: the loop breaks on
     // its first test and nothing moves.  This is the exit every sift
     // eventually takes on the way down.
-    data     = shape_descending(8);
-    original = data;
+    std::vector<int> data     = shape_descending(8);
+    std::vector<int> original = data;
 
     heap_sift_ints(data.begin(),
                    8,
@@ -170,7 +168,6 @@ tests_heap_sort_sift_down_already_satisfied()
 {
     verdict                  result;
     std::vector<int>         data;
-    std::vector<int>         original;
     std::vector<DKeyedValue> keyed;
 
     //   A root that already dominates both children takes the
@@ -184,7 +181,7 @@ tests_heap_sort_sift_down_already_satisfied()
     data.push_back(3);
     data.push_back(5);
     data.push_back(2);
-    original = data;
+    std::vector<int> original = data;
 
     heap_sift_ints(data.begin(),
                    7,
@@ -423,29 +420,27 @@ tests_heap_sort_larger_child_ties()
 bool
 tests_heap_sort_sift_down_matches_swapping_sift()
 {
-    verdict          result;
-    std::vector<int> moved;
-    std::vector<int> swapped;
+    verdict result;
 
     //   Every root of every battery input, sifted both ways from the same
     // start: the hole-moving sift must leave exactly the arrangement the
     // swapping one does.  Duplicates are where the two could differ, and the
     // battery's constant and few-unique shapes are full of them.
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         for (std::size_t shape_index = 0;
-             shape_index < battery_shape_count;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            moved = make_shape(shape_index,
-                               battery_size_at(size_index));
-            std::ptrdiff_t size = static_cast<std::ptrdiff_t>(moved.size());
+            std::vector<int> moved = make_shape(shape_index,
+                                                battery_size_at(size_index));
+            std::ptrdiff_t   size  = static_cast<std::ptrdiff_t>(moved.size());
 
             for (std::ptrdiff_t root = 0; root < size; ++root)
             {
-                swapped = moved;
+                std::vector<int> swapped = moved;
 
                 heap_sift_ints(moved.begin(),
                                size,

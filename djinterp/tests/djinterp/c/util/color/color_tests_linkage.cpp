@@ -11,13 +11,17 @@
 * path:      /tests/djinterp/c/util/color/color_tests_linkage.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/c/util/color/color.h"  // d_color_rgb_make
 
 
+/*
+d_tests_color_cpp_rgb_to_hsl
+  The conversion through the header as C++ reads it.
+*/
 struct dj_color_hsl
 d_tests_color_cpp_rgb_to_hsl(
     float _r,

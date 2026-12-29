@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_bundle_tests_bundle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./document_bundle_tests.hpp"  // corresponding header
 // djinterp
@@ -46,6 +46,8 @@ struct DTestsRecord
 class DTestsRecordingSink : public djinterp::DOutputSink
 {
 public:
+    // write_item
+    //   keeps the document's name and bytes.
     bool write_item(
         const std::string&         _name,
         const djinterp::byte_blob& _bytes
@@ -60,6 +62,8 @@ public:
         return true;
     }
 
+    // records
+    //   the writes so far, in order.
     const std::vector<DTestsRecord>& records() const
     {
         return m_records;

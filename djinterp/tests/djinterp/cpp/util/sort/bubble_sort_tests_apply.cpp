@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/bubble_sort_tests_apply.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./bubble_sort_tests.hpp"  // corresponding header
 // std
@@ -27,7 +27,6 @@ tests_bubble_sort_apply_degenerate_ranges()
     std::vector<int> single;
     std::vector<int> ordered_pair;
     std::vector<int> reversed_pair;
-    std::vector<int> populated;
 
     // an empty range takes the _first == _last early return
     bubble_apply_ints(empty.begin(),
@@ -57,7 +56,7 @@ tests_bubble_sort_apply_degenerate_ranges()
     result.check(reversed_pair[1] == 2);
 
     // an empty sub-range of a populated container must leave it untouched
-    populated = shape_descending(8);
+    std::vector<int> populated = shape_descending(8);
     bubble_apply_ints(populated.begin(),
                       populated.begin());
     result.check(ranges_equal(populated,
@@ -84,11 +83,10 @@ tests_bubble_sort_apply_ordering_battery()
 bool
 tests_bubble_sort_apply_early_exit()
 {
-    verdict          result;
-    std::vector<int> data;
+    verdict result;
 
     for (std::size_t size_index = 0;
-         size_index < battery_size_count;
+         size_index < BATTERY_SIZE_COUNT;
          ++size_index)
     {
         std::size_t length = battery_size_at(size_index);
@@ -101,8 +99,8 @@ tests_bubble_sort_apply_early_exit()
         //   already ascending: the first pass makes n-1 comparisons,
         // exchanges nothing and returns 0, which ends the driver.  Any larger
         // count means the adaptive early exit did not happen.
-        data = shape_ascending(length);
-        std::size_t comparisons = 0;
+        std::vector<int> data        = shape_ascending(length);
+        std::size_t      comparisons = 0;
 
         ::djinterp::internal::bubble_sort_apply(data.begin(),
                                                 data.end(),
@@ -187,8 +185,7 @@ tests_bubble_sort_apply_shrinking_boundary()
 bool
 tests_bubble_sort_apply_exchange_traffic()
 {
-    verdict          result;
-    std::vector<int> data;
+    verdict result;
 
     std::size_t length = 32;
 
@@ -199,8 +196,8 @@ tests_bubble_sort_apply_exchange_traffic()
     //
     //   Strictly descending input is the worst case: every one of the
     // n(n-1)/2 adjacent inversions is exchanged exactly once.
-    data = shape_descending(length);
-    std::size_t exchanges = 0;
+    std::vector<int> data      = shape_descending(length);
+    std::size_t      exchanges = 0;
 
     ::djinterp::internal::bubble_sort_apply(data.begin(),
                                             data.end(),

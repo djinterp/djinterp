@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_help.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 
@@ -30,15 +30,14 @@ d_internal_refused(
 )
 {
     static struct dj_tests_man_run run;
-    bool                           ok = false;
 
     d_tests_man_make(&run,
                      _description,
                      NULL,
                      D_PARSE_MAN_SPANS_FORMS);
-    ok = ( (!run.read) &&
-           (d_tests_man_diags_are(&run,
-                                  _diags)) );
+    bool ok = ( (!run.read) &&
+                (d_tests_man_diags_are(&run,
+                                       _diags)) );
     d_tests_man_close(&run);
 
     return ok;

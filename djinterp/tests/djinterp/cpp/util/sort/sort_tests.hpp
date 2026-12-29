@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -97,7 +97,8 @@ tests_sort_facade_comparator_algebra_end_to_end();
 // sort_surface_block
 //   provider: the "surface" block of sort_spec.
 inline
-dt::DBlockSpec sort_surface_block()
+dt::DBlockSpec
+sort_surface_block()
 {
     return dt::DBlockSpec
     {
@@ -126,7 +127,8 @@ dt::DBlockSpec sort_surface_block()
 // sort_integration_block
 //   provider: the "integration" block of sort_spec.
 inline
-dt::DBlockSpec sort_integration_block()
+dt::DBlockSpec
+sort_integration_block()
 {
     return dt::DBlockSpec
     {
@@ -156,7 +158,8 @@ dt::DBlockSpec sort_integration_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_tests_runner.cpp.
 inline
-dt::DModuleSpec sort_spec()
+dt::DModuleSpec
+sort_spec()
 {
     return dt::DModuleSpec
     {

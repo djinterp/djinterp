@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_hsl_tests_clamping.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_hsl_tests.hpp"  // corresponding header
 // std
@@ -234,8 +234,7 @@ tests_color_hsl_clamp_is_idempotent()
         DHsl(),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const DHsl once = probes[i].clamp();
         const DHsl twice = once.clamp();
@@ -275,8 +274,7 @@ tests_color_hsl_clamp_result_is_valid()
              channel_t(0)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         D_CL_CHECK(probes[i].clamp().is_valid());
     }
@@ -346,12 +344,12 @@ tests_color_hsl_clamp_is_constexpr()
                          channel_t(-1));
     D_CONSTEXPR DHsl c = raw.clamp();
 
-    static_assert(c.s == channel_t(1),
-                  "clamp high arm must be constexpr");
-    static_assert(c.l == channel_t(0),
-                  "clamp low arm must be constexpr");
-    static_assert(c.h < channel_t(360),
-                  "hue wrap must be constexpr");
+    D_STATIC_ASSERT(c.s == channel_t(1),
+                    "clamp high arm must be constexpr");
+    D_STATIC_ASSERT(c.l == channel_t(0),
+                    "clamp low arm must be constexpr");
+    D_STATIC_ASSERT(c.h < channel_t(360),
+                    "hue wrap must be constexpr");
 
     D_CL_CHECK(c.s == channel_t(1));
     D_CL_CHECK(c.l == channel_t(0));
@@ -391,8 +389,7 @@ tests_color_hsl_clamp_agrees_with_kernel()
              -cl_inf()),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const dj_color_hsl pod       = probes[i];
         const dj_color_hsl from_kern = d_color_hsl_clamp(pod);

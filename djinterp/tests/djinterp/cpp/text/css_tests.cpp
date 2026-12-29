@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/text/css_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./css_tests.hpp"  // corresponding header
 
@@ -25,7 +25,7 @@ d_tests_css_all(
     dj_test_suite* _suite
 )
 {
-    static const char* const below17 = "below C++17, the CSS headers' floor";
+    static const char* const BELOW17 = "below C++17, the CSS headers' floor";
 
     d_tests_text_bind(_suite);
 
@@ -42,25 +42,25 @@ d_tests_css_all(
         "rules",
         "each rule kind's categories, and the predicates over them",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_rules),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "at-rules",
         "every at-rule's keyword both ways, in any case, and its rule kind",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_at_rules),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "names",
         "custom properties, the name constants, and backend detection",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_names),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "font values",
         "a font's size in its own unit, alone and in the font shorthand",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_font_values),
-        below17);
+        BELOW17);
 
     (void)d_test_suite_block(_suite,
                              "css/css_template.hpp");
@@ -70,35 +70,35 @@ d_tests_css_all(
         "rules and declarations added, found, replaced and removed; nested "
         "rules; the facades read back",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_sheet_build),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "render",
         "formatted, minified and SCSS output; !important; nesting; "
         "comments that can't end early",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_sheet_render),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "at-rules",
         "statements, blocks, descriptors, keyframes and unknown at-rules "
         "with blocks",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_sheet_at_rules),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "factories",
         "each factory returns a handle owning what it names; an unadopted "
         "one frees it",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_detached_factories),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "adopt",
         "adopt takes a handle only, its module's or CSS's, and refuses an "
         "empty parent or handle, or a cycle",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_detached_adopt),
-        below17);
+        BELOW17);
 
     (void)d_test_suite_block(_suite,
                              "css/css_printer.hpp");
@@ -108,7 +108,7 @@ d_tests_css_all(
         "the printer's sink, the string and stream helpers, and a file, in "
         "each render mode",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_printer),
-        below17);
+        BELOW17);
 
     (void)d_test_suite_block(_suite,
                              "beside the parser");
@@ -118,7 +118,7 @@ d_tests_css_all(
         "the template's facades and the parser's records in one unit, each "
         "name its own header's",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_beside_parser),
-        below17);
+        BELOW17);
 
     d_tests_text_bind(NULL);
 

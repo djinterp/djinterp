@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -162,13 +162,11 @@ cr_rgba_same(
 // rejected rather than merely THAT it is.
 template<typename T,
          typename = void>
-struct cr_has_model_tag
-    : std::false_type
+struct cr_has_model_tag : std::false_type
 {};
 
 template<typename T>
-struct cr_has_model_tag<T, void_t<typename T::model_tag> >
-    : std::true_type
+struct cr_has_model_tag<T, void_t<typename T::model_tag> > : std::true_type
 {};
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -321,7 +319,8 @@ tests_color_rgba_lerp_returns_rgba();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::DModuleSpec color_rgb_spec()
+dt::DModuleSpec
+color_rgb_spec()
 {
     return dt::DModuleSpec{
         "color_rgb",
@@ -364,7 +363,8 @@ dt::DModuleSpec color_rgb_spec()
                     { "tests_color_rgba_parameterized_stores_channels_verbatim",
                       "the DRgba channel constructor stores all four arguments "
                       "unchanged and in order",
-                      &tests_color_rgba_parameterized_stores_channels_verbatim },
+                      &tests_color_rgba_parameterized_stores_channels_verbatim
+                    },
                     { "tests_color_rgba_from_rgb_and_alpha",
                       "the composing constructor takes a DRgb and an alpha "
                       "and copies the three colour channels across intact",
@@ -462,7 +462,8 @@ dt::DModuleSpec color_rgb_spec()
                     { "tests_color_rgb_detection_sees_through_cv_and_reference",
                       "is_color_model<DRgb> holds through const, volatile, "
                       "lvalue-reference and rvalue-reference qualification",
-                      &tests_color_rgb_detection_sees_through_cv_and_reference },
+                      &tests_color_rgb_detection_sees_through_cv_and_reference
+                    },
                     { "tests_color_rgb_channel_type_is_the_common_scalar",
                       "DRgb::value_type is the same channel_t the rest of the "
                       "color subframework uses, so channels interoperate "

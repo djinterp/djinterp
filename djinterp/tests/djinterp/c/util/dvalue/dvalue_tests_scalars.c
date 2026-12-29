@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests_scalars.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./dvalue_tests.h"  // corresponding header
 
@@ -67,23 +67,21 @@ d_tests_dvalue_refuses(
     size_t      _length
 )
 {
-    size_t      length = 0u;
-    const char* kept   = NULL;
-    bool        ok     = false;
+    size_t length = 0u;
 
     struct dj_value value;  // filled before it is read
     d_value_init(&value);
-    ok = d_value_set_text(&value,
-                          "kept",
-                          4u);
+    bool ok = d_value_set_text(&value,
+                               "kept",
+                               4u);
 
     if (ok)
     {
         ok   = !d_value_set_text(&value,
                                  _text,
                                  _length);
-        kept = d_value_text(&value,
-                            &length);
+        const char* kept = d_value_text(&value,
+                                        &length);
         ok   = ( (ok)            &&
                  (kept != NULL)  &&
                  (length == 4u)  &&
@@ -170,7 +168,6 @@ d_tests_dvalue_numbers(void)
 {
     bool    truth = false;
     int64_t whole = 0;
-    double  real  = 0.0;
 
     struct dj_value value;  // filled before it is read
     d_value_init(&value);
@@ -195,7 +192,7 @@ d_tests_dvalue_numbers(void)
                                         &whole)) &&
                    (whole == INT64_MAX) );
 
-    real = 9.5;
+    double real = 9.5;
     D_TEST_EXPECT(!d_value_get_real(&value,
                                     &real));
     D_TEST_EXPECT(real == 9.5);
@@ -235,8 +232,7 @@ bool
 d_tests_dvalue_text(void)
 {
     static const char mixed[] = "a\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80\0z";
-    size_t            length  = 99u;
-    const char*       text    = NULL;
+    size_t            length = 99u;
 
     struct dj_value value;  // filled before it is read
     d_value_init(&value);
@@ -245,8 +241,8 @@ d_tests_dvalue_text(void)
                                     mixed,
                                     sizeof(mixed) - 1u));
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_TEXT);
-    text = d_value_text(&value,
-                        &length);
+    const char* text = d_value_text(&value,
+                                    &length);
     D_TEST_EXPECT( (text != NULL)                  &&
                    (length == sizeof(mixed) - 1u)  &&
                    (memcmp(text,
@@ -364,7 +360,6 @@ d_tests_dvalue_bytes(void)
 {
     static const uint8_t raw[]  = { 0xffu, 0x00u, 0xc0u, 0x80u };
     size_t               length = 99u;
-    const uint8_t*       bytes  = NULL;
 
     struct dj_value value;  // filled before it is read
     d_value_init(&value);
@@ -373,8 +368,8 @@ d_tests_dvalue_bytes(void)
                                      raw,
                                      sizeof(raw)));
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_BYTES);
-    bytes = d_value_bytes(&value,
-                          &length);
+    const uint8_t* bytes = d_value_bytes(&value,
+                                         &length);
     D_TEST_EXPECT( (bytes != NULL)          &&
                    (length == sizeof(raw))  &&
                    (memcmp(bytes,
@@ -423,15 +418,14 @@ d_tests_dvalue_extern(void)
     struct dj_value_extern bare   = { name, NULL, NULL };
     struct dj_value_extern empty  = { NULL, NULL, d_tests_dvalue_host_text };
     size_t                 length = 0u;
-    const char*            text   = NULL;
 
     struct dj_value value;  // filled before it is read
     d_value_init(&value);
 
     d_value_set_extern(&value,
                        &host);
-    text = d_value_text(&value,
-                        &length);
+    const char* text = d_value_text(&value,
+                                    &length);
     D_TEST_EXPECT( (text == name) &&
                    (length == 4u) );
 

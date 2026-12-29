@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/less_tests_sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./less_tests.hpp"  // corresponding header
 // std
@@ -31,9 +31,9 @@
 typedef djinterp::less::DLessStylesheet<djinterp::less::DLessDefaultBackend>
     less_sheet;
 
-static_assert(( (djinterp::less::is_less_mixin_selector(".m()")) &&
-                (!djinterp::less::is_less_mixin_selector(".plain")) ),
-              "a mixin selector has a parameter list");
+D_STATIC_ASSERT(( (djinterp::less::is_less_mixin_selector(".m()")) &&
+                  (!djinterp::less::is_less_mixin_selector(".plain")) ),
+                "a mixin selector has a parameter list");
 
 /*
 d_tests_less_runtime

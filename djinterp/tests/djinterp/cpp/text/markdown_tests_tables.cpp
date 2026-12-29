@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests_tables.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./markdown_tests.hpp"  // corresponding header
 // std
@@ -77,6 +77,7 @@ d_tests_markdown_table(
     {
         body->add_block(d_tests_markdown_row(_rows[i]));
     }
+
     table->add_block(std::move(header));
     table->add_block(std::move(body));
 

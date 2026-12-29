@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/output/output_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./output_stream_tests.hpp"  // corresponding header
 // std
@@ -45,6 +45,8 @@
         #include <format>  // std::format_to
 
         #if defined(__cpp_lib_format)
+            // D_TESTS_OUTPUT_HAS_FORMAT
+            //   constant: the library has std::format_to.
             #define D_TESTS_OUTPUT_HAS_FORMAT 1
         #endif
     #endif
@@ -199,6 +201,8 @@ group_std_string()
 class failing_buffer : public std::streambuf
 {
 protected:
+    // overflow
+    //   refuses the byte.
     virtual
     int_type overflow(
         int_type _c

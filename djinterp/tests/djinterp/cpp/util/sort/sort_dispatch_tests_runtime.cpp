@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_runtime.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./sort_dispatch_tests.hpp"  // corresponding header
 // std
@@ -23,9 +23,7 @@ NS_TESTING
 bool
 tests_sort_dispatch_runtime_every_case()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> expected;
+    verdict result;
 
     const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
                                       DSortAlgorithm::selection,
@@ -37,14 +35,14 @@ tests_sort_dispatch_runtime_every_case()
     //   One case of the switch per enumerator, all six visited.  The input
     // is long enough that quicksort passes its insertion-sort threshold, so
     // no case is quietly answered by the same code as another.
-    expected = shape_random(64);
+    std::vector<int> expected = shape_random(64);
     std::stable_sort(expected.begin(),
                      expected.end(),
                      std::less<int>());
 
     for (std::size_t i = 0; i < 6; ++i)
     {
-        data = shape_random(64);
+        std::vector<int> data = shape_random(64);
 
         ::djinterp::internal::dispatch_runtime(every[i],
                                                data.begin(),
@@ -63,7 +61,7 @@ tests_sort_dispatch_runtime_every_case()
 
     for (std::size_t i = 0; i < 6; ++i)
     {
-        data = shape_random(64);
+        std::vector<int> data = shape_random(64);
 
         ::djinterp::internal::dispatch_runtime(every[i],
                                                data.begin(),
@@ -80,18 +78,16 @@ tests_sort_dispatch_runtime_every_case()
 bool
 tests_sort_dispatch_runtime_unrecognised_is_noop()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::vector<int> original;
+    verdict result;
 
     //   The switch has no default label, so an enumerator outside the six
     // falls through and the range is left exactly as it was.  The header
     // documents this as a no-op; "no-op" is checked strictly - not merely
     // "still a permutation", but byte-for-byte unchanged, with the
     // comparator never consulted.
-    data     = shape_random(64);
-    original = data;
-    std::size_t comparisons = 0;
+    std::vector<int> data        = shape_random(64);
+    std::vector<int> original    = data;
+    std::size_t      comparisons = 0;
 
     ::djinterp::internal::dispatch_runtime(unrecognised_algorithm(),
                                            data.begin(),

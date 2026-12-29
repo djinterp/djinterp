@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 
@@ -116,10 +116,9 @@ d_internal_lines(
                                                 ' ',
                                                 size);
         size_t       wide = 0u;
-        size_t       i    = 0u;
 
         // its columns, a character a column
-        for (i = 0u; i < size; ++i)
+        for (size_t i = 0u; i < size; ++i)
         {
             wide += ( ((unsigned char)at[i] & 0xC0u) != 0x80u ) ? 1u : 0u;
         }
@@ -313,7 +312,6 @@ d_tests_man_write_lines(void)
         d_tests_man_datum("djinterp.prose.txt");
     const struct dj_tests_man_datum* hand  =
         d_tests_man_datum("pages/hand.1.txt");
-    int                              form  = 0;
 
     D_TEST_REQUIRE( (prose != NULL) &&
                     (hand != NULL) );
@@ -321,7 +319,7 @@ d_tests_man_write_lines(void)
                          (const char*)prose->bytes,
                          D_INTERNAL_BOTH);
 
-    for (form = (int)D_PARSE_MAN_FORMAT_MDOC;
+    for (int form = (int)D_PARSE_MAN_FORMAT_MDOC;
          form <= (int)D_PARSE_MAN_FORMAT_WIKI;
          ++form)
     {
@@ -336,7 +334,7 @@ d_tests_man_write_lines(void)
     d_tests_man_mdoc(&run,
                      (const char*)hand->bytes);
 
-    for (form = (int)D_PARSE_MAN_FORMAT_MAN;
+    for (int form = (int)D_PARSE_MAN_FORMAT_MAN;
          form <= (int)D_PARSE_MAN_FORMAT_WIKI;
          ++form)
     {

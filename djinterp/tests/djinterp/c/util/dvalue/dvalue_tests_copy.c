@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_tests_copy.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./dvalue_tests.h"  // corresponding header
 
@@ -156,24 +156,22 @@ d_tests_dvalue_numeric(
     int64_t whole = 0;
     bool    p     = false;
     bool    q     = false;
-    bool    a_num = false;
-    bool    b_num = false;
 
     if (_context)
     {
         ++*(size_t*)_context;
     }
 
-    a_num = ( (d_value_get_real(_a,
-                                &x)) ||
-              ( (d_value_get_integer(_a,
-                                     &whole)) &&
-                ((x = (double)whole), true) ) );
-    b_num = ( (d_value_get_real(_b,
-                                &y)) ||
-              ( (d_value_get_integer(_b,
-                                     &whole)) &&
-                ((y = (double)whole), true) ) );
+    bool a_num = ( (d_value_get_real(_a,
+                                     &x)) ||
+                   ( (d_value_get_integer(_a,
+                                          &whole)) &&
+                     ((x = (double)whole), true) ) );
+    bool b_num = ( (d_value_get_real(_b,
+                                     &y)) ||
+                   ( (d_value_get_integer(_b,
+                                          &whole)) &&
+                     ((y = (double)whole), true) ) );
 
     if ( (a_num) &&
          (b_num) )
@@ -248,10 +246,9 @@ d_tests_dvalue_copy
 bool
 d_tests_dvalue_copy(void)
 {
-    struct dj_value*       tags   = NULL;
     char                   node[] = "node";
-    struct dj_value_extern host   = { node, NULL, NULL };
-    int64_t                whole  = 0;
+    struct dj_value_extern host  = { node, NULL, NULL };
+    int64_t                whole = 0;
 
     struct dj_value source;  // filled before it is read
     d_value_init(&source);
@@ -268,9 +265,9 @@ d_tests_dvalue_copy(void)
                                 &source));
     D_TEST_EXPECT(d_value_table_count(&copy) == 3u);
 
-    tags = d_value_table_find(&copy,
-                              "tags",
-                              4u);
+    struct dj_value* tags = d_value_table_find(&copy,
+                                               "tags",
+                                               4u);
     D_TEST_REQUIRE(tags != NULL);
     d_value_set_integer(d_value_list_at(tags,
                                         0u),
@@ -315,8 +312,6 @@ d_tests_dvalue_copy_self
 bool
 d_tests_dvalue_copy_self(void)
 {
-    struct dj_value* meta = NULL;
-
     struct dj_value record;  // filled before it is read
     d_value_init(&record);
     struct dj_value before;  // filled before it is read
@@ -330,9 +325,9 @@ d_tests_dvalue_copy_self(void)
     D_TEST_EXPECT(d_value_equal(&record,
                                 &before));
 
-    meta = d_value_table_find(&record,
-                              "meta",
-                              4u);
+    struct dj_value* meta = d_value_table_find(&record,
+                                               "meta",
+                                               4u);
     D_TEST_REQUIRE(meta != NULL);
     D_TEST_REQUIRE(d_value_copy(meta,
                                 &record));
@@ -420,8 +415,6 @@ d_tests_dvalue_deep
 bool
 d_tests_dvalue_deep(void)
 {
-    struct dj_value* at = NULL;
-
     struct dj_value a;  // filled before it is read
     d_value_init(&a);
     struct dj_value b;  // filled before it is read
@@ -458,7 +451,7 @@ d_tests_dvalue_deep(void)
     d_value_clear(&b);
 
     // tables, each holding the next under "k"
-    at = &a;
+    struct dj_value* at = &a;
 
     for (size_t i = 0u;
          ( (at) &&
