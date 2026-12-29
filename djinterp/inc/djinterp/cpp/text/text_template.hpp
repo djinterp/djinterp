@@ -181,7 +181,7 @@ public:
         : m_format(static_cast<string_type&&>(_format)),
           m_segments()
     {
-        scan();
+        m_scan();
     }
 
     /**
@@ -198,7 +198,7 @@ public:
                    _format.size()),
           m_segments()
     {
-        scan();
+        m_scan();
     }
 
     /**
@@ -213,7 +213,7 @@ public:
         : m_format(_format ? string_type(_format) : string_type()),
           m_segments()
     {
-        scan();
+        m_scan();
     }
 
     /**
@@ -351,7 +351,7 @@ private:
      * @return true if it is.
      */
     static
-    bool is_space(
+    bool m_is_space(
         Type _c
     )
     {
@@ -369,7 +369,7 @@ private:
      * @param[in] _from  its first offset.
      * @param[in] _to    the offset one past its last.
      */
-    void push_literal(
+    void m_push_literal(
         size_type _from,
         size_type _to
     )
@@ -397,13 +397,13 @@ private:
     )
     {
         while ( (_from < _to) &&
-                (is_space(m_format[_from])) )
+                (m_is_space(m_format[_from])) )
         {
             ++_from;
         }
 
         while ( (_to > _from) &&
-                (is_space(m_format[_to - 1])) )
+                (m_is_space(m_format[_to - 1])) )
         {
             --_to;
         }
@@ -419,7 +419,7 @@ private:
      * @brief Splits the format into segments in one pass, as the dialect notes
      *        above say.
      */
-    void scan()
+    void m_scan()
     {
         const Type      k_open  = static_cast<Type>('{');
         const Type      k_close = static_cast<Type>('}');
@@ -439,8 +439,8 @@ private:
                  ((i + 1) < n)       &&
                  (p[i + 1] == c) )
             {
-                push_literal(lit_start,
-                             i);
+                m_push_literal(lit_start,
+                               i);
                 m_segments.push_back(segment(i,
                                              1,
                                              false));
@@ -463,8 +463,8 @@ private:
                 // the key, between the braces
                 if (j < n)
                 {
-                    push_literal(lit_start,
-                                 i);
+                    m_push_literal(lit_start,
+                                   i);
                     m_push_key(i + 1,
                                j);
                     i         = j + 1;
@@ -477,8 +477,8 @@ private:
             ++i;
         }
 
-        push_literal(lit_start,
-                     n);
+        m_push_literal(lit_start,
+                       n);
 
         return;
     }
@@ -622,7 +622,7 @@ public:
     {
         string_type _out;
         _out.reserve(m_parser.literal_size()
-                     + (m_parser.key_count() * k_value_reserve));
+                     + (m_parser.key_count() * m_value_reserve));
         render_to(_out,
                   static_cast<Lookup&&>(_lookup));
 
@@ -744,9 +744,9 @@ public:
     }
 
 private:
-    // k_value_reserve
+    // m_value_reserve
     //   constant: per-placeholder byte estimate used to size the output buffer.
-    static const size_type k_value_reserve = 16;
+    static D_CONSTEXPR_VAR size_type m_value_reserve = 16;
 
     /**
      * @brief Makes a lookup that scans inline bindings in order; a missing key

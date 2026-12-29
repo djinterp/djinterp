@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cross_ref.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP
@@ -194,7 +194,7 @@ public:
 private:
 
     D_STATIC
-    re_std::uint64_t make_reverse_key(
+    re_std::uint64_t m_make_reverse_key(
         DDomainId _domain,
         DNodeId   _id
     );

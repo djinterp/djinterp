@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -792,9 +792,9 @@ public:
         const DPdfPaint& _paint
     ) D_OVERRIDE
     {
-        forward_draw_path(_path,
-                          _paint,
-                          internal::adapter_has_draw_path<Backend>());
+        m_forward_draw_path(_path,
+                            _paint,
+                            internal::adapter_has_draw_path<Backend>());
 
         return;
     }
@@ -805,7 +805,7 @@ public:
      */
     void save_state() D_OVERRIDE
     {
-        forward_save_state(
+        m_forward_save_state(
             internal::adapter_has_save_state<Backend>());
 
         return;
@@ -817,7 +817,7 @@ public:
      */
     void restore_state() D_OVERRIDE
     {
-        forward_restore_state(
+        m_forward_restore_state(
             internal::adapter_has_restore_state<Backend>());
 
         return;
@@ -835,9 +835,9 @@ public:
         const DPdfRect&  _dest
     ) D_OVERRIDE
     {
-        forward_draw_image(_image,
-                           _dest,
-                           internal::adapter_has_draw_image<Backend>());
+        m_forward_draw_image(_image,
+                             _dest,
+                             internal::adapter_has_draw_image<Backend>());
 
         return;
     }
@@ -887,7 +887,7 @@ private:
      * @param[in] _path   the path.
      * @param[in] _paint  the paint.
      */
-    void forward_draw_path(
+    void m_forward_draw_path(
         const DPdfPath&  _path,
         const DPdfPaint& _paint,
         std::true_type
@@ -906,7 +906,7 @@ private:
      * @param[in] _path   the path.
      * @param[in] _paint  the paint.
      */
-    void forward_draw_path(
+    void m_forward_draw_path(
         const DPdfPath&  _path,
         const DPdfPaint& _paint,
         std::false_type
@@ -922,7 +922,7 @@ private:
      * @brief Pushes the graphics state through the wrapped backend, which has
      *        save_state().
      */
-    void forward_save_state(
+    void m_forward_save_state(
         std::true_type
     )
     {
@@ -935,7 +935,7 @@ private:
      * @brief Does nothing, as DPdfBackend's default does, for a wrapped backend
      *        without save_state().
      */
-    void forward_save_state(
+    void m_forward_save_state(
         std::false_type
     )
     {
@@ -948,7 +948,7 @@ private:
      * @brief Pops the graphics state through the wrapped backend, which has
      *        restore_state().
      */
-    void forward_restore_state(
+    void m_forward_restore_state(
         std::true_type
     )
     {
@@ -961,7 +961,7 @@ private:
      * @brief Does nothing, as DPdfBackend's default does, for a wrapped backend
      *        without restore_state().
      */
-    void forward_restore_state(
+    void m_forward_restore_state(
         std::false_type
     )
     {
@@ -977,7 +977,7 @@ private:
      * @param[in] _image  the image.
      * @param[in] _dest   the rectangle, in user space.
      */
-    void forward_draw_image(
+    void m_forward_draw_image(
         const DPdfImage& _image,
         const DPdfRect&  _dest,
         std::true_type
@@ -996,7 +996,7 @@ private:
      * @param[in] _image  the image, unused.
      * @param[in] _dest   the rectangle, unused.
      */
-    void forward_draw_image(
+    void m_forward_draw_image(
         const DPdfImage& _image,
         const DPdfRect&  _dest,
         std::false_type

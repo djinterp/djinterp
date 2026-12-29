@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -170,7 +170,7 @@ public:
         : m_columns(),
           m_rows(),
           m_caption(),
-          m_caption_level(k_default_caption_level),
+          m_caption_level(m_default_caption_level),
           m_attrs()
     {}
 
@@ -179,7 +179,7 @@ public:
     // empty caption emits nothing.  Returns *this for fluent assembly.
     DDocumentTable& set_caption(
         std::string _caption,
-        size_type   _level = k_default_caption_level
+        size_type   _level = m_default_caption_level
     )
     {
         m_caption       = static_cast<std::string&&>(_caption);
@@ -328,8 +328,8 @@ public:
         std::vector<DDocAttributes> _col_attrs;
         std::vector<DDocAttributes> _cell_attrs;
 
-        build_column_attrs(_col_attrs,
-                           _cell_attrs);
+        m_build_column_attrs(_col_attrs,
+                             _cell_attrs);
 
         _renderer.begin_table(m_attrs);
 
@@ -383,12 +383,12 @@ public:
     }
 
 private:
-    // build_column_attrs
+    // m_build_column_attrs
     //   fold each column's typed hints into two DDocAttributes vectors: the
     // per-column bag handed to table_column (alignment + width + style + the
     // column's `extra`), and the per-column cell bag handed to each cell (its
     // style alone).  Built once per render, not per cell.
-    void build_column_attrs(
+    void m_build_column_attrs(
         std::vector<DDocAttributes>& _col_attrs,
         std::vector<DDocAttributes>& _cell_attrs
     ) const
@@ -440,9 +440,9 @@ private:
         return;
     }
 
-    // k_default_caption_level
+    // m_default_caption_level
     //   the heading level a caption is emitted at when none is given.
-    static D_CONSTEXPR_VAR size_type k_default_caption_level = size_type(3);
+    static D_CONSTEXPR_VAR size_type m_default_caption_level = size_type(3);
 
     // storage
 

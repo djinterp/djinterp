@@ -860,9 +860,9 @@ public:
 
         if (m_doc.root)
         {
-            write_node_recursive(out,
-                                 *m_doc.root,
-                                 0);
+            m_write_node_recursive(out,
+                                   *m_doc.root,
+                                   0);
         }
 
         return out;
@@ -897,7 +897,7 @@ private:
      * @param[in]     _depth  its depth.
      */
     static
-    void write_node_recursive(
+    void m_write_node_recursive(
         DXmlString&      _out,
         const node_type& _n,
         int              _depth
@@ -948,9 +948,9 @@ private:
 
             for (const std::unique_ptr<node_type>& c : _n.children)
             {
-                write_node_recursive(_out,
-                                     *c,
-                                     _depth + 1);
+                m_write_node_recursive(_out,
+                                       *c,
+                                       _depth + 1);
             }
 
             for (int i = 0; i < _depth; ++i)

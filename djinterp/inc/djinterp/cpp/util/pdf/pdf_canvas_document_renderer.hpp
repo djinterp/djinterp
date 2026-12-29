@@ -281,8 +281,8 @@ public:
              (attr_has(_attrs,
                        doc_attr_background)) )
         {
-            flow_block(_text,
-                       _attrs);
+            m_flow_block(_text,
+                         _attrs);
 
             return;
         }
@@ -304,8 +304,8 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        flow_block(_text,
-                   _attrs);
+        m_flow_block(_text,
+                     _attrs);
 
         return;
     }
@@ -323,8 +323,8 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        flow_block(_key + ": " + _value,
-                   _attrs);
+        m_flow_block(_key + ": " + _value,
+                     _attrs);
 
         return;
     }
@@ -339,7 +339,7 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        const DCanvasStyle _style = resolve(_attrs);
+        const DCanvasStyle _style = m_resolve(_attrs);
 
         m_canvas->rule(1.0,
                        _style.color);
@@ -408,7 +408,7 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        DCanvasStyle _style = resolve(_attrs);
+        DCanvasStyle _style = m_resolve(_attrs);
         std::string  _line;
 
         // nesting indents; the canvas takes indent in points
@@ -463,7 +463,7 @@ public:
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
-        clear_table();
+        m_clear_table();
 
         return;
     }
@@ -551,7 +551,7 @@ public:
         // an empty table draws nothing
         if (m_grid.empty())
         {
-            clear_table();
+            m_clear_table();
 
             return;
         }
@@ -564,18 +564,18 @@ public:
         // the per-cell overrides: the canvas asks (row, col) as it paints, and
         // this answers from the hint bags buffered alongside the text.  The
         // call happens inside table() below, so capturing `this` is safe -
-        // clear_table only runs after it returns.
+        // m_clear_table only runs after it returns.
         _opts.cells =
             [this](std::size_t _r, std::size_t _c) -> DCellFormat
             {
-                return cell_format_for(_r,
-                                       _c);
+                return m_cell_format_for(_r,
+                                         _c);
             };
 
         m_canvas->table(m_grid,
                         _opts);
 
-        clear_table();
+        m_clear_table();
 
         return;
     }
@@ -660,8 +660,8 @@ protected:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        flow_block(_text,
-                   _attrs);
+        m_flow_block(_text,
+                     _attrs);
 
         return;
     }
@@ -677,12 +677,12 @@ private:
      * @param[in] _text   the text.
      * @param[in] _attrs  the block's hints.
      */
-    void flow_block(
+    void m_flow_block(
         const std::string&    _text,
         const DDocAttributes& _attrs
     )
     {
-        const DCanvasStyle _style = resolve(_attrs);
+        const DCanvasStyle _style = m_resolve(_attrs);
         const std::string  _bg    = attr_or(_attrs,
                                             doc_attr_background,
                                             std::string());
@@ -698,8 +698,8 @@ private:
 
         DPdfColor _fill = DPdfColor::white();
 
-        parse_hex_color(_bg,
-                        _fill);
+        m_parse_hex_color(_bg,
+                          _fill);
 
         m_canvas->band(_text,
                        _fill,
@@ -719,7 +719,7 @@ private:
      * @return the style.
      */
     D_NODISCARD
-    DCanvasStyle resolve(
+    DCanvasStyle m_resolve(
         const DDocAttributes& _attrs
     ) const
     {
@@ -764,12 +764,12 @@ private:
 
         if (!_color.empty())
         {
-            parse_hex_color(_color,
-                            _style.color);
+            m_parse_hex_color(_color,
+                              _style.color);
         }
 
-        _style.font.family = resolve_family(_attrs,
-                                            _style.font.family);
+        _style.font.family = m_resolve_family(_attrs,
+                                              _style.font.family);
 
         return _style;
     }
@@ -786,7 +786,7 @@ private:
      * @return the face.
      */
     D_NODISCARD static
-    DPdfBaseFont resolve_family(
+    DPdfBaseFont m_resolve_family(
         const DDocAttributes& _attrs,
         DPdfBaseFont          _base
     )
@@ -801,8 +801,8 @@ private:
                                             doc_attr_italic,
                                             false);
 
-        bool _mono  = is_courier(_base);
-        bool _serif = is_times(_base);
+        bool _mono  = m_is_courier(_base);
+        bool _serif = m_is_times(_base);
 
         // a font hint names a FAMILY; the exact face comes from the flags
         if (!_font.empty())
@@ -892,7 +892,7 @@ private:
      * @return true if it is.
      */
     D_NODISCARD static
-    bool is_courier(
+    bool m_is_courier(
         DPdfBaseFont _f
     ) D_NOEXCEPT
     {
@@ -909,7 +909,7 @@ private:
      * @return true if it is.
      */
     D_NODISCARD static
-    bool is_times(
+    bool m_is_times(
         DPdfBaseFont _f
     ) D_NOEXCEPT
     {
@@ -927,7 +927,7 @@ private:
      * @param[in,out] _out   the colour; unchanged unless the text is "#RRGGBB".
      */
     static
-    void parse_hex_color(
+    void m_parse_hex_color(
         const std::string& _text,
         DPdfColor&         _out
     )
@@ -939,12 +939,12 @@ private:
             return;
         }
 
-        const int _r = hex_byte(_text[1],
-                                _text[2]);
-        const int _g = hex_byte(_text[3],
-                                _text[4]);
-        const int _b = hex_byte(_text[5],
-                                _text[6]);
+        const int _r = m_hex_byte(_text[1],
+                                  _text[2]);
+        const int _g = m_hex_byte(_text[3],
+                                  _text[4]);
+        const int _b = m_hex_byte(_text[5],
+                                  _text[6]);
 
         // a malformed digit pair leaves the base colour alone
         if ( (_r < 0)  ||
@@ -969,13 +969,13 @@ private:
      * @return the byte, 0 to 255, or -1 if either is not a hexadecimal digit.
      */
     D_NODISCARD static
-    int hex_byte(
+    int m_hex_byte(
         char _hi,
         char _lo
     ) D_NOEXCEPT
     {
-        const int _h = hex_digit(_hi);
-        const int _l = hex_digit(_lo);
+        const int _h = m_hex_digit(_hi);
+        const int _l = m_hex_digit(_lo);
 
         if ( (_h < 0) ||
              (_l < 0) )
@@ -993,7 +993,7 @@ private:
      * @return its value, 0 to 15, or -1 if it is not one.
      */
     D_NODISCARD static
-    int hex_digit(
+    int m_hex_digit(
         char _c
     ) D_NOEXCEPT
     {
@@ -1031,7 +1031,7 @@ private:
      * @return the format.
      */
     D_NODISCARD
-    DCellFormat cell_format_for(
+    DCellFormat m_cell_format_for(
         std::size_t _r,
         std::size_t _c
     ) const
@@ -1088,8 +1088,8 @@ private:
         {
             DPdfColor _fill = _fmt.has_fill ? _fmt.fill : DPdfColor::white();
 
-            parse_hex_color(_bg,
-                            _fill);
+            m_parse_hex_color(_bg,
+                              _fill);
 
             _fmt.has_fill = true;
             _fmt.fill     = _fill;
@@ -1104,8 +1104,8 @@ private:
             DPdfColor _text =
                 _fmt.has_text_color ? _fmt.text_color : DPdfColor::black();
 
-            parse_hex_color(_fg,
-                            _text);
+            m_parse_hex_color(_fg,
+                              _text);
 
             _fmt.has_text_color = true;
             _fmt.text_color     = _text;
@@ -1126,7 +1126,7 @@ private:
     /**
      * @brief Drops every buffered row and hint.
      */
-    void clear_table()
+    void m_clear_table()
     {
         m_grid.clear();
         m_attrs.clear();

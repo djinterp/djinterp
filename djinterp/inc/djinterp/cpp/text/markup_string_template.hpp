@@ -600,7 +600,7 @@ public:
         typename value_map_t::const_iterator    it = m_values.find(_key);
         if (it == m_values.end())
         {
-            return s_empty();
+            return m_empty();
         }
 
         return it->second;
@@ -691,7 +691,7 @@ public:
         typename list_map_t::const_iterator     it = m_lists.find(_key);
         if (it == m_lists.end())
         {
-            return s_empty_list();
+            return m_empty_list();
         }
 
         return it->second;
@@ -729,7 +729,7 @@ public:
         typename partial_map_t::const_iterator  it = m_partials.find(_name);
         if (it == m_partials.end())
         {
-            return s_empty_partial();
+            return m_empty_partial();
         }
 
         return it->second;
@@ -742,7 +742,7 @@ private:
      * @return the empty string.
      */
     static
-    const std::string& s_empty()
+    const std::string& m_empty()
     {
         static const std::string e;
 
@@ -755,7 +755,7 @@ private:
      * @return the empty list.
      */
     static
-    const std::vector<DMarkupStringTemplateContext>& s_empty_list()
+    const std::vector<DMarkupStringTemplateContext>& m_empty_list()
     {
         static const std::vector<DMarkupStringTemplateContext> e;
 
@@ -769,7 +769,7 @@ private:
      * @return the empty pointer.
      */
     static
-    const partial_ptr_t& s_empty_partial()
+    const partial_ptr_t& m_empty_partial()
     {
         static const partial_ptr_t e;
 
@@ -869,7 +869,7 @@ public:
         : DMarkupStringTemplate()
     {
         m_source = _source;
-        this->parse_now();
+        this->m_parse_now();
     }
 
     /**
@@ -897,7 +897,7 @@ public:
           m_partials(),
           m_tokens()
     {
-        this->parse_now();
+        this->m_parse_now();
 
         return;
     }
@@ -920,7 +920,7 @@ public:
         m_source    = _source;
         m_open_tag  = _open_tag;
         m_close_tag = _close_tag;
-        this->parse_now();
+        this->m_parse_now();
     }
 
     /// configuration
@@ -935,7 +935,7 @@ public:
     )
     {
         m_source = _source;
-        this->parse_now();
+        this->m_parse_now();
 
         return;
     }
@@ -964,7 +964,7 @@ public:
     {
         m_open_tag  = _open_tag;
         m_close_tag = _close_tag;
-        this->parse_now();
+        this->m_parse_now();
 
         return;
     }
@@ -992,7 +992,7 @@ public:
         m_section_open_marker  = _section_open_marker;
         m_section_close_marker = _section_close_marker;
         m_comment_marker       = _comment_marker;
-        this->parse_now();
+        this->m_parse_now();
 
         return;
     }
@@ -1100,9 +1100,9 @@ public:
         const context_t& _ctx
     ) const
     {
-        this->render_token_list_to(_out,
-                                   m_tokens,
-                                   _ctx);
+        this->m_render_token_list_to(_out,
+                                     m_tokens,
+                                     _ctx);
 
         return;
     }
@@ -1118,15 +1118,15 @@ private:
      *       them, is truly const: one template may render on several threads at
      *       once.
      */
-    void parse_now()
+    void m_parse_now()
     {
         m_tokens.clear();
         if (!m_open_tag.empty())
         {
             std::size_t pos = 0;
-            m_tokens = this->parse_token_list(pos,
-                                              std::string(),
-                                              false);
+            m_tokens = this->m_parse_token_list(pos,
+                                                std::string(),
+                                                false);
         }
         else
         {
@@ -1154,7 +1154,7 @@ private:
      * @param[in]     _in_section          true inside a section.
      * @return the tokens.
      */
-    std::vector<internal::DMarkupStringTemplateToken> parse_token_list(
+    std::vector<internal::DMarkupStringTemplateToken> m_parse_token_list(
         std::size_t&       _pos,
         const std::string& _section_terminator,
         bool               _in_section
@@ -1170,8 +1170,8 @@ private:
             if (open_pos == std::string::npos)
             {
                 // remainder is literal text.
-                this->push_literal(out,
-                                   m_source.substr(_pos));
+                this->m_push_literal(out,
+                                     m_source.substr(_pos));
                 _pos = n;
                 break;
             }
@@ -1179,9 +1179,9 @@ private:
             // emit literal prefix (if any).
             if (open_pos > _pos)
             {
-                this->push_literal(out,
-                                   m_source.substr(_pos,
-                                                   open_pos - _pos));
+                this->m_push_literal(out,
+                                     m_source.substr(_pos,
+                                                     open_pos - _pos));
             }
 
             // find matching close delimiter.
@@ -1192,8 +1192,8 @@ private:
             {
                 // unterminated; treat the rest (including the
                 // open delimiter) as literal text and stop.
-                this->push_literal(out,
-                                   m_source.substr(open_pos));
+                this->m_push_literal(out,
+                                     m_source.substr(open_pos));
                 _pos = n;
                 break;
             }
@@ -1222,9 +1222,9 @@ private:
                 }
 
                 // mismatched close - keep parsing as if literal.
-                this->push_literal(out,
-                                   m_source.substr(open_pos,
-                                                   after_close - open_pos));
+                this->m_push_literal(out,
+                                     m_source.substr(open_pos,
+                                                     after_close - open_pos));
                 _pos = after_close;
                 continue;
             }
@@ -1239,15 +1239,15 @@ private:
                 t.kind     = internal::DMarkupStringTemplateTokenKind::section;
                 t.text     = name;
                 _pos       = after_close;
-                t.children = this->parse_token_list(_pos,
-                                                    name,
-                                                    true);
+                t.children = this->m_parse_token_list(_pos,
+                                                      name,
+                                                      true);
                 out.push_back(std::move(t));
                 continue;
             }
 
             // a partial include, a comment, or a variable.
-            out.push_back(this->directive_token(directive));
+            out.push_back(this->m_directive_token(directive));
             _pos = after_close;
         }
 
@@ -1263,7 +1263,7 @@ private:
      * @param[in] _directive  the directive's text.
      * @return the token.
      */
-    internal::DMarkupStringTemplateToken directive_token(
+    internal::DMarkupStringTemplateToken m_directive_token(
         const std::string& _directive
     ) const
     {
@@ -1342,7 +1342,7 @@ private:
      * @param[in,out] _out   the tokens.
      * @param[in]     _text  the text.
      */
-    void push_literal(
+    void m_push_literal(
         std::vector<internal::DMarkupStringTemplateToken>& _out,
         const std::string&                                 _text
     ) const
@@ -1379,7 +1379,7 @@ private:
      * @param[in]     _tokens  the tokens.
      * @param[in]     _ctx     the context.
      */
-    void render_token_list_to(
+    void m_render_token_list_to(
         std::ostream&                                            _out,
         const std::vector<internal::DMarkupStringTemplateToken>& _tokens,
         const context_t&                                         _ctx
@@ -1387,9 +1387,9 @@ private:
     {
         for (std::size_t i = 0; i < _tokens.size(); ++i)
         {
-            this->render_token_to(_out,
-                                  _tokens[i],
-                                  _ctx);
+            this->m_render_token_to(_out,
+                                    _tokens[i],
+                                    _ctx);
         }
 
         return;
@@ -1403,7 +1403,7 @@ private:
      * @param[in]     _tok  the token.
      * @param[in]     _ctx  the context.
      */
-    void render_token_to(
+    void m_render_token_to(
         std::ostream&                               _out,
         const internal::DMarkupStringTemplateToken& _tok,
         const context_t&                            _ctx
@@ -1439,16 +1439,16 @@ private:
             }
             case kind_t::partial_include:
             {
-                this->render_partial_to(_out,
-                                        _tok.text,
-                                        _ctx);
+                this->m_render_partial_to(_out,
+                                          _tok.text,
+                                          _ctx);
                 break;
             }
             case kind_t::section:
             {
-                this->render_section_to(_out,
-                                        _tok,
-                                        _ctx);
+                this->m_render_section_to(_out,
+                                          _tok,
+                                          _ctx);
                 break;
             }
             case kind_t::comment:
@@ -1470,7 +1470,7 @@ private:
      * @param[in]     _name  the partial's name.
      * @param[in]     _ctx   the context.
      */
-    void render_partial_to(
+    void m_render_partial_to(
         std::ostream&      _out,
         const std::string& _name,
         const context_t&   _ctx
@@ -1506,7 +1506,7 @@ private:
      * @param[in]     _tok  the section's token.
      * @param[in]     _ctx  the context.
      */
-    void render_section_to(
+    void m_render_section_to(
         std::ostream&                               _out,
         const internal::DMarkupStringTemplateToken& _tok,
         const context_t&                            _ctx
@@ -1517,9 +1517,9 @@ private:
             const std::vector<context_t>&   items = _ctx.get_list(_tok.text);
             for (std::size_t i = 0; i < items.size(); ++i)
             {
-                this->render_token_list_to(_out,
-                                           _tok.children,
-                                           items[i]);
+                this->m_render_token_list_to(_out,
+                                             _tok.children,
+                                             items[i]);
             }
 
             return;
@@ -1527,9 +1527,9 @@ private:
 
         if (_ctx.is_truthy(_tok.text))
         {
-            this->render_token_list_to(_out,
-                                       _tok.children,
-                                       _ctx);
+            this->m_render_token_list_to(_out,
+                                         _tok.children,
+                                         _ctx);
         }
 
         return;
@@ -1562,7 +1562,7 @@ private:
     partial_map_t   m_partials;
 
     // m_tokens
-    //   field: the parsed token tree, rebuilt by parse_now on
+    //   field: the parsed token tree, rebuilt by m_parse_now on
     // every change to the source, the delimiters or the markers.
     std::vector<internal::DMarkupStringTemplateToken>     m_tokens;
 };

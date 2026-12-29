@@ -1320,8 +1320,8 @@ public:
             prelude += ')';
         }
 
-        return this->add_sass_at_rule_(at_keywords::mixin,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::mixin,
+                                        prelude);
     }
 
     /**
@@ -1344,8 +1344,8 @@ public:
             prelude += ')';
         }
 
-        return this->add_sass_at_rule_(at_keywords::include,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::include,
+                                        prelude);
     }
 
     /**
@@ -1368,8 +1368,8 @@ public:
             prelude += ')';
         }
 
-        return this->add_sass_at_rule_(at_keywords::function,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::function,
+                                        prelude);
     }
 
     /**
@@ -1390,8 +1390,8 @@ public:
             prelude += " !optional";
         }
 
-        return this->add_sass_at_rule_(at_keywords::extend,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::extend,
+                                        prelude);
     }
 
     /**
@@ -1413,8 +1413,8 @@ public:
             prelude += _namespace;
         }
 
-        return this->add_sass_at_rule_(at_keywords::use,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::use,
+                                        prelude);
     }
 
     /**
@@ -1430,8 +1430,8 @@ public:
         const DSassString prelude =
             ::djinterp::internal::css_quoted_helper(_url);
 
-        return this->add_sass_at_rule_(at_keywords::forward,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::forward,
+                                        prelude);
     }
 
     /**
@@ -1444,8 +1444,8 @@ public:
         const DSassString& _condition
     )
     {
-        return this->add_sass_at_rule_(at_keywords::if_,
-                                       _condition);
+        return this->m_add_sass_at_rule(at_keywords::if_,
+                                        _condition);
     }
 
     /**
@@ -1466,8 +1466,8 @@ public:
         prelude.append(" in ");
         prelude.append(_iterable);
 
-        return this->add_sass_at_rule_(at_keywords::each,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::each,
+                                        prelude);
     }
 
     /**
@@ -1603,7 +1603,7 @@ private:
      * @param[in] _prelude  the prelude.
      * @return a facade over it.
      */
-    rule_facade add_sass_at_rule_(
+    rule_facade m_add_sass_at_rule(
         const DSassString& _keyword,
         const DSassString& _prelude
     )

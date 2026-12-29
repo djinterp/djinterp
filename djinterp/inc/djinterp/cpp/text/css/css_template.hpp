@@ -252,7 +252,7 @@ public:
      */
     const DCssString& property() const
     {
-        return (m_node != D_NULLPTR) ? m_node->property : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->property : m_empty();
     }
 
     /**
@@ -292,7 +292,7 @@ public:
      */
     const DCssString& value() const
     {
-        return (m_node != D_NULLPTR) ? m_node->value : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->value : m_empty();
     }
 
     /**
@@ -392,7 +392,7 @@ private:
      * @return the empty string.
      */
     static
-    const DCssString& s_empty()
+    const DCssString& m_empty()
     {
         static const DCssString e;
 
@@ -591,7 +591,7 @@ public:
      */
     const DCssString& selector() const
     {
-        return (m_node != D_NULLPTR) ? m_node->selector : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->selector : m_empty();
     }
 
     /**
@@ -629,7 +629,7 @@ public:
      */
     const std::vector<DCssString>& selectors() const
     {
-        return (m_node != D_NULLPTR) ? m_node->selectors : s_empty_vec();
+        return (m_node != D_NULLPTR) ? m_node->selectors : m_empty_vec();
     }
 
     /// at-rule access
@@ -641,7 +641,7 @@ public:
      */
     const DCssString& at_keyword() const
     {
-        return (m_node != D_NULLPTR) ? m_node->at_keyword : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->at_keyword : m_empty();
     }
 
     /**
@@ -680,7 +680,7 @@ public:
      */
     const DCssString& prelude() const
     {
-        return (m_node != D_NULLPTR) ? m_node->prelude : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->prelude : m_empty();
     }
 
     /**
@@ -717,7 +717,7 @@ public:
      */
     const DCssString& comment_text() const
     {
-        return (m_node != D_NULLPTR) ? m_node->comment_text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->comment_text : m_empty();
     }
 
     /**
@@ -1170,7 +1170,7 @@ private:
      * @return the empty string.
      */
     static
-    const DCssString& s_empty()
+    const DCssString& m_empty()
     {
         static const DCssString e;
 
@@ -1183,7 +1183,7 @@ private:
      * @return the empty list.
      */
     static
-    const std::vector<DCssString>& s_empty_vec()
+    const std::vector<DCssString>& m_empty_vec()
     {
         static const std::vector<DCssString> e;
 

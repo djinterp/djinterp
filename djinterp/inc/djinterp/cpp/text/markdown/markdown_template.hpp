@@ -365,7 +365,7 @@ public:
      */
     const DMarkdownString& text() const
     {
-        return (m_node != D_NULLPTR) ? m_node->text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->text : m_empty();
     }
 
     /**
@@ -426,7 +426,7 @@ public:
      */
     const DMarkdownString& language() const
     {
-        return (m_node != D_NULLPTR) ? m_node->language : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->language : m_empty();
     }
 
     /**
@@ -447,7 +447,7 @@ public:
      */
     const DMarkdownString& info_string() const
     {
-        return (m_node != D_NULLPTR) ? m_node->info_string : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->info_string : m_empty();
     }
 
     /// lists
@@ -565,7 +565,7 @@ public:
     const std::vector<DMarkdownTableAlignment>& column_alignments() const
     {
         return (m_node != D_NULLPTR) ? m_node->column_alignments
-                                     : s_empty_alignments();
+                                     : m_empty_alignments();
     }
 
     /**
@@ -720,7 +720,7 @@ private:
      * @return the empty string.
      */
     static
-    const DMarkdownString& s_empty()
+    const DMarkdownString& m_empty()
     {
         static const DMarkdownString e;
 
@@ -734,7 +734,7 @@ private:
      * @return the empty list.
      */
     static
-    const std::vector<DMarkdownTableAlignment>& s_empty_alignments()
+    const std::vector<DMarkdownTableAlignment>& m_empty_alignments()
     {
         static const std::vector<DMarkdownTableAlignment> e;
 
@@ -896,7 +896,7 @@ public:
      */
     const DMarkdownString& text() const
     {
-        return (m_node != D_NULLPTR) ? m_node->text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->text : m_empty();
     }
 
     /**
@@ -935,7 +935,7 @@ public:
      */
     const DMarkdownString& url() const
     {
-        return (m_node != D_NULLPTR) ? m_node->url : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->url : m_empty();
     }
 
     /**
@@ -955,7 +955,7 @@ public:
      */
     const DMarkdownString& title() const
     {
-        return (m_node != D_NULLPTR) ? m_node->title : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->title : m_empty();
     }
 
     /**
@@ -975,7 +975,7 @@ public:
      */
     const DMarkdownString& alt_text() const
     {
-        return (m_node != D_NULLPTR) ? m_node->alt_text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->alt_text : m_empty();
     }
 
     /**
@@ -1097,7 +1097,7 @@ private:
      * @return the empty string.
      */
     static
-    const DMarkdownString& s_empty()
+    const DMarkdownString& m_empty()
     {
         static const DMarkdownString e;
 

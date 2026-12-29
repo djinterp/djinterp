@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -338,7 +338,7 @@ struct DArchiveOptions
         out.store_only           = (int32_t)store_only;
         out.preserve_permissions = (int32_t)preserve_permissions;
         out.preserve_mtime       = (int32_t)preserve_mtime;
-        out.comment              = span(comment);
+        out.comment              = m_span(comment);
 
         // the codec block IS a dj_compress_options; this is a base-class copy,
         // not a field-by-field translation, so it cannot drift.
@@ -348,7 +348,7 @@ struct DArchiveOptions
         out.zip.encryption         = (int32_t)zip.encryption;
         out.zip.zip64              = (int32_t)zip.zip64;
         out.zip.utf8_names         = (int32_t)zip.utf8_names;
-        out.zip.password           = span(zip.password);
+        out.zip.password           = m_span(zip.password);
 
         out.tar.format             = (int32_t)tar.format;
         out.tar.numeric_owner      = (int32_t)tar.numeric_owner;
@@ -356,19 +356,19 @@ struct DArchiveOptions
         out.gz.store_name          = (int32_t)gz.store_name;
         out.gz.store_mtime         = (int32_t)gz.store_mtime;
         out.gz.os                  = (int32_t)gz.os;
-        out.gz.original_name       = span(gz.original_name);
+        out.gz.original_name       = m_span(gz.original_name);
 
         out.sevenzip.method             = (int32_t)sevenzip.method;
         out.sevenzip.solid              = (int32_t)sevenzip.solid;
         out.sevenzip.header_compression = (int32_t)sevenzip.header_compression;
         out.sevenzip.header_encryption  = (int32_t)sevenzip.header_encryption;
         out.sevenzip.threads            = (int32_t)sevenzip.threads;
-        out.sevenzip.password           = span(sevenzip.password);
+        out.sevenzip.password           = m_span(sevenzip.password);
 
         out.rar.level              = (int32_t)rar.level;
         out.rar.solid              = (int32_t)rar.solid;
         out.rar.recovery_record    = (int32_t)rar.recovery_record;
-        out.rar.password           = span(rar.password);
+        out.rar.password           = m_span(rar.password);
 
         return out;
     }
@@ -383,7 +383,7 @@ private:
      *         expects.
      */
     static
-    dj_pack_text span(
+    dj_pack_text m_span(
         const std::string& _s
     )
     {

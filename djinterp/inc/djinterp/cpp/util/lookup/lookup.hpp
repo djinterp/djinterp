@@ -321,18 +321,19 @@ template<auto        Needle,
 struct find_by_key<Needle, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches = (Head::key == Needle);
+    static D_CONSTEXPR_VAR bool m_head_matches = (Head::key == Needle);
 
     using next_t = find_by_key<Needle, Tail...>;
 
 public:
-    using type = std::conditional_t<head_matches, Head, typename next_t::type>;
+    using type =
+        std::conditional_t<m_head_matches, Head, typename next_t::type>;
 
-    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+    static D_CONSTEXPR_VAR bool found = ( (m_head_matches) ||
                                           (next_t::found) );
 
     static D_CONSTEXPR_VAR std::size_t index =
-        head_matches
+        m_head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
                   ? lookup_npos
@@ -390,18 +391,18 @@ template<auto        Needle,
 struct key_index_of<Needle, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches = (Head::key == Needle);
+    static D_CONSTEXPR_VAR bool m_head_matches = (Head::key == Needle);
 
-    static D_CONSTEXPR_VAR std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t m_tail_index =
         key_index_of<Needle, Tail...>::value;
 
 public:
     static D_CONSTEXPR_VAR std::size_t value =
-        head_matches
+        m_head_matches
             ? 0
-            : ( (tail_index == lookup_npos)
+            : ( (m_tail_index == lookup_npos)
                   ? lookup_npos
-                  : (tail_index + 1) );
+                  : (m_tail_index + 1) );
 };
 
 // key_index_of_v
@@ -471,20 +472,20 @@ template<typename    Needle,
 struct find_by_type_key<Needle, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches =
+    static D_CONSTEXPR_VAR bool m_head_matches =
         std::is_same<typename Head::key_type, Needle>::value;
 
     using next_t = find_by_type_key<Needle, Tail...>;
 
 public:
     using type =
-        std::conditional_t<head_matches, Head, typename next_t::type>;
+        std::conditional_t<m_head_matches, Head, typename next_t::type>;
 
-    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+    static D_CONSTEXPR_VAR bool found = ( (m_head_matches) ||
                                           (next_t::found) );
 
     static D_CONSTEXPR_VAR std::size_t index =
-        head_matches
+        m_head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
                   ? lookup_npos
@@ -542,19 +543,19 @@ template<typename    Needle,
 struct type_key_index_of<Needle, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches =
+    static D_CONSTEXPR_VAR bool m_head_matches =
         std::is_same<typename Head::key_type, Needle>::value;
 
-    static D_CONSTEXPR_VAR std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t m_tail_index =
         type_key_index_of<Needle, Tail...>::value;
 
 public:
     static D_CONSTEXPR_VAR std::size_t value =
-        head_matches
+        m_head_matches
             ? 0
-            : ( (tail_index == lookup_npos)
+            : ( (m_tail_index == lookup_npos)
                   ? lookup_npos
-                  : (tail_index + 1) );
+                  : (m_tail_index + 1) );
 };
 
 // type_key_index_of_v
@@ -633,19 +634,19 @@ template<template<typename> typename Predicate,
 struct find_by_pred<Predicate, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches = Predicate<Head>::value;
+    static D_CONSTEXPR_VAR bool m_head_matches = Predicate<Head>::value;
 
     using next_t = find_by_pred<Predicate, Tail...>;
 
 public:
     using type =
-        std::conditional_t<head_matches, Head, typename next_t::type>;
+        std::conditional_t<m_head_matches, Head, typename next_t::type>;
 
-    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+    static D_CONSTEXPR_VAR bool found = ( (m_head_matches) ||
                                           (next_t::found) );
 
     static D_CONSTEXPR_VAR std::size_t index =
-        head_matches
+        m_head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
                   ? lookup_npos
@@ -704,18 +705,18 @@ template<template<typename> typename Predicate,
 struct pred_index_of<Predicate, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches = Predicate<Head>::value;
+    static D_CONSTEXPR_VAR bool m_head_matches = Predicate<Head>::value;
 
-    static D_CONSTEXPR_VAR std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t m_tail_index =
         pred_index_of<Predicate, Tail...>::value;
 
 public:
     static D_CONSTEXPR_VAR std::size_t value =
-        head_matches
+        m_head_matches
             ? 0
-            : ( (tail_index == lookup_npos)
+            : ( (m_tail_index == lookup_npos)
                   ? lookup_npos
-                  : (tail_index + 1) );
+                  : (m_tail_index + 1) );
 };
 
 // pred_index_of_v

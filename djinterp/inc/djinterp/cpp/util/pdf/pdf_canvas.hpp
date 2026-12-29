@@ -312,7 +312,7 @@ public:
         const DCanvasStyle& _style
     )
     {
-        ensure_started();
+        m_ensure_started();
 
         DPdfUnit avail = content_width() - _style.indent;
 
@@ -327,14 +327,14 @@ public:
 
         for (size_type i = 0; i < lines.size(); ++i)
         {
-            ensure_room(_style.leading);
+            m_ensure_room(_style.leading);
 
             bool last = (i + 1 == lines.size());
 
-            place_line(lines[i],
-                       _style,
-                       avail,
-                       last);
+            m_place_line(lines[i],
+                         _style,
+                         avail,
+                         last);
 
             m_cursor_y -= _style.leading;
         }
@@ -372,7 +372,7 @@ public:
         int                _level = 1
     )
     {
-        ensure_started();
+        m_ensure_started();
 
         DPdfUnit size = 0.0;
 
@@ -431,8 +431,8 @@ public:
         const DCanvasStyle& _style
     )
     {
-        ensure_started();
-        ensure_room(_style.leading);
+        m_ensure_started();
+        m_ensure_room(_style.leading);
 
         DPdfUnit    avail = content_width() - _style.indent;
         std::string shown = truncate_ellipsis(_style.font.family,
@@ -440,10 +440,10 @@ public:
                                               _text,
                                               avail);
 
-        place_line(shown,
-                   _style,
-                   avail,
-                   true);
+        m_place_line(shown,
+                     _style,
+                     avail,
+                     true);
 
         m_cursor_y -= _style.leading;
 
@@ -482,7 +482,7 @@ public:
         const std::string&              _bullet = "\x95"
     )
     {
-        ensure_started();
+        m_ensure_started();
 
         // bullet hang width: the bullet plus a space, in the body font
         DPdfUnit hang = text_width(_style.font,
@@ -507,7 +507,7 @@ public:
 
             for (size_type k = 0; k < lines.size(); ++k)
             {
-                ensure_room(item.leading);
+                m_ensure_room(item.leading);
 
                 // first line carries the bullet in the hang column
                 if (k == 0)
@@ -522,10 +522,10 @@ public:
                                 bopt);
                 }
 
-                place_line(lines[k],
-                           item,
-                           avail,
-                           true);
+                m_place_line(lines[k],
+                             item,
+                             avail,
+                             true);
 
                 m_cursor_y -= item.leading;
             }
@@ -578,7 +578,7 @@ public:
         const DPdfColor&    _border = DPdfColor::gray()
     )
     {
-        ensure_started();
+        m_ensure_started();
 
         // border / background
         if (_draw_border)
@@ -608,11 +608,11 @@ public:
                 break;
             }
 
-            DPdfUnit x = aligned_x(lines[i],
-                                   _style,
-                                   _rect.x + _padding,
-                                   inner_w,
-                                   false);
+            DPdfUnit x = m_aligned_x(lines[i],
+                                     _style,
+                                     _rect.x + _padding,
+                                     inner_w,
+                                     false);
 
             m_doc->text(DPdfPoint(x,
                                   baseline),
@@ -639,8 +639,8 @@ public:
         const DPdfColor& _color = DPdfColor::gray()
     )
     {
-        ensure_started();
-        ensure_room(8.0);
+        m_ensure_started();
+        m_ensure_room(8.0);
 
         DPdfUnit y = m_cursor_y - 4.0;
 
@@ -666,8 +666,8 @@ public:
         DPdfUnit _points
     )
     {
-        ensure_started();
-        ensure_room(_points);
+        m_ensure_started();
+        m_ensure_room(_points);
 
         m_cursor_y -= _points;
 
@@ -679,7 +679,7 @@ public:
      */
     void page_break()
     {
-        ensure_started();
+        m_ensure_started();
 
         m_doc->add_page(m_page);
         m_cursor_y = content_top();
@@ -709,7 +709,7 @@ public:
         DPdfUnit            _padding = 6.0
     )
     {
-        ensure_started();
+        m_ensure_started();
 
         const DPdfUnit inner = content_width() - (2.0 * _padding);
 
@@ -731,7 +731,7 @@ public:
             (2.0 * _padding);
 
         // keep the whole band together: break before splitting it
-        ensure_room(height);
+        m_ensure_room(height);
 
         const DPdfUnit top = m_cursor_y;
 
@@ -791,15 +791,15 @@ public:
         const DTableOptions&                         _opts
     )
     {
-        ensure_started();
+        m_ensure_started();
 
         if (_rows.empty())
         {
             return;
         }
 
-        std::vector<DPdfUnit> widths = resolve_columns(_opts,
-                                                       _rows);
+        std::vector<DPdfUnit> widths = m_resolve_columns(_opts,
+                                                         _rows);
 
         // optionally treat the first row as a repeating header
         size_type start = 0;
@@ -811,11 +811,11 @@ public:
             header = _rows[0];
             start  = 1;
 
-            draw_table_row(header,
-                           widths,
-                           _opts,
-                           true,
-                           size_type(0));
+            m_draw_table_row(header,
+                             widths,
+                             _opts,
+                             true,
+                             size_type(0));
         }
 
         for (size_type r = start; r < _rows.size(); ++r)
@@ -828,19 +828,19 @@ public:
 
                 if (_opts.has_header)
                 {
-                    draw_table_row(header,
-                                   widths,
-                                   _opts,
-                                   true,
-                                   size_type(0));
+                    m_draw_table_row(header,
+                                     widths,
+                                     _opts,
+                                     true,
+                                     size_type(0));
                 }
             }
 
-            draw_table_row(_rows[r],
-                           widths,
-                           _opts,
-                           false,
-                           r);
+            m_draw_table_row(_rows[r],
+                             widths,
+                             _opts,
+                             false,
+                             r);
         }
 
         return;
@@ -858,7 +858,7 @@ public:
         const char* _path
     )
     {
-        ensure_started();
+        m_ensure_started();
 
         return m_doc->save(_path);
     }
@@ -870,7 +870,7 @@ public:
      */
     std::string to_bytes()
     {
-        ensure_started();
+        m_ensure_started();
 
         return m_doc->to_bytes();
     }
@@ -885,7 +885,7 @@ public:
         DOutputStream& _os
     )
     {
-        ensure_started();
+        m_ensure_started();
 
         return m_doc->save_to(_os);
     }
@@ -897,7 +897,7 @@ private:
      * @brief Begins the first page and seats the cursor, the first time content
      *        arrives.
      */
-    void ensure_started()
+    void m_ensure_started()
     {
         if (!m_started)
         {
@@ -915,7 +915,7 @@ private:
      *
      * @param[in] _needed  the height, in points.
      */
-    void ensure_room(
+    void m_ensure_room(
         DPdfUnit _needed
     )
     {
@@ -934,7 +934,7 @@ private:
      * @brief Gives where a line of text starts under its style's alignment, in
      *        a box.
      *
-     * @note Justified text starts at the left here; place_line spaces it out.
+     * @note Justified text starts at the left here; m_place_line spaces it out.
      *
      * @param[in] _text   the line.
      * @param[in] _style  the style.
@@ -942,7 +942,7 @@ private:
      * @param[in] _avail  the box's width, in points.
      * @return the x, in points.
      */
-    DPdfUnit aligned_x(
+    DPdfUnit m_aligned_x(
         const std::string&  _text,
         const DCanvasStyle& _style,
         DPdfUnit            _left,
@@ -979,7 +979,7 @@ private:
      * @param[in] _avail  the width it fills when justified, in points.
      * @param[in] _last   true for a paragraph's last line.
      */
-    void place_line(
+    void m_place_line(
         const std::string&  _text,
         const DCanvasStyle& _style,
         DPdfUnit            _avail,
@@ -994,21 +994,21 @@ private:
         if ( (_style.align == DPdfTextAlign::justify) &&
              (!_last) )
         {
-            if (place_justified(_text,
-                                _style,
-                                left,
-                                baseline,
-                                _avail))
+            if (m_place_justified(_text,
+                                  _style,
+                                  left,
+                                  baseline,
+                                  _avail))
             {
                 return;
             }
         }
 
-        DPdfUnit x = aligned_x(_text,
-                               _style,
-                               left,
-                               _avail,
-                               _last);
+        DPdfUnit x = m_aligned_x(_text,
+                                 _style,
+                                 left,
+                                 _avail,
+                                 _last);
 
         m_doc->text(DPdfPoint(x,
                               baseline),
@@ -1030,7 +1030,7 @@ private:
      * @return false, drawing nothing, when the line has fewer than two words or
      *         already overflows; the caller then places it at the left.
      */
-    bool place_justified(
+    bool m_place_justified(
         const std::string&  _text,
         const DCanvasStyle& _style,
         DPdfUnit            _left,
@@ -1038,7 +1038,7 @@ private:
         DPdfUnit            _avail
     )
     {
-        std::vector<std::string> words = split_words(_text);
+        std::vector<std::string> words = m_split_words(_text);
 
         if (words.size() < 2)
         {
@@ -1096,7 +1096,7 @@ private:
      * @param[in] _rows  the rows.
      * @return the widths, in points.
      */
-    std::vector<DPdfUnit> resolve_columns(
+    std::vector<DPdfUnit> m_resolve_columns(
         const DTableOptions&                         _opts,
         const std::vector<std::vector<std::string>>& _rows
     ) const
@@ -1144,7 +1144,7 @@ private:
      * @param[in] _row_index  the row's index in the table, which the cell
      *                        formatter sees.
      */
-    void draw_table_row(
+    void m_draw_table_row(
         const std::vector<std::string>& _cells,
         const std::vector<DPdfUnit>&    _widths,
         const DTableOptions&            _opts,
@@ -1309,7 +1309,7 @@ private:
      * @return the words.
      */
     static
-    std::vector<std::string> split_words(
+    std::vector<std::string> m_split_words(
         const std::string& _text
     )
     {

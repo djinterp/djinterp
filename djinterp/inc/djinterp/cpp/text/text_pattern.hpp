@@ -39,7 +39,7 @@
 *     DTextPattern p("revised: %year%.%month%.%day%");
 *
 *     // predicate face
-*     if (p("revised: 2026.12.27")) { ... }
+*     if (p("revised: 2026.10.02")) { ... }
 *
 *     // extractor face
 *     auto r = p.extract("revised: 2026.10.02");
@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/cpp/text/text_pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -239,7 +239,7 @@ public:
           m_segments(),
           m_compile_status(DPatternStatusOk)
     {
-        compile();
+        m_compile();
     }
 
     /**
@@ -262,7 +262,7 @@ public:
           m_segments(),
           m_compile_status(DPatternStatusOk)
     {
-        compile();
+        m_compile();
     }
 
     /**
@@ -288,7 +288,7 @@ public:
           m_segments(),
           m_compile_status(DPatternStatusOk)
     {
-        compile();
+        m_compile();
     }
 
     // marker configuration
@@ -329,7 +329,7 @@ public:
         m_prefix = _prefix;
         m_suffix = _suffix;
 
-        compile();
+        m_compile();
 
         return;
     }
@@ -358,7 +358,7 @@ public:
     {
         m_escape = _ch;
 
-        compile();
+        m_compile();
 
         return;
     }
@@ -386,10 +386,10 @@ public:
         capture_map_type discard;
         size_type        end_pos = 0;
 
-        if (!run_segments(_in,
-                          0,
-                          end_pos,
-                          discard))
+        if (!m_run_segments(_in,
+                            0,
+                            end_pos,
+                            discard))
         {
             return false;
         }
@@ -421,10 +421,10 @@ public:
         capture_map_type captures;
         size_type        end_pos = 0;
 
-        if (!run_segments(_in,
-                          0,
-                          end_pos,
-                          captures))
+        if (!m_run_segments(_in,
+                            0,
+                            end_pos,
+                            captures))
         {
             return match_result_type(DPatternStatusNoMatch);
         }
@@ -558,10 +558,10 @@ public:
             capture_map_type captures;
             size_type        end_pos = 0;
 
-            if (run_segments(_in,
-                             candidate,
-                             end_pos,
-                             captures))
+            if (m_run_segments(_in,
+                               candidate,
+                               end_pos,
+                               captures))
             {
                 _pos = candidate;
                 _out = match_result_type(std::move(captures));
@@ -658,7 +658,7 @@ private:
      * @note The pattern is marked malformed for an empty marker, and for two
      *       captures with no literal between them.
      */
-    void compile()
+    void m_compile()
     {
         m_segments.clear();
         m_compile_status = DPatternStatusOk;
@@ -770,7 +770,7 @@ private:
      * @param[in,out] _captures  the captures.
      * @return true if the segments matched.
      */
-    bool run_segments(
+    bool m_run_segments(
         const std::string& _in,
         size_type          _start,
         size_type&         _end_pos,

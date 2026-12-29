@@ -374,8 +374,8 @@ public:
     ) const
     {
         DPdfCanvasDocumentRenderer _renderer(m_page);
-        configure_(_renderer,
-                   /*owned_canvas=*/true);
+        m_configure(_renderer,
+                    /*owned_canvas=*/true);
         render_template(*this,
                         _context,
                         _renderer);
@@ -397,8 +397,8 @@ public:
     ) const
     {
         DPdfCanvasDocumentRenderer _renderer(m_page);
-        configure_(_renderer,
-                   /*owned_canvas=*/true);
+        m_configure(_renderer,
+                    /*owned_canvas=*/true);
         render_template(*this,
                         _context,
                         _renderer);
@@ -423,8 +423,8 @@ public:
     ) const
     {
         DPdfCanvasDocumentRenderer _renderer(_canvas);
-        configure_(_renderer,
-                   /*owned_canvas=*/false);
+        m_configure(_renderer,
+                    /*owned_canvas=*/false);
         render_template(*this,
                         _context,
                         _renderer);
@@ -445,7 +445,7 @@ private:
      * @param[in,out] _renderer      the renderer.
      * @param[in]     _owned_canvas  true if the renderer owns its canvas.
      */
-    void configure_(
+    void m_configure(
         DPdfCanvasDocumentRenderer& _renderer,
         bool                        _owned_canvas
     ) const

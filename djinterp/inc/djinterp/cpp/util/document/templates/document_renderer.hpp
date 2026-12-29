@@ -446,7 +446,7 @@ public:
         m_out.clear();
         m_ordered.clear();
         m_counter.clear();
-        clear_table();
+        m_clear_table();
 
         return;
     }
@@ -481,7 +481,7 @@ public:
         {
             const char _u = (_level <= size_type(1)) ? '=' : '-';
 
-            m_out += std::string(display_width(_text),
+            m_out += std::string(m_display_width(_text),
                                  _u);
             m_out += '\n';
         }
@@ -498,14 +498,14 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        size_type _w = parse_size(attr_or(_attrs,
-                                          doc_attr_width,
-                                          std::string()));
+        size_type _w = m_parse_size(attr_or(_attrs,
+                                            doc_attr_width,
+                                            std::string()));
 
         // no width hint: a sensible default page-width rule
         if (_w == size_type(0))
         {
-            _w = k_default_rule_cells;
+            _w = m_default_rule_cells;
         }
 
         m_out += std::string(_w,
@@ -573,7 +573,7 @@ public:
 
         // an item outside any list still renders, at depth 0
         const size_type _indent =
-            (_depth > size_type(0)) ? ((_depth - size_type(1)) * k_list_indent)
+            (_depth > size_type(0)) ? ((_depth - size_type(1)) * m_list_indent)
                                     : size_type(0);
 
         m_out += std::string(_indent,
@@ -620,7 +620,7 @@ public:
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
-        clear_table();
+        m_clear_table();
 
         return;
     }
@@ -641,9 +641,9 @@ public:
         m_aligns.push_back(attr_align(_attrs,
                                       DTextAlignment::left));
         m_hints.push_back(
-            parse_size(attr_or(_attrs,
-                               doc_attr_width,
-                               std::string())));
+            m_parse_size(attr_or(_attrs,
+                                 doc_attr_width,
+                                 std::string())));
 
         return;
     }
@@ -693,22 +693,22 @@ public:
      */
     void end_table() D_OVERRIDE
     {
-        const size_type _cols = column_count();
+        const size_type _cols = m_column_count();
 
         // an empty table emits nothing
         if (_cols == size_type(0))
         {
-            clear_table();
+            m_clear_table();
 
             return;
         }
 
-        std::vector<size_type> _widths = computed_widths(_cols);
+        std::vector<size_type> _widths = m_computed_widths(_cols);
 
         // header row
-        emit_row(m_headers,
-                 _widths,
-                 _cols);
+        m_emit_row(m_headers,
+                   _widths,
+                   _cols);
 
         // header underline: dashes per column, joined at the separators
         std::string _rule;
@@ -718,7 +718,7 @@ public:
         {
             if (_c > size_type(0))
             {
-                _rule += k_rule_join;
+                _rule += m_rule_join;
             }
 
             _rule += std::string(_widths[_c],
@@ -733,12 +733,12 @@ public:
 
         for (_r = 0; _r < m_rows.size(); ++_r)
         {
-            emit_row(m_rows[_r],
-                     _widths,
-                     _cols);
+            m_emit_row(m_rows[_r],
+                       _widths,
+                       _cols);
         }
 
-        clear_table();
+        m_clear_table();
 
         return;
     }
@@ -770,7 +770,7 @@ private:
      * @return how many columns.
      */
     D_NODISCARD
-    size_type column_count() const
+    size_type m_column_count() const
     {
         size_type _cols = m_headers.size();
         size_type _r    = 0;
@@ -794,7 +794,7 @@ private:
      * @return the widths.
      */
     D_NODISCARD
-    std::vector<size_type> computed_widths(
+    std::vector<size_type> m_computed_widths(
         size_type _cols
     ) const
     {
@@ -807,7 +807,7 @@ private:
         {
             if (_c < m_headers.size())
             {
-                _w[_c] = display_width(m_headers[_c]);
+                _w[_c] = m_display_width(m_headers[_c]);
             }
 
             if ( (_c < m_hints.size()) &&
@@ -824,7 +824,7 @@ private:
         {
             for (_c = 0; _c < m_rows[_r].size(); ++_c)
             {
-                const size_type _cw = display_width(m_rows[_r][_c]);
+                const size_type _cw = m_display_width(m_rows[_r][_c]);
 
                 if (_cw > _w[_c])
                 {
@@ -847,7 +847,7 @@ private:
      * @param[in] _widths  the column widths.
      * @param[in] _cols    how many columns.
      */
-    void emit_row(
+    void m_emit_row(
         const std::vector<std::string>& _cells,
         const std::vector<size_type>&   _widths,
         size_type                       _cols
@@ -860,7 +860,7 @@ private:
         {
             if (_c > size_type(0))
             {
-                _line += k_col_sep;
+                _line += m_col_sep;
             }
 
             const std::string    _text  =
@@ -868,9 +868,9 @@ private:
             const DTextAlignment _align =
                 (_c < m_aligns.size()) ? m_aligns[_c] : DTextAlignment::left;
 
-            _line += pad_cell(_text,
-                              _widths[_c],
-                              _align);
+            _line += m_pad_cell(_text,
+                                _widths[_c],
+                                _align);
         }
 
         m_out += _line;
@@ -882,7 +882,7 @@ private:
     /**
      * @brief Drops every buffered column and row.
      */
-    void clear_table()
+    void m_clear_table()
     {
         m_headers.clear();
         m_aligns.clear();
@@ -903,7 +903,7 @@ private:
      * @return the width.
      */
     D_NODISCARD static
-    size_type display_width(
+    size_type m_display_width(
         const std::string& _s
     )
     {
@@ -921,13 +921,13 @@ private:
      *         cut.
      */
     D_NODISCARD static
-    std::string pad_cell(
+    std::string m_pad_cell(
         const std::string& _text,
         size_type          _width,
         DTextAlignment     _align
     )
     {
-        const size_type _len = display_width(_text);
+        const size_type _len = m_display_width(_text);
 
         // nothing to pad when the cell already fills (or overflows) the column
         if (_len >= _width)
@@ -967,7 +967,7 @@ private:
      *         its maximum, as C's d_doc_parse_size does.
      */
     D_NODISCARD static
-    size_type parse_size(
+    size_type m_parse_size(
         const std::string& _s
     )
     {
@@ -996,20 +996,20 @@ private:
 
     // layout constants
 
-    // k_col_sep / k_rule_join
+    // m_col_sep / m_rule_join
     //   the inter-column separator and its matching run in the header rule.
     // constexpr pointers to string literals - initialised in class, so no
     // out-of-class definition and no inline-variable dependency.
-    static D_CONSTEXPR_VAR const char* k_col_sep   = " | ";
-    static D_CONSTEXPR_VAR const char* k_rule_join = "-+-";
+    static D_CONSTEXPR_VAR const char* m_col_sep   = " | ";
+    static D_CONSTEXPR_VAR const char* m_rule_join = "-+-";
 
-    // k_list_indent
+    // m_list_indent
     //   spaces of indent per list nesting level.
-    static D_CONSTEXPR_VAR size_type k_list_indent = size_type(2);
+    static D_CONSTEXPR_VAR size_type m_list_indent = size_type(2);
 
-    // k_default_rule_cells
+    // m_default_rule_cells
     //   the width of a rule that carries no `width` hint.
-    static D_CONSTEXPR_VAR size_type k_default_rule_cells = size_type(64);
+    static D_CONSTEXPR_VAR size_type m_default_rule_cells = size_type(64);
 
     // storage
 

@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_stream_std.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -367,7 +367,7 @@ public:
     )
         : m_stream(_stream)
     {
-        take();
+        m_take();
     }
 
     /**
@@ -381,7 +381,7 @@ public:
     )
         : m_stream(_stream.get())
     {
-        take();
+        m_take();
     }
 
     /**
@@ -390,7 +390,7 @@ public:
     virtual
     ~DOutputStreambuf()
     {
-        (void)give();
+        (void)m_give();
     }
 
 protected:
@@ -411,12 +411,12 @@ protected:
             return traits_type::not_eof(_c);
         }
 
-        const bool ok = ( (give() != 0) &&
+        const bool ok = ( (m_give() != 0) &&
                           (d_ostream_write_char(
                                m_stream,
                                traits_type::to_char_type(_c)) != 0) );
 
-        take();
+        m_take();
 
         return ok ? _c : traits_type::eof();
     }
@@ -439,13 +439,13 @@ protected:
             return 0;
         }
 
-        const bool ok = ( (give() != 0) &&
+        const bool ok = ( (m_give() != 0) &&
                           (d_ostream_write(
                                m_stream,
                                _data,
                                static_cast<std::size_t>(_size)) != 0) );
 
-        take();
+        m_take();
 
         return ok ? _size : 0;
     }
@@ -458,10 +458,10 @@ protected:
     virtual
     int sync()
     {
-        const bool ok = ( (give() != 0) &&
+        const bool ok = ( (m_give() != 0) &&
                           (d_ostream_flush(m_stream) != 0) );
 
-        take();
+        m_take();
 
         return ok ? 0 : -1;
     }
@@ -472,7 +472,7 @@ private:
      *
      * @return 1, or 0 when the stream has failed.
      */
-    int32_t give()
+    int32_t m_give()
     {
         struct dj_ostream_cursor cursor =
             { reinterpret_cast<unsigned char*>(pptr()),
@@ -485,7 +485,7 @@ private:
     /**
      * @brief Takes the stream's window as the put area.
      */
-    void take()
+    void m_take()
     {
         const struct dj_ostream_cursor cursor = d_ostream_cursor_take(m_stream);
 
