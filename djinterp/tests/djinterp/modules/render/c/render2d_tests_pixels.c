@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/render/c/render2d_tests_pixels.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./render2d_tests.h"  // corresponding header
 
@@ -1190,6 +1190,7 @@ d_tests_render2d_pixels_odd
   - a point that is no place is left out, and the shape drawn without it
   - a shape far past the surface on every side covers it, and one as far off
     one side does not
+  - a line that falls by less than any slope can tell is drawn as a level one
   - a transform that flattens, one of NaN, a surface of no pixels and an empty
     path draw nothing, nor does a pen along a path with a NaN go wrong
 */
@@ -1322,6 +1323,42 @@ d_tests_render2d_pixels_odd(void)
                                              19u,
                                              0u)[3] == 255u);
     }
+
+    // half of a square of 5, its top level but for the least number there is
+    d_surface2d_clear(&page,
+                      d_paint2d_color(0u,
+                                      0u,
+                                      0u,
+                                      0u));
+    d_path2d_clear(&path);
+    d_path2d_move_to(&path,
+                     0.0,
+                     0.0);
+    d_path2d_line_to(&path,
+                     5.0,
+                     4.9406564584124654e-324);
+    d_path2d_line_to(&path,
+                     5.0,
+                     5.0);
+    d_path2d_close(&path);
+    d_raster2d_fill(&raster,
+                    &path,
+                    NULL,
+                    D_PATH2D_NONZERO,
+                    &white,
+                    1.0);
+    D_TEST_EXPECT( (d_internal_render2d_at(&page,
+                                           4u,
+                                           0u)[3] == 255u)  &&
+                   (d_internal_render2d_at(&page,
+                                           2u,
+                                           2u)[3] == 128u)  &&
+                   (d_internal_render2d_at(&page,
+                                           0u,
+                                           4u)[3] == 0u)    &&
+                   (d_internal_render2d_at(&page,
+                                           5u,
+                                           0u)[3] == 0u) );
 
     d_surface2d_clear(&page,
                       d_paint2d_color(0u,

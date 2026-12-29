@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/render/c/raster2d.c
 * link(s):   https://nothings.org/gamedev/rasterize/
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/raster2d.h"  // corresponding header
 // std
@@ -134,10 +134,16 @@ d_internal_raster2d_keep(
     float               _sign
 )
 {
-    void* edges = _raster->edges;
+    const double wall  = (double)_raster->x0;
+    const double slope = ( (_a.x <= wall) &&
+                           (_b.x <= wall) ) ? 0.0 : ((_b.x - _a.x) /
+                                                     (_b.y - _a.y));
+    void*        edges = _raster->edges;
 
-    // no height, or right of everything
-    if ( (!(_b.y > _a.y)) ||
+    // no height, or so little that a slope says nothing, or right of
+    // everything
+    if ( (!(_b.y > _a.y))    ||
+         (!isfinite(slope))  ||
          ( (_a.x >= (double)_raster->x1) &&
            (_b.x >= (double)_raster->x1) ) )
     {
@@ -157,13 +163,11 @@ d_internal_raster2d_keep(
     _raster->edges = (struct dj_raster2d_edge*)edges;
 
     struct dj_raster2d_edge* edge = &_raster->edges[_raster->edge_count++];
-    const double             wall = (double)_raster->x0;
 
     edge->x0    = (_a.x < wall) ? wall : _a.x;
     edge->y0    = _a.y;
     edge->y1    = _b.y;
-    edge->slope = ( (_a.x <= wall) &&
-                    (_b.x <= wall) ) ? 0.0 : ((_b.x - _a.x) / (_b.y - _a.y));
+    edge->slope = slope;
     edge->sign  = _sign;
 
     return;
