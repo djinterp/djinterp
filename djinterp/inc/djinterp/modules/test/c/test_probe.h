@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/modules/test/c/test_probe.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -209,7 +209,6 @@ D_EXTERN_C_BEGIN
 
 // 3.1    Probes
 //------------------------------------------------------------------------------
-
 /**
  * @brief Enters a probe in the run, once: what D_TEST_PROBE's constructor
  *        calls, and a maker of one at run time.
@@ -291,7 +290,6 @@ d_test_probe_require(
 
 // 3.2    For a runner
 //------------------------------------------------------------------------------
-
 /**
  * @brief Forgets every probe's answer, so each is asked again at its next
  *        ask.
@@ -352,11 +350,11 @@ D_EXTERN_C_END
 // fixture's entry does (test_fixture.h); with no constructor form, nothing,
 // and the maker calls d_test_probe_add.
 #if defined(__cplusplus)
-    // d_internal_test_probe_registrar
+    // dj_internal_test_probe_registrar
     //   class: a static object whose constructor enters a probe.
-    struct d_internal_test_probe_registrar
+    struct dj_internal_test_probe_registrar
     {
-        explicit d_internal_test_probe_registrar(
+        explicit dj_internal_test_probe_registrar(
             struct dj_test_probe* _probe
         )
         {
@@ -365,7 +363,7 @@ D_EXTERN_C_END
     };
 
     #define D_INTERNAL_TEST_PROBE_ENTER(_name)                                 \
-        static const d_internal_test_probe_registrar                           \
+        static const dj_internal_test_probe_registrar                          \
             _name##_probe_registrar(&_name##_probe);
 #elif defined(__GNUC__)
     #define D_INTERNAL_TEST_PROBE_ENTER(_name)                                 \

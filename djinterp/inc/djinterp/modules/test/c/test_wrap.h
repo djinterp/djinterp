@@ -67,6 +67,10 @@ TABLE OF CONTENTS
     1.  D_TEST_WRAPPED_TIME
     2.  D_TEST_WRAPPED_FILES
     3.  D_TEST_WRAPPED_FAKES
+2.  THE LINK'S NAMES
+    ----------------
+    1.  D_INTERNAL_TEST_REAL
+    2.  D_INTERNAL_TEST_WRAPPER
 */
 
 #ifndef DJINTERP_C_TEST_WRAP_H
@@ -101,6 +105,23 @@ TABLE OF CONTENTS
 #ifndef D_TEST_WRAPPED_FAKES
     #define D_TEST_WRAPPED_FAKES 0
 #endif  // D_TEST_WRAPPED_FAKES
+
+
+//==============================================================================
+// 2.  THE LINK'S NAMES
+//==============================================================================
+// A link that wraps a call gives it two names, reserved ones of the linker's
+// own choosing. These two make them, so that no source writes one.
+
+// 2.1
+// D_INTERNAL_TEST_REAL
+//   macro: the name a link gives the wrapped `_name` itself.
+#define D_INTERNAL_TEST_REAL(_name)     __real_##_name
+
+// 2.2
+// D_INTERNAL_TEST_WRAPPER
+//   macro: the name a link sends the calls to `_name` to.
+#define D_INTERNAL_TEST_WRAPPER(_name)  __wrap_##_name
 
 
 #endif  // DJINTERP_C_TEST_WRAP_H

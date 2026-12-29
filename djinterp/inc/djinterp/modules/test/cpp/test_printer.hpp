@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -768,7 +768,6 @@ static const char* const TEST_FMT_SECTION_FOOTER_RESULTS =
 
 // 4.4    default_elapsed_format
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives a time in nanoseconds, readable, scaled to the largest unit it
  *        is at least one of: ns, us, ms or s.
@@ -2588,7 +2587,6 @@ private:
 
 // 6.1    configure_report_printer
 //------------------------------------------------------------------------------
-
 /**
  * @brief Sets a DTestPrinter up for the console style of the module report:
  *        the banner header, the dashed module header and results footer, the

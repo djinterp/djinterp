@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/memory/mem_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -428,7 +428,6 @@ D_STATIC_ASSERT(sizeof(DMemStats) == sizeof(::dj_mem_stats),
 
 // 6.1    fail_allocation and fail_array_length
 //------------------------------------------------------------------------------
-
 NS_INTERNAL
 
 // fail_allocation

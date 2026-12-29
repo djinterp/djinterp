@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_invariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -289,10 +289,10 @@ public:
     }
 
     DInvariantMonitor(
-        const DInvariantMonitor&
+        const DInvariantMonitor& _other
     ) = delete;
     DInvariantMonitor& operator=(
-        const DInvariantMonitor&
+        const DInvariantMonitor& _other
     ) = delete;
 
     /**
@@ -717,10 +717,10 @@ public:
     {}
 
     DMonotonicGuard(
-        const DMonotonicGuard&
+        const DMonotonicGuard& _other
     ) = delete;
     DMonotonicGuard& operator=(
-        const DMonotonicGuard&
+        const DMonotonicGuard& _other
     ) = delete;
 
     /**
@@ -893,10 +893,10 @@ public:
     {}
 
     DBoundedGuard(
-        const DBoundedGuard&
+        const DBoundedGuard& _other
     ) = delete;
     DBoundedGuard& operator=(
-        const DBoundedGuard&
+        const DBoundedGuard& _other
     ) = delete;
 
     /**
@@ -1082,10 +1082,10 @@ public:
     }
 
     DInvariantScope(
-        const DInvariantScope&
+        const DInvariantScope& _other
     ) = delete;
     DInvariantScope& operator=(
-        const DInvariantScope&
+        const DInvariantScope& _other
     ) = delete;
 
     /**

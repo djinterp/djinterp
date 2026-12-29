@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/util/document/document_bundle.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_bundle.h"  // corresponding header
 // std
@@ -68,7 +68,7 @@ d_internal_doc_bundle_sink(
     struct dj_string* _out
 )
 {
-    struct dj_pack_sink sink;  // filled below
+    struct dj_pack_sink sink;  // filled before it is read
 
     sink.write   = d_internal_doc_bundle_take;
     sink.context = _out;
@@ -482,7 +482,7 @@ d_doc_bundle_add(
 )
 {
     struct dj_doc_bundle_item* grown    = NULL;
-    struct dj_doc_bundle_item  item;  // filled below
+    struct dj_doc_bundle_item  item;  // filled before it is read
     size_t                     capacity = 0u;
 
     if ( (_bundle == NULL) ||
@@ -594,7 +594,7 @@ d_doc_bundle_write_to_disk(
     void*                          _context
 )
 {
-    struct dj_output_disk_sink  disk;  // filled by d_output_disk_sink
+    struct dj_output_disk_sink  disk;  // filled before it is read
     const struct dj_output_sink sink = d_output_disk_sink(&disk,
                                                           _path,
                                                           _context);
@@ -616,7 +616,7 @@ d_doc_bundle_write_to_buffer(
     const char*                    _separator
 )
 {
-    struct dj_output_buffer_sink buffer;  // filled by d_output_buffer_sink
+    struct dj_output_buffer_sink buffer;  // filled before it is read
     const struct dj_output_sink  sink = d_output_buffer_sink(&buffer,
                                                              _out,
                                                              _separator);

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/test/c/test_contract.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -131,7 +131,6 @@ D_EXTERN_C_BEGIN
 
 // 2.1    The current implementation
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes an instance's implementation the calling thread's current
  *        one, then runs the instance's setup: an instance's block's setup.

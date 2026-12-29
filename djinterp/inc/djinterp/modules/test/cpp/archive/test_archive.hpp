@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/test/cpp/archive/test_archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -103,7 +103,6 @@ NS_TEST
 
 // 1.1    Making them
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes an archive entry with every field given, rather than filling
  *        the struct field by field at each call site.
@@ -210,7 +209,6 @@ make_dir_entry(
 
 // 1.2    Finding them
 //------------------------------------------------------------------------------
-
 /**
  * @brief Drops one trailing '/', so a directory's name compares equal whether
  *        or not a format added it (zip stores "dir/"; tar, and the entry
@@ -342,7 +340,6 @@ count_dirs(
 
 // 1.3    Their payloads
 //------------------------------------------------------------------------------
-
 /**
  * @brief Copies the contents of the regular file named `_name`, a trailing '/'
  *        aside, into `_out`.
@@ -453,7 +450,6 @@ using ::djinterp::detect_format;
 
 // 2.2    Round trips
 //------------------------------------------------------------------------------
-
 /**
  * @brief Archives `_in` in `Format` and at once extracts it into `_out`; the
  *        container's bytes between are dropped.

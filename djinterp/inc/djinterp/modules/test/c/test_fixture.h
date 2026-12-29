@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/test/c/test_fixture.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -182,7 +182,6 @@ D_EXTERN_C_BEGIN
 
 // 3.1    Fixtures
 //------------------------------------------------------------------------------
-
 /**
  * @brief Enters a fixture in the run, once: what D_TEST_FIXTURE's constructor
  *        calls, and a maker of one at run time.
@@ -237,7 +236,6 @@ d_test_fixture_value(
 
 // 3.2    For a runner
 //------------------------------------------------------------------------------
-
 /**
  * @brief Ends a scope: tears down every fixture up of it or of a narrower
  *        one, the last set up first, and forgets their failures.
@@ -281,11 +279,11 @@ D_EXTERN_C_END
 // fake's entry does (test_fake.h); with no constructor form, nothing, and
 // the maker calls d_test_fixture_add.
 #if defined(__cplusplus)
-    // d_internal_test_fixture_registrar
+    // dj_internal_test_fixture_registrar
     //   class: a static object whose constructor enters a fixture.
-    struct d_internal_test_fixture_registrar
+    struct dj_internal_test_fixture_registrar
     {
-        explicit d_internal_test_fixture_registrar(
+        explicit dj_internal_test_fixture_registrar(
             struct dj_test_fixture* _fixture
         )
         {
@@ -294,7 +292,7 @@ D_EXTERN_C_END
     };
 
     #define D_INTERNAL_TEST_FIXTURE_ENTER(_name)                               \
-        static const d_internal_test_fixture_registrar                         \
+        static const dj_internal_test_fixture_registrar                        \
             _name##_fixture_registrar(&_name##_fixture);
 #elif defined(__GNUC__)
     #define D_INTERNAL_TEST_FIXTURE_ENTER(_name)                               \

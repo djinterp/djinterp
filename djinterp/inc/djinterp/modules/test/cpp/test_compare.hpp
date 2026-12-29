@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_compare.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -120,7 +120,7 @@ NS_INTERNAL
         static
         auto
         probe(
-            int
+            int _first
         ) -> decltype(std::declval<std::ostream&>() << std::declval<const U&>(),
                       std::true_type());
 
@@ -1093,9 +1093,14 @@ NS_INTERNAL
         {}
 
         template<typename T>
-        void operator&&(const T&) const = delete;
+        void operator&&(
+            const T& _other
+        ) const = delete;
+
         template<typename T>
-        void operator||(const T&) const = delete;
+        void operator||(
+            const T& _other
+        ) const = delete;
 
         const L& left;   // the left operand
         const R& right;  // the right operand
@@ -1218,11 +1223,19 @@ NS_INTERNAL
         }
 
         template<typename T>
-        void operator&&(const T&) const = delete;
+        void operator&&(
+            const T& _other
+        ) const = delete;
+
         template<typename T>
-        void operator||(const T&) const = delete;
+        void operator||(
+            const T& _other
+        ) const = delete;
+
         template<typename T>
-        void operator=(const T&) const = delete;
+        void operator=(
+            const T& _other
+        ) const = delete;
 
         const L& left;  // the operand
     };

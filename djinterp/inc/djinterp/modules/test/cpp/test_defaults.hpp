@@ -261,7 +261,6 @@ using test_metadata_type = std::vector<std::string>;
 
 // 1.2    The tag helpers
 //------------------------------------------------------------------------------
-
 /**
  * @brief Inserts `_tag` into the sorted `_meta` at its sorted place; a tag
  *        already there is left alone.
@@ -414,7 +413,6 @@ D_STATIC_CONSTEXPR DTestTypeId test_kind_module = test_kind_test_module;
 
 // 2.2    The default kind set
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the framework's default kind set: six records, ranked lowest
  *        to highest.
@@ -498,7 +496,6 @@ make_enriched_tree()
 
 // 3.1    A node's name and descriptor
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes the "name" and the "descriptor" metadata entries onto
  *        `_node`, each when it is given.
@@ -2098,10 +2095,10 @@ NS_INTERNAL
         }
 
         DTestRunSinkGuard(
-            const DTestRunSinkGuard&
+            const DTestRunSinkGuard& _other
         ) = delete;
         DTestRunSinkGuard& operator=(
-            const DTestRunSinkGuard&
+            const DTestRunSinkGuard& _other
         ) = delete;
 
     private:
@@ -3333,8 +3330,8 @@ NS_INTERNAL
         // until the child closes its end or its time is up
         for (;;)
         {
-            char          buffer[4096];  // filled by read before it is read
-            struct pollfd wait_for{};
+            char          buffer[4096];  // filled before it is read: by read
+            struct pollfd wait_for = {};
             int           wait_ms = -1;
 
             wait_for.fd      = _fd;
@@ -3837,7 +3834,6 @@ NS_INTERNAL
 
     // 4.6.3  A run's jobs (c/test_jobs.h)
     //--------------------------------------------------------------------------
-
     /**
      * @brief How many tests at a time a run's options take, as the C face's
      *        d_test_jobs says, and why one when they ask for more.
@@ -6841,11 +6837,11 @@ NS_INTERNAL
         }
 
         DTestTypeNames(
-            const DTestTypeNames&
+            const DTestTypeNames& _other
         ) = delete;
 
         DTestTypeNames& operator=(
-            const DTestTypeNames&
+            const DTestTypeNames& _other
         ) = delete;
 
         /**
@@ -6906,11 +6902,11 @@ NS_INTERNAL
         }
 
         DTestRunSettings(
-            const DTestRunSettings&
+            const DTestRunSettings& _other
         ) = delete;
 
         DTestRunSettings& operator=(
-            const DTestRunSettings&
+            const DTestRunSettings& _other
         ) = delete;
 
         /**
@@ -6958,7 +6954,6 @@ NS_INTERNAL
 
     // 4.6.4  A jobs run's messages
     //--------------------------------------------------------------------------
-
     /**
      * @brief Appends a text that may be absent: whether it is there, then
      *        the text.
@@ -7001,8 +6996,8 @@ NS_INTERNAL
     {
         uint64_t bits = 0;
 
-        static_assert(sizeof(bits) == sizeof(_value),
-                      "a double is eight bytes");
+        D_STATIC_ASSERT(sizeof(bits) == sizeof(_value),
+                        "a double is eight bytes");
         std::memcpy(&bits,
                     &_value,
                     sizeof(bits));
@@ -7491,7 +7486,6 @@ NS_INTERNAL
 
     // 4.6.5  A worker
     //--------------------------------------------------------------------------
-
     // DTestJobWorker
     //   struct: a worker's place in its module: the block it is in, its
     // hooks' state, and the last test it ran there and in the module.
@@ -7689,12 +7683,15 @@ NS_INTERNAL
      *
      * @warning Allocates.
      *
-     * @param[in] _module  the module.
-     * @param[in] _tasks   the run's tasks, the worker's own copy.
-     * @param[in] _opts    the options.
-     * @param[in] _parent  the parent's control.
-     * @param[in] _in      the line it takes its tasks from.
-     * @param[in] _out     the line it sends its results down.
+     * @param[in]     _module     the module.
+     * @param[in,out] _tasks      the run's tasks, the worker's own copy.
+     * @param[in]     _opts       the options.
+     * @param[in]     _parent     the parent's control.
+     * @param[in]     _in         the line it takes its tasks from.
+     * @param[in]     _out        the line it sends its results down.
+     * @param[in]     _described  whether a task's message describes it, for a
+     *                            worker run again, which has no copy of the
+     *                            run's tasks.
      */
     inline
     void
@@ -8034,7 +8031,6 @@ NS_INTERNAL
 
     // 4.6.6  The parent
     //--------------------------------------------------------------------------
-
     // DTestJobRun
     //   struct: a module's jobs run in the parent: its tasks, its workers, and
     // how far the hand-out and the telling have come.
@@ -8932,7 +8928,7 @@ NS_INTERNAL
                 continue;
             }
 
-            char      buffer[65536];
+            char      buffer[65536];  // filled before it is read
             const int got = (held < 0)
                                 ? 0
                                 : ::_read(slot.results,
@@ -8987,11 +8983,11 @@ NS_INTERNAL
         DTestJobRun& _jr
     )
     {
-        std::vector<struct pollfd> waits{};
-        std::vector<std::size_t>   slots{};
-        int                        wait_ms = -1;
-        const uint64_t             now     = internal::test_ns();
-        std::size_t                i       = 0;
+        std::vector<pollfd>      waits{};
+        std::vector<std::size_t> slots{};
+        int                      wait_ms = -1;
+        const uint64_t           now     = internal::test_ns();
+        std::size_t              i       = 0;
 
         // each live worker; the nearest limit bounds the wait
         for (i = 0; i < _jr.workers.size(); ++i)
@@ -9026,7 +9022,7 @@ NS_INTERNAL
                             (left < wait_ms) ) ? left : wait_ms;
             }
 
-            struct pollfd one{};
+            struct pollfd one = {};
 
             one.fd     = slot.results;
             one.events = POLLIN;
@@ -9058,7 +9054,7 @@ NS_INTERNAL
                 continue;
             }
 
-            char          buffer[65536];
+            char          buffer[65536];  // filled before it is read
             const ssize_t got = ::read(waits[i].fd,
                                        buffer,
                                        sizeof(buffer));
@@ -9621,8 +9617,8 @@ NS_INTERNAL
 
 #if D_TEST_SUITE_HAS_JOBS
 #if !defined(_WIN32)
-        struct sigaction quiet{};
-        struct sigaction before{};
+        struct sigaction quiet = {};
+        struct sigaction before = {};
 
         // a worker process's end is read, not a signal that ends the run
         quiet.sa_handler = SIG_IGN;
@@ -9897,7 +9893,6 @@ run_module_tests(
 
 // 4.7    Lowering to the tree
 //------------------------------------------------------------------------------
-
 /**
  * @brief Lowers a module's run into `_tree` beneath `_parent`: test_module >
  *        test_block > unit_test > test_fn nodes, each with its name and
@@ -10139,7 +10134,6 @@ build_enriched_tree(
 
 // 5.1    The assertions
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the status a boolean result makes.
  *
@@ -10848,7 +10842,6 @@ private:
 
 // 9.1    status_word
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives a node's status as a short word, for the tree's dump.
  *
@@ -10892,7 +10885,6 @@ status_word(
 
 // 9.2    describe_tree and tree_summary
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes every named node of the forest, indented by its kind's rank
  *        (the suite outermost, the leaves deepest), with its kind's name and
@@ -13243,7 +13235,7 @@ NS_INTERNAL
      *
      * @warning Allocates.
      *
-     * @param[in]     _modules           the modules.
+     * @param[in]     _modules_written   the modules, as written.
      * @param[in]     _one               whether it is one module's run.
      * @param[in]     _suite_name        a suite's name.
      * @param[in]     _suite_descriptor  a suite's descriptor.
@@ -13991,7 +13983,6 @@ NS_END  // internal
 
 // 11.2   run_module and run_suite
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs one module, as the framework's defaults (the build's knobs)
  *        say: each test once a run, then the tree, the report and the table.
@@ -14871,7 +14862,6 @@ run_suite(
 
 // 12.3   Registered tests
 //------------------------------------------------------------------------------
-
 /**
  * @brief A contract's instance as this face's block (c/test_contract.h):
  *        named contract[implementation], its tests the contract's rows, its

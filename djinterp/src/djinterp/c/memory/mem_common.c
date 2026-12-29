@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/memory/mem_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/mem_common.h"  // corresponding header
@@ -139,7 +139,7 @@ both faces build it the same way.
 struct dj_mem_block
 d_mem_block_empty(void)
 {
-    struct dj_mem_block block;
+    struct dj_mem_block block;  // filled before it is read
 
     block.ptr  = NULL;
     block.size = 0;

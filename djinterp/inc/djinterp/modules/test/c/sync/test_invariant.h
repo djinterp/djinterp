@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_invariant.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -86,7 +86,6 @@ D_EXTERN_C_BEGIN
 
 // 1.1    The report
 //------------------------------------------------------------------------------
-
 // dj_test_detail_fn
 //   type: says why a predicate failed, into `_out` (at most `_capacity`
 // bytes, ended with a 0), and returns how long it is. A monitor asks it only
@@ -123,7 +122,6 @@ struct dj_test_invariant_report
 
 // 1.2    The monitor
 //------------------------------------------------------------------------------
-
 // dj_test_invariant_monitor
 //   struct: a monitor. Set `poll_interval_ns`, `max_recorded` and `detail`
 // between init and start; read the rest through the functions below.
@@ -297,7 +295,6 @@ d_test_invariant_report_free(
 
 // 1.3    The scope
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a monitor and starts it, polling every `_poll_interval_ns`.
  *

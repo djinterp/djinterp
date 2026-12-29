@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/memory/pool_allocator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -178,10 +178,10 @@ public:
     }
 
     DNodePool(
-        const DNodePool&
+        const DNodePool& _other
     ) = delete;
     DNodePool& operator=(
-        const DNodePool&
+        const DNodePool& _other
     ) = delete;
 
     // 1.2    Acquisition and release
@@ -579,7 +579,6 @@ private:
 
 // 2.3    Equality
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether two DPoolAllocators are interchangeable: they are exactly
  *        when they name the same DNodePool. Anything looser would let a
@@ -772,7 +771,6 @@ private:
 
 // 3.3    Equality
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether two DArenaAllocators are interchangeable: they are
  *        exactly when they name the same arena. Anything looser would let a

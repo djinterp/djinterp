@@ -183,7 +183,6 @@ D_EXTERN_C_BEGIN
 
 // 3.1    A fake's calls
 //------------------------------------------------------------------------------
-
 /**
  * @brief Enters a fake in the run's list, once; what a fake's constructor
  *        calls, and its first call where there is none.
@@ -227,7 +226,6 @@ d_test_fake_call(
 
 // 3.2    Resets
 //------------------------------------------------------------------------------
-
 /**
  * @brief Resets one fake: its record zeroed, its calls, arguments and
  *        results forgotten, and what it returns as new.
@@ -247,7 +245,6 @@ d_test_fakes_reset(void);
 
 // 3.3    For a runner
 //------------------------------------------------------------------------------
-
 /**
  * @brief The runners' reset before a test: every fake, unless
  *        D_CFG_TEST_FAKE_RESET is 0.
@@ -378,11 +375,11 @@ D_EXTERN_C_END
 // Clang's C, a pointer in MSVC's start-up section; with none, nothing, and
 // the fake enters at its first call.
 #if defined(__cplusplus)
-    // d_internal_test_fake_registrar
+    // dj_internal_test_fake_registrar
     //   class: a static object whose constructor enters a fake.
-    struct d_internal_test_fake_registrar
+    struct dj_internal_test_fake_registrar
     {
-        explicit d_internal_test_fake_registrar(
+        explicit dj_internal_test_fake_registrar(
             struct dj_test_fake_entry* _entry
         )
         {
@@ -391,7 +388,7 @@ D_EXTERN_C_END
     };
 
     #define D_INTERNAL_TEST_FAKE_ENTER(_name)                                  \
-        static const d_internal_test_fake_registrar                            \
+        static const dj_internal_test_fake_registrar                           \
             _name##_fake_registrar(&_name##_fake_entry);
 #elif defined(__GNUC__)
     #define D_INTERNAL_TEST_FAKE_ENTER(_name)                                  \
@@ -575,15 +572,17 @@ D_EXTERN_C_END
 // preprocessor, which passes __VA_ARGS__ on as one argument.
 #define D_INTERNAL_TEST_FAKE_EXPAND(_x)  _x
 
+// D_INTERNAL_TEST_FAKE_CAT2
 // D_INTERNAL_TEST_FAKE_CAT
-//   macro: two tokens as one, each expanded first.
+//   macros: two tokens as one, each expanded first by the second.
 #define D_INTERNAL_TEST_FAKE_CAT2(_a, _b)  _a##_b
 #define D_INTERNAL_TEST_FAKE_CAT(_a, _b)   D_INTERNAL_TEST_FAKE_CAT2(_a, _b)
 
+// D_INTERNAL_TEST_FAKE_NTH
 // D_INTERNAL_TEST_FAKE_COUNT_OF
-//   macro: how many arguments it is given, 1 to 12. Variadic, as the forms
-// that call it are: where the preprocessor has none (ISO C++98), they are
-// absent.
+//   macros: the thirteenth of its arguments, and, by it, how many arguments
+// the second is given, 1 to 12. Variadic, as the forms that call them are:
+// where the preprocessor has none (ISO C++98), they are absent.
 #if D_ENV_PP_HAS_VARIADIC_MACROS
     D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_INTERNAL_TEST_FAKE_NTH(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10,     \

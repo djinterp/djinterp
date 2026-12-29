@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/test/c/test_compare.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -262,7 +262,6 @@ D_EXTERN_C_BEGIN
 
 // 3.1    Comparing
 //------------------------------------------------------------------------------
-
 /**
  * @brief Records a check that `_left` stands in `_op` to `_right`, keeping
  *        both values, in `_suite`, or, given `NULL`, in the suite being run
@@ -499,7 +498,6 @@ d_test_compare_mem(
 
 // 3.2    Values as text
 //------------------------------------------------------------------------------
-
 /**
  * @brief An operator as C writes it.
  *
@@ -555,7 +553,6 @@ d_test_values_lines(
 
 // 3.3    Recording
 //------------------------------------------------------------------------------
-
 /**
  * @brief Records a check with its values, shown already: what each check
  *        here calls, and C++'s to_test_text checks too.

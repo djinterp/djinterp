@@ -22,11 +22,11 @@
 * path:      /src/djinterp/modules/test/c/test_wrap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "../../../../../inc/djinterp/modules/test/c/test_wrap.h"   // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // SEES_POSIX
-#include "../../../../../inc/djinterp/modules/test/c/test_wrap.h"   // corresponding header
 
 
 // D_INTERNAL_TEST_WRAP
@@ -51,36 +51,36 @@
 // the C library's own, each of which the link names __real_ for the
 // wrapped call
 int
-__real_clock_gettime(
+D_INTERNAL_TEST_REAL(clock_gettime)(
     clockid_t        _clock_id,
     struct timespec* _tp
 );
 
 int
-__real_gettimeofday(
+D_INTERNAL_TEST_REAL(gettimeofday)(
     struct timeval* _tv,
     void*           _tz
 );
 
 time_t
-__real_time(
+D_INTERNAL_TEST_REAL(time)(
     time_t* _out
 );
 
 int
-__real_timespec_get(
+D_INTERNAL_TEST_REAL(timespec_get)(
     struct timespec* _ts,
     int              _base
 );
 
 int
-__real_nanosleep(
+D_INTERNAL_TEST_REAL(nanosleep)(
     const struct timespec* _req,
     struct timespec*       _rem
 );
 
 int
-__real_clock_nanosleep(
+D_INTERNAL_TEST_REAL(clock_nanosleep)(
     clockid_t              _clock_id,
     int                    _flags,
     const struct timespec* _req,
@@ -88,47 +88,47 @@ __real_clock_nanosleep(
 );
 
 int
-__real_usleep(
+D_INTERNAL_TEST_REAL(usleep)(
     unsigned int _usec
 );
 
 unsigned int
-__real_sleep(
+D_INTERNAL_TEST_REAL(sleep)(
     unsigned int _seconds
 );
 
 // the wrappers, which the link puts in front of each call
 int
-__wrap_clock_gettime(
+D_INTERNAL_TEST_WRAPPER(clock_gettime)(
     clockid_t        _clock_id,
     struct timespec* _tp
 );
 
 int
-__wrap_gettimeofday(
+D_INTERNAL_TEST_WRAPPER(gettimeofday)(
     struct timeval* _tv,
     void*           _tz
 );
 
 time_t
-__wrap_time(
+D_INTERNAL_TEST_WRAPPER(time)(
     time_t* _out
 );
 
 int
-__wrap_timespec_get(
+D_INTERNAL_TEST_WRAPPER(timespec_get)(
     struct timespec* _ts,
     int              _base
 );
 
 int
-__wrap_nanosleep(
+D_INTERNAL_TEST_WRAPPER(nanosleep)(
     const struct timespec* _req,
     struct timespec*       _rem
 );
 
 int
-__wrap_clock_nanosleep(
+D_INTERNAL_TEST_WRAPPER(clock_nanosleep)(
     clockid_t              _clock_id,
     int                    _flags,
     const struct timespec* _req,
@@ -136,12 +136,12 @@ __wrap_clock_nanosleep(
 );
 
 int
-__wrap_usleep(
+D_INTERNAL_TEST_WRAPPER(usleep)(
     unsigned int _usec
 );
 
 unsigned int
-__wrap_sleep(
+D_INTERNAL_TEST_WRAPPER(sleep)(
     unsigned int _seconds
 );
 
@@ -221,11 +221,11 @@ d_internal_test_wrap_in_range(
 }
 
 /*
-__wrap_clock_gettime
-  The source's reading, else the C library's.
+D_INTERNAL_TEST_WRAPPER
+  clock_gettime: the source's reading, else the C library's.
 */
 int
-__wrap_clock_gettime(
+D_INTERNAL_TEST_WRAPPER(clock_gettime)(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -242,17 +242,17 @@ __wrap_clock_gettime(
         }
     }
 
-    return __real_clock_gettime(_clock_id,
-                                _tp);
+    return D_INTERNAL_TEST_REAL(clock_gettime)(_clock_id,
+                                               _tp);
 }
 
 /*
-__wrap_gettimeofday
-  The source's CLOCK_REALTIME in microseconds, else the C library's; a time
-zone asked for is the C library's to fill.
+D_INTERNAL_TEST_WRAPPER
+  gettimeofday: the source's CLOCK_REALTIME in microseconds, else the C
+library's; a time zone asked for is the C library's to fill.
 */
 int
-__wrap_gettimeofday(
+D_INTERNAL_TEST_WRAPPER(gettimeofday)(
     struct timeval* _tv,
     void*           _tz
 )
@@ -271,16 +271,16 @@ __wrap_gettimeofday(
         return 0;
     }
 
-    return __real_gettimeofday(_tv,
-                               _tz);
+    return D_INTERNAL_TEST_REAL(gettimeofday)(_tv,
+                                              _tz);
 }
 
 /*
-__wrap_time
-  The source's CLOCK_REALTIME in whole seconds, else the C library's.
+D_INTERNAL_TEST_WRAPPER
+  time: the source's CLOCK_REALTIME in whole seconds, else the C library's.
 */
 time_t
-__wrap_time(
+D_INTERNAL_TEST_WRAPPER(time)(
     time_t* _out
 )
 {
@@ -298,15 +298,15 @@ __wrap_time(
         return ts.tv_sec;
     }
 
-    return __real_time(_out);
+    return D_INTERNAL_TEST_REAL(time)(_out);
 }
 
 /*
-__wrap_timespec_get
-  The source's CLOCK_REALTIME for TIME_UTC, else the C library's.
+D_INTERNAL_TEST_WRAPPER
+  timespec_get: the source's CLOCK_REALTIME for TIME_UTC, else the C library's.
 */
 int
-__wrap_timespec_get(
+D_INTERNAL_TEST_WRAPPER(timespec_get)(
     struct timespec* _ts,
     int              _base
 )
@@ -324,17 +324,17 @@ __wrap_timespec_get(
         }
     }
 
-    return __real_timespec_get(_ts,
-                               _base);
+    return D_INTERNAL_TEST_REAL(timespec_get)(_ts,
+                                              _base);
 }
 
 /*
-__wrap_nanosleep
-  The source takes a sleep in range where it will, else the C library
+D_INTERNAL_TEST_WRAPPER
+  nanosleep: the source takes a sleep in range where it will, else the C library
 sleeps.
 */
 int
-__wrap_nanosleep(
+D_INTERNAL_TEST_WRAPPER(nanosleep)(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -351,19 +351,19 @@ __wrap_nanosleep(
         }
     }
 
-    return __real_nanosleep(_req,
-                            _rem);
+    return D_INTERNAL_TEST_REAL(nanosleep)(_req,
+                                           _rem);
 }
 
 /*
-__wrap_clock_nanosleep
-  A sleep of a length the source takes as nanosleep's; a sleep to a time,
-TIMER_ABSTIME, the length from the source's reading of the clock to it,
-none where the time has passed. As clock_nanosleep, an error is returned,
+D_INTERNAL_TEST_WRAPPER
+  clock_nanosleep: a sleep of a length the source takes as nanosleep's; a sleep
+to a time, TIMER_ABSTIME, the length from the source's reading of the clock to
+it, none where the time has passed. As clock_nanosleep, an error is returned,
 not set in errno.
 */
 int
-__wrap_clock_nanosleep(
+D_INTERNAL_TEST_WRAPPER(clock_nanosleep)(
     clockid_t              _clock_id,
     int                    _flags,
     const struct timespec* _req,
@@ -376,10 +376,10 @@ __wrap_clock_nanosleep(
     // a request out of range, for the C library to refuse
     if (!d_internal_test_wrap_in_range(_req))
     {
-        return __real_clock_nanosleep(_clock_id,
-                                      _flags,
-                                      _req,
-                                      _rem);
+        return D_INTERNAL_TEST_REAL(clock_nanosleep)(_clock_id,
+                                                     _flags,
+                                                     _req,
+                                                     _rem);
     }
 
     length = *_req;
@@ -390,10 +390,10 @@ __wrap_clock_nanosleep(
         if (d_internal_test_wrap_gettime(_clock_id,
                                          &now) != 0)
         {
-            return __real_clock_nanosleep(_clock_id,
-                                          _flags,
-                                          _req,
-                                          _rem);
+            return D_INTERNAL_TEST_REAL(clock_nanosleep)(_clock_id,
+                                                         _flags,
+                                                         _req,
+                                                         _rem);
         }
 
         // passed already: no sleep
@@ -430,18 +430,18 @@ __wrap_clock_nanosleep(
         }
     }
 
-    return __real_clock_nanosleep(_clock_id,
-                                  _flags,
-                                  _req,
-                                  _rem);
+    return D_INTERNAL_TEST_REAL(clock_nanosleep)(_clock_id,
+                                                 _flags,
+                                                 _req,
+                                                 _rem);
 }
 
 /*
-__wrap_usleep
-  The source takes the sleep where it will, else the C library sleeps.
+D_INTERNAL_TEST_WRAPPER
+  usleep: the source takes the sleep where it will, else the C library sleeps.
 */
 int
-__wrap_usleep(
+D_INTERNAL_TEST_WRAPPER(usleep)(
     unsigned int _usec
 )
 {
@@ -459,16 +459,16 @@ __wrap_usleep(
         return result;
     }
 
-    return __real_usleep(_usec);
+    return D_INTERNAL_TEST_REAL(usleep)(_usec);
 }
 
 /*
-__wrap_sleep
-  The source takes the sleep where it will, whole, else the C library
+D_INTERNAL_TEST_WRAPPER
+  sleep: the source takes the sleep where it will, whole, else the C library
 sleeps.
 */
 unsigned int
-__wrap_sleep(
+D_INTERNAL_TEST_WRAPPER(sleep)(
     unsigned int _seconds
 )
 {
@@ -482,7 +482,7 @@ __wrap_sleep(
         return 0u;
     }
 
-    return __real_sleep(_seconds);
+    return D_INTERNAL_TEST_REAL(sleep)(_seconds);
 }
 
 

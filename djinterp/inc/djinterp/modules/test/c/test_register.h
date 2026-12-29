@@ -82,7 +82,7 @@
 * path:      /inc/djinterp/modules/test/c/test_register.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -263,7 +263,6 @@ struct dj_test_registration
 
 // 3.1    Registering
 //------------------------------------------------------------------------------
-
 /**
  * @brief Hands a record to the run: what a test's constructor calls.
  *
@@ -279,7 +278,6 @@ d_test_register(
 
 // 3.2    Reading and running
 //------------------------------------------------------------------------------
-
 /**
  * @brief Every registered test's record, in the run's order: by module,
  *        block, file's name, file's path and line.
@@ -367,8 +365,9 @@ D_EXTERN_C_END
 // 4.  MACROS
 //==============================================================================
 
+// D_INTERNAL_TEST_STRINGIZE2
 // D_INTERNAL_TEST_STRINGIZE
-//   macro: its argument as text, after it is expanded.
+//   macros: its argument as text, after the second expands it.
 #define D_INTERNAL_TEST_STRINGIZE2(_x)  #_x
 #define D_INTERNAL_TEST_STRINGIZE(_x)   D_INTERNAL_TEST_STRINGIZE2(_x)
 
@@ -384,10 +383,17 @@ D_EXTERN_C_END
 #define D_INTERNAL_TEST_ID(_prefix, _block, _name)                             \
     d_internal_test_##_prefix##_##_block##_0_##_name
 
-// the section's markers and bounds, in every translation unit, so the
-// section is there whether or not a test is; a marker is a null pointer,
-// which the run skips
+// D_INTERNAL_TEST_IN_SECTION
+//   macro: what puts a test's pointer in the section, in the form the unit
+// has.
+// D_INTERNAL_TEST_SECTION_BEGIN
+// D_INTERNAL_TEST_SECTION_END
+//   constants: the section's bounds; NULL where the unit has none. Its
+// markers are in every translation unit, so the section is there whether or
+// not a test is; a marker is a null pointer, which the run skips.
 #if (D_INTERNAL_TEST_SECTION_FORM == 1)
+    // D_INTERNAL_TEST_RETAIN
+    //   macro: keeps the section from a linker that drops what nothing names.
     #if defined(__has_attribute)
         #if __has_attribute(retain)
             #define D_INTERNAL_TEST_RETAIN  __attribute__((retain))
@@ -395,37 +401,50 @@ D_EXTERN_C_END
     #endif
     #ifndef D_INTERNAL_TEST_RETAIN
         #define D_INTERNAL_TEST_RETAIN
-    #endif
+    #endif  // D_INTERNAL_TEST_RETAIN
+
     #define D_INTERNAL_TEST_IN_SECTION                                         \
         __attribute__((used, section("dtest_registered")))                     \
         D_INTERNAL_TEST_RETAIN
 
+    // D_INTERNAL_TEST_BOUND
+    //   macro: the name the linker gives the section's `_which`, start or
+    // stop, a reserved one of its own.
+    #define D_INTERNAL_TEST_BOUND(_which)  __##_which##_dtest_registered
+
     D_EXTERN_C_BEGIN
-    extern struct dj_test_registration* const __start_dtest_registered[];
-    extern struct dj_test_registration* const __stop_dtest_registered[];
+    extern struct dj_test_registration* const D_INTERNAL_TEST_BOUND(start)[];
+
+    extern struct dj_test_registration* const D_INTERNAL_TEST_BOUND(stop)[];
     D_EXTERN_C_END
 
-    static struct dj_test_registration* const d_internal_test_marker
+    static struct dj_test_registration* const dj_internal_test_marker
         D_INTERNAL_TEST_IN_SECTION = NULL;
 
-    #define D_INTERNAL_TEST_SECTION_BEGIN  (__start_dtest_registered)
-    #define D_INTERNAL_TEST_SECTION_END    (__stop_dtest_registered)
+    #define D_INTERNAL_TEST_SECTION_BEGIN  (D_INTERNAL_TEST_BOUND(start))
+    #define D_INTERNAL_TEST_SECTION_END    (D_INTERNAL_TEST_BOUND(stop))
 #elif (D_INTERNAL_TEST_SECTION_FORM == 2)
     #define D_INTERNAL_TEST_IN_SECTION                                         \
         __attribute__((used, section("__DATA,__dtest_regs")))
 
+    // D_INTERNAL_TEST_SYMBOL
+    //   macro: gives a declaration the symbol `_symbol`, which no C name can
+    // spell.
+    #define D_INTERNAL_TEST_SYMBOL(_symbol)  __asm(_symbol)
+
     D_EXTERN_C_BEGIN
-    extern struct dj_test_registration* const d_internal_test_section_start[]
-        __asm("section$start$__DATA$__dtest_regs");
-    extern struct dj_test_registration* const d_internal_test_section_stop[]
-        __asm("section$end$__DATA$__dtest_regs");
+    extern struct dj_test_registration* const dj_internal_test_section_start[]
+        D_INTERNAL_TEST_SYMBOL("section$start$__DATA$__dtest_regs");
+
+    extern struct dj_test_registration* const dj_internal_test_section_stop[]
+        D_INTERNAL_TEST_SYMBOL("section$end$__DATA$__dtest_regs");
     D_EXTERN_C_END
 
-    static struct dj_test_registration* const d_internal_test_marker
+    static struct dj_test_registration* const dj_internal_test_marker
         D_INTERNAL_TEST_IN_SECTION = NULL;
 
-    #define D_INTERNAL_TEST_SECTION_BEGIN  (d_internal_test_section_start)
-    #define D_INTERNAL_TEST_SECTION_END    (d_internal_test_section_stop)
+    #define D_INTERNAL_TEST_SECTION_BEGIN  (dj_internal_test_section_start)
+    #define D_INTERNAL_TEST_SECTION_END    (dj_internal_test_section_stop)
 #elif (D_INTERNAL_TEST_SECTION_FORM == 3)
     // .dtest$a opens the section and .dtest$z closes it; the linker lays the
     // pieces in their names' order, so every test's pointer, in .dtest$m,
@@ -436,35 +455,43 @@ D_EXTERN_C_END
     #define D_INTERNAL_TEST_IN_SECTION  __declspec(allocate(".dtest$m"))
 
     __declspec(allocate(".dtest$a"))
-    static struct dj_test_registration* const d_internal_test_section_start =
+    static struct dj_test_registration* const dj_internal_test_section_start =
         NULL;
     __declspec(allocate(".dtest$z"))
-    static struct dj_test_registration* const d_internal_test_section_stop =
+    static struct dj_test_registration* const dj_internal_test_section_stop =
         NULL;
 
-    #define D_INTERNAL_TEST_SECTION_BEGIN  (&d_internal_test_section_start)
-    #define D_INTERNAL_TEST_SECTION_END    (&d_internal_test_section_stop + 1)
+    #define D_INTERNAL_TEST_SECTION_BEGIN  (&dj_internal_test_section_start)
+    #define D_INTERNAL_TEST_SECTION_END    (&dj_internal_test_section_stop + 1)
 #elif (D_INTERNAL_TEST_SECTION_FORM == 4)
     #define D_INTERNAL_TEST_IN_SECTION                                         \
         __attribute__((used, section(".dtest$m")))
 
-    static struct dj_test_registration* const d_internal_test_section_start
-        __attribute__((used, section(".dtest$a"))) = NULL;
-    static struct dj_test_registration* const d_internal_test_section_stop
-        __attribute__((used, section(".dtest$z"))) = NULL;
+    // D_INTERNAL_TEST_PLACED
+    //   macro: what puts a marker in the section's piece `_piece`.
+    #define D_INTERNAL_TEST_PLACED(_piece)                                     \
+        __attribute__((used, section(_piece)))
 
-    #define D_INTERNAL_TEST_SECTION_BEGIN  (&d_internal_test_section_start)
-    #define D_INTERNAL_TEST_SECTION_END    (&d_internal_test_section_stop + 1)
+    static struct dj_test_registration* const dj_internal_test_section_start
+        D_INTERNAL_TEST_PLACED(".dtest$a") = NULL;
+
+    static struct dj_test_registration* const dj_internal_test_section_stop
+        D_INTERNAL_TEST_PLACED(".dtest$z") = NULL;
+
+    #define D_INTERNAL_TEST_SECTION_BEGIN  (&dj_internal_test_section_start)
+    #define D_INTERNAL_TEST_SECTION_END    (&dj_internal_test_section_stop + 1)
 #else
     #define D_INTERNAL_TEST_SECTION_BEGIN  NULL
     #define D_INTERNAL_TEST_SECTION_END    NULL
 #endif  // the section's markers and bounds
 
+// D_INTERNAL_TEST_KEPT_ID3
+// D_INTERNAL_TEST_KEPT_ID2
 // D_INTERNAL_TEST_KEPT_ID
-//   macro: MSVC's name for a test's entry, which must have external linkage
+//   macros: MSVC's name for a test's entry, which must have external linkage
 // so the compiler keeps it, and a /include so the linker does: the block,
 // the name and the line, which two files of one program share only by
-// writing one test at one line in each.
+// writing one test at one line in each. The first two paste the last's.
 #define D_INTERNAL_TEST_KEPT_ID3(_prefix, _block, _name, _line)                \
     d_internal_test_##_prefix##_##_block##_0_##_name##_0_##_line
 #define D_INTERNAL_TEST_KEPT_ID2(_prefix, _block, _name, _line)                \
@@ -506,11 +533,11 @@ D_EXTERN_C_END
             D_INTERNAL_TEST_ID(entry, _block, _name) =                         \
                 &D_INTERNAL_TEST_ID(record, _block, _name);
 #elif defined(__cplusplus)
-    // d_internal_test_registrar
+    // dj_internal_test_registrar
     //   class: a static object whose constructor hands a record over.
-    struct d_internal_test_registrar
+    struct dj_internal_test_registrar
     {
-        explicit d_internal_test_registrar(
+        explicit dj_internal_test_registrar(
             struct dj_test_registration* _record
         )
         {
@@ -519,7 +546,7 @@ D_EXTERN_C_END
     };
 
     #define D_INTERNAL_TEST_ENTER(_block, _name)                               \
-        static const d_internal_test_registrar                                 \
+        static const dj_internal_test_registrar                                \
             D_INTERNAL_TEST_ID(entry, _block, _name)(                          \
                 &D_INTERNAL_TEST_ID(record, _block, _name));
 #elif defined(__GNUC__)
@@ -652,7 +679,7 @@ D_EXTERN_C_END
 // D_TEST_CASE_TIMEOUT gives a row's.
 #if D_INTERNAL_TEST_SUITE_ENABLED
     #define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)            \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms),    \
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms),      \
                                NULL, NULL)
 #else
     #define D_TEST_TIMEOUT(_block, _name, _descriptor, _timeout_ms)            \
@@ -680,7 +707,7 @@ D_EXTERN_C_END
 //   macro: D_TEST_BESIDE with the test's own time limit, in milliseconds.
 #if D_INTERNAL_TEST_BESIDE_ON
     #define D_TEST_BESIDE_TIMEOUT(_block, _name, _descriptor, _timeout_ms)     \
-        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms),    \
+        D_INTERNAL_TEST_DEFINE(_block, _name, _descriptor, (_timeout_ms),      \
                                NULL, NULL)
 #else
     #define D_TEST_BESIDE_TIMEOUT(_block, _name, _descriptor, _timeout_ms)     \

@@ -1055,7 +1055,7 @@ d_internal_desc_columns(
 )
 {
 #if defined(TIOCGWINSZ)
-    struct winsize size;
+    struct winsize size;  // filled before it is read
     const int      kept = errno;
 
     // no terminal, or one that will not say

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -102,7 +102,6 @@ NS_TEST
 
 // 1.1    to_pack_mode
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives DTest's choice of packing in the packaging vocabulary's terms.
  *
@@ -141,7 +140,6 @@ to_pack_mode(
 
 // 1.2    to_codec_id
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives DTest's choice of codec as the compression facade's id.
  *
@@ -209,7 +207,6 @@ to_codec_id(
 
 // 1.3    to_format_id
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives DTest's choice of container as the archive facade's id.
  *
@@ -266,7 +263,6 @@ to_format_id(
 
 // 1.4    to_output_config
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the four packaging knobs as the one decision
  *        DDocumentBundle::write takes.

@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/test/cpp/util/counter/test_counter_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -141,7 +141,6 @@ private:
 
 // 1.2    make_tally_handler
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes the handler that records one occurrence of `Key` in `_tally`
  *        per call, to bind to an event.
@@ -168,7 +167,6 @@ make_tally_handler(
 
 // 2.1    make_test_counter_handler
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes counter_event.hpp's handler for a test counter: each call
  *        applies `_op`, by the counter's step.

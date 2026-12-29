@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_each.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -102,8 +102,8 @@ TABLE OF CONTENTS
 #include <string>    // std::string
 
 
-// a type's name: its typeid, where the build has them, demangled where the
-// C++ library can
+// D_INTERNAL_TEST_TYPE_NAMES_RTTI
+//   constant: 1 where the build has typeid, which gives a type its name.
 #if ( defined(__cpp_rtti)  ||                                                 \
       defined(__GXX_RTTI)  ||                                                 \
       defined(_CPPRTTI) )
@@ -113,6 +113,8 @@ TABLE OF CONTENTS
     #define D_INTERNAL_TEST_TYPE_NAMES_RTTI 0
 #endif  // RTTI
 
+// D_INTERNAL_TEST_TYPE_NAMES_DEMANGLE
+//   constant: 1 where the C++ library can demangle that name.
 #if ( (D_INTERNAL_TEST_TYPE_NAMES_RTTI) &&                                    \
       defined(__has_include) )
     #if __has_include(<cxxabi.h>)
@@ -195,7 +197,6 @@ NS_END  // internal
 
 // 1.2    test_each_of
 //------------------------------------------------------------------------------
-
 /**
  * @brief A source as it is.
  *
@@ -258,6 +259,10 @@ test_each_of(
 
 /**
  * @brief Refused: a temporary would be gone before its cases are read.
+ *
+ * @param[in] _container  the temporary.
+ * @param[in] _name       names a case; `nullptr` for its index.
+ * @return nothing, as it is deleted.
  */
 template<typename Container>
 dj_test_each
@@ -273,7 +278,6 @@ test_each_of(
 
 // 2.1    test_param
 //------------------------------------------------------------------------------
-
 /**
  * @brief The case being run, as a `const Type&`.
  *
@@ -290,7 +294,6 @@ test_param()
 
 // 2.2    test_param_part
 //------------------------------------------------------------------------------
-
 /**
  * @brief Part `_part` of the case being run, a product's, as a
  *        `const Type&`.

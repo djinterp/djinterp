@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -140,6 +140,9 @@ NS_INTERNAL
 
     /**
      * @brief A C string as itself.
+     *
+     * @param[in] _text  the string.
+     * @return `_text`.
      */
     inline
     const char*
@@ -152,6 +155,9 @@ NS_INTERNAL
 
     /**
      * @brief A string by its c_str().
+     *
+     * @param[in] _text  the string.
+     * @return its characters.
      */
     template<typename T>
     inline
@@ -165,7 +171,10 @@ NS_INTERNAL
     }
 
     /**
-     * @brief A string's or a container's size.
+     * @brief A string's size.
+     *
+     * @param[in] _value  the string.
+     * @return its characters, 0 for a null one.
      */
     template<typename T>
     inline
@@ -180,6 +189,12 @@ NS_INTERNAL
         return (text != nullptr) ? std::string(text).size() : 0u;
     }
 
+    /**
+     * @brief test_size, for a container: its elements, counted.
+     *
+     * @param[in] _value  the container.
+     * @return how many it has.
+     */
     template<typename T>
     inline
     typename std::enable_if<( (!DTestIsText<T>::value) &&
@@ -195,6 +210,9 @@ NS_INTERNAL
 
     /**
      * @brief Shows a value as test_compare.hpp's checks do: by to_test_text.
+     *
+     * @param[in] _value  the value.
+     * @return it, as text.
      */
     template<typename T>
     inline
@@ -211,6 +229,9 @@ NS_INTERNAL
     /**
      * @brief Shows a container: its elements, each by to_test_text, in
      *        braces; the run's value_width cuts a long one.
+     *
+     * @param[in] _value  the container.
+     * @return it, as text.
      */
     template<typename T>
     inline
@@ -267,6 +288,9 @@ public:
 
     /**
      * @brief Whether a number is near the target.
+     *
+     * @param[in] _value  the number.
+     * @return `true` when it is near the target.
      */
     template<typename T>
     bool
@@ -282,6 +306,8 @@ public:
 
     /**
      * @brief "is near TARGET within TOLERANCE", its kind said.
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -301,6 +327,10 @@ private:
 
 /**
  * @brief A number within an absolute tolerance of `_target`.
+ *
+ * @param[in] _target     what the number is near.
+ * @param[in] _tolerance  how far from it, at most.
+ * @return the matcher.
  */
 inline
 DTestNear
@@ -316,6 +346,11 @@ near_abs(
 
 /**
  * @brief A number within `_tolerance` times the larger magnitude.
+ *
+ * @param[in] _target     what the number is near.
+ * @param[in] _tolerance  how far from it, at most, as a part of the larger
+ *                        magnitude.
+ * @return the matcher.
  */
 inline
 DTestNear
@@ -331,6 +366,10 @@ near_rel(
 
 /**
  * @brief A number within `_count` doubles of `_target`.
+ *
+ * @param[in] _target  what the number is near.
+ * @param[in] _count   how many doubles from it, at most.
+ * @return the matcher.
  */
 inline
 DTestNear
@@ -362,6 +401,9 @@ public:
 
     /**
      * @brief Whether `_value OP other` holds.
+     *
+     * @param[in] _value  the value, the operator's left side.
+     * @return `true` when the comparison holds.
      */
     template<typename T>
     bool
@@ -375,6 +417,8 @@ public:
 
     /**
      * @brief "is OP OTHER".
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -389,6 +433,9 @@ private:
 
 /**
  * @brief A value == `_other`.
+ *
+ * @param[in] _other  the other value, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -402,6 +449,9 @@ eq(
 
 /**
  * @brief A value != `_other`.
+ *
+ * @param[in] _other  the other value, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -415,6 +465,9 @@ ne(
 
 /**
  * @brief A value < `_other`.
+ *
+ * @param[in] _other  the other value, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -428,6 +481,9 @@ lt(
 
 /**
  * @brief A value <= `_other`.
+ *
+ * @param[in] _other  the other value, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -441,6 +497,9 @@ le(
 
 /**
  * @brief A value > `_other`.
+ *
+ * @param[in] _other  the other value, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -454,6 +513,9 @@ gt(
 
 /**
  * @brief A value >= `_other`.
+ *
+ * @param[in] _other  the other value, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -481,6 +543,9 @@ public:
 
     /**
      * @brief Whether `low <= value <= high`.
+     *
+     * @param[in] _value  the value.
+     * @return `true` when it is in the range.
      */
     template<typename T>
     bool
@@ -496,6 +561,8 @@ public:
 
     /**
      * @brief "is in [LOW, HIGH]".
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -511,6 +578,10 @@ private:
 
 /**
  * @brief A value from `_low` to `_high`, both included.
+ *
+ * @param[in] _low   the low bound, copied.
+ * @param[in] _high  the high bound, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -543,6 +614,9 @@ public:
 
     /**
      * @brief A string, by d_test_str_is.
+     *
+     * @param[in] _value  the string.
+     * @return `true` when it matches as the matcher's kind says.
      */
     template<typename T>
     typename std::enable_if<internal::DTestIsText<T>::value,
@@ -558,6 +632,9 @@ public:
 
     /**
      * @brief A container, holding an element == the needle.
+     *
+     * @param[in] _value  the container.
+     * @return `true` when an element is equal to the needle.
      */
     template<typename T>
     typename std::enable_if<( (!internal::DTestIsText<T>::value) &&
@@ -583,6 +660,8 @@ public:
     /**
      * @brief "contains", "starts with", "ends with" or "matches", and the
      *        needle.
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -604,6 +683,9 @@ private:
 /**
  * @brief A string holding `_needle`, or a container holding an element
  *        equal to it.
+ *
+ * @param[in] _needle  the string or the element, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -618,6 +700,9 @@ contains(
 
 /**
  * @brief A string starting with `_prefix`.
+ *
+ * @param[in] _prefix  the prefix, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -632,6 +717,9 @@ starts_with(
 
 /**
  * @brief A string ending with `_suffix`.
+ *
+ * @param[in] _suffix  the suffix, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -646,6 +734,9 @@ ends_with(
 
 /**
  * @brief A string a glob matches whole (d_test_glob).
+ *
+ * @param[in] _pattern  the glob, copied.
+ * @return the matcher.
  */
 template<typename X>
 inline
@@ -675,6 +766,9 @@ public:
 
     /**
      * @brief Whether the value has the size.
+     *
+     * @param[in] _value  the container or string.
+     * @return `true` when its size is the matcher's.
      */
     template<typename T>
     bool
@@ -687,6 +781,8 @@ public:
 
     /**
      * @brief "is empty" or "has size N".
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -702,6 +798,8 @@ private:
 
 /**
  * @brief A container or string with no element.
+ *
+ * @return the matcher.
  */
 inline
 DTestSize
@@ -713,6 +811,9 @@ is_empty()
 
 /**
  * @brief A container or string of `_size` elements.
+ *
+ * @param[in] _size  the elements it has.
+ * @return the matcher.
  */
 inline
 DTestSize
@@ -739,6 +840,9 @@ public:
 
     /**
      * @brief Whether every element matches.
+     *
+     * @param[in] _value  the container.
+     * @return `true` when no element fails to match; so also for an empty one.
      */
     template<typename T>
     bool
@@ -760,6 +864,8 @@ public:
 
     /**
      * @brief "each (MATCHER)".
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -773,6 +879,9 @@ private:
 
 /**
  * @brief A container every element of which matches `_matcher`.
+ *
+ * @param[in] _matcher  what every element matches, copied.
+ * @return the matcher.
  */
 template<typename M>
 inline
@@ -800,6 +909,9 @@ public:
 
     /**
      * @brief Whether the elements are those, in order.
+     *
+     * @param[in] _value  the container.
+     * @return `true` when it has as many elements, each equal to its own.
      */
     template<typename T>
     bool
@@ -827,6 +939,8 @@ public:
 
     /**
      * @brief "has elements {A, B, ...}".
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -849,6 +963,10 @@ private:
 
 /**
  * @brief A container whose elements, in order, equal `_first` and the rest.
+ *
+ * @param[in] _first  the first element, copied.
+ * @param[in] _rest   the others, in order, copied.
+ * @return the matcher.
  */
 template<typename X,
          typename... Rest>
@@ -866,8 +984,8 @@ elements_are(
 
 // 2.5    Matchers together
 //------------------------------------------------------------------------------
-// DTestAllOf / DTestAnyOf
-//   class: two matchers, both of which, or either of which, match.
+// DTestBoth
+//   class: two matchers, both of which match (`All`), or either of which.
 template<typename A,
          typename B,
          bool     All>
@@ -884,6 +1002,9 @@ public:
 
     /**
      * @brief Whether both, or either, match.
+     *
+     * @param[in] _value  the value.
+     * @return `true` when the matchers together match it.
      */
     template<typename T>
     bool
@@ -899,6 +1020,8 @@ public:
 
     /**
      * @brief "(A) and (B)", or "or".
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -914,6 +1037,9 @@ private:
 
 /**
  * @brief One matcher alone.
+ *
+ * @param[in] _matcher  the matcher.
+ * @return a copy of it.
  */
 template<typename M>
 inline
@@ -927,6 +1053,11 @@ all_of(
 
 /**
  * @brief Matchers every one of which matches.
+ *
+ * @param[in] _first   a matcher, copied.
+ * @param[in] _second  another, copied.
+ * @param[in] _rest    the others, copied.
+ * @return the matcher.
  */
 template<typename M,
          typename N,
@@ -947,6 +1078,9 @@ all_of(
 
 /**
  * @brief One matcher alone.
+ *
+ * @param[in] _matcher  the matcher.
+ * @return a copy of it.
  */
 template<typename M>
 inline
@@ -960,6 +1094,11 @@ any_of(
 
 /**
  * @brief Matchers one of which matches.
+ *
+ * @param[in] _first   a matcher, copied.
+ * @param[in] _second  another, copied.
+ * @param[in] _rest    the others, copied.
+ * @return the matcher.
  */
 template<typename M,
          typename N,
@@ -993,6 +1132,9 @@ public:
 
     /**
      * @brief Whether the matcher does not match.
+     *
+     * @param[in] _value  the value.
+     * @return `true` when the matcher does not match it.
      */
     template<typename T>
     bool
@@ -1005,6 +1147,8 @@ public:
 
     /**
      * @brief "not (MATCHER)".
+     *
+     * @return the words, for a failure's message.
      */
     std::string
     describe() const
@@ -1018,6 +1162,9 @@ private:
 
 /**
  * @brief A value `_matcher` does not match; named not_, as not is C++'s.
+ *
+ * @param[in] _matcher  what the value does not match, copied.
+ * @return the matcher.
  */
 template<typename M>
 inline

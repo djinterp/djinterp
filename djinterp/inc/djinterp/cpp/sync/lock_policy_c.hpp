@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/sync/lock_policy_c.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "lock_policy_c.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // djinterp
 #include "../djinterp.hpp"                            // framework root
@@ -305,10 +305,10 @@ public:
 
 private:
     DCMutexC(
-        const DCMutexC&
+        const DCMutexC& _other
     ) D_DELETE;
     DCMutexC& operator=(
-        const DCMutexC&
+        const DCMutexC& _other
     ) D_DELETE;
 
     dj_mutex_t m_mutex;
@@ -369,10 +369,10 @@ public:
 
 private:
     DCMutexWin32(
-        const DCMutexWin32&
+        const DCMutexWin32& _other
     ) D_DELETE;
     DCMutexWin32& operator=(
-        const DCMutexWin32&
+        const DCMutexWin32& _other
     ) D_DELETE;
 
     CRITICAL_SECTION m_cs;
@@ -457,10 +457,10 @@ public:
 
 private:
     DCRwlockWin32(
-        const DCRwlockWin32&
+        const DCRwlockWin32& _other
     ) D_DELETE;
     DCRwlockWin32& operator=(
-        const DCRwlockWin32&
+        const DCRwlockWin32& _other
     ) D_DELETE;
 
     SRWLOCK m_srw;
@@ -549,10 +549,10 @@ public:
 
 private:
     DCMutexPosix(
-        const DCMutexPosix&
+        const DCMutexPosix& _other
     ) D_DELETE;
     DCMutexPosix& operator=(
-        const DCMutexPosix&
+        const DCMutexPosix& _other
     ) D_DELETE;
 
     pthread_mutex_t m_mutex;
@@ -623,10 +623,10 @@ public:
 
 private:
     DCRecursiveMutexPosix(
-        const DCRecursiveMutexPosix&
+        const DCRecursiveMutexPosix& _other
     ) D_DELETE;
     DCRecursiveMutexPosix& operator=(
-        const DCRecursiveMutexPosix&
+        const DCRecursiveMutexPosix& _other
     ) D_DELETE;
 
     pthread_mutex_t m_mutex;
@@ -714,10 +714,10 @@ public:
 
 private:
     DCRwlockPosix(
-        const DCRwlockPosix&
+        const DCRwlockPosix& _other
     ) D_DELETE;
     DCRwlockPosix& operator=(
-        const DCRwlockPosix&
+        const DCRwlockPosix& _other
     ) D_DELETE;
 
     pthread_rwlock_t m_rwlock;
@@ -759,10 +759,10 @@ public:
     }
 
     DCLockGuard(
-        const DCLockGuard&
+        const DCLockGuard& _other
     ) D_DELETE;
     DCLockGuard& operator=(
-        const DCLockGuard&
+        const DCLockGuard& _other
     ) D_DELETE;
 
 private:
@@ -799,10 +799,10 @@ public:
     }
 
     DCSharedGuard(
-        const DCSharedGuard&
+        const DCSharedGuard& _other
     ) D_DELETE;
     DCSharedGuard& operator=(
-        const DCSharedGuard&
+        const DCSharedGuard& _other
     ) D_DELETE;
 
 private:

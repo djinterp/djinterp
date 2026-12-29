@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/modules/test/c/test_each.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -260,7 +260,6 @@ D_EXTERN_C_BEGIN
 
 // 3.1    Sources
 //------------------------------------------------------------------------------
-
 /**
  * @brief Counts a source's cases.
  *
@@ -329,6 +328,13 @@ d_test_each_range_at(
 
 /**
  * @brief A range's case's name: its value, in decimal.
+ *
+ * @param[in]  _source  a dj_test_range, unused.
+ * @param[in]  _case    the case, a dj_test_int.
+ * @param[in]  _index   its index, unused.
+ * @param[out] _buffer  receives the name, terminated, cut to fit.
+ * @param[in]  _size    its room.
+ * @return the name's length, or negative for no case or no room.
  */
 int
 d_test_each_range_name(
@@ -361,6 +367,13 @@ d_test_each_product_at(
 
 /**
  * @brief A product's case's name: its parts' names, joined with '-'.
+ *
+ * @param[in]  _source  a dj_test_product.
+ * @param[in]  _case    the case, its parts' cases.
+ * @param[in]  _index   its index, which gives each part's.
+ * @param[out] _buffer  receives the name, terminated, cut to fit.
+ * @param[in]  _size    its room.
+ * @return the name's length, or negative for no case, no part or no room.
  */
 int
 d_test_each_product_name(
@@ -374,6 +387,9 @@ d_test_each_product_name(
 /**
  * @brief A product's count: its parts' counts multiplied; 0 when a part has
  *        none, or for too many parts, or when the count would overflow.
+ *
+ * @param[in] _source  a dj_test_product.
+ * @return the count.
  */
 size_t
 d_test_each_product_count(
@@ -414,7 +430,6 @@ d_test_each_type_run(void);
 
 // 3.2    Cursors
 //------------------------------------------------------------------------------
-
 /**
  * @brief A cursor over a source's cases, before its first.
  *
@@ -495,7 +510,6 @@ d_test_each_label(
 
 // 3.3    The case being run
 //------------------------------------------------------------------------------
-
 /**
  * @brief The case being run: a runner's, or D_TEST_FOR_EACH's innermost.
  *
@@ -506,12 +520,16 @@ d_test_param(void);
 
 /**
  * @brief The index of the case being run; 0 outside one.
+ *
+ * @return the index.
  */
 size_t
 d_test_param_index(void);
 
 /**
  * @brief The name of the case being run; "" outside one.
+ *
+ * @return the name.
  */
 const char*
 d_test_param_name(void);
@@ -548,7 +566,6 @@ d_test_param_part_int(
 
 // 3.4    Type names
 //------------------------------------------------------------------------------
-
 /**
  * @brief Sets whether a typed test's cases are named for their types or by
  *        their index, for the calling thread, as a runner does from its
@@ -565,6 +582,8 @@ d_test_each_set_type_names(
 /**
  * @brief Whether a typed test's cases are named for their types: the
  *        calling thread's setting, D_CFG_TEST_TYPE_NAMES until one is set.
+ *
+ * @return `true` when they are.
  */
 bool
 d_test_each_type_names(void);
@@ -698,10 +717,14 @@ D_EXTERN_C_END
 
 // 4.4    D_TEST_FOR_EACH
 //------------------------------------------------------------------------------
-// D_INTERNAL_TEST_EACH_ID
-//   macro: a loop's cursor's name, after its line.
+// D_INTERNAL_TEST_EACH_CAT2
+// D_INTERNAL_TEST_EACH_CAT
+//   macros: two tokens as one, each expanded first by the second.
 #define D_INTERNAL_TEST_EACH_CAT2(_a, _b)  _a##_b
 #define D_INTERNAL_TEST_EACH_CAT(_a, _b)   D_INTERNAL_TEST_EACH_CAT2(_a, _b)
+
+// D_INTERNAL_TEST_EACH_ID
+//   macro: a loop's cursor's name, after its line.
 #define D_INTERNAL_TEST_EACH_ID                                               \
     D_INTERNAL_TEST_EACH_CAT(dj_internal_test_each_cursor_, __LINE__)
 

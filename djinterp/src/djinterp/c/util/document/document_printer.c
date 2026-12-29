@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/document/document_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/document/document_printer.h"  // corresponding header
@@ -630,6 +630,11 @@ d_internal_doc_element(
            d_internal_doc_newline(_printer);
 }
 
+/*
+d_internal_doc_print_node
+  A node by its kind: text, a comment and a CDATA section each a line of its
+own, an element with what it holds a level deeper.
+*/
 static int32_t
 d_internal_doc_print_node(
     const struct dj_internal_doc_printer* _printer,

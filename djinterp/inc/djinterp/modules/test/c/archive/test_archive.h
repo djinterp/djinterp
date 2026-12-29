@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/test/c/archive/test_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -97,7 +97,6 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Making them
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes an archive entry with every field given, rather than filling
  *        the struct field by field at each call site.
@@ -212,7 +211,6 @@ d_test_archive_dir_entry(
 
 // 1.2    Finding them
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the length of a name without one trailing '/', so a
  *        directory's name compares equal whether or not a format added it
@@ -389,7 +387,6 @@ d_test_archive_count_dirs(
 
 // 1.3    Their payloads
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the contents of the regular file named `_name`, a trailing
  *        '/' aside.
@@ -591,7 +588,7 @@ d_test_archive_write(
     struct dj_string*                _out
 )
 {
-    struct dj_ostream   os;  // filled by d_ostream_init_string
+    struct dj_ostream   os;  // filled before it is read
     void*               stage = NULL;
     size_t              need  = 0;
     enum dj_pack_status s     = D_PACK_STATUS_OK;

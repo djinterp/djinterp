@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/filesys/file_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // corresponding header
 // std
@@ -1292,7 +1292,7 @@ d_internal_file_utf16_to_wtf8(
                                             _in_count - at,
                                             D_UTF_ALLOW_SURROGATES,
                                             &point);
-        char         bytes[D_UTF8_MAX_BYTES];
+        char         bytes[D_UTF8_MAX_BYTES];  // filled before it is read
         const size_t size  = d_utf8_encode_ex(point,
                                               D_UTF_ALLOW_SURROGATES,
                                               bytes);

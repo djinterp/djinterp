@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -313,6 +313,8 @@ NS_END  // djinterp
 #define D_TEST_EVENT_MSG(_type, _name)                                        \
     D_EVENT(_type, _name, const ::djinterp::test::DBasicTest*, const char*)
 
+D_ENV_PP_VARIADIC_QUIET_BEGIN
+
 // 3.3    D_TEST_EVENT_X
 //------------------------------------------------------------------------------
 // D_TEST_EVENT_X
@@ -326,7 +328,6 @@ NS_END  // djinterp
 //
 //   It is this header's own variadic macro, so the warning a strict build
 // gives for its definition is quieted here, and only here.
-D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_EVENT_X(_type, _name, ...)                                     \
     D_EVENT(_type, _name, const ::djinterp::test::DBasicTest*, __VA_ARGS__)
 D_ENV_PP_VARIADIC_QUIET_END

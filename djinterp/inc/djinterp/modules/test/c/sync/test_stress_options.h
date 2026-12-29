@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_stress_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -83,7 +83,6 @@ typedef bool (*dj_test_stress_op_fn)(size_t _id,
 
 // 2.1    A fixed number of iterations
 //------------------------------------------------------------------------------
-
 // dj_test_stress_options
 //   struct: every one of `thread_count` threads runs `operation`
 // `iterations` times, or until it fails.
@@ -104,7 +103,6 @@ struct dj_test_stress_options
 
 // 2.2    For a time
 //------------------------------------------------------------------------------
-
 // dj_test_timed_stress_options
 //   struct: every one of `thread_count` threads runs `operation` over and
 // over for `duration_ns` from its release, or until it fails. The join waits
@@ -127,7 +125,6 @@ struct dj_test_timed_stress_options
 
 // 2.3    A weighted mix
 //------------------------------------------------------------------------------
-
 // dj_test_stress_op
 //   struct: one kind of operation in a mix.
 struct dj_test_stress_op

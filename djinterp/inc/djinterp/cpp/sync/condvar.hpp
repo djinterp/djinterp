@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/sync/condvar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -87,7 +87,7 @@ TABLE OF CONTENTS
         //   macro: keeps <windows.h> to its core, where the build has not
         // said otherwise.
         #define WIN32_LEAN_AND_MEAN
-    #endif
+    #endif  // WIN32_LEAN_AND_MEAN
     // windows
     #include <windows.h>  // SwitchToThread, GetSystemInfo
 #elif defined(_POSIX_VERSION)  ||                                             \
@@ -401,7 +401,6 @@ public:
 
     // 4.1    Notification
     //--------------------------------------------------------------------------
-
     /**
      * @brief Wakes one thread waiting on the condition variable, if any is; it
      *        cannot fail.

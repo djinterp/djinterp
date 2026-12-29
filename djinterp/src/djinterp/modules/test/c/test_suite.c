@@ -92,9 +92,12 @@
     // djinterp
     #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
 #endif
-// the debugger: how a process asks whether one is attached. The BSDs' process
-// records need the system's full level; at a strict POSIX one they are hidden,
-// and the process cannot ask.
+
+
+// D_INTERNAL_TEST_SUITE_ASKS_TRACER
+//   constant: 1 when a BSD process can ask its own record whether a debugger
+// traces it; 0 elsewhere, and at a strict POSIX level there: the record needs
+// the system's full level, which a strict one hides.
 #if defined(__APPLE__)
     // posix
     #include <sys/types.h>  // pid_t, and sys/cdefs.h's __DARWIN_C_LEVEL
@@ -126,16 +129,16 @@
     // windows
     #include <windows.h>  // IsDebuggerPresent, GetSystemInfo
 #endif
-
-// D_INTERNAL_TEST_SUITE_ASKS_TRACER
-//   constant: 1 when a BSD process can ask its own record whether it is
-// traced; 0 elsewhere, and at a strict POSIX level there.
 #ifndef D_INTERNAL_TEST_SUITE_ASKS_TRACER
     #define D_INTERNAL_TEST_SUITE_ASKS_TRACER 0
-#endif
-// the probes (section 24): POSIX's sockets and the process's identity; or
-// Winsock's types, whose calls, with advapi32's, are loaded as a probe asks,
-// so no program links them
+#endif  // D_INTERNAL_TEST_SUITE_ASKS_TRACER
+
+// D_INTERNAL_TEST_PROBE_POSIX
+//   constant: 1 where the probes (section 24) ask POSIX's sockets and the
+// process's identity.
+// D_INTERNAL_TEST_PROBE_WIN32
+//   constant: 1 where they ask Winsock, whose calls, with advapi32's, are
+// loaded as a probe asks, so no program links them.
 #if ( ( defined(__unix__) || defined(__APPLE__) ) &&                          \
       !defined(__wasi__) )
     // posix
@@ -149,15 +152,12 @@
     #include <ws2tcpip.h>  // struct sockaddr_in6
     #define D_INTERNAL_TEST_PROBE_WIN32 1
 #endif
-
-// D_INTERNAL_TEST_PROBE_POSIX, D_INTERNAL_TEST_PROBE_WIN32
-//   constants: 1 for the probes' platform, POSIX's or Windows's.
 #ifndef D_INTERNAL_TEST_PROBE_POSIX
     #define D_INTERNAL_TEST_PROBE_POSIX 0
-#endif
+#endif  // D_INTERNAL_TEST_PROBE_POSIX
 #ifndef D_INTERNAL_TEST_PROBE_WIN32
     #define D_INTERNAL_TEST_PROBE_WIN32 0
-#endif
+#endif  // D_INTERNAL_TEST_PROBE_WIN32
 
 // D_INTERNAL_TEST_PROBE_THREADS
 //   constant: 1 where the platform has threads: what the threads probe says
@@ -172,7 +172,7 @@
 #endif
 #ifndef D_INTERNAL_TEST_PROBE_THREADS
     #define D_INTERNAL_TEST_PROBE_THREADS 0
-#endif
+#endif  // D_INTERNAL_TEST_PROBE_THREADS
 
 // D_INTERNAL_TEST_PROBE_FORK
 //   constant: 1 where a process can fork.
@@ -183,24 +183,33 @@
     #define D_INTERNAL_TEST_PROBE_FORK 0
 #endif
 
-// D_INTERNAL_TEST_PROBE_IS_*
-//   constants: 1 for what the build is for, and what compiled it.
+// D_INTERNAL_TEST_PROBE_IS_WINDOWS
+//   constant: 1 where the build is for Windows.
 #if defined(_WIN32)
     #define D_INTERNAL_TEST_PROBE_IS_WINDOWS 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_WINDOWS 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_LINUX
+//   constant: 1 where the build is for Linux.
 #if defined(__linux__)
     #define D_INTERNAL_TEST_PROBE_IS_LINUX 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_LINUX 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_MACOS
+//   constant: 1 where the build is for macOS.
 #if ( defined(__APPLE__) &&                                                   \
       defined(__MACH__) )
     #define D_INTERNAL_TEST_PROBE_IS_MACOS 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_MACOS 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_BSD
+//   constant: 1 where the build is for a BSD.
 #if ( defined(__FreeBSD__)  ||                                                \
       defined(__NetBSD__)   ||                                                \
       defined(__OpenBSD__)  ||                                                \
@@ -209,49 +218,72 @@
 #else
     #define D_INTERNAL_TEST_PROBE_IS_BSD 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_CLANG
+//   constant: 1 where Clang compiled it.
 #if defined(__clang__)
     #define D_INTERNAL_TEST_PROBE_IS_CLANG 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_CLANG 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_GCC
+//   constant: 1 where GCC compiled it.
 #if ( defined(__GNUC__) &&                                                    \
       !defined(__clang__) )
     #define D_INTERNAL_TEST_PROBE_IS_GCC 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_GCC 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_MSVC
+//   constant: 1 where MSVC compiled it.
 #if ( defined(_MSC_VER) &&                                                    \
       !defined(__clang__) )
     #define D_INTERNAL_TEST_PROBE_IS_MSVC 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_MSVC 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_X86_64
+//   constant: 1 where the build is for x86-64.
 #if ( defined(__x86_64__) ||                                                  \
       defined(_M_X64) )
     #define D_INTERNAL_TEST_PROBE_IS_X86_64 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_X86_64 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_X86
+//   constant: 1 where the build is for 32-bit x86.
 #if ( defined(__i386__) ||                                                    \
       defined(_M_IX86) )
     #define D_INTERNAL_TEST_PROBE_IS_X86 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_X86 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_ARM64
+//   constant: 1 where the build is for ARM64.
 #if ( defined(__aarch64__) ||                                                 \
       defined(_M_ARM64) )
     #define D_INTERNAL_TEST_PROBE_IS_ARM64 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_ARM64 0
 #endif
+
+// D_INTERNAL_TEST_PROBE_IS_ARM
+//   constant: 1 where the build is for 32-bit ARM.
 #if ( defined(__arm__) ||                                                     \
       defined(_M_ARM) )
     #define D_INTERNAL_TEST_PROBE_IS_ARM 1
 #else
     #define D_INTERNAL_TEST_PROBE_IS_ARM 0
 #endif
-// the leak checkers: valgrind's client requests, where the build had them
-// at hand, and LeakSanitizer's own check, where it is linked
+
+// D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+//   constant: 1 when valgrind's client requests, a leak checker's, were at
+// hand and compiled in.
 #if defined(__has_include)
     #if __has_include(<valgrind/memcheck.h>)
         // valgrind
@@ -259,12 +291,9 @@
         #define D_INTERNAL_TEST_SUITE_HAS_MEMCHECK 1
     #endif  // <valgrind/memcheck.h>
 #endif  // __has_include
-
-// D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
-//   constant: 1 when valgrind's client requests were compiled in.
 #ifndef D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
     #define D_INTERNAL_TEST_SUITE_HAS_MEMCHECK 0
-#endif
+#endif  // D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
 
 // D_INTERNAL_TEST_SUITE_HAS_LSAN
 //   constant: 2 when LeakSanitizer's check is declared as the sanitizer
@@ -282,7 +311,7 @@
 #endif  // the platform
 #ifndef D_INTERNAL_TEST_SUITE_HAS_LSAN
     #define D_INTERNAL_TEST_SUITE_HAS_LSAN 0
-#endif
+#endif  // D_INTERNAL_TEST_SUITE_HAS_LSAN
 
 // D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
 //   constant: 1 where the C runtime's debug heap counts the blocks in use:
@@ -295,10 +324,16 @@
     #define D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS 0
 #endif  // MSVC's debug runtime
 
+// D_INTERNAL_TEST_SUITE_LSAN_CHECK
+//   macro: LeakSanitizer's own check, by the reserved name it gives it.
+#define D_INTERNAL_TEST_SUITE_LSAN_CHECK  __lsan_do_recoverable_leak_check
+
 #if (D_INTERNAL_TEST_SUITE_HAS_LSAN == 1)
-    int __lsan_do_recoverable_leak_check(void) __attribute__((weak));
+    int
+    D_INTERNAL_TEST_SUITE_LSAN_CHECK(void) __attribute__((weak));
 #elif (D_INTERNAL_TEST_SUITE_HAS_LSAN == 2)
-    int __lsan_do_recoverable_leak_check(void);
+    int
+    D_INTERNAL_TEST_SUITE_LSAN_CHECK(void);
 #endif  // D_INTERNAL_TEST_SUITE_HAS_LSAN
 
 // an ending check's child process; a capture's descriptors are filesys's
@@ -315,7 +350,7 @@
     #include <sys/wait.h>  // waitpid, WIFSIGNALED
     #include <unistd.h>    // fork, pipe, read, write, _exit, sysconf
 #endif
-// a watch's own file (section 26), which Apple's systems give by name
+
 // a child run again (section 31): Windows' runtime descriptors over its
 // handles, or POSIX's descriptors and environment
 #if defined(_WIN32)
@@ -338,7 +373,7 @@
 #if ( D_TEST_SUITE_HAS_WATCH &&                                               \
       defined(__APPLE__) )
     // apple
-    #include <mach-o/dyld.h>  // _NSGetExecutablePath
+    #include <mach-o/dyld.h>  // _NSGetExecutablePath, a watch's own file
 #endif
 
 #if D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
@@ -442,22 +477,48 @@ d_internal_test_own_realloc(
     return block;
 }
 
-// malloc, calloc and realloc
-//   macros: in an MSVC debug build, every block this file takes is DTest's
-// own, so a test's leak check counts only what the test's code keeps.
 #undef malloc
 #undef calloc
 #undef realloc
+
+// malloc
+// calloc
+// realloc
+//   macros: in an MSVC debug build, every block this file takes is DTest's
+// own, so a test's leak check counts only what the test's code keeps.
 #define malloc(_size)          d_internal_test_own_malloc(_size)
 #define calloc(_count, _size)  d_internal_test_own_calloc(_count,           \
                                                           _size)
 #define realloc(_block, _size) d_internal_test_own_realloc(_block,          \
                                                            _size)
 #else
-    // d_internal_test_own_begin, d_internal_test_own_end
-    //   macros: nothing to mark where there is no debug heap.
-    #define d_internal_test_own_begin()     0
-    #define d_internal_test_own_end(_flags) ((void)(_flags))
+/**
+ * @brief Marks nothing: there is no debug heap here.
+ *
+ * @return 0, for d_internal_test_own_end.
+ */
+static
+int
+d_internal_test_own_begin(void)
+{
+    return 0;
+}
+
+/**
+ * @brief Ends nothing: there is no debug heap here.
+ *
+ * @param[in] _flags  what d_internal_test_own_begin gave.
+ */
+static
+void
+d_internal_test_own_end(
+    int _flags
+)
+{
+    (void)_flags;
+
+    return;
+}
 #endif  // D_INTERNAL_TEST_SUITE_HAS_CRT_LEAKS
 
 // D_INTERNAL_TEST_SUITE_NONE
@@ -670,33 +731,58 @@ struct dj_internal_test_suite_plan
 };
 
 #if D_TEST_SUITE_HAS_JOBS
-// whether a test of the run's own is under way, section 31's
-static bool d_internal_test_child_in_test(void);
-// a worker run again's run, section 25's, which the runner asks first
-static bool d_internal_test_suite_worker_run(
-                unsigned,
-                const struct dj_test_suite_options*,
-                const struct dj_test_module_spec* const*,
-                size_t);
+// forward declarations: whether a test of the run's own is under way
+// (section 31), and a worker run again's run (section 25), which the runner
+// asks first
+static
+bool
+d_internal_test_child_in_test(void);
+
+static
+bool
+d_internal_test_suite_worker_run(
+    unsigned                                 _run,
+    const struct dj_test_suite_options*      _options,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count
+);
 #endif  // D_TEST_SUITE_HAS_JOBS
 
-// the jobs run's own, section 25's, which the spec walk and the run call
-static bool d_internal_test_suite_jobs_plan(struct dj_test_suite*,
-                                            const struct dj_test_module_spec*,
-                                            const struct dj_test_block_spec*,
-                                            const struct dj_test_case_spec*,
-                                            const char*,
-                                            size_t,
-                                            const char*);
-static void d_internal_test_suite_plan_free(
-                struct dj_internal_test_suite_plan*);
-static void d_internal_test_suite_jobs_run(struct dj_test_suite*,
-                                           struct dj_internal_test_suite_plan*,
-                                           size_t,
-                                           int);
+// forward declarations: the jobs run's own (section 25), which the spec walk
+// and the run call
+static
+bool
+d_internal_test_suite_jobs_plan(
+    struct dj_test_suite*             _suite,
+    const struct dj_test_module_spec* _module,
+    const struct dj_test_block_spec*  _block,
+    const struct dj_test_case_spec*   _test,
+    const char*                       _name,
+    size_t                            _case,
+    const char*                       _tags
+);
+
+static
+void
+d_internal_test_suite_plan_free(
+    struct dj_internal_test_suite_plan* _plan
+);
+
+static
+void
+d_internal_test_suite_jobs_run(
+    struct dj_test_suite*               _suite,
+    struct dj_internal_test_suite_plan* _plan,
+    size_t                              _jobs,
+    int                                 _mode
+);
 #endif  // D_INTERNAL_TEST_SUITE_ANY_JOBS
 
-// D_INTERNAL_TEST_CHILD_FORK and the rest
+// D_INTERNAL_TEST_CHILD_FORK
+// D_INTERNAL_TEST_CHILD_EXEC
+// D_INTERNAL_TEST_CHILD_MINE
+// D_INTERNAL_TEST_CHILD_SKIP
+// D_INTERNAL_TEST_CHILD_NONE
 //   constants: an ending check's turn (section 31): it forks a child, runs
 // the program again, is this child's own, is passed by here, or can have no
 // child.
@@ -706,58 +792,138 @@ static void d_internal_test_suite_jobs_run(struct dj_test_suite*,
 #define D_INTERNAL_TEST_CHILD_SKIP 3
 #define D_INTERNAL_TEST_CHILD_NONE 4
 
-// the children's own, section 31's, which the endings, the run's start, its
-// walk and its attempts call
-static void d_internal_test_child_read(void);
-static int  d_internal_test_child_picks(const char*,
-                                        const char*,
-                                        const char*);
-static bool d_internal_test_child_top_spec(const struct dj_test_suite*);
-static int  d_internal_test_child_ending_turn(void);
-static void d_internal_test_child_ending_become(void);
-static bool d_internal_test_child_ending_skipped(void);
-static void d_internal_test_child_ending_note(bool);
-static bool d_internal_test_child_send(intptr_t,
-                                       const void*,
-                                       size_t);
-static void d_internal_test_child_at_exit(void);
-static void d_internal_test_child_unreached(void);
-static void d_internal_test_child_run_begins(void);
+// forward declarations: the children's own (section 31), which the endings,
+// the run's start, its walk and its attempts call
+static
+void
+d_internal_test_child_read(void);
+
+static
+int
+d_internal_test_child_picks(
+    const char* _module,
+    const char* _block,
+    const char* _name
+);
+
+static
+bool
+d_internal_test_child_top_spec(
+    const struct dj_test_suite* _suite
+);
+
+static
+int
+d_internal_test_child_ending_turn(void);
+
+static
+void
+d_internal_test_child_ending_become(void);
+
+static
+bool
+d_internal_test_child_ending_skipped(void);
+
+static
+void
+d_internal_test_child_ending_note(
+    bool _held
+);
+
+static
+bool
+d_internal_test_child_send(
+    intptr_t    _tell,
+    const void* _bytes,
+    size_t      _length
+);
+
+static
+void
+d_internal_test_child_at_exit(void);
+
+static
+void
+d_internal_test_child_unreached(void);
+
+static
+void
+d_internal_test_child_run_begins(void);
+
 #if ( defined(_WIN32) || D_TEST_SUITE_HAS_WATCH )
-static bool d_internal_test_child_ending_start(FILE*,
-                                               FILE*,
-                                               intptr_t*,
-                                               intptr_t*,
-                                               intptr_t*);
+static
+bool
+d_internal_test_child_ending_start(
+    FILE*     _out,
+    FILE*     _err,
+    intptr_t* _process,
+    intptr_t* _job,
+    intptr_t* _said
+);
 #endif  // the program can be run again
+
 #if defined(_WIN32)
-static unsigned long d_internal_test_child_reap(intptr_t,
-                                                intptr_t);
+static
+unsigned long
+d_internal_test_child_reap(
+    intptr_t _process,
+    intptr_t _job
+);
 #endif  // _WIN32
+
 #if D_TEST_SUITE_HAS_ISOLATE
-// a child's message, as section 4 builds it
+// forward declarations: a child's message, which section 4 builds
 struct dj_test_suite_writer;
 
-static int      d_internal_test_child_isolate_turn(void);
-static bool     d_internal_test_child_isolate_skipped(struct dj_test_suite*,
-                                                      const struct
-                                                      dj_test_case_spec*);
-static void     d_internal_test_child_isolate_note(bool,
-                                                   bool,
-                                                   const char*,
-                                                   const char*,
-                                                   size_t);
-static bool     d_internal_test_child_isolate_start(intptr_t*,
-                                                    intptr_t*,
-                                                    intptr_t*);
-static intptr_t d_internal_test_child_tell(void);
+static
+int
+d_internal_test_child_isolate_turn(void);
+
+static
+bool
+d_internal_test_child_isolate_skipped(
+    struct dj_test_suite*           _suite,
+    const struct dj_test_case_spec* _case
+);
+
+static
+void
+d_internal_test_child_isolate_note(
+    bool        _here,
+    bool        _returned,
+    const char* _failure,
+    const char* _message,
+    size_t      _length
+);
+
+static
+bool
+d_internal_test_child_isolate_start(
+    intptr_t* _process,
+    intptr_t* _job,
+    intptr_t* _said
+);
+
+static
+intptr_t
+d_internal_test_child_tell(void);
+
 #if defined(_WIN32)
-static bool     d_internal_test_child_collect(intptr_t,
-                                              unsigned long,
-                                              uint64_t,
-                                              struct dj_test_suite_writer*);
-static void     d_internal_test_child_kill(intptr_t,
-                                           intptr_t);
+static
+bool
+d_internal_test_child_collect(
+    intptr_t                     _said,
+    unsigned long                _limit,
+    uint64_t                     _started,
+    struct dj_test_suite_writer* _in
+);
+
+static
+void
+d_internal_test_child_kill(
+    intptr_t _process,
+    intptr_t _job
+);
 #endif  // _WIN32
 #endif  // D_TEST_SUITE_HAS_ISOLATE
 
@@ -1650,10 +1816,13 @@ d_internal_test_suite_fire_node(
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
 
 #if D_INTERNAL_TEST_SUITE_ANY_JOBS
-// d_internal_test_suite_jobs_watch
-//   function: section 25's, for the watch below.
-static void d_internal_test_suite_jobs_watch(const struct dj_test_suite*,
-                                             size_t);
+// forward declarations: the jobs run's (section 25), for the watch below
+static
+void
+d_internal_test_suite_jobs_watch(
+    const struct dj_test_suite* _suite,
+    size_t                      _index
+);
 #endif  // D_INTERNAL_TEST_SUITE_ANY_JOBS
 
 /**
@@ -2809,6 +2978,20 @@ d_internal_test_suite_path_of(
     return path;
 }
 
+/**
+ * @brief Whether a run's filter, and a rerun of the last failures, select a
+ *        test.
+ *
+ * @param[in] _filter  the filter; `NULL` or "" selects every test.
+ * @param[in] _rerun   the state a rerun takes its failures from; `NULL` for
+ *                     no rerun.
+ * @param[in] _module  the module's name; may be `NULL`.
+ * @param[in] _block   the block's name; may be `NULL`.
+ * @param[in] _test    the test's name; may be `NULL`.
+ * @param[in] _tags    its tags, its block's and module's with them; may be
+ *                     `NULL`.
+ * @return `true` when both do, and with no memory for a long path.
+ */
 static
 bool
 d_internal_test_suite_selected(
@@ -8111,6 +8294,7 @@ d_test_suite_set_check_sink(
         {
             _suite->stopped = true;
         }
+
         free(_suite->nodes[index].xfail_reason);
         _suite->nodes[index].xfail_reason = xfail;
 
@@ -8834,7 +9018,7 @@ d_internal_test_suite_run_case(
 {
     const struct dj_test_suite_node* const test =
         &_suite->nodes[_suite->open_test];
-    struct dj_internal_test_suite_attempt  at;
+    struct dj_internal_test_suite_attempt  at;  // filled before it is read
 
     // a test the run did not reach, a paused one, one a failed hook guards,
     // and one a probe keeps from running, run nothing
@@ -15065,6 +15249,8 @@ d_internal_test_suite_read_in(
 /**
  * @brief Reads a side of a text check, past every test's faults
  *        (test_fault.h).
+ *
+ * @param[in,out] _side  the side; its text or its error is filled in.
  */
 static
 void
@@ -15654,6 +15840,11 @@ d_internal_test_suite_write_file_in(
 /**
  * @brief Writes a file of a text check's, past every test's faults
  *        (test_fault.h).
+ *
+ * @param[in] _path    the file's path.
+ * @param[in] _bytes   what to write.
+ * @param[in] _length  how many.
+ * @return 0, or the errno of the step that failed.
  */
 static
 int
@@ -17565,6 +17756,7 @@ d_test_suite_take_stop(void)
     {
         struct dj_internal_test_suite_djin_state* const djin =
             &dj_internal_test_suite_djin;
+        // filled before it is read
         struct dj_option_result                   r;
 
         // made before
@@ -17644,6 +17836,7 @@ d_test_suite_take_stop(void)
     {
         struct dj_internal_test_suite_djin_state* const djin =
             &dj_internal_test_suite_djin;
+        // filled before it is read
         struct dj_option_result                   r;
 
         // in no registry
@@ -18125,6 +18318,8 @@ d_internal_test_capture_end_in(
 
 /**
  * @brief Ends a capture, past every test's faults (test_fault.h).
+ *
+ * @param[in,out] _change  the capture.
  */
 static
 void
@@ -18169,6 +18364,7 @@ d_internal_test_scope_undo(
             {
                 (void)d_unsetenv(_change->name);
             }
+
             break;
 
         case D_INTERNAL_TEST_SCOPE_CWD:
@@ -19192,6 +19388,9 @@ d_internal_test_capture_one_in(
 /**
  * @brief Captures one of the standard streams, past every test's faults
  *        (test_fault.h).
+ *
+ * @param[in] _stream  D_TEST_STDOUT or D_TEST_STDERR.
+ * @return `true` when it is captured.
  */
 static
 bool
@@ -19541,7 +19740,9 @@ d_test_ending_fork(void)
  */
 static
 void
-d_internal_test_ending_tell(char _said)
+d_internal_test_ending_tell(
+    char _said
+)
 {
     static const char untold[] =
         "dtest: the child could not tell its parent how its expression "
@@ -20100,7 +20301,7 @@ d_test_leak_checker(void)
 
 #if (D_INTERNAL_TEST_SUITE_HAS_LSAN == 1)
     // linked with the sanitizer
-    if (__lsan_do_recoverable_leak_check)
+    if (D_INTERNAL_TEST_SUITE_LSAN_CHECK)
     {
         return D_TEST_LEAK_LSAN;
     }
@@ -20309,7 +20510,7 @@ d_test_leak_found(
     // LeakSanitizer: any, until the first
     if ( (checker == D_TEST_LEAK_LSAN)   &&
          (!dj_internal_test_leak_spent)  &&
-         (__lsan_do_recoverable_leak_check() != 0) )
+         (D_INTERNAL_TEST_SUITE_LSAN_CHECK() != 0) )
     {
         dj_internal_test_leak_spent = true;
 
@@ -24701,7 +24902,7 @@ d_test_each_cursor(
     bool                       _labelled
 )
 {
-    struct dj_test_each_cursor cursor;
+    struct dj_test_each_cursor cursor;  // filled before it is read
 
     memset(&cursor,
            0,
@@ -24840,7 +25041,7 @@ d_test_each_label(
     size_t _size
 )
 {
-    const struct dj_test_each_cursor* chain[16];
+    const struct dj_test_each_cursor* chain[16];  // filled before it is read
     size_t                            count = 0;
     size_t                            at    = 0;
 
@@ -25198,6 +25399,10 @@ d_internal_test_suite_snapshot_mode(
 
 /**
  * @brief Whether a character is a decimal or, with `_hex`, a hex digit.
+ *
+ * @param[in] _c    the character.
+ * @param[in] _hex  whether a hex digit counts.
+ * @return `true` when it is one.
  */
 static
 bool
@@ -25991,6 +26196,11 @@ d_internal_test_snapshot_write_in(
 
 /**
  * @brief Writes a snapshot, past every test's faults (test_fault.h).
+ *
+ * @param[in] _path   the snapshot's path; its directories are made.
+ * @param[in] _bytes  what to write.
+ * @param[in] _size   how many.
+ * @return 0, or the errno of the step that failed.
  */
 static
 int
@@ -26392,6 +26602,9 @@ d_test_ulps_flt(
 
 /**
  * @brief A double's magnitude, without math.h.
+ *
+ * @param[in] _value  the double.
+ * @return its magnitude.
  */
 static
 double
@@ -27530,7 +27743,7 @@ d_internal_test_suite_settle_quarantine(
         return false;
     }
 
-    struct dj_internal_test_suite_attempt at;
+    struct dj_internal_test_suite_attempt at;  // filled before it is read
 
     memset(&at,
            0,
@@ -27731,7 +27944,10 @@ d_test_fakes_reset_for_test(void)
 // 23. FIXTURES
 //==============================================================================
 
-// D_INTERNAL_TEST_FIXTURE_*
+// D_INTERNAL_TEST_FIXTURE_DOWN
+// D_INTERNAL_TEST_FIXTURE_SETTING
+// D_INTERNAL_TEST_FIXTURE_UP
+// D_INTERNAL_TEST_FIXTURE_FAILED
 //   constants: a fixture's state in its scope: down, setting up (its setup
 // running), up, or failed (its setup did not hold).
 #define D_INTERNAL_TEST_FIXTURE_DOWN     0
@@ -28484,7 +28700,7 @@ d_internal_test_probe_loopback(
     // IPv6's ::1
     if (six)
     {
-        struct sockaddr_in6 at;
+        struct sockaddr_in6 at;  // filled before it is read
 
         memset(&at,
                0,
@@ -28499,7 +28715,7 @@ d_internal_test_probe_loopback(
                                              _size);
     }
 
-    struct sockaddr_in at;
+    struct sockaddr_in at;  // filled before it is read
 
     // IPv4's 127.0.0.1, written byte by byte, in network order
     memset(&at,
@@ -29957,15 +30173,12 @@ d_internal_test_suite_list_probes(
 
 // 25.1   How many, and how
 //------------------------------------------------------------------------------
-
 /*
 d_test_cores
   The processors online, as the platform counts them; 1 where it cannot.
 */
 size_t
-d_test_cores(
-    void
-)
+d_test_cores(void)
 {
 #if defined(_WIN32)
     SYSTEM_INFO info;
@@ -30249,7 +30462,6 @@ d_test_jobs(
 
 // 25.2   A run's tasks
 //------------------------------------------------------------------------------
-
 // D_INTERNAL_TEST_SUITE_TASK_WAITING
 //   constant: a task not handed out.
 #define D_INTERNAL_TEST_SUITE_TASK_WAITING  0
@@ -30499,7 +30711,6 @@ d_internal_test_suite_hand_order(
 
 // 25.3   The messages
 //------------------------------------------------------------------------------
-
 // dj_internal_test_suite_line
 //   struct: one way between a jobs run's parent and a worker: a pipe's end,
 // for a worker process; or a worker thread's mailbox, both ways of which the
@@ -31068,7 +31279,6 @@ d_internal_test_suite_apply_late(
 
 // 25.4   A worker
 //------------------------------------------------------------------------------
-
 // dj_internal_test_suite_job
 //   struct: a task as a worker takes it.
 struct dj_internal_test_suite_job
@@ -31542,7 +31752,7 @@ d_internal_test_suite_worker_loop(
 
     for (;;)
     {
-        struct dj_internal_test_suite_job job;
+        struct dj_internal_test_suite_job job;  // filled before it is read
         const bool got  = d_internal_test_suite_job_take(_in,
                                                          suite,
                                                          &job);
@@ -31809,7 +32019,6 @@ d_internal_test_suite_thread(
 
 // 25.5   The parent
 //------------------------------------------------------------------------------
-
 // dj_internal_test_suite_worker_slot
 //   struct: a worker as the parent keeps it: a process or a thread.
 struct dj_internal_test_suite_worker_slot
@@ -32930,7 +33139,7 @@ d_internal_test_suite_jobs_read_one(
     unsigned long                       _held
 )
 {
-    char      buffer[65536];
+    char      buffer[65536];  // filled before it is read
     const int got = (_held == 0ul)
                         ? 0
                         : _read(_jobs->workers[_slot].results,
@@ -33054,7 +33263,7 @@ d_internal_test_suite_jobs_read(
             continue;
         }
 
-        char          buffer[65536];
+        char          buffer[65536];  // filled before it is read
         const ssize_t got = read(_waits[w].fd,
                                  buffer,
                                  sizeof(buffer));
@@ -33099,7 +33308,7 @@ d_internal_test_suite_jobs_wait_processes(
     struct dj_internal_test_suite_jobs* _jobs
 )
 {
-    struct pollfd  waits[D_TEST_JOBS_MAX];
+    struct pollfd  waits[D_TEST_JOBS_MAX];  // filled before it is read
     size_t         slots[D_TEST_JOBS_MAX];
     size_t         count   = 0;
     int            wait_ms = -1;
@@ -33189,7 +33398,7 @@ d_internal_test_suite_jobs_wait_threads(
 {
     bool   live = false;
     bool   came = false;
-    bool   left[D_TEST_JOBS_MAX];
+    bool   left[D_TEST_JOBS_MAX];  // filled before it is read
 
     (void)d_mutex_lock(&_jobs->post->lock);
 
@@ -33404,8 +33613,8 @@ d_internal_test_suite_jobs_processes(
 )
 {
 #if !defined(_WIN32)
-    struct sigaction quiet;
-    struct sigaction before;
+    struct sigaction quiet;   // filled before it is read
+    struct sigaction before;  // filled before it is read
 
     memset(&quiet,
            0,
@@ -33443,7 +33652,7 @@ d_internal_test_suite_jobs_run(
     int                                 _mode
 )
 {
-    struct dj_internal_test_suite_jobs jobs;
+    struct dj_internal_test_suite_jobs jobs;  // filled before it is read
 
     memset(&jobs,
            0,
@@ -33766,7 +33975,7 @@ d_internal_test_suite_progress(
 )
 {
     const struct dj_test_suite_node* const node = &_suite->nodes[_index];
-    struct dj_test_suite_event_node        view;
+    struct dj_test_suite_event_node        view;  // filled before it is read
 
     // no line to mark
     if ( (!_suite->progress.file) &&
@@ -34035,11 +34244,10 @@ struct dj_test_watch
     char          path[D_FILE_PATH_MAX];      // a look's path
 };
 
-/**
- * @brief Frees a watch and what it owns.
- *
- * @param[in] _watch  the watch; `NULL` is ignored.
- */
+/*
+d_test_watch_free
+  What the watch owns first, then the watch.
+*/
 void
 d_test_watch_free(
     struct dj_test_watch* _watch
@@ -34123,8 +34331,8 @@ d_internal_test_watch_absolute(
     const char* _path
 )
 {
-    char here[D_FILE_PATH_MAX];
-    char joined[D_FILE_PATH_MAX];
+    char here[D_FILE_PATH_MAX];    // filled before it is read
+    char joined[D_FILE_PATH_MAX];  // filled before it is read
 
     // absolute already
     if (d_path_is_absolute(_path))
@@ -34160,7 +34368,7 @@ d_internal_test_watch_on_path(
     const char* _name
 )
 {
-    char  candidate[D_FILE_PATH_MAX];
+    char  candidate[D_FILE_PATH_MAX];  // filled before it is read
     char* list  = NULL;
     char* found = NULL;
 
@@ -34218,7 +34426,7 @@ d_internal_test_watch_self(
     const char* _argv0
 )
 {
-    char found[D_FILE_PATH_MAX];
+    char found[D_FILE_PATH_MAX];  // filled before it is read
 
 #if defined(__linux__)
     // the link the system keeps to it
@@ -34231,7 +34439,7 @@ d_internal_test_watch_self(
     }
 #elif defined(__APPLE__)
     {
-        char     named[D_FILE_PATH_MAX];
+        char     named[D_FILE_PATH_MAX];  // filled before it is read
         uint32_t size = (uint32_t)sizeof(named);
 
         // the name the system gives, resolved
@@ -34463,9 +34671,9 @@ d_internal_test_watch_argv(
     // a state file of the watch's own, when the run names none
     if (!_options->state)
     {
-        char dir[D_FILE_PATH_MAX];
-        char name[64];
-        char path[D_FILE_PATH_MAX];
+        char dir[D_FILE_PATH_MAX];   // filled before it is read
+        char name[64];               // filled before it is read
+        char path[D_FILE_PATH_MAX];  // filled before it is read
 
         (void)snprintf(name,
                        sizeof(name),
@@ -34592,7 +34800,7 @@ d_internal_test_watch_fold_number(
     uint64_t _value
 )
 {
-    unsigned char bytes[8];
+    unsigned char bytes[8];  // filled before it is read
 
     for (size_t i = 0; i < 8u; i++)
     {
@@ -34713,7 +34921,7 @@ d_internal_test_watch_walk(
     struct dj_internal_test_watch_look* _look
 )
 {
-    struct dj_stat_t status;
+    struct dj_stat_t status;  // filled before it is read
 
     memset(&status,
            0,
@@ -34824,7 +35032,7 @@ d_internal_test_watch_look(
     // the run's own files, as they are now
     for (size_t i = 0; i < _watch->own_count; i++)
     {
-        struct dj_stat_t status;
+        struct dj_stat_t status;  // filled before it is read
 
         memset(&status,
                0,
@@ -35750,7 +35958,7 @@ d_internal_test_shard_sink(
 
         if (first == at)
         {
-            return;
+            break;
         }
 
         const size_t held = _heap[at];
@@ -35759,6 +35967,8 @@ d_internal_test_shard_sink(
         _heap[first] = held;
         at           = first;
     }
+
+    return;
 }
 
 /**
@@ -38403,7 +38613,7 @@ d_test_fault(
     int         _error
 )
 {
-    struct dj_test_fault fault;
+    struct dj_test_fault fault;  // filled before it is read
 
     fault.op      = _op;
     fault.pattern = _pattern;
@@ -38427,7 +38637,7 @@ d_test_fault_from(
     int         _error
 )
 {
-    struct dj_test_fault fault;
+    struct dj_test_fault fault;  // filled before it is read
 
     fault.op      = _op;
     fault.pattern = _pattern;
@@ -38468,7 +38678,7 @@ d_test_fault_short(
     size_t      _size
 )
 {
-    struct dj_test_fault fault;
+    struct dj_test_fault fault;  // filled before it is read
 
     // only a read or a write can be short
     if ( (_op != D_IO_OP_READ) &&
@@ -38963,9 +39173,12 @@ d_test_exception_signal(
     return (found) ? found->signal : 0;
 }
 
-// D_INTERNAL_TEST_CHILD_ENDING, D_INTERNAL_TEST_CHILD_ISOLATE
+// D_INTERNAL_TEST_CHILD_ENDING
+// D_INTERNAL_TEST_CHILD_ISOLATE
+// D_INTERNAL_TEST_CHILD_WORKER
 //   constants: what the program run again is for, the first letter of its
-// variable's value: an ending check's expression, or an isolated test.
+// variable's value: an ending check's expression, an isolated test, or a
+// worker's tasks.
 #define D_INTERNAL_TEST_CHILD_ENDING  'E'
 #define D_INTERNAL_TEST_CHILD_ISOLATE 'I'
 #define D_INTERNAL_TEST_CHILD_WORKER  'W'
@@ -40154,6 +40367,7 @@ d_internal_test_child_read(void)
         // what the checks before its own gave
         d_internal_test_child_given_read(dj_internal_test_child_self.given);
 #endif  // the program can be run again
+
 #if defined(_WIN32)
         // a crash ends it with its code, and no dialog waits for anyone
         (void)SetErrorMode(SEM_FAILCRITICALERRORS |
@@ -40546,6 +40760,8 @@ d_internal_test_child_unreached(void)
                                &said,
                                1u);
     _exit(2);
+
+    return;
 }
 
 /*
@@ -42013,6 +42229,8 @@ d_internal_test_child_exec(
                  dj_internal_test_child_argv,
                  _envp);
     _exit(127);
+
+    return;
 }
 
 /*

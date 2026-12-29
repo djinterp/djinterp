@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -160,7 +160,7 @@ NS_TEST
 //   macro: the console rule's width, in columns.
 #ifndef D_TEST_REPORT_RULE_COLS
     #define D_TEST_REPORT_RULE_COLS 80
-#endif
+#endif  // D_TEST_REPORT_RULE_COLS
 
 // DTestPredicateFn
 //   type: a boolean unit test the builder runs: a predicate of no arguments,
@@ -187,7 +187,6 @@ public:
 
     // 1.1    Making and configuring
     //--------------------------------------------------------------------------
-
     /**
      * @brief Makes a builder with the framework's default options, the
      *        console on, and output to stdout, or to the options' ostream
@@ -488,7 +487,6 @@ public:
 
     // 1.2    Recording
     //--------------------------------------------------------------------------
-
     /**
      * @brief Opens a new module, prints its banner, and makes it the module
      *        later calls record into.
@@ -813,7 +811,6 @@ public:
 
     // 1.3    Finishing
     //--------------------------------------------------------------------------
-
     /**
      * @brief Prints each module's box of results, the summary across modules
      *        and the overall assessment, then writes the documents the
@@ -882,7 +879,6 @@ public:
 private:
     // 1.4    The console
     //--------------------------------------------------------------------------
-
     /**
      * @brief Prints the heavy banner that opens a module's section of the
      *        console.
@@ -1168,7 +1164,6 @@ private:
 
     // 1.5    The documents
     //--------------------------------------------------------------------------
-
     /**
      * @brief Writes the documents the options ask for, and names each on the
      *        console. The PDF is compiled only on the C++17 gate; below it
@@ -1630,7 +1625,6 @@ private:
 
     // 1.6    Helpers
     //--------------------------------------------------------------------------
-
     /**
      * @brief Opens a default module when none is open, so run and unit work
      *        without a call to module first.

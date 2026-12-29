@@ -133,7 +133,6 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Checks
 //------------------------------------------------------------------------------
-
 /**
  * @brief Records one check that a text is its snapshot, as the run's mode
  *        says: compared, and written where missing or differing as the mode
@@ -205,7 +204,6 @@ d_test_snapshot_path(
 
 // 2.2    Redaction
 //------------------------------------------------------------------------------
-
 /**
  * @brief Adds a rule every snapshot is redacted by, after the options'.
  *
@@ -249,7 +247,6 @@ d_test_snapshot_redacted(
 
 // 2.3    Defaults
 //------------------------------------------------------------------------------
-
 /**
  * @brief Sets the snapshot mode, template and rules for checks made with no
  *        suite, as the C++ face's runner does for its run.
@@ -280,12 +277,16 @@ d_test_suite_snapshot_default(void);
 /**
  * @brief The template for checks made with no suite; `NULL` is the
  *        default.
+ *
+ * @return the template, or `NULL`.
  */
 const char*
 d_test_suite_snapshot_path_default(void);
 
 /**
  * @brief The rules for checks made with no suite; may be `NULL`.
+ *
+ * @return the rules, or `NULL`.
  */
 const char*
 d_test_suite_snapshot_redact_default(void);

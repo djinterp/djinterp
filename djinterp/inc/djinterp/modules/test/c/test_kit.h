@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/test/c/test_kit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,7 +121,6 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Eventually
 //------------------------------------------------------------------------------
-
 /**
  * @brief Begins an eventually check.
  *
@@ -174,7 +173,6 @@ d_test_poll_check(
 
 // 2.2    The plan
 //------------------------------------------------------------------------------
-
 /**
  * @brief Plans the suite's open test: it is to make `_count` checks.
  *
@@ -195,7 +193,6 @@ d_test_suite_plan(
 
 // 2.3    Changes
 //------------------------------------------------------------------------------
-
 /**
  * @brief Records a check that a value moved by `_by` over an action.
  *

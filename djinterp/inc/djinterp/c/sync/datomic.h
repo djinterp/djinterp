@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/c/sync/datomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -349,9 +349,15 @@ D_LONG_LONG_DIAG_POP
 #if D_ATOMIC_USE_STDATOMIC
     typedef atomic_flag dj_atomic_flag;
 #elif D_ATOMIC_USE_WINDOWS
-    typedef struct { volatile long value; } dj_atomic_flag;
+    typedef struct
+    {
+        volatile long value;  // 1 while set
+    } dj_atomic_flag;
 #else
-    typedef struct { volatile int value; } dj_atomic_flag;
+    typedef struct
+    {
+        volatile int value;  // 1 while set
+    } dj_atomic_flag;
 #endif  // D_ATOMIC_USE_STDATOMIC
 
 // 2.3    Memory order

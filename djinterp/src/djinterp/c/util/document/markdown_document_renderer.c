@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/markdown_document_renderer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/markdown_document_renderer.h"  // corresponding header
 // std
@@ -800,7 +800,7 @@ d_internal_doc_md_escape(
     size_t                        _indent
 )
 {
-    struct dj_internal_doc_md_walk walk;
+    struct dj_internal_doc_md_walk walk;  // filled before it is read
     size_t                         at = 0u;
 
     memset(&walk,
@@ -1681,7 +1681,7 @@ d_internal_doc_md_list_item(
     struct dj_doc_markdown_renderer* md =
         (struct dj_doc_markdown_renderer*)_context;
     const size_t depth = md->depth;
-    char         number[32];  // filled by snprintf
+    char         number[32];  // filled before it is read: by snprintf
     int          written = 0;
 
     if ( (depth > 0u) &&

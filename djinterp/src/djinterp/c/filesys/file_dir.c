@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/filesys/file_dir.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // corresponding header
 // std
@@ -393,7 +393,7 @@ d_internal_dir_type_by_stat(
     const char*      _name
 )
 {
-    struct stat st;  // filled by fstatat
+    struct stat st;  // filled before it is read: by fstatat
 
     // the entry looked up in the directory read, not along a path built
     // afresh: nothing renamed meanwhile can answer for it, and no path is
@@ -3060,7 +3060,7 @@ d_internal_dir_open_held(
     // no O_NOFOLLOW at this level (Darwin hides it at a strict POSIX one):
     // the entry is looked at without following it, and what opens must be
     // the very directory looked at, or it was swapped in between
-    struct stat seen;  // filled by fstatat
+    struct stat seen;  // filled before it is read: by fstatat
 
     if (fstatat(_at,
                 _name,
@@ -3083,7 +3083,7 @@ d_internal_dir_open_held(
 
     if (fd >= 0)
     {
-        struct stat opened;  // filled by fstat
+        struct stat opened;  // filled before it is read: by fstat
 
         if ( (fstat(fd,
                     &opened) != 0)           ||
@@ -3103,7 +3103,7 @@ d_internal_dir_open_held(
     // refusal is looked at once more - only to name it, ELOOP for a link
     if (fd < 0)
     {
-        struct stat st;  // filled by fstatat
+        struct stat st;  // filled before it is read: by fstatat
         const int   code = errno;
 
         if ( ( (code == ENOTDIR) ||

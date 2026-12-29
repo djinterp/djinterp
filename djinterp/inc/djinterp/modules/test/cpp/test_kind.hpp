@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -146,7 +146,6 @@ struct DTestKind
 
 // 1.2    make_test_kind
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a DTestKind.
  *
@@ -221,13 +220,13 @@ template<typename SetContainer>
 class DTestKindSet
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(::djinterp::SetLike<SetContainer>,
-                  "`SetContainer` must satisfy the set-like container "
-                  "protocol (set_traits.hpp / set_concepts.hpp).");
+    D_STATIC_ASSERT((::djinterp::SetLike<SetContainer>),
+                    "`SetContainer` must satisfy the set-like container "
+                    "protocol (set_traits.hpp / set_concepts.hpp).");
 #else
-    static_assert(::djinterp::is_set_like<SetContainer>::value,
-                  "`SetContainer` must satisfy the set-like container "
-                  "protocol (set_traits.hpp).");
+    D_STATIC_ASSERT((::djinterp::is_set_like<SetContainer>::value),
+                    "`SetContainer` must satisfy the set-like container "
+                    "protocol (set_traits.hpp).");
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 public:
@@ -481,28 +480,34 @@ private:
     /**
      * @brief contains, for a container with its own.
      *
-     * @param[in] _key  the key.
+     * @param[in] _key      the key.
+     * @param[in] _has_own  the overload's tag.
      * @return `true` when the container holds it.
      */
     bool m_contains(
         const key_type& _key,
-        std::true_type
+        std::true_type  _has_own
     ) const
     {
+        static_cast<void>(_has_own);
+
         return m_set.contains(_key);
     }
 
     /**
      * @brief contains, by find, for a container without its own.
      *
-     * @param[in] _key  the key.
+     * @param[in] _key      the key.
+     * @param[in] _has_own  the overload's tag.
      * @return `true` when the container holds it.
      */
     bool m_contains(
         const key_type& _key,
-        std::false_type
+        std::false_type _has_own
     ) const
     {
+        static_cast<void>(_has_own);
+
         return (m_set.find(_key) != m_set.end());
     }
 
@@ -520,7 +525,6 @@ private:
 
 // 3.1    find_kind
 //------------------------------------------------------------------------------
-
 /**
  * @brief Finds the kind whose id is `_id`.
  *
@@ -552,7 +556,6 @@ find_kind(
 
 // 3.2    rank_of
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the rank of the kind with id `_id`.
  *
@@ -582,7 +585,6 @@ rank_of(
 
 // 3.3    is_leaf
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether the kind with id `_id` is a leaf.
  *
@@ -611,7 +613,6 @@ is_leaf(
 
 // 3.4    is_interior
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether the kind with id `_id` is an interior node: the
  *        complement of is_leaf.
@@ -633,7 +634,6 @@ is_interior(
 
 // 3.5    name_of
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the name of the kind with id `_id`.
  *
@@ -662,7 +662,6 @@ name_of(
 
 // 3.6    default_options
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the default options of the kind with id `_id`.
  *
@@ -692,7 +691,6 @@ default_options(
 
 // 3.7    can_be_child_of
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether a node of kind `_child_id` may be a child of one of
  *        kind `_parent_id`.

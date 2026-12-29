@@ -19,7 +19,7 @@
 * path:      /src/djinterp/cpp/memory/test/t_cpp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*   C++ parity harness.
@@ -60,43 +60,75 @@ using namespace djinterp;
 static int fails   = 0;
 static int skipped = 0;
 
-#define CHECK(c)                                                              \
-    do                                                                        \
-    {                                                                         \
-        if (!(c))                                                             \
-        {                                                                     \
-            std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c);        \
-            ++fails;                                                          \
-        }                                                                     \
+// D_TESTS_CHECK
+//   macro: counts a condition that does not hold, says where, and goes on.
+#define D_TESTS_CHECK(_cond)                                                   \
+    do                                                                         \
+    {                                                                          \
+        if (!(_cond))                                                          \
+        {                                                                      \
+            std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #_cond);     \
+            ++fails;                                                           \
+        }                                                                      \
     } while (0)
 
+// thing
+//   struct: an object with a strict alignment and a tag to know it by.
 struct thing
 {
     double   d;
     void*    p;
     unsigned tag;
 
+    /**
+     * @brief A thing tagged 0.
+     */
     thing()
-        : d(0.0), p(nullptr), tag(0)
+        : d(0.0),
+          p(nullptr),
+          tag(0)
     {}
 
-    explicit thing(unsigned _t)
-        : d(static_cast<double>(_t)), p(nullptr), tag(_t)
+    /**
+     * @brief A thing with a tag.
+     *
+     * @param[in] _t  the tag.
+     */
+    explicit thing(
+        unsigned _t
+    )
+        : d(static_cast<double>(_t)),
+          p(nullptr),
+          tag(_t)
     {}
 };
 
+// live_things
+//   variable: how many counted objects live.
 static int live_things = 0;
 
+// counted
+//   struct: an object that counts itself while it lives.
 struct counted
 {
     int value;
 
-    explicit counted(int _v)
+    /**
+     * @brief An object more.
+     *
+     * @param[in] _v  its value.
+     */
+    explicit counted(
+        int _v
+    )
         : value(_v)
     {
         ++live_things;
     }
 
+    /**
+     * @brief An object fewer.
+     */
     ~counted()
     {
         --live_things;
@@ -106,8 +138,14 @@ struct counted
 /* ------------------------------------------------------------------------ */
 /*  1.  the cost law, at run time                                           */
 /* ------------------------------------------------------------------------ */
+/*
+test_cost_law
+  The cost law, at run time: a wrapper and its kernel are one address and one
+size.
+*/
 static
-void test_cost_law()
+void
+test_cost_law()
 {
     DArena          a;
     DRawPool       rp(32, 8);
@@ -117,19 +155,19 @@ void test_cost_law()
     /* the base subobject must be at offset zero: a wrapper pointer and a
        kernel pointer are then literally the same address, which is what makes
        passing a wrapper to a C entry point free rather than a conversion */
-    CHECK(static_cast<void*>(&a)  == static_cast<void*>(
-              static_cast< ::dj_arena* >(&a)));
-    CHECK(static_cast<void*>(&rp) == static_cast<void*>(
-              static_cast< ::dj_pool* >(&rp)));
-    CHECK(static_cast<void*>(&tp) == static_cast<void*>(
-              static_cast< ::dj_pool* >(&tp)));
-    CHECK(static_cast<void*>(&ms) == static_cast<void*>(
-              static_cast< ::dj_mem_source* >(&ms)));
+    D_TESTS_CHECK(static_cast<void*>(&a)  == static_cast<void*>(
+                      static_cast< ::dj_arena* >(&a)));
+    D_TESTS_CHECK(static_cast<void*>(&rp) == static_cast<void*>(
+                      static_cast< ::dj_pool* >(&rp)));
+    D_TESTS_CHECK(static_cast<void*>(&tp) == static_cast<void*>(
+                      static_cast< ::dj_pool* >(&tp)));
+    D_TESTS_CHECK(static_cast<void*>(&ms) == static_cast<void*>(
+                      static_cast< ::dj_mem_source* >(&ms)));
 
     /* and the sizes agree, which the headers also assert statically */
-    CHECK(sizeof(DArena)       == sizeof(::dj_arena));
-    CHECK(sizeof(DRawPool)    == sizeof(::dj_pool));
-    CHECK(sizeof(DPool<thing>) == sizeof(::dj_pool));
+    D_TESTS_CHECK(sizeof(DArena)       == sizeof(::dj_arena));
+    D_TESTS_CHECK(sizeof(DRawPool)    == sizeof(::dj_pool));
+    D_TESTS_CHECK(sizeof(DPool<thing>) == sizeof(::dj_pool));
 
     std::printf("  sizeof: dj_arena=%zu arena=%zu | dj_pool=%zu pool<thing>=%zu"
                 " | dj_mem_source=%zu\n",
@@ -143,8 +181,13 @@ void test_cost_law()
 /* ------------------------------------------------------------------------ */
 /*  2.  parity: the same arena driven through both faces                    */
 /* ------------------------------------------------------------------------ */
+/*
+test_arena_parity
+  One arena driven through both faces, call for call.
+*/
 static
-void test_arena_parity()
+void
+test_arena_parity()
 {
     static char buf_c[16384];
     static char buf_cpp[16384];
@@ -152,12 +195,12 @@ void test_arena_parity()
     ::dj_arena c_arena;
     DArena     cpp_arena(buf_cpp, static_cast<DMemSize>(sizeof(buf_cpp)));
 
-    CHECK(::d_arena_init_buffer(&c_arena, buf_c,
-                                static_cast<DMemSize>(sizeof(buf_c))) ==
-          D_MEM_OK);
+    D_TESTS_CHECK(::d_arena_init_buffer(&c_arena, buf_c,
+                                        static_cast<DMemSize>(sizeof(buf_c))) ==
+                  D_MEM_OK);
 
     /* identical geometry from identical inputs */
-    CHECK(::d_arena_capacity(&c_arena) == cpp_arena.capacity());
+    D_TESTS_CHECK(::d_arena_capacity(&c_arena) == cpp_arena.capacity());
 
     /* identical allocation sequence -> identical OFFSETS. Not identical
        addresses: the two buffers are elsewhere. Offsets are the observable
@@ -170,17 +213,17 @@ void test_arena_parity()
         void* from_c   = ::d_arena_allocate(&c_arena, bytes, align);
         void* from_cpp = cpp_arena.allocate(bytes, align);
 
-        CHECK(from_c != nullptr);
-        CHECK(from_cpp != nullptr);
+        D_TESTS_CHECK(from_c != nullptr);
+        D_TESTS_CHECK(from_cpp != nullptr);
 
         if (from_c && from_cpp)
         {
-            CHECK((static_cast<char*>(from_c) - buf_c) ==
-                  (static_cast<char*>(from_cpp) - buf_cpp));
+            D_TESTS_CHECK((static_cast<char*>(from_c) - buf_c) ==
+                          (static_cast<char*>(from_cpp) - buf_cpp));
         }
     }
 
-    CHECK(::d_arena_used(&c_arena) == cpp_arena.used());
+    D_TESTS_CHECK(::d_arena_used(&c_arena) == cpp_arena.used());
 
     ::d_arena_release(&c_arena);
 
@@ -190,8 +233,14 @@ void test_arena_parity()
 /* ------------------------------------------------------------------------ */
 /*  3.  parity: pool geometry computed early vs computed late               */
 /* ------------------------------------------------------------------------ */
+/*
+test_pool_geometry_parity
+  A pool's geometry, computed as it is compiled and as it runs, is the
+same.
+*/
 static
-void test_pool_geometry_parity()
+void
+test_pool_geometry_parity()
 {
     /*   DPool<T> supplies sizeof(T) and alignof(T) at translation time; the C
      * kernel is told them at run time. The claim is that the two arrive at
@@ -201,17 +250,17 @@ void test_pool_geometry_parity()
         static_cast<DMemSize>(alignof(thing)));
 
     ::dj_pool c_pool;
-    CHECK(::d_pool_init(&c_pool, &c_cfg) == D_MEM_OK);
+    D_TESTS_CHECK(::d_pool_init(&c_pool, &c_cfg) == D_MEM_OK);
 
     DPool<thing> cpp_pool;
 
-    CHECK(::d_pool_slot_size(&c_pool)  == cpp_pool.slot_size());
-    CHECK(::d_pool_slot_align(&c_pool) == cpp_pool.slot_align());
+    D_TESTS_CHECK(::d_pool_slot_size(&c_pool)  == cpp_pool.slot_size());
+    D_TESTS_CHECK(::d_pool_slot_align(&c_pool) == cpp_pool.slot_align());
 
     /* and the geometry helpers agree with the pools they describe */
-    CHECK(::d_pool_align_for(static_cast<DMemSize>(alignof(thing)),
-                             D_POOL_POLICY_FREE_LIST) ==
-          cpp_pool.slot_align());
+    D_TESTS_CHECK(::d_pool_align_for(static_cast<DMemSize>(alignof(thing)),
+                                     D_POOL_POLICY_FREE_LIST) ==
+                  cpp_pool.slot_align());
 
     /* identical acquire sequences yield identical INDICES */
     for (int i = 0; i < 40; ++i)
@@ -219,20 +268,20 @@ void test_pool_geometry_parity()
         void*  from_c   = ::d_pool_acquire(&c_pool);
         thing* from_cpp = cpp_pool.acquire();
 
-        CHECK(from_c != nullptr);
-        CHECK(from_cpp != nullptr);
+        D_TESTS_CHECK(from_c != nullptr);
+        D_TESTS_CHECK(from_cpp != nullptr);
 
 #if (D_INTERNAL_POOL_OWNS == 1)
         if (from_c && from_cpp)
         {
-            CHECK(::d_pool_index_of(&c_pool, from_c) ==
-                  ::d_pool_index_of(&cpp_pool, from_cpp));
+            D_TESTS_CHECK(::d_pool_index_of(&c_pool, from_c) ==
+                          ::d_pool_index_of(&cpp_pool, from_cpp));
         }
 #endif
     }
 
-    CHECK(::d_pool_size(&c_pool)     == cpp_pool.size());
-    CHECK(::d_pool_capacity(&c_pool) == cpp_pool.capacity());
+    D_TESTS_CHECK(::d_pool_size(&c_pool)     == cpp_pool.size());
+    D_TESTS_CHECK(::d_pool_capacity(&c_pool) == cpp_pool.capacity());
 
     ::d_pool_release(&c_pool);
 
@@ -242,8 +291,14 @@ void test_pool_geometry_parity()
 /* ------------------------------------------------------------------------ */
 /*  4.  the capability the kernel cannot have: object lifetime              */
 /* ------------------------------------------------------------------------ */
+/*
+test_object_lifetime
+  What the kernel cannot do: a pool's objects constructed and destroyed in
+their slots.
+*/
 static
-void test_object_lifetime()
+void
+test_object_lifetime()
 {
     DPool<counted> p;
 
@@ -255,25 +310,25 @@ void test_object_lifetime()
         for (int i = 0; i < 32; ++i)
         {
             objects[i] = p.create(i);
-            CHECK(objects[i] != nullptr);
+            D_TESTS_CHECK(objects[i] != nullptr);
         }
 
-        CHECK(live_things == 32);
+        D_TESTS_CHECK(live_things == 32);
 
         for (int i = 0; i < 32; ++i)
         {
-            CHECK(objects[i]->value == i);
+            D_TESTS_CHECK(objects[i]->value == i);
         }
 
         /* destroy() runs the destructor BEFORE recycling the slot; the C
            kernel cannot, because it does not know a slot holds an object */
         for (int i = 0; i < 32; ++i)
         {
-            CHECK(p.destroy(objects[i]) == D_MEM_OK);
+            D_TESTS_CHECK(p.destroy(objects[i]) == D_MEM_OK);
         }
 
-        CHECK(live_things == 0);
-        CHECK(p.size() == 0);
+        D_TESTS_CHECK(live_things == 0);
+        D_TESTS_CHECK(p.size() == 0);
     }
 
     /*   release_slot on the raw face deliberately does NOT destruct, and the
@@ -282,9 +337,10 @@ void test_object_lifetime()
     {
         counted* leaked = p.create(1);
 
-        CHECK(live_things == 1);
-        CHECK(p.release_slot(static_cast<void*>(leaked)) == D_MEM_OK);
-        CHECK(live_things == 1);   /* raw release skipped the destructor */
+        D_TESTS_CHECK(live_things == 1);
+        D_TESTS_CHECK(p.release_slot(static_cast<void*>(leaked)) == D_MEM_OK);
+        /* raw release skipped the destructor */
+        D_TESTS_CHECK(live_things == 1);
 
         live_things = 0;
     }
@@ -295,8 +351,13 @@ void test_object_lifetime()
 /* ------------------------------------------------------------------------ */
 /*  5.  handles survive what pointers do not                                */
 /* ------------------------------------------------------------------------ */
+/*
+test_handles
+  A handle tells of a slot that a pointer would not.
+*/
 static
-void test_handles()
+void
+test_handles()
 {
 #if (D_INTERNAL_POOL_GENERATIONAL == 1)
     DPool<thing, D_POOL_POLICY_GENERATIONAL> p;
@@ -304,36 +365,36 @@ void test_handles()
     DPool<thing, D_POOL_POLICY_GENERATIONAL>::handle_type h =
         p.create_handle(42u);
 
-    CHECK(!h.is_null());
-    CHECK(p.is_live(h));
+    D_TESTS_CHECK(!h.is_null());
+    D_TESTS_CHECK(p.is_live(h));
 
     thing* t = p.resolve(h);
-    CHECK(t != nullptr);
+    D_TESTS_CHECK(t != nullptr);
 
     if (t)
     {
-        CHECK(t->tag == 42u);
+        D_TESTS_CHECK(t->tag == 42u);
     }
 
-    CHECK(p.destroy_handle(h) == D_MEM_OK);
-    CHECK(!p.is_live(h));
-    CHECK(p.resolve(h) == nullptr);
+    D_TESTS_CHECK(p.destroy_handle(h) == D_MEM_OK);
+    D_TESTS_CHECK(!p.is_live(h));
+    D_TESTS_CHECK(p.resolve(h) == nullptr);
 
     /* the slot comes back under a new handle, at the same address */
     DPool<thing, D_POOL_POLICY_GENERATIONAL>::handle_type h2 =
         p.create_handle(7u);
 
-    CHECK(p.resolve(h2) == t);
-    CHECK(p.resolve(h) == nullptr);
-    CHECK(h != h2);
+    D_TESTS_CHECK(p.resolve(h2) == t);
+    D_TESTS_CHECK(p.resolve(h) == nullptr);
+    D_TESTS_CHECK(h != h2);
 
     /* destroying a spent handle is reported, not double-destroyed */
-    CHECK(p.destroy_handle(h) == D_MEM_ERR_STALE);
+    D_TESTS_CHECK(p.destroy_handle(h) == D_MEM_ERR_STALE);
 
     /* a default-constructed handle is null and never resolves */
     DPool<thing, D_POOL_POLICY_GENERATIONAL>::handle_type fresh;
-    CHECK(fresh.is_null());
-    CHECK(p.resolve(fresh) == nullptr);
+    D_TESTS_CHECK(fresh.is_null());
+    D_TESTS_CHECK(p.resolve(fresh) == nullptr);
 #else
     ++skipped;
 #endif
@@ -344,28 +405,33 @@ void test_handles()
 /* ------------------------------------------------------------------------ */
 /*  6.  the scope guard rewinds on every path                               */
 /* ------------------------------------------------------------------------ */
+/*
+test_arena_scope
+  A scope guard rewinds its arena on every path, unless dismissed.
+*/
 static
-void test_arena_scope()
+void
+test_arena_scope()
 {
 #if (D_INTERNAL_ARENA_MARKS == 1)
     DArena    a;
     DMemSize before;
-    void*    first;
+    void*    first = NULL;
 
     first  = a.allocate(64, 8);
     before = a.used();
 
-    CHECK(first != nullptr);
+    D_TESTS_CHECK(first != nullptr);
 
     {
         DArenaScope guard(a);
 
         a.allocate(4096, 16);
         a.allocate(4096, 16);
-        CHECK(a.used() > before);
+        D_TESTS_CHECK(a.used() > before);
     }
 
-    CHECK(a.used() == before);
+    D_TESTS_CHECK(a.used() == before);
 
     /* nesting */
     {
@@ -377,10 +443,10 @@ void test_arena_scope()
             a.allocate(256, 8);
         }
 
-        CHECK(a.used() > before);
+        D_TESTS_CHECK(a.used() > before);
     }
 
-    CHECK(a.used() == before);
+    D_TESTS_CHECK(a.used() == before);
 
     /* dismiss keeps the allocations */
     {
@@ -389,7 +455,7 @@ void test_arena_scope()
         guard.dismiss();
     }
 
-    CHECK(a.used() > before);
+    D_TESTS_CHECK(a.used() > before);
 #else
     ++skipped;
 #endif
@@ -400,8 +466,13 @@ void test_arena_scope()
 /* ------------------------------------------------------------------------ */
 /*  7.  standard containers over the adapters                               */
 /* ------------------------------------------------------------------------ */
+/*
+test_allocators
+  Standard containers over the adapters.
+*/
 static
-void test_allocators()
+void
+test_allocators()
 {
     /* a node-based container over a pool: one block per many nodes */
     {
@@ -410,16 +481,21 @@ void test_allocators()
         DNodePool nodes(d_mem_source_default(), 64);
         list_t    items((DPoolAllocator<int>(nodes)));
 
+        /* the nodes an empty list holds are its library's affair: none in
+           libstdc++ and libc++, a sentinel in MSVC's */
+        const ::dj_pool_index own = nodes.size();
+
         for (int i = 0; i < 500; ++i)
         {
             items.push_back(i);
         }
 
-        CHECK(items.size() == 500);
-        CHECK(nodes.is_configured());
-        CHECK(nodes.size() == 500);        /* every node came from the pool */
-        CHECK(nodes.slot_size() >= sizeof(int) + sizeof(void*) * 2);
-        CHECK(nodes.block_count() <= 9);   /* 500 nodes, 64 per block */
+        D_TESTS_CHECK(items.size() == 500);
+        D_TESTS_CHECK(nodes.is_configured());
+        /* every node came from the pool */
+        D_TESTS_CHECK(nodes.size() == own + 500);
+        D_TESTS_CHECK(nodes.slot_size() >= sizeof(int) + sizeof(void*) * 2);
+        D_TESTS_CHECK(nodes.block_count() <= 9);   /* 500 nodes, 64 per block */
 
         int expect = 0;
 
@@ -427,7 +503,7 @@ void test_allocators()
              it != items.end();
              ++it)
         {
-            CHECK(*it == expect);
+            D_TESTS_CHECK(*it == expect);
             ++expect;
         }
 
@@ -435,14 +511,14 @@ void test_allocators()
         DMemSize blocks = nodes.block_count();
 
         items.clear();
-        CHECK(nodes.size() == 0);
+        D_TESTS_CHECK(nodes.size() == own);
 
         for (int i = 0; i < 500; ++i)
         {
             items.push_back(i);
         }
 
-        CHECK(nodes.block_count() == blocks);
+        D_TESTS_CHECK(nodes.block_count() == blocks);
     }
 
     /* a vector over an arena: allocations never come back individually */
@@ -457,12 +533,12 @@ void test_allocators()
             v.push_back(i);
         }
 
-        CHECK(v.size() == 1000);
-        CHECK(v[999] == 999);
-        CHECK(a.used() >= (1000 * sizeof(int)));
+        D_TESTS_CHECK(v.size() == 1000);
+        D_TESTS_CHECK(v[999] == 999);
+        D_TESTS_CHECK(a.used() >= (1000 * sizeof(int)));
 
 #if (D_INTERNAL_ARENA_OWNS == 1)
-        CHECK(a.owns(&v[0]));
+        D_TESTS_CHECK(a.owns(&v[0]));
 #endif
     }
 
@@ -475,14 +551,16 @@ void test_allocators()
         map_t     m((std::less<int>()),
                     DPoolAllocator<std::pair<const int, int>>(nodes));
 
+        const ::dj_pool_index own = nodes.size();
+
         for (int i = 0; i < 200; ++i)
         {
             m[i] = i * 2;
         }
 
-        CHECK(m.size() == 200);
-        CHECK(m[150] == 300);
-        CHECK(nodes.size() == 200);
+        D_TESTS_CHECK(m.size() == 200);
+        D_TESTS_CHECK(m[150] == 300);
+        D_TESTS_CHECK(nodes.size() == own + 200);
     }
 
     return;
@@ -491,8 +569,13 @@ void test_allocators()
 /* ------------------------------------------------------------------------ */
 /*  8.  composition: a pool carved out of an arena over a static array      */
 /* ------------------------------------------------------------------------ */
+/*
+test_composition
+  A pool carved out of an arena over a static array.
+*/
 static
-void test_composition()
+void
+test_composition()
 {
 #if (D_INTERNAL_ARENA_AS_SOURCE == 1)
     static char storage[131072];
@@ -504,19 +587,20 @@ void test_composition()
     {
         thing* t = p.create(static_cast<unsigned>(i));
 
-        CHECK(t != nullptr);
+        D_TESTS_CHECK(t != nullptr);
 
         if (t)
         {
-            CHECK(t->tag == static_cast<unsigned>(i));
+            D_TESTS_CHECK(t->tag == static_cast<unsigned>(i));
 #if (D_INTERNAL_ARENA_OWNS == 1)
-            CHECK(backing.owns(t));   /* every byte from the static array */
+            /* every byte from the static array */
+            D_TESTS_CHECK(backing.owns(t));
 #endif
         }
     }
 
-    CHECK(p.size() == 200);
-    CHECK(backing.used() > 0);
+    D_TESTS_CHECK(p.size() == 200);
+    D_TESTS_CHECK(backing.used() > 0);
 #else
     ++skipped;
 #endif
@@ -527,46 +611,54 @@ void test_composition()
 /* ------------------------------------------------------------------------ */
 /*  9.  move semantics do not disturb the kernel's invariants               */
 /* ------------------------------------------------------------------------ */
+/*
+test_moves
+  A move leaves the kernel's invariants as they were, and the moved-from
+wrapper empty.
+*/
 static
-void test_moves()
+void
+test_moves()
 {
     DArena a;
     void* p = a.allocate(256, 16);
 
-    CHECK(p != nullptr);
+    D_TESTS_CHECK(p != nullptr);
     std::memset(p, 0x3C, 256);
 
     DArena moved(std::move(a));
 
-    CHECK(static_cast<unsigned char*>(p)[0]   == 0x3C);
-    CHECK(static_cast<unsigned char*>(p)[255] == 0x3C);
+    D_TESTS_CHECK(static_cast<unsigned char*>(p)[0]   == 0x3C);
+    D_TESTS_CHECK(static_cast<unsigned char*>(p)[255] == 0x3C);
 #if (D_INTERNAL_ARENA_OWNS == 1)
-    CHECK(moved.owns(p));
-    CHECK(!a.owns(p));       /* the moved-from arena kept nothing */
+    D_TESTS_CHECK(moved.owns(p));
+    D_TESTS_CHECK(!a.owns(p));       /* the moved-from arena kept nothing */
 #endif
-    CHECK(a.capacity() == 0);
+    D_TESTS_CHECK(a.capacity() == 0);
 
     DPool<thing> tp;
     thing*      t = tp.create(9u);
 
-    CHECK(t != nullptr);
+    D_TESTS_CHECK(t != nullptr);
 
     DPool<thing> tp2(std::move(tp));
 
-    CHECK(t->tag == 9u);
-    CHECK(tp2.size() == 1);
-    CHECK(tp.capacity() == 0);
+    D_TESTS_CHECK(t->tag == 9u);
+    D_TESTS_CHECK(tp2.size() == 1);
+    D_TESTS_CHECK(tp.capacity() == 0);
 
     return;
 }
 
-/* heap_available
- *   Reports whether this configuration's default source can vend anything.
- * The MINIMAL preset compiles no system source at all, and the sections that
- * construct a default-source allocator have nothing to run against there.
- */
+/*
+heap_available
+  Reports whether this configuration's default source can vend anything. The
+MINIMAL preset compiles no system source at all, and the sections that
+construct a default-source allocator have nothing to run against there.
+*/
 static
-bool heap_available()
+bool
+heap_available()
 {
     DMemorySource s = DMemorySource::default_source();
     void*         p = s.allocate(64, 0);
@@ -581,7 +673,12 @@ bool heap_available()
     return true;
 }
 
-int main()
+/*
+main
+  Every section this build and its heap can run; 1 when a check failed.
+*/
+int
+main()
 {
     const bool heap = heap_available();
 

@@ -11,7 +11,7 @@
 *   It also names the thread-safety levels in C, as the C++ DThreadSafetyLevel
 * does (lock_policy.hpp), so a C container reports its guarantee in the same
 * words as a C++ one.
-*   Every function here is static inline, so no symbol is emitted. Where
+*   Every function here is D_INLINE, so nothing is to be linked. Where
 * <stdatomic.h> or <atomic> is available the word is the standard's atomic
 * uint32_t; elsewhere it goes through datomic.h's fallback, at the cost of the
 * Interlocked* or __sync_* instruction it maps to. An atomic_flag would not
@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/sync/threadsafe_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -127,7 +127,7 @@ typedef struct dj_spinlock dj_spinlock_t;
  * @param[out] _lock  the lock.
  * @post the lock is not held.
  */
-static inline
+D_INLINE
 void
 d_spinlock_init(
     dj_spinlock_t* _lock
@@ -149,7 +149,7 @@ d_spinlock_init(
  * the lock is taken. While another thread holds it, the wait reads the word
  * without writing, so the waiters do not take its cache line from the holder.
  */
-static inline
+D_INLINE
 void
 d_spinlock_lock(
     dj_spinlock_t* _lock
@@ -178,7 +178,7 @@ d_spinlock_lock(
  * @return `D_MUTEX_SUCCESS` when taken, or `D_MUTEX_BUSY` when another thread
  *         holds it.
  */
-static inline
+D_INLINE
 int
 d_spinlock_trylock(
     dj_spinlock_t* _lock
@@ -204,7 +204,7 @@ d_spinlock_trylock(
  * The store releases, so everything the critical section wrote is seen by the
  * next thread to take the lock.
  */
-static inline
+D_INLINE
 void
 d_spinlock_unlock(
     dj_spinlock_t* _lock

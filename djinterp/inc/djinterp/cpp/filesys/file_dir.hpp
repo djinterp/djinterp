@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/filesys/file_dir.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -155,7 +155,6 @@ public:
 
     // 1.3    Type predicates
     //--------------------------------------------------------------------------
-
     /**
      * @brief Says whether the entry is a regular file, as the readdir reported
      *        it.
@@ -353,7 +352,6 @@ public:
 
     // 2.2    Access and advance
     //--------------------------------------------------------------------------
-
     /**
      * @brief Gives the current entry; the cursor must not be at the end.
      *
@@ -380,7 +378,6 @@ public:
 
     // 2.3    Comparison
     //--------------------------------------------------------------------------
-
     /**
      * @brief Says whether two cursors are equal: both walk the same directory,
      *        or both are at the end.

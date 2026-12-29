@@ -102,7 +102,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -192,7 +192,6 @@ D_STATIC D_CONSTEXPR DTestTypeId k_kind_test =
 
 // 1.2    default_kinds
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the three kinds the builder installs by default.
  *
@@ -349,9 +348,10 @@ NS_END  // internal
 template<typename Tree = DTestTree<DBasicTest> >
 class DTestBuilder
 {
-    static_assert(std::is_same<typename Tree::value_type, DBasicTest>::value,
-                  "`DTestBuilder` v1 authors DBasicTest nodes; "
-                  "`Tree::value_type` must be DBasicTest.");
+    D_STATIC_ASSERT((std::is_same<typename Tree::value_type,
+                                  DBasicTest>::value),
+                    "`DTestBuilder` v1 authors DBasicTest nodes; "
+                    "`Tree::value_type` must be DBasicTest.");
 
 public:
     using tree_type  = Tree;
@@ -1242,16 +1242,19 @@ private:
      * @brief m_make_thunk, for a predicate: it is stored by value and called
      *        later.
      *
-     * @param[in] _cond  the predicate.
+     * @param[in] _cond      the predicate.
+     * @param[in] _callable  the overload's tag.
      * @return the thunk.
      */
     template<typename Cond>
     static
     thunk_type m_make_thunk_dispatch(
-        Cond&& _cond,
-        std::true_type
+        Cond&&         _cond,
+        std::true_type _callable
     )
     {
+        static_cast<void>(_callable);
+
         typename std::decay<Cond>::type pred =
             std::forward<Cond>(_cond);
 
@@ -1266,16 +1269,19 @@ private:
      * @brief m_make_thunk, for a value: its truth is taken now and given back
      *        on demand.
      *
-     * @param[in] _cond  the value.
+     * @param[in] _cond      the value.
+     * @param[in] _callable  the overload's tag.
      * @return the thunk.
      */
     template<typename Cond>
     static
     thunk_type m_make_thunk_dispatch(
-        Cond&& _cond,
-        std::false_type
+        Cond&&          _cond,
+        std::false_type _callable
     )
     {
+        static_cast<void>(_callable);
+
         const bool value = static_cast<bool>(_cond);
 
         return thunk_type(
@@ -1702,7 +1708,6 @@ private:
 
 // 5.1    make_suite
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a builder with the default backing, for a chain that would
  *        rather start from a free function than a named local.

@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/modules/test/c/test_marks.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -177,7 +177,6 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Marks
 //------------------------------------------------------------------------------
-
 /**
  * @brief Marks the suite's open test as expected to fail.
  *
@@ -213,7 +212,6 @@ d_test_suite_unsupported(
 
 // 2.2    Tags
 //------------------------------------------------------------------------------
-
 /**
  * @brief Tags the node an imperative suite opened last: a module, a block or
  *        a test. A test has its own tags and those of its block and module.

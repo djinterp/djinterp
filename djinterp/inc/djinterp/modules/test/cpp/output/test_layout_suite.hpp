@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -103,7 +103,6 @@ NS_TEST
 
 // 1.1    The checks' helpers
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether `_haystack` holds `_needle`, so a check reads as a
  *        comparison, not a search.
@@ -152,7 +151,6 @@ count_helper(
 
 // 1.2    One document, four ways
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the document as the block DSL's source.
  *

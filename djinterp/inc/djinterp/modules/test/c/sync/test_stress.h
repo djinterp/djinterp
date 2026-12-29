@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_stress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -148,7 +148,6 @@ d_test_stress_report_free(
 
 // 2.1    A fixed number of iterations
 //------------------------------------------------------------------------------
-
 // dj_test_stress_options and D_TEST_STRESS_OPTIONS_INIT are
 // test_stress_options.h's.
 
@@ -172,7 +171,6 @@ d_test_stress_run(
 
 // 2.2    For a time
 //------------------------------------------------------------------------------
-
 // dj_test_timed_stress_options and D_TEST_TIMED_STRESS_OPTIONS_INIT are
 // test_stress_options.h's.
 
@@ -193,7 +191,6 @@ d_test_stress_run_timed(
 
 // 2.3    A weighted mix
 //------------------------------------------------------------------------------
-
 // dj_test_stress_op, dj_test_chaos_options and D_TEST_CHAOS_OPTIONS_INIT are
 // test_stress_options.h's.
 

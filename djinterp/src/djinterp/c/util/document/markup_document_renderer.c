@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/util/document/markup_document_renderer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/markup_document_renderer.h"  // corresponding header
 // std
@@ -397,7 +397,7 @@ d_internal_doc_mu_hints_of(
     const struct dj_doc_attributes* _bag
 )
 {
-    struct dj_internal_doc_mu_hints hints;  // filled below
+    struct dj_internal_doc_mu_hints hints;  // filled before it is read
 
     memset(&hints,
            0,
@@ -1447,7 +1447,8 @@ d_internal_doc_mu_heading(
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
     struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
-    char                           name[D_INTERNAL_DOC_MU_NUMBER];  // filled
+    // filled before it is read
+    char                           name[D_INTERNAL_DOC_MU_NUMBER];
     const size_t level = (_level < 1u) ? 1u : ( (_level > 6u) ? 6u : _level );
 
     if (mu->profile.heading_element[0] == '\0')
@@ -1628,7 +1629,8 @@ d_internal_doc_mu_space(
 {
     struct dj_doc_markup_renderer*  mu    = d_internal_doc_mu_begin(_context);
     struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
-    char                            amount[D_INTERNAL_DOC_MU_NUMBER];  // filled
+    // filled before it is read
+    char                            amount[D_INTERNAL_DOC_MU_NUMBER];
 
     if (mu->profile.space_element[0] == '\0')
     {
@@ -2054,7 +2056,7 @@ d_doc_markup_profile_xml
 struct dj_doc_markup_profile
 d_doc_markup_profile_xml(void)
 {
-    struct dj_doc_markup_profile profile;  // filled below
+    struct dj_doc_markup_profile profile;  // filled before it is read
 
     memset(&profile,
            0,

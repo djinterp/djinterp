@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_sync.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -194,11 +194,11 @@ public:
     }
 
     DTestLatch(
-        const DTestLatch&
+        const DTestLatch& _other
     ) = delete;
 
     DTestLatch& operator=(
-        const DTestLatch&
+        const DTestLatch& _other
     ) = delete;
 
     /**
@@ -387,11 +387,11 @@ public:
     }
 
     DTestBarrier(
-        const DTestBarrier&
+        const DTestBarrier& _other
     ) = delete;
 
     DTestBarrier& operator=(
-        const DTestBarrier&
+        const DTestBarrier& _other
     ) = delete;
 
     /**
@@ -554,11 +554,11 @@ public:
     }
 
     DTestGate(
-        const DTestGate&
+        const DTestGate& _other
     ) = delete;
 
     DTestGate& operator=(
-        const DTestGate&
+        const DTestGate& _other
     ) = delete;
 
     /**
@@ -698,11 +698,11 @@ public:
     }
 
     DTestRendezvous(
-        const DTestRendezvous&
+        const DTestRendezvous& _other
     ) = delete;
 
     DTestRendezvous& operator=(
-        const DTestRendezvous&
+        const DTestRendezvous& _other
     ) = delete;
 
     /**
@@ -848,11 +848,11 @@ public:
     }
 
     DSimultaneousStart(
-        const DSimultaneousStart&
+        const DSimultaneousStart& _other
     ) = delete;
 
     DSimultaneousStart& operator=(
-        const DSimultaneousStart&
+        const DSimultaneousStart& _other
     ) = delete;
 
     /**

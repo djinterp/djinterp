@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/test/cpp/compress/test_compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -298,7 +298,6 @@ using ::djinterp::pack_crc32;
 
 // 2.2    By the codec's tag
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether `_b` starts with the framing `Codec` must write.
  *
@@ -344,7 +343,6 @@ struct DRoundtripReport : dj_test_compress_roundtrip
 
 // 3.2    The checks
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs `_in` through try_compress<Codec>, then try_decompress<Codec>.
  *

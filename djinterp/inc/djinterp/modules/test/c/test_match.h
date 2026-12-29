@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/test/c/test_match.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -132,7 +132,6 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Checks
 //------------------------------------------------------------------------------
-
 /**
  * @brief Records a check that two doubles are near, as `_how` says.
  *
@@ -163,6 +162,17 @@ d_test_near_dbl(
 
 /**
  * @brief d_test_near_dbl for floats: D_TEST_NEAR_ULP counts floats.
+ *
+ * @param[in,out] _suite      the suite, as for d_test_near_dbl.
+ * @param[in]     _how        D_TEST_NEAR_*.
+ * @param[in]     _a          one value.
+ * @param[in]     _b          the other.
+ * @param[in]     _tolerance  the tolerance: absolute, relative, or a count.
+ * @param[in]     _a_text     `_a` as written.
+ * @param[in]     _b_text     `_b` as written.
+ * @param[in]     _file       the source file.
+ * @param[in]     _line       the source line.
+ * @return whether they are near.
  */
 bool
 d_test_near_flt(
@@ -207,6 +217,17 @@ d_test_in_range_int(
 
 /**
  * @brief d_test_in_range_int for unsigned integers and sizes.
+ *
+ * @param[in,out] _suite       the suite, as for d_test_near_dbl.
+ * @param[in]     _value       the value.
+ * @param[in]     _low         the low bound.
+ * @param[in]     _high        the high bound.
+ * @param[in]     _value_text  `_value` as written.
+ * @param[in]     _low_text    `_low` as written.
+ * @param[in]     _high_text   `_high` as written.
+ * @param[in]     _file        the source file.
+ * @param[in]     _line        the source line.
+ * @return whether it is in the range.
  */
 bool
 d_test_in_range_uint(
@@ -223,6 +244,17 @@ d_test_in_range_uint(
 
 /**
  * @brief d_test_in_range_int for doubles; a NaN is in no range.
+ *
+ * @param[in,out] _suite       the suite, as for d_test_near_dbl.
+ * @param[in]     _value       the value.
+ * @param[in]     _low         the low bound.
+ * @param[in]     _high        the high bound.
+ * @param[in]     _value_text  `_value` as written.
+ * @param[in]     _low_text    `_low` as written.
+ * @param[in]     _high_text   `_high` as written.
+ * @param[in]     _file        the source file.
+ * @param[in]     _line        the source line.
+ * @return whether it is in the range.
  */
 bool
 d_test_in_range_dbl(
@@ -264,7 +296,6 @@ d_test_str_match(
 
 // 2.2    Tests without a check
 //------------------------------------------------------------------------------
-
 /**
  * @brief Whether two doubles are near, as `_how` says; records nothing.
  *
@@ -298,6 +329,10 @@ d_test_ulps_dbl(
 
 /**
  * @brief d_test_ulps_dbl for floats.
+ *
+ * @param[in] _a  one value.
+ * @param[in] _b  the other.
+ * @return the count, or the largest dj_test_uint for a NaN.
  */
 dj_test_uint
 d_test_ulps_flt(

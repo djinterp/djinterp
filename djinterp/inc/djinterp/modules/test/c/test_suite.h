@@ -1958,7 +1958,6 @@ d_test_suite_take_stop(void);
 
 // 3.9    Listeners, hooks and pausing
 //------------------------------------------------------------------------------
-
 /**
  * @brief Binds a listener to one kind of event.
  *
@@ -2251,7 +2250,6 @@ d_test_suite_paused(
 
 // 3.10   Comparing arrays
 //------------------------------------------------------------------------------
-
 /**
  * @brief Records a check that two arrays are equal, element by element.
  *
@@ -2286,7 +2284,6 @@ d_test_suite_check_array_at(
 
 // 3.11   Breaking into a debugger
 //------------------------------------------------------------------------------
-
 /**
  * @brief Sets whether a failing check made with no suite stops in a
  *        debugger, as the C++ face's runs make them through a check sink.
@@ -3401,6 +3398,11 @@ d_test_list_json(
 
     D_ENV_PP_VARIADIC_QUIET_END
 #else
+    // the same six, each expression one argument: the preprocessor has no
+    // variadic macros
+
+    // D_TEST_EXPECT_EXIT
+    //   macro: as above.
     #define D_TEST_EXPECT_EXIT(_code, _expr)                                  \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -3413,6 +3415,8 @@ d_test_list_json(
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_CHECK_EXIT
+    //   macro: as above.
     #define D_TEST_CHECK_EXIT(_suite, _code, _expr)                           \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -3425,6 +3429,8 @@ d_test_list_json(
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_EXPECT_SIGNAL
+    //   macro: as above.
     #define D_TEST_EXPECT_SIGNAL(_signal, _expr)                              \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -3437,6 +3443,8 @@ d_test_list_json(
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_CHECK_SIGNAL
+    //   macro: as above.
     #define D_TEST_CHECK_SIGNAL(_suite, _signal, _expr)                       \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -3449,6 +3457,8 @@ d_test_list_json(
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_REQUIRE_EXIT
+    //   macro: as above.
     #define D_TEST_REQUIRE_EXIT(_code, _expr)                                 \
         do                                                                    \
         {                                                                     \
@@ -3459,6 +3469,8 @@ d_test_list_json(
             }                                                                 \
         } while (0)
 
+    // D_TEST_REQUIRE_SIGNAL
+    //   macro: as above.
     #define D_TEST_REQUIRE_SIGNAL(_signal, _expr)                             \
         do                                                                    \
         {                                                                     \

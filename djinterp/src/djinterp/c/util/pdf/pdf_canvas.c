@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_canvas.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_canvas.h"  // corresponding header
 // std
@@ -1053,7 +1053,7 @@ d_pdf_canvas_heading(
     int                   _level
 )
 {
-    struct dj_pdf_canvas_style style;  // filled below
+    struct dj_pdf_canvas_style style;  // filled before it is read
     double                     size = 11.0;
 
     if (_canvas == NULL)
@@ -1417,7 +1417,7 @@ d_pdf_canvas_text_box(
     size_t                   i      = 0u;
     double                   y      = top;
     double                   base   = 0.0;
-    struct dj_pdf_paint      paint;  // filled when the border is drawn
+    struct dj_pdf_paint      paint;  // filled before it is read
     int32_t                  ok     = 1;
 
     if (_canvas == NULL)
@@ -1572,7 +1572,7 @@ d_pdf_canvas_band(
     double                   inner   = 0.0;
     double                   height  = 0.0;
     double                   top     = 0.0;
-    struct dj_pdf_paint      paint;  // filled below
+    struct dj_pdf_paint      paint;  // filled before it is read
     int32_t                  ok      = 1;
 
     if (_canvas == NULL)
@@ -1950,7 +1950,7 @@ d_internal_pdf_canvas_cell(
                                                    _width,
                                                    _options->row_height);
     struct dj_pdf_canvas_style cell_style = *_style;
-    struct dj_pdf_paint        paint;  // filled for each shape
+    struct dj_pdf_paint        paint;  // filled before it is read
 
     // a cell's fill goes down first, under its box
     if (_format->has_fill)
@@ -2033,8 +2033,8 @@ d_internal_pdf_canvas_row(
     const struct dj_pdf_canvas_style* style = _is_header
                                                   ? &_options->header_style
                                                   : &_options->body_style;
-    struct dj_pdf_cell_format format;  // filled for each cell
-    struct dj_pdf_paint       paint;   // filled for the header
+    struct dj_pdf_cell_format format;  // filled before it is read
+    struct dj_pdf_paint       paint;   // filled before it is read
     double                    x     = _canvas->margin_left;
     double                    total = 0.0;
     size_t                    c     = 0u;
@@ -2276,7 +2276,7 @@ d_pdf_canvas_to_bytes(
     struct dj_string*     _out
 )
 {
-    struct dj_ostream os;  // filled by d_ostream_init_string
+    struct dj_ostream os;  // filled before it is read: by d_ostream_init_string
     int32_t           ok     = 0;
     int32_t           closed = 0;
 

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/test/c/output/test_report.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report.h"  // corresponding header
@@ -858,7 +858,7 @@ d_test_report_unit_add_check_detail(
     const char*                 _actual
 )
 {
-    struct dj_test_report_check  check;   // filled
+    struct dj_test_report_check  check;  // filled before it is read
     struct dj_test_report_check* stored = NULL;
 
     // nothing to add to, or no memory for the check
@@ -1203,7 +1203,7 @@ d_test_report_module_add_unit(
     const char*                   _description
 )
 {
-    struct dj_test_report_unit  unit;   // filled
+    struct dj_test_report_unit  unit;  // filled before it is read
     struct dj_test_report_unit* stored = NULL;
 
     // nothing to add to, or no memory for the unit
@@ -1239,7 +1239,7 @@ d_test_report_module_add_result_unit(
     bool                          _ok
 )
 {
-    struct dj_test_report_unit  unit;   // filled
+    struct dj_test_report_unit  unit;  // filled before it is read
     struct dj_test_report_unit* stored = NULL;
 
     // nothing to add to, or no memory for the unit and its check
@@ -1578,7 +1578,7 @@ d_test_report_add_module(
     const char*            _description
 )
 {
-    struct dj_test_report_module  module;   // filled
+    struct dj_test_report_module  module;  // filled before it is read
     struct dj_test_report_module* stored = NULL;
 
     // nothing to add to, or no memory for the module
@@ -2018,7 +2018,7 @@ d_test_report_file_name(
 )
 {
     const time_t now      = time(NULL);
-    struct tm    tmv;      // filled
+    struct tm    tmv;  // filled before it is read
     char         date[16] = { 0 };
     char         hour[16] = { 0 };
 

@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/modules/test/c/test_jobs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -208,14 +208,34 @@ struct dj_test_suite_options;
 
 // 2.1    d_test_cores
 //------------------------------------------------------------------------------
-size_t d_test_cores(void);
+/**
+ * @brief How many cores the machine offers this process.
+ *
+ * @return how many; 1 where the system does not say.
+ */
+size_t
+d_test_cores(void);
 
 // 2.2    d_test_jobs
 //------------------------------------------------------------------------------
-size_t d_test_jobs(const struct dj_test_suite_options* _options,
-                   int*                                _mode,
-                   char*                               _why,
-                   size_t                              _size);
+/**
+ * @brief How many jobs a run with these options has, and how they run.
+ *
+ * @param[in]  _options  the options.
+ * @param[out] _mode     receives D_TEST_JOBS_POOL, _CHILD or _THREAD, for
+ *                       more than one job; may be `NULL`.
+ * @param[out] _why      receives why a run that asks for more has one, ""
+ *                       when nothing keeps it to one; may be `NULL`.
+ * @param[in]  _size     the room in `_why`.
+ * @return how many, 1 or more.
+ */
+size_t
+d_test_jobs(
+    const struct dj_test_suite_options* _options,
+    int*                                _mode,
+    char*                               _why,
+    size_t                              _size
+);
 
 // 2.3    d_test_jobs_thread
 //------------------------------------------------------------------------------
@@ -224,7 +244,8 @@ size_t d_test_jobs(const struct dj_test_suite_options* _options,
  *
  * @return D_TEST_JOBS_NO_THREAD, D_TEST_JOBS_BESIDE or D_TEST_JOBS_ALONE.
  */
-int d_test_jobs_thread(void);
+int
+d_test_jobs_thread(void);
 
 // 2.4    d_test_jobs_thread_set
 //------------------------------------------------------------------------------
@@ -238,7 +259,10 @@ int d_test_jobs_thread(void);
  *                  D_TEST_JOBS_ALONE.
  * @return what it was.
  */
-int d_test_jobs_thread_set(int _how);
+int
+d_test_jobs_thread_set(
+    int _how
+);
 
 // 2.5    d_test_jobs_refuses
 //------------------------------------------------------------------------------
@@ -251,7 +275,10 @@ int d_test_jobs_thread_set(int _how);
  * @param[in] _what  what the test does, as "it calls a fake".
  * @return `true` when it was refused.
  */
-bool d_test_jobs_refuses(const char* _what);
+bool
+d_test_jobs_refuses(
+    const char* _what
+);
 
 D_EXTERN_C_END
 

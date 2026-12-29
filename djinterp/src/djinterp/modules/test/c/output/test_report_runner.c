@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/test/c/output/test_report_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_runner.h"  // corresponding header
@@ -49,7 +49,6 @@
 
 // 1.1    Where the console goes
 //------------------------------------------------------------------------------
-
 /**
  * @brief Opens a file with the C library, as every platform allows it, in
  *        binary mode, so each line ends "\n" on Windows too, byte for byte
@@ -239,7 +238,6 @@ d_internal_test_report_builder_refresh(
 
 // 1.2    Writing to the console
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes bytes to the console when it is on.
  *
@@ -639,7 +637,6 @@ d_internal_test_report_builder_figures(
 
 // 1.3    Where results go
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the module results go in, opening the default one, "tests",
  *        when none is open.
@@ -846,7 +843,6 @@ d_internal_test_report_builder_row_lines(
 
 // 1.4    The finishing console
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes a module's box of results: its checks, its unit tests, its
  *        time and its status.
@@ -1176,7 +1172,6 @@ d_internal_test_report_builder_assessment(
 
 // 1.5    Values as text
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes an unsigned value in decimal.
  *
@@ -1249,7 +1244,6 @@ d_internal_test_report_builder_signed(
 
 // 1.6    The documents
 //------------------------------------------------------------------------------
-
 // dj_internal_test_report_doc
 //   struct: one rendered document waiting to be written: the name it takes
 // as a loose file or, packed, as an entry, and its bytes.
@@ -1910,7 +1904,6 @@ d_internal_test_report_builder_documents(
 
 // 2.1    Making and configuring
 //------------------------------------------------------------------------------
-
 /*
 d_test_report_builder_init
   Makes a builder with the C suites' default options, the console on.
@@ -2152,7 +2145,6 @@ d_test_report_builder_set_file(
 
 // 2.2    Recording
 //------------------------------------------------------------------------------
-
 /*
 d_test_report_builder_module
   Opens a new module, prints its banner, and makes it the module later calls
@@ -2580,7 +2572,6 @@ d_test_report_builder_close_unit(
 
 // 2.3    Finishing
 //------------------------------------------------------------------------------
-
 /*
 d_test_report_builder_finish
   Prints each module's box of results, the summary across modules, the
@@ -2700,7 +2691,6 @@ d_test_report_builder_finish(
 
 // 2.4    The documents
 //------------------------------------------------------------------------------
-
 /*
 d_test_report_builder_use_pdf
   Chooses the PDF document and, when given, its path.

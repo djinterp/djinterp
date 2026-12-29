@@ -120,7 +120,6 @@ d_internal_mutex_nap_until(
 
 // 1.1    Plain
 //------------------------------------------------------------------------------
-
 #if D_MUTEX_HAS_C11_THREADS
 
 /*
@@ -1073,7 +1072,6 @@ d_recursive_mutex_unlock(
 
 // 2.1    Lifetime, identity and scheduling
 //------------------------------------------------------------------------------
-
 #if D_MUTEX_HAS_C11_THREADS
 
 /*
@@ -1146,6 +1144,8 @@ void
 d_thread_yield(void)
 {
     thrd_yield();
+
+    return;
 }
 
 /*
@@ -1314,6 +1314,8 @@ d_thread_yield(void)
         nanosleep(&ts,
                   NULL);
     #endif
+
+    return;
 }
 
 /*
@@ -1503,6 +1505,8 @@ void
 d_thread_yield(void)
 {
     SwitchToThread();
+
+    return;
 }
 
 /*

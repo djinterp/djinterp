@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_thread.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -272,10 +272,10 @@ public:
     }
 
     DTestThread(
-        const DTestThread&
+        const DTestThread& _other
     ) = delete;
     DTestThread& operator=(
-        const DTestThread&
+        const DTestThread& _other
     ) = delete;
 
     /**
@@ -896,16 +896,16 @@ public:
     {}
 
     DTestThreadGroup(
-        const DTestThreadGroup&
+        const DTestThreadGroup& _other
     ) = delete;
     DTestThreadGroup& operator=(
-        const DTestThreadGroup&
+        const DTestThreadGroup& _other
     ) = delete;
     DTestThreadGroup(
-        DTestThreadGroup&&
+        DTestThreadGroup&& _other
     ) = default;
     DTestThreadGroup& operator=(
-        DTestThreadGroup&&
+        DTestThreadGroup&& _other
     ) = default;
 
     /**
@@ -1577,7 +1577,6 @@ struct is_lock_free_testable
 
 // 5.8    The classification
 //------------------------------------------------------------------------------
-
 // is_threadsafe_testable
 //   trait: whether Type is recognized as threadsafe under any strategy
 // supported.
@@ -1661,7 +1660,6 @@ struct thread_test_class
 
 // 5.9    The variable templates
 //------------------------------------------------------------------------------
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 // the _v forms, from concurrency_strategy_traits
@@ -1789,7 +1787,6 @@ D_CONSTEXPR bool is_threadsafe_testable_v =
 
 // 6.1    Nested types
 //------------------------------------------------------------------------------
-
 // safety_level_aware_type
 //   concept: has a thread_safety_level alias.
 template<typename Type>
@@ -1834,7 +1831,6 @@ concept hazard_domain_aware_type =
 
 // 6.2    The lock interface
 //------------------------------------------------------------------------------
-
 // read_lockable_type
 //   concept: has read_lock() as a const member.
 template<typename Type>
@@ -1862,7 +1858,6 @@ concept fully_lockable_type =
 
 // 6.3    Snapshots and copy on write
 //------------------------------------------------------------------------------
-
 // snapshottable_type
 //   concept: has snapshot().
 template<typename Type>
@@ -1883,7 +1878,6 @@ concept cow_capable_type =
 
 // 6.4    The atomic interface
 //------------------------------------------------------------------------------
-
 // atomic_loadable_type
 //   concept: has load().
 template<typename Type>
@@ -1910,7 +1904,6 @@ concept atomic_capable_type =
 
 // 6.5    The strategies
 //------------------------------------------------------------------------------
-
 // locked_testable_type
 //   concept: synchronizes by locks.
 template<typename Type>
@@ -1943,7 +1936,6 @@ concept lock_free_testable_type =
 
 // 6.6    The profiles
 //------------------------------------------------------------------------------
-
 // threadsafe_testable_type
 //   concept: any type the traits recognize as threadsafe.
 template<typename Type>

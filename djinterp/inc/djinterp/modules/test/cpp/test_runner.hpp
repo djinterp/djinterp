@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -173,7 +173,6 @@ NS_INTERNAL
 
 // 1.2    runner_status_str_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Gives a status's word for display: four characters wide for the
      *        five a tree's nodes hold, and an outcome's own word, as the C
@@ -219,7 +218,6 @@ NS_INTERNAL
 
 // 1.3    runner_shown_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Says whether a leaf of status `_status` is written under the show
      *        policy `_show`; an error shows as a failure does, and an xfail, a
@@ -268,7 +266,6 @@ NS_INTERNAL
 
 // 1.4    runner_subst_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Replaces every `_key` in `_text` with `_value`.
      *
@@ -310,7 +307,6 @@ NS_INTERNAL
 
 // 1.5    runner_split_tags_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Splits a string of tags separated by commas, trimming spaces
      *        around each.
@@ -1218,7 +1214,6 @@ private:
 
 // 3.1    run_tests
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs `_nodes` with a default runner: the one-call entry.
  *

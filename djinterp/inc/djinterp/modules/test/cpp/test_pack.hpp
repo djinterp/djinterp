@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_pack.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -200,7 +200,6 @@ NS_INTERNAL
 
 // 1.2    pack_archive_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Archives `_items` into `_out` in the format `_format` chooses.
      *
@@ -253,7 +252,6 @@ NS_INTERNAL
 
 // 1.3    pack_doc_ext_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Gives the file extension of a document format, without its dot,
      *        to name the entry in an archive.
@@ -285,7 +283,6 @@ NS_INTERNAL
 
 // 1.4    pack_entry_name_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Gives the name the report takes as the one entry of an archive,
      *        from the output path.
@@ -350,7 +347,6 @@ NS_END  // internal
 
 // 2.1    pack_enabled
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether the options ask for any packing, so the caller knows
  *        to buffer the report and pack it, or to stream it raw.
@@ -369,7 +365,6 @@ pack_enabled(
 
 // 2.2    report_codec_available
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether the codec `_codec` chooses was built into this binary,
  *        so the caller can warn and fall back before compressing.
@@ -410,7 +405,6 @@ report_codec_available(
 
 // 2.3    report_format_available
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether the archive format `_format` chooses can be written by
  *        this binary.
@@ -450,7 +444,6 @@ report_format_available(
 
 // 3.1    pack_report
 //------------------------------------------------------------------------------
-
 /**
  * @brief Packs the report's bytes `_report` into `_out` as the options say.
  *

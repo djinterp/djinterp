@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/sync/datomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/datomic.h"  // corresponding header
 // std
@@ -34,13 +34,20 @@
 // 1.  BACKEND PRIMITIVES
 //==============================================================================
 
-// D_INTERNAL_ATOMIC_DO_*
-//   macro (internal): one atomic primitive each, as the active backend spells
-// it, D_INTERNAL_ATOMIC_DO_<OP>(obj, arg..., vtype), for INIT, LOAD, STORE,
-// EXCHANGE and FETCH_ADD, _SUB, _OR, _XOR and _AND. The stamps of section 2
-// build every width's functions from them. On Windows, sizeof(vtype) picks
-// the Interlocked function of the width: every branch compiles for every
-// width, and the compiler drops the ones of other sizes.
+// D_INTERNAL_ATOMIC_DO_INIT
+// D_INTERNAL_ATOMIC_DO_LOAD
+// D_INTERNAL_ATOMIC_DO_STORE
+// D_INTERNAL_ATOMIC_DO_EXCHANGE
+// D_INTERNAL_ATOMIC_DO_FETCH_ADD
+// D_INTERNAL_ATOMIC_DO_FETCH_SUB
+// D_INTERNAL_ATOMIC_DO_FETCH_OR
+// D_INTERNAL_ATOMIC_DO_FETCH_XOR
+// D_INTERNAL_ATOMIC_DO_FETCH_AND
+//   macros (internal): one atomic primitive each, as the active backend
+// spells it: (obj, arg..., vtype). The stamps of section 2 build every
+// width's functions from them. On Windows, sizeof(vtype) picks the
+// Interlocked function of the width: every branch compiles for every width,
+// and the compiler drops the ones of other sizes.
 // D_INTERNAL_ATOMIC_LOAD_ORDER
 // D_INTERNAL_ATOMIC_STORE_ORDER
 // D_INTERNAL_ATOMIC_FAILURE_ORDER
@@ -287,7 +294,6 @@
 
 // 2.1    Init, load, store and exchange
 //------------------------------------------------------------------------------
-
 // D_INTERNAL_ATOMIC_IMPL_INIT
 //   macro (internal): defines d_atomic_init_<sfx>.
 #define D_INTERNAL_ATOMIC_IMPL_INIT(sfx, vtype, atype, zero)          \

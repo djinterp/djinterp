@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/test/c/test_static.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -165,6 +165,11 @@ TABLE OF CONTENTS
 
     D_ENV_PP_VARIADIC_QUIET_END
 #else
+    // the same three, each expression one argument: the preprocessor has no
+    // variadic macros
+
+    // D_TEST_STATIC_REQUIRE
+    //   macro: as above.
     #define D_TEST_STATIC_REQUIRE(_expr)                                       \
         do                                                                     \
         {                                                                      \
@@ -173,6 +178,8 @@ TABLE OF CONTENTS
             D_INTERNAL_TEST_STATIC(NULL, #_expr, return false)                 \
         } while (0)
 
+    // D_TEST_STATIC_EXPECT
+    //   macro: as above.
     #define D_TEST_STATIC_EXPECT(_expr)                                        \
         do                                                                     \
         {                                                                      \
@@ -181,6 +188,8 @@ TABLE OF CONTENTS
             D_INTERNAL_TEST_STATIC(NULL, #_expr, (void)0)                      \
         } while (0)
 
+    // D_TEST_STATIC_CHECK
+    //   macro: as above.
     #define D_TEST_STATIC_CHECK(_suite, _expr)                                 \
         do                                                                     \
         {                                                                      \

@@ -29,11 +29,11 @@
 * path:      /src/djinterp/modules/test/c/test_wrap_files.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // SEES_POSIX
-#include "../../../../../inc/djinterp/modules/test/c/test_wrap.h"   // its header
+#include "../../../../../inc/djinterp/modules/test/c/test_wrap.h"   // the names
 
 
 // D_INTERNAL_TEST_WRAP_FILES
@@ -79,7 +79,7 @@
 // the C library's own, each of which the link names __real_ for the
 // wrapped call
 int
-__real_open(
+D_INTERNAL_TEST_REAL(open)(
     const char* _path,
     int         _flags,
     ...
@@ -87,15 +87,15 @@ __real_open(
 
 #if defined(__GLIBC__)
 int
-__real_open64(
+D_INTERNAL_TEST_REAL(open64)(
     const char* _path,
     int         _flags,
     ...
 );
-
 #endif  // __GLIBC__
+
 int
-__real_openat(
+D_INTERNAL_TEST_REAL(openat)(
     int         _dirfd,
     const char* _path,
     int         _flags,
@@ -104,42 +104,42 @@ __real_openat(
 
 #if defined(__GLIBC__)
 int
-__real_openat64(
+D_INTERNAL_TEST_REAL(openat64)(
     int         _dirfd,
     const char* _path,
     int         _flags,
     ...
 );
-
 #endif  // __GLIBC__
+
 int
-__real_creat(
+D_INTERNAL_TEST_REAL(creat)(
     const char* _path,
     mode_t      _mode
 );
 
 #if defined(__GLIBC__)
 int
-__real_creat64(
+D_INTERNAL_TEST_REAL(creat64)(
     const char* _path,
     mode_t      _mode
 );
-
 #endif  // __GLIBC__
+
 int
-__real_close(
+D_INTERNAL_TEST_REAL(close)(
     int _fd
 );
 
 ssize_t
-__real_read(
+D_INTERNAL_TEST_REAL(read)(
     int    _fd,
     void*  _buf,
     size_t _count
 );
 
 ssize_t
-__real_pread(
+D_INTERNAL_TEST_REAL(pread)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -148,23 +148,23 @@ __real_pread(
 
 #if defined(__GLIBC__)
 ssize_t
-__real_pread64(
+D_INTERNAL_TEST_REAL(pread64)(
     int     _fd,
     void*   _buf,
     size_t  _count,
     int64_t _offset
 );
-
 #endif  // __GLIBC__
+
 ssize_t
-__real_write(
+D_INTERNAL_TEST_REAL(write)(
     int         _fd,
     const void* _buf,
     size_t      _count
 );
 
 ssize_t
-__real_pwrite(
+D_INTERNAL_TEST_REAL(pwrite)(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -173,16 +173,16 @@ __real_pwrite(
 
 #if defined(__GLIBC__)
 ssize_t
-__real_pwrite64(
+D_INTERNAL_TEST_REAL(pwrite64)(
     int         _fd,
     const void* _buf,
     size_t      _count,
     int64_t     _offset
 );
-
 #endif  // __GLIBC__
+
 long
-__real_lseek(
+D_INTERNAL_TEST_REAL(lseek)(
     int  _fd,
     long _offset,
     int  _whence
@@ -190,70 +190,70 @@ __real_lseek(
 
 #if defined(__GLIBC__)
 int64_t
-__real_lseek64(
+D_INTERNAL_TEST_REAL(lseek64)(
     int     _fd,
     int64_t _offset,
     int     _whence
 );
-
 #endif  // __GLIBC__
+
 int
-__real_fsync(
+D_INTERNAL_TEST_REAL(fsync)(
     int _fd
 );
 
 int
-__real_fdatasync(
+D_INTERNAL_TEST_REAL(fdatasync)(
     int _fd
 );
 
 int
-__real_ftruncate(
+D_INTERNAL_TEST_REAL(ftruncate)(
     int  _fd,
     long _length
 );
 
 #if defined(__GLIBC__)
 int
-__real_ftruncate64(
+D_INTERNAL_TEST_REAL(ftruncate64)(
     int     _fd,
     int64_t _length
 );
-
 #endif  // __GLIBC__
+
 int
-__real_truncate(
+D_INTERNAL_TEST_REAL(truncate)(
     const char* _path,
     long        _length
 );
 
 #if defined(__GLIBC__)
 int
-__real_truncate64(
+D_INTERNAL_TEST_REAL(truncate64)(
     const char* _path,
     int64_t     _length
 );
-
 #endif  // __GLIBC__
+
 int
-__real_dup(
+D_INTERNAL_TEST_REAL(dup)(
     int _fd
 );
 
 int
-__real_dup2(
+D_INTERNAL_TEST_REAL(dup2)(
     int _fd,
     int _fd2
 );
 
 int
-__real_rename(
+D_INTERNAL_TEST_REAL(rename)(
     const char* _old,
     const char* _new
 );
 
 int
-__real_renameat(
+D_INTERNAL_TEST_REAL(renameat)(
     int         _olddirfd,
     const char* _old,
     int         _newdirfd,
@@ -261,60 +261,60 @@ __real_renameat(
 );
 
 int
-__real_unlink(
+D_INTERNAL_TEST_REAL(unlink)(
     const char* _path
 );
 
 int
-__real_unlinkat(
+D_INTERNAL_TEST_REAL(unlinkat)(
     int         _dirfd,
     const char* _path,
     int         _flags
 );
 
 int
-__real_remove(
+D_INTERNAL_TEST_REAL(remove)(
     const char* _path
 );
 
 int
-__real_mkdir(
+D_INTERNAL_TEST_REAL(mkdir)(
     const char* _path,
     mode_t      _mode
 );
 
 int
-__real_rmdir(
+D_INTERNAL_TEST_REAL(rmdir)(
     const char* _path
 );
 
 FILE*
-__real_fopen(
+D_INTERNAL_TEST_REAL(fopen)(
     const char* _path,
     const char* _mode
 );
 
 #if defined(__GLIBC__)
 FILE*
-__real_fopen64(
+D_INTERNAL_TEST_REAL(fopen64)(
     const char* _path,
     const char* _mode
 );
-
 #endif  // __GLIBC__
+
 FILE*
-__real_fdopen(
+D_INTERNAL_TEST_REAL(fdopen)(
     int         _fd,
     const char* _mode
 );
 
 int
-__real_fclose(
+D_INTERNAL_TEST_REAL(fclose)(
     FILE* _stream
 );
 
 size_t
-__real_fread(
+D_INTERNAL_TEST_REAL(fread)(
     void*  _buf,
     size_t _size,
     size_t _count,
@@ -322,7 +322,7 @@ __real_fread(
 );
 
 size_t
-__real_fwrite(
+D_INTERNAL_TEST_REAL(fwrite)(
     const void* _buf,
     size_t      _size,
     size_t      _count,
@@ -330,19 +330,19 @@ __real_fwrite(
 );
 
 int
-__real_fflush(
+D_INTERNAL_TEST_REAL(fflush)(
     FILE* _stream
 );
 
 int
-__real_fseek(
+D_INTERNAL_TEST_REAL(fseek)(
     FILE* _stream,
     long  _offset,
     int   _whence
 );
 
 int
-__real_fseeko(
+D_INTERNAL_TEST_REAL(fseeko)(
     FILE* _stream,
     long  _offset,
     int   _whence
@@ -350,29 +350,29 @@ __real_fseeko(
 
 #if defined(__GLIBC__)
 int
-__real_fseeko64(
+D_INTERNAL_TEST_REAL(fseeko64)(
     FILE*   _stream,
     int64_t _offset,
     int     _whence
 );
-
 #endif  // __GLIBC__
+
 char*
-__real_fgets(
+D_INTERNAL_TEST_REAL(fgets)(
     char* _str,
     int   _num,
     FILE* _stream
 );
 
 int
-__real_fputs(
+D_INTERNAL_TEST_REAL(fputs)(
     const char* _str,
     FILE*       _stream
 );
 
 #if defined(__GLIBC__)
 ssize_t
-__real___read_chk(
+D_INTERNAL_TEST_REAL(__read_chk)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -380,7 +380,7 @@ __real___read_chk(
 );
 
 ssize_t
-__real___pread_chk(
+D_INTERNAL_TEST_REAL(__pread_chk)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -389,7 +389,7 @@ __real___pread_chk(
 );
 
 ssize_t
-__real___pread64_chk(
+D_INTERNAL_TEST_REAL(__pread64_chk)(
     int     _fd,
     void*   _buf,
     size_t  _count,
@@ -398,7 +398,7 @@ __real___pread64_chk(
 );
 
 size_t
-__real___fread_chk(
+D_INTERNAL_TEST_REAL(__fread_chk)(
     void*  _buf,
     size_t _room,
     size_t _size,
@@ -407,7 +407,7 @@ __real___fread_chk(
 );
 
 char*
-__real___fgets_chk(
+D_INTERNAL_TEST_REAL(__fgets_chk)(
     char*  _str,
     size_t _room,
     int    _num,
@@ -417,7 +417,7 @@ __real___fgets_chk(
 
 // the wrappers, which the link puts in front of each call
 int
-__wrap_open(
+D_INTERNAL_TEST_WRAPPER(open)(
     const char* _path,
     int         _flags,
     ...
@@ -425,15 +425,15 @@ __wrap_open(
 
 #if defined(__GLIBC__)
 int
-__wrap_open64(
+D_INTERNAL_TEST_WRAPPER(open64)(
     const char* _path,
     int         _flags,
     ...
 );
-
 #endif  // __GLIBC__
+
 int
-__wrap_openat(
+D_INTERNAL_TEST_WRAPPER(openat)(
     int         _dirfd,
     const char* _path,
     int         _flags,
@@ -442,42 +442,42 @@ __wrap_openat(
 
 #if defined(__GLIBC__)
 int
-__wrap_openat64(
+D_INTERNAL_TEST_WRAPPER(openat64)(
     int         _dirfd,
     const char* _path,
     int         _flags,
     ...
 );
-
 #endif  // __GLIBC__
+
 int
-__wrap_creat(
+D_INTERNAL_TEST_WRAPPER(creat)(
     const char* _path,
     mode_t      _mode
 );
 
 #if defined(__GLIBC__)
 int
-__wrap_creat64(
+D_INTERNAL_TEST_WRAPPER(creat64)(
     const char* _path,
     mode_t      _mode
 );
-
 #endif  // __GLIBC__
+
 int
-__wrap_close(
+D_INTERNAL_TEST_WRAPPER(close)(
     int _fd
 );
 
 ssize_t
-__wrap_read(
+D_INTERNAL_TEST_WRAPPER(read)(
     int    _fd,
     void*  _buf,
     size_t _count
 );
 
 ssize_t
-__wrap_pread(
+D_INTERNAL_TEST_WRAPPER(pread)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -486,23 +486,23 @@ __wrap_pread(
 
 #if defined(__GLIBC__)
 ssize_t
-__wrap_pread64(
+D_INTERNAL_TEST_WRAPPER(pread64)(
     int     _fd,
     void*   _buf,
     size_t  _count,
     int64_t _offset
 );
-
 #endif  // __GLIBC__
+
 ssize_t
-__wrap_write(
+D_INTERNAL_TEST_WRAPPER(write)(
     int         _fd,
     const void* _buf,
     size_t      _count
 );
 
 ssize_t
-__wrap_pwrite(
+D_INTERNAL_TEST_WRAPPER(pwrite)(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -511,16 +511,16 @@ __wrap_pwrite(
 
 #if defined(__GLIBC__)
 ssize_t
-__wrap_pwrite64(
+D_INTERNAL_TEST_WRAPPER(pwrite64)(
     int         _fd,
     const void* _buf,
     size_t      _count,
     int64_t     _offset
 );
-
 #endif  // __GLIBC__
+
 long
-__wrap_lseek(
+D_INTERNAL_TEST_WRAPPER(lseek)(
     int  _fd,
     long _offset,
     int  _whence
@@ -528,70 +528,70 @@ __wrap_lseek(
 
 #if defined(__GLIBC__)
 int64_t
-__wrap_lseek64(
+D_INTERNAL_TEST_WRAPPER(lseek64)(
     int     _fd,
     int64_t _offset,
     int     _whence
 );
-
 #endif  // __GLIBC__
+
 int
-__wrap_fsync(
+D_INTERNAL_TEST_WRAPPER(fsync)(
     int _fd
 );
 
 int
-__wrap_fdatasync(
+D_INTERNAL_TEST_WRAPPER(fdatasync)(
     int _fd
 );
 
 int
-__wrap_ftruncate(
+D_INTERNAL_TEST_WRAPPER(ftruncate)(
     int  _fd,
     long _length
 );
 
 #if defined(__GLIBC__)
 int
-__wrap_ftruncate64(
+D_INTERNAL_TEST_WRAPPER(ftruncate64)(
     int     _fd,
     int64_t _length
 );
-
 #endif  // __GLIBC__
+
 int
-__wrap_truncate(
+D_INTERNAL_TEST_WRAPPER(truncate)(
     const char* _path,
     long        _length
 );
 
 #if defined(__GLIBC__)
 int
-__wrap_truncate64(
+D_INTERNAL_TEST_WRAPPER(truncate64)(
     const char* _path,
     int64_t     _length
 );
-
 #endif  // __GLIBC__
+
 int
-__wrap_dup(
+D_INTERNAL_TEST_WRAPPER(dup)(
     int _fd
 );
 
 int
-__wrap_dup2(
+D_INTERNAL_TEST_WRAPPER(dup2)(
     int _fd,
     int _fd2
 );
 
 int
-__wrap_rename(
+D_INTERNAL_TEST_WRAPPER(rename)(
     const char* _old,
     const char* _new
 );
 
 int
-__wrap_renameat(
+D_INTERNAL_TEST_WRAPPER(renameat)(
     int         _olddirfd,
     const char* _old,
     int         _newdirfd,
@@ -599,60 +599,60 @@ __wrap_renameat(
 );
 
 int
-__wrap_unlink(
+D_INTERNAL_TEST_WRAPPER(unlink)(
     const char* _path
 );
 
 int
-__wrap_unlinkat(
+D_INTERNAL_TEST_WRAPPER(unlinkat)(
     int         _dirfd,
     const char* _path,
     int         _flags
 );
 
 int
-__wrap_remove(
+D_INTERNAL_TEST_WRAPPER(remove)(
     const char* _path
 );
 
 int
-__wrap_mkdir(
+D_INTERNAL_TEST_WRAPPER(mkdir)(
     const char* _path,
     mode_t      _mode
 );
 
 int
-__wrap_rmdir(
+D_INTERNAL_TEST_WRAPPER(rmdir)(
     const char* _path
 );
 
 FILE*
-__wrap_fopen(
+D_INTERNAL_TEST_WRAPPER(fopen)(
     const char* _path,
     const char* _mode
 );
 
 #if defined(__GLIBC__)
 FILE*
-__wrap_fopen64(
+D_INTERNAL_TEST_WRAPPER(fopen64)(
     const char* _path,
     const char* _mode
 );
-
 #endif  // __GLIBC__
+
 FILE*
-__wrap_fdopen(
+D_INTERNAL_TEST_WRAPPER(fdopen)(
     int         _fd,
     const char* _mode
 );
 
 int
-__wrap_fclose(
+D_INTERNAL_TEST_WRAPPER(fclose)(
     FILE* _stream
 );
 
 size_t
-__wrap_fread(
+D_INTERNAL_TEST_WRAPPER(fread)(
     void*  _buf,
     size_t _size,
     size_t _count,
@@ -660,7 +660,7 @@ __wrap_fread(
 );
 
 size_t
-__wrap_fwrite(
+D_INTERNAL_TEST_WRAPPER(fwrite)(
     const void* _buf,
     size_t      _size,
     size_t      _count,
@@ -668,19 +668,19 @@ __wrap_fwrite(
 );
 
 int
-__wrap_fflush(
+D_INTERNAL_TEST_WRAPPER(fflush)(
     FILE* _stream
 );
 
 int
-__wrap_fseek(
+D_INTERNAL_TEST_WRAPPER(fseek)(
     FILE* _stream,
     long  _offset,
     int   _whence
 );
 
 int
-__wrap_fseeko(
+D_INTERNAL_TEST_WRAPPER(fseeko)(
     FILE* _stream,
     long  _offset,
     int   _whence
@@ -688,29 +688,29 @@ __wrap_fseeko(
 
 #if defined(__GLIBC__)
 int
-__wrap_fseeko64(
+D_INTERNAL_TEST_WRAPPER(fseeko64)(
     FILE*   _stream,
     int64_t _offset,
     int     _whence
 );
-
 #endif  // __GLIBC__
+
 char*
-__wrap_fgets(
+D_INTERNAL_TEST_WRAPPER(fgets)(
     char* _str,
     int   _num,
     FILE* _stream
 );
 
 int
-__wrap_fputs(
+D_INTERNAL_TEST_WRAPPER(fputs)(
     const char* _str,
     FILE*       _stream
 );
 
 #if defined(__GLIBC__)
 ssize_t
-__wrap___read_chk(
+D_INTERNAL_TEST_WRAPPER(__read_chk)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -718,7 +718,7 @@ __wrap___read_chk(
 );
 
 ssize_t
-__wrap___pread_chk(
+D_INTERNAL_TEST_WRAPPER(__pread_chk)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -727,7 +727,7 @@ __wrap___pread_chk(
 );
 
 ssize_t
-__wrap___pread64_chk(
+D_INTERNAL_TEST_WRAPPER(__pread64_chk)(
     int     _fd,
     void*   _buf,
     size_t  _count,
@@ -736,7 +736,7 @@ __wrap___pread64_chk(
 );
 
 size_t
-__wrap___fread_chk(
+D_INTERNAL_TEST_WRAPPER(__fread_chk)(
     void*  _buf,
     size_t _room,
     size_t _size,
@@ -745,7 +745,7 @@ __wrap___fread_chk(
 );
 
 char*
-__wrap___fgets_chk(
+D_INTERNAL_TEST_WRAPPER(__fgets_chk)(
     char*  _str,
     size_t _room,
     int    _num,
@@ -769,11 +769,11 @@ d_internal_test_wrap_asks(void)
 }
 
 /*
-__wrap_open
-  Asked by its path; the descriptor it opens is followed by it.
+D_INTERNAL_TEST_WRAPPER
+  open: asked by its path; the descriptor it opens is followed by it.
 */
 int
-__wrap_open(
+D_INTERNAL_TEST_WRAPPER(open)(
     const char* _path,
     int         _flags,
     ...
@@ -813,9 +813,9 @@ __wrap_open(
         }
     }
 
-    fd = __real_open(_path,
-                     _flags,
-                     mode);
+    fd = D_INTERNAL_TEST_REAL(open)(_path,
+                                    _flags,
+                                    mode);
 
     // followed by its path
     if ( (asks) &&
@@ -832,11 +832,11 @@ __wrap_open(
 #if defined(__GLIBC__)
 
 /*
-__wrap_open64
-  As __wrap_open.
+D_INTERNAL_TEST_WRAPPER
+  open64: as open.
 */
 int
-__wrap_open64(
+D_INTERNAL_TEST_WRAPPER(open64)(
     const char* _path,
     int         _flags,
     ...
@@ -876,9 +876,9 @@ __wrap_open64(
         }
     }
 
-    fd = __real_open64(_path,
-                       _flags,
-                       mode);
+    fd = D_INTERNAL_TEST_REAL(open64)(_path,
+                                      _flags,
+                                      mode);
 
     // followed by its path
     if ( (asks) &&
@@ -895,11 +895,11 @@ __wrap_open64(
 #endif  // __GLIBC__
 
 /*
-__wrap_openat
-  Asked by the path as given, relative to its directory or not.
+D_INTERNAL_TEST_WRAPPER
+  openat: asked by the path as given, relative to its directory or not.
 */
 int
-__wrap_openat(
+D_INTERNAL_TEST_WRAPPER(openat)(
     int         _dirfd,
     const char* _path,
     int         _flags,
@@ -940,10 +940,10 @@ __wrap_openat(
         }
     }
 
-    fd = __real_openat(_dirfd,
-                       _path,
-                       _flags,
-                       mode);
+    fd = D_INTERNAL_TEST_REAL(openat)(_dirfd,
+                                      _path,
+                                      _flags,
+                                      mode);
 
     // followed by its path
     if ( (asks) &&
@@ -960,11 +960,11 @@ __wrap_openat(
 #if defined(__GLIBC__)
 
 /*
-__wrap_openat64
-  As __wrap_openat.
+D_INTERNAL_TEST_WRAPPER
+  openat64: as openat.
 */
 int
-__wrap_openat64(
+D_INTERNAL_TEST_WRAPPER(openat64)(
     int         _dirfd,
     const char* _path,
     int         _flags,
@@ -1005,10 +1005,10 @@ __wrap_openat64(
         }
     }
 
-    fd = __real_openat64(_dirfd,
-                         _path,
-                         _flags,
-                         mode);
+    fd = D_INTERNAL_TEST_REAL(openat64)(_dirfd,
+                                        _path,
+                                        _flags,
+                                        mode);
 
     // followed by its path
     if ( (asks) &&
@@ -1025,11 +1025,11 @@ __wrap_openat64(
 #endif  // __GLIBC__
 
 /*
-__wrap_creat
-  An open, asked by its path.
+D_INTERNAL_TEST_WRAPPER
+  creat: an open, asked by its path.
 */
 int
-__wrap_creat(
+D_INTERNAL_TEST_WRAPPER(creat)(
     const char* _path,
     mode_t      _mode
 )
@@ -1055,8 +1055,8 @@ __wrap_creat(
         }
     }
 
-    fd = __real_creat(_path,
-                      _mode);
+    fd = D_INTERNAL_TEST_REAL(creat)(_path,
+                                     _mode);
 
     // followed by its path
     if ( (asks) &&
@@ -1073,11 +1073,11 @@ __wrap_creat(
 #if defined(__GLIBC__)
 
 /*
-__wrap_creat64
-  As __wrap_creat.
+D_INTERNAL_TEST_WRAPPER
+  creat64: as creat.
 */
 int
-__wrap_creat64(
+D_INTERNAL_TEST_WRAPPER(creat64)(
     const char* _path,
     mode_t      _mode
 )
@@ -1103,8 +1103,8 @@ __wrap_creat64(
         }
     }
 
-    fd = __real_creat64(_path,
-                        _mode);
+    fd = D_INTERNAL_TEST_REAL(creat64)(_path,
+                                       _mode);
 
     // followed by its path
     if ( (asks) &&
@@ -1121,11 +1121,11 @@ __wrap_creat64(
 #endif  // __GLIBC__
 
 /*
-__wrap_close
-  Closed whatever the fault point says, as a failed close is.
+D_INTERNAL_TEST_WRAPPER
+  close: closed whatever the fault point says, as a failed close is.
 */
 int
-__wrap_close(
+D_INTERNAL_TEST_WRAPPER(close)(
     int _fd
 )
 {
@@ -1147,7 +1147,7 @@ __wrap_close(
                           NULL);
     }
 
-    result = __real_close(_fd);
+    result = D_INTERNAL_TEST_REAL(close)(_fd);
 
     // closed, and failed at the fault point
     if ( (result == 0) &&
@@ -1162,11 +1162,11 @@ __wrap_close(
 }
 
 /*
-__wrap_read
-  A failure, or a read of fewer bytes, even none.
+D_INTERNAL_TEST_WRAPPER
+  read: a failure, or a read of fewer bytes, even none.
 */
 ssize_t
-__wrap_read(
+D_INTERNAL_TEST_WRAPPER(read)(
     int    _fd,
     void*  _buf,
     size_t _count
@@ -1193,17 +1193,17 @@ __wrap_read(
         }
     }
 
-    return __real_read(_fd,
-                       _buf,
-                       allowed);
+    return D_INTERNAL_TEST_REAL(read)(_fd,
+                                      _buf,
+                                      allowed);
 }
 
 /*
-__wrap_pread
-  As __wrap_read.
+D_INTERNAL_TEST_WRAPPER
+  pread: as read.
 */
 ssize_t
-__wrap_pread(
+D_INTERNAL_TEST_WRAPPER(pread)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -1231,20 +1231,20 @@ __wrap_pread(
         }
     }
 
-    return __real_pread(_fd,
-                        _buf,
-                        allowed,
-                        _offset);
+    return D_INTERNAL_TEST_REAL(pread)(_fd,
+                                       _buf,
+                                       allowed,
+                                       _offset);
 }
 
 #if defined(__GLIBC__)
 
 /*
-__wrap_pread64
-  As __wrap_read.
+D_INTERNAL_TEST_WRAPPER
+  pread64: as read.
 */
 ssize_t
-__wrap_pread64(
+D_INTERNAL_TEST_WRAPPER(pread64)(
     int     _fd,
     void*   _buf,
     size_t  _count,
@@ -1272,20 +1272,20 @@ __wrap_pread64(
         }
     }
 
-    return __real_pread64(_fd,
-                          _buf,
-                          allowed,
-                          _offset);
+    return D_INTERNAL_TEST_REAL(pread64)(_fd,
+                                         _buf,
+                                         allowed,
+                                         _offset);
 }
 
 #endif  // __GLIBC__
 
 /*
-__wrap_write
-  A failure, or a write of fewer bytes, even none.
+D_INTERNAL_TEST_WRAPPER
+  write: a failure, or a write of fewer bytes, even none.
 */
 ssize_t
-__wrap_write(
+D_INTERNAL_TEST_WRAPPER(write)(
     int         _fd,
     const void* _buf,
     size_t      _count
@@ -1312,17 +1312,17 @@ __wrap_write(
         }
     }
 
-    return __real_write(_fd,
-                        _buf,
-                        allowed);
+    return D_INTERNAL_TEST_REAL(write)(_fd,
+                                       _buf,
+                                       allowed);
 }
 
 /*
-__wrap_pwrite
-  As __wrap_write.
+D_INTERNAL_TEST_WRAPPER
+  pwrite: as write.
 */
 ssize_t
-__wrap_pwrite(
+D_INTERNAL_TEST_WRAPPER(pwrite)(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -1350,20 +1350,20 @@ __wrap_pwrite(
         }
     }
 
-    return __real_pwrite(_fd,
-                         _buf,
-                         allowed,
-                         _offset);
+    return D_INTERNAL_TEST_REAL(pwrite)(_fd,
+                                        _buf,
+                                        allowed,
+                                        _offset);
 }
 
 #if defined(__GLIBC__)
 
 /*
-__wrap_pwrite64
-  As __wrap_write.
+D_INTERNAL_TEST_WRAPPER
+  pwrite64: as write.
 */
 ssize_t
-__wrap_pwrite64(
+D_INTERNAL_TEST_WRAPPER(pwrite64)(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -1391,20 +1391,20 @@ __wrap_pwrite64(
         }
     }
 
-    return __real_pwrite64(_fd,
-                           _buf,
-                           allowed,
-                           _offset);
+    return D_INTERNAL_TEST_REAL(pwrite64)(_fd,
+                                          _buf,
+                                          allowed,
+                                          _offset);
 }
 
 #endif  // __GLIBC__
 
 /*
-__wrap_lseek
-  A seek on the descriptor.
+D_INTERNAL_TEST_WRAPPER
+  lseek: a seek on the descriptor.
 */
 long
-__wrap_lseek(
+D_INTERNAL_TEST_WRAPPER(lseek)(
     int  _fd,
     long _offset,
     int  _whence
@@ -1428,19 +1428,19 @@ __wrap_lseek(
         }
     }
 
-    return __real_lseek(_fd,
-                        _offset,
-                        _whence);
+    return D_INTERNAL_TEST_REAL(lseek)(_fd,
+                                       _offset,
+                                       _whence);
 }
 
 #if defined(__GLIBC__)
 
 /*
-__wrap_lseek64
-  As __wrap_lseek.
+D_INTERNAL_TEST_WRAPPER
+  lseek64: as lseek.
 */
 int64_t
-__wrap_lseek64(
+D_INTERNAL_TEST_WRAPPER(lseek64)(
     int     _fd,
     int64_t _offset,
     int     _whence
@@ -1464,19 +1464,19 @@ __wrap_lseek64(
         }
     }
 
-    return __real_lseek64(_fd,
-                          _offset,
-                          _whence);
+    return D_INTERNAL_TEST_REAL(lseek64)(_fd,
+                                         _offset,
+                                         _whence);
 }
 
 #endif  // __GLIBC__
 
 /*
-__wrap_fsync
-  A sync of the descriptor.
+D_INTERNAL_TEST_WRAPPER
+  fsync: a sync of the descriptor.
 */
 int
-__wrap_fsync(
+D_INTERNAL_TEST_WRAPPER(fsync)(
     int _fd
 )
 {
@@ -1498,15 +1498,15 @@ __wrap_fsync(
         }
     }
 
-    return __real_fsync(_fd);
+    return D_INTERNAL_TEST_REAL(fsync)(_fd);
 }
 
 /*
-__wrap_fdatasync
-  A sync of the descriptor.
+D_INTERNAL_TEST_WRAPPER
+  fdatasync: a sync of the descriptor.
 */
 int
-__wrap_fdatasync(
+D_INTERNAL_TEST_WRAPPER(fdatasync)(
     int _fd
 )
 {
@@ -1528,15 +1528,15 @@ __wrap_fdatasync(
         }
     }
 
-    return __real_fdatasync(_fd);
+    return D_INTERNAL_TEST_REAL(fdatasync)(_fd);
 }
 
 /*
-__wrap_ftruncate
-  A truncate of the descriptor.
+D_INTERNAL_TEST_WRAPPER
+  ftruncate: a truncate of the descriptor.
 */
 int
-__wrap_ftruncate(
+D_INTERNAL_TEST_WRAPPER(ftruncate)(
     int  _fd,
     long _length
 )
@@ -1559,18 +1559,18 @@ __wrap_ftruncate(
         }
     }
 
-    return __real_ftruncate(_fd,
-                            _length);
+    return D_INTERNAL_TEST_REAL(ftruncate)(_fd,
+                                           _length);
 }
 
 #if defined(__GLIBC__)
 
 /*
-__wrap_ftruncate64
-  As __wrap_ftruncate.
+D_INTERNAL_TEST_WRAPPER
+  ftruncate64: as ftruncate.
 */
 int
-__wrap_ftruncate64(
+D_INTERNAL_TEST_WRAPPER(ftruncate64)(
     int     _fd,
     int64_t _length
 )
@@ -1593,18 +1593,18 @@ __wrap_ftruncate64(
         }
     }
 
-    return __real_ftruncate64(_fd,
-                              _length);
+    return D_INTERNAL_TEST_REAL(ftruncate64)(_fd,
+                                             _length);
 }
 
 #endif  // __GLIBC__
 
 /*
-__wrap_truncate
-  A truncate, asked by its path.
+D_INTERNAL_TEST_WRAPPER
+  truncate: a truncate, asked by its path.
 */
 int
-__wrap_truncate(
+D_INTERNAL_TEST_WRAPPER(truncate)(
     const char* _path,
     long        _length
 )
@@ -1627,18 +1627,18 @@ __wrap_truncate(
         }
     }
 
-    return __real_truncate(_path,
-                           _length);
+    return D_INTERNAL_TEST_REAL(truncate)(_path,
+                                          _length);
 }
 
 #if defined(__GLIBC__)
 
 /*
-__wrap_truncate64
-  As __wrap_truncate.
+D_INTERNAL_TEST_WRAPPER
+  truncate64: as truncate.
 */
 int
-__wrap_truncate64(
+D_INTERNAL_TEST_WRAPPER(truncate64)(
     const char* _path,
     int64_t     _length
 )
@@ -1661,18 +1661,18 @@ __wrap_truncate64(
         }
     }
 
-    return __real_truncate64(_path,
-                             _length);
+    return D_INTERNAL_TEST_REAL(truncate64)(_path,
+                                            _length);
 }
 
 #endif  // __GLIBC__
 
 /*
-__wrap_dup
-  A dup of the descriptor; the copy is not followed.
+D_INTERNAL_TEST_WRAPPER
+  dup: a dup of the descriptor; the copy is not followed.
 */
 int
-__wrap_dup(
+D_INTERNAL_TEST_WRAPPER(dup)(
     int _fd
 )
 {
@@ -1694,15 +1694,15 @@ __wrap_dup(
         }
     }
 
-    return __real_dup(_fd);
+    return D_INTERNAL_TEST_REAL(dup)(_fd);
 }
 
 /*
-__wrap_dup2
-  As __wrap_dup.
+D_INTERNAL_TEST_WRAPPER
+  dup2: as dup.
 */
 int
-__wrap_dup2(
+D_INTERNAL_TEST_WRAPPER(dup2)(
     int _fd,
     int _fd2
 )
@@ -1725,16 +1725,16 @@ __wrap_dup2(
         }
     }
 
-    return __real_dup2(_fd,
-                       _fd2);
+    return D_INTERNAL_TEST_REAL(dup2)(_fd,
+                                      _fd2);
 }
 
 /*
-__wrap_rename
-  Asked by either name.
+D_INTERNAL_TEST_WRAPPER
+  rename: asked by either name.
 */
 int
-__wrap_rename(
+D_INTERNAL_TEST_WRAPPER(rename)(
     const char* _old,
     const char* _new
 )
@@ -1757,16 +1757,16 @@ __wrap_rename(
         }
     }
 
-    return __real_rename(_old,
-                         _new);
+    return D_INTERNAL_TEST_REAL(rename)(_old,
+                                        _new);
 }
 
 /*
-__wrap_renameat
-  Asked by either name, as given.
+D_INTERNAL_TEST_WRAPPER
+  renameat: asked by either name, as given.
 */
 int
-__wrap_renameat(
+D_INTERNAL_TEST_WRAPPER(renameat)(
     int         _olddirfd,
     const char* _old,
     int         _newdirfd,
@@ -1791,18 +1791,18 @@ __wrap_renameat(
         }
     }
 
-    return __real_renameat(_olddirfd,
-                           _old,
-                           _newdirfd,
-                           _new);
+    return D_INTERNAL_TEST_REAL(renameat)(_olddirfd,
+                                          _old,
+                                          _newdirfd,
+                                          _new);
 }
 
 /*
-__wrap_unlink
-  A removal, asked by its path.
+D_INTERNAL_TEST_WRAPPER
+  unlink: a removal, asked by its path.
 */
 int
-__wrap_unlink(
+D_INTERNAL_TEST_WRAPPER(unlink)(
     const char* _path
 )
 {
@@ -1824,15 +1824,15 @@ __wrap_unlink(
         }
     }
 
-    return __real_unlink(_path);
+    return D_INTERNAL_TEST_REAL(unlink)(_path);
 }
 
 /*
-__wrap_unlinkat
-  A directory's removal with AT_REMOVEDIR, a file's without.
+D_INTERNAL_TEST_WRAPPER
+  unlinkat: a directory's removal with AT_REMOVEDIR, a file's without.
 */
 int
-__wrap_unlinkat(
+D_INTERNAL_TEST_WRAPPER(unlinkat)(
     int         _dirfd,
     const char* _path,
     int         _flags
@@ -1858,17 +1858,17 @@ __wrap_unlinkat(
         }
     }
 
-    return __real_unlinkat(_dirfd,
-                           _path,
-                           _flags);
+    return D_INTERNAL_TEST_REAL(unlinkat)(_dirfd,
+                                          _path,
+                                          _flags);
 }
 
 /*
-__wrap_remove
-  A removal, asked by its path.
+D_INTERNAL_TEST_WRAPPER
+  remove: a removal, asked by its path.
 */
 int
-__wrap_remove(
+D_INTERNAL_TEST_WRAPPER(remove)(
     const char* _path
 )
 {
@@ -1890,15 +1890,15 @@ __wrap_remove(
         }
     }
 
-    return __real_remove(_path);
+    return D_INTERNAL_TEST_REAL(remove)(_path);
 }
 
 /*
-__wrap_mkdir
-  Asked by its path.
+D_INTERNAL_TEST_WRAPPER
+  mkdir: asked by its path.
 */
 int
-__wrap_mkdir(
+D_INTERNAL_TEST_WRAPPER(mkdir)(
     const char* _path,
     mode_t      _mode
 )
@@ -1921,16 +1921,16 @@ __wrap_mkdir(
         }
     }
 
-    return __real_mkdir(_path,
-                        _mode);
+    return D_INTERNAL_TEST_REAL(mkdir)(_path,
+                                       _mode);
 }
 
 /*
-__wrap_rmdir
-  Asked by its path.
+D_INTERNAL_TEST_WRAPPER
+  rmdir: asked by its path.
 */
 int
-__wrap_rmdir(
+D_INTERNAL_TEST_WRAPPER(rmdir)(
     const char* _path
 )
 {
@@ -1952,16 +1952,16 @@ __wrap_rmdir(
         }
     }
 
-    return __real_rmdir(_path);
+    return D_INTERNAL_TEST_REAL(rmdir)(_path);
 }
 
 /*
-__wrap_fopen
-  Asked by its path; the stream it opens, and its descriptor, are
+D_INTERNAL_TEST_WRAPPER
+  fopen: asked by its path; the stream it opens, and its descriptor, are
 followed by it.
 */
 FILE*
-__wrap_fopen(
+D_INTERNAL_TEST_WRAPPER(fopen)(
     const char* _path,
     const char* _mode
 )
@@ -1987,8 +1987,8 @@ __wrap_fopen(
         }
     }
 
-    stream = __real_fopen(_path,
-                          _mode);
+    stream = D_INTERNAL_TEST_REAL(fopen)(_path,
+                                         _mode);
 
     // followed by its path, with its descriptor
     if ( (asks) &&
@@ -2005,11 +2005,11 @@ __wrap_fopen(
 #if defined(__GLIBC__)
 
 /*
-__wrap_fopen64
-  As __wrap_fopen.
+D_INTERNAL_TEST_WRAPPER
+  fopen64: as fopen.
 */
 FILE*
-__wrap_fopen64(
+D_INTERNAL_TEST_WRAPPER(fopen64)(
     const char* _path,
     const char* _mode
 )
@@ -2035,8 +2035,8 @@ __wrap_fopen64(
         }
     }
 
-    stream = __real_fopen64(_path,
-                            _mode);
+    stream = D_INTERNAL_TEST_REAL(fopen64)(_path,
+                                           _mode);
 
     // followed by its path, with its descriptor
     if ( (asks) &&
@@ -2053,11 +2053,11 @@ __wrap_fopen64(
 #endif  // __GLIBC__
 
 /*
-__wrap_fdopen
-  An open of the descriptor; the stream joins what follows it.
+D_INTERNAL_TEST_WRAPPER
+  fdopen: an open of the descriptor; the stream joins what follows it.
 */
 FILE*
-__wrap_fdopen(
+D_INTERNAL_TEST_WRAPPER(fdopen)(
     int         _fd,
     const char* _mode
 )
@@ -2083,8 +2083,8 @@ __wrap_fdopen(
         }
     }
 
-    stream = __real_fdopen(_fd,
-                           _mode);
+    stream = D_INTERNAL_TEST_REAL(fdopen)(_fd,
+                                          _mode);
 
     // followed by its path, with its descriptor
     if ( (asks) &&
@@ -2099,11 +2099,11 @@ __wrap_fdopen(
 }
 
 /*
-__wrap_fclose
-  Closed whatever the fault point says, as a failed fclose is.
+D_INTERNAL_TEST_WRAPPER
+  fclose: closed whatever the fault point says, as a failed fclose is.
 */
 int
-__wrap_fclose(
+D_INTERNAL_TEST_WRAPPER(fclose)(
     FILE* _stream
 )
 {
@@ -2125,7 +2125,7 @@ __wrap_fclose(
                           _stream);
     }
 
-    result = __real_fclose(_stream);
+    result = D_INTERNAL_TEST_REAL(fclose)(_stream);
 
     // closed, and failed at the fault point
     if ( (result == 0) &&
@@ -2140,11 +2140,11 @@ __wrap_fclose(
 }
 
 /*
-__wrap_fread
-  A failure, or fewer whole items.
+D_INTERNAL_TEST_WRAPPER
+  fread: a failure, or fewer whole items.
 */
 size_t
-__wrap_fread(
+D_INTERNAL_TEST_WRAPPER(fread)(
     void*  _buf,
     size_t _size,
     size_t _count,
@@ -2178,18 +2178,18 @@ __wrap_fread(
         count = allowed / _size;
     }
 
-    return __real_fread(_buf,
-                        _size,
-                        count,
-                        _stream);
+    return D_INTERNAL_TEST_REAL(fread)(_buf,
+                                       _size,
+                                       count,
+                                       _stream);
 }
 
 /*
-__wrap_fwrite
-  A failure, or fewer whole items.
+D_INTERNAL_TEST_WRAPPER
+  fwrite: a failure, or fewer whole items.
 */
 size_t
-__wrap_fwrite(
+D_INTERNAL_TEST_WRAPPER(fwrite)(
     const void* _buf,
     size_t      _size,
     size_t      _count,
@@ -2223,18 +2223,18 @@ __wrap_fwrite(
         count = allowed / _size;
     }
 
-    return __real_fwrite(_buf,
-                         _size,
-                         count,
-                         _stream);
+    return D_INTERNAL_TEST_REAL(fwrite)(_buf,
+                                        _size,
+                                        count,
+                                        _stream);
 }
 
 /*
-__wrap_fflush
-  A sync of the stream, or of every stream for NULL.
+D_INTERNAL_TEST_WRAPPER
+  fflush: a sync of the stream, or of every stream for NULL.
 */
 int
-__wrap_fflush(
+D_INTERNAL_TEST_WRAPPER(fflush)(
     FILE* _stream
 )
 {
@@ -2256,15 +2256,15 @@ __wrap_fflush(
         }
     }
 
-    return __real_fflush(_stream);
+    return D_INTERNAL_TEST_REAL(fflush)(_stream);
 }
 
 /*
-__wrap_fseek
-  A seek on the stream.
+D_INTERNAL_TEST_WRAPPER
+  fseek: a seek on the stream.
 */
 int
-__wrap_fseek(
+D_INTERNAL_TEST_WRAPPER(fseek)(
     FILE* _stream,
     long  _offset,
     int   _whence
@@ -2288,17 +2288,17 @@ __wrap_fseek(
         }
     }
 
-    return __real_fseek(_stream,
-                        _offset,
-                        _whence);
+    return D_INTERNAL_TEST_REAL(fseek)(_stream,
+                                       _offset,
+                                       _whence);
 }
 
 /*
-__wrap_fseeko
-  As __wrap_fseek.
+D_INTERNAL_TEST_WRAPPER
+  fseeko: as fseek.
 */
 int
-__wrap_fseeko(
+D_INTERNAL_TEST_WRAPPER(fseeko)(
     FILE* _stream,
     long  _offset,
     int   _whence
@@ -2322,19 +2322,19 @@ __wrap_fseeko(
         }
     }
 
-    return __real_fseeko(_stream,
-                         _offset,
-                         _whence);
+    return D_INTERNAL_TEST_REAL(fseeko)(_stream,
+                                        _offset,
+                                        _whence);
 }
 
 #if defined(__GLIBC__)
 
 /*
-__wrap_fseeko64
-  As __wrap_fseek.
+D_INTERNAL_TEST_WRAPPER
+  fseeko64: as fseek.
 */
 int
-__wrap_fseeko64(
+D_INTERNAL_TEST_WRAPPER(fseeko64)(
     FILE*   _stream,
     int64_t _offset,
     int     _whence
@@ -2358,19 +2358,19 @@ __wrap_fseeko64(
         }
     }
 
-    return __real_fseeko64(_stream,
-                           _offset,
-                           _whence);
+    return D_INTERNAL_TEST_REAL(fseeko64)(_stream,
+                                          _offset,
+                                          _whence);
 }
 
 #endif  // __GLIBC__
 
 /*
-__wrap_fgets
-  A failure, or a shorter line, one character at least.
+D_INTERNAL_TEST_WRAPPER
+  fgets: a failure, or a shorter line, one character at least.
 */
 char*
-__wrap_fgets(
+D_INTERNAL_TEST_WRAPPER(fgets)(
     char* _str,
     int   _num,
     FILE* _stream
@@ -2402,17 +2402,17 @@ __wrap_fgets(
         num = (int)((allowed > 0u) ? allowed : 1u) + 1;
     }
 
-    return __real_fgets(_str,
-                        num,
-                        _stream);
+    return D_INTERNAL_TEST_REAL(fgets)(_str,
+                                       num,
+                                       _stream);
 }
 
 /*
-__wrap_fputs
-  A failure, or the part allowed and then a full disk.
+D_INTERNAL_TEST_WRAPPER
+  fputs: a failure, or the part allowed and then a full disk.
 */
 int
-__wrap_fputs(
+D_INTERNAL_TEST_WRAPPER(fputs)(
     const char* _str,
     FILE*       _stream
 )
@@ -2441,28 +2441,28 @@ __wrap_fputs(
 
         if (allowed < length)
         {
-            (void)__real_fwrite(_str,
-                                1,
-                                allowed,
-                                _stream);
+            (void)D_INTERNAL_TEST_REAL(fwrite)(_str,
+                                               1,
+                                               allowed,
+                                               _stream);
             errno = ENOSPC;
 
             return EOF;
         }
     }
 
-    return __real_fputs(_str,
-                        _stream);
+    return D_INTERNAL_TEST_REAL(fputs)(_str,
+                                       _stream);
 }
 
 #if defined(__GLIBC__)
 
 /*
-__wrap___read_chk
-  glibc's fortified read, as __wrap_read.
+D_INTERNAL_TEST_WRAPPER
+  __read_chk: glibc's fortified read, as read.
 */
 ssize_t
-__wrap___read_chk(
+D_INTERNAL_TEST_WRAPPER(__read_chk)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -2490,18 +2490,18 @@ __wrap___read_chk(
         }
     }
 
-    return __real___read_chk(_fd,
-                             _buf,
-                             allowed,
-                             _room);
+    return D_INTERNAL_TEST_REAL(__read_chk)(_fd,
+                                            _buf,
+                                            allowed,
+                                            _room);
 }
 
 /*
-__wrap___pread_chk
-  glibc's fortified pread, as __wrap_read.
+D_INTERNAL_TEST_WRAPPER
+  __pread_chk: glibc's fortified pread, as read.
 */
 ssize_t
-__wrap___pread_chk(
+D_INTERNAL_TEST_WRAPPER(__pread_chk)(
     int    _fd,
     void*  _buf,
     size_t _count,
@@ -2530,19 +2530,19 @@ __wrap___pread_chk(
         }
     }
 
-    return __real___pread_chk(_fd,
-                              _buf,
-                              allowed,
-                              _offset,
-                              _room);
+    return D_INTERNAL_TEST_REAL(__pread_chk)(_fd,
+                                             _buf,
+                                             allowed,
+                                             _offset,
+                                             _room);
 }
 
 /*
-__wrap___pread64_chk
-  glibc's fortified pread64, as __wrap_read.
+D_INTERNAL_TEST_WRAPPER
+  __pread64_chk: glibc's fortified pread64, as read.
 */
 ssize_t
-__wrap___pread64_chk(
+D_INTERNAL_TEST_WRAPPER(__pread64_chk)(
     int     _fd,
     void*   _buf,
     size_t  _count,
@@ -2571,19 +2571,19 @@ __wrap___pread64_chk(
         }
     }
 
-    return __real___pread64_chk(_fd,
-                                _buf,
-                                allowed,
-                                _offset,
-                                _room);
+    return D_INTERNAL_TEST_REAL(__pread64_chk)(_fd,
+                                               _buf,
+                                               allowed,
+                                               _offset,
+                                               _room);
 }
 
 /*
-__wrap___fread_chk
-  glibc's fortified fread, as __wrap_fread.
+D_INTERNAL_TEST_WRAPPER
+  __fread_chk: glibc's fortified fread, as fread.
 */
 size_t
-__wrap___fread_chk(
+D_INTERNAL_TEST_WRAPPER(__fread_chk)(
     void*  _buf,
     size_t _room,
     size_t _size,
@@ -2618,19 +2618,19 @@ __wrap___fread_chk(
         count = allowed / _size;
     }
 
-    return __real___fread_chk(_buf,
-                              _room,
-                              _size,
-                              count,
-                              _stream);
+    return D_INTERNAL_TEST_REAL(__fread_chk)(_buf,
+                                             _room,
+                                             _size,
+                                             count,
+                                             _stream);
 }
 
 /*
-__wrap___fgets_chk
-  glibc's fortified fgets, as __wrap_fgets.
+D_INTERNAL_TEST_WRAPPER
+  __fgets_chk: glibc's fortified fgets, as fgets.
 */
 char*
-__wrap___fgets_chk(
+D_INTERNAL_TEST_WRAPPER(__fgets_chk)(
     char*  _str,
     size_t _room,
     int    _num,
@@ -2663,10 +2663,10 @@ __wrap___fgets_chk(
         num = (int)((allowed > 0u) ? allowed : 1u) + 1;
     }
 
-    return __real___fgets_chk(_str,
-                              _room,
-                              num,
-                              _stream);
+    return D_INTERNAL_TEST_REAL(__fgets_chk)(_str,
+                                             _room,
+                                             num,
+                                             _stream);
 }
 
 #endif  // __GLIBC__

@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1031,11 +1031,12 @@ private:
 #define D_TEST_ON(_handler, Event, _lambda)                                  \
     (_handler).template on<Event>(_lambda)
 
+D_ENV_PP_VARIADIC_QUIET_BEGIN
+
 // 3.2    D_TEST_FIRE
 //------------------------------------------------------------------------------
 // D_TEST_FIRE
 //   macro: dispatches at once: `_handler.fire<Event>(...)`.
-D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_FIRE(_handler, Event, ...)                                    \
     (_handler).template fire<Event>(__VA_ARGS__)
 

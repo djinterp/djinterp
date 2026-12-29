@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/modules/test/c/test_child.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -297,7 +297,11 @@ d_test_child_target(void);
 // each result for the children after it. Built with isolation
 // (D_TEST_SUITE_HAS_ISOLATE).
 
-// D_TEST_CHILD_TURN_FORK, _EXEC, _MINE, _SKIP, _HERE
+// D_TEST_CHILD_TURN_FORK
+// D_TEST_CHILD_TURN_EXEC
+// D_TEST_CHILD_TURN_MINE
+// D_TEST_CHILD_TURN_SKIP
+// D_TEST_CHILD_TURN_HERE
 //   constants: an isolated test's turn: forked; the program run again for
 // it; this process is the program run again for it, which runs it, sends its
 // message on d_test_child_tell's pipe, and ends; passed by, in the program
@@ -658,6 +662,11 @@ D_EXTERN_C_END
 
     D_ENV_PP_VARIADIC_QUIET_END
 #else
+    // the same three, each expression one argument: the preprocessor has no
+    // variadic macros
+
+    // D_TEST_EXPECT_EXCEPTION_CODE
+    //   macro: as above.
     #define D_TEST_EXPECT_EXCEPTION_CODE(_code, _expr)                        \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -670,6 +679,8 @@ D_EXTERN_C_END
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_REQUIRE_EXCEPTION_CODE
+    //   macro: as above.
     #define D_TEST_REQUIRE_EXCEPTION_CODE(_code, _expr)                       \
         do                                                                    \
         {                                                                     \
@@ -680,6 +691,8 @@ D_EXTERN_C_END
             }                                                                 \
         } while (0)
 
+    // D_TEST_CHECK_EXCEPTION_CODE
+    //   macro: as above.
     #define D_TEST_CHECK_EXCEPTION_CODE(_suite, _code, _expr)                 \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \

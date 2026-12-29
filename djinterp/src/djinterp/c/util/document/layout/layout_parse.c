@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/document/layout/layout_parse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_parse.h"  // corresponding header
@@ -769,6 +769,11 @@ d_internal_layout_resolve(
                                   "'");
 }
 
+/*
+d_internal_layout_parse_block
+  A keyword, an optional argument, attributes, and a construct's optional
+block.
+*/
 static int32_t
 d_internal_layout_parse_block(
     struct dj_internal_layout_parser* _parser,

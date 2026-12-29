@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/memory/memory_strategy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -439,10 +439,10 @@ public:
     {}
 
     DBufferMemoryStrategy(
-        const DBufferMemoryStrategy&
+        const DBufferMemoryStrategy& _other
     ) = delete;
     DBufferMemoryStrategy& operator=(
-        const DBufferMemoryStrategy&
+        const DBufferMemoryStrategy& _other
     ) = delete;
 
     /**

@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/test/c/test_scope.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -103,7 +103,6 @@ typedef void (*fn_test_cleanup)(void* _context);
 
 // 2.1    What a test changes
 //------------------------------------------------------------------------------
-
 /**
  * @brief Hands a cleanup to the scope open, to be called as it ends: after
  *        any handed over later, before any handed over earlier.
@@ -169,7 +168,6 @@ d_test_chdir(
 
 // 2.2    For a runner
 //------------------------------------------------------------------------------
-
 /**
  * @brief Opens a scope, inside any open: what is changed from now is undone
  *        when it closes.

@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_deadlock.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -175,7 +175,6 @@ d_test_deadlock_report_clear(
 
 // 2.1    The watchdog
 //------------------------------------------------------------------------------
-
 // dj_test_watchdog
 //   struct: a timer of one shot. Set `timeout_ns`, `on_fire`,
 // `on_fire_context` and `fatal_on_fire` while it is disarmed; read the rest
@@ -310,7 +309,6 @@ d_test_watchdog_reset(
 
 // 2.2    The scope
 //------------------------------------------------------------------------------
-
 /**
  * @brief Sets the watchdog's timeout and description, and arms it.
  *

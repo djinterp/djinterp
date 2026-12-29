@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/test/cpp/util/counter/test_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -118,7 +118,6 @@ NS_INTERNAL
 
     // 1.1    test_key
     //--------------------------------------------------------------------------
-
     /**
      * @brief The number a tally tracks a key type by: the address of a
      *        variable each instantiation has of its own, which needs no RTTI.

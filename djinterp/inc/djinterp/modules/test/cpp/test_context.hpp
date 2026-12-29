@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_context.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -127,7 +127,6 @@ struct DTestContext
 
 // 2.1    at_run
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a focus carrying only a run: the outermost focus, from which
  *        per_module refocuses to each module.
@@ -150,7 +149,6 @@ at_run(
 
 // 2.2    at_module
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a focus carrying a run and one module of it, with the module's
  *        index; per_module in test_document refocuses to this shape on each
@@ -180,7 +178,6 @@ at_module(
 
 // 2.3    at_unit
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a focus carrying a run, a module and one unit of it, with the
  *        unit's index and its module's.
@@ -215,7 +212,6 @@ at_unit(
 
 // 2.4    at_check
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a focus carrying every part, to address one check.
  *

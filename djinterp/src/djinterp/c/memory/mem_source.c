@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/memory/mem_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/mem_source.h"  // corresponding header
@@ -363,7 +363,7 @@ the C library keeps it.
 struct dj_mem_source
 d_mem_source_system(void)
 {
-    struct dj_mem_source source;
+    struct dj_mem_source source;  // filled before it is read
 
     source.vtable  = &dj_internal_mem_system_vtable;
     source.context = NULL;
@@ -451,9 +451,9 @@ d_internal_mem_null_max_size(
 
 #endif  // D_INTERNAL_MEM_SOURCE_MAX_SIZE
 
-// d_internal_mem_null_vtable
+// dj_internal_mem_null_vtable
 //   constant: the null source's operation table.
-static const struct dj_mem_source_vtable d_internal_mem_null_vtable =
+static const struct dj_mem_source_vtable dj_internal_mem_null_vtable =
 {
     d_internal_mem_null_allocate,
     d_internal_mem_null_release
@@ -475,9 +475,9 @@ d_mem_source_null
 struct dj_mem_source
 d_mem_source_null(void)
 {
-    struct dj_mem_source source;
+    struct dj_mem_source source;  // filled before it is read
 
-    source.vtable  = &d_internal_mem_null_vtable;
+    source.vtable  = &dj_internal_mem_null_vtable;
     source.context = NULL;
 
     return source;
@@ -631,11 +631,11 @@ d_internal_mem_buffer_max_size(
 
 #endif  // D_INTERNAL_MEM_SOURCE_MAX_SIZE
 
-// d_internal_mem_buffer_vtable
+// dj_internal_mem_buffer_vtable
 //   constant: the buffer source's operation table. Its reallocate slot is
 // deliberately null: growing in place would only ever succeed for the most
 // recent block, and the emulation handles that case correctly anyway.
-static const struct dj_mem_source_vtable d_internal_mem_buffer_vtable =
+static const struct dj_mem_source_vtable dj_internal_mem_buffer_vtable =
 {
     d_internal_mem_buffer_allocate,
     d_internal_mem_buffer_release
@@ -694,7 +694,7 @@ d_mem_source_buffer(
     // a NULL state gives the unset source, not one that faults on first use
     if (_state)
     {
-        source.vtable  = &d_internal_mem_buffer_vtable;
+        source.vtable  = &dj_internal_mem_buffer_vtable;
         source.context = (void*)_state;
     }
 
@@ -877,12 +877,12 @@ d_internal_mem_counting_max_size(
 
 #endif  // D_INTERNAL_MEM_SOURCE_MAX_SIZE
 
-// d_internal_mem_counting_vtable
+// dj_internal_mem_counting_vtable
 //   constant: the counting source's operation table. Its reallocate slot is
 // null on purpose: the emulation routes through allocate and release, which
 // are the two slots that count, so a forwarded reallocate would be invisible
 // to the very accounting this source exists to provide.
-static const struct dj_mem_source_vtable d_internal_mem_counting_vtable =
+static const struct dj_mem_source_vtable dj_internal_mem_counting_vtable =
 {
     d_internal_mem_counting_allocate,
     d_internal_mem_counting_release
@@ -933,7 +933,7 @@ d_mem_source_counting(
     // a NULL state gives the unset source, not one that faults on first use
     if (_state)
     {
-        source.vtable  = &d_internal_mem_counting_vtable;
+        source.vtable  = &dj_internal_mem_counting_vtable;
         source.context = (void*)_state;
     }
 
@@ -977,7 +977,7 @@ configured default. This function exists so a caller can say so explicitly.
 struct dj_mem_source
 d_mem_source_none(void)
 {
-    struct dj_mem_source source;
+    struct dj_mem_source source;  // filled before it is read
 
     source.vtable  = NULL;
     source.context = NULL;

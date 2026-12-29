@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/sync/rcu.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "rcu.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // D_HAS_STD_RCU
 //   feature: 1 where the standard library has <rcu> (C++23); a build may
@@ -105,16 +105,16 @@ TABLE OF CONTENTS
         #include <rcu>  // std::rcu_retire
         #ifndef D_HAS_STD_RCU
             #define D_HAS_STD_RCU 1
-        #endif
+        #endif  // D_HAS_STD_RCU
     #else
         #ifndef D_HAS_STD_RCU
             #define D_HAS_STD_RCU 0
-        #endif
+        #endif  // D_HAS_STD_RCU
     #endif
 #else
     #ifndef D_HAS_STD_RCU
         #define D_HAS_STD_RCU 0
-    #endif
+    #endif  // D_HAS_STD_RCU
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -399,10 +399,10 @@ namespace internal
         {}
 
         DRcuThreadSlots(
-            const DRcuThreadSlots&
+            const DRcuThreadSlots& _other
         ) = delete;
         DRcuThreadSlots& operator=(
-            const DRcuThreadSlots&
+            const DRcuThreadSlots& _other
         ) = delete;
 
         /**
@@ -1569,7 +1569,6 @@ public:
 
     // 5.3    Observers
     //--------------------------------------------------------------------------
-
     /**
      * @brief Gives how many retired nodes wait for their grace period to end.
      *
@@ -1667,10 +1666,10 @@ public:
     {
     public:
         DRcuReadGuard(
-            const DRcuReadGuard&
+            const DRcuReadGuard& _other
         ) = delete;
         DRcuReadGuard& operator=(
-            const DRcuReadGuard&
+            const DRcuReadGuard& _other
         ) = delete;
 
         /**

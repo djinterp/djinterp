@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/document/layout/layout_interpret.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_interpret.h"  // corresponding header
@@ -236,6 +236,11 @@ d_internal_layout_number_bag(
     return done;
 }
 
+/*
+d_internal_layout_renumber_node
+  A leaf is copied as it is, a numbered construct takes the next number of its
+run, and any other construct hands its run's number and depth down.
+*/
 static int32_t
 d_internal_layout_renumber_node(
     const struct dj_layout_node*      _node,

@@ -2254,7 +2254,6 @@ NS_END  // internal
 
 // 2.6    default_test_options
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the framework's default configuration: numbered, ordinal,
  *        untimed, plain text wrapped by word at 80 columns, to the console,
@@ -2276,7 +2275,6 @@ default_test_options()
 
 // 2.7    resolve
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the flat configuration of the node `_ctx` describes.
  *
@@ -2787,12 +2785,12 @@ NS_INTERNAL
             DTestRoute&
         )
         {
-            static_assert(sizeof(Override) == 0,
-                          "test route: this option is not supported as a "
-                          "route override.  Routes honor DNumbering, DTiming "
-                          "and DColor (as tristate toggles), DShow, "
-                          "DDocument, DFormatTest, and DDestination and "
-                          "DDestinationAdd.");
+            D_STATIC_ASSERT(sizeof(Override) == 0,
+                            "test route: this option is not supported as a "
+                            "route override.  Routes honor DNumbering, DTiming "
+                            "and DColor (as tristate toggles), DShow, "
+                            "DDocument, DFormatTest, and DDestination and "
+                            "DDestinationAdd.");
 
             return;
         }
@@ -2993,7 +2991,6 @@ NS_END  // internal
 
 // 3.6    make_routes
 //------------------------------------------------------------------------------
-
 /**
  * @brief Lowers a pack of DRoute types to a run-time std::vector<DTestRoute>,
  *        in the order declared, ready for the `routes` slot.
