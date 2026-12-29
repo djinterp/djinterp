@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -148,8 +148,7 @@ NS_DJINTERP
 // `is_tuple` from type_traits.hpp.  Tuple rows are the only multi-
 // column shape recognized by lookup_traits.
 template<typename Row>
-struct is_tuple_row
-    : is_tuple<clean_t<Row>>
+struct is_tuple_row : is_tuple<clean_t<Row>>
 {};
 
 // 1.2    is_singular_row
@@ -159,8 +158,7 @@ struct is_tuple_row
 // key and there is no value column.  Used for flag-only sets and bare-
 // key tables.
 template<typename Row>
-struct is_singular_row
-    : std::integral_constant<bool, !is_tuple_row<Row>::value>
+struct is_singular_row : std::integral_constant<bool, !is_tuple_row<Row>::value>
 {};
 
 // 1.3    lookup_row_arity
@@ -171,8 +169,7 @@ struct is_singular_row
 //   - tuple rows:    std::tuple_size<Row>::value.
 template<typename Row,
          bool     IsTuple = is_tuple_row<Row>::value>
-struct lookup_row_arity
-    : std::integral_constant<std::size_t, 1>
+struct lookup_row_arity : std::integral_constant<std::size_t, 1>
 {};
 
 template<typename Row>
@@ -203,8 +200,7 @@ NS_INTERNAL
 
     template<typename Row>
     struct has_key_column_member_helper<Row,
-        D_VOID_T<decltype(Row::key_column)>>
-        : std::true_type
+        D_VOID_T<decltype(Row::key_column)>> : std::true_type
     {};
 
 NS_END  // internal
@@ -231,8 +227,7 @@ NS_INTERNAL
 
     template<typename Row>
     struct has_value_column_member_helper<Row,
-        D_VOID_T<decltype(Row::value_column)>>
-        : std::true_type
+        D_VOID_T<decltype(Row::value_column)>> : std::true_type
     {};
 
 NS_END  // internal
@@ -255,8 +250,7 @@ struct has_value_column_member
 // yields 0; harmless but not useful.
 template<typename Row,
          bool     HasMember = has_key_column_member<Row>::value>
-struct lookup_row_key_column
-    : std::integral_constant<std::size_t, 0>
+struct lookup_row_key_column : std::integral_constant<std::size_t, 0>
 {};
 
 template<typename Row>
@@ -278,8 +272,7 @@ struct lookup_row_key_column<Row, true>
 // has_value_column.
 template<typename Row,
          bool     HasMember = has_value_column_member<Row>::value>
-struct lookup_row_value_column
-    : std::integral_constant<std::size_t, 1>
+struct lookup_row_value_column : std::integral_constant<std::size_t, 1>
 {};
 
 template<typename Row>
@@ -304,10 +297,9 @@ struct has_value_column : std::false_type
 {};
 
 template<typename Row>
-struct has_value_column<Row, true>
-    : std::integral_constant<bool,
-        ( lookup_row_arity<Row>::value >
-          lookup_row_value_column<Row>::value )>
+struct has_value_column<Row, true> : std::integral_constant<bool,
+                                       ( lookup_row_arity<Row>::value >
+                                         lookup_row_value_column<Row>::value )>
 {};
 
 

@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,8 +121,7 @@ NS_DJINTERP
 //   DMarkdownDocumentRenderer _r;
 //   _table.render(_r);
 //   const std::string& _bytes = _r.str();
-class DMarkdownDocumentRenderer
-    : public DDocumentRenderer
+class DMarkdownDocumentRenderer : public DDocumentRenderer
 {
 public:
     // public type aliases

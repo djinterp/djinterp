@@ -386,8 +386,7 @@ protected:
 // computed from headers, cells, and any `width` hint; each column padded to
 // its `align`).  Presentation hints with no plain-text meaning - `font`,
 // `color`, `style` - are ignored, as the design intends.
-class DPlainDocumentRenderer
-    : public DDocumentRenderer
+class DPlainDocumentRenderer : public DDocumentRenderer
 {
 public:
     // public type aliases

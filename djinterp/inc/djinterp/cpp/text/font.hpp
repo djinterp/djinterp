@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/text/font.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.18
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -785,43 +785,42 @@ namespace font_mixin
 
 template<unsigned Feat      = ff_none,
          typename ColorType = DRgb>
-struct DFont
-    : font_mixin::DUnderlineData         <has_ff(Feat,
-                                                 ff_underline)>
-    , font_mixin::DStrikethroughData     <has_ff(Feat,
-                                                 ff_strikethrough)>
-    , font_mixin::DOverlineData          <has_ff(Feat,
-                                                 ff_overline)>
-    , font_mixin::DSmallCapsData        <has_ff(Feat,
-                                                ff_small_caps)>
-    , font_mixin::DAllCapsData          <has_ff(Feat,
-                                                ff_all_caps)>
-    , font_mixin::DSubscriptData         <has_ff(Feat,
-                                                 ff_subscript)>
-    , font_mixin::DSuperscriptData       <has_ff(Feat,
-                                                 ff_superscript)>
-    , font_mixin::DLetterSpacingData    <has_ff(Feat,
-                                                ff_letter_spacing)>
-    , font_mixin::DLineHeightData       <has_ff(Feat,
-                                                ff_line_height)>
-    , font_mixin::DStretchData           <has_ff(Feat,
-                                                 ff_stretch)>
-    , font_mixin::DSpacingData           <has_ff(Feat,
-                                                 ff_spacing)>
-    , font_mixin::DColorData             <has_ff(Feat,
-                                                 ff_color),
-                                          ColorType>
-    , font_mixin::DBackgroundData        <has_ff(Feat,
-                                                 ff_background),
-                                          ColorType>
-    , font_mixin::DOpentypeFeaturesData <has_ff(Feat,
-                                                ff_opentype_features)>
-    , font_mixin::DVariableAxesData     <has_ff(Feat,
-                                                ff_variable_axes)>
-    , font_mixin::DScriptHintData       <has_ff(Feat,
-                                                ff_script_hint)>
-    , font_mixin::DBackendHandlesData   <has_ff(Feat,
-                                                ff_backend_handles)>
+struct DFont : font_mixin::DUnderlineData       <has_ff(Feat,
+                                                        ff_underline)>,
+               font_mixin::DStrikethroughData   <has_ff(Feat,
+                                                        ff_strikethrough)>,
+               font_mixin::DOverlineData        <has_ff(Feat,
+                                                        ff_overline)>,
+               font_mixin::DSmallCapsData       <has_ff(Feat,
+                                                        ff_small_caps)>,
+               font_mixin::DAllCapsData         <has_ff(Feat,
+                                                        ff_all_caps)>,
+               font_mixin::DSubscriptData       <has_ff(Feat,
+                                                        ff_subscript)>,
+               font_mixin::DSuperscriptData     <has_ff(Feat,
+                                                        ff_superscript)>,
+               font_mixin::DLetterSpacingData   <has_ff(Feat,
+                                                        ff_letter_spacing)>,
+               font_mixin::DLineHeightData      <has_ff(Feat,
+                                                        ff_line_height)>,
+               font_mixin::DStretchData         <has_ff(Feat,
+                                                        ff_stretch)>,
+               font_mixin::DSpacingData         <has_ff(Feat,
+                                                        ff_spacing)>,
+               font_mixin::DColorData           <has_ff(Feat,
+                                                        ff_color),
+                                                 ColorType>,
+               font_mixin::DBackgroundData      <has_ff(Feat,
+                                                        ff_background),
+                                                 ColorType>,
+               font_mixin::DOpentypeFeaturesData<has_ff(Feat,
+                                                        ff_opentype_features)>,
+               font_mixin::DVariableAxesData    <has_ff(Feat,
+                                                        ff_variable_axes)>,
+               font_mixin::DScriptHintData      <has_ff(Feat,
+                                                        ff_script_hint)>,
+               font_mixin::DBackendHandlesData  <has_ff(Feat,
+                                                        ff_backend_handles)>
 {
     using color_type = ColorType;
 
@@ -897,8 +896,8 @@ struct DFont
     DFont(
         std::string _family
     )
-            : family(std::move(_family))
-        {}
+        : family(std::move(_family))
+    {}
 
     /**
      * @brief Constructs a font of a family and size.
@@ -910,9 +909,9 @@ struct DFont
         std::string _family,
         float       _size
     )
-            : family(std::move(_family)),
-              size(_size)
-        {}
+        : family(std::move(_family)),
+          size(_size)
+    {}
 
     /**
      * @brief Constructs a font of a family, size, weight and slant.
@@ -928,11 +927,11 @@ struct DFont
         DFontWeight _weight,
         DFontSlant  _slant = DFontSlant::upright
     )
-            : family(std::move(_family)),
-              size(_size),
-              weight(_weight),
-              slant(_slant)
-        {}
+        : family(std::move(_family)),
+          size(_size),
+          weight(_weight),
+          slant(_slant)
+    {}
 };
 
 
@@ -2145,8 +2144,7 @@ using font_color_type_t =
 // has_font_family
 //   trait: checks for a `.family` member.
 template<typename Type>
-struct has_font_family
-    : djinterp::is_detected<font_family_t, Type>
+struct has_font_family : djinterp::is_detected<font_family_t, Type>
 {};
 
 template<typename Type>
@@ -2155,8 +2153,7 @@ D_CONSTEXPR_VAR bool has_font_family_v =
 
 // has_font_style_name
 template<typename Type>
-struct has_font_style_name
-    : djinterp::is_detected<font_style_name_t, Type>
+struct has_font_style_name : djinterp::is_detected<font_style_name_t, Type>
 {};
 
 template<typename Type>
@@ -2165,8 +2162,7 @@ D_CONSTEXPR_VAR bool has_font_style_name_v =
 
 // has_font_size
 template<typename Type>
-struct has_font_size
-    : djinterp::is_detected<font_size_t, Type>
+struct has_font_size : djinterp::is_detected<font_size_t, Type>
 {};
 
 template<typename Type>
@@ -2175,8 +2171,7 @@ D_CONSTEXPR_VAR bool has_font_size_v =
 
 // has_font_size_unit
 template<typename Type>
-struct has_font_size_unit
-    : djinterp::is_detected<font_size_unit_t, Type>
+struct has_font_size_unit : djinterp::is_detected<font_size_unit_t, Type>
 {};
 
 template<typename Type>
@@ -2185,8 +2180,7 @@ D_CONSTEXPR_VAR bool has_font_size_unit_v =
 
 // has_font_weight
 template<typename Type>
-struct has_font_weight
-    : djinterp::is_detected<font_weight_t, Type>
+struct has_font_weight : djinterp::is_detected<font_weight_t, Type>
 {};
 
 template<typename Type>
@@ -2205,8 +2199,7 @@ D_CONSTEXPR_VAR bool has_font_weight_numeric_v =
 
 // has_font_slant
 template<typename Type>
-struct has_font_slant
-    : djinterp::is_detected<font_slant_t, Type>
+struct has_font_slant : djinterp::is_detected<font_slant_t, Type>
 {};
 
 template<typename Type>
@@ -2218,8 +2211,7 @@ D_CONSTEXPR_VAR bool has_font_slant_v =
 
 // has_font_underline
 template<typename Type>
-struct has_font_underline
-    : djinterp::is_detected<font_underline_t, Type>
+struct has_font_underline : djinterp::is_detected<font_underline_t, Type>
 {};
 
 template<typename Type>
@@ -2238,8 +2230,7 @@ D_CONSTEXPR_VAR bool has_font_strikethrough_v =
 
 // has_font_overline
 template<typename Type>
-struct has_font_overline
-    : djinterp::is_detected<font_overline_t, Type>
+struct has_font_overline : djinterp::is_detected<font_overline_t, Type>
 {};
 
 template<typename Type>
@@ -2266,8 +2257,7 @@ D_CONSTEXPR_VAR bool has_font_decorations_v =
 
 // has_font_small_caps
 template<typename Type>
-struct has_font_small_caps
-    : djinterp::is_detected<font_small_caps_t, Type>
+struct has_font_small_caps : djinterp::is_detected<font_small_caps_t, Type>
 {};
 
 template<typename Type>
@@ -2276,8 +2266,7 @@ D_CONSTEXPR_VAR bool has_font_small_caps_v =
 
 // has_font_all_caps
 template<typename Type>
-struct has_font_all_caps
-    : djinterp::is_detected<font_all_caps_t, Type>
+struct has_font_all_caps : djinterp::is_detected<font_all_caps_t, Type>
 {};
 
 template<typename Type>
@@ -2286,8 +2275,7 @@ D_CONSTEXPR_VAR bool has_font_all_caps_v =
 
 // has_font_subscript
 template<typename Type>
-struct has_font_subscript
-    : djinterp::is_detected<font_subscript_t, Type>
+struct has_font_subscript : djinterp::is_detected<font_subscript_t, Type>
 {};
 
 template<typename Type>
@@ -2296,8 +2284,7 @@ D_CONSTEXPR_VAR bool has_font_subscript_v =
 
 // has_font_superscript
 template<typename Type>
-struct has_font_superscript
-    : djinterp::is_detected<font_superscript_t, Type>
+struct has_font_superscript : djinterp::is_detected<font_superscript_t, Type>
 {};
 
 template<typename Type>
@@ -2333,8 +2320,7 @@ D_CONSTEXPR_VAR bool has_font_letter_spacing_v =
 
 // has_font_line_height
 template<typename Type>
-struct has_font_line_height
-    : djinterp::is_detected<font_line_height_t, Type>
+struct has_font_line_height : djinterp::is_detected<font_line_height_t, Type>
 {};
 
 template<typename Type>
@@ -2358,8 +2344,7 @@ D_CONSTEXPR_VAR bool has_font_metrics_overrides_v =
 
 // has_font_stretch
 template<typename Type>
-struct has_font_stretch
-    : djinterp::is_detected<font_stretch_t, Type>
+struct has_font_stretch : djinterp::is_detected<font_stretch_t, Type>
 {};
 
 template<typename Type>
@@ -2368,8 +2353,7 @@ D_CONSTEXPR_VAR bool has_font_stretch_v =
 
 // has_font_spacing
 template<typename Type>
-struct has_font_spacing
-    : djinterp::is_detected<font_spacing_t, Type>
+struct has_font_spacing : djinterp::is_detected<font_spacing_t, Type>
 {};
 
 template<typename Type>
@@ -2382,8 +2366,7 @@ D_CONSTEXPR_VAR bool has_font_spacing_v =
 // has_font_color
 //   trait: true if the type exposes a `foreground` member.
 template<typename Type>
-struct has_font_color
-    : djinterp::is_detected<font_foreground_t, Type>
+struct has_font_color : djinterp::is_detected<font_foreground_t, Type>
 {};
 
 template<typename Type>
@@ -2450,8 +2433,7 @@ D_CONSTEXPR_VAR bool has_font_script_hint_v =
 
 // has_font_file_path
 template<typename Type>
-struct has_font_file_path
-    : djinterp::is_detected<font_file_path_t, Type>
+struct has_font_file_path : djinterp::is_detected<font_file_path_t, Type>
 {};
 
 template<typename Type>

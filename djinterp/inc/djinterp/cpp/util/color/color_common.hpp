@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/cpp/util/color/color_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_COMMON_HPP
@@ -113,15 +113,15 @@ struct DColorModelTag
 
 // rgb_tag to cie_lab_tag
 //   struct: the model tags, one a model.
-struct rgb_tag     : DColorModelTag
+struct rgb_tag : DColorModelTag
 {};
-struct cmyk_tag    : DColorModelTag
+struct cmyk_tag : DColorModelTag
 {};
-struct hsl_tag     : DColorModelTag
+struct hsl_tag : DColorModelTag
 {};
-struct hsv_tag     : DColorModelTag
+struct hsv_tag : DColorModelTag
 {};
-struct ycbcr_tag   : DColorModelTag
+struct ycbcr_tag : DColorModelTag
 {};
 struct cie_xyz_tag : DColorModelTag
 {};

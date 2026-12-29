@@ -150,8 +150,7 @@ struct DMarkupStringTemplateSyntaxTag
 //   Section open: {#section_name}
 //   Section end : {/section_name}
 //   Comment     : {!commented out}
-struct DMarkupStringTemplateSyntaxDefault
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxDefault : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "{";
     static D_CONSTEXPR_VAR const char*  close_tag            = "}";
@@ -164,8 +163,7 @@ struct DMarkupStringTemplateSyntaxDefault
 
 // DMarkupStringTemplateSyntaxHandlebars
 //   struct: handlebars-style double-curly delimiters.
-struct DMarkupStringTemplateSyntaxHandlebars
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxHandlebars : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "{{";
     static D_CONSTEXPR_VAR const char*  close_tag            = "}}";
@@ -178,8 +176,7 @@ struct DMarkupStringTemplateSyntaxHandlebars
 
 // DMarkupStringTemplateSyntaxErb
 //   struct: ERB-style angle-percent delimiters.
-struct DMarkupStringTemplateSyntaxErb
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxErb : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "<%=";
     static D_CONSTEXPR_VAR const char*  close_tag            = "%>";
@@ -192,8 +189,7 @@ struct DMarkupStringTemplateSyntaxErb
 
 // DMarkupStringTemplateSyntaxDollar
 //   struct: dollar-delimited (open and close are the same).
-struct DMarkupStringTemplateSyntaxDollar
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxDollar : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "$";
     static D_CONSTEXPR_VAR const char*  close_tag            = "$";
@@ -206,8 +202,7 @@ struct DMarkupStringTemplateSyntaxDollar
 
 // DMarkupStringTemplateSyntaxAngle
 //   struct: double-angle delimiters (avoids tag conflicts).
-struct DMarkupStringTemplateSyntaxAngle
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxAngle : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "<<";
     static D_CONSTEXPR_VAR const char*  close_tag            = ">>";
@@ -220,8 +215,7 @@ struct DMarkupStringTemplateSyntaxAngle
 
 // DMarkupStringTemplateSyntaxSquare
 //   struct: double-square delimiters.
-struct DMarkupStringTemplateSyntaxSquare
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxSquare : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "[[";
     static D_CONSTEXPR_VAR const char*  close_tag            = "]]";
@@ -234,8 +228,7 @@ struct DMarkupStringTemplateSyntaxSquare
 
 // DMarkupStringTemplateSyntaxPhp
 //   struct: PHP-style short-tag delimiters.
-struct DMarkupStringTemplateSyntaxPhp
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxPhp : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "<?=";
     static D_CONSTEXPR_VAR const char*  close_tag            = "?>";
@@ -249,8 +242,7 @@ struct DMarkupStringTemplateSyntaxPhp
 // DMarkupStringTemplateSyntaxCurlyDollar
 //   struct: shell-style `${name}` delimiters. Convenient when
 // the source contains literal `{` / `}` but `${...}` is rare.
-struct DMarkupStringTemplateSyntaxCurlyDollar
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxCurlyDollar : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "${";
     static D_CONSTEXPR_VAR const char*  close_tag            = "}";
@@ -266,8 +258,7 @@ struct DMarkupStringTemplateSyntaxCurlyDollar
 // `<?tpl name ?>`. The templated source remains valid XML even
 // before substitution (PIs are syntactically legal anywhere
 // text content is), so half-rendered templates still parse.
-struct DMarkupStringTemplateSyntaxXmlPi
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxXmlPi : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "<?tpl";
     static D_CONSTEXPR_VAR const char*  close_tag            = "?>";
@@ -293,8 +284,7 @@ struct DMarkupEscapePolicyTag
 //   struct: escape policy producing the five XML-canonical
 // entity references:
 //   &amp; &lt; &gt; &quot; &apos;
-struct DXmlEscapePolicy
-:   DMarkupEscapePolicyTag
+struct DXmlEscapePolicy : DMarkupEscapePolicyTag
 {
     /**
      * @brief Writes text with the five XML entity references in place: &amp;,
@@ -334,8 +324,7 @@ struct DXmlEscapePolicy
 // the apostrophe becomes `&#39;` (a numeric character
 // reference) rather than `&apos;`, since `&apos;` is undefined
 // in HTML4 / pre-HTML5 documents.
-struct DHtmlEscapePolicy
-:   DMarkupEscapePolicyTag
+struct DHtmlEscapePolicy : DMarkupEscapePolicyTag
 {
     /**
      * @brief Writes text with HTML's entity references in place: as XML's, but
@@ -375,8 +364,7 @@ struct DHtmlEscapePolicy
 // for non-markup content (config files, code generation, plain
 // text emails) where variable values should pass through
 // verbatim.
-struct DNullEscapePolicy
-:   DMarkupEscapePolicyTag
+struct DNullEscapePolicy : DMarkupEscapePolicyTag
 {
     /**
      * @brief Writes text verbatim, for content that is not markup:
@@ -852,20 +840,20 @@ public:
      *        "{" and "}".
      */
     DMarkupStringTemplate()
-    :   m_open_tag(DMarkupStringTemplateSyntaxDefault::open_tag),
-        m_close_tag(DMarkupStringTemplateSyntaxDefault::close_tag),
-        m_raw_marker(DMarkupStringTemplateSyntaxDefault::raw_marker),
-        m_partial_marker(
-            DMarkupStringTemplateSyntaxDefault::partial_marker),
-        m_section_open_marker(
-            DMarkupStringTemplateSyntaxDefault::section_open_marker),
-        m_section_close_marker(
-            DMarkupStringTemplateSyntaxDefault::section_close_marker),
-        m_comment_marker(
-            DMarkupStringTemplateSyntaxDefault::comment_marker),
-        m_source(),
-        m_partials(),
-        m_tokens()
+        : m_open_tag(DMarkupStringTemplateSyntaxDefault::open_tag),
+          m_close_tag(DMarkupStringTemplateSyntaxDefault::close_tag),
+          m_raw_marker(DMarkupStringTemplateSyntaxDefault::raw_marker),
+          m_partial_marker(
+              DMarkupStringTemplateSyntaxDefault::partial_marker),
+          m_section_open_marker(
+              DMarkupStringTemplateSyntaxDefault::section_open_marker),
+          m_section_close_marker(
+              DMarkupStringTemplateSyntaxDefault::section_close_marker),
+          m_comment_marker(
+              DMarkupStringTemplateSyntaxDefault::comment_marker),
+          m_source(),
+          m_partials(),
+          m_tokens()
     {}
 
     /**
@@ -878,7 +866,7 @@ public:
     DMarkupStringTemplate(
         const std::string& _source
     )
-    :   DMarkupStringTemplate()
+        : DMarkupStringTemplate()
     {
         m_source = _source;
         this->parse_now();
@@ -898,16 +886,16 @@ public:
         const std::string& _source,
         Syntax             /*syntax_tag*/
     )
-    :   m_open_tag(Syntax::open_tag),
-        m_close_tag(Syntax::close_tag),
-        m_raw_marker(Syntax::raw_marker),
-        m_partial_marker(Syntax::partial_marker),
-        m_section_open_marker(Syntax::section_open_marker),
-        m_section_close_marker(Syntax::section_close_marker),
-        m_comment_marker(Syntax::comment_marker),
-        m_source(_source),
-        m_partials(),
-        m_tokens()
+        : m_open_tag(Syntax::open_tag),
+          m_close_tag(Syntax::close_tag),
+          m_raw_marker(Syntax::raw_marker),
+          m_partial_marker(Syntax::partial_marker),
+          m_section_open_marker(Syntax::section_open_marker),
+          m_section_close_marker(Syntax::section_close_marker),
+          m_comment_marker(Syntax::comment_marker),
+          m_source(_source),
+          m_partials(),
+          m_tokens()
     {
         this->parse_now();
 
@@ -927,7 +915,7 @@ public:
         const std::string& _open_tag,
         const std::string& _close_tag
     )
-    :   DMarkupStringTemplate()
+        : DMarkupStringTemplate()
     {
         m_source    = _source;
         m_open_tag  = _open_tag;

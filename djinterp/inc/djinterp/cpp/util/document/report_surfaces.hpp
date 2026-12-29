@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/util/document/report_surfaces.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -108,8 +108,7 @@ NS_DJINTERP
 //   _doc.cover({ {"author", "teer"} }).clearpage().toc();
 //   _doc.open_section("Intro").content("intro.body").close_section();
 //   DLayoutDoc<DReportOp> _term = _doc.build();
-class DReportDocument
-    : public DLayoutCursor<DReportOp>
+class DReportDocument : public DLayoutCursor<DReportOp>
 {
 public:
     /**

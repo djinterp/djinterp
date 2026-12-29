@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -98,8 +98,7 @@ public:
 //   class: thin facade over
 // `DMarkupStringTemplate<DXmlEscapePolicy>`. Inherits every
 // constructor and method via `using base::base`; adds nothing.
-class DXmlStringTemplate
-:   public DMarkupStringTemplate<DXmlEscapePolicy>
+class DXmlStringTemplate : public DMarkupStringTemplate<DXmlEscapePolicy>
 {
 public:
     // base_type

@@ -692,9 +692,9 @@ public:
     DDocumentPrinter(
         Sink _sink
     )
-        : m_sink(static_cast<Sink&&>(_sink))
-        , m_options()
-        , m_policy()
+        : m_sink(static_cast<Sink&&>(_sink)),
+          m_options(),
+          m_policy()
     {}
 
     /**
@@ -707,9 +707,9 @@ public:
         Sink          _sink,
         DPrintOptions _options
     )
-        : m_sink(static_cast<Sink&&>(_sink))
-        , m_options(static_cast<DPrintOptions&&>(_options))
-        , m_policy()
+        : m_sink(static_cast<Sink&&>(_sink)),
+          m_options(static_cast<DPrintOptions&&>(_options)),
+          m_policy()
     {}
 
     /**
@@ -725,9 +725,9 @@ public:
         DPrintOptions _options,
         Policy        _policy
     )
-        : m_sink(static_cast<Sink&&>(_sink))
-        , m_options(static_cast<DPrintOptions&&>(_options))
-        , m_policy(static_cast<Policy&&>(_policy))
+        : m_sink(static_cast<Sink&&>(_sink)),
+          m_options(static_cast<DPrintOptions&&>(_options)),
+          m_policy(static_cast<Policy&&>(_policy))
     {}
 
     /**

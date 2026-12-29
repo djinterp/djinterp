@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/cpp/text/css/css_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -205,7 +205,7 @@ public:
      * @brief Constructs an empty facade, over no declaration.
      */
     DCssDeclaration()
-    :   m_node(D_NULLPTR)
+        : m_node(D_NULLPTR)
     {}
 
     /**
@@ -218,7 +218,7 @@ public:
     DCssDeclaration(
         node_type* _node
     )
-    :   m_node(_node)
+        : m_node(_node)
     {}
 
     /// identity
@@ -421,7 +421,7 @@ public:
      * @brief Constructs an empty facade, over no rule.
      */
     DCssRule()
-    :   m_node(D_NULLPTR)
+        : m_node(D_NULLPTR)
     {}
 
     /**
@@ -433,7 +433,7 @@ public:
     DCssRule(
         node_type* _node
     )
-    :   m_node(_node)
+        : m_node(_node)
     {}
 
     /// identity
@@ -1644,7 +1644,7 @@ public:
      * @brief Constructs an empty stylesheet, through the backend's factory.
      */
     DCssStylesheet()
-    :   m_sheet(Backend::make_stylesheet())
+        : m_sheet(Backend::make_stylesheet())
     {}
 
     /**
@@ -1656,7 +1656,7 @@ public:
     DCssStylesheet(
         DCssLevel _level
     )
-    :   m_sheet(Backend::make_stylesheet())
+        : m_sheet(Backend::make_stylesheet())
     {
         m_sheet.level = _level;
     }
@@ -1671,7 +1671,7 @@ public:
         DCssLevel      _level,
         DCssSyntaxMode _syntax
     )
-    :   m_sheet(Backend::make_stylesheet())
+        : m_sheet(Backend::make_stylesheet())
     {
         m_sheet.level       = _level;
         m_sheet.syntax_mode = _syntax;
@@ -1686,7 +1686,7 @@ public:
     DCssStylesheet(
         stylesheet_type&& _sheet
     )
-    :   m_sheet(std::move(_sheet))
+        : m_sheet(std::move(_sheet))
     {}
 
     /// metadata

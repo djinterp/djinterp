@@ -551,8 +551,7 @@ NS_INTERNAL
     template<typename Sink>
     struct sink_has_ok<Sink,
                        decltype(static_cast<void>(
-                           std::declval<const Sink&>().ok()))>
-        : std::true_type
+                           std::declval<const Sink&>().ok()))> : std::true_type
     {};
 
     /**
@@ -620,8 +619,8 @@ public:
     DWriter(
         Sink _sink
     )
-        : m_sink(static_cast<Sink&&>(_sink))
-        , m_printer()
+        : m_sink(static_cast<Sink&&>(_sink)),
+          m_printer()
     {}
 
     /**
@@ -635,8 +634,8 @@ public:
         Sink    _sink,
         Printer _printer
     )
-        : m_sink(static_cast<Sink&&>(_sink))
-        , m_printer(static_cast<Printer&&>(_printer))
+        : m_sink(static_cast<Sink&&>(_sink)),
+          m_printer(static_cast<Printer&&>(_printer))
     {}
 
     /**
@@ -776,8 +775,8 @@ public:
      *        printer.
      */
     DStringWriter()
-        : m_buffer()
-        , m_printer()
+        : m_buffer(),
+          m_printer()
     {}
 
     /**
@@ -790,8 +789,8 @@ public:
     DStringWriter(
         Printer _printer
     )
-        : m_buffer()
-        , m_printer(static_cast<Printer&&>(_printer))
+        : m_buffer(),
+          m_printer(static_cast<Printer&&>(_printer))
     {}
 
     /**

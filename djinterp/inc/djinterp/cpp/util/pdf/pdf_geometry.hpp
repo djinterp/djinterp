@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_geometry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,7 +113,8 @@ struct DPdfPoint
      */
     D_CONSTEXPR
     DPdfPoint() D_NOEXCEPT
-        : x(0.0), y(0.0)
+        : x(0.0),
+          y(0.0)
     {}
 
     /**
@@ -127,7 +128,8 @@ struct DPdfPoint
         DPdfUnit _x,
         DPdfUnit _y
     ) D_NOEXCEPT
-        : x(_x), y(_y)
+        : x(_x),
+          y(_y)
     {}
 };
 
@@ -143,7 +145,8 @@ struct DPdfSize
      */
     D_CONSTEXPR
     DPdfSize() D_NOEXCEPT
-        : width(0.0), height(0.0)
+        : width(0.0),
+          height(0.0)
     {}
 
     /**
@@ -157,7 +160,8 @@ struct DPdfSize
         DPdfUnit _w,
         DPdfUnit _h
     ) D_NOEXCEPT
-        : width(_w), height(_h)
+        : width(_w),
+          height(_h)
     {}
 };
 
@@ -176,7 +180,10 @@ struct DPdfRect
      */
     D_CONSTEXPR
     DPdfRect() D_NOEXCEPT
-        : x(0.0), y(0.0), width(0.0), height(0.0)
+        : x(0.0),
+          y(0.0),
+          width(0.0),
+          height(0.0)
     {}
 
     /**
@@ -194,7 +201,10 @@ struct DPdfRect
         DPdfUnit _w,
         DPdfUnit _h
     ) D_NOEXCEPT
-        : x(_x), y(_y), width(_w), height(_h)
+        : x(_x),
+          y(_y),
+          width(_w),
+          height(_h)
     {}
 };
 

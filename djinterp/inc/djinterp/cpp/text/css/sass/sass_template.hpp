@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -172,8 +172,7 @@ NS_SASS
 // at-keyword string - no extra storage required for the
 // default backend.
 template<typename Backend>
-class DSassRule
-:   public ::djinterp::css::DCssRule<Backend>
+class DSassRule : public ::djinterp::css::DCssRule<Backend>
 {
 public:
     // base_type
@@ -191,7 +190,7 @@ public:
      * @brief Constructs an empty facade, over no rule.
      */
     DSassRule()
-    :   base_type()
+        : base_type()
     {}
 
     /**
@@ -203,7 +202,7 @@ public:
     DSassRule(
         node_type* _node
     )
-    :   base_type(_node)
+        : base_type(_node)
     {}
 
     /**
@@ -215,7 +214,7 @@ public:
     DSassRule(
         const base_type& _css
     )
-    :   base_type(_css)
+        : base_type(_css)
     {}
 
     /// Sass kind dispatch
@@ -1102,8 +1101,7 @@ NS_SASS
 // `syntax_mode` field already covers SCSS / Sass; this facade
 // surfaces them under the Sass-specific enums).
 template<typename Backend>
-class DSassStylesheet
-:   public ::djinterp::css::DCssStylesheet<Backend>
+class DSassStylesheet : public ::djinterp::css::DCssStylesheet<Backend>
 {
 public:
     using base_type       = ::djinterp::css::DCssStylesheet<Backend>;
@@ -1117,7 +1115,7 @@ public:
      * @brief Constructs an empty Sass stylesheet, in SCSS syntax.
      */
     DSassStylesheet()
-    :   base_type()
+        : base_type()
     {
         this->set_syntax_mode(::djinterp::css::DCssSyntaxMode::scss);
     }
@@ -1131,7 +1129,7 @@ public:
     DSassStylesheet(
         ::djinterp::sass::DSassSyntax _syntax
     )
-    :   base_type()
+        : base_type()
     {
         this->set_sass_syntax(_syntax);
     }

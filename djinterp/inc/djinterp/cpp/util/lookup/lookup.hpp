@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -176,8 +176,7 @@ template<auto    Needle,
 struct value_pack_contains;
 
 template<auto Needle>
-struct value_pack_contains<Needle>
-    : std::false_type
+struct value_pack_contains<Needle> : std::false_type
 {};
 
 template<auto    Needle,
@@ -382,8 +381,7 @@ template<auto        Needle,
 struct key_index_of;
 
 template<auto Needle>
-struct key_index_of<Needle>
-    : std::integral_constant<std::size_t, lookup_npos>
+struct key_index_of<Needle> : std::integral_constant<std::size_t, lookup_npos>
 {};
 
 template<auto        Needle,
@@ -762,10 +760,9 @@ struct is_key_sorted<Only> : std::true_type
 template<typename    A,
          typename    B,
          typename... Rest>
-struct is_key_sorted<A, B, Rest...>
-    : std::integral_constant<bool,
-        ( (A::key <= B::key) &&
-          is_key_sorted<B, Rest...>::value )>
+struct is_key_sorted<A, B, Rest...> : std::integral_constant<bool,
+                                        ( (A::key <= B::key) &&
+                                          is_key_sorted<B, Rest...>::value )>
 {};
 
 // is_key_sorted_v
@@ -789,13 +786,11 @@ NS_INTERNAL
     struct DNttpKeyPreds
     {
         template<typename Entry>
-        struct below
-            : std::integral_constant<bool, (Entry::key < Needle)>
+        struct below : std::integral_constant<bool, (Entry::key < Needle)>
         {};
 
         template<typename Entry>
-        struct above
-            : std::integral_constant<bool, (Needle < Entry::key)>
+        struct above : std::integral_constant<bool, (Needle < Entry::key)>
         {};
     };
 
@@ -854,15 +849,13 @@ NS_INTERNAL
     struct DTypeKeyPreds
     {
         template<typename Entry>
-        struct below
-            : std::integral_constant<bool,
-                Compare<typename Entry::key_type, Needle>::value>
+        struct below : std::integral_constant<bool,
+                         Compare<typename Entry::key_type, Needle>::value>
         {};
 
         template<typename Entry>
-        struct above
-            : std::integral_constant<bool,
-                Compare<Needle, typename Entry::key_type>::value>
+        struct above : std::integral_constant<bool,
+                         Compare<Needle, typename Entry::key_type>::value>
         {};
     };
 

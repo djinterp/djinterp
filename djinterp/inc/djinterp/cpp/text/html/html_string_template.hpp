@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -103,9 +103,8 @@ public:
 //   class: thin facade over
 // `DMarkupStringTemplate<DHtmlEscapePolicy>`. Inherits every
 // constructor and method via `using base::base`; adds nothing.
-class DHtmlStringTemplate
-:   public ::djinterp::DMarkupStringTemplate<
-        ::djinterp::DHtmlEscapePolicy>
+class DHtmlStringTemplate : public ::djinterp::DMarkupStringTemplate<
+                                ::djinterp::DHtmlEscapePolicy>
 {
 public:
     // base_type

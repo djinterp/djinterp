@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -117,8 +117,7 @@ NS_DJINTERP
 // margins, the name -> DCanvasStyle bindings, document metadata, and the
 // render-to-PDF entry points; inherits the whole templating surface (elements,
 // tokens, repeat, frame) from the base.
-class DPdfTemplate
-    : public DDocumentTemplate
+class DPdfTemplate : public DDocumentTemplate
 {
 public:
 

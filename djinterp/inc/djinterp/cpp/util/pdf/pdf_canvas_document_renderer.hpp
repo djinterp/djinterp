@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -126,8 +126,7 @@ NS_DJINTERP
 //   _r.register_style("verdict.pass", green_style());
 //   _table.render(_r);
 //   const std::string _bytes = _r.to_bytes();
-class DPdfCanvasDocumentRenderer
-    : public DDocumentRenderer
+class DPdfCanvasDocumentRenderer : public DDocumentRenderer
 {
 public:
     // public type aliases

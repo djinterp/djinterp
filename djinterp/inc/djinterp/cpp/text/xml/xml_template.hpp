@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -135,7 +135,8 @@ struct DXmlAttribute
      */
     D_CONSTEXPR
     DXmlAttribute()
-        : name(), value()
+        : name(),
+          value()
     {}
 
     /**

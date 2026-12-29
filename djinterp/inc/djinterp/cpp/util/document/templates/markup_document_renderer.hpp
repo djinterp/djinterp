@@ -365,8 +365,7 @@ struct DMarkupProfileFor<DHtmlEscapePolicy>
 //   _table.render(_r);
 //   const std::string& _bytes = _r.str();
 template<typename Policy>
-class DMarkupDocumentRenderer
-    : public DDocumentRenderer
+class DMarkupDocumentRenderer : public DDocumentRenderer
 {
 public:
     // public type aliases

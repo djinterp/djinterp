@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -222,8 +222,8 @@ public:
             const std::vector<DDocAttribute>* _attributes,
             std::size_t                       _index
         )
-            : m_attributes(_attributes)
-            , m_index(_index)
+            : m_attributes(_attributes),
+              m_index(_index)
         {}
 
         /**
@@ -316,8 +316,8 @@ public:
         const DDocArena* _arena,
         dj_index         _first
     )
-        : m_arena(_arena)
-        , m_first(_first)
+        : m_arena(_arena),
+          m_first(_first)
     {}
 
     // iterator
@@ -335,8 +335,8 @@ public:
             const DDocArena* _arena,
             dj_index         _node
         )
-            : m_arena(_arena)
-            , m_node(_node)
+            : m_arena(_arena),
+              m_node(_node)
         {}
 
         /**
@@ -425,8 +425,8 @@ public:
         const DDocArena* _arena,
         dj_index         _node
     )
-        : m_arena(_arena)
-        , m_node(_node)
+        : m_arena(_arena),
+          m_node(_node)
     {}
 
     /**
@@ -544,8 +544,8 @@ public:
         DDocArena* _arena,
         dj_index   _node
     )
-        : m_arena(_arena)
-        , m_node(_node)
+        : m_arena(_arena),
+          m_node(_node)
     {}
 
     /**

@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort_dispatch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -242,8 +242,7 @@ typedef DQuickSortTag DDefaultSortTag;
 // is_sort_tag
 //   trait: true when Type is one of the algorithm tags.
 template<typename Type>
-struct is_sort_tag
-    : std::is_base_of<DSortTagBase, Type>
+struct is_sort_tag : std::is_base_of<DSortTagBase, Type>
 {};
 
 
@@ -259,43 +258,37 @@ template<DSortAlgorithm Algorithm>
 struct sort_algorithm_traits;
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::bubble>
-    : bubble_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::bubble> : bubble_sort_traits
 {
     typedef DBubbleSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::selection>
-    : selection_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::selection> : selection_sort_traits
 {
     typedef DSelectionSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::insertion>
-    : insertion_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::insertion> : insertion_sort_traits
 {
     typedef DInsertionSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::merge>
-    : merge_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::merge> : merge_sort_traits
 {
     typedef DMergeSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::quick>
-    : quick_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::quick> : quick_sort_traits
 {
     typedef DQuickSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::heap>
-    : heap_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::heap> : heap_sort_traits
 {
     typedef DHeapSortTag tag;
 };

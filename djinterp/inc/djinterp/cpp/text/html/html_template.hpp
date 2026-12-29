@@ -199,8 +199,7 @@ struct DHtmlDefaultBackend
 // so memory layout is unchanged - `sizeof(DHtmlElement<B>) ==
 // sizeof(DXmlNode<B>)`.
 template<typename Backend>
-class DHtmlElement
-:   public xml::DXmlNode<Backend>
+class DHtmlElement : public xml::DXmlNode<Backend>
 {
 public:
     // base_type
@@ -222,7 +221,7 @@ public:
      */
     D_CONSTEXPR
     DHtmlElement()
-    :   base_type()
+        : base_type()
     {}
 
     /**
@@ -234,7 +233,7 @@ public:
     DHtmlElement(
         node_type* _node
     )
-    :   base_type(_node)
+        : base_type(_node)
     {}
 
     /**
@@ -247,7 +246,7 @@ public:
     DHtmlElement(
         const base_type& _node
     )
-    :   base_type(_node)
+        : base_type(_node)
     {}
 
     /// HTML kind queries
@@ -805,8 +804,7 @@ NS_HTML
 // document semantics (DOCTYPE declaration, version stamping,
 // head/body/title shortcuts, HTML-aware emission).
 template<typename Backend>
-class DHtmlDocument
-:   public xml::DXmlDocument<Backend>
+class DHtmlDocument : public xml::DXmlDocument<Backend>
 {
 public:
     // base_type
@@ -836,9 +834,9 @@ public:
      *        the HTML5 DOCTYPE.
      */
     DHtmlDocument()
-    :   base_type(),
-        m_version(html::DHtmlVersion::html5),
-        m_doctype(D_HTML_DEFAULT_DOCTYPE)
+        : base_type(),
+          m_version(html::DHtmlVersion::html5),
+          m_doctype(D_HTML_DEFAULT_DOCTYPE)
     {}
 
     /**
@@ -850,9 +848,9 @@ public:
     DHtmlDocument(
         html::DHtmlVersion _v
     )
-    :   base_type(),
-        m_version(_v),
-        m_doctype(html_doctype_string(_v))
+        : base_type(),
+          m_version(_v),
+          m_doctype(html_doctype_string(_v))
     {}
 
     /**
@@ -866,9 +864,9 @@ public:
         document_type&&    _doc,
         html::DHtmlVersion _v = html::DHtmlVersion::html5
     )
-    :   base_type(),
-        m_version(_v),
-        m_doctype(html_doctype_string(_v))
+        : base_type(),
+          m_version(_v),
+          m_doctype(html_doctype_string(_v))
     {
         // the base holds the storage document by value: move the
         // given one into it

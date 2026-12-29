@@ -235,7 +235,7 @@ public:
      * @brief Constructs an empty facade, over no block.
      */
     DMarkdownBlock()
-    :   m_node(D_NULLPTR)
+        : m_node(D_NULLPTR)
     {}
 
     /**
@@ -247,7 +247,7 @@ public:
     DMarkdownBlock(
         node_type* _node
     )
-    :   m_node(_node)
+        : m_node(_node)
     {}
 
     /// identity
@@ -767,7 +767,7 @@ public:
      * @brief Constructs an empty facade, over no inline.
      */
     DMarkdownInline()
-    :   m_node(D_NULLPTR)
+        : m_node(D_NULLPTR)
     {}
 
     /**
@@ -779,7 +779,7 @@ public:
     DMarkdownInline(
         node_type* _node
     )
-    :   m_node(_node)
+        : m_node(_node)
     {}
 
     /// identity
@@ -3347,7 +3347,7 @@ public:
      * @brief Constructs an empty document, through the backend's factory.
      */
     DMarkdownDocument()
-    :   m_doc(Backend::make_markdown_document())
+        : m_doc(Backend::make_markdown_document())
     {}
 
     /**
@@ -3359,7 +3359,7 @@ public:
     DMarkdownDocument(
         DMarkdownFlavor _flavor
     )
-    :   m_doc(Backend::make_markdown_document())
+        : m_doc(Backend::make_markdown_document())
     {
         m_doc.flavor = _flavor;
     }
@@ -3373,7 +3373,7 @@ public:
     DMarkdownDocument(
         document_type&& _doc
     )
-    :   m_doc(std::move(_doc))
+        : m_doc(std::move(_doc))
     {}
 
     /// flavor
