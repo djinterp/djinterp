@@ -362,7 +362,38 @@ d_tests_filter_macros_all(
 
 
 //==============================================================================
-// 9.  MODULE-LEVEL AGGREGATION
+// 9.  COMPLETENESS TESTS
+//==============================================================================
+
+bool
+d_tests_filter_copies_own(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_filter_text_complete(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_filter_elements_complete(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_filter_builder_complete(
+    struct dj_test_suite* _suite
+);
+
+// IX.  aggregation function
+bool
+d_tests_filter_complete_all(
+    struct dj_test_suite* _suite
+);
+
+
+//==============================================================================
+// 10.  MODULE-LEVEL AGGREGATION
 //==============================================================================
 
 bool
