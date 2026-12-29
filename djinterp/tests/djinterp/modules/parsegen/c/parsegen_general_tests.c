@@ -223,6 +223,31 @@ bool d_internal_read(
 }
 
 /*
+d_internal_read_at
+  Reads text with a spec's reader at a binarize setting, quietly.
+*/
+static
+bool d_internal_read_at(
+    struct dj_tests_general_kit*    _kit,
+    struct dj_tests_general_spec*   _spec,
+    const char*                     _text,
+    uint32_t                        _flags,
+    uint32_t                        _from,
+    struct dj_parsegen_abnf_result* _result
+)
+{
+    struct dj_parsegen_parse_options options;
+
+    memset(&options, 0, sizeof(options));
+    options.binarize_from = _from;
+    options.flags         = D_PARSEGEN_PARSE_QUIET;
+
+    return (d_parsegen_abnf_parse(&_spec->reader, _text, strlen(_text),
+                                  _flags, &options, &_kit->arena, _result,
+                                  &_kit->sink) == 0);
+}
+
+/*
 d_internal_count
   How many parses a reading holds, or 0 when it did not match.
 */
@@ -4460,6 +4485,77 @@ bool d_internal_abnf_conflicts(void)
     return ok;
 }
 
+/*
+d_internal_abnf_cyclic
+  An input a spec derives infinitely many ways is read as its least
+derivation.
+  Tests the following:
+  - `s = s s s / "x" / ""` derives five "x" infinitely many ways; read with
+    D_PARSEGEN_ABNF_BEST, every production whole and, where the build has
+    the walk, binarized, it matches as the derivation of fewest nodes whose
+    children end earliest, child by child: two s of one "x", then an s of
+    three under it
+  - without the flag the reading is refused as ambiguous, over the input
+*/
+static
+bool d_internal_abnf_cyclic(void)
+{
+    static const uint32_t spans[7][3] =
+    {
+        { 0u, 5u, D_PARSEGEN_LR_NONE }, { 0u, 1u, 0u }, { 1u, 2u, 0u },
+        { 2u, 5u, 0u }, { 2u, 3u, 3u }, { 3u, 4u, 3u }, { 4u, 5u, 3u }
+    };
+    static const uint32_t froms[2] =
+    {
+        D_PARSEGEN_BINARIZE_NEVER, D_PARSEGEN_BINARIZE_ALL
+    };
+    struct dj_tests_general_kit    kit;
+    struct dj_tests_general_spec   spec;
+    struct dj_parsegen_abnf_result result;
+    bool                           ok = false;
+
+    if (!d_internal_kit_open(&kit))
+    {
+        return false;
+    }
+
+    ok = d_internal_spec_open(&kit, &spec, "s = s s s / \"x\" / \"\"\n", NULL,
+                              0u, NULL, 0u);
+
+    // whole, and at all where the build has the walk
+    for (uint32_t j = 0u;
+         ( (ok) && (j < (uint32_t)D_INTERNAL_PARSEGEN_GLR_BINARIZED + 1u) );
+         j++)
+    {
+        ok = ( (d_internal_read_at(&kit, &spec, "xxxxx",
+                                   D_PARSEGEN_ABNF_BEST, froms[j],
+                                   &result))                         &&
+               (result.forest.cyclic != 0u)                          &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_MATCHED)  &&
+               (result.match_count == 7u)                            );
+
+        // each match over its span, under its parent
+        for (uint32_t at = 0u; ( (ok) && (at < 7u) ); at++)
+        {
+            ok = ( (result.matches[at].start == spans[at][0])   &&
+                   (result.matches[at].end == spans[at][1])     &&
+                   (result.matches[at].parent == spans[at][2])  );
+        }
+
+        ok = ( ok                                                      &&
+               (d_internal_read_at(&kit, &spec, "xxxxx", 0u, froms[j],
+                                   &result))                           &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_AMBIGUOUS)  &&
+               (result.at == 0u)                                       &&
+               (result.length == 5u)                                   );
+    }
+
+    d_internal_spec_close(&spec);
+    d_internal_kit_close(&kit);
+
+    return ok;
+}
+
 #if (D_INTERNAL_PARSEGEN_GLR_BINARIZED == 1)
 
 // D_INTERNAL_TESTS_GENERAL_RUNS
@@ -5594,40 +5690,14 @@ bool d_internal_binarized_hook(void)
 }
 
 /*
-d_internal_read_at
-  Reads text with a spec's reader at a binarize setting, quietly.
-*/
-static
-bool d_internal_read_at(
-    struct dj_tests_general_kit*    _kit,
-    struct dj_tests_general_spec*   _spec,
-    const char*                     _text,
-    uint32_t                        _flags,
-    uint32_t                        _from,
-    struct dj_parsegen_abnf_result* _result
-)
-{
-    struct dj_parsegen_parse_options options;
-
-    memset(&options, 0, sizeof(options));
-    options.binarize_from = _from;
-    options.flags         = D_PARSEGEN_PARSE_QUIET;
-
-    return (d_parsegen_abnf_parse(&_spec->reader, _text, strlen(_text),
-                                  _flags, &options, &_kit->arena, _result,
-                                  &_kit->sink) == 0);
-}
-
-/*
 d_internal_same_reading
   Whether two readings of one input agree: their status, where they stopped
-or parted, and, unless only that is asked, every match.
+or parted, and every match.
 */
 static
 bool d_internal_same_reading(
     const struct dj_parsegen_abnf_result* _whole,
-    const struct dj_parsegen_abnf_result* _binarized,
-    bool                                  _matches
+    const struct dj_parsegen_abnf_result* _binarized
 )
 {
     // the status, and the span, line and column it names
@@ -5638,12 +5708,6 @@ bool d_internal_same_reading(
          (_whole->column != _binarized->column)  )
     {
         return false;
-    }
-
-    // a reading whose tree is not compared agrees there
-    if (!_matches)
-    {
-        return true;
     }
 
     // the same matches, in the same order, each linked the same way
@@ -5677,7 +5741,7 @@ bool d_internal_same_reading(
 d_internal_reading_one
   One spec's inputs, each read with every production whole and at each
 setting asked for, with and without D_PARSEGEN_ABNF_BEST, the readings
-compared: whole, or, where the forest is cyclic, their status and span.
+compared.
 */
 static
 bool d_internal_reading_one(
@@ -5713,9 +5777,7 @@ bool d_internal_reading_one(
 
                 ok = ( (d_internal_read_at(_kit, _spec, _case->inputs[i],
                                            flags, froms[j], &binarized))  &&
-                       (d_internal_same_reading(
-                            &whole, &binarized,
-                            (whole.forest.cyclic == 0u)))                 );
+                       (d_internal_same_reading(&whole, &binarized))      );
             }
         }
     }
@@ -5761,8 +5823,8 @@ d_internal_binarized_reader
     refuses its input over the whole span, as whole
   - the reader parses at the setting asked for: its forest says so, and
     holds intermediate nodes, none of them a match
-  - a spec that derives an input infinitely many ways reads it at each
-    setting with the same status, and parts its readings at the same span
+  - specs that derive an input infinitely many ways read it at each
+    setting the same, tree and all, and part its readings at the same span
 */
 static
 bool d_internal_binarized_reader(void)
@@ -5771,7 +5833,7 @@ bool d_internal_binarized_reader(void)
     {
         "URI", "scheme", "host", "port", "path-abempty", "query"
     };
-    static const struct dj_tests_general_binarized_case cases[6] =
+    static const struct dj_tests_general_binarized_case cases[7] =
     {
         { NULL,
           { "http://user@example.com:8080/a/b?x=1", "http://1.2.3.4/",
@@ -5786,7 +5848,9 @@ bool d_internal_binarized_reader(void)
         { "top = \"<\" x x \">\"\nx = \"a\" / \"aa\"\n",
           { "<aaa>", "<aa>", "<aaaa>", "<a>" } },
         { "s = s s s s / \"x\" / \"\"\n",
-          { "xx", "x", NULL, NULL } }
+          { "xx", "x", "xxxxxx", NULL } },
+        { "s = s s s / \"x\" / \"\"\n",
+          { "xxxxx", "xxxxxxx", NULL, NULL } }
     };
     struct dj_tests_general_kit  kit;
     struct dj_tests_general_spec spec;
@@ -5800,7 +5864,7 @@ bool d_internal_binarized_reader(void)
     ok = true;
 
     // each spec, its inputs read at every setting
-    for (uint32_t at = 0u; ( (ok) && (at < 6u) ); at++)
+    for (uint32_t at = 0u; ( (ok) && (at < 7u) ); at++)
     {
         ok = (at == 0u)
              ? d_internal_spec_open(&kit, &spec, URI, NULL, 0u, rules, 6u)
@@ -5837,7 +5901,7 @@ bool d_internal_binarized_reader(void)
                    (result.length == 5u)                                   );
         }
 
-        // the last: a cyclic forest, ambiguous without the best derivation
+        // the sixth: a cyclic forest, ambiguous without the best derivation
         if ( (ok) && (at == 5u) )
         {
             struct dj_parsegen_abnf_result result;
@@ -6081,6 +6145,7 @@ const struct dj_tests_section d_tests_parsegen_general[] =
     { "parsegen_general_utf8",               d_internal_utf8               },
     { "parsegen_general_abnf_checks",        d_internal_abnf_checks        },
     { "parsegen_general_abnf_reader",        d_internal_abnf_reader        },
+    { "parsegen_general_abnf_cyclic",        d_internal_abnf_cyclic        },
     { "parsegen_general_abnf_conflicts",     d_internal_abnf_conflicts     }
 #else
     { "parsegen_general_nothing",            d_internal_nothing            }

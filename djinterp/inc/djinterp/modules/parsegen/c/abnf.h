@@ -162,8 +162,10 @@ enum dj_parsegen_abnf_diag
 // 2.1.1
 // D_PARSEGEN_ABNF_BEST
 //   flag: for a parse, an input the spec allows two or more ways is read as
-// its best derivation, MATCHED. Without it, two or more trees are an error,
-// AMBIGUOUS, at the span where they part.
+// its best derivation, MATCHED: k-best's first, or, where the spec allows
+// infinitely many, the cheapest of fewest nodes, ties as k-best breaks
+// them. Without it, two or more trees are an error, AMBIGUOUS, at the span
+// where they part.
 #define D_PARSEGEN_ABNF_BEST            0x0001u
 
 // 2.1.2
@@ -377,10 +379,7 @@ d_parsegen_abnf_reader_build(
  *                          intermediate nodes as part of the nodes above
  *                          them, so its status, and where an ambiguous
  *                          input's readings part, are the same at every
- *                          setting; so, without a hook, is the tree of an
- *                          input with finitely many readings. Where an
- *                          input has infinitely many, the tree
- *                          D_PARSEGEN_ABNF_BEST reads may differ.
+ *                          setting; so, without a hook, is its tree.
  * @param[in,out] _arena    where the reading lives.
  * @param[out]    _result   receives the reading.
  * @param[in,out] _diag     receives a failure to match, an ambiguity unless

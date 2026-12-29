@@ -702,10 +702,34 @@ read with and without <code>D_PARSEGEN_ABNF_BEST</code> at 3, 4 and
 forest that is not cyclic is the same, matches and all, except where the
 whole parse stops at a cap and the binarized one does not, on 13 grammars.
 Where the forest is cyclic, on 275 grammars, the status, span, line and
-column are the same, and the tree differs on 5,140 inputs: in a cyclic
-forest the reader takes each node's first family made before it, and the
-two forms make their nodes in different orders. Decision 65 asks whether
-to make that choice a property of the derivations.</p>
+column are the same, and the tree differed on 5,140 inputs: in a cyclic
+forest the reader took each node's first family made before it, and the
+two forms make their nodes in different orders. The fourth window makes
+that choice a property of the derivations (65).</p>
+
+<p>The fourth window:</p>
+
+<ul>
+<li><code>abnf_reader.c</code>: a cyclic forest's tree is its least
+derivation: the cheapest, then the one of fewest nodes, then as k-best
+orders them. A search finds each node's, making the least node not yet
+final final first, as Knuth's generalization of Dijkstra's algorithm does.
+Cost and size add over a tree, and an intermediate node is no node of it,
+so a family's least run is its children's least in either form, and the
+tree is the same at every setting. A cycle adds a node, so the least
+derivation is never on one.</li>
+<li>A section, <code>parsegen_general_abnf_cyclic</code>, holds the tree of
+<code>s = s s s / "x" / ""</code> over five <code>x</code>, whole and at
+<code>all</code>; the reader's section compares cyclic trees too.</li>
+</ul>
+
+<p>On the corpus as above: every reading is the same at every setting,
+the cyclic ones' trees included, except where the whole parse stops at a
+cap and the binarized one does not, on 13 grammars. Whole, a cyclic
+forest's reading takes 11 to 16 percent longer on the corpus's most cyclic
+grammars, the search being one more pass over the forest, as k-best's is
+over an acyclic one; while the tree is read it draws about the forest's
+own size again from the reading's arena.</p>
 
 <h2>As ruled</h2>
 
