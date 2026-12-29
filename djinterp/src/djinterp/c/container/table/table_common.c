@@ -1,17 +1,14 @@
 /*******************************************************************************
 * djinterp [container]                                            table_common.c
 *
-*   The out-of-line half of table_common.h. Every definition here is D_INLINE
-* while its declaration in the header is not, so C11 6.7.4p7 makes each an
-* EXTERNAL definition: one symbol, linkable from both languages, and free to be
-* inlined within this translation unit.
+*   The out-of-line half of table_common.h: a status's name, and its sentence.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/table/table_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_common.h"  // corresponding header
 

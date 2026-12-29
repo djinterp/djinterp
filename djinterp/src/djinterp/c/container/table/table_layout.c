@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [container]                                            table_layout.c
 *
-*   The out-of-line half of table_layout.h. Every definition here is D_INLINE
-* while its declaration in the header is not, so C11 6.7.4p7 makes each an
-* EXTERNAL definition: one symbol, linkable from both languages, and free to be
-* inlined within this translation unit.
+*   The out-of-line half of table_layout.h: regions made and compared, and a
+* layout's merges, splits and checks. Each is an ordinary external function,
+* linkable from both languages; table_common.h's banner says why none is defined
+* inline.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/table/table_layout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_layout.h"  // corresponding header
 
@@ -311,7 +311,7 @@ d_table_region_partitions(
             }
 
             if ( ((size_t)_pieces[i].origin[r] <
-                  (size_t)_whole.origin[r])                          ||
+                  (size_t)_whole.origin[r]) ||
                  (((size_t)_pieces[i].origin[r] +
                    (size_t)_pieces[i].span[r]) >
                   ((size_t)_whole.origin[r] + (size_t)_whole.span[r])) )
@@ -347,7 +347,7 @@ d_table_region_partitions(
 d_table_region_make
   the region spanning _spans from _origins, over _rank coordinates.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 struct dj_table_region
 d_table_region_make(
     const size_t* _origins,
@@ -382,7 +382,7 @@ d_table_region_make(
 d_table_region_make2
   the rank-2 region spanning _rows x _cols from (_row0, _col0).
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 struct dj_table_region
 d_table_region_make2(
     size_t _row0,
@@ -409,7 +409,7 @@ d_table_region_singleton
   the singleton region at _index - the layout cell the trivial cover Gamma_0
 gives every atomic position.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 struct dj_table_region
 d_table_region_singleton(
     struct dj_table_index _index
@@ -445,7 +445,7 @@ d_table_region_is_merge(
 d_table_region_is_merged_along
   whether the region is merged along coordinate _r.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 int
 d_table_region_is_merged_along(
     struct dj_table_region _region,
@@ -460,7 +460,7 @@ d_table_region_within
   whether the region lies wholly inside a domain. A cover's regions must, since
 a layout cell is a region of ATOMIC positions.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 int
 d_table_region_within(
     struct dj_table_region _region,
@@ -496,7 +496,7 @@ d_table_regions_overlap
 every atomic position lies in exactly one cell. Two boxes overlap exactly when
 they overlap on EVERY coordinate.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 int
 d_table_regions_overlap(
     struct dj_table_region _a,
@@ -526,7 +526,7 @@ d_table_regions_overlap(
 d_table_layout_over
   the cover given by _count declared merges at _merges.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 struct dj_table_layout
 d_table_layout_over(
     const struct dj_table_region* _merges,
@@ -545,7 +545,7 @@ d_table_layout_over(
 d_table_layout_wears_no_merges
   whether every region is a singleton - the Gamma_0 case.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 int
 d_table_layout_wears_no_merges(
     const struct dj_table_layout* _layout

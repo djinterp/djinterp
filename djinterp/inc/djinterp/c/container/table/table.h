@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/c/container/table/table.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -93,8 +93,8 @@ TABLE OF CONTENTS
     -------------
 2.  D_TABLE_ALLOC_STDLIB
     --------------------
-    1.  d_table_internal_stdlib_realloc
-    2.  d_table_internal_stdlib_free
+    1.  d_internal_table_stdlib_realloc
+    2.  d_internal_table_stdlib_free
     3.  dj_table_alloc
 3.  CELL ACCESS MACROS
     ------------------
@@ -161,7 +161,7 @@ D_EXTERN_C_BEGIN
  */
 D_INLINE
 void*
-d_table_internal_stdlib_realloc(
+d_internal_table_stdlib_realloc(
     void*  _context,
     void*  _block,
     size_t _old_size,
@@ -185,7 +185,7 @@ d_table_internal_stdlib_realloc(
  */
 D_INLINE
 void
-d_table_internal_stdlib_free(
+d_internal_table_stdlib_free(
     void*  _context,
     void*  _block,
     size_t _size
@@ -213,8 +213,8 @@ struct dj_table_alloc
 d_table_alloc_stdlib(void)
 {
     struct dj_table_alloc result = {
-        d_table_internal_stdlib_realloc,  // reallocate
-        d_table_internal_stdlib_free,     // release
+        d_internal_table_stdlib_realloc,  // reallocate
+        d_internal_table_stdlib_free,     // release
         NULL                              // context
     };
 

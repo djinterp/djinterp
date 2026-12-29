@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [container]                                           table_carrier.c
 *
-*   The out-of-line half of table_carrier.h. Every definition here is
-* D_INLINE while its declaration in the header is not, so C11 6.7.4p7 makes
-* each an EXTERNAL definition: one symbol, linkable from both languages,
-* and free to be inlined within this translation unit.
+*   The out-of-line half of table_carrier.h: a table over a caller's cells, its
+* cells read and written, and its structure changed. Each is an ordinary
+* external function, linkable from both languages; table_common.h's banner says
+* why none is defined inline.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/table/table_carrier.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_carrier.h"  // corresponding header
 // std
@@ -35,7 +35,7 @@
  */
 static
 int
-d_table_internal_bytes_for(
+d_internal_table_bytes_for(
     size_t  _rows,
     size_t  _cols,
     size_t  _cell_size,
@@ -91,7 +91,7 @@ d_table_internal_bytes_for(
  */
 static
 enum dj_table_status
-d_table_internal_ensure_bytes(
+d_internal_table_ensure_bytes(
     struct dj_table*             _table,
     size_t                       _needed,
     const struct dj_table_alloc* _alloc
@@ -132,11 +132,11 @@ d_table_internal_ensure_bytes(
         }
     }
 
-    unsigned char* block = (unsigned char*)_alloc->reallocate(
-                               _alloc->context,
-                               (void*)_table->cells,
-                               held,
-                               target);
+    unsigned char* block =
+        (unsigned char*)_alloc->reallocate(_alloc->context,
+                                           (void*)_table->cells,
+                                           held,
+                                           target);
 
     // the strategy refused
     if (!block)
@@ -161,7 +161,7 @@ d_table_internal_ensure_bytes(
  */
 static
 void
-d_table_internal_fill_cells(
+d_internal_table_fill_cells(
     struct dj_table* _table,
     unsigned char*   _at,
     size_t           _count,
@@ -416,7 +416,7 @@ d_table_fill(
         return D_TABLE_STATUS_INVALID_ARGUMENT;
     }
 
-    d_table_internal_fill_cells(_table,
+    d_internal_table_fill_cells(_table,
                                 _table->cells,
                                 d_table_size(_table),
                                 _value);
@@ -440,7 +440,7 @@ d_table_fill(
  */
 static
 void
-d_table_internal_widen_rows(
+d_internal_table_widen_rows(
     struct dj_table* _table,
     size_t           _at,
     const void*      _column,
@@ -546,7 +546,7 @@ d_table_insert_column(
 
     size_t needed = 0;
 
-    if (!d_table_internal_bytes_for((size_t)_table->extent[0],
+    if (!d_internal_table_bytes_for((size_t)_table->extent[0],
                                     new_cols,
                                     (size_t)_table->cell_size,
                                     &needed))
@@ -554,7 +554,7 @@ d_table_insert_column(
         return D_TABLE_STATUS_OVERFLOW;
     }
 
-    enum dj_table_status status = d_table_internal_ensure_bytes(_table,
+    enum dj_table_status status = d_internal_table_ensure_bytes(_table,
                                                                 needed,
                                                                 _alloc);
 
@@ -563,7 +563,7 @@ d_table_insert_column(
         return status;
     }
 
-    d_table_internal_widen_rows(_table,
+    d_internal_table_widen_rows(_table,
                                 _at,
                                 _column,
                                 new_cols);
@@ -631,7 +631,7 @@ d_table_insert_row(
 
     size_t needed = 0;
 
-    if (!d_table_internal_bytes_for((size_t)_table->extent[0] + 1,
+    if (!d_internal_table_bytes_for((size_t)_table->extent[0] + 1,
                                     _width,
                                     (size_t)_table->cell_size,
                                     &needed))
@@ -644,7 +644,7 @@ d_table_insert_row(
                                                        d_table_bytes(_table),
                                                        _row);
 
-    enum dj_table_status status = d_table_internal_ensure_bytes(_table,
+    enum dj_table_status status = d_internal_table_ensure_bytes(_table,
                                                                 needed,
                                                                 _alloc);
 
@@ -806,7 +806,7 @@ d_table_reserve_rows(
 
     // reject a request whose byte count is not representable
     if ( (!D_TABLE_EXTENT_FITS(_rows)) ||
-         (!d_table_internal_bytes_for(_rows,
+         (!d_internal_table_bytes_for(_rows,
                                       (size_t)_table->extent[1],
                                       (size_t)_table->cell_size,
                                       &needed)) )
@@ -814,7 +814,7 @@ d_table_reserve_rows(
         return D_TABLE_STATUS_OVERFLOW;
     }
 
-    return d_table_internal_ensure_bytes(_table,
+    return d_internal_table_ensure_bytes(_table,
                                          needed,
                                          _alloc);
 }
@@ -835,7 +835,7 @@ d_table_reserve_rows(
  */
 static
 void
-d_table_internal_move_rows(
+d_internal_table_move_rows(
     struct dj_table* _table,
     size_t           _common_rows,
     size_t           _cols,
@@ -864,7 +864,7 @@ d_table_internal_move_rows(
                     (const void*)(_table->cells + (r * old_stride)),
                     kept);
 
-            d_table_internal_fill_cells(_table,
+            d_internal_table_fill_cells(_table,
                                         target + kept,
                                         (_cols - common_cols),
                                         _fill);
@@ -920,7 +920,7 @@ d_table_resize(
 
     size_t needed = 0;
 
-    if (!d_table_internal_bytes_for(_rows,
+    if (!d_internal_table_bytes_for(_rows,
                                     _cols,
                                     (size_t)_table->cell_size,
                                     &needed))
@@ -928,7 +928,7 @@ d_table_resize(
         return D_TABLE_STATUS_OVERFLOW;
     }
 
-    const enum dj_table_status status = d_table_internal_ensure_bytes(_table,
+    const enum dj_table_status status = d_internal_table_ensure_bytes(_table,
                                                                       needed,
                                                                       _alloc);
 
@@ -945,7 +945,7 @@ d_table_resize(
     // may hold no buffer at all
     if (new_stride != 0)
     {
-        d_table_internal_move_rows(_table,
+        d_internal_table_move_rows(_table,
                                    common_rows,
                                    _cols,
                                    _fill);
@@ -953,7 +953,7 @@ d_table_resize(
         // rows the old domain did not reach are new throughout
         for (size_t r = common_rows; r < _rows; ++r)
         {
-            d_table_internal_fill_cells(_table,
+            d_internal_table_fill_cells(_table,
                                         _table->cells + (r * new_stride),
                                         _cols,
                                         _fill);
@@ -1066,7 +1066,7 @@ _capacity_bytes bytes; the table starts with the domain _extents. No allocation,
 no ownership: the constructor a static buffer, a stack array, or a C++
 container's own storage uses.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 struct dj_table
 d_table_over(
     void*         _cells,
@@ -1105,7 +1105,7 @@ d_table_over2
   the rank-2 d_table_over, taking a row capacity as the trio (rows, cols,
 row_capacity) the row-and-column table is usually built with.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 struct dj_table
 d_table_over2(
     void*  _cells,
@@ -1133,7 +1133,7 @@ d_table_empty_of
 be appended to it once an allocator is supplied, because the width is remembered
 rather than inferred from the (absent) cells.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 struct dj_table
 d_table_empty_of(
     size_t _cols,
@@ -1283,7 +1283,7 @@ d_table_set(
 d_table_alloc_can_grow
   whether a strategy can supply more memory.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 int
 d_table_alloc_can_grow(
     const struct dj_table_alloc* _alloc
