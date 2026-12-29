@@ -209,6 +209,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      #   libclang is for the suite of parse's front ends that read C and C++
+      # through it (parse_clang_tests); the Windows image has one
       - name: the outside libraries
         if: runner.os == 'Linux'
         working-directory: .
@@ -219,7 +221,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev libcurl4-openssl-dev \
-                                  libssh2-1-dev zlib1g-dev $MORE
+                                  libssh2-1-dev zlib1g-dev libclang-18-dev \
+                                  $MORE
 
       #   zlib, from the runner's vcpkg: CMake finds it through ZLIB_ROOT,
       # and the tests load its DLL from the PATH, so that the gzip code
