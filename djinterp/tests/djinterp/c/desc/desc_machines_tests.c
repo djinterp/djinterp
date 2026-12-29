@@ -29,8 +29,8 @@
                                                                 // facts
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                       // INT64_MAX, INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t,
+                                       // INT64_MAX, INT64_MIN
 
 
 //==============================================================================

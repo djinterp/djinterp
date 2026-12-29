@@ -69,7 +69,7 @@
 #include "../../djinterp/tools/ui/types.hpp"   // DScalar, DVec, DCamera,
                                                // DViewport
 // re_std
-#include "../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

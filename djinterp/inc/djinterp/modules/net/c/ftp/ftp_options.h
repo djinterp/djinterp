@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 #include "./ftp_endpoint.h"          // dj_ftp_data_mode
 #include "./ftp_security.h"          // dj_ftp_security, dj_ftp_protection
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

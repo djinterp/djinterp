@@ -19,7 +19,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/env/env_pdf.h"  // D_ENV_PDF_LIBHARU_NAME
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 /*

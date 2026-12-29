@@ -28,7 +28,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_dir_exists, d_file_mode_nofollow
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_link.h"  // D_INTERNAL_FILE_LINK_UNPRIV
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if (D_INTERNAL_FILE_HAS_SYMLINKS == 1)
 

@@ -43,7 +43,8 @@ EOF
         for std in c++98 c++11 c++17; do
             "$CXX" -std=$std -Wall -Wextra -pedantic \
                 -I "t$1/inc/djinterp/cpp/desc" -I "$R/inc/djinterp/c/desc" \
-                -I "$R/inc/djinterp/cpp/desc" "ask$1.cpp" -o "ask$1" \
+                -I "$R/inc/djinterp/cpp/desc" -I "$R/inc" \
+                "ask$1.cpp" -o "ask$1" \
                 > "ask$1_$std.txt" 2>&1 ||
                 { echo "wide: $1 did not build at $std"; exit 1; }
             [ ! -s "ask$1_$std.txt" ] ||

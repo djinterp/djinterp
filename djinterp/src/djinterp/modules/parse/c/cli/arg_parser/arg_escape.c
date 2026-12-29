@@ -25,7 +25,7 @@
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

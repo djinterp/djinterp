@@ -38,7 +38,7 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // dj_arg_option
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // D_ARG_PARSER_SUGGESTIONS
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1)
 

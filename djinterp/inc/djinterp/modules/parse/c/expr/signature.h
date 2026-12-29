@@ -89,8 +89,8 @@ TABLE OF CONTENTS
 #include "../diagnostic.h"             // dj_parse_diag_sink
 #include "./term.h"                    // dj_parse_expr_term
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
-                                                      // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t,
+                                       // int32_t, uint32_t
 
 
 //==============================================================================

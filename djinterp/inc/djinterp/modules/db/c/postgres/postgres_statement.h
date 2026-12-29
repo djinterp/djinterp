@@ -107,8 +107,8 @@ TABLE OF CONTENTS
 #include "./postgres_common.h"       // pg_conn, dj_postgres_statement,
                                      // the results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
-                                                      // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: the floor;
+                                       // int64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

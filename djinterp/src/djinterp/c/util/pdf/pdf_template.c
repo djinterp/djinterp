@@ -25,7 +25,7 @@
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_canvas_document_renderer.h"  // dj_pdf_canvas_document_renderer
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"  // d_pdf_document_set_compression
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

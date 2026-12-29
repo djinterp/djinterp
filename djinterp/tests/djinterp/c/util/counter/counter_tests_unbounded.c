@@ -19,7 +19,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"     // d_counter_ref_is_valid
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, INT64_MAX
 
 
 // D_INTERNAL_TESTS_UMAX

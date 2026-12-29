@@ -113,8 +113,8 @@ TABLE OF CONTENTS
 #include "../../../c/util/ostream/ostream_file.h"     // d_ostream_open_file
 #include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_BUFFER_SIZE
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t,
-                                                       // RE_STD_HAS_INT64
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int32_t,
+                                           // RE_STD_HAS_INT64
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std

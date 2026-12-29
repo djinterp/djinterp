@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 #include "./layout/layout_parse.h"  // dj_layout_grammar
 #include "./report_dialect.h"       // dj_report_op
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

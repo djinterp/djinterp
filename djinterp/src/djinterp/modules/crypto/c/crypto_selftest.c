@@ -23,7 +23,7 @@
 // std
 #include <string.h>  // strlen, memset
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // dj_internal_selftest_hash

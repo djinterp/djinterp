@@ -24,7 +24,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // sessions, packs
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 //==============================================================================

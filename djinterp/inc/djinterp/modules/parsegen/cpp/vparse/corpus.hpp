@@ -57,7 +57,7 @@
 #include "./peg.hpp"      // peg::program
 #include "./ruleset.hpp"  // DRuleset
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

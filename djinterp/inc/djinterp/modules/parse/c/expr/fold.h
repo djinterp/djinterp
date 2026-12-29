@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"  // framework root
 #include "./term.h"                  // dj_parse_expr_term
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

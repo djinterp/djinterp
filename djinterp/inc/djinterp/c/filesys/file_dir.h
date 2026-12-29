@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 #include "./file_path.h"                          // the lexical path operations
 #include "../../config/c/filesys/cfg_file_dir.h"  // module configuration
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

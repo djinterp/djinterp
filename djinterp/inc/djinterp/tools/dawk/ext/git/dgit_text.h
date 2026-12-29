@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 //==============================================================================

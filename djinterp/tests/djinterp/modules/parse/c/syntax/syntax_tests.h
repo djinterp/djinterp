@@ -58,9 +58,9 @@
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"   // d_syntax_group
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"    // d_syntax_items_build_with
     // re_std
-    #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                                 // uint16_t,
-                                                                 // uint8_t
+    #include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                           // uint16_t,
+                                           // uint8_t
 #endif  // DTEST_SPEC_MODE
 
 

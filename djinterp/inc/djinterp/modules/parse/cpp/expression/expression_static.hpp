@@ -101,8 +101,8 @@ VII.  DETECTION                              (is_static_expr / _leaf / _apply)
 // djinterp
 #include "./expression.hpp"  // DExpression
 // re_std
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
-                                                                        // make_index_sequence
+#include <re_std/cpp/utility/make_integer_sequence.hpp>  // re_std::index_sequence,
+                                                         // make_index_sequence
 
 
 NS_DJINTERP

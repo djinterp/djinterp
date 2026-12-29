@@ -24,7 +24,7 @@
 #include "djinterp/c/desc/desc_session.h"  // sessions, receivers
 #include "djinterp/c/desc/desc_en.h"       // English
 // re_std
-#include "re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 // dj_internal_words

@@ -31,7 +31,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // dj_ssh_reader
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 #if (D_ENV_SSH_RANDOM_SOURCE == D_ENV_SSH_RANDOM_GETRANDOM)
     #include <sys/random.h>  // getrandom

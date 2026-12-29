@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 #include "./array_options.hpp"                        // DArrayOptType
 #include "./array_traits.hpp"                         // the array traits
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

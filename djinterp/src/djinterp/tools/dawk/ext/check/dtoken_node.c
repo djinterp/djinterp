@@ -32,7 +32,7 @@
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // items
 #include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 // the recognizer grows its arrays and has no fixed-storage mode
 #if (D_INTERNAL_PARSE_HEAP != 1)

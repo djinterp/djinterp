@@ -96,7 +96,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "jit.h"  // dj_jit_buffer, its emit primitives, labels
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64 (floor)
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64 (floor)
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

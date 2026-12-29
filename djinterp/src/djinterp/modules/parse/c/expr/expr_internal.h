@@ -39,7 +39,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // dj_parse_expr_op
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, int32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, int32_t
 
 
 //==============================================================================

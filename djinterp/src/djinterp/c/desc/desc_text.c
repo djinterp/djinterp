@@ -30,8 +30,8 @@
 #include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 #include "../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"  // encoding
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint16_t,
-                                                       // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint16_t,
+                                       // uint32_t, uint64_t
 
 
 //==============================================================================

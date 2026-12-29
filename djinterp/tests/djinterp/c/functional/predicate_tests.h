@@ -27,7 +27,7 @@
 #include "./predicate_tests_helpers.h"  // pred_always_true (the suite's)
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 
 
 // constructor function tests

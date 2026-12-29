@@ -60,6 +60,9 @@ native_cc=${CC_NATIVE:-cc}
 cc=${CC:-clang}
 ld=${LD:-wasm-ld}
 
+# re_std's headers, which djinterp's include by name
+export CPATH="$tree/inc${CPATH:+:$CPATH}"
+
 for tool in "$native_cc" "$cc" "$ld" node; do
     if ! command -v "$tool" > /dev/null; then
         echo "libc.sh: $tool is not found" >&2

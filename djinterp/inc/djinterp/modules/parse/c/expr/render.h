@@ -58,7 +58,7 @@ TABLE OF CONTENTS
 #include "./term.h"                    // dj_parse_expr_term
 #include "./render_options.h"          // dj_parse_expr_render_options
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if (D_INTERNAL_PARSE_EXPR_RENDER == 1)
 

@@ -126,8 +126,8 @@ TABLE OF CONTENTS
 #include "./desc_style.hpp"           // DStyle
 #include "../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t, uint32_t,
-                                                    // uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int64_t, uint32_t,
+                                           // uint64_t
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <type_traits>  // std::remove_reference

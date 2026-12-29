@@ -39,7 +39,7 @@
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_note
 #include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_NORM
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint64_t
 
 
 // D_TESTS_TEMPLATE_BAD

@@ -59,7 +59,7 @@
 #include "./cli_internal.h"  // copies, the system
 #include "../../../../../inc/djinterp/c/dio.h"  // d_vformat_length
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

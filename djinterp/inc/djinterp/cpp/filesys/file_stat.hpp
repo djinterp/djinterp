@@ -100,7 +100,7 @@ TABLE OF CONTENTS
 #include "../../c/filesys/file_stat.h"  // d_file_stat, d_file_mode,
                                         // dj_stat_t, S_IS*
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t to uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int32_t to uint64_t
 
 
 NS_DJINTERP

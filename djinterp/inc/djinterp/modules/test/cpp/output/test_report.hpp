@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../test_common.hpp"            // DTestStatus
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

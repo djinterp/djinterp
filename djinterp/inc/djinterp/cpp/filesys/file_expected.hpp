@@ -65,8 +65,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
-#include "../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+#include <re_std/cpp/expected/expected.hpp>    // re_std::expected
+#include <re_std/cpp/expected/unexpected.hpp>  // re_std::unexpected
 
 
 // D_INTERNAL_HAVE_EXPECTED

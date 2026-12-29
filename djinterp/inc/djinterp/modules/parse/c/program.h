@@ -100,8 +100,8 @@ TABLE OF CONTENTS
 #include "./machine.h"  // dj_parse_op_set, what a program is verified and disassembled against
 #include "./pool.h"                 // dj_parse_pool, the variable operands
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t,
-                                                   // uint8_t, uint32_t, ...
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, int32_t,
+                                       // uint8_t, uint32_t, ...
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

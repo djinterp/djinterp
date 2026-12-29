@@ -131,8 +131,8 @@ TABLE OF CONTENTS
 #include "../../../cpp/meta/trait_detect.hpp"  // D_TYPE_TRAIT_TRUE
 #include "./test_common.hpp"                   // DBasicMetadata, DTestMetadata
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                       //   re_std::int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t,
+                                           //   re_std::int32_t
 
 
 NS_DJINTERP

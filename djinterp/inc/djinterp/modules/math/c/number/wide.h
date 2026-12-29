@@ -149,7 +149,7 @@ TABLE OF CONTENTS
                                   // dj_internal_rational_rounded, _build_f ... _ld
 // re_std
 // uint16_t, uint32_t, INTMAX_MAX
-#include "../../../../../re_std/c/cstdint/dstdint.h"
+#include <re_std/c/cstdint/dstdint.h>
 
 
 //==============================================================================

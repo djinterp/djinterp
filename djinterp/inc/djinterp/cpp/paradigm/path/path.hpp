@@ -130,7 +130,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
+#include <re_std/cpp/cstdint/cstdint.hpp>  // fixed-width integers
 
 
 //==============================================================================

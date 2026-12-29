@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 #include "./geometry_common.hpp"                  // is_shape, pi_of
 #include "./solid.hpp"                            // triangle_mesh
 // re_std
-#include "../../../../../re_std/cpp/array/array.hpp"  // re_std::array
+#include <re_std/cpp/array/array.hpp>  // re_std::array
 
 
 NS_DJINTERP

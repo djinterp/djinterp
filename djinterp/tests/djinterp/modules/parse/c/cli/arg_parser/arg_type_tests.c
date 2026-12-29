@@ -38,8 +38,8 @@
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // d_tests_arg_same
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // exact widths,
-                                                                // intmax_t
+#include <re_std/c/cstdint/dstdint.h>  // exact widths,
+                                       // intmax_t
 
 
 //==============================================================================

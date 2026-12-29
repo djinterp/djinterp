@@ -136,7 +136,7 @@ TABLE OF CONTENTS
 #include "./archive_options.h"                           // dj_archive_options,
                                                          // dj_archive_knob
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t, uint32_t
 
 
 //   cfg_qualifiers.h lets a project take ownership of the D_EXTERN_C family by

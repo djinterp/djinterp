@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../../inc/djinterp/cpp/util/compress/compress_options.hpp"  // the vocabulary under test
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // INT32_MIN
+#include <re_std/cpp/cstdint/cstdint.hpp>  // INT32_MIN
 
 
 // D_CO_CHECK

@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"  // framework root
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 // 64-bit floor (the owner's ruling of 2026.10.03 on round 3's question 1, (a))
 #if defined(INT64_MAX)

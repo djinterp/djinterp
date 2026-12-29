@@ -59,9 +59,9 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // dj_git_oid, dj_git_setting
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint32_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint32_t,
+                                       // uint64_t
 
 
 //==============================================================================

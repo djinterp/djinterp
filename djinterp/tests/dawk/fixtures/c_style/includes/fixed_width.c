@@ -7,7 +7,7 @@
 // djinterp
 #include "../djinterp.h"  // framework root
 // re_std
-#include "../../re_std/cstdint/dstdint.h"  // uint32_t: negative
+#include <re_std/cstdint/dstdint.h>  // uint32_t: negative
 
 
 int dj_value = 0;

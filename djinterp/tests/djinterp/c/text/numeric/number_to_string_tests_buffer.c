@@ -25,7 +25,7 @@
 #include "../../../../../inc/djinterp/c/text/numeric/number_to_string_pt.h"  // d_nts_pt_cardinal_i64
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_check_text_at
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MIN
 
 
 // dj_tests_number_to_string_writer

@@ -18,7 +18,7 @@
 // std
 #include <stddef.h>  // NULL, size_t
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t
 
 #if D_INTERNAL_DESC_OF_MEMORY
 

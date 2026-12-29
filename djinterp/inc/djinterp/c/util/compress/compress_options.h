@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "../../../config/c/util/compress/cfg_compress.h"  // D_INTERNAL_COMPRESS_*
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, INT32_MIN
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, INT32_MIN
 
 
 //   cfg_qualifiers.h lets a project take ownership of the D_EXTERN_C family by

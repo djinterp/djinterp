@@ -46,6 +46,9 @@ ld=${LD:-wasm-ld}
 module_dir=$tree/src/djinterp/modules/wasm/c
 header_dir=$tree/inc/djinterp/modules/wasm/c
 
+# re_std's headers, which djinterp's include by name
+export CPATH="$tree/inc${CPATH:+:$CPATH}"
+
 for tool in "$native_cc" "$native_cxx" "$cc" "$ld" node; do
     if ! command -v "$tool" > /dev/null; then
         echo "module.sh: $tool is not found" >&2

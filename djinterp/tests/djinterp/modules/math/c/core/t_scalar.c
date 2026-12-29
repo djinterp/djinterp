@@ -58,7 +58,7 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/core/scalar.h"
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 // C23's minimum and maximum, in glibc from 2.35
 #if ( defined(__GLIBC__) &&                                                   \

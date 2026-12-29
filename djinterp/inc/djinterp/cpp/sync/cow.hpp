@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 #include "./concurrency_strategy_tags.hpp"  // DCowStrategyTag
 #include "./sync_common.hpp"                // D_NONMOVABLE
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

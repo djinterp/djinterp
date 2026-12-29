@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 #include "./arg_type.hpp"                                     // widen_text
 #include "../../../c/cli/arg_parser/arg_argv.h"  // d_arg_split_line and kin
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 namespace djinterp

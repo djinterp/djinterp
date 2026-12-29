@@ -86,7 +86,7 @@ TABLE OF CONTENTS
 #include "../meta/type_info.h"  // dj_type_info16
 #include "./option_common.h"    // struct dj_option, D_OPTION_INIT
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

@@ -27,7 +27,7 @@
 #include "djinterp/tools/ui/export/svg_options.hpp"  // DSvgOptions
 #include "djinterp/tools/ui/lenses/heatmap.hpp"      // heatmap_lens
 // re_std
-#include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 namespace vparse

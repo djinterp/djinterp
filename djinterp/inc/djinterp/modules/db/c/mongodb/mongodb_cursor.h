@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include "./mongodb_common.h"        // dj_mongodb, dj_mongodb_cursor,
                                      // dj_mongodb_change_stream
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: the floor
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

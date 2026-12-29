@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/c/container/graph/graph_algo.h"  // order
 #include "../../../../../inc/djinterp/c/container/graph/graph_path.h"  // paths
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 D_EXTERN_C_BEGIN

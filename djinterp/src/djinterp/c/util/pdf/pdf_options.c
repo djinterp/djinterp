@@ -18,7 +18,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/text/text_align.h"  // D_TEXT_ALIGN_LEFT
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

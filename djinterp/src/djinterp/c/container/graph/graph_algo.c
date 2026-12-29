@@ -26,7 +26,7 @@
 #include "../../../../../inc/djinterp/c/container/graph/graph_traverse.h"  // dfs
 #include "./graph_internal.h"  // the slots, the cursors
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

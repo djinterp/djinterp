@@ -23,7 +23,7 @@
 #include "../../../../inc/djinterp/c/memory/mem_common.h"  // dj_mem_block,
                                                            // dj_mem_size
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // uintptr_t
 
 #if ( (D_INTERNAL_MEM_SOURCE_SYSTEM == 1) ||                                  \
       (D_INTERNAL_MEM_SOURCE_REALLOC == 1) )

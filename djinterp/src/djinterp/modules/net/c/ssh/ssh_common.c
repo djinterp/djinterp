@@ -19,8 +19,8 @@
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // uint64_t
 
 
 /*

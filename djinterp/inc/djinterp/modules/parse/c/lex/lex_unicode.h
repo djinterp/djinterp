@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

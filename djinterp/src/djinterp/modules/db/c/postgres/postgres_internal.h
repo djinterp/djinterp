@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h"  // libpq
 #include "../db_internal.h"  // dj_internal_db_buffer, the builders
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 #if (D_INTERNAL_POSTGRES == 1)
 

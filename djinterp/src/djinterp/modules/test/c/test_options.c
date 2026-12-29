@@ -27,8 +27,8 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // dj_test_registry_row
 #include "../../../../../inc/djinterp/c/meta/type_info_common.h"  // D_TYPE_INFO_*
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                          // uint16_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t,
+                                       // uint16_t
 
 
 //==============================================================================

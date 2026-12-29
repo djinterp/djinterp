@@ -80,7 +80,7 @@ TABLE OF CONTENTS
                                            // D_COMPRESS_KNOB_UNSET
 #include "../sink_common.h"                // dj_pack_text
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //   cfg_qualifiers.h lets a project take ownership of the D_EXTERN_C family by

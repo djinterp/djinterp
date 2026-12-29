@@ -97,9 +97,9 @@ TABLE OF CONTENTS
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "./arg_common.h"                       // dj_arg_buffer, dj_arg_status
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, intmax_t,
-                                                         // uintmax_t,
-                                                         // INTMAX_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, intmax_t,
+                                       // uintmax_t,
+                                       // INTMAX_MAX
 
 
 //==============================================================================

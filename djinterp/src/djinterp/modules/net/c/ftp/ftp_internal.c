@@ -23,8 +23,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_*
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_buffer, dj_ftp_error
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t,
+                                       // uint64_t
 
 
 //==============================================================================

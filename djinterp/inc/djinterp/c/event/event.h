@@ -100,7 +100,7 @@
 #include "./event_registry_common.h"    // the registry
 #include "./event_dispatcher_common.h"  // the dispatcher
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64: its floor
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

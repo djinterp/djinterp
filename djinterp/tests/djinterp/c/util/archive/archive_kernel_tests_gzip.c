@@ -28,7 +28,7 @@
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // dj_archive_entry
 #include "../../../../../inc/djinterp/c/util/archive/archive.h"  // d_archive_reproducible
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 #if D_INTERNAL_COMPRESS_DEFLATE
     #include <zlib.h>  // deflate*, uInt: the byte zlib writes of its own choosing
 #endif

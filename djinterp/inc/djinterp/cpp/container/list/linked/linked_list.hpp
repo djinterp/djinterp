@@ -128,7 +128,7 @@ TABLE OF CONTENTS
 #include "../list.hpp"                      // DListBase
 #include "../../container_failure.hpp"      // container_fail
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uintptr_t
 
 
 NS_DJINTERP

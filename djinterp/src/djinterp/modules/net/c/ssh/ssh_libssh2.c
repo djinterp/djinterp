@@ -35,7 +35,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // d_ssh_name_list_contains
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 #if (D_INTERNAL_SSH_LIBSSH2 == 1)
     #include <libssh2.h>  // libssh2_*, LIBSSH2_*

@@ -16,7 +16,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/text/numeric/number_to_string_la.h"  // D_NTS_LA_FLAGS_DEFAULT
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MIN
 
 
 /*

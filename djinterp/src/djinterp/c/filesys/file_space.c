@@ -25,7 +25,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_dirname
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_space.h"  // D_CFG_FILE_HAS_STATVFS
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t,
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t,
                                                      // UINT32_MAX
 // posix
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_STATVFS)

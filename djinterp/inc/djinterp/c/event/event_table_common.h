@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include "./event_common.h"                        // keys, payloads, verdicts
 #include "./event_handler_common.h"                // dj_event_step
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

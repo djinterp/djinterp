@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 #include "../../sync/dmutex.h"  // dj_mutex_t
 #include "./timer.h"            // the timers, D_TIMER_TYPES
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

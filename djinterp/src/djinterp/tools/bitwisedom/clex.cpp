@@ -35,7 +35,7 @@ extern "C"
 }
 
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 namespace bitwisedom
 {

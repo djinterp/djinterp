@@ -106,7 +106,7 @@ TABLE OF CONTENTS
 #include "./arg_command.h"                   // dj_arg_command
 #include "./arg_option.h"                    // dj_arg_option
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

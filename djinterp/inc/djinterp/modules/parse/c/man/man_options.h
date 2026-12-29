@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"    // framework root
 #include "../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_MAN
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 
 D_EXTERN_C_BEGIN

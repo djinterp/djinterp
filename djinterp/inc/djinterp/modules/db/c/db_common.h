@@ -126,8 +126,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"  // framework root
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 5's floor;
-                                                   // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: section 5's floor;
+                                       // int64_t
 
 
 D_EXTERN_C_BEGIN

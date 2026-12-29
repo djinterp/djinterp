@@ -67,9 +67,9 @@
 #include "../../command/command.hpp"        // symbol_kind,
                                             // which this header extends
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                             // uint64_t,
-                                                             // uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t,
+                                           // uint64_t,
+                                           // uint8_t
 
 
 NS_DJINTERP

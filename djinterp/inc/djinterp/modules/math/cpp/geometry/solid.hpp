@@ -75,15 +75,15 @@ TABLE OF CONTENTS
 #include "./ray.hpp"                              // internal::ray_isect
 #include "./surface.hpp"                          // the surfaces
 // re_std
-#include "../../../../../re_std/cpp/array/array.hpp"  // re_std::array
+#include <re_std/cpp/array/array.hpp>  // re_std::array
 // std and re_std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>                              // std::array
     #include <tuple>                              // std::tuple, std::get
 // index_sequence
-    #include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+    #include <re_std/cpp/utility/integer_sequence.hpp>
 // make_index_sequence
-    #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
+    #include <re_std/cpp/utility/make_integer_sequence.hpp>
 #endif
 
 

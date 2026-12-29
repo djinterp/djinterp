@@ -25,9 +25,9 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_space
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_common.h"  // error codes
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint32_t,
-                                                             // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint32_t,
+                                       // SIZE_MAX
 
 
 // D_INTERNAL_NET_BASE64_FLAGS

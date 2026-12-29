@@ -67,7 +67,7 @@
 // djinterp
 #include "../../cfg_common.h"  // D_CFG_* helpers, djinterp's switches to re_std
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // I.     the knobs

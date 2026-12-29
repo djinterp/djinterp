@@ -263,7 +263,7 @@ TABLE OF CONTENTS
 #include "./test_scope.h"                          // d_test_temp_dir
 #include "./test_suite_options.h"                  // dj_test_suite_options
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, RE_STD_HAS_INT64
 #if D_INTERNAL_TEST_SUITE_MACHINE
     #include "../../../c/option/option_env.h"           // dj_option_env
     #include "../../../c/option/option_env_registry.h"  // the registry

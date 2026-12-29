@@ -72,7 +72,7 @@ TABLE OF CONTENTS
                                                    // dj_stat64_t
 #include "../../config/c/filesys/cfg_file_stat.h"  // module configuration
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

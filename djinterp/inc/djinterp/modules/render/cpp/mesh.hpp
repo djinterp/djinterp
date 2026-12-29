@@ -59,7 +59,7 @@
 #include "../../math/cpp/linear_algebra/transform.hpp"  // transform_point,
                                                         // transform_direction
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

@@ -117,7 +117,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/meta/member_traits.hpp"  // D_DEFINE_MEMBER_TYPE_OR
 #include "../parse.hpp"                            // DParseError
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t
 
 
 NS_DJINTERP

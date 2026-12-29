@@ -131,7 +131,7 @@ HEAD = '''
 #define DJINTERP_C_PARSE_LEX_UNICODE_DATA_H 1
 
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 // dj_lex_unicode_range
 //   struct: one closed range of code points, the element of every table.
 struct dj_lex_unicode_range

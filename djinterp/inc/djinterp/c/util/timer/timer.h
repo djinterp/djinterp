@@ -96,7 +96,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"      // framework root
 #include "../counter/counter.h"  // the masters, enum dj_counter_type
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

@@ -49,7 +49,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 #include "../../../../../inc/djinterp/config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_CONSOLE_POSIX
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MIN
 
 #if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_POSIX)
     #include <fcntl.h>     // O_WRONLY, O_CREAT, O_TRUNC

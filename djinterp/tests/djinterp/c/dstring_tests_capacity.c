@@ -21,7 +21,7 @@
 #include <stdlib.h>  // getenv
 #include <string.h>  // strcmp, strstr
 // re_std
-#include "../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 // djinterp
 #include "dstring_tests.h"  // the suite's declarations
 

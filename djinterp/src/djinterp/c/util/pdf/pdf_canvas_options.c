@@ -19,7 +19,7 @@
 #include "../../../../../inc/djinterp/c/text/text_align.h"  // D_TEXT_ALIGN_LEFT
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // d_pdf_make_font, d_pdf_color_rgb
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

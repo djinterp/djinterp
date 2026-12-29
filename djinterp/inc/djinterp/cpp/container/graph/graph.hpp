@@ -191,9 +191,9 @@ TABLE OF CONTENTS
 #include "../traits/interval_protocol.hpp"  // DClosedBounds
 #include "./graph_options.hpp"              // DGraphDefaultOptions
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // re_std::uint32_t
-#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
-#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+#include <re_std/cpp/cstdint/cstdint.hpp>      // re_std::uint32_t
+#include <re_std/cpp/expected/expected.hpp>    // re_std::expected
+#include <re_std/cpp/expected/unexpected.hpp>  // re_std::unexpected
 // std
 #include <algorithm>   // std::swap, before C++11
 #include <cassert>     // assert

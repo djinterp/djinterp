@@ -102,8 +102,8 @@ TABLE OF CONTENTS
 #include "../../parse/c/diagnostic.h"  // the channel analysis reports through
 #include "./grammar.h"                 // the grammar analysis reads
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t,
-                                                   // uint32_t, uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, int32_t,
+                                       // uint32_t, uint8_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

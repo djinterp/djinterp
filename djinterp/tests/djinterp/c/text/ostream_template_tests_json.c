@@ -26,7 +26,7 @@
 #include "../../../../inc/djinterp/c/text/ostream_template.h"    // the engine
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_note
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 // D_TESTS_TEMPLATE_JSON_COUNT

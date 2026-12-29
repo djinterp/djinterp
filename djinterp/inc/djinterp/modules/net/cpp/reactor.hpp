@@ -120,8 +120,8 @@ TABLE OF CONTENTS
     #include <utility>  // std::move
 #endif  // D_MOVE_ENABLED
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // uint32_t, uint64_t
-#include "../../../../re_std/cpp/functional/function.hpp"  // re_std::function
+#include <re_std/cpp/cstdint/cstdint.hpp>      // uint32_t, uint64_t
+#include <re_std/cpp/functional/function.hpp>  // re_std::function
 
 
 NS_DJINTERP

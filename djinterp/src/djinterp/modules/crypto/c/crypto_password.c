@@ -23,7 +23,7 @@
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, memset
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // D_INTERNAL_CRYPTO_SCRYPT_BYTES_MAX

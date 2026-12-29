@@ -69,8 +69,8 @@
 #include "./css_ast.hpp"                    // NS_CSS, DCssAttributeOp
 #include "./css_match_options.hpp"          // DStyleMatchOptions
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t,
-                                                             // uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t,
+                                           // uint32_t
 
 
 NS_DJINTERP

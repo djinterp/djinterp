@@ -16,7 +16,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // D_NTS_FLAG_COMMAS
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MIN
 
 
 /*

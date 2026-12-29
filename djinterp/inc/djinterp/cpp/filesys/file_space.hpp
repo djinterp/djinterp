@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 #include "file_common.hpp"               // DError, the D_* kit
 #include "../../c/filesys/file_space.h"  // d_file_space, dj_space_t
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t, uint64_t
 
 
 // DSpaceInfo carries a width; where this level has had to narrow it, it is

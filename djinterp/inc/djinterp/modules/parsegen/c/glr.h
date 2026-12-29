@@ -144,7 +144,7 @@ TABLE OF CONTENTS
 #include "./termset.h"                 // the expected set
 #include "./glr_options.h"             // dj_parsegen_parse_options
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // dj_arena

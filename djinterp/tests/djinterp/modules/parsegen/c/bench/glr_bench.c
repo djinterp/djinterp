@@ -42,7 +42,7 @@
 #include "../../../../../../inc/djinterp/c/memory/arena.h"           // dj_arena
 #include "../../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // readers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 // the program, which needs parsegen's grammar heap
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)

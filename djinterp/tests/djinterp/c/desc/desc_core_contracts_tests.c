@@ -36,7 +36,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_units.h"     // tested
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

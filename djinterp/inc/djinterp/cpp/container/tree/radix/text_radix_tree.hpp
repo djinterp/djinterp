@@ -120,8 +120,8 @@ TABLE OF CONTENTS
 #include "../../container_failure.hpp"     // internal::container_fail
 #include "../../../../c/dbit.h"            // d_bit_count_ones64
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                          // uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t,
+                                           // uint64_t
 
 
 NS_DJINTERP

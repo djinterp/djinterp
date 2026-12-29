@@ -32,7 +32,7 @@
 #include "../../../../../inc/djinterp/cpp/container/table/table.hpp"
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

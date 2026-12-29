@@ -31,7 +31,7 @@
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // choices
 #include "./cli_internal.h"  // dj_cli_internal_exit_meanings
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 // djinterp

@@ -99,7 +99,7 @@ TABLE OF CONTENTS
 #include "./server_options.hpp"      // DServerOptions
 #include "./tcp/tcp.hpp"             // DTcpAcceptor, the default transport
 // re_std
-#include "../../../../re_std/cpp/functional/function.hpp"  // re_std::function
+#include <re_std/cpp/functional/function.hpp>  // re_std::function
 
 
 NS_DJINTERP

@@ -40,7 +40,7 @@
 #include "../../../../../inc/djinterp/modules/parsegen/c/stage.h"      // operations tables
 #include "../../../../../inc/djinterp/modules/parsegen/c/termset.h"    // terminal sets
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 // tests
 #include "../../parse/c/tests_text.h"  // d_tests_parse_text_has

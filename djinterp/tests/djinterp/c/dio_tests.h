@@ -38,7 +38,7 @@
     #include <stdlib.h>
     #include <string.h>  // strcmp, strlen, strncmp
     // re_std
-    #include "../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+    #include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
     // djinterp
     #include "../../../inc/djinterp/c/dio.h"  // d_sscanf_s, d_fscanf_s
     #include "../../../inc/djinterp/c/string_fn.h"

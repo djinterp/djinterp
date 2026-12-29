@@ -19,7 +19,7 @@
 #include "../../../../../inc/djinterp/c/util/dvalue.h"              // dj_value
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_EXPECT
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MIN
 
 
 /**

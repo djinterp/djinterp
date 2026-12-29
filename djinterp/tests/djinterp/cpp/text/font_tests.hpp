@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/font.hpp"  // DFontWeight, DFont
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uintN_t, intN_t
 
 // font.hpp is C++17 at its floor and empty below it; so is its suite.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER

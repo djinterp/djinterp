@@ -29,7 +29,7 @@
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/grammar.hpp"   // the grammar's face
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // DFixedRegistry
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
                                                     // uint16_t, uint32_t
 
 // tests

@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 #include "file_common.hpp"  // DError, the D_* kit
 #include "file_dir.hpp"     // d_dir_open_at, d_dir_remove_all, the C layer's
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint8_t
 
 
 NS_DJINTERP

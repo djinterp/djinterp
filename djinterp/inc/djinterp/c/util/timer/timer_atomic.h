@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 #include "../../sync/datomic.h"            // dj_atomic_uint32, _uint64
 #include "./timer.h"                       // the timers, dj_timer_ref
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

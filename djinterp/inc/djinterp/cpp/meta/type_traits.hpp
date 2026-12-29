@@ -98,9 +98,9 @@ TABLE OF CONTENTS
 #include "./trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_* detection macros
 #include "./pack_element.hpp"  // pack_element, pack_element_t (re-exported)
 // re_std
-#include "../../../re_std/cpp/type_traits/conjunction.hpp"  // re_std::conjunction
-#include "../../../re_std/cpp/type_traits/disjunction.hpp"  // re_std::disjunction
-#include "../../../re_std/cpp/type_traits/negation.hpp"     // re_std::negation
+#include <re_std/cpp/type_traits/conjunction.hpp>  // re_std::conjunction
+#include <re_std/cpp/type_traits/disjunction.hpp>  // re_std::disjunction
+#include <re_std/cpp/type_traits/negation.hpp>     // re_std::negation
 
 
 //==============================================================================

@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 #include "../document_attributes.h"  // dj_doc_attributes
 #include "./layout.h"                // dj_layout_node
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

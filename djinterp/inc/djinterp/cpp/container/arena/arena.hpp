@@ -102,8 +102,8 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"            // framework root
 #include "../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                       // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t,
+                                           // re_std::uint64_t
 
 
 // D_KEYWORD_ARENA

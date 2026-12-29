@@ -25,7 +25,7 @@
 #include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
 #include "../../../../inc/djinterp/c/string_fn.h"       // d_strdup
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 // the markers' knobs, D_CFG_TEXT_TEMPLATE_PREFIX and _SUFFIX: each a string

@@ -17,7 +17,7 @@
 #include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // dj_sort_status
 #include "../../../../../inc/djinterp/c/util/sort/merge_sort_common.h"  // d_merge_pass
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 /*

@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 #include "../../../modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
 #include "./cli_program.h"        // dj_cli_program
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t, RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, RE_STD_HAS_INT64
 
 
 D_EXTERN_C_BEGIN

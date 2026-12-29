@@ -55,7 +55,7 @@
     #include "../../../../../../inc/djinterp/modules/parsegen/c/registry.h"          // the registry
     #include "../../../../../../src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h"  // d_arg_internal_grow
     // re_std
-    #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+    #include <re_std/c/cstdint/dstdint.h>  // uint32_t
 #endif  // DTEST_SPEC_MODE
 
 

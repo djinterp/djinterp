@@ -26,7 +26,7 @@
 #include <string.h>     // strlen
 #include <sys/types.h>  // ssize_t, for reporting an absent group
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 static uint64_t dj_internal_state = 0x2545F4914F6CDD1DULL;

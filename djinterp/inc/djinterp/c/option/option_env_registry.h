@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 #include "./option_env.h"                          // struct dj_option_env
 #include "../../config/c/option/cfg_option_env.h"  // the registry's room
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64, uint32_t
 
 #if RE_STD_HAS_INT64
 

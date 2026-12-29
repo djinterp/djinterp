@@ -144,8 +144,8 @@ TABLE OF CONTENTS
 #include "./termset.h"            // dj_parsegen_termset
 #include "./lr_options.h"         // dj_parsegen_lr_options
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
-                                                   // int32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, uint32_t,
+                                       // int32_t, uint64_t
 
 
 // dj_arena

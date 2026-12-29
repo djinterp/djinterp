@@ -23,7 +23,7 @@
 #include "../../../../../inc/djinterp/c/djinterp.h"                     // framework root
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // d_format_signature_matches
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 /*

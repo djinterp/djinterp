@@ -29,8 +29,8 @@
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_type
 #include "../../../../../inc/djinterp/c/sync/datomic.h"  // d_atomic_compare_exchange_weak_uint32
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
-                                                          // UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t,
+                                       // UINT32_MAX
 
 
 //==============================================================================

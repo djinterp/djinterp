@@ -71,7 +71,7 @@ XVI.  Master test suite
 #define DJINTERP_TESTS_C_DMACRO_TESTS_H 1
 
 // std
-#include "../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

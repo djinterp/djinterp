@@ -53,7 +53,7 @@
 #include "../../../../inc/djinterp/modules/parse/c/man/man.h"  // the renderer
 #include "../../../../inc/djinterp/tools/cli/c/cli_io.h"  // files
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, int32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, int32_t
 
 
 //==============================================================================

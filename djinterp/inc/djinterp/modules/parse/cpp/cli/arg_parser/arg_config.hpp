@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 #include "../../../c/cli/arg_parser/arg_config.h"  // dj_arg_config_format,
                                                    // dj_arg_config_item
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 namespace djinterp

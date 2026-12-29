@@ -166,9 +166,9 @@ TABLE OF CONTENTS
 #include "../memory/dmemory.h"  // d_memcpy
 #include "./type_info.h"        // dj_type_info16 (struct dj_kv_field::type)
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int8_t, int16_t, int32_t,
-                                                // int64_t, uint8_t, uint16_t,
-                                                // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int8_t, int16_t, int32_t,
+                                       // int64_t, uint8_t, uint16_t,
+                                       // uint32_t, uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

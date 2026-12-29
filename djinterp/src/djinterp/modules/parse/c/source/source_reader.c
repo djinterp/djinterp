@@ -24,8 +24,8 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // memcmp, strlen
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                             // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // uint8_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_decode
 

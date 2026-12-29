@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 #include "../../config/c/log/cfg_log.h"     // D_CFG_LOG_*
 #include "./log_options.h"                  // the djin, the settings
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64, uint64_t
 
 #if RE_STD_HAS_INT64
 

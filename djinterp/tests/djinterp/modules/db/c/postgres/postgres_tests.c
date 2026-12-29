@@ -94,7 +94,7 @@
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // under test
 #include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h" // libpq
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MAX
 
 
 //==============================================================================

@@ -124,7 +124,7 @@ TABLE OF CONTENTS
 #include "./arg_type.h"                      // dj_arg_type
 #include "../../../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

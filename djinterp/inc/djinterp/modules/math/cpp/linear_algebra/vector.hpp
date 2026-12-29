@@ -93,9 +93,9 @@ TABLE OF CONTENTS
                                        // default_tolerance
 #include "../number_traits.hpp"        // number_traits
 // re_std
-#include "../../../../../re_std/cpp/type_traits/enable_if.hpp"      // enable_if
+#include <re_std/cpp/type_traits/enable_if.hpp>      // enable_if
 // is_arithmetic
-#include "../../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
+#include <re_std/cpp/type_traits/is_arithmetic.hpp>
 // std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>                   // std::array

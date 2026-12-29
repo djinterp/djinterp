@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 #include "./dss.h"                     // D_DSS_NO_INDEX
 #include "../../c/text/text_intern.h"  // dj_text_intern
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

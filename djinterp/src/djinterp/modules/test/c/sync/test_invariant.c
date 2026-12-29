@@ -34,7 +34,7 @@
 #include "../../../../../../inc/djinterp/env/c/env_long_long.h"              // D_ENV_HAS_LONG_LONG
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"  // dj_test_thread
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, SIZE_MAX
 
 
 /**

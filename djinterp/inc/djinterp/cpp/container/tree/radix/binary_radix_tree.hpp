@@ -101,7 +101,7 @@ TABLE OF CONTENTS
 #include "./text_radix_tree.hpp"           // radix_storage_signals
 #include "../../container_failure.hpp"     // internal::container_fail
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

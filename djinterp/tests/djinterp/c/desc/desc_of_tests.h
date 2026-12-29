@@ -38,7 +38,7 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // the engine
 #include "../../../../inc/djinterp/c/desc/of/desc_of.h"  // the layout row
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

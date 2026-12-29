@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./desc_common.hpp"  // NS_DESC, whole_text
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int64_t
 
 
 NS_DJINTERP

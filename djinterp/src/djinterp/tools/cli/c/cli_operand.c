@@ -29,7 +29,7 @@
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // d_cli_report
 #include "./cli_internal.h"  // d_cli_internal_mode_kind
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

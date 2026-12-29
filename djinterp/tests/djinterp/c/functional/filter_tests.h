@@ -26,7 +26,7 @@
 #include "../../../../inc/djinterp/c/functional/filter.h"  // dj_filter_operation
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 
 
 // d_tests_filter_op_release

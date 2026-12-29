@@ -33,9 +33,9 @@
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // dj_git_index_entry
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint16_t,
-                                                             // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint16_t,
+                                       // uint32_t
 
 
 // D_INTERNAL_STAGE_SHIFT

@@ -29,7 +29,7 @@
 #include <string>     // std::string, std::to_string
 #include <vector>     // std::vector
 // re_std
-#include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

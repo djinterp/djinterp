@@ -64,7 +64,7 @@
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates), so both faces have it.
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uintN_t, intN_t
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/container/threadsafe_container.hpp>  // under test
 #endif

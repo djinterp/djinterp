@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include "../net_common.h"               // dj_net_connection, dj_net_endpoint
 #include "./tcp_options.h"               // dj_tcp_options, d_tcp_options_init
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // intptr_t
+#include <re_std/c/cstdint/dstdint.h>  // intptr_t
 
 
 D_EXTERN_C_BEGIN

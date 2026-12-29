@@ -35,7 +35,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_fd64, d_file_chmod, d_file_exists, d_dir_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_ops.h"  // D_INTERNAL_FILE_OPS_*
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 // apple
 #if ( (D_INTERNAL_FILE_OPS_COPY_NATIVE == 1) &&                                \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_FCOPYFILE)) )

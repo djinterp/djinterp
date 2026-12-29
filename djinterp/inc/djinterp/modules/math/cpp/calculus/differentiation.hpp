@@ -86,9 +86,9 @@ TABLE OF CONTENTS
 #include "./elementary.hpp"
 // re_std
 // index_sequence
-#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+#include <re_std/cpp/utility/integer_sequence.hpp>
 // make_index_sequence
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
+#include <re_std/cpp/utility/make_integer_sequence.hpp>
 
 NS_DJINTERP
 NS_MATH

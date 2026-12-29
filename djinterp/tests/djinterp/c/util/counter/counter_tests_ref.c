@@ -21,7 +21,7 @@
 #include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"   // dj_counter_mutex_ops
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // dj_counter_atomic_ops
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, UINT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, UINT64_MAX
 
 
 // D_INTERNAL_TESTS_UMAX

@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 #include "../../../c/option/option_env.h"           // dj_option_env
 #include "../../../c/option/option_env_registry.h"  // dj_option_env_registry
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if (D_INTERNAL_PARSE_SETTINGS == 1)
 

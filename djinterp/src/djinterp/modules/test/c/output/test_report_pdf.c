@@ -27,7 +27,7 @@
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_document.h"  // d_test_report_render_document
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_document_options.h"  // dj_test_report_document_options
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

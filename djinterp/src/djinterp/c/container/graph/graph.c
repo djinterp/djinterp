@@ -23,7 +23,7 @@
 #include "../../../../../inc/djinterp/c/container/container_codes.h"  // codes
 #include "./graph_internal.h"  // dj_graph, the slots and the cursors
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, SIZE_MAX
 
 
 D_STATIC_ASSERT(D_GRAPH_VERTEX_LIMIT == D_GRAPH_EDGE_LIMIT,

@@ -16,7 +16,7 @@
 // djinterp
 #include "./djin_tests_fixtures.h"  // the fixtures
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // D_TESTS_DJIN_FS

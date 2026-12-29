@@ -37,7 +37,7 @@
 #include "../../../../../inc/djinterp/modules/crypto/c/crypto.h"  // d_crypto_wipe
 #include "../../../../../inc/djinterp/modules/crypto/c/sha2.h"    // SHA-512
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint32_t
 
 
 D_STATIC_ASSERT( ((int64_t)-1 >> 1) == (int64_t)-1,

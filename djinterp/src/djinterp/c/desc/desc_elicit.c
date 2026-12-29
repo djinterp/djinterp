@@ -58,7 +58,7 @@
 #include "./desc_internal.h"  // dj_desc, dj_desc_frame,
                               // d_desc_internal_frame_read
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t, uint32_t
 
 
 //==============================================================================

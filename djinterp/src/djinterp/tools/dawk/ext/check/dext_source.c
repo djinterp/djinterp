@@ -26,7 +26,7 @@
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_c.h"  // d_ext_c_build
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // d_ext_cpp_build
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 /**

@@ -160,9 +160,9 @@ TABLE OF CONTENTS
 #include "../util/ostream/ostream.h"  // struct dj_ostream
 #include "./ostream_format.h"         // struct dj_ostream_grouping
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint16_t;
-                                                // RE_STD_HAS_INT64, int64_t,
-                                                // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t, uint16_t;
+                                       // RE_STD_HAS_INT64, int64_t,
+                                       // uint64_t
 
 
 D_EXTERN_C_BEGIN

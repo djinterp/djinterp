@@ -108,7 +108,7 @@ TABLE OF CONTENTS
 #include "./functional_common.h"  // bool, size_t, fn_producer
 #include "./reducer.h"            // bool, dj_reducer, dj_reducing_state
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // intmax_t
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t
 
 
 D_EXTERN_C_BEGIN

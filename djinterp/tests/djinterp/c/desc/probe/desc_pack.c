@@ -32,7 +32,7 @@
 #include "djinterp/c/desc/desc_en.h"       // English
 #include "djinterp/c/desc/desc_fr.h"       // French
 // re_std
-#include "re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 /**

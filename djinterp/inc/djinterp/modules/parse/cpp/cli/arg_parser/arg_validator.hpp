@@ -159,8 +159,8 @@ TABLE OF CONTENTS
 #include "../../../c/cli/arg_parser/arg_validator_extra.h"    // CLI11's extra validators
 #include "../../../c/cli/arg_parser/arg_validator_path.h"     // CLI11's path validators
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
-                                                             // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t,
+                                           // re_std::uint64_t
 // std, from C++11
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <initializer_list>  // std::initializer_list

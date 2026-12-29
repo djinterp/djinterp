@@ -18,7 +18,7 @@
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ns64
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint64_t,
   // INT64_MAX
 
 /**

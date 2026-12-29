@@ -164,7 +164,7 @@ TABLE OF CONTENTS
 #include "../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_NORM, D_CFG_TESTING
 #include "../../../env/env.h"  // D_ENV_* platform detection
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: 64-bit floor
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: 64-bit floor
 
 
 //==============================================================================

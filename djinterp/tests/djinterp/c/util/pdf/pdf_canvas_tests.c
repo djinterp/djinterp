@@ -27,7 +27,7 @@
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_init_string
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_canvas.h"  // the canvas
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // D_TESTS_CANVAS_CHECK

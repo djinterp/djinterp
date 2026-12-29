@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_FN
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t
 
 
 //   C linkage for everything below, so that C and C++ see one set of names.

@@ -135,7 +135,7 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"  // framework root
 #include "./cli_program.h"        // dj_cli_program
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // forward declarations

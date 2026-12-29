@@ -33,7 +33,7 @@
 #include "../../../../inc/djinterp/config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_STATS
 #include "../../../../inc/djinterp/config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_SOURCE_*
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // uintptr_t
 
 
 //==============================================================================

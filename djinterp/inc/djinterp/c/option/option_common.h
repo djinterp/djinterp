@@ -113,7 +113,7 @@ TABLE OF CONTENTS
 #include "../functional/functional_common.h"  // fn_binary_predicate
 #include "../functional/result.h"             // D_RESULT_DECLARE
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t, uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

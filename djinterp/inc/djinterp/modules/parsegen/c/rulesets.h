@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 #include "./grammar.h"            // the grammar the sets describe
 #include "./termset.h"            // dj_parsegen_termset, the sets themselves
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, int32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t, int32_t
 
 
 // dj_arena

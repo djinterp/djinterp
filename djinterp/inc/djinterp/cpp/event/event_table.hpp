@@ -156,7 +156,7 @@ TABLE OF CONTENTS
 #include "./event_handler.hpp"       // DHandlerId, verdict
 #include "../meta/type_utility.hpp"  // clean_t
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

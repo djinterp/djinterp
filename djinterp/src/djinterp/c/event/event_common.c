@@ -17,7 +17,7 @@
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 /*

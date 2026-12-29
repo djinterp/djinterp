@@ -34,7 +34,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_stat.h"  // D_INTERNAL_FILE_STAT_*
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t,
                                                      // uint32_t, uint64_t,
                                                      // INT32_MAX, UINT32_MAX
 // posix

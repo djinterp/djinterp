@@ -28,7 +28,7 @@
 #include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // D_COUNTER_U32
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 /*

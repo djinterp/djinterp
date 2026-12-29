@@ -18,7 +18,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 /**

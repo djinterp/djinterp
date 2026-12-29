@@ -49,7 +49,7 @@
 // sqlite
 #include <sqlite3.h>  // SQLITE_* result codes, sqlite3_exec for setup
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t
 
 
 //==============================================================================

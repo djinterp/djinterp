@@ -122,7 +122,7 @@ TABLE OF CONTENTS
 #include "../../meta/type_utility.hpp"  // clean_t
 #include "../../meta/type_traits.hpp"   // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std's index sequences
+#include <re_std/cpp/utility/make_integer_sequence.hpp>  // re_std's index sequences
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std

@@ -69,7 +69,7 @@
 #include "./clang_util.hpp"  // cx_to_string and the libclang helpers
 #include "./cpp_parser.hpp"  // the C++ parser it extends
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t
 
 
 NS_DJINTERP

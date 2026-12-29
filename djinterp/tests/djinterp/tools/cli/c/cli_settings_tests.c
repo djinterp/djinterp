@@ -41,7 +41,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 #include "./cli_tests_support.h"  // cases, checks
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 
 // D_TESTS_CLI_SETTINGS_ON

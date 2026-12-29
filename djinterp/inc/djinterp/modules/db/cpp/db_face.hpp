@@ -160,7 +160,7 @@ TABLE OF CONTENTS
 #include "../config/cpp/cfg_db_face.h"                      // D_CFG_DB_FACE_FORMAT_CHECK
 #include "../c/db_common.h"                                        // the vocabulary, the lists
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // INT64_MAX: the floor
+#include <re_std/cpp/cstdint/cstdint.hpp>  // INT64_MAX: the floor
 
 
 //==============================================================================

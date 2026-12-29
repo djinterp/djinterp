@@ -26,7 +26,7 @@
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_metrics.h"  // d_pdf_text_width, wrapping
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_init_string
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

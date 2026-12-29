@@ -23,7 +23,7 @@
 // djinterp
 #include "./lex_unicode_data.h"  // generated range tables, dj_lex_unicode_range
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // D_INTERNAL_COUNT

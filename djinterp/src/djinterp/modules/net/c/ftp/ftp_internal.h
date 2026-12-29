@@ -43,8 +43,8 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_buffer, dj_ftp_error
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t,
+                                       // uint64_t
 
 
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

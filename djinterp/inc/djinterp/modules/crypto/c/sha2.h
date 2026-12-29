@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"  // framework root
 #include "./crypto_common.h"      // D_CRYPTO_API, D_CRYPTO_SHA*_BYTES
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

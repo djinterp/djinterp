@@ -26,7 +26,7 @@
 #include "../../../../../inc/djinterp/c/event/event_common.h"  // dj_handler_id
 #include "../../../../../inc/djinterp/c/event/event_handler_common.h"  // dj_event_step
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MIN
 
 
 // D_TESTS_COUNTER_KEY_HIT

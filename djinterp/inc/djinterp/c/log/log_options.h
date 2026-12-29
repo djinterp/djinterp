@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include "../msg/msg_code.h"                // struct dj_msg_module
 #include "../option/option_env_registry.h"  // the djin
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64, uint32_t
 
 #if RE_STD_HAS_INT64
 

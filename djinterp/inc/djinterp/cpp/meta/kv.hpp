@@ -96,8 +96,8 @@ TABLE OF CONTENTS
     #include "./type_info_cpp.hpp"  // D_TYPE_*: type_info.h's C++ bits
 #endif
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
-                                                    // uint32_t, uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t,
+                                           // uint32_t, uint64_t
 
 
 NS_DJINTERP

@@ -26,7 +26,7 @@
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_size
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_backend.h"  // dj_pdf_capabilities
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // D_INTERNAL_PDF_HAS_SLOT

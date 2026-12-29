@@ -39,7 +39,7 @@
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, steps, kept storage
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // uintmax_t
 
 
 //==============================================================================

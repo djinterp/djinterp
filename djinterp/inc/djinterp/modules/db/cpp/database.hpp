@@ -179,9 +179,9 @@ TABLE OF CONTENTS
 #include "../../../cpp/meta/type_traits.hpp"  // is_detected, conjunction,
                                               // disjunction
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                       // int64_t, uint8_t,
-                                                       // uint16_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
+                                           // int64_t, uint8_t,
+                                           // uint16_t
 
 
 NS_DJINTERP

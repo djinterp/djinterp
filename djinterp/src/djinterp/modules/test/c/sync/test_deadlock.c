@@ -35,7 +35,7 @@
 #include "../../../../../../inc/djinterp/c/util/timer/timer.h"               // d_clock_ns
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"  // dj_test_thread
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, SIZE_MAX
 
 
 /**

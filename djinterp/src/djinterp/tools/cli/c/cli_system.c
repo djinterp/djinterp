@@ -47,7 +47,7 @@
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // dj_cli_stream
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 // platform
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)

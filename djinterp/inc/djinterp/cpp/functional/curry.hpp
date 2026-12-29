@@ -103,7 +103,7 @@ TABLE OF CONTENTS
                                     // Predicate
 #include "../meta/type_traits.hpp"  // is_invocable
 // re_std
-#include "../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::make_index_sequence
+#include <re_std/cpp/utility/make_integer_sequence.hpp>  // re_std::make_index_sequence
 
 
 NS_DJINTERP

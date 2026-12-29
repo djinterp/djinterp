@@ -54,7 +54,7 @@ TABLE OF CONTENTS
 #include "../../../../../cpp/djinterp.hpp"       // framework root
 #include "../../../config/c/cfg_test_counter.h"  // the knobs
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

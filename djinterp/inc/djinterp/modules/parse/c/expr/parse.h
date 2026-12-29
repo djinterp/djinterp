@@ -92,8 +92,8 @@ TABLE OF CONTENTS
 #include "./term.h"                    // dj_parse_expr_term
 #include "./parse_options.h"           // dj_parse_expr_options, the settings
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
-                                                      // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t,
+                                       // int32_t, uint32_t
 
 
 //==============================================================================

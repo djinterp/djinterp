@@ -21,7 +21,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // D_PDF_FONT_HELVETICA
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // the advance tables, per 1000 em, indexed by byte (WinAnsi)

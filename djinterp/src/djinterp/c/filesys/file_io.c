@@ -41,7 +41,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_temp.h"    // d_internal_file_temp_create
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_INTERNAL_FILE_READ_*, _WRITE_*
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, SIZE_MAX
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)

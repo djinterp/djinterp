@@ -28,8 +28,8 @@
 // djinterp
 #include "../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"  // encoding
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
-                                                       // uint16_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint8_t,
+                                       // uint16_t, uint32_t
 
 
 //==============================================================================

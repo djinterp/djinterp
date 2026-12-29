@@ -40,7 +40,7 @@
 // djinterp
 #include "./dnode.h"  // dj_node_tree
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // dj_git_history

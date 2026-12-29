@@ -127,7 +127,7 @@ TABLE OF CONTENTS
 #include "../../parse/cpp/primitives.hpp"          // satisfy, eof
 #include "../../parse/cpp/parser/combinators.hpp"  // or_, many, sep_by1
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t
 
 
 // the interpreter's namespace, djinterp::interp, is the root's

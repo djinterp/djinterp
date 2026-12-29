@@ -103,11 +103,11 @@ TABLE OF CONTENTS
 #include "./vector.hpp"            // vector
 // re_std
 // is_floating_point
-#include "../../../../../re_std/cpp/type_traits/is_floating_point.hpp"
+#include <re_std/cpp/type_traits/is_floating_point.hpp>
 // index_sequence
-#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+#include <re_std/cpp/utility/integer_sequence.hpp>
 // make_index_sequence
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
+#include <re_std/cpp/utility/make_integer_sequence.hpp>
 // std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>               // std::array

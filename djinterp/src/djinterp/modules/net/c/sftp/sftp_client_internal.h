@@ -39,8 +39,8 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // dj_sftp_client
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // dj_sftp_packet
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // uint64_t
 
 
 // linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

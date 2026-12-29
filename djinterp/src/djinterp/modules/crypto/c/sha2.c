@@ -24,7 +24,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/crypto/c/crypto.h"  // d_crypto_wipe
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 /*

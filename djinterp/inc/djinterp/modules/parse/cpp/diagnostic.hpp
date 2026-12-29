@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 #include "../c/diagnostic.h"          // the C facility this layer faces
 #include "./substrate.hpp"            // NS_PARSE, without parse.hpp
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                       // uint32_t, uint16_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t,
+                                           // uint32_t, uint16_t
 
 
 NS_DJINTERP

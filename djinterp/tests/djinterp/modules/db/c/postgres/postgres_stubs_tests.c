@@ -29,7 +29,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // under test
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 //==============================================================================

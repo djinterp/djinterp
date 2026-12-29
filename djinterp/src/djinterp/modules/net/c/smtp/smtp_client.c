@@ -34,7 +34,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // TLS sessions
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // connecting
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 
 // D_INTERNAL_SMTP_CHUNK

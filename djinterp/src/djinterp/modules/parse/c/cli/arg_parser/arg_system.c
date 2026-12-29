@@ -36,9 +36,9 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // d_arg_terminal_width
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t,
-                                                                // uint32_t,
-                                                                // uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t,
+                                       // uint32_t,
+                                       // uintmax_t
 // platform
 #if (D_ENV_ARG_PARSER_STAT != D_ENV_ARG_PARSER_STAT_NONE)
     #include <sys/types.h>  // the types stat reports in

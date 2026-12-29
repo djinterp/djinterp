@@ -25,7 +25,7 @@
 #include <stddef.h>  // NULL, size_t
 #include <string.h>  // memcmp, memcpy, memmove, strlen, strstr
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

@@ -41,7 +41,7 @@
 #include "../../../../inc/djinterp/tools/cli/c/cli_program.h"     // reports,
                                                                   // output
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (RE_STD_HAS_INT64) )
 

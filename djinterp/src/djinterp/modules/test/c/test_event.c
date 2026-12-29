@@ -19,7 +19,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_common.h"  // d_test_status_or_error
 #include "../../../../../inc/djinterp/modules/test/c/test_event_names.h"  // D_TEST_EVENT_NAMES
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

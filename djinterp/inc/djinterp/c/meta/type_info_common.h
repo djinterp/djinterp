@@ -365,9 +365,9 @@ TABLE OF CONTENTS
 #include "../../env/env.h"  // d_env_print_compiler_info
 #include "../djinterp.h"    // framework root
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t,
-                                                // uint64_t, UINT32_MAX,
-                                                // UINT64_MAX, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t, uint32_t,
+                                       // uint64_t, UINT32_MAX,
+                                       // UINT64_MAX, SIZE_MAX
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

@@ -96,7 +96,7 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"          // framework root
 #include "../config/c/cfg_test_object.h"  // D_CFG_TEST_*
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, RE_STD_HAS_INT64
 
 
 //==============================================================================

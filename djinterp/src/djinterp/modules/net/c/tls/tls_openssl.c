@@ -40,9 +40,9 @@
 #include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h"  // D_ENV_TLS_*
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // dj_tls_engine
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
-                                                             // uint16_t,
-                                                             // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t,
+                                       // uint16_t,
+                                       // uint32_t
 
 #if ( (D_INTERNAL_TLS_OPENSSL == 1) &&                                         \
       (D_ENV_SSL_TRUST_STORE == D_ENV_SSL_TRUST_WINDOWS) )

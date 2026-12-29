@@ -35,8 +35,8 @@
 // djinterp
 #include "../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // tested
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                       // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t,
+                                       // SIZE_MAX
 
 
 static int dj_internal_event_checks   = 0;

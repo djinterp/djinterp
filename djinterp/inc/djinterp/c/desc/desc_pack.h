@@ -96,7 +96,7 @@ TABLE OF CONTENTS
 #include "./desc_lexicon.h"  // lexicons
 #include "./desc_style.h"    // styles
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 D_EXTERN_C_BEGIN

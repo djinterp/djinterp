@@ -16,7 +16,7 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_rgb.h"  // corresponding header
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 #ifndef D_COLOR_HEADER_ONLY
 

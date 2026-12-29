@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 #include "./desc_object.hpp"      // DObject
 #include "./desc_language.hpp"    // DLanguage
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint64_t
 
 
 NS_DJINTERP

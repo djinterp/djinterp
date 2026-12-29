@@ -21,7 +21,7 @@
 // std
 #include <stddef.h>  // size_t, NULL
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // UINT32_MAX
 
 
 /*

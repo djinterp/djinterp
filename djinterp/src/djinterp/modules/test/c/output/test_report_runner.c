@@ -40,7 +40,7 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_color_on
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite_options.h"  // dj_test_suite_options
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

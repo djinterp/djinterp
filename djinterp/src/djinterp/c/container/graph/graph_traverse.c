@@ -25,7 +25,7 @@
 #include "../../../../../inc/djinterp/c/container/graph/graph.h"  // dj_graph
 #include "./graph_internal.h"  // the slots, the cursors
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

@@ -59,7 +59,7 @@
 // unit under test
 #include "../../../../../../../inc/djinterp/modules/math/c/real/trigonometric/tangent.h"
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 // tests
 #include "../../math_tests_random.h"  // d_tests_seed, d_tests_below ...
 

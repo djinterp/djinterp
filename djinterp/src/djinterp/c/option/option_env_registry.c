@@ -29,7 +29,7 @@
 #include "../../../../inc/djinterp/c/option/option_common.h"  // d_option_fail
 #include "../../../../inc/djinterp/c/option/option_env.h"     // the frames
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t
 
 #if RE_STD_HAS_INT64
 

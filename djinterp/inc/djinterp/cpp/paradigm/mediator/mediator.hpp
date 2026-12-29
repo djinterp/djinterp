@@ -133,8 +133,8 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"          // framework root
 #include "../../meta/type_traits.hpp"  // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the event bus
-                                               // payload
+#include <re_std/cpp/any/any.hpp>  // re_std::any, the event bus
+                                   // payload
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std

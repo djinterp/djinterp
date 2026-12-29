@@ -130,8 +130,8 @@
 #include "./cassandra.hpp"               // DCassandraConnection; through it,
                                          // DRow, DValue
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                          // int64_t, uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
+                                           // int64_t, uint8_t
 
 
 NS_DJINTERP

@@ -25,7 +25,7 @@
                                                            // dj_mem_size
 #include "../../../../inc/djinterp/c/memory/mem_source.h"  // d_mem_source_allocate
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uintptr_t
 
 // the abstract machine's, only when a build opts in (pool.h, section 9)
 #if (D_INTERNAL_POOL_MACHINE == 1)

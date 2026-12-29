@@ -110,7 +110,7 @@ TABLE OF CONTENTS
 #include "./grammar.h"                 // the grammars read and written
 #include "./stage.h"                   // dj_parsegen_pass_ops
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, int32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, int32_t
 
 // 64-bit floor (the owner's ruling of 2026.10.03 on round 3's question 1, (a))
 #if defined(INT64_MAX)

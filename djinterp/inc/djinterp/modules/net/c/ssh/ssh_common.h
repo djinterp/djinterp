@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 #include "../../config/c/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_*
 #include "../net_common.h"               // dj_net_error
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // uintptr_t
 
 
 D_EXTERN_C_BEGIN

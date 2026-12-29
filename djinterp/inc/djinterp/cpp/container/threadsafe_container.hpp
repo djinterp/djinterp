@@ -112,7 +112,7 @@ TABLE OF CONTENTS
 #include "./traits/threadsafe_container_traits.hpp"  // is_locked_container
 #include "./traits/container_traits.hpp"             // container traits
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

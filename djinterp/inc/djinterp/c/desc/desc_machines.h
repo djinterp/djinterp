@@ -129,7 +129,7 @@ TABLE OF CONTENTS
 #include "../util/ostream/ostream.h"           // struct dj_ostream
 #include "../../config/c/desc/cfg_desc.h"      // D_CFG_DESC_*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

@@ -91,7 +91,7 @@ TABLE OF CONTENTS
                                                       // for this header's users
 #include "../../../../env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL_*
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

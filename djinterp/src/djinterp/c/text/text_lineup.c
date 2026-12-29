@@ -29,7 +29,7 @@
 #include "../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
 #include "../../../../inc/djinterp/c/container/container_codes.h"  // d_container_ok
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 #include "./database.hpp"             // vendor_traits, DConnection,
                                       // DConnectionConfig
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t
 
 
 // forward declarations

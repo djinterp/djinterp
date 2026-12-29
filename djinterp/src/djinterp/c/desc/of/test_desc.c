@@ -22,7 +22,7 @@
 #include <stdio.h>   // stderr, stdout
 #include <string.h>  // strcmp
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if D_INTERNAL_DESC_OF_TEST
 

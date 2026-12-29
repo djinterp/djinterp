@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 #include "./document_printer.h"  // dj_doc_print_options, dj_doc_print_policy
 #include "./document_writer.h"   // dj_doc_writer, dj_doc_cursor
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

@@ -31,9 +31,9 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // identifier sets
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                             // uint16_t,
-                                                             // UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // uint16_t,
+                                       // UINT32_MAX
 
 
 //==============================================================================

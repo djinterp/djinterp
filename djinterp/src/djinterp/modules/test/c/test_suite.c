@@ -67,7 +67,7 @@
 #include "../../../../../inc/djinterp/c/util/document/document_format.h"  // dj_doc_format
 #include "../../../../../inc/djinterp/modules/test/c/test_suite_options.h"  // dj_test_suite_options
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 #if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )
     // djinterp
     #include "../../../../../inc/djinterp/c/option/option_common.h"  // d_option_fail

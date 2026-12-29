@@ -29,8 +29,9 @@
 # repositories with: a library of their own, tested alone, over every file
 # of git's and every repository under the tree, with random changes to the
 # files - and, where git and a shell are found, against git.
-#   Every unit reaches its headers by a path relative to itself, so no target
-# here has an include directory at all.
+#   Every unit reaches djinterp's headers by a path relative to itself; the
+# one include directory a target here has, inc, is for re_std's, which are
+# included by name.
 #   NOT BUILT HERE: dawk itself, the interpreter (main.c, dinterp.c and the
 # units only it uses). It is not the checker's, and dinterp.c opens a pipe
 # with POSIX's popen.
@@ -123,6 +124,8 @@ function(djinterp_dawk_flags _target)
         C_STANDARD          11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS        OFF)
+    target_include_directories(${_target} PRIVATE
+        "${DJINTERP_DAWK_ROOT}/inc")
 
     if(MSVC)
         target_compile_options(${_target} PRIVATE /utf-8)

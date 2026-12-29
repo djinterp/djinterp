@@ -62,7 +62,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 #include "./cli_tests_support.h"  // words, printing, values, the environment
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uintptr_t
 
 // platform
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)

@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 #include "../../config/c/event/cfg_event_common.h"  // the knobs, resolved
 #include "../util/dhash.h"                          // d_hash_*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t, uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

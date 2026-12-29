@@ -169,7 +169,7 @@ TABLE OF CONTENTS
 #include "./arg_type.h"                         // dj_arg_type
 #include "./arg_validator.h"                    // dj_arg_validator
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

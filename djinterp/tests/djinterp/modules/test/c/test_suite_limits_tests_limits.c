@@ -22,7 +22,7 @@
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // uintptr_t
 #if !defined(_WIN32)
     // posix, for the watchdog's case, which meets it in a child process
     #include <errno.h>     // errno, EINTR

@@ -273,8 +273,8 @@ TABLE OF CONTENTS
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // dj_arg_validator
 #include "../../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
-                                                                // uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t,
+                                       // uintmax_t
 
 
 // linkage: declared inside the C linkage block so that a C++ test unit

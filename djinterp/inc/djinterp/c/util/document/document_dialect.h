@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 #include "./markdown_document_renderer.h"  // dj_doc_markdown_renderer
 #include "./markup_document_renderer.h"    // dj_doc_markup_renderer
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

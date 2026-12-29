@@ -140,7 +140,7 @@
 // d_math_self_test
 #include "../../../../../../../inc/djinterp/modules/math/c/real/self_test.h"
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 // tests
 #include "../../math_tests_exp_refs.h"   // g_ref_exp_d_random ... _edges
 #include "../../math_tests_exp2_refs.h"  // g_ref_exp2_d_random ... _edges

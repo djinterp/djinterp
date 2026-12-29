@@ -24,7 +24,7 @@
 #include "../../../../../inc/djinterp/c/util/dvalue.h"  // the tagged value
 #include "./djin_tests.h"                               // the suite's tests
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint32_t
 
 
 // D_TESTS_DJIN_CALL_TEXT

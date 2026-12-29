@@ -30,7 +30,7 @@
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_POSIX
 #include "../../../../../inc/djinterp/config/cfg_common.h"   // D_CFG_IS_ON
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 // platform
 #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) ||                                  \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )

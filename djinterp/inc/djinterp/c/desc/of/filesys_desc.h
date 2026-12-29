@@ -78,8 +78,8 @@ TABLE OF CONTENTS
 #include "./desc_of.h"                     // the layout row, the knobs
 #include "../../filesys/file_common.h"     // the status, entry and notice
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
-                                                   // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t,
+                                       // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include "../../sync/datomic.h"            // dj_atomic_uint8 to _uint64
 #include "./counter.h"                     // the counters, the masters
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int8_t to uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int8_t to uint64_t
 
 
 D_EXTERN_C_BEGIN

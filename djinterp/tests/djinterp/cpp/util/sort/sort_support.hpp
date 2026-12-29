@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t
 
 
 NS_DJINTERP

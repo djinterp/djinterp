@@ -163,7 +163,7 @@ TABLE OF CONTENTS
 #include "../memory/dmemory.h"                       // unused by filesys
 #include "../../config/c/filesys/cfg_file_common.h"  // knobs, D_INTERNAL_FILE_*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint8_t,
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t, uint8_t,
                                               // uint32_t, uint64_t
 
 

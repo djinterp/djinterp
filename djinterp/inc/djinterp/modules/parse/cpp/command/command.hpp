@@ -42,8 +42,8 @@
 #include "../../../../cpp/djinterp.hpp"   // framework root
 #include "../parsers/c/preprocessor.hpp"  // the preprocessor the commands share
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                          // uint64_t, uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t,
+                                           // uint64_t, uint8_t
 
 
 NS_DJINTERP

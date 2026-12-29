@@ -100,7 +100,7 @@
 #include "../../../../../../inc/djinterp/modules/parsegen/c/lower.h"  // lower
 #include "../../../../../../inc/djinterp/modules/parsegen/c/lr.h"     // tables
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 // the program, which needs parsegen's grammar heap
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)

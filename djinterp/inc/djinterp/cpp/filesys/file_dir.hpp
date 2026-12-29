@@ -98,7 +98,7 @@ TABLE OF CONTENTS
                                        // d_dir_create, d_dir_remove
 #include "../../env/env.h"             // D_ENV_LANG_*
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint8_t, uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint8_t, uint32_t
 
 
 NS_DJINTERP

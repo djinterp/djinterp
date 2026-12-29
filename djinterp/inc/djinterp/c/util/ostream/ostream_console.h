@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 #include "./ostream.h"       // struct dj_ostream
 #include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_CONSOLE_*
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

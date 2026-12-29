@@ -31,7 +31,7 @@
 #include "../../../../../inc/djinterp/modules/parsegen/c/termset.h"   // terminal sets
 #include "../../../../../inc/djinterp/c/util/dhash.h"                 // D_HASH_FNV1A64_BASIS
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint8_t,
                                                      // uint16_t, uint32_t
 
 // dj_tests_parsegen_c_scratch

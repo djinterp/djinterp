@@ -17,7 +17,6 @@ djinterp's config is read first (L2)."""
 import os, re, sys
 
 ROOT = sys.argv[2] if sys.argv[1] == '--reword' else sys.argv[1]
-TARGET = 'inc/re_std/c/cstdint/dstdint.h'
 OPEN = re.compile(r'^\s*#\s*(if|ifdef|ifndef)\b')
 CLOSE = re.compile(r'^\s*#\s*endif\b')
 INC = re.compile(r'^\s*#\s*include\b')
@@ -150,10 +149,9 @@ def process(path):
         j += 1
     note = []
     if not any('re_std/c/cstdint/dstdint.h' in L[i] for i in incs):
-        rel = os.path.relpath(os.path.join(ROOT, TARGET),
-                              os.path.dirname(full))
         added = ['// re_std',
-                 '#include "%s"  // INT64_MAX: this header\'s floor' % rel]
+                 '#include <re_std/c/cstdint/dstdint.h>'
+                 '  // INT64_MAX: this header\'s floor']
         note.append('dstdint.h added')
     else:
         added = []

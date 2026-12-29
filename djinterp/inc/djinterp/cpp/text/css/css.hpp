@@ -133,7 +133,7 @@ TABLE OF CONTENTS
 #include "../../util/color/color.hpp"  // native color models + color_cast
 #include "../font.hpp"                 // native font (font-* properties)
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 //==============================================================================

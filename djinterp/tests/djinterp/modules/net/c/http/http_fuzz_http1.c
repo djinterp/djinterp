@@ -21,7 +21,7 @@
 #include <stddef.h>  // size_t
 #include <stdlib.h>  // abort
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 
 // dj_fuzz_http1_setup

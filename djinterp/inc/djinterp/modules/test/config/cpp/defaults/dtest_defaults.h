@@ -35,7 +35,7 @@
 // djinterp
 #include "../../../../../c/djinterp.h"  // framework root
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 
 // the 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

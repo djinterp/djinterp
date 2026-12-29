@@ -100,7 +100,7 @@ TABLE OF CONTENTS
 #include "../../../env/c/env_vendor_attributes.h"  // D_EXPORT, D_IMPORT
 #include "../config/c/cfg_crypto.h"                // D_CFG_CRYPTO_BACKEND_*
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

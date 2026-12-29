@@ -21,7 +21,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/document/document_format.h"  // D_DOC_FORMAT_XML
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

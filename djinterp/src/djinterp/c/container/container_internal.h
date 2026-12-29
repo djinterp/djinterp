@@ -25,7 +25,7 @@
 #include "../../../../inc/djinterp/c/djinterp.h"        // framework root
 #include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uintptr_t, SIZE_MAX
 
 
 // D_INTERNAL_CONTAINER_NOT_OWN

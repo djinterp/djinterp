@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #include "./reducer.h"            // fn_zipper
 #include "./transducer.h"         // dj_transducer_stage
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

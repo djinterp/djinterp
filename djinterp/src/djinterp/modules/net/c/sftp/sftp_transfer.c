@@ -29,8 +29,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // codec
 #include "./sftp_client_internal.h"  // shared helpers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // uint64_t
 
 
 //==============================================================================

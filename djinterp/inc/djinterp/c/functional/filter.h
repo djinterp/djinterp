@@ -268,7 +268,7 @@ TABLE OF CONTENTS
 #include "../dio.h"             // d_sscanf_s (the source's)
 #include "./functional.h"       // D_FUNCTIONAL_MAP, D_FUNCTIONAL_FOLD_LEFT
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width types, for users
 
 
 D_EXTERN_C_BEGIN

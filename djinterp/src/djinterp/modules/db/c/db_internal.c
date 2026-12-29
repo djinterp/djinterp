@@ -33,7 +33,7 @@
 #include <stdlib.h>  // malloc, realloc, free, strtod
 #include <string.h>  // memcpy, memmove, strchr, strcmp, strlen, strstr
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, *_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, *_MAX
 // djinterp
 #include "../../../../../inc/djinterp/c/text/float_text.h"  // d_float_text_point
 

@@ -40,8 +40,8 @@
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, comparisons
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
-                                                                // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t,
+                                       // uint32_t
 
 
 //==============================================================================

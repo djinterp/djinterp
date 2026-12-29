@@ -33,7 +33,7 @@
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"  // dj_pdf_backend
 #include "../../../../../inc/djinterp/config/c/util/pdf/cfg_pdf.h"  // D_INTERNAL_PDF_COMPRESS
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint8_t
 
 
 /*

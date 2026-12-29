@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 #include "../../sync/lock_guard.hpp"   // the scoped read, write and try locks
 #include "./counter.hpp"               // DCounter
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

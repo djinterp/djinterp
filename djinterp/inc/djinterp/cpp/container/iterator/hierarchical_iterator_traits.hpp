@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 #include "../traits/container_traits.hpp"               // D_TYPE_TRAIT_DETECTED
 #include "../traits/hierarchical_container_traits.hpp"  // the hierarchy trait
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 NS_DJINTERP

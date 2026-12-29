@@ -108,7 +108,7 @@ TABLE OF CONTENTS
 #include "../env/env_dynload.h"                    // D_ENV_DYNLOAD_*
 #include "../config/c/cfg_dynload.h"               // D_CFG_DYNLOAD_*
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

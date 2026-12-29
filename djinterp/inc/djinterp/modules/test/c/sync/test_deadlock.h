@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 #include "../../../../c/sync/dmutex.h"   // dj_mutex_t
 #include "./test_thread.h"               // dj_test_thread
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 D_EXTERN_C_BEGIN

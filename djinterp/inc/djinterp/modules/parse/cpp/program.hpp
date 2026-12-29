@@ -81,9 +81,9 @@ TABLE OF CONTENTS
 #include "./pool.hpp"                 // parse::pool
 #include "../c/program.h"             // the C IR this layer faces
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                       // int32_t, uint16_t,
-                                                       // uint32_t, ...
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t,
+                                           // int32_t, uint16_t,
+                                           // uint32_t, ...
 
 
 NS_DJINTERP

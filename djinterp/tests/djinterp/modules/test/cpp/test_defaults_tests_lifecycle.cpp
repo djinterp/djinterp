@@ -33,7 +33,7 @@
 #include "djinterp/c/filesys/file_dir.h"   // d_dir_remove_all
 #include "djinterp/c/filesys/file_stat.h"  // d_dir_exists
 // re_std
-#include "re_std/c/cstdint/dstdint.h"  // uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // uintptr_t
 // valgrind
 #if defined(__has_include)
     #if __has_include(<valgrind/memcheck.h>)

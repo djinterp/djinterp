@@ -58,7 +58,7 @@
 #include "../../cpp/functional/maybe.hpp"  // DMaybe<T>, just, nothing<T>
 #include "./types.hpp"                     // DScalar
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

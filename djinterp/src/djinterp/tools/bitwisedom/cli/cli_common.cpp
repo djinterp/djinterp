@@ -59,10 +59,10 @@
 #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // the registry
 #include "../../../../../inc/djinterp/config/tools/bitwisedom/cfg_bitwisedom.h"  // the knobs
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int32_t,
-                                                              // uint32_t,
-                                                              // INT64_MAX,
-                                                              // INT64_MIN
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int32_t,
+                                           // uint32_t,
+                                           // INT64_MAX,
+                                           // INT64_MIN
 
 
 namespace bitwisedom

@@ -148,7 +148,7 @@ TABLE OF CONTENTS
 #include "../sink_common.h"  // dj_pack_sink, dj_pack_text/bytes
 #include "./compress_options.h"  // dj_compress_options, dj_compress_knob
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t
 
 
 //   cfg_qualifiers.h lets a project take ownership of the D_EXTERN_C family by

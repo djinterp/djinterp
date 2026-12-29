@@ -28,7 +28,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // TLS sessions
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // the policy enumeration mirrors its configuration sentinels, which is what

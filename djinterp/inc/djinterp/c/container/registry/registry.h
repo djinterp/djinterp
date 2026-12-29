@@ -215,7 +215,7 @@ TABLE OF CONTENTS
 #include "../container.h"          // dj_container_batch
 #include "../container_codes.h"    // dj_container_status_t
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 
 D_EXTERN_C_BEGIN

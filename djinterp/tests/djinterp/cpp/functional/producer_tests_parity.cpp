@@ -24,7 +24,7 @@
 #include "./producer_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/producer.h"  // the C kernel
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, INTMAX_*
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t, INTMAX_*
 
 
 NS_DJINTERP

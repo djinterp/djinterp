@@ -21,7 +21,7 @@
 #include "../../../../../inc/djinterp/modules/crypto/c/ed25519.h"  // checks
 #include "./crypto_internal.h"                                     // providers
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 D_STATIC_ASSERT(sizeof(struct dj_crypto_sha512) <= D_CRYPTO_HASH_STATE_BYTES,

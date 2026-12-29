@@ -28,9 +28,9 @@
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint32_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint32_t,
+                                       // uint64_t
 
 
 // D_INTERNAL_NET_DIGEST_LENGTH_AT

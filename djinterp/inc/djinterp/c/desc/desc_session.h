@@ -127,7 +127,7 @@ TABLE OF CONTENTS
 #include "./desc_style.h"       // styles, evidence
 #include "./desc_facts.h"       // fn_desc_put
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint16_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

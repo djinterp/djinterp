@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 #include "../../../config/c/container/table/cfg_table.h"  // D_CFG_TABLE_*,
                                                           // the extent type
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t,
-                                                   // UINT32_MAX, UINT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t,
+                                       // UINT32_MAX, UINT64_MAX
 
 
 //==============================================================================

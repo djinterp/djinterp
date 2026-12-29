@@ -32,7 +32,7 @@
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // the set
 #include "../../../../inc/djinterp/c/meta/type_info.h"            // D_TYPE_*
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 // D_TESTS_OPTION_SET_CHECK

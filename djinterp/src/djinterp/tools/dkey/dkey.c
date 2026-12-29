@@ -81,7 +81,7 @@
 #include "../../../../inc/djinterp/modules/dynload/c/dynload_sig.h"      // signatures
 #include "../../../../inc/djinterp/modules/dynload/env/env_dynload.h"    // the platform
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if defined(_WIN32)
     // windows

@@ -97,8 +97,8 @@ TABLE OF CONTENTS
                                       // NS_PARSE
 #include "../c/machine.h"             // the C substrate this layer faces
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                       // uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t,
+                                           // uint32_t
 
 
 NS_DJINTERP

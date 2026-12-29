@@ -23,7 +23,7 @@
 #include "../../../../../inc/djinterp/c/util/color/color_convert.h"  // tested
 #include "../../../../../inc/djinterp/c/util/color/color_rgb.h"      // tested
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 
 // D_INTERNAL_TESTS_COLOR_STEPS

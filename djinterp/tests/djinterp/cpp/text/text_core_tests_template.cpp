@@ -33,7 +33,7 @@
 #include "../../../../inc/djinterp/cpp/text/text_pattern.hpp"  // DTextPattern
 #include "../../../../inc/djinterp/cpp/text/text_template.hpp"  // DTextTemplate
 // re_std
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

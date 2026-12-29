@@ -123,7 +123,7 @@ TABLE OF CONTENTS
 #include "../../crypto/c/crypto.h"         // dj_crypto
 #include "./dynload_module.h"              // D_DYNLOAD_API, _MAX sizes
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

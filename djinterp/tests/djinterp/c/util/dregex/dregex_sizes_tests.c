@@ -24,7 +24,7 @@
 // djinterp
 #include "../../../../../src/djinterp/c/util/dregex.c"  // the engine, whole
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 // dj_internal_suite

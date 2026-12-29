@@ -36,7 +36,7 @@
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_temp.h"  // D_INTERNAL_FILE_TEMP_*
 #include "../../../../inc/djinterp/c/util/dhash.h"           // d_hash_splitmix64_next
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, uintptr_t,
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t, uintptr_t,
                                                      // UINT64_C
 
 // the large-file interface this source needs (file_common.h, 6.4.1)

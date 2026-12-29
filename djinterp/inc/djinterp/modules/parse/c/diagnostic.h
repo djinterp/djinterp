@@ -152,8 +152,8 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"    // framework root
 #include "../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_DIAG_* knobs
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t,
-                                                   // uint16_t, int32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint8_t,
+                                       // uint16_t, int32_t
 
 
 //==============================================================================

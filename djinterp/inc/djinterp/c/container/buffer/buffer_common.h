@@ -132,7 +132,7 @@ TABLE OF CONTENTS
                                       // dj_container_batch
 #include "../container_codes.h"       // dj_container_status_t
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 
 D_EXTERN_C_BEGIN

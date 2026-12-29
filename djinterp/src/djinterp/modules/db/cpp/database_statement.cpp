@@ -33,9 +33,9 @@
 #include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // value_to_string
 #include "../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, the guard
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                              // int64_t,
-                                                              // uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int32_t,
+                                           // int64_t,
+                                           // uint8_t
 
 
 NS_DJINTERP

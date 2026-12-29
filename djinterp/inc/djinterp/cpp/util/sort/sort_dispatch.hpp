@@ -110,7 +110,7 @@ TABLE OF CONTENTS
 // std
 #include <type_traits>  // std::is_base_of, std::enable_if
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 NS_DJINTERP
 

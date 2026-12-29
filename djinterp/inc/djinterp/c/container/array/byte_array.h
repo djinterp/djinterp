@@ -100,7 +100,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "../../dmacro.h"    // D_VARG_COUNT, D_EVAL, D_UNPACK
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 // endian-aware byte extraction macros
 #if D_ENV_ARCH_IS_BIG_ENDIAN

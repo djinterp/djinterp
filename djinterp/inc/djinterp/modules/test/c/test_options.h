@@ -176,7 +176,7 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"                    // framework root
 #include "./test_cvar.h"                            // registry and its keys
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t
 
 
 // forward declarations

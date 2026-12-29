@@ -28,7 +28,7 @@
 #include "../../../inc/djinterp/c/string_fn.h"       // d_str* primitives
 #include "../../../inc/djinterp/c/dio.h"             // d_vformat_length
 // re_std
-#include "../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uintptr_t
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX, uintptr_t
 
 
 // internal helpers

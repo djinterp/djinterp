@@ -24,7 +24,7 @@
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // dj_mutex_t
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_ref
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 //==============================================================================

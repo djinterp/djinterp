@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>                                  // bool
 #include <stddef.h>                                   // size_t
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 #ifdef __cplusplus
 extern "C"

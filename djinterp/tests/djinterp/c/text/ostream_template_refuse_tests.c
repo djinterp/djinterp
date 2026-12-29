@@ -32,7 +32,7 @@
 #include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_NORM
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 #if (D_CFG_NORM(D_CFG_OSTREAM_TEMPLATE_UTF8) !=                                \
      D_CFG_OSTREAM_TEMPLATE_UTF8_REFUSE)

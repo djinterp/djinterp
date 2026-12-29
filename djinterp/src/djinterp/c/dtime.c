@@ -28,7 +28,7 @@
 #include "../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 #include "../../../inc/djinterp/c/string_fn.h"       // d_strncasecmp
 // re_std
-#include "../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 // platform
 #if defined(D_TIME_PLATFORM_WINDOWS)
     #ifndef WIN32_LEAN_AND_MEAN

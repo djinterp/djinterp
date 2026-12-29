@@ -26,8 +26,8 @@
 // djinterp
 #include "./event_table_internal.h"  // the dispatch bracket and its markers
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                       // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t,
+                                       // SIZE_MAX
 
 
 // D_INTERNAL_EVENT_TABLE_MAX_ENTRIES

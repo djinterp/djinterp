@@ -88,8 +88,8 @@ TABLE OF CONTENTS
 #include "./math_common.hpp"                     // NS_MATH
 // re_std
 // is_arithmetic
-#include "../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
-#include "../../../../re_std/cpp/type_traits/is_integral.hpp"    // is_integral
+#include <re_std/cpp/type_traits/is_arithmetic.hpp>
+#include <re_std/cpp/type_traits/is_integral.hpp>    // is_integral
 // std, by level (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <type_traits>            // std::decay, std::is_constant_evaluated

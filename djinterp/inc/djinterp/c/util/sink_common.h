@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"  // framework root
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width types, for users
 
 #if !defined(D_EXTERN_C_BEGIN)
     #error "sink_common.h needs D_EXTERN_C_BEGIN; \

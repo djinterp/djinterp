@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 #include "./desc_fr_grammar.hpp"       // fr::*, French's constructions
 #include "../../c/desc/desc_fr.h"      // French, in C
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int64_t
 
 #if D_CFG_DESC_FRENCH
 

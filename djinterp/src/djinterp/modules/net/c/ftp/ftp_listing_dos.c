@@ -24,10 +24,10 @@
 #include "./ftp_internal.h"                                     // text helpers
 #include "./ftp_listing_internal.h"  // listing helpers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint16_t,
-                                                             // uint64_t,
-                                                             // UINT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint16_t,
+                                       // uint64_t,
+                                       // UINT64_MAX
 
 
 //==============================================================================

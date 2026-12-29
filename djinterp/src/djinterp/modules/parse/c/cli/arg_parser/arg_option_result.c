@@ -26,8 +26,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // d_arg_validator_describe
 #include "./arg_internal.h"  // spans, lists, failures, watches, numbers
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
-                                                                // uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t,
+                                       // uintmax_t
 
 
 //==============================================================================

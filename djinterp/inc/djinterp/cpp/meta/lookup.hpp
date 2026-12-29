@@ -95,9 +95,9 @@ TABLE OF CONTENTS
 #endif
 #include "./kv.hpp"  // is_kv_addressable, is_kv_scalar, kv_void_t
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
-                                                    // uint16_t, uint32_t,
-                                                    // uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t,
+                                           // uint16_t, uint32_t,
+                                           // uint64_t
 
 
 NS_DJINTERP

@@ -27,7 +27,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the kernel
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t
 
 
 // D_INTERNAL_TESTS_TLS_LABEL

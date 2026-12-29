@@ -123,7 +123,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"                      // framework root
 #include "../../container/traits/node_probes.hpp"  // the eight tree probes
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 //==============================================================================

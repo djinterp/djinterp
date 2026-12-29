@@ -113,7 +113,7 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error, as
 // the spine is.
 #include "../../../env/env.h"                      // D_ENV_LANG_*
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (RE_STD_HAS_INT64) )
 
 // std
@@ -128,7 +128,7 @@ TABLE OF CONTENTS
 #include "../../../c/util/dvalue.h"   // dj_value
 #include "./language.hpp"             // DScript
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

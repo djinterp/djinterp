@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 #include "./file_common.h"                          // foundation, D_EXTERN_C_*
 #include "../../config/c/filesys/cfg_file_space.h"  // module configuration
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

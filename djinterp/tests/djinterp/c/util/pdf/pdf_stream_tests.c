@@ -36,7 +36,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_color
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 // D_TESTS_PDF_CHECK

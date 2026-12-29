@@ -37,7 +37,7 @@
 // std
 #include <string.h>  // memset
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX
 
 
 //==============================================================================

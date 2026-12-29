@@ -170,7 +170,7 @@ TABLE OF CONTENTS
 #include "./buffer_common.h"  // dj_buffer_chunk_list
 #include "../container_codes.h"  // dj_container_status_t
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64: its
 
 
 D_EXTERN_C_BEGIN

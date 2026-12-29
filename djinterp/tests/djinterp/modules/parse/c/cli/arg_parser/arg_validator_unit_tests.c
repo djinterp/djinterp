@@ -35,7 +35,7 @@
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // transcripts, parses, kinds
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
 

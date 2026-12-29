@@ -94,9 +94,9 @@
 #include "../../../../inc/djinterp/tools/dawk/dframe.h"  // awk's frame
 #include "./djinterp_script.h"  // scripts
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
-                                                       // uint32_t, INT64_MAX,
-                                                       // INT64_MIN
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t,
+                                       // uint32_t, INT64_MAX,
+                                       // INT64_MIN
 
 
 //==============================================================================

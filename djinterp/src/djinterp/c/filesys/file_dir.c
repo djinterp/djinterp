@@ -45,7 +45,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_nofollow64, d_dir_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_dir.h"  // D_INTERNAL_FILE_DIR_*
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t, uint32_t,
                                                      // uint64_t, UINT32_MAX
 
 // the large-file interface this source needs (file_common.h, 6.4.1)

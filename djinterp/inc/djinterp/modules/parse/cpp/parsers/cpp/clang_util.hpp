@@ -64,9 +64,9 @@
 #include "cross_ref.hpp"  // DCrossRef, what the visitors record
 #include "../../parse_context.hpp"                       // DParseContext
 // re_std
-#include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t,
-                                                             // uint8_t,
-                                                             // uint16_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t,
+                                           // uint8_t,
+                                           // uint16_t
 
 
 NS_DJINTERP

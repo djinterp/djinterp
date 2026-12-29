@@ -30,7 +30,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_error
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the kernel
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

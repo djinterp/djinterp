@@ -214,7 +214,7 @@ TABLE OF CONTENTS
     #include <unistd.h>    // fork, pipe, read, write, close, _exit
 #endif  // D_TEST_SUITE_HAS_ISOLATE
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // the fixed widths
+#include <re_std/cpp/cstdint/cstdint.hpp>  // the fixed widths
 
 
 NS_DJINTERP

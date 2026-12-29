@@ -97,7 +97,7 @@ TABLE OF CONTENTS
 #include "./dss.h"                            // struct dj_dss_sheet,
                                               // dj_dss_rule
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint8_t
 
 
 //==============================================================================

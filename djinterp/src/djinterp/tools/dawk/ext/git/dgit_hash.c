@@ -21,9 +21,9 @@
 // std
 #include <string.h>  // memcpy, memmove, memset
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint32_t,
-                                                             // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint32_t,
+                                       // uint64_t
 
 
 // dj_internal_sha256_k

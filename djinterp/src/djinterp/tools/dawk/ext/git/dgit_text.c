@@ -26,9 +26,9 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort
 #include <string.h>  // memchr, memcmp, memcpy, memset, strlen
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
-                                                             // uint64_t,
-                                                             // INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t,
+                                       // uint64_t,
+                                       // INT64_MAX
 
 
 // D_INTERNAL_BOM

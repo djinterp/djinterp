@@ -76,7 +76,7 @@
 #include "../../../../../../inc/djinterp/modules/db/env/mongodb/env_mongodb.h" // mongoc.h
 #include "../../../../../../inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h"  // the defaults
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, INT64_MAX
 
 
 //==============================================================================

@@ -29,7 +29,7 @@
 #include "../../../../../inc/djinterp/modules/parse/c/program.h"     // program, verify
 #include "../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // sources, readers
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint16_t,
 
 
                                                      // uint32_t, uint64_t

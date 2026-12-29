@@ -107,7 +107,7 @@ TABLE OF CONTENTS
 #include "./test_thread.hpp"                 // DTestThread
 #include "../../c/sync/test_race.h"          // the C probe, observers, log
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint64_t
 
 
 NS_DJINTERP

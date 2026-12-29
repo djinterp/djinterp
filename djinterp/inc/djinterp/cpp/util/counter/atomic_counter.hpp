@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"  // framework root
 #include "./counter.hpp"       // DCounter, its distance and movement
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::int64_t
 
 
 NS_DJINTERP

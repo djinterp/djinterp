@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 #include "./grammar.h"            // what frontends make and passes rewrite
 #include "./registry.h"           // dj_parsegen_stage, which points here
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 // dj_arena

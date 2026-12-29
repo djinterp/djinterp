@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 #include "../../../../modules/parse/c/lex/lex_scan.h"          // dj_lexer
 #include "../../../../modules/parse/c/source/source_reader.h"  // dj_source
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

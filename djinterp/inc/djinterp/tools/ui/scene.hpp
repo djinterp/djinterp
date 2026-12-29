@@ -55,7 +55,7 @@
 #include "./types.hpp"                     // DVec, DAabb3, DRgba
 #include "./state.hpp"                     // DCellAddress
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

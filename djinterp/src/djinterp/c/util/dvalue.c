@@ -32,8 +32,8 @@
 #include "../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_mul
 #include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uint64_t,
-                                                       // UINT64_C
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX, uint64_t,
+                                       // UINT64_C
 
 #if RE_STD_HAS_INT64
 

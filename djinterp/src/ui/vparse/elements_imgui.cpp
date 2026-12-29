@@ -36,7 +36,7 @@
 // djinterp
 #include "../../../inc/ui/frontends/imgui.hpp"  // ui::draw_field
 // re_std
-#include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint16_t
 // uxoxo
 #include "uxoxo/platform/imgui_platform.hpp"  // imgui_platform, imgui_frame
 #include "uxoxo/realize.hpp"                  // set_renderer

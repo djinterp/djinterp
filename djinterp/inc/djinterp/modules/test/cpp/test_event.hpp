@@ -111,7 +111,7 @@ TABLE OF CONTENTS
 #include "./test_common.hpp"                    // DTestStatus, DTestMetadata
 #include "../c/test_event_names.h"              // the twelve names
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t
 
 
 NS_DJINTERP

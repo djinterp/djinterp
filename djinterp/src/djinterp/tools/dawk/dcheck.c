@@ -60,7 +60,7 @@
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // d_renumber_tree
 #include "../../../../inc/djinterp/tools/dawk/dtoc.h"       // d_toc_paths
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // SIZE_MAX, UINT32_MAX
 
 
 // dj_check_tally

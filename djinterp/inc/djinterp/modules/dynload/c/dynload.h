@@ -133,7 +133,7 @@ TABLE OF CONTENTS
 #include "./dynload_module.h"              // dj_dynload_module, _host
 #include "./dynload_sig.h"                 // D_DYNLOAD_STATUS_*
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

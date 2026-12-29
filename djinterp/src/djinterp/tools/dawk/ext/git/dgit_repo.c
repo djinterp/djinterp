@@ -44,9 +44,9 @@
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
 #include "./dgit_internal.h"  // dj_git_repo layout, d_git_file_*
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
-                                                             // uint32_t,
-                                                             // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t,
+                                       // uint32_t,
+                                       // int64_t
 
 
 // D_INTERNAL_INCLUDE_DEPTH

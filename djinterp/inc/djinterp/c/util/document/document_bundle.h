@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 #include "../../dstring.h"               // dj_string
 #include "../output/output_packaging.h"  // dj_output_config, dj_output_sink
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

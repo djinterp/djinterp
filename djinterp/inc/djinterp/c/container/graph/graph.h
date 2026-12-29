@@ -195,7 +195,7 @@ TABLE OF CONTENTS
 #include "../container_codes.h"  // dj_container_status_t
 #include "./graph_options.h"     // dj_graph_options, dj_graph_flag
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 D_EXTERN_C_BEGIN

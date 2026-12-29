@@ -108,7 +108,7 @@
 // unit under test
 #include "../../../../../../../inc/djinterp/modules/math/c/real/trigonometric/circular.h"
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 // tests
 #include "../../math_tests_circular_refs.h"  // g_ref_circular_random ... _edges
 #include "../../math_tests_random.h"         // d_tests_seed, d_tests_top ...

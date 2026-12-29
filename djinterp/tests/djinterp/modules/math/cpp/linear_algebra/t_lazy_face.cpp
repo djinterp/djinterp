@@ -76,7 +76,7 @@ namespace
 // complex
 #include "../../../../../../inc/djinterp/modules/math/cpp/complex.hpp"
 // re_std:: uint64_t
-#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"
+#include <re_std/cpp/cstdint/cstdint.hpp>
 
 // D_TESTS_FIXED_BITS
 //   1 where eager fixed-size arithmetic stores each step, so that the lazy

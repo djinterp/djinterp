@@ -84,17 +84,17 @@ TABLE OF CONTENTS
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 // re_std
 // re_std::intmax_t
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"
+#include <re_std/cpp/cstdint/cstdint.hpp>
 // enable_if
-#include "../../../../re_std/cpp/type_traits/enable_if.hpp"
+#include <re_std/cpp/type_traits/enable_if.hpp>
 // integral_constant
-#include "../../../../re_std/cpp/type_traits/integral_constant.hpp"
+#include <re_std/cpp/type_traits/integral_constant.hpp>
 // is_arithmetic
-#include "../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
+#include <re_std/cpp/type_traits/is_arithmetic.hpp>
 // is_floating_point
-#include "../../../../re_std/cpp/type_traits/is_floating_point.hpp"
+#include <re_std/cpp/type_traits/is_floating_point.hpp>
 // is_integral
-#include "../../../../re_std/cpp/type_traits/is_integral.hpp"
+#include <re_std/cpp/type_traits/is_integral.hpp>
 
 NS_DJINTERP
 NS_MATH

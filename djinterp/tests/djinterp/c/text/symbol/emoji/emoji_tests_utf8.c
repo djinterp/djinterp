@@ -21,7 +21,7 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"    // d_test_suite_require
 #include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL_AVAILABLE
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // UINT32_MAX
+#include <re_std/c/cstdint/dstdint.h>  // UINT32_MAX
 
 
 // dj_tests_emoji_case

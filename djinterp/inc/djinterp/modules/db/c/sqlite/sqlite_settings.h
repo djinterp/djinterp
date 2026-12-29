@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"  // framework root
 #include "./sqlite_common.h"         // sqlite3, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 D_EXTERN_C_BEGIN

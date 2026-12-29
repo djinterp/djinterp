@@ -63,7 +63,7 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/real/hyperbolic.h"
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 // tests
 #include "../math_tests_random.h"     // d_tests_seed, d_tests_below ...
 #include "../math_tests_real_refs.h"  // g_ref_asinh, g_ref_acosh, g_ref_atanh

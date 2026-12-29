@@ -105,7 +105,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./parsegen.h"  // subsystem umbrella
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // uint64_t
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

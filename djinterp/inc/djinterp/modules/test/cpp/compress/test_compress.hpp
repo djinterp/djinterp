@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/compress/compress_options.hpp"  // DCompressOptions
 #include "../../c/compress/test_compress.h"  // the C face
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

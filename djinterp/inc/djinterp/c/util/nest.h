@@ -98,7 +98,7 @@
 #include "../djinterp.h"
 #include "../meta/kv.h"
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint16_t, uint32_t,
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint16_t, uint32_t,
                                               // uint64_t, UINT32_MAX
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

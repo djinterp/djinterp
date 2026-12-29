@@ -22,7 +22,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

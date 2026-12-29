@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 #include "../c/djinterp.h"                    // framework root
 #include "../c/option/option_env_registry.h"  // the djin's registry
 // re_std
-#include "../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 

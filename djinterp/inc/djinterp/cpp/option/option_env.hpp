@@ -84,8 +84,8 @@ TABLE OF CONTENTS
 #include "../../c/option/option_common.h"  // d_option_result_status
 #include "../../c/option/option_env.h"     // the machine
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t, uint32_t;
-                                                    // RE_STD_HAS_INT64
+#include <re_std/cpp/cstdint/cstdint.hpp>  // int64_t, uint32_t;
+                                           // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 

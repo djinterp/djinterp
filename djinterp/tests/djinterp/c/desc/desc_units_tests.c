@@ -25,7 +25,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // the djin
 #include "../../../../inc/djinterp/c/desc/desc_macro.h"    // the macro layer
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t
 
 
 //==============================================================================

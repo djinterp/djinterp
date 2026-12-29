@@ -141,7 +141,7 @@ TABLE OF CONTENTS
 #include "./arg_argv.h"                         // umbrella: splitting lines
 #include "./arg_completion.h"                   // umbrella: completion
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 
 //==============================================================================

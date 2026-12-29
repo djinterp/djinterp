@@ -21,7 +21,7 @@
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"    // dj_archive_entry
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t
 
 
 /*

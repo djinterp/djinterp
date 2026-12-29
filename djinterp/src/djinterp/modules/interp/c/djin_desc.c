@@ -20,8 +20,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/option/option_env_desc.h"  // d_option_env_describe
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
-                                                          // RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t,
+                                       // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 

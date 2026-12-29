@@ -39,7 +39,7 @@
 #include <cstring>  // std::strcmp
 // re_std
 // re_std::is_same
-#include "../../../../../inc/re_std/cpp/type_traits/is_same.hpp"
+#include <re_std/cpp/type_traits/is_same.hpp>
 
 namespace
 {

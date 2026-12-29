@@ -65,7 +65,7 @@
 #include "../lod.hpp"                // DLodScheme, generate_lod_cells
 #include "./common.hpp"              // shared lens helpers (internal::)
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
 
 
 NS_DJINTERP

@@ -20,7 +20,7 @@
 
 // std
 #include <stddef.h>
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include <re_std/c/cstdint/dstdint.h>  // fixed-width integers
 #include <stdio.h>
 #include <stdlib.h>
 // djinterp

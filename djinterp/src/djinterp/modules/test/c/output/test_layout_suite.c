@@ -30,7 +30,7 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_common.h"  // dj_test_uint
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_runner.h"  // dj_test_report_builder
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t
 
 
 //==============================================================================

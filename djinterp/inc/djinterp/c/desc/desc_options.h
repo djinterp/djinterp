@@ -144,7 +144,7 @@ TABLE OF CONTENTS
 #include "../option/option_env_registry.h"         // the registry
 #include "../../config/c/desc/cfg_desc_session.h"  // the session's knobs
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, RE_STD_HAS_INT64
 
 
 //==============================================================================

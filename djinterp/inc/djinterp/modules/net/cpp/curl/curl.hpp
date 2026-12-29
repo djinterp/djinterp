@@ -103,8 +103,8 @@ TABLE OF CONTENTS
     #include <exception>  // std::exception_ptr
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
-#include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint32_t
+#include <re_std/cpp/functional/function.hpp>  // re_std::function
 
 
 NS_DJINTERP

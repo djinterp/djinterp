@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 #include "../../../../../c/djinterp.h"          // framework root
 #include "../../../../../c/util/timer/timer.h"  // dj_timer_ns64
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

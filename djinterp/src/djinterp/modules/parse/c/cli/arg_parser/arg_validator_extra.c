@@ -29,7 +29,7 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // dj_arg_validator, dj_arg_validation
 #include "./arg_internal.h"  // numbers, scratch, spans, validator parts
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // uintmax_t
 
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
 

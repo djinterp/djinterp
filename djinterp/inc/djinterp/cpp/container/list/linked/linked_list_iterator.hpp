@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 #include "../../../djinterp.hpp"     // framework root
 #include "./linked_list_traits.hpp"  // is_doubly_linked_node
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uintptr_t
 
 
 NS_DJINTERP

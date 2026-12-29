@@ -69,8 +69,8 @@ TABLE OF CONTENTS
 #include "../db_common.h"            // dj_db_rows
 #include "./mongodb_common.h"        // dj_mongodb, the layer's results
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.4's floor,
-                                                      // dj_db_rows's
+#include <re_std/c/cstdint/dstdint.h>  // INT64_MAX: section 1.4's floor,
+                                       // dj_db_rows's
 
 
 D_EXTERN_C_BEGIN

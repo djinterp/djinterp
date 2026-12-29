@@ -37,7 +37,7 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // dj_tcp_listener
 #include "./ftp_client_internal.h"  // shared helpers
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
+#include <re_std/c/cstdint/dstdint.h>  // uint16_t
 
 
 //==============================================================================

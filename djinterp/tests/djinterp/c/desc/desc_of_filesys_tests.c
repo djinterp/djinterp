@@ -23,7 +23,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // describers
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // uint8_t
 
 
 //==============================================================================

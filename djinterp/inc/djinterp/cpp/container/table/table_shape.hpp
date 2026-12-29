@@ -86,7 +86,7 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::true_type, std::false_type
 // djinterp
 #include "../../djinterp.hpp"                              // framework root
-#include "../../../../re_std/cpp/span/dynamic_extent.hpp"  // dynamic_extent
+#include <re_std/cpp/span/dynamic_extent.hpp>  // dynamic_extent
 // config
 #include "../../../config/cpp/container/table/cfg_table.h"  // D_INTERNAL_TABLE_CONCEPTS
 

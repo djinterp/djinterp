@@ -30,7 +30,7 @@
 #include "../../../../../../inc/djinterp/modules/math/c/core/float_order.h"
 // re_std
 // uint32_t, uint64_t where they exist
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"
+#include <re_std/c/cstdint/dstdint.h>
 
 static long g_checks   = 0;
 static long g_failures = 0;

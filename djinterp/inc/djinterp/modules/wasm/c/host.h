@@ -49,7 +49,7 @@
 // djinterp
 #include "./wasm.h"  // D_WASM_HAS_HOST
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, int64_t, uint32_t
 
 #if D_WASM_HAS_HOST
 

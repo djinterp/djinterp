@@ -52,7 +52,7 @@
 #include "../../../c/djinterp.h"    // framework root
 #include "../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_HEAP
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t
 
 #if (D_INTERNAL_PARSE_HEAP == 1)
 

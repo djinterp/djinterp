@@ -160,9 +160,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: the floor
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                          // uint16_t, uint32_t,
-                                                          // int64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // re_std::uint8_t,
+                                           // uint16_t, uint32_t,
+                                           // int64_t
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 

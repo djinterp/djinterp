@@ -40,8 +40,8 @@
 #include "../../../../inc/djinterp/config/cfg_common.h"       // D_CFG_NORM
 #include "../../../../inc/djinterp/c/text/float_text.h"       // d_float_text_read_double
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                       // uint16_t, uint8_t
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, uint32_t,
+                                       // uint16_t, uint8_t
 
 
 // D_INTERNAL_TEMPLATE_NUMBER_BUFFER

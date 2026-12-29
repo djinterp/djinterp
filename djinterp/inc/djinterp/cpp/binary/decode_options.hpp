@@ -91,7 +91,7 @@ TABLE OF CONTENTS
                                      // surface
 #include "./encode_options.hpp"      // DSerialEndian, DSerialLength
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
+#include <re_std/cpp/cstdint/cstdint.hpp>  // uint32_t, uint64_t
 
 
 NS_DJINTERP

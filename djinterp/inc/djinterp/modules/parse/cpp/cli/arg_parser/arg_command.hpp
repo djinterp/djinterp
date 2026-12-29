@@ -160,7 +160,7 @@ TABLE OF CONTENTS
 #include "../../../c/cli/arg_parser/arg_parser.h"  // dj_arg_parser,
                                                    // d_arg_command_fail
 // re_std
-#include "../../../../../../re_std/c/cstdint/dstdint.h"  // intmax_t, INTMAX_MAX
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t, INTMAX_MAX
 
 
 namespace djinterp

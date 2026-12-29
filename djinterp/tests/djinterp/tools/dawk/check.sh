@@ -32,7 +32,7 @@ if [ "${SAN:-0}" = 1 ]; then
 else
     W="$W -O2"
 fi
-W="$W ${CFLAGS:-}"
+W="$W -Iinc ${CFLAGS:-}"
 
 # the interpreter; then each extension's units, in ext/<name>/, which use
 # only the interpreter's and the shared dxml, dzip and dfs, and the library's

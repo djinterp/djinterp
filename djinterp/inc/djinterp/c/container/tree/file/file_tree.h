@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 #include "../../../filesys/dfile.h"  // D_FILE_PATH_SEP, dj_stat64_t
                                      // (file_tree.c)
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t,
+#include <re_std/c/cstdint/dstdint.h>  // int64_t, uint32_t,
 
 
 D_EXTERN_C_BEGIN

@@ -28,7 +28,7 @@
 #include <string.h>  // memcpy, memset, strchr
 #include <wchar.h>   // mbrtowc, mbstate_t
 // re_std
-#include "../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t
+#include <re_std/c/cstdint/dstdint.h>  // intmax_t, uintmax_t
 
 
 // D_INTERNAL_DIO_HAS_GETS_S

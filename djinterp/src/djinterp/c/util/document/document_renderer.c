@@ -20,7 +20,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_write
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // int32_t, SIZE_MAX
 
 
 //==============================================================================

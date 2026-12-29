@@ -103,9 +103,9 @@ TABLE OF CONTENTS
 #include "../../config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_*
 #include "../../env/env.h"                         // D_ENV_PP_*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t,
-                                                // uintptr_t, UINT32_MAX,
-                                                // UINT64_MAX, SIZE_MAX
+#include <re_std/c/cstdint/dstdint.h>  // uint32_t, uint64_t,
+                                       // uintptr_t, UINT32_MAX,
+                                       // UINT64_MAX, SIZE_MAX
 #ifdef __cplusplus
 #   include "../djinterp_cpp.h"               // D_CONSTEXPR_INLINE
 #endif  // __cplusplus
