@@ -7,6 +7,10 @@
 # warning shown. CC is gcc by default. check_desc.sh, cycle.sh and
 # abnf_differential.py build it here.
 R=${1:?usage: build.sh ROOT OUT [CC]}
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+RE_STD_ROOT=$(python3 -I "$R/scripts/ci/re_std_root.py") || exit 2
+export RE_STD_ROOT CPATH="$RE_STD_ROOT/include${CPATH:+:$CPATH}"
 O=${2:?usage: build.sh ROOT OUT [CC]}
 CC=${3:-gcc}
 S="$R/src/djinterp"

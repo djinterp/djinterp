@@ -15,7 +15,8 @@
 # This build makes all of it, from here, the way bitwisedom's build makes
 # bitwisedom:
 #
-#     djinterp::c_base            the C root's dstdint.c and sink_common.c
+#     djinterp::c_base            the C root's byte sinks, and the core the
+#                                 argument parser stands on
 #     djinterp::parse_foundation  the parse/parsegen C foundation, at C99
 #     djinterp::arg_parser        the argument parser, CLI11 in C, at C99
 #     djinterp::cli               the command-line kit over it, tools/cli,

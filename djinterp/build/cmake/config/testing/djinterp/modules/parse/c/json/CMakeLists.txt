@@ -72,6 +72,7 @@ get_filename_component(_root
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${_root}/build/cmake/djinterp/standards.cmake")
+include("${_root}/build/cmake/djinterp/re_std.cmake")
 # filesys's units, the one list of them: DTest's face calls its directories
 include("${_root}/build/cmake/djinterp/filesys_sources.cmake")
 
@@ -160,7 +161,8 @@ foreach(_level IN LISTS DJINTERP_PARSE_JSON_C_LEVELS)
         C_STANDARD          ${_level}
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS        OFF)
-    target_include_directories(${_target} PRIVATE "${_root}/inc" "${_tests}")
+    target_include_directories(${_target} PRIVATE
+        "${_root}/inc" "${DJINTERP_RE_STD_INCLUDE}" "${_tests}")
     target_compile_definitions(${_target} PRIVATE
         D_TESTING=1
         RE_STD_CFG_TESTING=1)

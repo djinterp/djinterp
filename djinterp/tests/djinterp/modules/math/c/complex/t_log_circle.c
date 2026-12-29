@@ -15,6 +15,7 @@
 * more for the value here, where it has no more bits than the family's.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
 *        tests/djinterp/modules/math/c/complex/t_log_circle.c -o t_log_circle  \
 *        -lm

@@ -22,7 +22,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/install/run_install.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.21)
 
@@ -124,9 +124,17 @@ if (NOT PKG_CONFIG OR CMAKE_HOST_WIN32)
     return()
 endif()
 
-file(GLOB_RECURSE _pc "${WORK}/prefix/*/djinterp.pc")
-get_filename_component(_pc_dir "${_pc}" DIRECTORY)
-set(ENV{PKG_CONFIG_PATH} "${_pc_dir}")
+# djinterp.pc is beside the libraries, and re_std.pc, which it requires, under
+# share/: the two folders pkg-config looks in where it knows the prefix
+file(GLOB_RECURSE _packages "${WORK}/prefix/*/djinterp.pc"
+                            "${WORK}/prefix/*/re_std.pc")
+set(_pc_dirs "")
+foreach(_pc IN LISTS _packages)
+    get_filename_component(_pc_dir "${_pc}" DIRECTORY)
+    list(APPEND _pc_dirs "${_pc_dir}")
+endforeach()
+list(JOIN _pc_dirs ":" _pc_dirs)
+set(ENV{PKG_CONFIG_PATH} "${_pc_dirs}")
 
 djinterp_install_run("pkg-config's configure"
     ${_configure} -B "${WORK}/packaged" -DDJINTERP_THROUGH_PKG_CONFIG=ON

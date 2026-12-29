@@ -54,6 +54,7 @@ get_filename_component(_root "${CMAKE_CURRENT_LIST_DIR}/../../../../../../../../
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${_root}/build/cmake/djinterp/standards.cmake")
+include("${_root}/build/cmake/djinterp/re_std.cmake")
 
 if(NOT DEFINED DJINTERP_INC_ROOT)
     set(DJINTERP_INC_ROOT "${_root}/inc")
@@ -131,7 +132,8 @@ foreach(_level IN LISTS DJINTERP_VPARSE_CXX_LEVELS)
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS        OFF)
 
-    target_include_directories(${_target} PRIVATE "${DJINTERP_INC_ROOT}")
+    target_include_directories(${_target} PRIVATE
+        "${DJINTERP_INC_ROOT}" "${DJINTERP_RE_STD_INCLUDE}")
     target_compile_definitions(${_target} PRIVATE D_TESTING=1
                                                   RE_STD_CFG_TESTING=1)
 

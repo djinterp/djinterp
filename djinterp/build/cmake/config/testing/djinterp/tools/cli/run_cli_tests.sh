@@ -66,6 +66,12 @@ export LC_ALL=C
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../../../../../.." && pwd)"
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+# shellcheck source=/dev/null
+source "${ROOT}/scripts/ci/re_std_env.sh"
+
 CC="${CC:-gcc}"
 CXX="${CXX:-g++}"
 AR="${AR:-ar}"
@@ -188,14 +194,13 @@ FILESYS=( "${FILESYS[@]/#/${ROOT}/src/}" )
 FORMS=( "${FORMS[@]/#/${ROOT}/src/}" )
 DTEST=( "${DTEST[@]/#/${ROOT}/src/}" )
 
-# the parser's sources, the sinks it writes through, re_std's one C source;
-# the kit's; the option core its settings are kept in, and the units of
+# the parser's sources, and the sinks it writes through; the kit's; the
+# option core its settings are kept in, and the units of
 # text's core they call (dio, float text, the codec, the distance,
 # wrapping, command lines, ASCII classes), as DjinterpCliSources.cmake
 # lists them; and filesys and the forms
 LIB_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
               "${ROOT}/src/djinterp/c/util/sink_common.c"
-              "${ROOT}/src/re_std/c/cstdint/dstdint.c"
               "${ROOT}"/src/djinterp/tools/cli/c/*.c
               "${ROOT}/src/djinterp/c/option/option_common.c"
               "${ROOT}/src/djinterp/c/option/option_env.c"

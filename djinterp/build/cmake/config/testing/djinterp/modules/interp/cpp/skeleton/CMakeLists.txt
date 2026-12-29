@@ -64,6 +64,7 @@ get_filename_component(_root
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${_root}/build/cmake/djinterp/standards.cmake")
+include("${_root}/build/cmake/djinterp/re_std.cmake")
 
 set(DJINTERP_INTERP_SKELETON_CXX_LEVELS "11;14;17;20;23" CACHE STRING
     "C++ levels the interpreter's skeleton is built and run at")
@@ -102,7 +103,8 @@ set_target_properties(djinterp_interp_skeleton_core PROPERTIES
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS        OFF)
 target_include_directories(djinterp_interp_skeleton_core PUBLIC
-                           "${_root}/inc")
+                           "${_root}/inc"
+                           "${DJINTERP_RE_STD_INCLUDE}")
 target_compile_definitions(djinterp_interp_skeleton_core PUBLIC
     D_TESTING=1
     RE_STD_CFG_TESTING=1)

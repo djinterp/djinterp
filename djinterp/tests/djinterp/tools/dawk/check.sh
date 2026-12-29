@@ -32,7 +32,12 @@ if [ "${SAN:-0}" = 1 ]; then
 else
     W="$W -O2"
 fi
-W="$W -Iinc ${CFLAGS:-}"
+W="$W ${CFLAGS:-}"
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+RE_STD_ROOT=$(python3 -I scripts/ci/re_std_root.py) || exit 2
+export RE_STD_ROOT CPATH="$RE_STD_ROOT/include${CPATH:+:$CPATH}"
 
 # the interpreter; then each extension's units, in ext/<name>/, which use
 # only the interpreter's and the shared dxml, dzip and dfs, and the library's

@@ -12,6 +12,7 @@
 * test, so the harness builds in every configuration.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -Wall -Wextra -Werror -Iinc                                  \
 *        src/djinterp/c/event/event_common.c                                   \
 *        src/djinterp/c/event/event_handler_common.c                           \

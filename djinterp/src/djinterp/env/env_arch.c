@@ -6,12 +6,12 @@
 * its claims instead, for the compiler to check wherever the unit is built:
 * D_ENV_ARCH_POINTER_BITS, where it states a width, is the width the compiler
 * gives `void*`.
-*   re_std states the same width for itself (RE_STD_POINTER_BITS), and its own
-* dstdint.c holds that one to `void*` too, so the two answer alike wherever
-* both compile, with neither including the other's.
-* scripts/ci/check_dstdint.sh compiles both in 32-bit processes and for 16-bit,
-* embedded and other systems' targets, and every build of djinterp's tests
-* compiles this one.
+*   re_std states the same width for itself (RE_STD_POINTER_BITS), and a unit of
+* its own repository's holds that one to `void*` too, so the two answer alike
+* wherever both compile, with neither including the other's.
+* scripts/ci/check_env_arch.sh compiles this one in 32-bit processes and for
+* 16-bit, embedded and other systems' targets, and every build of djinterp's
+* tests compiles it.
 *   It is checked under automatic detection only: a build that configures the
 * architecture by hand (D_CFG_ENV_ARCH_ENABLED at 0) may describe a target
 * that is not the compiler's.

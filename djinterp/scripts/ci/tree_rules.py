@@ -11,9 +11,9 @@
 # ladder.py, check_one_program.py, check_hyphens.py, check_lane_names.py,
 # check_version.py and check_file_kinds.py load it from their own folder, and
 # know nothing of the tree themselves. re_std's repository, which was a part of
-# this one, holds the same files byte for byte, and a tree_rules.py of its own:
-# a rule of the guides is changed in one of the two and copied, and both stay
-# under one style.
+# this one up to v0.9.0, holds the same files byte for byte, and a
+# tree_rules.py of its own: a rule of the guides is changed in one of the two
+# and copied, and both stay under one style.
 #
 #
 # path:      /scripts/ci/tree_rules.py
@@ -23,6 +23,12 @@
 #*******************************************************************************
 import os
 import re
+import sys
+
+# re_std's place is asked of the script beside this one, whose folder python -I
+# leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import re_std_root
 
 # =============================================================================
 # 1.  THE TREE
@@ -54,10 +60,9 @@ DATA_ROOTS = ('tests/dawk/',)
 
 
 def is_umbrella(path):
-    """Whether a path is one of re_std's headers with no extension, each of
-    which stands in for the standard's header of its name."""
-    return (path.startswith('inc/re_std/') and
-            '.' not in os.path.basename(path))
+    """Whether a path is a header with no extension, as re_std's are that
+    stand in for the standard's: this tree has none."""
+    return False
 
 
 def is_code(path):
@@ -79,13 +84,13 @@ def is_header(path):
 # nested module (rulings 51 and 52: a folder below modules/ declared by its
 # manifest under build/cmake/djinterp/modules/, [net.http.http3]); env, tools/
 # (every tool, and inc/ui) and config/'s own files their own module; a file
-# directly in a language folder, the framework's root among them, [core], and
-# re_std [re_std]; tests and runners as their subject's path.
+# directly in a language folder, the framework's root among them, [core]; tests
+# and runners as their subject's path.
 #   A guard, with every segment kept: djinterp's headers, DJINTERP_, then C_
 # for the C tree and nothing for the C++ tree, CONFIG_ and C_ or CPP_ for
 # config/, the folders without modules/, the stem, _H or _HPP; the roots
-# DJINTERP and DJINTERP_CPP; re_std's, RE_STD_, C_ for its C tree, its path
-# with the extension; inc/ui's, DJINTERP_UI_ and its path (ruled 2026.11.17).
+# DJINTERP and DJINTERP_CPP; inc/ui's, DJINTERP_UI_ and its path (ruled
+# 2026.11.17).
 #   A file in a module's folder (modules/<module>/c/, cpp/, env/ or config/,
 # under each root, since the module move of 2026.12.03) derives its tag and
 # its guard from the place it had before the move (c/modules/<module>/,
@@ -159,15 +164,6 @@ def path_guard(path):
     parts = unmoved(path).split('/')
     stem, extension = os.path.splitext(parts[-1])
 
-    if parts[:2] == ['inc', 're_std']:
-        folders = parts[2:-1]
-        out = ['RE_STD']
-        if folders and folders[0] in ('c', 'cpp'):
-            if folders[0] == 'c':
-                out.append('C')
-            folders = folders[1:]
-        guard = '_'.join(out + folders + [parts[-1]])
-        return re.sub(r'[^A-Za-z0-9]+', '_', guard).upper()
     if parts[:2] == ['inc', 'ui']:
         # the tools' interface tree (ruled 2026.11.17): DJINTERP_UI_, then
         # its path, as a tool's own headers under inc/djinterp/tools/ are
@@ -218,8 +214,6 @@ def derive_tag(tree, path):
     if not folders:
         return None
     top = folders[0]
-    if top == 're_std':
-        return '[re_std]'
     if top in ('ui', 'dawk'):
         return '[tools]'
     if top == 'parse':
@@ -259,7 +253,7 @@ def derive_tag(tree, path):
 # =============================================================================
 
 # the groups of units, all of them run unless a run names some
-GROUPS = ('c', 'cpp', 'env', 'config', 're_std', 'tools')
+GROUPS = ('c', 'cpp', 'env', 'config', 'tools')
 # each unit is compiled plain and as a test build compiles it
 MODES = ('plain', 'testing')
 TESTING = ['-DD_TESTING=1']
@@ -272,8 +266,10 @@ NO_UNITS = re.compile(r'/c/util/macro/\w*\d+\.h$|'
 
 
 def include_folders(tree):
-    """The folders a unit's compile looks in."""
-    return [os.path.join(tree, 'inc')]
+    """The folders a unit's compile looks in: the tree's own headers, and
+    re_std's, which they include."""
+    return [os.path.join(tree, 'inc'),
+            os.path.join(re_std_root.root(), 'include')]
 
 
 def module_files(tree, walk, root, kind, extensions):
@@ -320,18 +316,14 @@ def units(tree, walk, groups):
             out.append(('tools', language, path))
             if path.startswith('inc/') and path.endswith('.h'):
                 out.append(('tools', 'cpp', path))
-    for group, top in (('env', 'inc/djinterp/env'),
-                       ('config', 'inc/djinterp/config'),
-                       ('re_std', 'inc/re_std')):
+    for group in ('env', 'config'):
         if group in groups:
-            mine = (files('inc', group, ('.h', '.hpp'))
-                    if group != 're_std' else [])
-            for path in walk(top, ('.h',)) + [p for p in mine
-                                              if p.endswith('.h')]:
+            found = (walk('inc/djinterp/' + group, ('.h', '.hpp')) +
+                     files('inc', group, ('.h', '.hpp')))
+            for path in [p for p in found if p.endswith('.h')]:
                 out.append((group, 'c', path))
                 out.append((group, 'cpp', path))
-            for path in walk(top, ('.hpp',)) + [p for p in mine
-                                                if p.endswith('.hpp')]:
+            for path in [p for p in found if p.endswith('.hpp')]:
                 out.append((group, 'cpp', path))
 
     return out
@@ -340,8 +332,6 @@ def units(tree, walk, groups):
 def module_of(path):
     """The module a unit belongs to, for the ladder's summary."""
     parts = path.split('/')
-    if parts[0] == 'inc' and parts[1] == 're_std':
-        return 're_std'
     if len(parts) > 4 and parts[2] == 'tools':
         return 'tools/' + parts[3]
     if len(parts) > 5 and parts[2] == 'modules':
@@ -360,7 +350,7 @@ def module_of(path):
 # =============================================================================
 
 # the libraries under the headers' folder that one program holds together
-LIBRARIES = ('djinterp', 're_std')
+LIBRARIES = ('djinterp',)
 # what is not meant to be there with the rest: the programs' own headers, the
 # configuration, which each header brings itself, DTest's doubles of two
 # facades, and the wasm module's C library, which stands in for the platform's

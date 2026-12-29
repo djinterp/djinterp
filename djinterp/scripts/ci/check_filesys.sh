@@ -55,7 +55,7 @@
 # path:      /scripts/ci/check_filesys.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 # the flag lists below are split into words on purpose, everywhere
 # shellcheck disable=SC2086
@@ -63,6 +63,11 @@ set -u
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root" || exit 2
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+# shellcheck source=/dev/null
+source "$root/scripts/ci/re_std_env.sh"
 
 # the matrix's number of configurations: 7 of the C harness and 6 of the
 # C++ one, below. Change it with the matrix.

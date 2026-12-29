@@ -10,6 +10,7 @@
 * a reader keeps checked again later, since nothing in an arena moves under
 * a lock.
 *   Build, from the project's root, with c/sync's two units:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c11 -D_XOPEN_SOURCE=700 -DD_CFG_OPTION_THREADSAFE=1 -I inc
 *        src/djinterp/c/option/option_env.c
 *        src/djinterp/c/option/option_env_registry.c

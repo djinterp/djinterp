@@ -47,6 +47,7 @@ add_library(djinterp_bench_stream STATIC
     "${_c}/filesys/file_stat.c"
 )
 target_include_directories(djinterp_bench_stream PUBLIC "${DJINTERP_INC_ROOT}")
+target_link_libraries(djinterp_bench_stream PUBLIC re_std::re_std)
 target_compile_definitions(djinterp_bench_stream PUBLIC _XOPEN_SOURCE=700)
 set_target_properties(djinterp_bench_stream PROPERTIES
     C_STANDARD 11  FOLDER "djinterp/bench")

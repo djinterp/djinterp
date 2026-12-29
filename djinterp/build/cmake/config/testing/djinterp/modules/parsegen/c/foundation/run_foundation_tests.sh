@@ -47,6 +47,12 @@ export LC_ALL=C
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../../../../../../../.." && pwd)"
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+# shellcheck source=/dev/null
+source "${ROOT}/scripts/ci/re_std_env.sh"
+
 CC="${CC:-gcc}"
 CXX="${CXX:-g++}"
 CXX_LEVELS="${CXX_LEVELS:-c++11 c++14 c++17 c++20 c++23 c++26}"
@@ -81,7 +87,6 @@ COMMON=( -O1 -Wall -Wextra -pedantic-errors -Werror=undef
          -D_XOPEN_SOURCE=700 -DD_TESTING=1 -DRE_STD_CFG_TESTING=1
          -I"${ROOT}/inc" )
 
-# re_std's one C source is what the fixed-width integer header declares;
 # the arena and the memory sources it draws on are what parsegen's tables and
 # parses allocate from; parse's UTF-8 decoder is what the general
 # suite holds the UTF-8 the ABNF frontend compiles to
@@ -92,8 +97,7 @@ C_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/*.c
             "${ROOT}/src/djinterp/c/memory/mem_common.c"
             "${ROOT}/src/djinterp/c/memory/mem_source.c"
             "${ROOT}/src/djinterp/c/text/unicode/utf.c"
-            "${ROOT}/src/djinterp/c/util/sink_common.c"
-            "${ROOT}/src/re_std/c/cstdint/dstdint.c" )
+            "${ROOT}/src/djinterp/c/util/sink_common.c" )
 
 CXX_SUITES=( "${ROOT}/tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp"
              "${ROOT}/tests/djinterp/modules/parse/cpp/parse_program_tests.cpp"

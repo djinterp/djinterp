@@ -3,6 +3,10 @@
 # clang++, the C units built once; one line per rung, FAIL on a rung whose
 # tests exit otherwise than 0.
 R=${1:?usage: cxx_ladder.sh ROOT}
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+RE_STD_ROOT=$(python3 -I "$R/scripts/ci/re_std_root.py") || exit 2
+export RE_STD_ROOT CPATH="$RE_STD_ROOT/include${CPATH:+:$CPATH}"
 O=$(mktemp -d)
 H=$(cd "$(dirname "$0")" && pwd)
 "$H/units.sh" "$R" stack > "$O/units.txt"

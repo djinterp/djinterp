@@ -43,10 +43,14 @@ def build(root, out, gen):
     units = subprocess.check_output(
         ["sh", os.path.join(HERE, "units.sh"), root,
          "elicit", "files"]).decode().split()
+    re_std = subprocess.check_output(
+        [sys.executable, "-I", os.path.join(root, "scripts", "ci",
+                                            "re_std_root.py"),
+         "--include"]).decode().strip()
     subprocess.check_call(["gcc", "-std=c99", "-O1", "-D_XOPEN_SOURCE=700",
-                           "-I", os.path.join(
-        root, "inc"), os.path.join(HERE, "abnf_readers.c")] + units +
-        ["-o", out])
+                           "-I", os.path.join(root, "inc"), "-I", re_std,
+                           os.path.join(HERE, "abnf_readers.c")] + units +
+                          ["-o", out])
     subprocess.check_call(["sh", os.path.join(
         root, "tests/djinterp/tools/desc_gen/build.sh"), root, gen])
 

@@ -27,6 +27,7 @@
 *     eigenvalues exact; real results refusing a complex spectrum of real
 *     operands.
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/expr/t_expr_complex_matrix_face.cpp  \
 *         -o t_cm

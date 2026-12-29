@@ -8,6 +8,7 @@
 * leaks.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -Wall -Wextra -Werror -Iinc                                  \
 *        src/djinterp/c/functional/functional_common.c                         \
 *        src/djinterp/c/functional/functional.c                                \

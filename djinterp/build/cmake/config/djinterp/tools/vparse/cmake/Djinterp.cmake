@@ -6,10 +6,9 @@
 #     djinterp::headers            its include path alone, for a consumer that
 #                                  needs its headers and none of its objects
 #     djinterp::c_base             the C sources of the root the libraries
-#                                  below share: re_std's dstdint.c, what the
-#                                  fixed-width integer header declares;
-#                                  c/util/sink_common.c, the byte sinks; and
-#                                  the core the argument parser stands on
+#                                  below share: c/util/sink_common.c, the byte
+#                                  sinks; and the core the argument parser
+#                                  stands on
 #     djinterp::parse_foundation   the parse/parsegen C foundation, compiled as
 #                                  C at the C99 floor; the C++ faces above it
 #                                  are headers
@@ -43,6 +42,7 @@
 include_guard(GLOBAL)
 
 include("${CMAKE_CURRENT_LIST_DIR}/ProjectRoots.cmake")
+include("${DJINTERP_ROOT}/build/cmake/djinterp/re_std.cmake")
 
 if(TARGET djinterp::parse_foundation)
     return()
@@ -63,7 +63,8 @@ option(DJINTERP_USE_OWN_CMAKE
 add_library(djinterp_headers INTERFACE)
 add_library(djinterp::headers ALIAS djinterp_headers)
 
-target_include_directories(djinterp_headers INTERFACE "${DJINTERP_ROOT}/inc")
+target_include_directories(djinterp_headers INTERFACE
+    "${DJINTERP_ROOT}/inc" "${DJINTERP_RE_STD_INCLUDE}")
 
 
 #-------------------------------------------------------------------------------
@@ -141,17 +142,6 @@ if(NOT _djinterp_c_sources)
         "does.")
 endif()
 
-# The fixed-width integers come from re_std, and what its C header declares is
-# defined in this one source. A tree without it predates the down-port.
-set(_djinterp_dstdint "${DJINTERP_ROOT}/src/re_std/c/cstdint/dstdint.c")
-
-if(NOT EXISTS "${_djinterp_dstdint}")
-    message(FATAL_ERROR
-        "${_djinterp_dstdint}\nwas not found. The foundation's sources "
-        "include re_std/cstdint/dstdint.h, so this build needs the down-ported "
-        "djinterp tree (round 3, 2026.10.03, or later) at DJINTERP_ROOT.")
-endif()
-
 # The C layer once sat directly under parse/ and parsegen/, and a tree that
 # was only ever unzipped over still has those copies: an unzip adds and
 # overwrites, and never deletes. Nothing here builds them - the globs above
@@ -212,7 +202,6 @@ endif()
 # terminal's width, ASCII classes, command-line rules, text distance and
 # wrapping, floating-point text, and UTF-8
 add_library(djinterp_c_base STATIC
-    "${_djinterp_dstdint}"
     "${_djinterp_sinks}"
     "${_djinterp_src}/c/dio.c"
     "${_djinterp_src}/c/dstdlib.c"

@@ -6,7 +6,7 @@
 # a C header asks the linker for the name the header gives it: outside
 # extern "C" that is the C++ name, which no C object has, so the program
 # compiles and does not link. Nothing in the C build shows it.
-#   It reads each .h under inc/ but re_std's and the programs' own under
+#   It reads each .h under inc/ but the programs' own under
 # inc/djinterp/tools/, and lists each function declared at file scope that
 # stands neither between D_EXTERN_C_BEGIN and D_EXTERN_C_END (or in an
 # extern "C" block) nor behind D_EXTERN_C. A function the header defines, an
@@ -23,7 +23,7 @@
 # path:      /scripts/ci/check_c_linkage.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import os
@@ -140,14 +140,12 @@ def unlinked(text):
 
 
 def headers(tree):
-    """Every .h under inc/ but re_std's, which has no object files, and the
-    programs' own."""
+    """Every .h under inc/ but the programs' own."""
     root = os.path.join(tree, 'inc')
-    left_out = (os.path.join(root, 're_std'),
-                os.path.join(root, 'djinterp', 'tools'))
+    tools = os.path.join(root, 'djinterp', 'tools')
     for folder, folders, files in os.walk(root):
         folders[:] = sorted(name for name in folders
-                            if os.path.join(folder, name) not in left_out)
+                            if os.path.join(folder, name) != tools)
         for name in sorted(files):
             if name.endswith('.h'):
                 yield os.path.join(folder, name)

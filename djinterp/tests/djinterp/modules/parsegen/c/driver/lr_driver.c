@@ -79,6 +79,7 @@
 * -----
 *   From the repository's root, with an archive as the foundation's script
 * builds one (glr_bench.c's banner shows the loop):
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Iinc tests/djinterp/modules/parsegen/c/driver/lr_driver.c
 *        parsegen.a -o lr_driver
 *

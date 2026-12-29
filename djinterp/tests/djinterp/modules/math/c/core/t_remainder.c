@@ -31,6 +31,7 @@
 * has 32 bits, builds it too.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
 *        tests/djinterp/modules/math/c/core/t_remainder.c -o t_remainder -lm
 *

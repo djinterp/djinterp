@@ -24,6 +24,7 @@
 * which are the C library's there (S418, S426, S526, S586).
 *
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/t_reify_face.cpp                     \
 *         -o t_reify -lm

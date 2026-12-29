@@ -5,4 +5,5 @@ includedir=@_djinterp_pc_includedir@
 Name: djinterp-headers
 Description: C and C++ library, its headers alone
 Version: @PROJECT_VERSION@
+Requires: re_std >= @DJINTERP_RE_STD_VERSION@
 Cflags: -I${includedir}

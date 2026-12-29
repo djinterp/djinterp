@@ -29,9 +29,9 @@
 # repositories with: a library of their own, tested alone, over every file
 # of git's and every repository under the tree, with random changes to the
 # files - and, where git and a shell are found, against git.
-#   Every unit reaches djinterp's headers by a path relative to itself; the
-# one include directory a target here has, inc, is for re_std's, which are
-# included by name.
+#   Every unit reaches djinterp's headers by a path relative to itself, so the
+# one include directory a target here has is re_std's, which djinterp takes as
+# a package (build/cmake/djinterp/re_std.cmake).
 #   NOT BUILT HERE: dawk itself, the interpreter (main.c, dinterp.c and the
 # units only it uses). It is not the checker's, and dinterp.c opens a pipe
 # with POSIX's popen.
@@ -54,7 +54,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -88,6 +88,9 @@ get_filename_component(DJINTERP_DAWK_ROOT
                        "${CMAKE_CURRENT_LIST_DIR}/../../../../../../.."
                        ABSOLUTE)
 
+# re_std, which djinterp's headers include by name: DJINTERP_RE_STD_INCLUDE
+include("${DJINTERP_DAWK_ROOT}/build/cmake/djinterp/re_std.cmake")
+
 option(DJINTERP_DAWK_WARNINGS
        "Build with the warnings tools/build.sh builds with, where there are any"
        ON)
@@ -108,8 +111,8 @@ set(_unit  "${DJINTERP_DAWK_ROOT}/tests/djinterp/tools/dawk")
 #------------------------------------------------------------------------------
 
 # djinterp_dawk_flags
-#   function: gives a target the level its units are written at, and what
-# they need of a compiler.
+#   function: gives a target the level its units are written at, re_std's
+# headers, and what they need of a compiler.
 #   The level is C11 with no extensions, as tools/build.sh has it. Under a
 # cl-style driver (MSVC, clang-cl) the rest is /utf-8 - the sources are
 # UTF-8 with no byte-order mark, which cl reads in the system code page
@@ -125,7 +128,7 @@ function(djinterp_dawk_flags _target)
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS        OFF)
     target_include_directories(${_target} PRIVATE
-        "${DJINTERP_DAWK_ROOT}/inc")
+        "${DJINTERP_RE_STD_INCLUDE}")
 
     if(MSVC)
         target_compile_options(${_target} PRIVATE /utf-8)

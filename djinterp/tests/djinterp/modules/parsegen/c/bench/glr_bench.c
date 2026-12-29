@@ -11,12 +11,12 @@
 * says to add one only if this asks for it.
 *   Build, from the repository's root (an archive, as the foundation's
 * script builds one, so only what the parser uses is linked):
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     for f in src/djinterp/modules/parse/c/[a-z]*.c \
 *              src/djinterp/modules/parsegen/c/[a-z]*.c \
 *              src/djinterp/c/memory/arena.c \
 *              src/djinterp/c/memory/mem_common.c \
-*              src/djinterp/c/memory/mem_source.c \
-*              src/re_std/c/cstdint/dstdint.c; do
+*              src/djinterp/c/memory/mem_source.c; do
 *         cc -std=c99 -O2 -D_XOPEN_SOURCE=700 -Iinc -c "$f" \
 *            -o "bench_$(basename "${f%.c}").o"; done
 *     ar rcs bench.a bench_*.o

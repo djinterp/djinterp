@@ -66,6 +66,12 @@ export LC_ALL=C
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/../../../../../../../../../.." && pwd)"
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+# shellcheck source=/dev/null
+source "${ROOT}/scripts/ci/re_std_env.sh"
+
 CC="${CC:-gcc}"
 CXX="${CXX:-g++}"
 AR="${AR:-ar}"
@@ -142,9 +148,8 @@ esac
 # the parser's sources; the core it stands on, as the leaf's CMakeLists.txt
 # lists it: formatting onto the heap, the terminal's width and the
 # environment it falls back to, ASCII classes, command-line rules, text
-# distance and wrapping, floating-point text, and UTF-8; the sinks it writes
-# through; and re_std's one C source, which is what the fixed-width integer
-# header declares
+# distance and wrapping, floating-point text, and UTF-8; and the sinks it
+# writes through
 C_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
             "${ROOT}/src/djinterp/c/dio.c"
             "${ROOT}/src/djinterp/c/dstdlib.c"
@@ -155,8 +160,7 @@ C_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
             "${ROOT}/src/djinterp/c/text/text_distance.c"
             "${ROOT}/src/djinterp/c/text/text_wrap.c"
             "${ROOT}/src/djinterp/c/text/unicode/utf.c"
-            "${ROOT}/src/djinterp/c/util/sink_common.c"
-            "${ROOT}/src/re_std/c/cstdint/dstdint.c" )
+            "${ROOT}/src/djinterp/c/util/sink_common.c" )
 
 SUITES_DIR="${ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser"
 C_SUITES=( "${SUITES_DIR}/arg_tests_support.c"

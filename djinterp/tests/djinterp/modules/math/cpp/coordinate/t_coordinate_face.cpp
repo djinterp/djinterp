@@ -11,6 +11,7 @@
 * expressions: the exact forms from C++14, a conversion from C++20.
 *
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
 *         tests/djinterp/modules/math/cpp/coordinate/t_coordinate_face.cpp     \
 *         -o t -lm

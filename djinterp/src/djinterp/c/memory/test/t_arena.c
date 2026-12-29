@@ -14,12 +14,12 @@
 * the chain's soundness checked as it goes; and zeroed arrays and arrays that
 * grow.
 *   Build, from the repository's root:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -D_XOPEN_SOURCE=700 src/djinterp/c/memory/mem_common.c \
 *        src/djinterp/c/memory/mem_source.c src/djinterp/c/memory/arena.c \
-*        src/re_std/c/cstdint/dstdint.c \
 *        src/djinterp/c/memory/test/t_arena.c -o t_arena
-*   Every include is relative to this file, so no -I is needed. The exit
-* status is 0 when every check passed.
+*   Every include but re_std's is relative to this file, so no -I is needed.
+* The exit status is 0 when every check passed.
 *
 *
 * requires:  C99 <--> C23

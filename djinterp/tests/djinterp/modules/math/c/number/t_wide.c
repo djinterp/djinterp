@@ -36,6 +36,7 @@
 *   The same file compiles as C++ (-x c++), at any level from C++98.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
 *        tests/djinterp/modules/math/c/number/t_wide.c -o t_wide -lm
 *

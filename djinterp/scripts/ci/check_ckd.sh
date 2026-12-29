@@ -57,7 +57,7 @@
 # path:      /scripts/ci/check_ckd.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 set -u
 
@@ -66,6 +66,11 @@ if [[ ! -f "$root/inc/djinterp/c/dckdint.h" ]]; then
     echo "check_ckd.sh: run it from the tree's root (inc/, src/, tests/)" >&2
     exit 2
 fi
+
+# re_std's headers, which djinterp's include: the checkout RE_STD_ROOT names,
+# or the pinned copy
+# shellcheck source=/dev/null
+source "$root/scripts/ci/re_std_env.sh"
 
 read -r -a cc_list  <<< "${CC_LIST:-gcc clang}"
 read -r -a extra    <<< "${EXTRA_FLAGS:-}"

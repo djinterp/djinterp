@@ -28,6 +28,7 @@
 *     value's, <=>, and the concept number.
 *
 *   Build (from the repo root), at any level from C++98:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     c++ -std=c++98 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/t_value_face.cpp -o t_value_face -lm
 *

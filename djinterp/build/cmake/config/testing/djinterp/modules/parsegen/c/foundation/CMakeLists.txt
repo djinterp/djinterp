@@ -70,6 +70,7 @@ get_filename_component(DJINTERP_FOUNDATION_ROOT
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${DJINTERP_FOUNDATION_ROOT}/build/cmake/djinterp/standards.cmake")
+include("${DJINTERP_FOUNDATION_ROOT}/build/cmake/djinterp/re_std.cmake")
 
 set(DJINTERP_FOUNDATION_CXX_LEVELS "11;14;17;20;23;26" CACHE STRING
     "C++ levels the foundation's C++ suites are built and run at")
@@ -206,9 +207,7 @@ add_library(djinterp_foundation_testing STATIC
     # text's UTF-8 codec, which parse's decoder is, and the sinks it writes
     # through
     "${_src}/c/text/unicode/utf.c"
-    "${_src}/c/util/sink_common.c"
-    # re_std's one C source: what the fixed-width integer header declares
-    "${DJINTERP_FOUNDATION_ROOT}/src/re_std/c/cstdint/dstdint.c")
+    "${_src}/c/util/sink_common.c")
 
 set_target_properties(djinterp_foundation_testing PROPERTIES
     C_STANDARD          99
@@ -216,7 +215,7 @@ set_target_properties(djinterp_foundation_testing PROPERTIES
     C_EXTENSIONS        OFF)
 
 target_include_directories(djinterp_foundation_testing
-    PUBLIC "${DJINTERP_FOUNDATION_ROOT}/inc")
+    PUBLIC "${DJINTERP_FOUNDATION_ROOT}/inc" "${DJINTERP_RE_STD_INCLUDE}")
 
 # PUBLIC, not PRIVATE: testing mode switches the machine's trace hook on,
 # which changes the layout of struct d_parse_machine. The library and every

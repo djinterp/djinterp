@@ -12,6 +12,7 @@
 * nothing failed.
 *
 *   Build (from the repo root), at any language level from C99:
+*     export CPATH="$(python3 scripts/ci/re_std_root.py --include)"
 *     cc -std=c99 -Wall -Wextra -Werror -Iinc                                  \
 *        src/djinterp/c/option/option_set_common.c                             \
 *        src/djinterp/c/option/option_common.c                                 \
