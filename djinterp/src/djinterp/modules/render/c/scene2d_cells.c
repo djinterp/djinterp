@@ -1743,6 +1743,8 @@ d_internal_cells_item(
     d_scene2d_outline(_t->scene,
                       item,
                       &_t->path);
+    _t->lost = ( (_t->lost) ||
+                 (!d_path2d_is_whole(&_t->path)) );
 
     if (item->fill.kind != D_SCENE2D_PAINT_NONE)
     {

@@ -1200,6 +1200,7 @@ d_scene2d_draw(
     const struct dj_affine2d              by      =
         (_by) ? *_by : d_affine2d_make_translate(-_scene->x,
                                                  -_scene->y);
+    bool                                  paper   = true;
 
     if ( (options->background) &&
          (_scene->background.kind == D_SCENE2D_PAINT_SOLID) )
@@ -1223,18 +1224,23 @@ d_scene2d_draw(
                         D_PATH2D_NONZERO,
                         &paint,
                         1.0);
+        paper = d_raster2d_is_whole(&raster);
         d_path2d_release(&page);
         d_raster2d_release(&raster);
     }
 
     // a scene that is not finished has no boxes to draw by
-    return ( (_scene->item_count == 0u) ||
-             ( (_scene->boxes != NULL) &&
-               (d_internal_draw_run(_scene,
-                                    NULL,
-                                    by,
-                                    options,
-                                    _out)) ) );
+    const bool drawn =
+        ( (_scene->item_count == 0u) ||
+          ( (_scene->boxes != NULL) &&
+            (d_internal_draw_run(_scene,
+                                 NULL,
+                                 by,
+                                 options,
+                                 _out)) ) );
+
+    return ( (paper) &&
+             (drawn) );
 }
 
 /*
