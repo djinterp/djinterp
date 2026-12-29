@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_metrics.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -840,6 +840,70 @@ NS_INTERNAL
         return;
     }
 
+    /**
+     * @brief Puts a word on the line being filled, or, where it does not fit
+     *        there, ends the line and begins the next with it; a word wider
+     *        than a line is broken over lines of its own.
+     *
+     * @param[in]     _font       the font.
+     * @param[in]     _size       the size, in points.
+     * @param[in]     _word       the word.
+     * @param[in]     _max_width  the line's width, in points.
+     * @param[in,out] _line       the line being filled.
+     * @param[in,out] _lines      the lines ended.
+     */
+    inline
+    void
+    place_word_helper(
+        DPdfBaseFont              _font,
+        DPdfUnit                  _size,
+        const std::string&        _word,
+        DPdfUnit                  _max_width,
+        std::string&              _line,
+        std::vector<std::string>& _lines
+    )
+    {
+        // a word that cannot fit on a line by itself is hard-broken
+        if (text_width(_font,
+                       _size,
+                       _word) > _max_width)
+        {
+            // flush whatever is queued before hard-breaking
+            if (!_line.empty())
+            {
+                _lines.push_back(_line);
+                _line.clear();
+            }
+
+            hard_break_helper(_font,
+                              _size,
+                              _word,
+                              _max_width,
+                              _lines);
+
+            return;
+        }
+
+        // candidate line is the queued text plus this word
+        const std::string candidate =
+            (_line.empty()) ? _word : (_line + " " + _word);
+
+        // it does not fit: flush the line and start anew
+        if (text_width(_font,
+                       _size,
+                       candidate) > _max_width)
+        {
+            _lines.push_back(_line);
+            _line = _word;
+        }
+        else
+        {
+            _line = candidate;
+        }
+
+        return;
+    }
+
 NS_END  // internal
 
 /**
@@ -892,42 +956,12 @@ wrap_to_width(
         std::string word = _text.substr(pos,
                                         end - pos);
 
-        // a word that cannot fit on a line by itself is hard-broken
-        if (text_width(_font,
-                       _size,
-                       word) > _max_width)
-        {
-            // flush whatever is queued before hard-breaking
-            if (!line.empty())
-            {
-                lines.push_back(line);
-                line.clear();
-            }
-
-            internal::hard_break_helper(_font,
-                                        _size,
-                                        word,
-                                        _max_width,
-                                        lines);
-        }
-        else
-        {
-            // candidate line is the queued text plus this word
-            std::string candidate = line.empty() ? word : (line + " " + word);
-
-            if (text_width(_font,
-                           _size,
-                           candidate) > _max_width)
-            {
-                // does not fit - flush the line and start anew
-                lines.push_back(line);
-                line = word;
-            }
-            else
-            {
-                line = candidate;
-            }
-        }
+        internal::place_word_helper(_font,
+                                    _size,
+                                    word,
+                                    _max_width,
+                                    line,
+                                    lines);
 
         // a newline break flushes the current line immediately
         if ( (br == nl) &&

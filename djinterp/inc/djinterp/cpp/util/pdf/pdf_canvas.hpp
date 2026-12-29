@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1207,65 +1207,95 @@ private:
                         DPdfPaint::stroked(_opts.grid_color,
                                            _opts.grid_width));
 
+            // a row may have fewer cells than the table has columns
             if (c < _cells.size())
             {
-                DCanvasStyle cell_style = style;
-
-                // refine the row style by whichever overrides are present
-                if (fmt.has_text_color)
-                {
-                    cell_style.color = fmt.text_color;
-                }
-
-                if (fmt.has_font)
-                {
-                    cell_style.font  = fmt.font;
-                }
-
-                if (fmt.has_align)
-                {
-                    cell_style.align = fmt.align;
-                }
-
-                DPdfUnit    inner = w - (2.0 * _opts.padding);
-                std::string text  = truncate_ellipsis(cell_style.font.family,
-                                                      cell_style.font.size,
-                                                      _cells[c],
-                                                      inner);
-
-                // horizontal placement within the cell box, measured
-                DPdfUnit tx = x + _opts.padding;
-
-                if ( (cell_style.align == DPdfTextAlign::center) ||
-                     (cell_style.align == DPdfTextAlign::right) )
-                {
-                    const DPdfUnit tw = text_width(cell_style.font,
-                                                   text);
-
-                    tx = (cell_style.align == DPdfTextAlign::center)
-                             ? (x + ((w - tw) * 0.5))
-                             : (x + w - _opts.padding - tw);
-
-                    // never let a wide cell spill left of its own box
-                    if (tx < (x + _opts.padding))
-                    {
-                        tx = x + _opts.padding;
-                    }
-                }
-
-                DPdfUnit ty = bottom +
-                              ((_opts.row_height - cell_style.font.size) * 0.5);
-
-                m_doc->text(DPdfPoint(tx,
-                                      ty),
-                            text,
-                            cell_style.to_text_options());
+                m_draw_cell_text(DPdfRect(x,
+                                          bottom,
+                                          w,
+                                          _opts.row_height),
+                                 _cells[c],
+                                 style,
+                                 fmt,
+                                 _opts.padding);
             }
 
             x += w;
         }
 
         m_cursor_y = bottom;
+
+        return;
+    }
+
+    /**
+     * @brief Draws one cell's text in its box, on one line, cut with an
+     *        ellipsis where it is wider than the box less its padding.
+     *
+     * @param[in] _box      the cell's box, in points.
+     * @param[in] _text     the text.
+     * @param[in] _style    the row's style.
+     * @param[in] _format   the cell's own overrides of it.
+     * @param[in] _padding  the room kept on each side, in points.
+     */
+    void m_draw_cell_text(
+        const DPdfRect&     _box,
+        const std::string&  _text,
+        const DCanvasStyle& _style,
+        const DCellFormat&  _format,
+        DPdfUnit            _padding
+    )
+    {
+        DCanvasStyle style = _style;
+
+        // refine the row style by whichever overrides are present
+        if (_format.has_text_color)
+        {
+            style.color = _format.text_color;
+        }
+
+        if (_format.has_font)
+        {
+            style.font = _format.font;
+        }
+
+        if (_format.has_align)
+        {
+            style.align = _format.align;
+        }
+
+        const DPdfUnit    inner = _box.width - (2.0 * _padding);
+        const std::string text  = truncate_ellipsis(style.font.family,
+                                                    style.font.size,
+                                                    _text,
+                                                    inner);
+        const DPdfUnit    left  = _box.x + _padding;
+        DPdfUnit          tx    = left;
+
+        // horizontal placement within the cell box, measured
+        if ( (style.align == DPdfTextAlign::center) ||
+             (style.align == DPdfTextAlign::right) )
+        {
+            const DPdfUnit tw = text_width(style.font,
+                                           text);
+
+            tx = (style.align == DPdfTextAlign::center)
+                     ? (_box.x + ((_box.width - tw) * 0.5))
+                     : (_box.x + _box.width - _padding - tw);
+
+            // never let a wide cell spill left of its own box
+            if (tx < left)
+            {
+                tx = left;
+            }
+        }
+
+        const DPdfUnit ty = _box.y + ((_box.height - style.font.size) * 0.5);
+
+        m_doc->text(DPdfPoint(tx,
+                              ty),
+                    text,
+                    style.to_text_options());
 
         return;
     }

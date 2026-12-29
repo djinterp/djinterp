@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markup_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1586,115 +1586,50 @@ private:
         const DDocAttributes& _attrs
     ) const
     {
-        std::string _out;
-        std::string _css;
-        std::string _value;
-
-        // the style hint is a class name, not a declaration
-        _value = attr_or(_attrs,
-                         doc_attr_style,
-                         std::string());
-
-        if (!_value.empty())
+        // the hints that are a declaration each: key, property, unit
+        static const char* const DECLARED[][3] =
         {
-            _out += " class=\"" + escaped(_value) + "\"";
-        }
+            { doc_attr_align,      "text-align",       ""   },
+            { doc_attr_color,      "color",            ""   },
+            { doc_attr_background, "background-color", ""   },
+            { doc_attr_font,       "font-family",      ""   },
+            { doc_attr_size,       "font-size",        "pt" },
+            { doc_attr_width,      "width",            ""   }
+        };
 
-        // an anchor is an id
-        _value = attr_or(_attrs,
-                         doc_attr_locator,
-                         std::string());
+        std::string out;
+        std::string css;
 
-        if (!_value.empty())
-        {
-            _out += " id=\"" + escaped(_value) + "\"";
-        }
+        // the style hint is a class name, not a declaration, and an anchor is
+        // an id
+        m_append_hint_attribute(out,
+                                _attrs,
+                                doc_attr_style,
+                                "class");
+        m_append_hint_attribute(out,
+                                _attrs,
+                                doc_attr_locator,
+                                "id");
 
         // colspan / rowspan are real table attributes, not presentation -
         // this is where a model's merge cover lands in HTML
-        _value = attr_or(_attrs,
-                         doc_attr_colspan,
-                         std::string());
-
-        if (!_value.empty())
-        {
-            _out += " colspan=\"" + escaped(_value) + "\"";
-        }
-
-        _value = attr_or(_attrs,
-                         doc_attr_rowspan,
-                         std::string());
-
-        if (!_value.empty())
-        {
-            _out += " rowspan=\"" + escaped(_value) + "\"";
-        }
+        m_append_hint_attribute(out,
+                                _attrs,
+                                doc_attr_colspan,
+                                "colspan");
+        m_append_hint_attribute(out,
+                                _attrs,
+                                doc_attr_rowspan,
+                                "rowspan");
 
         // the presentation hints collapse into one declaration list
-        _value = attr_or(_attrs,
-                         doc_attr_align,
-                         std::string());
-
-        if (!_value.empty())
+        for (const char* const (&hint)[3] : DECLARED)
         {
-            append_css(_css,
-                       "text-align",
-                       _value);
-        }
-
-        _value = attr_or(_attrs,
-                         doc_attr_color,
-                         std::string());
-
-        if (!_value.empty())
-        {
-            append_css(_css,
-                       "color",
-                       _value);
-        }
-
-        _value = attr_or(_attrs,
-                         doc_attr_background,
-                         std::string());
-
-        if (!_value.empty())
-        {
-            append_css(_css,
-                       "background-color",
-                       _value);
-        }
-
-        _value = attr_or(_attrs,
-                         doc_attr_font,
-                         std::string());
-
-        if (!_value.empty())
-        {
-            append_css(_css,
-                       "font-family",
-                       _value);
-        }
-
-        _value = attr_or(_attrs,
-                         doc_attr_size,
-                         std::string());
-
-        if (!_value.empty())
-        {
-            append_css(_css,
-                       "font-size",
-                       _value + "pt");
-        }
-
-        _value = attr_or(_attrs,
-                         doc_attr_width,
-                         std::string());
-
-        if (!_value.empty())
-        {
-            append_css(_css,
-                       "width",
-                       _value);
+            m_append_hint_css(css,
+                              _attrs,
+                              hint[0],
+                              hint[1],
+                              hint[2]);
         }
 
         // the face flags are only spelled when actually set
@@ -1702,7 +1637,7 @@ private:
                       doc_attr_bold,
                       false))
         {
-            append_css(_css,
+            append_css(css,
                        "font-weight",
                        "bold");
         }
@@ -1711,39 +1646,98 @@ private:
                       doc_attr_italic,
                       false))
         {
-            append_css(_css,
+            append_css(css,
                        "font-style",
                        "italic");
         }
 
-        // the two hints this renderer introduces for its own frame elements
-        _value = attr_or(_attrs,
-                         markup_attr_height,
-                         std::string());
-
-        if (!_value.empty())
-        {
-            append_css(_css,
-                       "height",
-                       _value);
-        }
+        // a hint this renderer introduces for its own frame elements
+        m_append_hint_css(css,
+                          _attrs,
+                          markup_attr_height,
+                          "height",
+                          "");
 
         // a page break has no element; the CSS property is the convention
         if (attr_or(_attrs,
                     doc_attr_style,
                     std::string()) == "page-break")
         {
-            append_css(_css,
+            append_css(css,
                        "page-break-after",
                        "always");
         }
 
-        if (!_css.empty())
+        // no declaration, no attribute
+        if (!css.empty())
         {
-            _out += " style=\"" + escaped(_css) + "\"";
+            out += " style=\"" + escaped(css) + "\"";
         }
 
-        return _out;
+        return out;
+    }
+
+    /**
+     * @brief Appends one attribute holding a hint's value, where the hint is
+     *        set.
+     *
+     * @param[in,out] _out    the attributes so far.
+     * @param[in]     _attrs  the hints.
+     * @param[in]     _key    the hint's key.
+     * @param[in]     _name   the attribute's name.
+     */
+    void m_append_hint_attribute(
+        std::string&          _out,
+        const DDocAttributes& _attrs,
+        const char*           _key,
+        const char*           _name
+    ) const
+    {
+        const std::string value = attr_or(_attrs,
+                                          _key,
+                                          std::string());
+
+        // a hint not set, or set to nothing, has no attribute
+        if (!value.empty())
+        {
+            _out += std::string(" ") + _name + "=\"" + escaped(value) + "\"";
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Appends one declaration holding a hint's value, where the hint is
+     *        set.
+     *
+     * @param[in,out] _css       the declarations so far.
+     * @param[in]     _attrs     the hints.
+     * @param[in]     _key       the hint's key.
+     * @param[in]     _property  the property.
+     * @param[in]     _unit      what follows the value: a unit, or "".
+     */
+    static
+    void m_append_hint_css(
+        std::string&          _css,
+        const DDocAttributes& _attrs,
+        const char*           _key,
+        const char*           _property,
+        const char*           _unit
+    )
+    {
+        const std::string value = attr_or(_attrs,
+                                          _key,
+                                          std::string());
+
+        // a hint not set, or set to nothing, has no declaration
+        if (!value.empty())
+        {
+            append_css(_css,
+                       _property,
+                       value + _unit);
+        }
+
+        return;
     }
 
     /**

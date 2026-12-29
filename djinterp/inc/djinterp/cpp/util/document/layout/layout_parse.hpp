@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -527,6 +527,7 @@ NS_END  // internal
 
 NS_INTERNAL
 
+    // forward declarations
     /**
      * @brief Declares parse_block ahead of its definition, as a block may hold
      *        a braced sequence of blocks.
@@ -720,6 +721,99 @@ NS_INTERNAL
         return out_type(_out);
     }
 
+    // DLayoutHead
+    //   struct: what a construct begins with: its keyword and where that
+    // stands, its argument where it has one, and its attributes.
+    struct DLayoutHead
+    {
+        std::string    keyword;
+        std::size_t    offset;
+        std::string    argument;
+        bool           has_argument;
+        DDocAttributes attributes;
+    };
+
+    /**
+     * @brief Parses what a construct begins with: a keyword, an optional quoted
+     *        argument and optional attributes.
+     *
+     * @note A string the text ends before closing fails as the end of input.
+     *
+     * @tparam        OpId    the grammar's operator id's type.
+     * @param[in,out] _state  the parse state.
+     * @return what was read, or why it failed.
+     */
+    template<typename OpId>
+    D_NODISCARD
+    parse::DParseResult<DLayoutHead>
+    parse_head(
+        parse::DParseState<char>& _state
+    )
+    {
+        using out_type = parse::DParseResult<DLayoutHead>;
+
+        const DLayoutToken word = peek_token(_state,
+                                             0);
+
+        // a string the text ends before closing
+        if (word.unfinished)
+        {
+            return unterminated_string<out_type>(word);
+        }
+
+        // anything but a name
+        if (word.kind != layout_token_name)
+        {
+            return out_type::make_error(parse::DParseStatusFailure,
+                                        word.offset,
+                                        "expected a construct keyword");
+        }
+
+        (void)next_token(_state);
+
+        DLayoutHead head = {};
+
+        head.keyword = token_text(_state,
+                                  word);
+        head.offset  = word.offset;
+
+        const DLayoutToken next = peek_token(_state,
+                                             0);
+
+        // a string the text ends before closing
+        if (next.unfinished)
+        {
+            return unterminated_string<out_type>(next);
+        }
+
+        // a closed string is the argument
+        if (next.kind == layout_token_string)
+        {
+            (void)next_token(_state);
+            head.argument     = string_text(_state,
+                                            next);
+            head.has_argument = true;
+        }
+
+        std::string         error;
+        std::size_t         error_at = 0;
+        parse::DParseStatus status   = parse::DParseStatusFailure;
+
+        // an attribute whose value is no closed string
+        if (!scan_attributes<OpId>(_state,
+                                   head.attributes,
+                                   error,
+                                   error_at,
+                                   status))
+        {
+            return out_type::make_error(status,
+                                        error_at,
+                                        error);
+        }
+
+        return out_type(head);
+    }
+
     /**
      * @brief Parses one construct: a keyword, an optional quoted argument,
      *        optional attributes, and, for a block construct, an optional child
@@ -743,123 +837,77 @@ NS_INTERNAL
     {
         using out_type = parse::DParseResult<DLayoutDoc<OpId> >;
 
-        const DLayoutToken _word = peek_token(_state,
-                                              0);
+        parse::DParseResult<DLayoutHead> parsed = parse_head<OpId>(_state);
 
-        // a string the text ends before closing
-        if (_word.unfinished)
+        // what it begins with failed, and the construct with it
+        if (!parsed.ok())
         {
-            return unterminated_string<out_type>(_word);
+            return out_type(parsed.error());
         }
 
-        // anything but a name
-        if (_word.kind != layout_token_name)
+        DLayoutHead&        head = parsed.value();
+        DLayoutAtom::kind_t kind;  // filled before it is read
+
+        // a content leaf, which its argument names
+        if (_grammar.leaf_kind_for(head.keyword,
+                                   kind))
         {
-            return out_type::make_error(parse::DParseStatusFailure,
-                                        _word.offset,
-                                        "expected a construct keyword");
-        }
-
-        (void)next_token(_state);
-
-        const std::string _keyword = token_text(_state,
-                                                _word);
-
-        // optional positional argument
-        const DLayoutToken _next    = peek_token(_state,
-                                                 0);
-        std::string        _arg;
-        bool               _has_arg = false;
-
-        // a string the text ends before closing
-        if (_next.unfinished)
-        {
-            return unterminated_string<out_type>(_next);
-        }
-
-        // a closed string is the argument
-        if (_next.kind == layout_token_string)
-        {
-            (void)next_token(_state);
-            _arg     = string_text(_state,
-                                   _next);
-            _has_arg = true;
-        }
-
-        // optional attributes
-        DDocAttributes      _bag;
-        std::string         _attr_error;
-        std::size_t         _attr_error_at = 0;
-        parse::DParseStatus _attr_status   = parse::DParseStatusFailure;
-
-        if (!scan_attributes<OpId>(_state,
-                                   _bag,
-                                   _attr_error,
-                                   _attr_error_at,
-                                   _attr_status))
-        {
-            return out_type::make_error(_attr_status,
-                                        _attr_error_at,
-                                        _attr_error);
-        }
-
-        // a content leaf?
-        DLayoutAtom::kind_t _kind;  // filled before it is read
-        if (_grammar.leaf_kind_for(_keyword,
-                                   _kind))
-        {
-            if (!_has_arg)
+            if (!head.has_argument)
             {
                 return out_type::make_error(
                     parse::DParseStatusFailure,
-                    _word.offset,
-                    "content construct '" + _keyword + "' needs a name");
+                    head.offset,
+                    "content construct '" + head.keyword + "' needs a name");
             }
 
-            return out_type(make_leaf_node<OpId,
-                            DLayoutAtom>(_bag, make_leaf_atom(_kind,
-                                                              _arg)));
+            return out_type(make_leaf_node<OpId, DLayoutAtom>(
+                head.attributes,
+                make_leaf_atom(kind,
+                               head.argument)));
         }
 
-        // a block construct?
-        const OpId* _op = _grammar.op_for(_keyword);
-        if (_op == D_NULLPTR)
+        const OpId* const op = _grammar.op_for(head.keyword);
+
+        // no block construct either
+        if (op == D_NULLPTR)
         {
-            return out_type::make_error(parse::DParseStatusFailure,
-                                        _word.offset,
-                                        "unknown construct '" + _keyword + "'");
+            return out_type::make_error(
+                parse::DParseStatusFailure,
+                head.offset,
+                "unknown construct '" + head.keyword + "'");
         }
 
-        if (_has_arg)
+        // a block's argument is one of its attributes
+        if (head.has_argument)
         {
-            _bag.set(_grammar.arg_key,
-                     _arg);
+            head.attributes.set(_grammar.arg_key,
+                                head.argument);
         }
 
-        // optional child block
-        std::vector<DLayoutDoc<OpId> > _children;
+        std::vector<DLayoutDoc<OpId> > children;
 
+        // an optional child block
         if (peek_token(_state,
                        0).kind == layout_token_open)
         {
-            parse::DParseResult<std::vector<DLayoutDoc<OpId> > > _seq =
+            parse::DParseResult<std::vector<DLayoutDoc<OpId> > > sequence =
                 parse_block_sequence<OpId>(_state,
                                            _grammar,
                                            true);
 
-            if (!_seq.ok())
+            if (!sequence.ok())
             {
-                return out_type(_seq.error());
+                return out_type(sequence.error());
             }
 
-            _children = _seq.value();
+            children = sequence.value();
         }
 
         return out_type(
             apply_node<OpId, DLayoutAtom>(
-                _bag,
-                *_op,
-                static_cast<std::vector<DLayoutDoc<OpId> >&&>(_children)));
+                head.attributes,
+                *op,
+                static_cast<std::vector<DLayoutDoc<OpId> >&&>(children)));
     }
 
 NS_END  // internal

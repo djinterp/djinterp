@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_font.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -223,6 +223,52 @@ average_advance_factor(
     }
 }
 
+NS_INTERNAL
+
+    /**
+     * @brief Finds a family's row in pdf_base_font_from's table by its name,
+     *        without regard to case.
+     *
+     * @param[in] _family  the family name.
+     * @return 0 for Courier, 1 for Times, 2 for Helvetica.
+     */
+    inline
+    std::size_t
+    pdf_family_row_helper(
+        const std::string& _family
+    )
+    {
+        std::string lower = _family;
+
+        for (std::size_t i = 0; i < lower.size(); ++i)
+        {
+            // an ASCII capital
+            if ( (lower[i] >= 'A') &&
+                 (lower[i] <= 'Z') )
+            {
+                lower[i] = static_cast<char>(lower[i] - 'A' + 'a');
+            }
+        }
+
+        if ( (lower.find("courier") != std::string::npos) ||
+             (lower.find("mono") != std::string::npos) )
+        {
+            return 0;
+        }
+
+        // "sans-serif" must beat "serif"
+        if ( (lower.find("sans") == std::string::npos)     &&
+             ( (lower.find("times") != std::string::npos) ||
+               (lower.find("serif") != std::string::npos) ) )
+        {
+            return 1;
+        }
+
+        return 2;
+    }
+
+NS_END  // internal
+
 /**
  * @brief Resolves a face, given as a family name and bold and italic flags, to
  *        the nearest standard-14 font, so a native font can drive the built-in
@@ -245,101 +291,25 @@ pdf_base_font_from(
     bool               _italic
 )
 {
-    std::string lower;
-
-    lower.reserve(_family.size());
-
-    for (std::size_t i = 0; i < _family.size(); ++i)
+    // a row a family, a column a face: upright, bold, italic, both
+    static const DPdfBaseFont FACES[3][4] =
     {
-        const char ch = _family[i];
-
-        lower.push_back(static_cast<char>(( (ch >= 'A') &&
-                                            (ch <=
-                                             'Z') ) ? (ch - 'A' + 'a') : ch));
-    }
-
-    enum family_group
-    {
-        group_helvetica, group_times, group_courier
+        { DPdfBaseFont::courier,
+          DPdfBaseFont::courier_bold,
+          DPdfBaseFont::courier_oblique,
+          DPdfBaseFont::courier_bold_oblique },
+        { DPdfBaseFont::times_roman,
+          DPdfBaseFont::times_bold,
+          DPdfBaseFont::times_italic,
+          DPdfBaseFont::times_bold_italic },
+        { DPdfBaseFont::helvetica,
+          DPdfBaseFont::helvetica_bold,
+          DPdfBaseFont::helvetica_oblique,
+          DPdfBaseFont::helvetica_bold_oblique }
     };
 
-    family_group group = group_helvetica;
-
-    if ( (lower.find("courier") != std::string::npos) ||
-         (lower.find("mono")    != std::string::npos) )
-    {
-        group = group_courier;
-    }
-    else if (lower.find("sans") != std::string::npos)
-    {
-        group = group_helvetica;        // "sans-serif" must beat "serif"
-    }
-    else if ( (lower.find("times") != std::string::npos) ||
-              (lower.find("serif") != std::string::npos) )
-    {
-        group = group_times;
-    }
-
-    switch (group)
-    {
-        case group_courier:
-            if ( (_bold) &&
-                 (_italic) )
-            {
-                return DPdfBaseFont::courier_bold_oblique;
-            }
-
-            if (_bold)
-            {
-                return DPdfBaseFont::courier_bold;
-            }
-
-            if (_italic)
-            {
-                return DPdfBaseFont::courier_oblique;
-            }
-
-            return DPdfBaseFont::courier;
-
-        case group_times:
-            if ( (_bold) &&
-                 (_italic) )
-            {
-                return DPdfBaseFont::times_bold_italic;
-            }
-
-            if (_bold)
-            {
-                return DPdfBaseFont::times_bold;
-            }
-
-            if (_italic)
-            {
-                return DPdfBaseFont::times_italic;
-            }
-
-            return DPdfBaseFont::times_roman;
-
-        case group_helvetica:
-        default:
-            if ( (_bold) &&
-                 (_italic) )
-            {
-                return DPdfBaseFont::helvetica_bold_oblique;
-            }
-
-            if (_bold)
-            {
-                return DPdfBaseFont::helvetica_bold;
-            }
-
-            if (_italic)
-            {
-                return DPdfBaseFont::helvetica_oblique;
-            }
-
-            return DPdfBaseFont::helvetica;
-    }
+    return FACES[internal::pdf_family_row_helper(_family)]
+                [((_bold) ? 1 : 0) + ((_italic) ? 2 : 0)];
 }
 
 // DPdfFont

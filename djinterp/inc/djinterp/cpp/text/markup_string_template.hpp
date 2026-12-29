@@ -80,7 +80,7 @@
 * path:      /inc/djinterp/cpp/text/markup_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1217,15 +1217,14 @@ private:
                                     close_pos - inner_start));
             const std::size_t   after_close = close_pos + m_close_tag.size();
 
+            std::string         name;
+
             // section close?
-            if ( (!m_section_close_marker.empty()) &&
-                 (internal::markup_string_template_starts_with_helper(
-                                directive,
-                                m_section_close_marker)) )
+            if (m_read_marker(directive,
+                              m_section_close_marker,
+                              name))
             {
-                std::string name =
-                    internal::markup_string_template_trim_helper(
-                        directive.substr(m_section_close_marker.size()));
+                // the close that matches ends the section
                 if ( (_in_section) &&
                      (name == _section_terminator) )
                 {
@@ -1243,18 +1242,15 @@ private:
             }
 
             // section open?
-            if ( (!m_section_open_marker.empty()) &&
-                 (internal::markup_string_template_starts_with_helper(
-                                directive,
-                                m_section_open_marker)) )
+            if (m_read_marker(directive,
+                              m_section_open_marker,
+                              name))
             {
-                std::string name =
-                    internal::markup_string_template_trim_helper(
-                        directive.substr(m_section_open_marker.size()));
-                internal::DMarkupStringTemplateToken  t;
-                t.kind = internal::DMarkupStringTemplateTokenKind::section;
-                t.text = name;
-                _pos   = after_close;
+                internal::DMarkupStringTemplateToken t;
+
+                t.kind     = internal::DMarkupStringTemplateTokenKind::section;
+                t.text     = name;
+                _pos       = after_close;
                 t.children = this->parse_token_list(_pos,
                                                     name,
                                                     true);
@@ -1283,34 +1279,31 @@ private:
         const std::string& _directive
     ) const
     {
-        internal::DMarkupStringTemplateToken  t;
+        internal::DMarkupStringTemplateToken t;
+        std::string                          name;
 
-        if ( (!m_partial_marker.empty()) &&
-             (internal::markup_string_template_starts_with_helper(
-                            _directive,
-                            m_partial_marker)) )
+        // the first of its markers that the directive begins with
+        if (m_read_marker(_directive,
+                          m_partial_marker,
+                          name))
         {
             t.kind =
                 internal::DMarkupStringTemplateTokenKind::partial_include;
-            t.text = internal::markup_string_template_trim_helper(
-                _directive.substr(m_partial_marker.size()));
+            t.text = name;
         }
-        else if ( (!m_comment_marker.empty()) &&
-                  (internal::markup_string_template_starts_with_helper(
-                                 _directive,
-                                 m_comment_marker)) )
+        else if (m_read_marker(_directive,
+                               m_comment_marker,
+                               name))
         {
             t.kind = internal::DMarkupStringTemplateTokenKind::comment;
         }
-        else if ( (!m_raw_marker.empty()) &&
-                  (internal::markup_string_template_starts_with_helper(
-                                 _directive,
-                                 m_raw_marker)) )
+        else if (m_read_marker(_directive,
+                               m_raw_marker,
+                               name))
         {
             t.kind =
                 internal::DMarkupStringTemplateTokenKind::variable_raw;
-            t.text = internal::markup_string_template_trim_helper(
-                _directive.substr(m_raw_marker.size()));
+            t.text = name;
         }
         else
         {
@@ -1320,6 +1313,38 @@ private:
         }
 
         return t;
+    }
+
+    /**
+     * @brief Tells whether a directive begins with a marker, and reads what
+     *        follows it.
+     *
+     * @param[in]  _directive  the directive's text.
+     * @param[in]  _marker     the marker; an empty one begins nothing.
+     * @param[out] _name       receives the text after the marker, trimmed,
+     *                         where the directive begins with it.
+     * @return true if it does.
+     */
+    static
+    bool m_read_marker(
+        const std::string& _directive,
+        const std::string& _marker,
+        std::string&       _name
+    )
+    {
+        // no marker, or another
+        if ( (_marker.empty()) ||
+             (!internal::markup_string_template_starts_with_helper(
+                              _directive,
+                              _marker)) )
+        {
+            return false;
+        }
+
+        _name = internal::markup_string_template_trim_helper(
+            _directive.substr(_marker.size()));
+
+        return true;
     }
 
     /**

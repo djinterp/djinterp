@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/text/text_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -385,6 +385,37 @@ private:
     }
 
     /**
+     * @brief Records a key's segment for [_from, _to), less the whitespace
+     *        around it.
+     *
+     * @param[in] _from  its first offset.
+     * @param[in] _to    the offset one past its last.
+     */
+    void m_push_key(
+        size_type _from,
+        size_type _to
+    )
+    {
+        while ( (_from < _to) &&
+                (is_space(m_format[_from])) )
+        {
+            ++_from;
+        }
+
+        while ( (_to > _from) &&
+                (is_space(m_format[_to - 1])) )
+        {
+            --_to;
+        }
+
+        m_segments.push_back(segment(_from,
+                                     _to - _from,
+                                     true));
+
+        return;
+    }
+
+    /**
      * @brief Splits the format into segments in one pass, as the dialect notes
      *        above say.
      */
@@ -402,23 +433,25 @@ private:
         {
             const Type c = p[i];
 
+            // escaped '{{' or '}}' -> one literal '{' or '}'
+            if ( ( (c == k_open) ||
+                   (c == k_close) )  &&
+                 ((i + 1) < n)       &&
+                 (p[i + 1] == c) )
+            {
+                push_literal(lit_start,
+                             i);
+                m_segments.push_back(segment(i,
+                                             1,
+                                             false));
+                i        += 2;
+                lit_start = i;
+                continue;
+            }
+
+            // potential key: first '}' (if any) closes it
             if (c == k_open)
             {
-                // escaped '{{' -> one literal '{'
-                if ( ((i + 1) < n) &&
-                     (p[i + 1] == k_open) )
-                {
-                    push_literal(lit_start,
-                                 i);
-                    m_segments.push_back(segment(i,
-                                                 1,
-                                                 false));
-                    i        += 2;
-                    lit_start = i;
-                    continue;
-                }
-
-                // potential key: first '}' (if any) closes it
                 size_type j = i + 1;
 
                 while ( (j < n) &&
@@ -427,62 +460,20 @@ private:
                     ++j;
                 }
 
+                // the key, between the braces
                 if (j < n)
                 {
                     push_literal(lit_start,
                                  i);
-
-                    size_type k_begin = i + 1;
-                    size_type k_end   = j;
-
-                    while ( (k_begin < k_end) &&
-                            (is_space(p[k_begin])) )
-                    {
-                        ++k_begin;
-                    }
-
-                    while ( (k_end > k_begin) &&
-                            (is_space(p[k_end - 1])) )
-                    {
-                        --k_end;
-                    }
-
-                    m_segments.push_back(
-                        segment(k_begin,
-                                k_end - k_begin,
-                                true));
-
+                    m_push_key(i + 1,
+                               j);
                     i         = j + 1;
                     lit_start = i;
                     continue;
                 }
-
-                // no closing brace: '{' is literal (stays in the run)
-                ++i;
-                continue;
             }
 
-            if (c == k_close)
-            {
-                // escaped '}}' -> one literal '}'
-                if ( ((i + 1) < n) &&
-                     (p[i + 1] == k_close) )
-                {
-                    push_literal(lit_start,
-                                 i);
-                    m_segments.push_back(segment(i,
-                                                 1,
-                                                 false));
-                    i        += 2;
-                    lit_start = i;
-                    continue;
-                }
-
-                // lone '}' is literal
-                ++i;
-                continue;
-            }
-
+            // literal, and with it a '{' nothing closes and a lone '}'
             ++i;
         }
 

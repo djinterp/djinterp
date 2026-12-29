@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1021,6 +1021,7 @@ render_elements(
     DDocumentRenderer&                   _renderer
 )
 {
+    // a dispatch, one call a kind of element: past 100 lines by its kinds alone
     for (std::size_t _i = 0; _i < _elements.size(); ++_i)
     {
         const DTemplateElement& _e     = _elements[_i];

@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -2818,6 +2818,33 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Joins what a container's blocks are written as.
+     *
+     * @param[in] _node  the container.
+     * @param[in] _pipe  how a table is written, as
+     *                   markdown_emit_table_md_helper says.
+     * @return the blocks' texts, one after another.
+     */
+    inline
+    std::string
+    markdown_join_children_md_helper(
+        const DMarkdownDefaultNode& _node,
+        bool                        _pipe
+    )
+    {
+        std::string joined;
+
+        for (const std::string& block :
+             markdown_render_children_md_helper(_node,
+                                                _pipe))
+        {
+            joined += block;
+        }
+
+        return joined;
+    }
+
+    /**
      * @brief Writes a block subtree as Markdown that reads back the same.
      *
      * @param[in,out] _out   the stream.
@@ -2870,23 +2897,16 @@ NS_INTERNAL
                 _out << '\n';
                 break;
             case K::block_quote:
-            {
-                std::string inner;
-                for (const std::string& block :
-                     markdown_render_children_md_helper(_node,
-                                                        _pipe))
-                {
-                    inner += block;
-                }
                 markdown_emit_prefixed_md_helper(
                     _out,
-                    markdown_trim_newlines_helper(inner),
+                    markdown_trim_newlines_helper(
+                        markdown_join_children_md_helper(_node,
+                                                         _pipe)),
                     "> ",
                     "> ",
                     ">");
                 _out << '\n';
                 break;
-            }
             case K::ordered_list:
                 markdown_emit_list_md_helper(_out,
                                              _node,
@@ -2922,12 +2942,8 @@ NS_INTERNAL
                 break;
             default:
                 // the document, and kinds with no syntax of their own
-                for (const std::string& block :
-                     markdown_render_children_md_helper(_node,
-                                                        _pipe))
-                {
-                    _out << block;
-                }
+                _out << markdown_join_children_md_helper(_node,
+                                                         _pipe);
                 break;
         }
 
