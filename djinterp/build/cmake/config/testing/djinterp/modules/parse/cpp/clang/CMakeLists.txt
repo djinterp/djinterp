@@ -105,9 +105,17 @@ if (DJINTERP_LIBCLANG_LINKS)
         DEFINES   D_CFG_PARSE_LIBCLANG=1
         LIBRARIES "${DJINTERP_LIBCLANG_LIBRARY}")
 
-    # LLVM's own header is not the framework's to keep free of warnings
-    target_include_directories(parse_clang_tests SYSTEM PRIVATE
-        "${DJINTERP_LIBCLANG_INCLUDE_DIR}")
+    #   LLVM's own header is not the framework's to keep free of warnings. The
+    # directory has more in it where they are installed, libc++abi's
+    # <cxxabi.h> and libunwind's <unwind.h>, which GCC would take for its own,
+    # so it is looked in after the compiler's.
+    if (MSVC)
+        target_include_directories(parse_clang_tests SYSTEM PRIVATE
+            "${DJINTERP_LIBCLANG_INCLUDE_DIR}")
+    else()
+        target_compile_options(parse_clang_tests PRIVATE
+            "SHELL:-idirafter \"${DJINTERP_LIBCLANG_INCLUDE_DIR}\"")
+    endif()
 
     # Windows finds a DLL beside the program before one on the PATH
     if (WIN32)
