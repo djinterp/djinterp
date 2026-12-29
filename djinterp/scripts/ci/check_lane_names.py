@@ -50,7 +50,7 @@
 # path:      /scripts/ci/check_lane_names.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-#                                                            revised: 2026.11.26
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import difflib
@@ -59,6 +59,10 @@ import re
 import subprocess
 import sys
 import zipfile
+
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_rules
 
 LANE = re.compile(
     r"(?<![A-Za-z])[Ll]anes?[ _-]?[A-H](?![A-Za-z])"
@@ -118,7 +122,15 @@ def findings(line):
 
 def is_text(path):
     base = os.path.basename(path)
-    return base.endswith(TEXT) or base in NAMES
+    return (base.endswith(TEXT) or base in NAMES or
+            tree_rules.is_code(path))
+
+
+def in_tree(path):
+    """A path in a zip, or in a list of them, from the tree's top: a lane's
+    zip has the tree's own folder first."""
+    folder = tree_rules.NAME + '/'
+    return path[len(folder):] if path.startswith(folder) else path
 
 
 def lines_of(data):
@@ -264,8 +276,7 @@ def main():
         with open(name, encoding='utf-8') as handle:
             for path in handle.read().split('\n'):
                 path = path.strip().replace('\\', '/')
-                if path.startswith('djinterp/'):
-                    path = path[len('djinterp/'):]
+                path = in_tree(path)
                 if path:
                     old = head_copy(tree, prefix, path)
                     removed.update(l.strip() for l in old)
@@ -281,8 +292,7 @@ def main():
                     read(name + ':' + path,
                          enumerate(lines_of(archive.read(info)), 1))
                     continue
-                if path.startswith('djinterp/'):
-                    path = path[len('djinterp/'):]
+                path = in_tree(path)
                 if not is_text(path):
                     continue
                 lines = lines_of(archive.read(info))

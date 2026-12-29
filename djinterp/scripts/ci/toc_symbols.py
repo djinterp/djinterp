@@ -13,9 +13,14 @@
 #   usage:   python3 scripts/ci/toc_symbols.py [--fix] [--list] ROOT [PATH...]
 #   options: --fix   rewrite each file's entries
 #            --list  print each entry it would split
-#   PATH defaults to inc, src, tests and build/cmake/config/testing.
+#   PATH defaults to the folders tree_rules.py names, the library's and the
+# tests'.
 #*******************************************************************************
 import os, re, subprocess, sys
+
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_rules
 
 ITEM = re.compile(r'^(\s+)(\d+\.\s+)(\S.*?)\s*$')
 SYM = r'[A-Za-z_][\w:]*(?:<[^<>]*>)?(?:\(\))?(?:\[\])?\*?'
@@ -67,12 +72,12 @@ def main(argv):
     write = '--fix' in argv; lst = '--list' in argv
     args = [a for a in argv if not a.startswith('--')]
     root = args[0]
-    paths = args[1:] or ['inc', 'src', 'tests', 'build/cmake/config/testing']
-    files = subprocess.run(['git', '-C', root, 'ls-files'] + paths,
+    paths = args[1:] or tree_rules.CODE
+    files = subprocess.run(['git', '-C', root, 'ls-files'] + list(paths),
                            capture_output=True, text=True).stdout.split()
     tf = tn = 0
     for f in files:
-        if not f.endswith(('.h', '.hpp', '.c', '.cpp', '.inl', '.tpp')):
+        if not tree_rules.is_code(f):
             continue
         full = os.path.join(root, f)
         data = open(full, 'rb').read()

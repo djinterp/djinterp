@@ -36,13 +36,17 @@
 # path:      /scripts/ci/check_hyphens.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-#                                                            revised: 2026.11.26
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import os
 import re
 import subprocess
 import sys
+
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_rules
 
 C_EXT = ('.h', '.c', '.hpp', '.cpp', '.inl', '.ipp', '.tpp', '.inc')
 DOC_EXT = ('.md',)
@@ -235,7 +239,7 @@ def main():
                 path = os.path.join(folder, name)
                 if name in HASH_NAMES or name.endswith(HASH_EXT):
                     kind = 'hash'
-                elif name.endswith(C_EXT):
+                elif name.endswith(C_EXT) or tree_rules.is_code(rel):
                     kind = 'c'
                 elif name.endswith(DOC_EXT) or (name.endswith('.txt') and
                                                 rel.startswith(DOC_TXT_DIRS)):

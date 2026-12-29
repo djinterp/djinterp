@@ -7,6 +7,8 @@
 #   inc/    C and C++ headers (.h, .hpp); a table included more than once
 #           (.def); and, in inc/re_std/, a header with no extension, which
 #           stands in for the standard's header of its name (<optional>).
+#           tree_rules.py says how a tree names this folder (re_std's own has
+#           include/), and which headers have no extension.
 #   src/    C and C++ sources (.c, .cpp); the headers only their own folder
 #           includes, which are never installed (.h, .hpp); and .def tables.
 #   tests/  code (.c, .cpp, .h, .hpp, .inc) and what a test needs beside it:
@@ -32,13 +34,17 @@
 # path:      /scripts/ci/check_file_kinds.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import collections
 import os
 import subprocess
 import sys
+
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_rules
 
 TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
     __file__))))
@@ -82,13 +88,11 @@ def refusal(path):
         return 'Python: in scripts/ or tests/ alone'
     if what in DOCUMENT and top != 'docs':
         return 'a document: in docs/ alone'
-    if top == 'inc':
-        if what in HEADERS + TABLE:
+    if top == tree_rules.HEADERS:
+        if what in HEADERS + TABLE or tree_rules.is_umbrella(path):
             return None
-        if path.startswith('inc/re_std/') and '.' not in base:
-            return None
-        return 'inc/ holds .h, .hpp and .def, and re_std\'s ' \
-               'headers with no extension'
+        return '%s/ holds .h, .hpp and .def, and re_std\'s headers with no ' \
+               'extension' % top
     if top == 'src':
         if what in SOURCES + HEADERS + TABLE:
             return None
