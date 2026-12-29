@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/binary/decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -179,7 +179,7 @@ public:
     D_CONSTEXPR
     DByteReader(
         const DByte* _data,
-        size_type   _size
+        size_type    _size
     )
         : m_cur(_data),
           m_end(_data + _size),
@@ -244,7 +244,7 @@ public:
      *       cleared.
      */
     bool take(
-        DByte*     _out,
+        DByte*    _out,
         size_type _n
     )
     {
@@ -446,7 +446,7 @@ NS_INTERNAL
         }
 
         return decode_success(
-            static_cast<Integral>(static_cast<unsigned_type>(raw)));
+                   static_cast<Integral>(static_cast<unsigned_type>(raw)));
     }
 
     // 5.3    internal::decode_floating_leaf
@@ -510,16 +510,13 @@ NS_INTERNAL
     // most one specialization is viable.
     // forward declarations
     template<typename Type,
-             bool     Member =
-                 has_member_decode<Type>::value,
-             bool     Bool =
-                 std::is_same<Type, bool>::value,
+             bool     Member = has_member_decode<Type>::value,
+             bool     Bool   = std::is_same<Type, bool>::value,
              bool     Integral =
                  ( std::is_integral<Type>::value     &&
                    !std::is_same<Type, bool>::value  &&
                    ( sizeof(Type) <= 8 ) ),
-             bool     Enum =
-                 std::is_enum<Type>::value,
+             bool     Enum   = std::is_enum<Type>::value,
              bool     Float =
                  ( std::is_floating_point<Type>::value &&
                    ( ( sizeof(Type) == 4 ) ||

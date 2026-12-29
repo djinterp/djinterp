@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_enums.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 
@@ -26,7 +26,8 @@ tests_encode_options_enums
   - DSerialFidelity names four distinct levels (native, sequence, bag, set)
   - distinct enumerators compare unequal (they are separate positions)
 */
-bool tests_encode_options_enums()
+bool
+tests_encode_options_enums()
 {
     // DSerialEndian: two positions, distinct
     D_EO_CHECK(DSerialEndian::big != DSerialEndian::little);
@@ -55,7 +56,8 @@ tests_encode_options_defaults
   - default_fidelity is native (lossless)
   - the constants are usable in a constant expression (compile-time values)
 */
-bool tests_encode_options_defaults()
+bool
+tests_encode_options_defaults()
 {
     D_EO_CHECK(default_endian == DSerialEndian::big);
     D_EO_CHECK(default_length == DSerialLength::u64);

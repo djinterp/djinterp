@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/binary/decode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -293,7 +293,7 @@ NS_INTERNAL
         }
 
         return decode_success(
-            static_cast<Integral>(static_cast<unsigned_type>(raw)));
+                   static_cast<Integral>(static_cast<unsigned_type>(raw)));
     }
 
     // 1.5    internal::decode_floating_leaf_e

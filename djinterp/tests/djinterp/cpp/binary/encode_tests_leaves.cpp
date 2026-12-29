@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_leaves.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -23,14 +23,16 @@ tests_encode_bool
   - the bool overload writes through an arbitrary push_back sink, not only
     DByteString
 */
-bool tests_encode_bool()
+bool
+tests_encode_bool()
 {
     D_EN_CHECK((encode(true)  == DByteString{ 0x01 }));
     D_EN_CHECK((encode(false) == DByteString{ 0x00 }));
 
     // writes through a minimal sink as well
     DRecordingSink _s;
-    encode_into(_s, true);
+    encode_into(_s,
+                true);
     D_EN_CHECK((_s.m_data == DByteString{ 0x01 }));
 
     return true;
@@ -46,7 +48,8 @@ tests_encode_unsigned_integrals
   - a 64-bit value is eight bytes, most-significant first
   - put_uint_be is thereby exercised at widths 1 / 2 / 4 / 8
 */
-bool tests_encode_unsigned_integrals()
+bool
+tests_encode_unsigned_integrals()
 {
     D_EN_CHECK(
         (encode(static_cast<re_std::uint8_t>(0x00)) == DByteString{ 0x00 }));
@@ -79,7 +82,8 @@ tests_encode_signed_integrals
   - int64_t -1 is eight 0xFF bytes
   - a positive signed value encodes identically to its magnitude
 */
-bool tests_encode_signed_integrals()
+bool
+tests_encode_signed_integrals()
 {
     D_EN_CHECK(
         (encode(static_cast<re_std::int8_t>(-128)) == DByteString{ 0x80 }));
@@ -114,7 +118,8 @@ tests_encode_char_types
   - wchar_t encodes big-endian at exactly sizeof(wchar_t) bytes (width-checked,
     since sizeof(wchar_t) is platform-dependent)
 */
-bool tests_encode_char_types()
+bool
+tests_encode_char_types()
 {
     D_EN_CHECK((encode(static_cast<char>('A')) == DByteString{ 0x41 }));
     D_EN_CHECK((encode(static_cast<signed char>(-1)) == DByteString{ 0xFF }));
@@ -151,7 +156,8 @@ tests_encode_enums
   - an unscoped enum with a fixed unsigned underlying type encodes as that
     integer
 */
-bool tests_encode_enums()
+bool
+tests_encode_enums()
 {
     D_EN_CHECK((encode(DEncEnumU16::value)
                 == DByteString{ 0x12, 0x34 }));
@@ -175,7 +181,8 @@ tests_encode_floating
   - double 1.0 / -2.0 / 0.5 match their IEEE-754 double patterns
   - encode_floating_leaf is thereby exercised on both the 4- and 8-byte branches
 */
-bool tests_encode_floating()
+bool
+tests_encode_floating()
 {
     D_EN_CHECK((encode(1.0f)  == DByteString{ 0x3F, 0x80, 0x00, 0x00 }));
     D_EN_CHECK((encode(-2.0f) == DByteString{ 0xC0, 0x00, 0x00, 0x00 }));
@@ -200,12 +207,14 @@ tests_encode_member_surface
   - it writes through the default DByteString convenience wrapper
   - it writes through a minimal push_back sink as well
 */
-bool tests_encode_member_surface()
+bool
+tests_encode_member_surface()
 {
     D_EN_CHECK((encode(DEncCustomLeaf{}) == DByteString{ 0xAB, 0xCD, 0xEF }));
 
     DRecordingSink _s;
-    encode_into(_s, DEncCustomLeaf{});
+    encode_into(_s,
+                DEncCustomLeaf{});
     D_EN_CHECK((_s.m_data == DByteString{ 0xAB, 0xCD, 0xEF }));
 
     return true;
@@ -221,17 +230,23 @@ tests_encode_writer_accumulation
   - this is the container-encoder use of the sink (component bits into one
     buffer)
 */
-bool tests_encode_writer_accumulation()
+bool
+tests_encode_writer_accumulation()
 {
     DByteString _buf;
-    encode_into(_buf, static_cast<re_std::uint16_t>(0x1234));
-    encode_into(_buf, true);
-    encode_into(_buf, static_cast<re_std::int8_t>(-1));
+    encode_into(_buf,
+                static_cast<re_std::uint16_t>(0x1234));
+    encode_into(_buf,
+                true);
+    encode_into(_buf,
+                static_cast<re_std::int8_t>(-1));
     D_EN_CHECK((_buf == DByteString{ 0x12, 0x34, 0x01, 0xFF }));
 
     DRecordingSink _s;
-    encode_into(_s, static_cast<re_std::uint8_t>(0xAA));
-    encode_into(_s, DEncCustomLeaf{});
+    encode_into(_s,
+                static_cast<re_std::uint8_t>(0xAA));
+    encode_into(_s,
+                DEncCustomLeaf{});
     D_EN_CHECK((_s.m_data == DByteString{ 0xAA, 0xAB, 0xCD, 0xEF }));
 
     return true;

@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_OPTIONS_TESTS_
@@ -129,34 +129,56 @@ enum class DEoEnumI32 : re_std::int32_t
 // ===========================================================================
 
 // 1.   serial parameter enums + default_* constants
-bool tests_encode_options_enums();
-bool tests_encode_options_defaults();
+bool
+tests_encode_options_enums();
+
+bool
+tests_encode_options_defaults();
 
 // 2.   parameterised byte writers (direct internal coverage)
-bool tests_encode_options_put_uint();
-bool tests_encode_options_put_varint();
-bool tests_encode_options_put_length();
+bool
+tests_encode_options_put_uint();
+
+bool
+tests_encode_options_put_varint();
+
+bool
+tests_encode_options_put_length();
 
 // 3.   enc_tau<E> leaf families, both byte orders
-bool tests_encode_options_leaf_bool();
-bool tests_encode_options_leaf_integrals();
-bool tests_encode_options_leaf_enums();
-bool tests_encode_options_leaf_floating();
-bool tests_encode_options_leaf_member();
-bool tests_encode_options_big_matches_encode();
+bool
+tests_encode_options_leaf_bool();
+
+bool
+tests_encode_options_leaf_integrals();
+
+bool
+tests_encode_options_leaf_enums();
+
+bool
+tests_encode_options_leaf_floating();
+
+bool
+tests_encode_options_leaf_member();
+
+bool
+tests_encode_options_big_matches_encode();
 
 // 4.   convenience: encode_leaf<E> total map
-bool tests_encode_options_convenience();
+bool
+tests_encode_options_convenience();
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::DModuleSpec encode_options_spec()
+::djinterp::test::DModuleSpec
+encode_options_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
+
     return dt::DModuleSpec{
         "encode_options",
         "Unit tests for encode_options.hpp - the parameterised encoder "

@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_TESTS_
@@ -156,39 +156,64 @@ enum DEncEnumUnscoped : re_std::uint8_t
 // ===========================================================================
 
 // 1.   the medium (byte / DByteString / DEncodeLengthType)
-bool tests_encode_medium_types();
+bool
+tests_encode_medium_types();
 
 // 2.   byte-sink detection (has_push_back_byte + _v)
 // 3.   member-encoder detection (has_member_encode_into)
-bool tests_encode_has_push_back_byte();
-bool tests_encode_has_member_encode_into();
+bool
+tests_encode_has_push_back_byte();
+
+bool
+tests_encode_has_member_encode_into();
 
 // 4.   fixed-width writers  /  5. enc_tau leaf families
-bool tests_encode_bool();
-bool tests_encode_unsigned_integrals();
-bool tests_encode_signed_integrals();
-bool tests_encode_char_types();
-bool tests_encode_enums();
-bool tests_encode_floating();
-bool tests_encode_member_surface();
-bool tests_encode_writer_accumulation();
+bool
+tests_encode_bool();
+
+bool
+tests_encode_unsigned_integrals();
+
+bool
+tests_encode_signed_integrals();
+
+bool
+tests_encode_char_types();
+
+bool
+tests_encode_enums();
+
+bool
+tests_encode_floating();
+
+bool
+tests_encode_member_surface();
+
+bool
+tests_encode_writer_accumulation();
 
 // 6.   convenience: encode(value) -> DByteString
-bool tests_encode_convenience();
+bool
+tests_encode_convenience();
 
 // 7.   leaf-encodability trait (is_leaf_encodable + _v)
-bool tests_encode_is_leaf_encodable();
-bool tests_encode_is_leaf_encodable_v();
+bool
+tests_encode_is_leaf_encodable();
+
+bool
+tests_encode_is_leaf_encodable_v();
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::DModuleSpec encode_spec()
+::djinterp::test::DModuleSpec
+encode_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
+
     return dt::DModuleSpec{
         "encode",
         "Unit tests for encode.hpp - the fixed big-endian leaf encoder "

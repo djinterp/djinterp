@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/binary/encode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -203,9 +203,8 @@ NS_INTERNAL
                     ? ( ( ( _width - 1 ) - i ) * 8 )
                     : ( i * 8 );
 
-            _sink.push_back(
-                static_cast<DByte>(
-                    (_value >> shift) & static_cast<DByte>(0xFF)));
+            _sink.push_back(static_cast<DByte>(
+                                (_value >> shift) & static_cast<DByte>(0xFF)));
         }
 
         return;
@@ -233,8 +232,7 @@ NS_INTERNAL
         // every group but the last carries the continuation bit
         while (_value >= 0x80u)
         {
-            _sink.push_back(
-                static_cast<DByte>((_value & 0x7Fu) | 0x80u));
+            _sink.push_back(static_cast<DByte>((_value & 0x7Fu) | 0x80u));
             _value >>= 7;
         }
 
@@ -388,11 +386,11 @@ encode_leaf_into(
     using clean_type    = clean_t<Type>;
     using unsigned_type = typename std::make_unsigned<clean_type>::type;
 
-    internal::put_uint<E>(
-        _sink,
-        static_cast<re_std::uint64_t>(
-            static_cast<unsigned_type>(static_cast<clean_type>(_value))),
-        sizeof(clean_type));
+    internal::put_uint<E>(_sink,
+                          static_cast<re_std::uint64_t>(
+                              static_cast<unsigned_type>(
+                                  static_cast<clean_type>(_value))),
+                          sizeof(clean_type));
 
     return;
 }
@@ -424,12 +422,11 @@ encode_leaf_into(
     using unsigned_type =
         typename std::make_unsigned<underlying_type>::type;
 
-    internal::put_uint<E>(
-        _sink,
-        static_cast<re_std::uint64_t>(
-            static_cast<unsigned_type>(
-                static_cast<underlying_type>(_value))),
-        sizeof(underlying_type));
+    internal::put_uint<E>(_sink,
+                          static_cast<re_std::uint64_t>(
+                              static_cast<unsigned_type>(
+                                  static_cast<underlying_type>(_value))),
+                          sizeof(underlying_type));
 
     return;
 }

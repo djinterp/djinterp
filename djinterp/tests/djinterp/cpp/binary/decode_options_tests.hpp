@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_DECODE_OPTIONS_TESTS_
@@ -85,7 +85,10 @@ struct DDoLeaf
         : m_payload(0)
     {}
 
-    explicit DDoLeaf(re_std::uint32_t _p)
+    explicit
+    DDoLeaf(
+        re_std::uint32_t _p
+    )
         : m_payload(_p)
     {}
 
@@ -109,7 +112,8 @@ struct DDoLeaf
     {
         DByte _b[4] = {0, 0, 0, 0};
 
-        if (!_reader.take(_b, 4))
+        if (!_reader.take(_b,
+                          4))
         {
             return decode_failure<DDoLeaf>();
         }
@@ -144,36 +148,62 @@ enum class DDoEnumI32 : re_std::int32_t
 // ===========================================================================
 
 // 1.   parameterised byte readers (direct internal coverage)
-bool tests_decode_options_get_uint();
-bool tests_decode_options_get_varint();
-bool tests_decode_options_get_length();
+bool
+tests_decode_options_get_uint();
+
+bool
+tests_decode_options_get_varint();
+
+bool
+tests_decode_options_get_length();
 
 // 2.   dec_tau<E> leaf families, both byte orders
-bool tests_decode_options_leaf_bool();
-bool tests_decode_options_leaf_integrals();
-bool tests_decode_options_leaf_enums();
-bool tests_decode_options_leaf_floating();
-bool tests_decode_options_leaf_member();
-bool tests_decode_options_leaf_failures();
-bool tests_decode_options_big_matches_decode();
+bool
+tests_decode_options_leaf_bool();
+
+bool
+tests_decode_options_leaf_integrals();
+
+bool
+tests_decode_options_leaf_enums();
+
+bool
+tests_decode_options_leaf_floating();
+
+bool
+tests_decode_options_leaf_member();
+
+bool
+tests_decode_options_leaf_failures();
+
+bool
+tests_decode_options_big_matches_decode();
 
 // round trip: encode_leaf<E> <-> decode_leaf<E>, and put_length <-> get_length
-bool tests_decode_options_roundtrip_scalars();
-bool tests_decode_options_roundtrip_both_orders();
-bool tests_decode_options_roundtrip_length();
+bool
+tests_decode_options_roundtrip_scalars();
+
+bool
+tests_decode_options_roundtrip_both_orders();
+
+bool
+tests_decode_options_roundtrip_length();
 
 // 3.   convenience: decode_leaf<E>(DByteString)
-bool tests_decode_options_convenience();
+bool
+tests_decode_options_convenience();
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::DModuleSpec decode_options_spec()
+::djinterp::test::DModuleSpec
+decode_options_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
+
     return dt::DModuleSpec{
         "decode_options",
         "Unit tests for decode_options.hpp - the parameterised decoder "

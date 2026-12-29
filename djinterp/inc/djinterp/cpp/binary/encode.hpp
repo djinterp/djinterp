@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/binary/encode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -202,7 +202,7 @@ template<typename Type,
          typename Sink>
 struct has_member_encode_into<Type, Sink,
     D_VOID_T<decltype(std::declval<const clean_t<Type>&>().encode_into(
-        std::declval<Sink&>()))>>
+                          std::declval<Sink&>()))>>
     : std::true_type
 {};
 
@@ -240,9 +240,8 @@ NS_INTERNAL
         {
             const std::size_t shift = ((_width - 1) - i) * 8;
 
-            _sink.push_back(
-                static_cast<DByte>(
-                    (_value >> shift) & static_cast<DByte>(0xFF)));
+            _sink.push_back(static_cast<DByte>(
+                                (_value >> shift) & static_cast<DByte>(0xFF)));
         }
 
         return;
@@ -271,10 +270,10 @@ NS_INTERNAL
     {
         using unsigned_type = typename std::make_unsigned<Integral>::type;
 
-        put_uint_be(_sink,
-                    static_cast<DEncodeLengthType>(
-                        static_cast<unsigned_type>(_value)),
-                    sizeof(Integral));
+        put_uint_be(
+            _sink,
+            static_cast<DEncodeLengthType>(static_cast<unsigned_type>(_value)),
+            sizeof(Integral));
 
         return;
     }

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_leaves.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
 // djinterp
@@ -21,9 +21,10 @@ NS_TESTING
 //   helper: decode one leaf of `_Type` under byte order `_E` from a fresh
 // reader over `_bytes`, returning the partial result for inspection.
 template<DSerialEndian _E,
-         typename       _Type>
+         typename      _Type>
 static
-DDecodeResult<_Type> dl(
+DDecodeResult<_Type>
+dl(
     const DByteString& _bytes
 )
 {
@@ -40,7 +41,8 @@ tests_decode_options_leaf_bool
   - the same holds under little-endian (one byte cannot be reordered)
   - a successful bool decode consumes exactly one byte
 */
-bool tests_decode_options_leaf_bool()
+bool
+tests_decode_options_leaf_bool()
 {
     D_DO_CHECK(
         (dl<DSerialEndian::big, bool>(DByteString{ 0x01 }).m_value == true));
@@ -48,9 +50,8 @@ bool tests_decode_options_leaf_bool()
         (dl<DSerialEndian::big, bool>(DByteString{ 0x00 }).m_value == false));
     D_DO_CHECK(
         (dl<DSerialEndian::little, bool>(DByteString{ 0x01 }).m_value == true));
-    D_DO_CHECK(
-        (dl<DSerialEndian::little, bool>(DByteString{ 0x00 }).m_value ==
-         false));
+    D_DO_CHECK((dl<DSerialEndian::little, bool>(DByteString{ 0x00 }).m_value ==
+                false));
 
     const DByteString _b = { 0x01 };
     DByteReader _r(_b);
@@ -70,7 +71,8 @@ tests_decode_options_leaf_integrals
   - INT32_MIN reads from its big field and its byte-reversed little field
   - a one-byte value is order-invariant
 */
-bool tests_decode_options_leaf_integrals()
+bool
+tests_decode_options_leaf_integrals()
 {
     // unsigned, both orders yield the same value
     D_DO_CHECK(
@@ -104,8 +106,7 @@ bool tests_decode_options_leaf_integrals()
     D_DO_CHECK(
         (dl<DSerialEndian::big, re_std::uint8_t>(DByteString{ 0xFF }).m_value ==
          0xFFu));
-    D_DO_CHECK((dl<DSerialEndian::little, re_std::uint8_t>(
-                    DByteString{ 0xFF })
+    D_DO_CHECK((dl<DSerialEndian::little, re_std::uint8_t>(DByteString{ 0xFF })
                     .m_value == 0xFFu));
 
     return true;
@@ -118,7 +119,8 @@ tests_decode_options_leaf_enums
   - a uint16_t-backed enum reads from its big and little fields
   - an int32_t-backed enum's negative pattern reads from either order
 */
-bool tests_decode_options_leaf_enums()
+bool
+tests_decode_options_leaf_enums()
 {
     D_DO_CHECK((dl<DSerialEndian::big, DDoEnumU16>(DByteString{ 0x12, 0x34 })
                     .m_value == DDoEnumU16::value));
@@ -143,7 +145,8 @@ tests_decode_options_leaf_floating
   - double 1.0 reads from its big and little fields
   - both the 4- and 8-byte reader branches are exercised under each order
 */
-bool tests_decode_options_leaf_floating()
+bool
+tests_decode_options_leaf_floating()
 {
     D_DO_CHECK(
         (dl<DSerialEndian::big, float>(DByteString{ 0x3F, 0x80, 0x00, 0x00 })
@@ -152,14 +155,12 @@ bool tests_decode_options_leaf_floating()
         (dl<DSerialEndian::little, float>(DByteString{ 0x00, 0x00, 0x80, 0x3F })
              .m_value == 1.0f));
 
-    D_DO_CHECK(
-        (dl<DSerialEndian::big, double>(
-             DByteString{ 0x3F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 })
-             .m_value == 1.0));
-    D_DO_CHECK(
-        (dl<DSerialEndian::little, double>(
-             DByteString{ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F })
-             .m_value == 1.0));
+    D_DO_CHECK((dl<DSerialEndian::big, double>(
+        DByteString{ 0x3F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 })
+                    .m_value == 1.0));
+    D_DO_CHECK((dl<DSerialEndian::little, double>(
+        DByteString{ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F })
+                    .m_value == 1.0));
 
     return true;
 }
@@ -173,7 +174,8 @@ tests_decode_options_leaf_member
     applied)
   - a successful member decode consumes exactly its four bytes
 */
-bool tests_decode_options_leaf_member()
+bool
+tests_decode_options_leaf_member()
 {
     const DByteString _b = { 0x00, 0x00, 0x00, 0x2A };
 
@@ -199,7 +201,8 @@ tests_decode_options_leaf_failures
   - a truncated member decode fails with ok = false
   - an underflowing decode leaves the reader bad
 */
-bool tests_decode_options_leaf_failures()
+bool
+tests_decode_options_leaf_failures()
 {
     // truncated integral, little-endian
     {
@@ -215,9 +218,9 @@ bool tests_decode_options_leaf_failures()
         (!dl<DSerialEndian::big, double>(DByteString{ 0x3F, 0x80, 0x00, 0x00 })
               .m_ok));
     // truncated enum
-    D_DO_CHECK((!dl<DSerialEndian::little, DDoEnumI32>(
-                     DByteString{ 0x12, 0x34 })
-                     .m_ok));
+    D_DO_CHECK(
+        (!dl<DSerialEndian::little, DDoEnumI32>(DByteString{ 0x12, 0x34 })
+              .m_ok));
     // empty bool
     D_DO_CHECK((!dl<DSerialEndian::big, bool>(DByteString{}).m_ok));
     // truncated member
@@ -236,7 +239,8 @@ tests_decode_options_big_matches_decode
   - it agrees for an enum and for a float and a double
   - (the fixed decoder is exactly the big-endian instance of this one)
 */
-bool tests_decode_options_big_matches_decode()
+bool
+tests_decode_options_big_matches_decode()
 {
     // bool
     {

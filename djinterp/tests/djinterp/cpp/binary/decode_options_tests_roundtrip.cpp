@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
 // djinterp
@@ -20,34 +20,40 @@ NS_TESTING
 //   helper: a value survives an order-`_E` round trip iff decode_leaf recovers
 // what encode_leaf wrote under the same order.
 template<DSerialEndian _E,
-         typename       _Type>
+         typename      _Type>
 static
-bool rt_e(
+bool
+rt_e(
     _Type _v
 )
 {
     DDecodeResult<_Type> _r = decode_leaf<_E, _Type>(encode_leaf<_E>(_v));
 
-    return ( _r.m_ok && ( _r.m_value == _v ) );
+    return ( (_r.m_ok) &&
+             ( _r.m_value == _v ) );
 }
 
 // rt_len
 //   helper: a count survives a length round trip under policy `_L` / order
 // `_E`.
 template<DSerialLength _L,
-         DSerialEndian  _E>
+         DSerialEndian _E>
 static
-bool rt_len(
+bool
+rt_len(
     re_std::uint64_t _c
 )
 {
     DByteString _o;
-    djinterp::internal::put_length<_L, _E>(_o, _c);
+    djinterp::internal::put_length<_L, _E>(_o,
+                                           _c);
 
     DByteReader   _r(_o);
     re_std::uint64_t _got = 0;
 
-    return (djinterp::internal::get_length<_L, _E>(_r, _got) && (_got == _c));
+    return ( (djinterp::internal::get_length<_L, _E>(_r,
+                                                     _got)) &&
+             (_got == _c) );
 }
 
 /*
@@ -58,7 +64,8 @@ tests_decode_options_roundtrip_scalars
     all recover their value
   - the custom member leaf recovers its payload
 */
-bool tests_decode_options_roundtrip_scalars()
+bool
+tests_decode_options_roundtrip_scalars()
 {
     D_DO_CHECK(rt_e<DSerialEndian::big, bool>(true));
     D_DO_CHECK(rt_e<DSerialEndian::big, bool>(false));
@@ -97,7 +104,8 @@ tests_decode_options_roundtrip_both_orders
   - integral, enum, and floating families are each covered under both orders
   - boundary integral values (min/max) round-trip under both orders
 */
-bool tests_decode_options_roundtrip_both_orders()
+bool
+tests_decode_options_roundtrip_both_orders()
 {
     // unsigned
     D_DO_CHECK(rt_e<DSerialEndian::big, re_std::uint32_t>(0x89ABCDEFu));
@@ -132,7 +140,8 @@ tests_decode_options_roundtrip_length
   - varint round-trips counts (order-independent)
   - a range of counts round-trip, including boundary widths (0, small, large)
 */
-bool tests_decode_options_roundtrip_length()
+bool
+tests_decode_options_roundtrip_length()
 {
     // fixed widths, both orders
     D_DO_CHECK((rt_len<DSerialLength::u16, DSerialEndian::big>(5)));
@@ -143,7 +152,7 @@ bool tests_decode_options_roundtrip_length()
     D_DO_CHECK((
         rt_len<DSerialLength::u64, DSerialEndian::big>(0x0102030405060708ull)));
     D_DO_CHECK((rt_len<DSerialLength::u64, DSerialEndian::little>(
-        0x0102030405060708ull)));
+                    0x0102030405060708ull)));
 
     // varint, order-independent, across magnitudes
     D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::big>(0)));
@@ -152,7 +161,7 @@ bool tests_decode_options_roundtrip_length()
     D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::little>(300)));
     D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::big>(16384)));
     D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::big>(
-        0xFFFFFFFFFFFFFFFFull)));
+                    0xFFFFFFFFFFFFFFFFull)));
 
     return true;
 }

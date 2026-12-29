@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 
@@ -23,7 +23,8 @@ tests_encode_options_convenience
   - it agrees with a manual encode_leaf_into for both big and little endian
   - it carries the byte order into the produced bytes (big vs little differ)
 */
-bool tests_encode_options_convenience()
+bool
+tests_encode_options_convenience()
 {
     // fresh buffer each call
     const DByteString _a =
