@@ -12,6 +12,8 @@
 # lines that nothing ran; and optimized, as a release builds them, by GCC 14,
 # with the warnings that build gives listed.
 # And once more on macOS, built with Apple's Clang.
+# And the expression parser's fuzzer, for half an hour, over a corpus that
+# grows from night to night.
 # A run can also be started by hand.
 
 name: nightly
@@ -286,3 +288,92 @@ jobs:
         with:
           name: coverage
           path: ${{ runner.temp }}/coverage.json
+
+  #   The expression parser's libFuzzer harness (tests/djinterp/modules/parse/
+  # c/stress/stress_fuzz.c), half an hour on four processes, with the address
+  # and undefined-behavior sanitizers. It begins from the tree's corpus and
+  # from what the nights before it added, which the cache holds. A crash, a
+  # hang or a parse out of its bounds fails the job, and its input is in the
+  # artifact "fuzz", under finds/: put in the tree's corpus, it is a case that
+  # every compiler's stress suite replays from then on.
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SEEDS: tests/djinterp/modules/parse/c/stress/corpus
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: clang's fuzzer
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 libclang-rt-18-dev
+
+      - name: the corpus of the nights before
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/corpus
+          key: parse-fuzz-corpus-${{ github.run_id }}
+          restore-keys: parse-fuzz-corpus-
+
+      #   the leaf stands alone, and builds the harness where the compiler
+      # links libFuzzer; without it, the target is missing and the step fails
+      - name: build
+        env:
+          CC: clang-18
+        run: |
+          leaf=build/cmake/config/testing/djinterp/modules/parse/c/stress
+          cmake -S "$leaf" -B "$RUNNER_TEMP/build" -DCMAKE_BUILD_TYPE=Release \
+                -DDJINTERP_PARSE_STRESS_C_LEVELS=17
+          cmake --build "$RUNNER_TEMP/build" --parallel 4 \
+                --target djinterp_parse_stress_fuzz
+
+      #   each process writes a log of its own where it runs, and goes on when
+      # another has found something
+      - name: fuzz
+        id: fuzz
+        run: |
+          mkdir -p "$RUNNER_TEMP/corpus" "$RUNNER_TEMP/fuzz/finds"
+          seeds="$PWD/$SEEDS"
+          cd "$RUNNER_TEMP/fuzz"
+          "$RUNNER_TEMP/build/djinterp_parse_stress_fuzz" \
+              -jobs=4 -workers=4 -max_total_time=1800 -timeout=25 \
+              -rss_limit_mb=2048 -print_final_stats=1 -artifact_prefix=finds/ \
+              "$RUNNER_TEMP/corpus" "$seeds"
+
+      #   the tree's corpus and the night's, cut down to inputs that together
+      # reach as much
+      - name: cut the corpus down
+        if: ${{ !cancelled() && steps.fuzz.outcome != 'skipped' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/kept"
+          "$RUNNER_TEMP/build/djinterp_parse_stress_fuzz" -merge=1 \
+              "$RUNNER_TEMP/kept" "$SEEDS" "$RUNNER_TEMP/corpus" \
+              > "$RUNNER_TEMP/fuzz/merge.log" 2>&1
+          rm -rf "$RUNNER_TEMP/corpus"
+          mv "$RUNNER_TEMP/kept" "$RUNNER_TEMP/corpus"
+          {
+            echo "### The expression parser's fuzzer"
+            echo "- finds: $(find "$RUNNER_TEMP/fuzz/finds" -type f | wc -l)"
+            echo "- inputs kept: $(find "$RUNNER_TEMP/corpus" -type f | wc -l)"
+            echo '```'
+            grep -h 'stat::number_of_executed_units' "$RUNNER_TEMP"/fuzz/*.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: keep the corpus for the nights after
+        if: ${{ !cancelled() && steps.fuzz.outcome != 'skipped' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/corpus
+          key: parse-fuzz-corpus-${{ github.run_id }}
+
+      - name: keep the finds and the corpus
+        if: ${{ !cancelled() && steps.fuzz.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz
+          path: |
+            ${{ runner.temp }}/fuzz
+            ${{ runner.temp }}/corpus
