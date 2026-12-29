@@ -31,7 +31,8 @@
  * Every run this file allocates is a count times a size; a size that wraps
  * would allocate less than the copy that follows writes, so it is refused
  * here, once, and reported as the allocation failure each caller already
- * handles.
+ * handles. A run of no elements asks for a byte: malloc may give NULL for a
+ * size of 0, which each caller would take for memory refused.
  */
 static
 void*
@@ -50,7 +51,7 @@ d_internal_filter_alloc_n(
         return NULL;
     }
 
-    return malloc(bytes);
+    return malloc((bytes > 0) ? bytes : 1);
 }
 
 
@@ -2776,7 +2777,8 @@ d_filter_apply_union(
         return result;
     }
 
-    bool* included = (bool*)calloc(_count,
+    // of no elements, room for one: calloc may give NULL for none
+    bool* included = (bool*)calloc((_count > 0) ? _count : 1,
                                    sizeof(bool));
 
     if (!included)
