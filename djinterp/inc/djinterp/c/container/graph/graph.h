@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/c/container/graph/graph.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -1200,7 +1200,8 @@ d_graph_find_out_edge(
  * @return D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _graph is NULL; INDEX_RANGE
  *         if _edge names no edge, or an endpoint no vertex, of the graph;
  *         INVALID_ARGUMENT, DUPLICATE or CYCLE as d_graph_add_edge refuses an
- *         edge. On a failure, the graph is unchanged.
+ *         edge; NO_MEMORY if the check for a cycle gets none. On a failure, the
+ *         graph is unchanged.
  */
 dj_container_status_t
 d_graph_reconnect_edge(
@@ -1219,9 +1220,9 @@ d_graph_reconnect_edge(
  * @post The edge iterates last among each endpoint's edges, unless it is a
  *       self-loop, which is unchanged.
  * @return D_CONTAINER_STATUS_OK; NULL_ARGUMENT if _graph is NULL; INDEX_RANGE
- *         if _edge names no edge of the graph; INVALID_ARGUMENT if the graph
- *         is undirected; DUPLICATE or CYCLE as d_graph_reconnect_edge refuses
- *         the turned edge. On a failure, the graph is unchanged.
+ *         if _edge names no edge of the graph; INVALID_ARGUMENT if the graph is
+ *         undirected; DUPLICATE, CYCLE or NO_MEMORY as d_graph_reconnect_edge
+ *         says of the turned edge. On a failure, the graph is unchanged.
  */
 dj_container_status_t
 d_graph_reverse_edge(

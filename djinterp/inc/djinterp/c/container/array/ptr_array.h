@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/container/array/ptr_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.29
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -353,7 +353,8 @@ d_ptr_array_append_elements(
  * @param[in]     _source     pointer to the source `dj_ptr_array` to append
  *                            from.
  * @return D_CONTAINER_STATUS_OK if the pointers were appended; NULL_ARGUMENT if
- *         a required pointer is NULL.
+ *         a required pointer is NULL; NO_MEMORY if an allocation fails;
+ *         OVERFLOW if a size computed from a count does not fit.
  */
 dj_container_status_t
 d_ptr_array_append_array(
@@ -416,7 +417,9 @@ d_ptr_array_insert_elements(
  * @param[in]     _index        index where to insert (supports negative
  *                              indexing).
  * @return D_CONTAINER_STATUS_OK if the pointers were inserted; NULL_ARGUMENT if
- *         a required pointer is NULL.
+ *         a required pointer is NULL; INDEX_RANGE if the index is past the end;
+ *         NO_MEMORY if an allocation fails; OVERFLOW if a size computed from a
+ *         count does not fit.
  */
 dj_container_status_t
 d_ptr_array_insert_array(
@@ -467,7 +470,8 @@ d_ptr_array_prepend_elements(
  * @param[in]     _source       pointer to the source `dj_ptr_array` to prepend
  *                              from.
  * @return D_CONTAINER_STATUS_OK if the pointers were prepended; NULL_ARGUMENT
- *         if a required pointer is NULL.
+ *         if a required pointer is NULL; NO_MEMORY if an allocation fails;
+ *         OVERFLOW if a size computed from a count does not fit.
  */
 dj_container_status_t
 d_ptr_array_prepend_array(
@@ -549,7 +553,7 @@ d_ptr_array_fill(
  *
  * @param[in,out] _ptr_array  pointer to the `dj_ptr_array` to reverse.
  * @return D_CONTAINER_STATUS_OK if the array was reversed; NULL_ARGUMENT if a
- *         required pointer is NULL.
+ *         required pointer is NULL; NO_MEMORY if an allocation fails.
  */
 dj_container_status_t
 d_ptr_array_reverse(
