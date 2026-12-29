@@ -330,7 +330,9 @@ struct dj_parsegen_tables
 // dj_parsegen_family_diag
 //   enum: the conditions generation, the tables' transport, and the
 // generalized parser report, under D_PARSEGEN_DIAG_DOMAIN_FAMILY. Append-only.
-// BAD_OPTION is an option no generation can honour, such as an unknown kind.
+// BAD_OPTION is an option no generation can honour, such as an unknown kind,
+// or, as a warning, a parse's binarize slider that a hooked parse or a build
+// without the binarized walk sets aside (glr_options.h).
 // EXTREME_OPTION is a warning: a parse's cap, or its value size, far from its
 // stock value (glr_options.h 2), which the parse honours as asked.
 // TABLE_CONFLICT is a conflict these tables have and the grammar does not, a

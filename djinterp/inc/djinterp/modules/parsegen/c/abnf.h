@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/abnf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -371,7 +371,10 @@ d_parsegen_abnf_reader_build(
  * @param[in]     _length   its length.
  * @param[in]     _flags    D_PARSEGEN_ABNF_BEST, or 0.
  * @param[in]     _options  the parse's caps; may be NULL for the defaults. A
- *                          hook in them runs as with any parse.
+ *                          hook in them runs as with any parse. The reader
+ *                          reads whole families, so it parses with every
+ *                          production kept whole, whatever their
+ *                          binarize_from or the build's slider says.
  * @param[in,out] _arena    where the reading lives.
  * @param[out]    _result   receives the reading.
  * @param[in,out] _diag     receives a failure to match, an ambiguity unless

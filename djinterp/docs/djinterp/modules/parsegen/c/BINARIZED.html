@@ -252,7 +252,10 @@ runs through <code>d_parsegen_forest_runs</code> or the binary view. Where
 accuracy and
 speed pull apart, accuracy comes first: every setting here changes the
 forest's form and the parse's cost, never which derivations it holds.
-Nothing here is built yet.</p>
+The first window after v0.9.0 built the walk and the forest, the slider in
+the build and in a parse's options, the cap on partial reductions, and
+<code>d_parsegen_forest_runs</code> ("What landed", below). A hooked parse's
+keying, <code>PATHS</code> and the run layer come in later windows.</p>
 
 <h2>What the parse costs now</h2>
 
@@ -308,21 +311,41 @@ node.</p>
 <h3>The forest, in families of two</h3>
 
 <p>Where a production of <em>m</em> &gt; 2 symbols is binarized, the forest
-gets intermediate nodes. An intermediate node stands for the first
-<em>d</em> symbols of a production over a span, with 2 &le; <em>d</em>
-&lt; <em>m</em>, and each of its families has two children: the
-intermediate node for the first <em>d</em>-1 symbols (for <em>d</em> = 2,
-the first symbol's node) and the node of symbol <em>d</em>. The node a
-reduction makes has families of the same two: the intermediate node for the
-first <em>m</em>-1 symbols and the last symbol's node. A production of one
-or two symbols makes families as it does now. A family is then at most two
-children, the number of intermediate nodes is bounded by the square of the
-input for each production and dot, and the forest is cubic in size.</p>
+gets intermediate nodes. The walk crosses a reduction's edges from the
+right, so an intermediate node stands for a production's symbols after a
+dot <em>d</em>, over a span, with 1 &le; <em>d</em> &le; <em>m</em>-2: two
+symbols or more. Each of its families has two children: the node of symbol
+<em>d</em>+1, and the intermediate node for the symbols after that one, or
+the last symbol's node where two are left. The node a reduction makes has
+families of the same two: the first symbol's node and the intermediate node
+for the rest. A production of one or two symbols makes families as it does
+now. A family is then at most two children, the number of intermediate
+nodes is bounded by the square of the input for each production and dot,
+and the forest is cubic in size. This is BRNGLR's own form. The design had
+first put the nodes the other way, each for the symbols before a dot; a
+walk from the right does not know where those begin until its last edge,
+so the form follows the walk.</p>
 
-<p>A forest made this way holds the same derivations as one made the
-present way: unpacking every intermediate node into the families it
-stands for gives the present forest, family for family. That is what the
-tests hold every setting to.</p>
+<p>The symbols a right-nulled reduction leaves out are an empty tail: an
+intermediate node flagged empty as well, spanning no position, holding every
+combination of those symbols' empty values, made once a parse for each
+production and dot. An empty derivation of a binarized production is its
+first symbol's empty value before the empty tail of the rest.</p>
+
+<p>Unpacking every intermediate node the top reaches gives the present
+forest, family for family: the same derivations of the input, the same
+counts and values. An intermediate node is shared by every stack node at its
+start, as BRNGLR's are, and that sharing is what bounds the forest. So a
+node the top does not reach, one left on a dead stack or any node of a failed
+parse, may hold more of its symbol's derivations over its span than the
+present walk gave it: each a true derivation of that symbol there, joined
+from two stacks whose states the present walk kept apart. Keyed by stack
+node instead, intermediate nodes could not be shared, and one run could
+then be counted twice; the cubic bound and exact counts both need the
+sharing. A failed parse's status, furthest position, expected set and
+stacks are the same at every setting. Whether a caller may ask for a
+failure's forest exactly as the whole walk leaves it, by parsing a failed
+input again whole, is put to the owner (decision 64).</p>
 
 <h2>Configuration</h2>
 
@@ -358,7 +381,8 @@ the caps, below.</p>
   the binarized walk and forest. At 0 the parser is the one there is now,
   smaller, and a request to binarize is served by whole productions with a
   warning, since the derivations are the same.</li>
-  <li><code>D_CFG_PARSEGEN_GLR_PATHS</code>, 0 or 1, default 1: compiles the
+  <li><code>D_CFG_PARSEGEN_GLR_PATHS</code>, 0 or 1, default 1, with the
+  hook's keying, since at 0 a hooked parse is binarized too: compiles the
   whole-path walk and its memo. At 0 every production of three or more
   symbols is binarized, whatever is asked, with a warning when a row or an
   option asks for <code>never</code> or a number; the smallest parser for a
@@ -463,10 +487,11 @@ parse, where the three layers above make it.</p>
 <ul>
 <li><strong>Intermediate nodes</strong> (59, A). A node flag,
 <code>D_PARSEGEN_FOREST_INTERMEDIATE</code>. On such a node,
-<code>symbol</code> is the production and <code>edge</code> the dot, the
-number of symbols it stands for. <code>edge</code> means nothing on an
-inner node now, and <code>symbol</code> is read this way under the flag
-alone. Its families have the production as theirs and two children.</li>
+<code>symbol</code> is the production and <code>edge</code> the dot: the
+node stands for the production's symbols after it. <code>edge</code> means
+nothing on an inner node now, and <code>symbol</code> is read this way under
+the flag alone. Its families have the production as theirs and two
+children.</li>
 <li><strong>Evaluation.</strong> Counting, a caller's semiring and k-best
 work over intermediate nodes as they are: a family's value is its weight
 times its two children's values, the weight being the production's only
@@ -484,7 +509,10 @@ but intermediate nodes are keyed by value as nodes are, and the cost is the
 present one at worst: the option never changes what a hooked parse means. A
 two-place hook, one call to extend a prefix's value by a child and one to
 finish a production, would let a hooked parse stay cubic; it is a question
-for after this lands.</li>
+for after this lands. Until the keying lands, a hooked parse keeps every
+production whole, and says so in its sink, as a warning under
+<code>BAD_OPTION</code>, where its options asked for <code>all</code> or a
+number; <code>auto</code> is <code>never</code> there.</li>
 <li><strong>A failed parse's stacks.</strong> The table's pending
 reductions are not stack nodes, so the stacks a failed parse reports are
 the same at every setting.</li>
@@ -497,17 +525,24 @@ index, then the family's index.</li>
 
 <ul>
 <li><strong>The same derivations, at every setting.</strong> Every grammar
-of the fuzz corpus and of the suite's ambiguity sections is parsed at
-<code>never</code>, at <code>all</code>, at <code>auto</code> and at 4 and
-5, and each forest, unpacked, is compared with the present one node for
-node and family for family, with the comparison harness that held the 12-29
-rework to identical forests. The counts of parses, the k-best lists and a
-test semiring's values agree; so do the status, the furthest position, the
-expected set, the stacks and the cyclic flag.</li>
+of the fuzz corpus is parsed at <code>never</code>, at <code>all</code>, at
+<code>auto</code> and at 4 and 5, forty inputs each, by a harness kept
+outside the tree as the 12-29 rework's was, and each forest, unpacked, is
+compared with the present one node for node and run for run; so are the
+counts, the status, the furthest position, the expected set, the stacks as
+sets and the cyclic flag. The suite's section
+<code>parsegen_general_binarized</code> holds six grammars to the same at six
+settings, over what the top reaches. A caller's semiring that weighs every
+family agrees at either setting, and k-best gives the same costs in the
+same order; derivations of equal cost may come in another order, as k-best
+breaks ties a family at a time.</li>
 <li><strong>The exponent.</strong> The three grammars above, at doubling
 lengths, grow no more than about 8 times per doubling at <code>all</code>,
 and as <em>n</em> to the power <em>from</em> at a number; the fuzzer's
-slowest grammar is timed against the present 3 to 4 seconds.</li>
+slowest grammar is timed against the present 3 to 4 seconds. The suite's
+<code>parsegen_general_binarized_cubic</code> holds the families of
+<code>s = s s s / "x"</code> and <code>s = s s s s / "x"</code> to under 9
+times per doubling at <code>all</code>, and over 12 and 20 times whole.</li>
 <li><strong>The hook.</strong> With a value hook, the forests, unpacked,
 are the present ones at every setting, values included, and the hook is
 offered each run once.</li>
@@ -522,13 +557,16 @@ just past them, in the knob (the build's message, and none at
 warning in the sink, and none under <code>QUIET</code> or with the row
 off); and the parse running as asked in every case.</li>
 <li><strong>The builds.</strong> The knob matrix of
-<code>run_foundation_tests.sh</code> gains the three builds:
-<code>BINARIZED</code> 0, <code>PATHS</code> 0, and both 1, each with
-<code>SETTINGS</code> on and off, and both 0 must fail to configure. As
-the memo is now, the table is started only where a position has more than
-one stack node, so a grammar with no conflicts takes the same steps at
-every setting; the caps, the arena's refusal and an empty input are each
-tested binarized; and the sanitizers run as for the present parser.</li>
+<code>run_foundation_tests.sh</code> gains <code>BINARIZED</code> 0 and the
+slider's default at <code>all</code> and at <code>auto</code>, under which
+every suite passes as at the default: a section about the whole form asks
+for it. <code>PATHS</code> 0, and <code>SETTINGS</code> on and off, come
+with them. On tables with no conflict <code>auto</code> is
+<code>never</code>, so the same steps; at <code>all</code> a long
+production's reduction makes its intermediate nodes, a constant more, and
+the parse stays linear. The caps, the arena's refusal and an empty input
+are each tested binarized, and the sanitizers run as for the present
+parser.</li>
 </ul>
 
 <h2>The plan</h2>
@@ -539,10 +577,66 @@ tested binarized; and the sanitizers run as for the present parser.</li>
 intermediate nodes, with the slider and the knobs, and the comparison
 harness; then evaluation and <code>d_parsegen_forest_runs</code>; then the
 hook's keying; then the djin and the warning for the new cap. The warnings
-for the caps there are now landed on 12-31.</li>
+for the caps there are now landed on 12-31. The first window brought
+evaluation, <code>d_parsegen_forest_runs</code> and the new cap's warning
+forward with the table; the hook's keying, with <code>PATHS</code>, is
+next, then the djin.</li>
 <li>Measured on desc's grammars and the corpus, a later default, if the
 owner wants one other than the one ruled.</li>
 </ol>
+
+<h2>What landed</h2>
+
+<p>The first window after v0.9.0 (revised 2026.12.31):</p>
+
+<ul>
+<li><code>glr.c</code>: the binarized walk. A reduction by a binarized
+production crosses its first edge as before, then one edge at a time; each
+crossing gives an intermediate node a family, and notes a partial
+reduction, the stack node and the intermediate node, in a stamped table for
+the position. A partial reduction noted already is not walked again. A
+right-nulled reduction's empty tail is a shared intermediate node, kept once
+the empty derivations settle.</li>
+<li>The slider: <code>D_CFG_PARSEGEN_GLR_BINARIZED</code> and
+<code>D_CFG_PARSEGEN_GLR_BINARIZE_FROM</code> in
+<code>cfg_parsegen.h</code>, with the names
+<code>D_PARSEGEN_BINARIZE_ALL</code>, <code>_AUTO</code> and
+<code>_NEVER</code> there, so a knob may use them;
+<code>binarize_from</code> and <code>max_partials</code> in
+<code>dj_parsegen_parse_options</code>; <code>binarize_from</code> in the
+forest; <code>D_PARSEGEN_FOREST_INTERMEDIATE</code>.</li>
+<li>The cap on partial reductions, <code>D_PARSEGEN_PARSE_DEFAULT_PARTIALS</code>,
+4,000,000, as the stack nodes' is, with its band and warnings. One
+position's partial reductions grow with the input, one for each position
+below, production and dot: 334 for <code>s = s s s s / "x"</code> at 255
+copies; the corpus's most at one position is 722.</li>
+<li><code>forest.c</code>: <code>d_parsegen_forest_runs</code>; a caller's
+semiring weighs an intermediate node's families one.</li>
+<li><code>abnf_reader.c</code>: the ABNF reader reads whole families, so it
+parses with every production whole, whatever is asked.</li>
+<li>Five sections of the general suite, and the matrix's three builds.</li>
+</ul>
+
+<p>Measured (gcc 13, <code>-O2</code>), in families, copies of
+<code>x</code>:</p>
+
+<table>
+<thead><tr><th>grammar</th><th><em>n</em></th><th>whole</th><th><code>all</code></th><th>growth, whole and at <code>all</code></th></tr></thead>
+<tbody>
+<tr><td><code>s = s s / "x"</code></td><td>64 to 128</td><td>43,745 to 349,633</td><td>the same</td><td>8.0 times, and 8.0</td></tr>
+<tr><td><code>s = s s s / "x"</code></td><td>65 to 129</td><td>98,802 to 1,487,330</td><td>22,946 to 179,010</td><td>15 times, and 7.8</td></tr>
+<tr><td><code>s = s s s s / "x"</code></td><td>64 to 127</td><td>138,203 to 3,814,400</td><td>14,618 to 113,906</td><td>28 times, and 7.8</td></tr>
+</tbody>
+</table>
+
+<p>On the corpus, 364 grammars that build tables, forty inputs each, at
+3, 4, 5 and <code>auto</code>: nothing the top reaches differs from the
+present forest, and nothing is missing anywhere. One failed input of one
+grammar gives four dead nodes a run more each, as the forest's section
+above says. The same under ASan and UBSan. The corpus's slowest grammar
+that builds tables, of 126,558 conflicts, parses its forty inputs in 0.37
+seconds at <code>all</code>, from 2.6 whole, and its forests hold 351,456
+families, from 3,143,979.</p>
 
 <h2>As ruled</h2>
 

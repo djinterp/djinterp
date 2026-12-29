@@ -4,10 +4,11 @@
 * The GLR parse's options: what a parse may be given.
 *   A dj_parsegen_parse_options carries the reduce hook, called at each
 * reduction with the production, its children's values and the span, and its
-* context; the size of a node's value; and caps on the stack nodes, forest
-* nodes and empty values a parse may make. A zeroed struct, or a NULL one,
-* parses with no hook and the default caps. glr.h, which includes this
-* header, and abnf.h's readers take it.
+* context; the size of a node's value; caps on the stack nodes, forest
+* nodes, empty values and partial reductions a parse may make; and the
+* binarize slider. A zeroed struct, or a NULL one, parses with no hook, the
+* default caps and the build's slider. glr.h, which includes this header,
+* and abnf.h's readers take it.
 *
 * HOW TO USE
 * ----------
@@ -22,7 +23,17 @@
 * -------
 *   dj_parsegen_parse_options: value_size (0 with no hook, at least 8 with
 * one), max_stack_nodes, max_forest_nodes, max_empty_values (0 for the
-* default), the reduce hook and its context, and flags.
+* default), the reduce hook and its context, flags, binarize_from (0 for the
+* build's default) and max_partials (0 for the default).
+*   binarize_from is the shortest production the parse walks an edge at a
+* time, keeping its families in twos through intermediate nodes
+* (D_PARSEGEN_FOREST_INTERMEDIATE, glr.h): D_PARSEGEN_BINARIZE_ALL (3) makes
+* the parse cubic on any grammar, D_PARSEGEN_BINARIZE_NEVER keeps every
+* production whole, and any number between binarizes the productions that
+* long or longer. D_PARSEGEN_BINARIZE_AUTO is all where the tables have a
+* conflict and never where they have none. The setting changes the forest's
+* form and the parse's cost, never which derivations it holds. A hooked parse
+* keeps every production whole for now, and says so when its options asked.
 *   Each cap takes 1 to 4,294,967,295. One set below a
 * D_PARSEGEN_PARSE_EXTREME_FACTOR-th of its stock value may stop ordinary
 * inputs, and one set above that many times it may exhaust memory before it
@@ -33,13 +44,16 @@
 * CONFIGURATION
 * -------------
 *   D_PARSEGEN_PARSE_DEFAULT_NODES, D_PARSEGEN_PARSE_DEFAULT_FOREST and
-* D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES are the caps a zero selects, each
-* overridable before this header is included, from 1 to 4,294,967,295; 0
-* stops the build with an error that names it. A default set outside the
+* D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES and D_PARSEGEN_PARSE_DEFAULT_PARTIALS
+* are the caps a zero selects, each overridable before this header is
+* included, from 1 to 4,294,967,295; 0 stops the build with an error that
+* names it. A default set outside the
 * band around its stock value is said at build time, by #pragma message,
 * unless D_CFG_PARSEGEN_GLR_WARN is 0 (cfg_parsegen.h).
 * D_PARSEGEN_PARSE_EXTREME_FACTOR, 64 unless overridden and at least 2, sets
-* the band at build time and at run time. The header declares only where the
+* the band at build time and at run time. The slider's default is
+* D_CFG_PARSEGEN_GLR_BINARIZE_FROM, and D_CFG_PARSEGEN_GLR_BINARIZED compiles
+* the binarized walk (cfg_parsegen.h). The header declares only where the
 * build has a 64-bit integer (INT64_MAX).
 *
 *
@@ -64,6 +78,7 @@ TABLE OF CONTENTS
               1.  D_PARSEGEN_PARSE_DEFAULT_NODES
               2.  D_PARSEGEN_PARSE_DEFAULT_FOREST
               3.  D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
+              4.  D_PARSEGEN_PARSE_DEFAULT_PARTIALS
          3.  Flags
               1.  D_PARSEGEN_PARSE_QUIET
 2.  EXTREME VALUES
@@ -72,6 +87,7 @@ TABLE OF CONTENTS
          1.  D_PARSEGEN_PARSE_STOCK_NODES
          2.  D_PARSEGEN_PARSE_STOCK_FOREST
          3.  D_PARSEGEN_PARSE_STOCK_EMPTY_VALUES
+         4.  D_PARSEGEN_PARSE_STOCK_PARTIALS
     2.  The band
          1.  D_PARSEGEN_PARSE_EXTREME_FACTOR
          2.  D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME
@@ -85,7 +101,8 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../c/djinterp.h"            // framework root
-#include "../config/c/cfg_parsegen.h"       // D_INTERNAL_PARSEGEN_GLR_WARN
+#include "../config/c/cfg_parsegen.h"       // D_INTERNAL_PARSEGEN_GLR_*, the
+                                            // slider's names
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
@@ -124,7 +141,10 @@ typedef int (*dj_parsegen_reduce_fn)(void*              _ctx,
 //   struct: what a parse may be given; a zeroed struct parses with no hook
 // and the default caps. `value_size` is 0 with no hook, at least 8 with one.
 // Each cap is a parameter; the arena's own max_bytes caps bytes. `flags`
-// holds D_PARSEGEN_PARSE_* flags, 0 for none.
+// holds D_PARSEGEN_PARSE_* flags, 0 for none. `binarize_from` is the binarize
+// slider for this parse, 1 to 4,294,967,295 or a D_PARSEGEN_BINARIZE_* name,
+// 0 for the build's default; `max_partials` caps the partial reductions one
+// position may hold, 0 for the default.
 struct dj_parsegen_parse_options
 {
     uint32_t              value_size;
@@ -134,6 +154,8 @@ struct dj_parsegen_parse_options
     dj_parsegen_reduce_fn reduce;
     void*                 reduce_ctx;
     uint32_t              flags;
+    uint32_t              binarize_from;
+    uint32_t              max_partials;
 };
 
 // 1.2.2
@@ -161,6 +183,14 @@ struct dj_parsegen_parse_options
 #ifndef D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
 #   define D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES 64u
 #endif  // D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
+
+// 1.2.2.4
+// D_PARSEGEN_PARSE_DEFAULT_PARTIALS
+//   constant: the most partial reductions one position of a binarized parse
+// may hold: a stack node, a production and the symbols still to cross.
+#ifndef D_PARSEGEN_PARSE_DEFAULT_PARTIALS
+#   define D_PARSEGEN_PARSE_DEFAULT_PARTIALS    4000000u
+#endif  // D_PARSEGEN_PARSE_DEFAULT_PARTIALS
 
 // 1.2.3
 // Flags
@@ -197,6 +227,11 @@ struct dj_parsegen_parse_options
 //   constant: the stock cap on one symbol's empty values.
 #define D_PARSEGEN_PARSE_STOCK_EMPTY_VALUES     64u
 
+// 2.1.4
+// D_PARSEGEN_PARSE_STOCK_PARTIALS
+//   constant: the stock cap on one position's partial reductions.
+#define D_PARSEGEN_PARSE_STOCK_PARTIALS         4000000u
+
 // 2.2    The band
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -226,6 +261,9 @@ struct dj_parsegen_parse_options
 #endif
 #if (D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES < 1u)
 #   error "D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES must be 1 to 4294967295"
+#endif
+#if (D_PARSEGEN_PARSE_DEFAULT_PARTIALS < 1u)
+#   error "D_PARSEGEN_PARSE_DEFAULT_PARTIALS must be 1 to 4294967295"
 #endif
 #if (D_PARSEGEN_PARSE_EXTREME_FACTOR < 2u)
 #   error "D_PARSEGEN_PARSE_EXTREME_FACTOR must be at least 2"
@@ -263,6 +301,12 @@ struct dj_parsegen_parse_options
       (D_INTERNAL_PARSEGEN_EXTREME(D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES,      \
                                    D_PARSEGEN_PARSE_STOCK_EMPTY_VALUES)) )
 #   pragma message("djinterp: extreme D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES")
+#endif
+
+#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1)  &&                                  \
+      (D_INTERNAL_PARSEGEN_EXTREME(D_PARSEGEN_PARSE_DEFAULT_PARTIALS,          \
+                                   D_PARSEGEN_PARSE_STOCK_PARTIALS)) )
+#   pragma message("djinterp: extreme D_PARSEGEN_PARSE_DEFAULT_PARTIALS")
 #endif
 
 #endif  // INT64_MAX

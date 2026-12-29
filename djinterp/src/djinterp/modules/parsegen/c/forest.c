@@ -12,13 +12,18 @@
 * order, and two parses of equal cost are ordered the same way every time.
 * A successor raises one child's rank; to find each vector once, a vector's
 * successors raise only the children from its last raised one on.
+*   A binarized forest is evaluated as it is: an intermediate node is valued
+* as any node, from its families of two, and its families weigh one, so a
+* production's weight is counted once, on the family that completes it. A
+* family's whole runs of children are read by unpacking its intermediate
+* nodes, with a stack of the walk's own.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/forest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -371,8 +376,11 @@ d_internal_node_value(
         const struct dj_parsegen_forest_family* const family =
             &_forest->families[family_id];
 
-        // a family's weight from the hook, or the semiring's one
-        if (_semiring->family != NULL)
+        // a family's weight from the hook, or the semiring's one; an
+        // intermediate node's weighs one, as its production's is on the
+        // family that completes it
+        if ( (_semiring->family != NULL)                              &&
+             ((node->flags & D_PARSEGEN_FOREST_INTERMEDIATE) == 0u) )
         {
             _semiring->family(_semiring->ctx,
                               _forest,
@@ -477,4 +485,221 @@ d_parsegen_forest_evaluate(
            size);
 
     return 0;
+}
+
+// dj_parsegen_internal_forest_run
+//   struct: one intermediate node on the walk d_parsegen_forest_runs makes:
+// the family it is at, where its families end, and the place in the run its
+// first child takes.
+struct dj_parsegen_internal_forest_run
+{
+    uint32_t family;
+    uint32_t end;
+    uint32_t depth;
+    uint32_t reserved;
+};
+
+/**
+ * @brief Whether a family is a binarized production's: two children, the
+ *        second an intermediate node.
+ *
+ * @param[in] _forest  the forest.
+ * @param[in] _family  the family.
+ * @return 1 if it is; 0 if its children are its whole run.
+ */
+static int
+d_internal_binarized(
+    const struct dj_parsegen_forest*        _forest,
+    const struct dj_parsegen_forest_family* _family
+)
+{
+    return ( (_family->child_count == 2u)                                &&
+             ((_forest->nodes[_forest->children[_family->first_child +
+                                                1u]].flags &
+               D_PARSEGEN_FOREST_INTERMEDIATE) != 0u) ) ? 1 : 0;
+}
+
+/**
+ * @brief Starts an intermediate node's place on the walk.
+ *
+ * @param[in]  _forest  the forest.
+ * @param[out] _run     the place.
+ * @param[in]  _node    the intermediate node.
+ * @param[in]  _depth   where its first child goes in the run.
+ */
+static void
+d_internal_run_start(
+    const struct dj_parsegen_forest*        _forest,
+    struct dj_parsegen_internal_forest_run* _run,
+    uint32_t                                _node,
+    uint32_t                                _depth
+)
+{
+    const struct dj_parsegen_forest_node* const n = &_forest->nodes[_node];
+
+    _run->family = n->first_family;
+    _run->end    = n->first_family + n->family_count;
+    _run->depth  = _depth;
+
+    return;
+}
+
+/**
+ * @brief The walk d_parsegen_forest_runs makes over a binarized family: each
+ *        intermediate node on its stack at one of its families, whose first
+ *        child takes the node's place in the run and whose second is the next
+ *        intermediate node, or the run's last child, when the run is given.
+ *
+ * @param[in]     _forest   the forest.
+ * @param[in]     _family   the family.
+ * @param[in,out] _run      the run, its first child set; `_longest` places.
+ * @param[in,out] _stack    the walk's stack, its first place set; as many.
+ * @param[in]     _longest  the production's length.
+ * @param[in]     _visit    the visitor.
+ * @param[in]     _ctx      its context.
+ * @return As d_parsegen_forest_runs.
+ */
+static int
+d_internal_runs_walk(
+    const struct dj_parsegen_forest*        _forest,
+    uint32_t                                _family,
+    uint32_t*                               _run,
+    struct dj_parsegen_internal_forest_run* _stack,
+    uint32_t                                _longest,
+    dj_parsegen_run_fn                      _visit,
+    void*                                   _ctx
+)
+{
+    uint32_t top = 1u;
+
+    // until every intermediate node on the walk has given every family
+    while (top > 0u)
+    {
+        struct dj_parsegen_internal_forest_run* const at = &_stack[top - 1u];
+
+        // a node whose families are done goes back to the one before
+        if (at->family == at->end)
+        {
+            top--;
+
+            continue;
+        }
+
+        const struct dj_parsegen_forest_family* const f =
+            &_forest->families[at->family++];
+        const uint32_t                                right =
+            _forest->children[f->first_child + 1u];
+
+        // a family of an intermediate node has two children, and the run
+        // has room for them
+        if ( (f->child_count != 2u)          ||
+             (at->depth + 2u > _longest) )
+        {
+            return -1;
+        }
+
+        _run[at->depth] = _forest->children[f->first_child];
+
+        // another intermediate node: its families next
+        if ((_forest->nodes[right].flags &
+             D_PARSEGEN_FOREST_INTERMEDIATE) != 0u)
+        {
+            d_internal_run_start(_forest,
+                                 &_stack[top],
+                                 right,
+                                 at->depth + 1u);
+            top++;
+
+            continue;
+        }
+
+        _run[at->depth + 1u] = right;
+
+        const int result = _visit(_ctx,
+                                  _family,
+                                  _run,
+                                  at->depth + 2u);
+
+        // the visitor may stop the walk
+        if (result != 0)
+        {
+            return result;
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_parsegen_forest_runs
+  A family whose second child is not an intermediate node is its own run. For
+one that is, a depth-first walk with a stack of its own, as deep as the
+production is long: an intermediate node's dot rises along every family, so
+the walk ends.
+*/
+int
+d_parsegen_forest_runs(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _family,
+    struct dj_arena*                 _arena,
+    dj_parsegen_run_fn               _visit,
+    void*                            _ctx
+)
+{
+    if ( (!_forest)  ||
+         (!_arena)   ||
+         (!_visit)   ||
+         (_family >= _forest->family_count) )
+    {
+        return -1;
+    }
+
+    const struct dj_parsegen_forest_family* const family =
+        &_forest->families[_family];
+
+    // a family kept whole is its own one run
+    if (!d_internal_binarized(_forest,
+                              family))
+    {
+        return _visit(_ctx,
+                      _family,
+                      &_forest->children[family->first_child],
+                      family->child_count);
+    }
+
+    const uint32_t                                longest =
+        d_parsegen_tables_rhs_length(_forest->tables,
+                                     family->production);
+    uint32_t* const                               run     =
+        (uint32_t*)d_arena_allocate_array(_arena,
+                                          (longest > 2u) ? longest : 2u,
+                                          4u,
+                                          4u);
+    struct dj_parsegen_internal_forest_run* const stack   =
+        (struct dj_parsegen_internal_forest_run*)d_arena_allocate_array(
+            _arena,
+            (longest > 2u) ? longest : 2u,
+            sizeof(struct dj_parsegen_internal_forest_run),
+            4u);
+
+    // the run and the walk's stack, a place for each child
+    if ( (!run) ||
+         (!stack) )
+    {
+        return -1;
+    }
+
+    run[0] = _forest->children[family->first_child];
+    d_internal_run_start(_forest,
+                         &stack[0],
+                         _forest->children[family->first_child + 1u],
+                         1u);
+
+    return d_internal_runs_walk(_forest,
+                                _family,
+                                run,
+                                stack,
+                                longest,
+                                _visit,
+                                _ctx);
 }

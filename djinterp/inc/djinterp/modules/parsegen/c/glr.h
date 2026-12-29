@@ -41,6 +41,16 @@
 * values differ are never packed into one node, so a constraint checked at a
 * reduction still holds when the forest is read.
 *
+*   A BINARIZED FOREST. A parse may walk a production of three symbols or
+* more an edge at a time, after the BRNGLR algorithm of Scott, Johnstone and
+* Economopoulos: its work, and its forest, then grow at worst as the cube of
+* the input on any grammar. Such a production's families have two children:
+* its first symbol's node and an intermediate node, which stands for the
+* symbols after a dot, the last two of them its own two children. The
+* binarize slider (glr_options.h) chooses the shortest production binarized;
+* its default keeps every production whole. d_parsegen_forest_runs reads a
+* family's whole runs of children either way.
+*
 *   EVALUATION. The forest is evaluated in semirings: Boolean,
 * counting, min-plus over costs, and lazy k-best (Huang and Chiang), or a
 * caller's own. Ties between readings of equal cost are broken by the
@@ -64,8 +74,9 @@
 * ----------
 *   Parse a lattice with d_parsegen_parse, or bytes with d_parsegen_parse_bytes,
 * given tables from lr.h and an arena the parse lives in. Read the forest with
-* d_parsegen_forest_value, d_parsegen_forest_child and d_parsegen_forest_handle;
-* evaluate it with d_parsegen_forest_recognized, d_parsegen_forest_count or a
+* d_parsegen_forest_value, d_parsegen_forest_child and d_parsegen_forest_handle,
+* and a family's whole runs of children with d_parsegen_forest_runs; evaluate
+* it with d_parsegen_forest_recognized, d_parsegen_forest_count or a
 * semiring of the caller's (d_parsegen_forest_evaluate), checking
 * d_parsegen_forest_cyclic first; walk its best derivations with
 * d_parsegen_kbest_init, d_parsegen_kbest_get, d_parsegen_kbest_family and
@@ -76,15 +87,19 @@
 * OPTIONS
 * -------
 *   dj_parsegen_parse_options, in glr_options.h, which this header includes:
-* the reduce hook and its context, the size of a value, and caps on stack
-* nodes, forest nodes and empty values, 0 for the default. A NULL options
-* parses with no hook and the default caps.
+* the reduce hook and its context, the size of a value, caps on stack
+* nodes, forest nodes, empty values and partial reductions, 0 for the
+* default, and the binarize slider, 0 for the build's. A NULL options parses
+* with no hook, the default caps and the build's slider.
 *
 * CONFIGURATION
 * -------------
-*   D_PARSEGEN_PARSE_DEFAULT_NODES, D_PARSEGEN_PARSE_DEFAULT_FOREST and
-* D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES are the caps a zero selects, each
-* overridable before this header is included; the arena's max_bytes caps bytes.
+*   D_PARSEGEN_PARSE_DEFAULT_NODES, D_PARSEGEN_PARSE_DEFAULT_FOREST,
+* D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES and D_PARSEGEN_PARSE_DEFAULT_PARTIALS
+* are the caps a zero selects, each overridable before this header is
+* included; the arena's max_bytes caps bytes. D_CFG_PARSEGEN_GLR_BINARIZE_FROM
+* is the slider's default, and D_CFG_PARSEGEN_GLR_BINARIZED compiles the
+* binarized walk (cfg_parsegen.h).
 * The header declares only where the build has a 64-bit integer (INT64_MAX).
 *
 *
@@ -93,7 +108,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/glr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -115,6 +130,7 @@ TABLE OF CONTENTS
               1.  D_PARSEGEN_FOREST_LEAF
               2.  D_PARSEGEN_FOREST_EMPTY
               3.  D_PARSEGEN_FOREST_TOP
+              4.  D_PARSEGEN_FOREST_INTERMEDIATE
          3.  dj_parsegen_forest_node
          4.  dj_parsegen_forest_family
     2.  dj_parsegen_stacks
@@ -126,6 +142,7 @@ TABLE OF CONTENTS
     ----------
     1.  dj_parsegen_semiring
     2.  dj_parsegen_kbest
+    3.  dj_parsegen_run_fn
 4.  OPERATIONS
     ----------
     1.  Parsing
@@ -236,13 +253,26 @@ enum dj_parsegen_parse_status
 //   flag: the node is the forest's top node.
 #define D_PARSEGEN_FOREST_TOP           0x04u
 
+// 2.1.2.4
+// D_PARSEGEN_FOREST_INTERMEDIATE
+//   flag: the node is a binarized production's intermediate node. Its
+// `symbol` is the production and its `edge` the dot: it stands for the
+// production's symbols after the dot, two or more, over its span. Each of its
+// families has the production as its own and two children: the node of the
+// symbol after the dot, and the intermediate node for the symbols after that
+// one, or the last symbol's node where two are left. With
+// D_PARSEGEN_FOREST_EMPTY too, every symbol it stands for is empty, and it is
+// shared by every position.
+#define D_PARSEGEN_FOREST_INTERMEDIATE  0x08u
+
 // 2.1.3
 // dj_parsegen_forest_node
 //   struct: a symbol over a span with a value. A leaf's `edge` is its
 // lattice edge and `cost` the edge's with any skip before it; an inner
 // node's families are `family_count` consecutive entries from
 // `first_family`... once the forest is sealed; `value` is an offset into
-// the forest's values.
+// the forest's values. An intermediate node's `symbol` is a production and
+// its `edge` a dot (D_PARSEGEN_FOREST_INTERMEDIATE).
 struct dj_parsegen_forest_node
 {
     uint32_t symbol;
@@ -261,6 +291,9 @@ struct dj_parsegen_forest_node
 //   struct: one way a node was derived: a production, its children in
 // `children` from `first_child`, and the cost its reduction added. The top
 // node's families have the start's index as their production and one child.
+// A binarized production's family has two children, the second an
+// intermediate node, and the cost is on the family that completes the
+// production; an intermediate node's families cost nothing.
 struct dj_parsegen_forest_family
 {
     uint32_t production;
@@ -325,7 +358,9 @@ struct dj_parsegen_stacks
 // whose edges are labelled with this forest's nodes. `steps` counts the
 // parse's work, for the linear-time check. `cyclic` is 1 when a derivation
 // from the top reaches a node again - a grammar where a symbol derives
-// itself - and the input has infinitely many parses.
+// itself - and the input has infinitely many parses. `binarize_from` is the
+// slider the parse ran with, auto resolved: D_PARSEGEN_BINARIZE_NEVER where
+// every production was kept whole, so a reader can tell the two forms apart.
 struct dj_parsegen_forest
 {
     const struct dj_parsegen_tables*        tables;
@@ -346,7 +381,7 @@ struct dj_parsegen_forest
     uint32_t                                stack_nodes;
     uint32_t                                stack_edges;
     uint32_t                                cyclic;
-    uint32_t                                reserved;
+    uint32_t                                binarize_from;
 };
 
 
@@ -359,7 +394,9 @@ struct dj_parsegen_forest
 // dj_parsegen_semiring
 //   struct: a caller's semiring: values of `size` bytes, its zero and
 // one, sum and product, and the weight of a leaf and of a family (each may
-// be NULL for one). Evaluation is over an acyclic forest.
+// be NULL for one). Evaluation is over an acyclic forest. An intermediate
+// node's families weigh one, unasked: a production's weight is on the family
+// that completes it.
 struct dj_parsegen_semiring
 {
     uint32_t    size;
@@ -391,6 +428,17 @@ struct dj_parsegen_kbest
     uint32_t                         acyclic;
     uint32_t                         reserved;
 };
+
+// 3.3    dj_parsegen_run_fn
+//------------------------------------------------------------------------------
+// dj_parsegen_run_fn
+//   type: given each whole run of children a family stands for, in order,
+// by d_parsegen_forest_runs. Returns 0 to go on; any other value stops the
+// walk, which returns it.
+typedef int (*dj_parsegen_run_fn)(void*           _ctx,
+                                  uint32_t        _family,
+                                  const uint32_t* _children,
+                                  uint32_t        _count);
 
 
 //==============================================================================
@@ -504,6 +552,35 @@ uint32_t
 d_parsegen_forest_handle(
     const struct dj_parsegen_forest* _forest,
     uint32_t                         _family
+);
+
+/**
+ * @brief Gives each whole run of children a family stands for to a visitor,
+ *        unpacking intermediate nodes: on a forest kept whole, the family's
+ *        own children, once; on a binarized one, the first child followed by
+ *        each run of every intermediate node after it, in the order of their
+ *        families. A family of an intermediate node gives the runs of the
+ *        symbols after its dot.
+ *
+ * @param[in]     _forest  the forest.
+ * @param[in]     _family  the family.
+ * @param[in,out] _arena   scratch for the run and the walk.
+ * @param[in]     _visit   the visitor.
+ * @param[in]     _ctx     its context.
+ * @return 0 when every run was given; the visitor's value where it stopped
+ *         the walk; -1 on a bad argument or when the arena refused.
+ *
+ * @note An ambiguous family stands for as many runs as the product of its
+ *       intermediate nodes' choices: the walk is not cubic. Evaluation reads
+ *       the binary families as they are and stays cubic.
+ */
+int
+d_parsegen_forest_runs(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _family,
+    struct dj_arena*                 _arena,
+    dj_parsegen_run_fn               _visit,
+    void*                            _ctx
 );
 
 /**

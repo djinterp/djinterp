@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -978,16 +978,32 @@ d_parsegen_abnf_parse(
         return -1;
     }
 
-    const char* const bytes = (const char*)_bytes;
+    const char* const                bytes = (const char*)_bytes;
+    struct dj_parsegen_parse_options whole;
 
     memset(_result,
            0,
            sizeof(*_result));
 
+    // the caller's options, or none
+    if (_options != NULL)
+    {
+        whole = *_options;
+    }
+    else
+    {
+        memset(&whole,
+               0,
+               sizeof(whole));
+    }
+
+    // the reading walks whole families: every production is kept whole
+    whole.binarize_from = D_PARSEGEN_BINARIZE_NEVER;
+
     if (d_parsegen_parse_bytes(_reader->tables,
                                _bytes,
                                _length,
-                               _options,
+                               &whole,
                                _arena,
                                &_result->forest,
                                NULL) != 0)
