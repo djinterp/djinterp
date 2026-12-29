@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/graph/graph_layout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_layout.h"  // corresponding header
 // std
@@ -382,10 +382,10 @@ d_internal_graph_layout_split(
     _work->link_first = D_INTERNAL_GRAPH_LAYOUT_ARRAY(_work->arena,
                                                       uint32_t,
                                                       firsts);
-    _work->size       = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                            _work->arena,
-                            struct dj_graph_layout_point,
-                            _work->part_count);
+    _work->size       =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_work->arena,
+                                      struct dj_graph_layout_point,
+                                      _work->part_count);
 
     if ( (!link_part)          ||
          (!_work->local)       ||
@@ -658,8 +658,10 @@ d_internal_graph_layout_keep(
         }
     }
 
-    for (uint32_t link = 0u; ( (bends > 0u) &&
-                               (link < _part->link_count) ); ++link)
+    for (uint32_t link = 0u;
+         ( (bends > 0u) &&
+           (link < _part->link_count) );
+         ++link)
     {
         layout->route_first[links[link]] =
             (uint32_t)layout->point_count + _part->bend_first[link];
@@ -830,18 +832,18 @@ d_internal_graph_layout_grid(
     const uint32_t          columns = d_internal_graph_layout_columns(_work,
                                                                       &count);
     const uint32_t          rows    = (count + columns - 1u) / columns;
-    double*                 across  = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                          _work->arena,
-                                          double,
-                                          (size_t)columns + 1u);
-    double*                 down    = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                          _work->arena,
-                                          double,
-                                          (size_t)rows + 1u);
-    uint32_t*               cell    = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                          _work->arena,
-                                          uint32_t,
-                                          _work->node_count);
+    double*                 across  =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_work->arena,
+                                      double,
+                                      (size_t)columns + 1u);
+    double*                 down    =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_work->arena,
+                                      double,
+                                      (size_t)rows + 1u);
+    uint32_t*               cell    =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_work->arena,
+                                      uint32_t,
+                                      _work->node_count);
 
     if ( (!across)  ||
          (!down)    ||
@@ -861,12 +863,12 @@ d_internal_graph_layout_grid(
             double* row    = &down[(count / columns) + 1u];
 
             cell[node] = count++;
-            *column    = fmax(
-                *column,
-                d_internal_graph_layout_size(_work->nodes[node].width));
-            *row       = fmax(
-                *row,
-                d_internal_graph_layout_size(_work->nodes[node].height));
+            *column    =
+                fmax(*column,
+                     d_internal_graph_layout_size(_work->nodes[node].width));
+            *row       =
+                fmax(*row,
+                     d_internal_graph_layout_size(_work->nodes[node].height));
         }
     }
 
@@ -1019,9 +1021,9 @@ d_internal_graph_layout_make(
     size_t _links
 )
 {
-    struct dj_graph_layout* layout = (struct dj_graph_layout*)calloc(
-        1u,
-        sizeof(struct dj_graph_layout));
+    struct dj_graph_layout* layout =
+        (struct dj_graph_layout*)calloc(1u,
+                                        sizeof(struct dj_graph_layout));
 
     if (!layout)
     {
@@ -1030,9 +1032,9 @@ d_internal_graph_layout_make(
 
     layout->node_count  = _nodes;
     layout->link_count  = _links;
-    layout->at          = (struct dj_graph_layout_point*)calloc(
-        (_nodes > 0u) ? _nodes : 1u,
-        sizeof(*layout->at));
+    layout->at          =
+        (struct dj_graph_layout_point*)calloc((_nodes > 0u) ? _nodes : 1u,
+                                              sizeof(*layout->at));
     layout->layer       = (uint32_t*)calloc((_nodes > 0u) ? _nodes : 1u,
                                             sizeof(uint32_t));
     layout->route_first = (uint32_t*)calloc((_links > 0u) ? _links : 1u,
@@ -1334,9 +1336,9 @@ d_graph_layout_new(
         }
     }
 
-    struct dj_graph_layout*     layout = d_internal_graph_layout_make(
-                                             _node_count,
-                                             _link_count);
+    struct dj_graph_layout*     layout =
+        d_internal_graph_layout_make(_node_count,
+                                     _link_count);
     struct dj_arena             arena;  // filled before it is read
     struct dj_graph_layout_work work   = { 0 };
 
@@ -1481,14 +1483,14 @@ d_graph_layout_of(
     (void)d_arena_init(&arena,
                        NULL);
 
-    struct dj_graph_layout_node* nodes  = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                              &arena,
-                                              struct dj_graph_layout_node,
-                                              vertices);
-    struct dj_graph_layout_link* links  = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                              &arena,
-                                              struct dj_graph_layout_link,
-                                              edges);
+    struct dj_graph_layout_node* nodes  =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(&arena,
+                                      struct dj_graph_layout_node,
+                                      vertices);
+    struct dj_graph_layout_link* links  =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(&arena,
+                                      struct dj_graph_layout_link,
+                                      edges);
     dj_container_status_t        status =
         d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
 
@@ -1544,9 +1546,9 @@ d_graph_layout_new_copy(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    struct dj_graph_layout* copy = d_internal_graph_layout_make(
-                                       _layout->node_count,
-                                       _layout->link_count);
+    struct dj_graph_layout* copy =
+        d_internal_graph_layout_make(_layout->node_count,
+                                     _layout->link_count);
 
     if ( (!copy) ||
          (!d_internal_graph_layout_room(copy,

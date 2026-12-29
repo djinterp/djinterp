@@ -16,16 +16,16 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_rank.c
 * link(s):   https://www.graphviz.org/documentation/TSE93.pdf
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./graph_layout_layered.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"      // framework root
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // dj_arena
-#include "./graph_layout_internal.h"  // the part, its ends
+#include "./graph_layout_internal.h"                     // the part, its ends
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, int32_t
 
@@ -155,10 +155,12 @@ d_internal_layout_simplex_tree(
             const uint32_t node = reached[next++];
             uint32_t       link = 0u;
 
-            for (uint32_t at = 0u; d_internal_layout_simplex_link(_simplex,
-                                                                  node,
-                                                                  at,
-                                                                  &link); ++at)
+            for (uint32_t at = 0u;
+                 d_internal_layout_simplex_link(_simplex,
+                                                node,
+                                                at,
+                                                &link);
+                 ++at)
             {
                 const uint32_t other =
                     (_simplex->tail[link] == node)
@@ -178,7 +180,7 @@ d_internal_layout_simplex_tree(
 
         if (count == _simplex->node_count)
         {
-            return;
+            break;
         }
 
         uint32_t nearest = D_INTERNAL_GRAPH_LAYOUT_NIL;
@@ -216,6 +218,8 @@ d_internal_layout_simplex_tree(
         _simplex->tree[nearest] = true;
         reached[count++]        = other;
     }
+
+    return;
 }
 
 /**
@@ -302,10 +306,12 @@ d_internal_layout_simplex_cut(
         int32_t        value   = 1;
         uint32_t       link    = 0u;
 
-        for (uint32_t each = 0u; d_internal_layout_simplex_link(_simplex,
-                                                                node,
-                                                                each,
-                                                                &link); ++each)
+        for (uint32_t each = 0u;
+             d_internal_layout_simplex_link(_simplex,
+                                            node,
+                                            each,
+                                            &link);
+             ++each)
         {
             if (link == above)
             {
@@ -633,10 +639,10 @@ d_graph_internal_layout_rank(
 {
     const struct dj_graph_layout_part* part    = _flow->part;
     struct dj_internal_layout_simplex  simplex = { 0 };
-    uint32_t*                          filled  = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-        part->arena,
-        uint32_t,
-        (size_t)part->node_count + 1u);
+    uint32_t*                          filled  =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(part->arena,
+                                      uint32_t,
+                                      (size_t)part->node_count + 1u);
 
     simplex.node_count = part->node_count;
     simplex.link_count = part->link_count;
@@ -661,9 +667,8 @@ d_graph_internal_layout_rank(
         const uint32_t enter =
             (leave == D_INTERNAL_GRAPH_LAYOUT_NIL)
             ? leave
-            : d_internal_layout_simplex_enter(
-                                                                 &simplex,
-                                                                 leave);
+            : d_internal_layout_simplex_enter(&simplex,
+                                              leave);
 
         if (enter == D_INTERNAL_GRAPH_LAYOUT_NIL)
         {

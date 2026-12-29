@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/c/container/graph/graph_layout.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -202,10 +202,10 @@ struct dj_graph_layout;
  *
  * @param[in]  _nodes       the nodes; may be NULL only where _node_count is
  *                          0.
- * @param[in]  _node_count  how many; below UINT32_MAX.
+ * @param[in]  _node_count  how many; below UINT32_MAX / 4.
  * @param[in]  _links       the links; may be NULL only where _link_count is
  *                          0.
- * @param[in]  _link_count  how many; below UINT32_MAX.
+ * @param[in]  _link_count  how many; below UINT32_MAX / 4.
  * @param[in]  _options     how; NULL for the defaults.
  * @param[out] _out         receives the layout; must not be NULL.
  * @return D_CONTAINER_STATUS_OK, with *_out the layout, which

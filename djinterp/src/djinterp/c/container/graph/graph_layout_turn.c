@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_turn.c
 * link(s):   https://doi.org/10.1016/0020-0190(93)90079-O
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./graph_layout_layered.h"  // corresponding header
 // std
@@ -231,9 +231,9 @@ d_internal_layout_turns_walk(
 // 3.  BY AN ORDER
 //==============================================================================
 
-// NOWHERE
+// D_INTERNAL_LAYOUT_NOWHERE
 //   constant: the place of a node that has none yet.
-#define NOWHERE D_INTERNAL_GRAPH_LAYOUT_NIL
+#define D_INTERNAL_LAYOUT_NOWHERE D_INTERNAL_GRAPH_LAYOUT_NIL
 
 /**
  * @brief Counts a node's links for no longer, and queues the nodes that are
@@ -260,7 +260,7 @@ d_internal_layout_turns_drop(
         _turns->led[other] -= 1u;
 
         if ( (_turns->led[other] == 0u) &&
-             (_turns->place[other] == NOWHERE) )
+             (_turns->place[other] == D_INTERNAL_LAYOUT_NOWHERE) )
         {
             _turns->queue[(*_queued)++] = other;
         }
@@ -275,7 +275,7 @@ d_internal_layout_turns_drop(
         _turns->leads[other] -= 1u;
 
         if ( (_turns->leads[other] == 0u) &&
-             (_turns->place[other] == NOWHERE) )
+             (_turns->place[other] == D_INTERNAL_LAYOUT_NOWHERE) )
         {
             _turns->queue[(*_queued)++] = other;
         }
@@ -299,7 +299,7 @@ d_internal_layout_turns_open(
 )
 {
     const struct dj_graph_layout_part* part = _turns->part;
-    uint32_t                           best = NOWHERE;
+    uint32_t                           best = D_INTERNAL_LAYOUT_NOWHERE;
     int64_t                            most = 0;
 
     for (uint32_t node = 0u; node < part->node_count; ++node)
@@ -310,8 +310,8 @@ d_internal_layout_turns_open(
             ((int64_t)_turns->leads[node] - (int64_t)_turns->led[node]) +
             ((asks) ? (int64_t)part->link_count * 2 : 0);
 
-        if ( (_turns->place[node] == NOWHERE) &&
-             ( (best == NOWHERE) ||
+        if ( (_turns->place[node] == D_INTERNAL_LAYOUT_NOWHERE) &&
+             ( (best == D_INTERNAL_LAYOUT_NOWHERE) ||
                (beyond > most) ) )
         {
             best = node;
@@ -346,7 +346,7 @@ d_internal_layout_turns_order(
 
     for (uint32_t node = 0u; node < part->node_count; ++node)
     {
-        _turns->place[node] = NOWHERE;
+        _turns->place[node] = D_INTERNAL_LAYOUT_NOWHERE;
         _turns->leads[node] =
             _turns->out.first[node + 1u] - _turns->out.first[node];
         _turns->led[node]   =
@@ -366,7 +366,7 @@ d_internal_layout_turns_order(
             ? _turns->queue[read++]
             : d_internal_layout_turns_open(_turns);
 
-        if (_turns->place[node] != NOWHERE)
+        if (_turns->place[node] != D_INTERNAL_LAYOUT_NOWHERE)
         {
             continue;
         }
@@ -396,9 +396,9 @@ d_internal_layout_turns_order(
     return;
 }
 
-// STEPS_MOST
+// D_INTERNAL_LAYOUT_STEPS_MOST
 //   constant: how many links are followed at the most to turn others back.
-#define STEPS_MOST ((size_t)1u << 25u)
+#define D_INTERNAL_LAYOUT_STEPS_MOST ((size_t)1u << 25u)
 
 /**
  * @brief Whether the links that are not turned round lead from one node to
@@ -480,7 +480,7 @@ d_internal_layout_turns_back(
 )
 {
     const struct dj_graph_layout_part* part   = _turns->part;
-    size_t                             steps  = STEPS_MOST;
+    size_t                             steps  = D_INTERNAL_LAYOUT_STEPS_MOST;
     uint32_t                           search = 0u;
 
     for (uint32_t node = 0u; node < part->node_count; ++node)
@@ -522,10 +522,10 @@ d_graph_internal_layout_turn(
 {
     const struct dj_graph_layout_part* part  = _flow->part;
     struct dj_internal_layout_turns    turns;  // filled before it is read
-    bool*                              other = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-        part->arena,
-        bool,
-        (size_t)part->link_count + 1u);
+    bool*                              other =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(part->arena,
+                                      bool,
+                                      (size_t)part->link_count + 1u);
 
     if ( (!other) ||
          (!d_internal_layout_turns_make(part,

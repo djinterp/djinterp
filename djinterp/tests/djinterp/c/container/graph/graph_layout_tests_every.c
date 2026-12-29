@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_every.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
@@ -140,9 +140,9 @@ d_tests_layout_apart(
 
     for (uint32_t a = 0u; a < _graph->node_count; ++a)
     {
-        const struct dj_graph_layout_point at     = d_graph_layout_position(
-                                                        _layout,
-                                                        a);
+        const struct dj_graph_layout_point at     =
+            d_graph_layout_position(_layout,
+                                    a);
         const double                       width  =
             _graph->nodes[a].width / 2.0;
         const double                       height =
@@ -159,9 +159,9 @@ d_tests_layout_apart(
 
         for (uint32_t b = 0u; b < a; ++b)
         {
-            const struct dj_graph_layout_point other = d_graph_layout_position(
-                                                           _layout,
-                                                           b);
+            const struct dj_graph_layout_point other =
+                d_graph_layout_position(_layout,
+                                        b);
             const double                       x     =
                 fabs(at.x - other.x) - width - (_graph->nodes[b].width / 2.0);
             const double                       y     =
@@ -194,13 +194,13 @@ d_internal_layout_code(
         { { 10.0, 10.0, 0u }, { 10.0, 10.0, 0u } };
     static const struct dj_graph_layout_link link   = { 0u, 1u, 0.0, 0.0 };
     struct dj_graph_layout*                  layout = NULL;
-    const dj_container_status_t              status = d_graph_layout_new(
-                                                          nodes,
-                                                          2u,
-                                                          &link,
-                                                          1u,
-                                                          _options,
-                                                          &layout);
+    const dj_container_status_t              status =
+        d_graph_layout_new(nodes,
+                           2u,
+                           &link,
+                           1u,
+                           _options,
+                           &layout);
 
     // a failure leaves nothing to free
     if ( (d_container_failed(status)) &&
@@ -520,12 +520,12 @@ d_tests_layout_every_same(void)
 
         for (uint32_t node = 0u; node < graph.node_count; ++node)
         {
-            const struct dj_graph_layout_point a = d_graph_layout_position(
-                                                       first,
-                                                       node);
-            const struct dj_graph_layout_point b = d_graph_layout_position(
-                                                       second,
-                                                       node);
+            const struct dj_graph_layout_point a =
+                d_graph_layout_position(first,
+                                        node);
+            const struct dj_graph_layout_point b =
+                d_graph_layout_position(second,
+                                        node);
 
             D_TEST_REQUIRE( (a.x == b.x) &&
                             (a.y == b.y) );
@@ -595,9 +595,9 @@ d_tests_layout_every_grid(void)
 
         for (uint32_t node = 0u; node < graph.node_count; ++node)
         {
-            const struct dj_graph_layout_point at = d_graph_layout_position(
-                                                        layout,
-                                                        node);
+            const struct dj_graph_layout_point at =
+                d_graph_layout_position(layout,
+                                        node);
             const double                       x  =
                 (at.x - (graph.nodes[node].width / 2.0)) / 20.0;
             const double                       y  =
@@ -668,9 +668,9 @@ d_tests_layout_every_direction(void)
 
         for (uint32_t node = 0u; node < graph.node_count; ++node)
         {
-            const struct dj_graph_layout_point at = d_graph_layout_position(
-                                                        right,
-                                                        node);
+            const struct dj_graph_layout_point at =
+                d_graph_layout_position(right,
+                                        node);
 
             D_TEST_REQUIRE(fabs((width - d_graph_layout_position(left,
                                                                  node).x) -
@@ -687,14 +687,14 @@ d_tests_layout_every_direction(void)
         {
             size_t                              count    = 0u;
             size_t                              others   = 0u;
-            const struct dj_graph_layout_point* bends    = d_graph_layout_route(
-                                                               right,
-                                                               link,
-                                                               &count);
-            const struct dj_graph_layout_point* mirrored = d_graph_layout_route(
-                                                               left,
-                                                               link,
-                                                               &others);
+            const struct dj_graph_layout_point* bends    =
+                d_graph_layout_route(right,
+                                     link,
+                                     &count);
+            const struct dj_graph_layout_point* mirrored =
+                d_graph_layout_route(left,
+                                     link,
+                                     &others);
 
             D_TEST_REQUIRE(count == others);
 
@@ -798,18 +798,16 @@ d_tests_layout_every_graph(void)
     {
         D_TEST_EXPECT(d_graph_layout_position(layout,
                                               index[at]).x ==
-                      d_graph_layout_position(
-                                                                  same,
-                                                                  at).x);
+                      d_graph_layout_position(same,
+                                              at).x);
         D_TEST_EXPECT(d_graph_layout_position(layout,
                                               index[at]).y ==
-                      d_graph_layout_position(
-                                                                  same,
-                                                                  at).y);
-        D_TEST_EXPECT(d_graph_layout_layer(layout,
-                                           index[at]) == d_graph_layout_layer(
-                                                             same,
-                                                             at));
+                      d_graph_layout_position(same,
+                                              at).y);
+        D_TEST_EXPECT(
+            d_graph_layout_layer(layout,
+                                 index[at]) == d_graph_layout_layer(same,
+                                                                    at));
     }
 
     D_TEST_EXPECT(d_graph_layout_route(layout,
@@ -929,12 +927,12 @@ d_tests_layout_every_absent(void)
 
         for (uint32_t node = 0u; node < 20u; ++node)
         {
-            const struct dj_graph_layout_point one = d_graph_layout_position(
-                                                         copy,
-                                                         node);
-            const struct dj_graph_layout_point two = d_graph_layout_position(
-                                                         other,
-                                                         (2u * node) + 1u);
+            const struct dj_graph_layout_point one =
+                d_graph_layout_position(copy,
+                                        node);
+            const struct dj_graph_layout_point two =
+                d_graph_layout_position(other,
+                                        (2u * node) + 1u);
 
             D_TEST_REQUIRE( (one.x == two.x) &&
                             (one.y == two.y) );
@@ -946,14 +944,14 @@ d_tests_layout_every_absent(void)
         {
             size_t                              of_copy  = 0u;
             size_t                              of_other = 0u;
-            const struct dj_graph_layout_point* one      = d_graph_layout_route(
-                                                               copy,
-                                                               link,
-                                                               &of_copy);
-            const struct dj_graph_layout_point* two      = d_graph_layout_route(
-                                                               other,
-                                                               2u * link,
-                                                               &of_other);
+            const struct dj_graph_layout_point* one      =
+                d_graph_layout_route(copy,
+                                     link,
+                                     &of_copy);
+            const struct dj_graph_layout_point* two      =
+                d_graph_layout_route(other,
+                                     2u * link,
+                                     &of_other);
 
             D_TEST_REQUIRE(of_copy == of_other);
             D_TEST_REQUIRE( (of_copy == 0u) ||

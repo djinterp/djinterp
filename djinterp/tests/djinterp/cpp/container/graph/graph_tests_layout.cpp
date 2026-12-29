@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_layout.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
@@ -111,7 +111,8 @@ tests_graph_layout_same
     the slot of a vertex removed
   - the long edge's bends, the layers and the extent are the C layout's
 */
-bool tests_graph_layout_same()
+bool
+tests_graph_layout_same()
 {
     DGlGraph       graph;
     DGraphVertexId vertices[5];
@@ -136,8 +137,8 @@ bool tests_graph_layout_same()
     for (int kind = 0; kind < D_GRAPH_LAYOUT_KIND_COUNT; ++kind)
     {
         const DGraphLayoutOptions options(
-                  static_cast< ::dj_graph_layout_kind>(kind),
-                  D_GRAPH_LAYOUT_DOWN);
+            static_cast< ::dj_graph_layout_kind>(kind),
+            D_GRAPH_LAYOUT_DOWN);
         const DGraphLayout::result layout = graph_layout(graph,
                                                          DGlBox(),
                                                          options);
@@ -153,11 +154,9 @@ bool tests_graph_layout_same()
 
         for (std::size_t at = 0u; at < 5u; ++at)
         {
-            const ::dj_graph_layout_point one =
-                layout->position(vertices[at]);
-            const ::dj_graph_layout_point two =
-                ::d_graph_layout_position(same,
-                                          at);
+            const ::dj_graph_layout_point one = layout->position(vertices[at]);
+            const ::dj_graph_layout_point two = ::d_graph_layout_position(same,
+                                                                          at);
 
             D_TEST_EXPECT( (one.x == two.x) &&
                            (one.y == two.y) );
@@ -197,7 +196,8 @@ tests_graph_layout_owned
   - a copy answers after the first is gone; assignment and swap exchange them
   - an empty one, and one moved from, answers nothing
 */
-bool tests_graph_layout_owned()
+bool
+tests_graph_layout_owned()
 {
     DGlGraph       graph;
     DGraphVertexId vertices[5];
@@ -253,7 +253,8 @@ tests_graph_layout_options
   - with no function every vertex is a point
   - an undirected graph's tree hangs from the middle of its path
 */
-bool tests_graph_layout_options()
+bool
+tests_graph_layout_options()
 {
     ::dj_graph_layout_options defaults;
     DGraphLayoutOptions       options;

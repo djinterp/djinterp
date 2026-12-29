@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_layered.c
 * link(s):   https://link.springer.com/chapter/10.1007/3-540-45848-4_3
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./graph_layout_layered.h"  // corresponding header
 // std
@@ -28,9 +28,9 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"      // framework root
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // dj_arena
-#include "./graph_layout_internal.h"  // the part
+#include "./graph_layout_internal.h"                     // the part
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -164,33 +164,33 @@ d_internal_layout_steps_make(
     _flow->step_first[part->link_count] = (uint32_t)steps;
     _flow->step_count                   = (uint32_t)steps;
     _flow->node_count                   = (uint32_t)nodes;
-    _flow->layer                        = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                              arena,
-                                              uint32_t,
-                                              nodes);
+    _flow->layer                        =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      uint32_t,
+                                      nodes);
     _flow->breadth                      = D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
                                                                         double,
                                                                         nodes);
-    _flow->order                        = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                              arena,
-                                              uint32_t,
-                                              nodes);
-    _flow->place                        = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                              arena,
-                                              uint32_t,
-                                              nodes);
-    _flow->layer_first                  = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                              arena,
-                                              uint32_t,
-                                              (size_t)_flow->layer_count + 1u);
-    _flow->step_tail                    = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                              arena,
-                                              uint32_t,
-                                              steps);
-    _flow->step_head                    = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                              arena,
-                                              uint32_t,
-                                              steps);
+    _flow->order                        =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      uint32_t,
+                                      nodes);
+    _flow->place                        =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      uint32_t,
+                                      nodes);
+    _flow->layer_first                  =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      uint32_t,
+                                      (size_t)_flow->layer_count + 1u);
+    _flow->step_tail                    =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      uint32_t,
+                                      steps);
+    _flow->step_head                    =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      uint32_t,
+                                      steps);
     _flow->step_tail_at                 = D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
                                                                         double,
                                                                         steps);
@@ -480,12 +480,11 @@ d_internal_layout_apart(
 )
 {
     const struct dj_graph_layout_flow* flow  = _blocks->flow;
-    const bool                         links = ( (d_internal_layout_is_stand_in(
-                                                      flow,
-                                                      _a)) ||
-                                                 (d_internal_layout_is_stand_in(
-                                                      flow,
-                                                      _b)) );
+    const bool                         links =
+        ( (d_internal_layout_is_stand_in(flow,
+                                         _a)) ||
+          (d_internal_layout_is_stand_in(flow,
+                                         _b)) );
     const double                       gap   =
         (links) ? flow->part->options->link_gap : flow->part->options->gap;
 
@@ -528,9 +527,11 @@ d_internal_layout_join(
                                  : each)];
         const uint32_t steps = ends->first[node + 1u] - ends->first[node];
 
-        for (uint32_t middle = 0u; ( (steps > 0u)   &&
-                                     (middle < 2u)  &&
-                                     (_blocks->root[node] == node) ); ++middle)
+        for (uint32_t middle = 0u;
+             ( (steps > 0u)   &&
+               (middle < 2u)  &&
+               (_blocks->root[node] == node) );
+             ++middle)
         {
             const uint32_t seen   = (steps - 1u + middle) / 2u;
             const uint32_t at     =
@@ -603,9 +604,9 @@ d_internal_layout_wall(
 
         if (before == D_INTERNAL_GRAPH_LAYOUT_NIL)
         {
-            _blocks->line[root] = fmax(
-                _blocks->line[root],
-                (flow->breadth[node] / 2.0) - _blocks->shift[node]);
+            _blocks->line[root] =
+                fmax(_blocks->line[root],
+                     (flow->breadth[node] / 2.0) - _blocks->shift[node]);
         }
         else
         {
@@ -709,13 +710,11 @@ d_internal_layout_draw(
 
             if (after != D_INTERNAL_GRAPH_LAYOUT_NIL)
             {
-                most = fmin(
-                    most,
-                    _blocks->line[_blocks->root[after]] -
-                            d_internal_layout_apart(
-                                                              _blocks,
-                                                              node,
-                                                              after));
+                most = fmin(most,
+                            _blocks->line[_blocks->root[after]] -
+                            d_internal_layout_apart(_blocks,
+                                                    node,
+                                                    after));
             }
 
             node = _blocks->next[node];
@@ -805,10 +804,9 @@ d_internal_layout_bent(
               (to_link) ) ? 8.0 : ( (from_link) ||
                                     (to_link) ) ? 2.0 : 1.0;
 
-        sum +=
-            weight *
-            fabs((_across[tail] + _flow->step_tail_at[step]) -
-                 (_across[head] + _flow->step_head_at[step]));
+        sum += weight *
+               fabs((_across[tail] + _flow->step_tail_at[step]) -
+                    (_across[head] + _flow->step_head_at[step]));
     }
 
     return sum;
@@ -895,14 +893,14 @@ d_internal_layout_across(
 {
     struct dj_arena*                 arena  = _flow->part->arena;
     struct dj_internal_layout_blocks blocks = { 0 };
-    bool*                            barred = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                                  arena,
-                                                  bool,
-                                                  _flow->step_count);
-    double*                          rooms  = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-        arena,
-        double,
-        5u * (size_t)_flow->node_count);
+    bool*                            barred =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      bool,
+                                      _flow->step_count);
+    double*                          rooms  =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      double,
+                                      5u * (size_t)_flow->node_count);
 
     if ( (!barred)  ||
          (!rooms)   ||
@@ -982,14 +980,14 @@ d_internal_layout_along(
                                       double,
                                       _flow->layer_count);
 
-    part->bend_first = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                           part->arena,
-                           uint32_t,
-                           (size_t)part->link_count + 1u);
-    part->bends      = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                           part->arena,
-                           struct dj_graph_layout_point,
-                           2u * (size_t)stand_ins);
+    part->bend_first =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(part->arena,
+                                      uint32_t,
+                                      (size_t)part->link_count + 1u);
+    part->bends      =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(part->arena,
+                                      struct dj_graph_layout_point,
+                                      2u * (size_t)stand_ins);
 
     if ( (!start)             ||
          (!depth)             ||

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
@@ -186,12 +186,12 @@ d_tests_layout_tree_alike(void)
 
     for (uint32_t node = 1u; node < 6u; ++node)
     {
-        const struct dj_graph_layout_point one   = d_graph_layout_position(
-                                                       layout,
-                                                       2u + node);
-        const struct dj_graph_layout_point other = d_graph_layout_position(
-                                                       layout,
-                                                       11u + node);
+        const struct dj_graph_layout_point one   =
+            d_graph_layout_position(layout,
+                                    2u + node);
+        const struct dj_graph_layout_point other =
+            d_graph_layout_position(layout,
+                                    11u + node);
 
         D_TEST_EXPECT(fabs((one.x - first.x) - (other.x - second.x)) < 1e-9);
         D_TEST_EXPECT(fabs((one.y - first.y) - (other.y - second.y)) < 1e-9);
@@ -256,10 +256,10 @@ d_tests_layout_tree_roots(void)
     D_TEST_EXPECT(d_graph_layout_layer(layout,
                                        2u) == 1u);
     D_TEST_EXPECT(d_graph_layout_layer_count(layout) == 2u);
-    D_TEST_EXPECT(d_graph_layout_position(layout,
-                                          0u).x == d_graph_layout_position(
-                                                       layout,
-                                                       1u).x);
+    D_TEST_EXPECT(
+        d_graph_layout_position(layout,
+                                0u).x == d_graph_layout_position(layout,
+                                                                 1u).x);
     d_graph_layout_free(layout);
 
     D_TEST_REQUIRE(d_container_ok(d_graph_layout_new(nodes,
@@ -388,12 +388,12 @@ d_tests_layout_tree_radial(void)
 
         D_TEST_REQUIRE(layout != NULL);
 
-        const struct dj_graph_layout_point root  = d_graph_layout_position(
-                                                       layout,
-                                                       0u);
-        const struct dj_graph_layout_point child = d_graph_layout_position(
-                                                       layout,
-                                                       1u);
+        const struct dj_graph_layout_point root  =
+            d_graph_layout_position(layout,
+                                    0u);
+        const struct dj_graph_layout_point child =
+            d_graph_layout_position(layout,
+                                    1u);
 
         D_TEST_REQUIRE(fabs(child.x - root.x) < 1e-6);
         D_TEST_REQUIRE(child.y < root.y);
@@ -403,9 +403,9 @@ d_tests_layout_tree_radial(void)
             const struct dj_graph_layout_point at       =
                 d_graph_layout_position(layout,
                                         node);
-            const uint32_t                     level    = d_graph_layout_layer(
-                                                              layout,
-                                                              node);
+            const uint32_t                     level    =
+                d_graph_layout_layer(layout,
+                                     node);
             const double                       distance =
                 sqrt(((at.x - root.x) * (at.x - root.x)) +
                      ((at.y - root.y) * (at.y - root.y)));
