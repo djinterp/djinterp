@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -84,7 +84,8 @@ namespace
 
     // d_actor_init
     //   function: gives an actor its log and number.
-    void d_actor_init(
+    void
+    d_actor_init(
         DActor&           _actor,
         std::vector<int>* _log,
         int               _number
@@ -104,7 +105,8 @@ tests_reentrant_mediator_remove_later_skipped
   Tests the following:
   - the broadcast reaches the colleagues before and after it, each once
 */
-bool tests_reentrant_mediator_remove_later_skipped()
+bool
+tests_reentrant_mediator_remove_later_skipped()
 {
     DConcreteMediator m;
     std::vector<int>  log;
@@ -113,10 +115,18 @@ bool tests_reentrant_mediator_remove_later_skipped()
     DActor            b;
     DActor            c;
 
-    d_actor_init(sender, &log, 0);
-    d_actor_init(a, &log, 1);
-    d_actor_init(b, &log, 2);
-    d_actor_init(c, &log, 3);
+    d_actor_init(sender,
+                 &log,
+                 0);
+    d_actor_init(a,
+                 &log,
+                 1);
+    d_actor_init(b,
+                 &log,
+                 2);
+    d_actor_init(c,
+                 &log,
+                 3);
 
     (void)m.add_colleague(&sender);
     (void)m.add_colleague(&a);
@@ -132,8 +142,10 @@ bool tests_reentrant_mediator_remove_later_skipped()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 3});
-    ok = ok && (m.colleague_count() == 3);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 3}) );
+    ok = ( (ok) &&
+           (m.colleague_count() == 3) );
 
     return ok;
 }
@@ -145,7 +157,8 @@ tests_reentrant_mediator_destroy_later_not_touched
   Tests the following:
   - the broadcast reaches the colleagues before and after it, each once
 */
-bool tests_reentrant_mediator_destroy_later_not_touched()
+bool
+tests_reentrant_mediator_destroy_later_not_touched()
 {
     DConcreteMediator m;
     std::vector<int>  log;
@@ -154,10 +167,18 @@ bool tests_reentrant_mediator_destroy_later_not_touched()
     DActor*           b = new DActor;
     DActor            c;
 
-    d_actor_init(sender, &log, 0);
-    d_actor_init(a, &log, 1);
-    d_actor_init(*b, &log, 2);
-    d_actor_init(c, &log, 3);
+    d_actor_init(sender,
+                 &log,
+                 0);
+    d_actor_init(a,
+                 &log,
+                 1);
+    d_actor_init(*b,
+                 &log,
+                 2);
+    d_actor_init(c,
+                 &log,
+                 3);
 
     (void)m.add_colleague(&sender);
     (void)m.add_colleague(&a);
@@ -175,8 +196,10 @@ bool tests_reentrant_mediator_destroy_later_not_touched()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 3});
-    ok = ok && (b == nullptr);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 3}) );
+    ok = ( (ok) &&
+           (b == nullptr) );
 
     return ok;
 }
@@ -188,7 +211,8 @@ tests_reentrant_mediator_add_waits
   - the broadcast reaches only the colleagues registered when it began
   - the next broadcast reaches the new colleague too
 */
-bool tests_reentrant_mediator_add_waits()
+bool
+tests_reentrant_mediator_add_waits()
 {
     DConcreteMediator m;
     std::vector<int>  log;
@@ -198,11 +222,21 @@ bool tests_reentrant_mediator_add_waits()
     DActor            c;
     DActor            d;
 
-    d_actor_init(sender, &log, 0);
-    d_actor_init(a, &log, 1);
-    d_actor_init(b, &log, 2);
-    d_actor_init(c, &log, 3);
-    d_actor_init(d, &log, 4);
+    d_actor_init(sender,
+                 &log,
+                 0);
+    d_actor_init(a,
+                 &log,
+                 1);
+    d_actor_init(b,
+                 &log,
+                 2);
+    d_actor_init(c,
+                 &log,
+                 3);
+    d_actor_init(d,
+                 &log,
+                 4);
 
     (void)m.add_colleague(&sender);
     (void)m.add_colleague(&a);
@@ -217,12 +251,15 @@ bool tests_reentrant_mediator_add_waits()
     bool ok = true;
 
     sender.say(7);
-    ok = ok && (log == std::vector<int>{1, 2, 3});
-    ok = ok && (m.colleague_count() == 5);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2, 3}) );
+    ok = ( (ok) &&
+           (m.colleague_count() == 5) );
 
     log.clear();
     sender.say(8);
-    ok = ok && (log == std::vector<int>{1, 2, 3, 4});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2, 3, 4}) );
 
     return ok;
 }
@@ -234,7 +271,8 @@ tests_reentrant_event_bus_unsubscribe_self
   - its state is still alive after the unsubscribe
   - the handler after it still runs, and it is gone at once
 */
-bool tests_reentrant_event_bus_unsubscribe_self()
+bool
+tests_reentrant_event_bus_unsubscribe_self()
 {
     DEventBus         bus;
     std::vector<int>  log;
@@ -261,8 +299,10 @@ bool tests_reentrant_event_bus_unsubscribe_self()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 2});
-    ok = ok && (bus.handler_count() == 1);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (bus.handler_count() == 1) );
 
     return ok;
 }
@@ -275,7 +315,8 @@ tests_reentrant_event_bus_subscribe_waits
   - the publish runs the two handlers subscribed before it
   - the next publish runs the new handler too
 */
-bool tests_reentrant_event_bus_subscribe_waits()
+bool
+tests_reentrant_event_bus_subscribe_waits()
 {
     DEventBus         bus;
     std::vector<int>  log;
@@ -290,10 +331,10 @@ bool tests_reentrant_event_bus_subscribe_waits()
                                   if (left-- > 0)
                                   {
                                       (void)bus.subscribe<ping>(
-                                          [&log](const ping&)
-                                          {
-                                              log.push_back(9);
-                                          });
+                                                [&log](const ping&)
+                                                {
+                                                    log.push_back(9);
+                                                });
                                   }
 
                                   // its own state, read after it
@@ -310,11 +351,13 @@ bool tests_reentrant_event_bus_subscribe_waits()
     bool ok = true;
 
     bus.publish(ping{ 1 });
-    ok = ok && (log == std::vector<int>{1, 2});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
 
     log.clear();
     bus.publish(ping{ 2 });
-    ok = ok && (log == std::vector<int>{1, 2, 9});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2, 9}) );
 
     return ok;
 }
@@ -326,7 +369,8 @@ tests_reentrant_event_bus_unsubscribe_later_skipped
   Tests the following:
   - the publish runs the handlers before and after it, each once
 */
-bool tests_reentrant_event_bus_unsubscribe_later_skipped()
+bool
+tests_reentrant_event_bus_unsubscribe_later_skipped()
 {
     DEventBus        bus;
     std::vector<int> log;
@@ -358,7 +402,8 @@ tests_reentrant_variant_bus_unsubscribe_self
   - its state is still alive after the unsubscribe
   - the handler after it still runs, and it is gone at once
 */
-bool tests_reentrant_variant_bus_unsubscribe_self()
+bool
+tests_reentrant_variant_bus_unsubscribe_self()
 {
 #if D_MEDIATOR_HAS_VARIANT
     DVariantEventBus<ping, pong> bus;
@@ -386,8 +431,10 @@ bool tests_reentrant_variant_bus_unsubscribe_self()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 2});
-    ok = ok && (bus.handler_count() == 1);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (bus.handler_count() == 1) );
 
     return ok;
 #else
@@ -403,7 +450,8 @@ tests_reentrant_variant_bus_subscribe_waits
   - the publish runs the two handlers subscribed before it
   - the next publish runs the new handler too
 */
-bool tests_reentrant_variant_bus_subscribe_waits()
+bool
+tests_reentrant_variant_bus_subscribe_waits()
 {
 #if D_MEDIATOR_HAS_VARIANT
     DVariantEventBus<ping, pong> bus;
@@ -418,10 +466,10 @@ bool tests_reentrant_variant_bus_subscribe_waits()
                                   if (left-- > 0)
                                   {
                                       (void)bus.subscribe<ping>(
-                                          [&log](const ping&)
-                                          {
-                                              log.push_back(9);
-                                          });
+                                                [&log](const ping&)
+                                                {
+                                                    log.push_back(9);
+                                                });
                                   }
                               });
     (void)bus.subscribe<ping>([&log](const ping&)
@@ -432,11 +480,13 @@ bool tests_reentrant_variant_bus_subscribe_waits()
     bool ok = true;
 
     bus.publish(ping{ 1 });
-    ok = ok && (log == std::vector<int>{1, 2});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
 
     log.clear();
     bus.publish(ping{ 2 });
-    ok = ok && (log == std::vector<int>{1, 2, 9});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2, 9}) );
 
     return ok;
 #else
@@ -451,7 +501,8 @@ tests_reentrant_signal_hub_disconnect_self
   - its state is still alive after the disconnect
   - the slot after it still runs, and it is gone at once
 */
-bool tests_reentrant_signal_hub_disconnect_self()
+bool
+tests_reentrant_signal_hub_disconnect_self()
 {
     DSignalHub        hub;
     std::vector<int>  log;
@@ -481,8 +532,10 @@ bool tests_reentrant_signal_hub_disconnect_self()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 2});
-    ok = ok && (hub.slot_count_for("c") == 1);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (hub.slot_count_for("c") == 1) );
 
     return ok;
 }
@@ -494,7 +547,8 @@ tests_reentrant_signal_hub_connect_waits
   - the emit runs the two slots connected before it
   - the next emit runs the new slot too
 */
-bool tests_reentrant_signal_hub_connect_waits()
+bool
+tests_reentrant_signal_hub_connect_waits()
 {
     DSignalHub       hub;
     std::vector<int> log;
@@ -525,12 +579,14 @@ bool tests_reentrant_signal_hub_connect_waits()
 
     hub.emit("c",
              re_std::any(1));
-    ok = ok && (log == std::vector<int>{1, 2});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
 
     log.clear();
     hub.emit("c",
              re_std::any(2));
-    ok = ok && (log == std::vector<int>{1, 2, 9});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2, 9}) );
 
     return ok;
 }

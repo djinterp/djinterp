@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test] : mediator_tests_traits.cpp
 //   Feature gates (section 1) and the SFINAE protocol-detection traits
@@ -45,34 +45,61 @@ namespace
     // mp_notify : notify(const any&) only.
     struct mp_notify
     {
-        void notify(const re_std::any&) {}
+        void notify(
+            const re_std::any&
+        )
+        {}
     };
 
     // mp_subscribe : subscribe(function<void(const any&)>) only.
     struct mp_subscribe
     {
-        void subscribe(std::function<void(const re_std::any&)>) {}
+        void subscribe(
+            std::function<void(const re_std::any&)>
+        )
+        {}
     };
 
     // mp_set_mediator : single-argument set_mediator(ptr) only.
     struct mp_set_mediator
     {
-        void set_mediator(void*) {}
+        void set_mediator(
+            void*
+        )
+        {}
     };
 
     // mp_on_event : single-argument on_event(const any&) only.
     struct mp_on_event
     {
-        void on_event(const re_std::any&) {}
+        void on_event(
+            const re_std::any&
+        )
+        {}
     };
 
     // mp_all : the full narrow protocol surface.
     struct mp_all
     {
-        void notify(const re_std::any&) {}
-        void subscribe(std::function<void(const re_std::any&)>) {}
-        void set_mediator(void*) {}
-        void on_event(const re_std::any&) {}
+        void notify(
+            const re_std::any&
+        )
+        {}
+
+        void subscribe(
+            std::function<void(const re_std::any&)>
+        )
+        {}
+
+        void set_mediator(
+            void*
+        )
+        {}
+
+        void on_event(
+            const re_std::any&
+        )
+        {}
     };
 }
 
@@ -85,19 +112,25 @@ tests_feature_gates
   - D_MEDIATOR_HAS_STRING_VIEW / D_MEDIATOR_HAS_VARIANT mirror the C++17 gate
   - D_MEDIATOR_DEFAULT_MAX_COLLEAGUES defaults to 64
 */
-bool tests_feature_gates()
+bool
+tests_feature_gates()
 {
     bool ok = true;
 
-    ok = ok && (D_MEDIATOR_HAS_IF_CONSTEXPR ==
-                (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0));
-    ok = ok && (D_MEDIATOR_HAS_CONCEPTS ==
-                (D_ENV_LANG_IS_CPP20_OR_HIGHER ? 1 : 0));
-    ok = ok && (D_MEDIATOR_HAS_STRING_VIEW ==
-                (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0));
-    ok = ok && (D_MEDIATOR_HAS_VARIANT ==
-                (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0));
-    ok = ok && (D_MEDIATOR_DEFAULT_MAX_COLLEAGUES == 64);
+    ok = ( (ok) &&
+           (D_MEDIATOR_HAS_IF_CONSTEXPR ==
+            (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0)) );
+    ok = ( (ok) &&
+           (D_MEDIATOR_HAS_CONCEPTS ==
+            (D_ENV_LANG_IS_CPP20_OR_HIGHER ? 1 : 0)) );
+    ok = ( (ok) &&
+           (D_MEDIATOR_HAS_STRING_VIEW ==
+            (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0)) );
+    ok = ( (ok) &&
+           (D_MEDIATOR_HAS_VARIANT ==
+            (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0)) );
+    ok = ( (ok) &&
+           (D_MEDIATOR_DEFAULT_MAX_COLLEAGUES == 64) );
 
     return ok;
 }
@@ -109,17 +142,24 @@ tests_has_notify_method
   - true for a type exposing notify(const any&) (mp_notify, DEventBus)
   - false for a type without it (mp_none, int)
 */
-bool tests_has_notify_method()
+bool
+tests_has_notify_method()
 {
-    static_assert( di::has_notify_method<mp_notify>::value, "notify present");
-    static_assert(!di::has_notify_method<mp_none>::value,   "notify absent");
+    static_assert(di::has_notify_method<mp_notify>::value,
+                  "notify present");
+    static_assert(!di::has_notify_method<mp_none>::value,
+                  "notify absent");
 
     bool ok = true;
 
-    ok = ok && ( di::has_notify_method<mp_notify>::value);
-    ok = ok && ( di::has_notify_method<DEventBus>::value);
-    ok = ok && (!di::has_notify_method<mp_none>::value);
-    ok = ok && (!di::has_notify_method<int>::value);
+    ok = ( (ok) &&
+           ( di::has_notify_method<mp_notify>::value) );
+    ok = ( (ok) &&
+           ( di::has_notify_method<DEventBus>::value) );
+    ok = ( (ok) &&
+           (!di::has_notify_method<mp_none>::value) );
+    ok = ( (ok) &&
+           (!di::has_notify_method<int>::value) );
 
     return ok;
 }
@@ -133,7 +173,8 @@ tests_has_subscribe_method
   - false for DEventBus, whose subscribe is templated on the event type and so
     cannot be called with a bare std::function (edge case)
 */
-bool tests_has_subscribe_method()
+bool
+tests_has_subscribe_method()
 {
     static_assert(di::has_subscribe_method<mp_subscribe>::value,
                   "subscribe present");
@@ -142,9 +183,12 @@ bool tests_has_subscribe_method()
 
     bool ok = true;
 
-    ok = ok && ( di::has_subscribe_method<mp_subscribe>::value);
-    ok = ok && (!di::has_subscribe_method<mp_none>::value);
-    ok = ok && (!di::has_subscribe_method<DEventBus>::value);
+    ok = ( (ok) &&
+           ( di::has_subscribe_method<mp_subscribe>::value) );
+    ok = ( (ok) &&
+           (!di::has_subscribe_method<mp_none>::value) );
+    ok = ( (ok) &&
+           (!di::has_subscribe_method<DEventBus>::value) );
 
     return ok;
 }
@@ -157,17 +201,22 @@ tests_has_set_mediator_method
   - false for mp_none
   - false for DColleagueBase, whose set_mediator takes two arguments (edge case)
 */
-bool tests_has_set_mediator_method()
+bool
+tests_has_set_mediator_method()
 {
     static_assert(di::has_set_mediator_method<mp_set_mediator>::value,
                   "present");
-    static_assert(!di::has_set_mediator_method<mp_none>::value, "absent");
+    static_assert(!di::has_set_mediator_method<mp_none>::value,
+                  "absent");
 
     bool ok = true;
 
-    ok = ok && ( di::has_set_mediator_method<mp_set_mediator>::value);
-    ok = ok && (!di::has_set_mediator_method<mp_none>::value);
-    ok = ok && (!di::has_set_mediator_method<DColleagueBase>::value);
+    ok = ( (ok) &&
+           ( di::has_set_mediator_method<mp_set_mediator>::value) );
+    ok = ( (ok) &&
+           (!di::has_set_mediator_method<mp_none>::value) );
+    ok = ( (ok) &&
+           (!di::has_set_mediator_method<DColleagueBase>::value) );
 
     return ok;
 }
@@ -180,16 +229,22 @@ tests_has_on_event_method
   - false for mp_none
   - false for DColleagueBase, whose on_event takes two arguments (edge case)
 */
-bool tests_has_on_event_method()
+bool
+tests_has_on_event_method()
 {
-    static_assert( di::has_on_event_method<mp_on_event>::value, "present");
-    static_assert(!di::has_on_event_method<mp_none>::value,     "absent");
+    static_assert(di::has_on_event_method<mp_on_event>::value,
+                  "present");
+    static_assert(!di::has_on_event_method<mp_none>::value,
+                  "absent");
 
     bool ok = true;
 
-    ok = ok && ( di::has_on_event_method<mp_on_event>::value);
-    ok = ok && (!di::has_on_event_method<mp_none>::value);
-    ok = ok && (!di::has_on_event_method<DColleagueBase>::value);
+    ok = ( (ok) &&
+           ( di::has_on_event_method<mp_on_event>::value) );
+    ok = ( (ok) &&
+           (!di::has_on_event_method<mp_none>::value) );
+    ok = ( (ok) &&
+           (!di::has_on_event_method<DColleagueBase>::value) );
 
     return ok;
 }
@@ -201,17 +256,24 @@ tests_is_mediator_like
   - true for a notify-capable type (mp_notify, DEventBus)
   - false otherwise (mp_none, int)
 */
-bool tests_is_mediator_like()
+bool
+tests_is_mediator_like()
 {
-    static_assert( is_mediator_like<mp_notify>::value, "mediator-like");
-    static_assert(!is_mediator_like<mp_none>::value,   "not mediator-like");
+    static_assert(is_mediator_like<mp_notify>::value,
+                  "mediator-like");
+    static_assert(!is_mediator_like<mp_none>::value,
+                  "not mediator-like");
 
     bool ok = true;
 
-    ok = ok && ( is_mediator_like<mp_notify>::value);
-    ok = ok && ( is_mediator_like<DEventBus>::value);
-    ok = ok && (!is_mediator_like<mp_none>::value);
-    ok = ok && (!is_mediator_like<int>::value);
+    ok = ( (ok) &&
+           ( is_mediator_like<mp_notify>::value) );
+    ok = ( (ok) &&
+           ( is_mediator_like<DEventBus>::value) );
+    ok = ( (ok) &&
+           (!is_mediator_like<mp_none>::value) );
+    ok = ( (ok) &&
+           (!is_mediator_like<int>::value) );
 
     return ok;
 }
@@ -226,24 +288,34 @@ tests_is_colleague_like
   - false when neither is present (mp_none, int)
   - the _v alias mirrors the trait's ::value
 */
-bool tests_is_colleague_like()
+bool
+tests_is_colleague_like()
 {
-    static_assert( is_colleague_like<mp_set_mediator>::value, "colleague-like");
-    static_assert(!is_colleague_like<mp_none>::value, "not colleague-like");
+    static_assert(is_colleague_like<mp_set_mediator>::value,
+                  "colleague-like");
+    static_assert(!is_colleague_like<mp_none>::value,
+                  "not colleague-like");
 
     bool ok = true;
 
-    ok = ok && ( is_colleague_like<mp_set_mediator>::value);
-    ok = ok && ( is_colleague_like<mp_on_event>::value);
-    ok = ok && (!is_colleague_like<mp_none>::value);
-    ok = ok && (!is_colleague_like<int>::value);
+    ok = ( (ok) &&
+           ( is_colleague_like<mp_set_mediator>::value) );
+    ok = ( (ok) &&
+           ( is_colleague_like<mp_on_event>::value) );
+    ok = ( (ok) &&
+           (!is_colleague_like<mp_none>::value) );
+    ok = ( (ok) &&
+           (!is_colleague_like<int>::value) );
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    ok = ok && (is_colleague_like_v<mp_on_event> ==
-                is_colleague_like<mp_on_event>::value);
-    ok = ok && (is_mediator_like_v<mp_notify> ==
-                is_mediator_like<mp_notify>::value);
-    ok = ok && (is_colleague_like_v<mp_none> == false);
+    ok = ( (ok) &&
+           (is_colleague_like_v<mp_on_event> ==
+            is_colleague_like<mp_on_event>::value) );
+    ok = ( (ok) &&
+           (is_mediator_like_v<mp_notify> ==
+            is_mediator_like<mp_notify>::value) );
+    ok = ( (ok) &&
+           (is_colleague_like_v<mp_none> == false) );
 #endif
 
     return ok;
@@ -258,26 +330,39 @@ tests_mediator_capability
     on_event, is_mediator, is_colleague)
   - mp_none: every capability flag false
 */
-bool tests_mediator_capability()
+bool
+tests_mediator_capability()
 {
     using all  = mediator_capability<mp_all>;
     using none = mediator_capability<mp_none>;
 
     bool ok = true;
 
-    ok = ok && ( all::has_notify);
-    ok = ok && ( all::has_subscribe);
-    ok = ok && ( all::has_set_mediator);
-    ok = ok && ( all::has_on_event);
-    ok = ok && ( all::is_mediator);
-    ok = ok && ( all::is_colleague);
+    ok = ( (ok) &&
+           ( all::has_notify) );
+    ok = ( (ok) &&
+           ( all::has_subscribe) );
+    ok = ( (ok) &&
+           ( all::has_set_mediator) );
+    ok = ( (ok) &&
+           ( all::has_on_event) );
+    ok = ( (ok) &&
+           ( all::is_mediator) );
+    ok = ( (ok) &&
+           ( all::is_colleague) );
 
-    ok = ok && (!none::has_notify);
-    ok = ok && (!none::has_subscribe);
-    ok = ok && (!none::has_set_mediator);
-    ok = ok && (!none::has_on_event);
-    ok = ok && (!none::is_mediator);
-    ok = ok && (!none::is_colleague);
+    ok = ( (ok) &&
+           (!none::has_notify) );
+    ok = ( (ok) &&
+           (!none::has_subscribe) );
+    ok = ( (ok) &&
+           (!none::has_set_mediator) );
+    ok = ( (ok) &&
+           (!none::has_on_event) );
+    ok = ( (ok) &&
+           (!none::is_mediator) );
+    ok = ( (ok) &&
+           (!none::is_colleague) );
 
     return ok;
 }

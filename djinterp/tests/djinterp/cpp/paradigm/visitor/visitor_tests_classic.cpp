@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_classic.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -60,7 +60,8 @@ tests_visitor_base_return_type_typedef
   Tests the following:
   - DVisitorBase<R>::return_type is R, for void and for a non-trivial R
 */
-bool tests_visitor_base_return_type_typedef()
+bool
+tests_visitor_base_return_type_typedef()
 {
     static_assert(std::is_same<DVisitorBase<std::string>::return_type,
                                std::string>::value,
@@ -84,7 +85,8 @@ tests_visitor_base_is_polymorphic
   - DVisitorBase<R> is polymorphic
   - it has a virtual destructor, so deleting through it is well-defined
 */
-bool tests_visitor_base_is_polymorphic()
+bool
+tests_visitor_base_is_polymorphic()
 {
     static_assert(std::is_polymorphic<DVisitorBase<void> >::value,
                   "the visitor root must be polymorphic for the cross-cast");
@@ -104,7 +106,8 @@ tests_visitable_base_return_type_typedef
   - it agrees with the visitor's return_type for the same R, which is what lets
     accept() forward visit()'s result unchanged
 */
-bool tests_visitable_base_return_type_typedef()
+bool
+tests_visitable_base_return_type_typedef()
 {
     static_assert(std::is_same<DVisitableBase<std::string>::return_type,
                                std::string>::value,
@@ -127,7 +130,8 @@ tests_visitable_base_is_abstract
     really does satisfy the pure virtual rather than merely adding an overload
     alongside it
 */
-bool tests_visitable_base_is_abstract()
+bool
+tests_visitable_base_is_abstract()
 {
     static_assert(std::is_abstract<DVisitableBase<std::string> >::value,
                   "accept() is pure virtual");
@@ -154,7 +158,8 @@ tests_visitor_of_impl_is_abstract
   - visitor_of_impl<R, E> is abstract
   - it is polymorphic, which the cross-cast's target must be
 */
-bool tests_visitor_of_impl_is_abstract()
+bool
+tests_visitor_of_impl_is_abstract()
 {
     static_assert(std::is_abstract<
                       internal::visitor_of_impl<std::string,
@@ -181,7 +186,8 @@ tests_concrete_visitor_single_element
   - DConcreteVisitor<R, A> instantiates
   - a visitor deriving from it dispatches to visit(A&)
 */
-bool tests_concrete_visitor_single_element()
+bool
+tests_concrete_visitor_single_element()
 {
     circle_only_visitor v;
 
@@ -189,10 +195,12 @@ bool tests_concrete_visitor_single_element()
 
     bool ok = true;
 
-    ok = ok && (v.visit(c) == "only circle");
+    ok = ( (ok) &&
+           (v.visit(c) == "only circle") );
 
     // and it is a DVisitorBase, so it can be handed to accept()
-    ok = ok && (c.accept(v) == "only circle");
+    ok = ( (ok) &&
+           (c.accept(v) == "only circle") );
 
     return ok;
 }
@@ -207,7 +215,8 @@ tests_concrete_visitor_multiple_elements
     a chain that collapsed the overloads onto one another would still return a
     string, just the wrong one
 */
-bool tests_concrete_visitor_multiple_elements()
+bool
+tests_concrete_visitor_multiple_elements()
 {
     shape_namer v;
 
@@ -217,13 +226,18 @@ bool tests_concrete_visitor_multiple_elements()
 
     bool ok = true;
 
-    ok = ok && (v.visit(c) == "saw circle");
-    ok = ok && (v.visit(r) == "saw rect");
-    ok = ok && (v.visit(t) == "saw tri");
+    ok = ( (ok) &&
+           (v.visit(c) == "saw circle") );
+    ok = ( (ok) &&
+           (v.visit(r) == "saw rect") );
+    ok = ( (ok) &&
+           (v.visit(t) == "saw tri") );
 
     // the three really are different, so nothing is collapsing
-    ok = ok && (v.visit(c) != v.visit(r));
-    ok = ok && (v.visit(r) != v.visit(t));
+    ok = ( (ok) &&
+           (v.visit(c) != v.visit(r)) );
+    ok = ( (ok) &&
+           (v.visit(r) != v.visit(t)) );
 
     return ok;
 }
@@ -239,7 +253,8 @@ tests_concrete_visitor_is_a_visitor_base
     would make this binding ill-formed, which is precisely what a per-type
     interface deriving from DVisitorBase would have caused
 */
-bool tests_concrete_visitor_is_a_visitor_base()
+bool
+tests_concrete_visitor_is_a_visitor_base()
 {
     static_assert(std::is_base_of<DVisitorBase<std::string>,
                                   shape_namer>::value,
@@ -276,7 +291,8 @@ tests_concrete_visitor_inherits_every_per_type_interface
     last element of the set
   - each of those base subobjects is unambiguously reachable
 */
-bool tests_concrete_visitor_inherits_every_per_type_interface()
+bool
+tests_concrete_visitor_inherits_every_per_type_interface()
 {
     typedef DConcreteVisitor<std::string,
                              classic_circle,
@@ -322,7 +338,8 @@ tests_concrete_visitor_is_abstract_until_all_visits_implemented
   - a derived visitor implementing every overload is NOT abstract
   - the per-element interfaces it composes are each abstract on their own
 */
-bool tests_concrete_visitor_is_abstract_until_all_visits_implemented()
+bool
+tests_concrete_visitor_is_abstract_until_all_visits_implemented()
 {
     static_assert(std::is_abstract<DConcreteVisitor<std::string,
                                                     classic_circle,
@@ -356,7 +373,8 @@ tests_concrete_visitor_overload_set_is_unambiguous
   - the same holds through a reference to the composed base, where no derived
     declarations are in scope to paper over an ambiguity
 */
-bool tests_concrete_visitor_overload_set_is_unambiguous()
+bool
+tests_concrete_visitor_overload_set_is_unambiguous()
 {
     shape_namer v;
 
@@ -367,9 +385,12 @@ bool tests_concrete_visitor_overload_set_is_unambiguous()
     bool ok = true;
 
     // resolved in the derived visitor's own scope
-    ok = ok && (v.visit(c) == "saw circle");
-    ok = ok && (v.visit(r) == "saw rect");
-    ok = ok && (v.visit(t) == "saw tri");
+    ok = ( (ok) &&
+           (v.visit(c) == "saw circle") );
+    ok = ( (ok) &&
+           (v.visit(r) == "saw rect") );
+    ok = ( (ok) &&
+           (v.visit(t) == "saw tri") );
 
     // and through the composed base itself, where only the merged overload set
     // exists.  A missing using-declaration would make each of these ambiguous.
@@ -378,9 +399,12 @@ bool tests_concrete_visitor_overload_set_is_unambiguous()
                      classic_rect,
                      classic_tri>& base = v;
 
-    ok = ok && (base.visit(c) == "saw circle");
-    ok = ok && (base.visit(r) == "saw rect");
-    ok = ok && (base.visit(t) == "saw tri");
+    ok = ( (ok) &&
+           (base.visit(c) == "saw circle") );
+    ok = ( (ok) &&
+           (base.visit(r) == "saw rect") );
+    ok = ( (ok) &&
+           (base.visit(t) == "saw tri") );
 
     return ok;
 }
@@ -392,7 +416,8 @@ tests_concrete_visitor_return_type_typedef
   - DConcreteVisitor<R, ...>::return_type is R
   - it agrees with the DVisitorBase it composes
 */
-bool tests_concrete_visitor_return_type_typedef()
+bool
+tests_concrete_visitor_return_type_typedef()
 {
     typedef DConcreteVisitor<std::string, classic_circle> visitor_t;
 
@@ -416,7 +441,8 @@ tests_d_visitable_dispatches_to_the_matching_overload
   - the three results are distinct, so accept() is not collapsing onto one
     overload
 */
-bool tests_d_visitable_dispatches_to_the_matching_overload()
+bool
+tests_d_visitable_dispatches_to_the_matching_overload()
 {
     shape_namer v;
 
@@ -426,12 +452,17 @@ bool tests_d_visitable_dispatches_to_the_matching_overload()
 
     bool ok = true;
 
-    ok = ok && (c.accept(v) == "saw circle");
-    ok = ok && (r.accept(v) == "saw rect");
-    ok = ok && (t.accept(v) == "saw tri");
+    ok = ( (ok) &&
+           (c.accept(v) == "saw circle") );
+    ok = ( (ok) &&
+           (r.accept(v) == "saw rect") );
+    ok = ( (ok) &&
+           (t.accept(v) == "saw tri") );
 
-    ok = ok && (c.accept(v) != r.accept(v));
-    ok = ok && (r.accept(v) != t.accept(v));
+    ok = ( (ok) &&
+           (c.accept(v) != r.accept(v)) );
+    ok = ( (ok) &&
+           (r.accept(v) != t.accept(v)) );
 
     return ok;
 }
@@ -448,7 +479,8 @@ tests_d_visitable_double_dispatch_through_element_base
   - the static type of the pointer is the element ROOT, not the concrete type,
     so the correct answer can only come from the dynamic type
 */
-bool tests_d_visitable_double_dispatch_through_element_base()
+bool
+tests_d_visitable_double_dispatch_through_element_base()
 {
     classic_circle c;
     classic_rect   r;
@@ -473,9 +505,12 @@ bool tests_d_visitable_double_dispatch_through_element_base()
 
     bool ok = true;
 
-    ok = ok && (shapes[0]->accept(v) == "saw circle");
-    ok = ok && (shapes[1]->accept(v) == "saw rect");
-    ok = ok && (shapes[2]->accept(v) == "saw tri");
+    ok = ( (ok) &&
+           (shapes[0]->accept(v) == "saw circle") );
+    ok = ( (ok) &&
+           (shapes[1]->accept(v) == "saw rect") );
+    ok = ( (ok) &&
+           (shapes[2]->accept(v) == "saw tri") );
 
     return ok;
 }
@@ -492,7 +527,8 @@ tests_d_visitable_dispatch_through_visitor_base
   - it works for every element in the set, including through element base
     pointers
 */
-bool tests_d_visitable_dispatch_through_visitor_base()
+bool
+tests_d_visitable_dispatch_through_visitor_base()
 {
     shape_namer v;
 
@@ -504,17 +540,22 @@ bool tests_d_visitable_dispatch_through_visitor_base()
 
     bool ok = true;
 
-    ok = ok && (c.accept(erased) == "saw circle");
-    ok = ok && (r.accept(erased) == "saw rect");
-    ok = ok && (t.accept(erased) == "saw tri");
+    ok = ( (ok) &&
+           (c.accept(erased) == "saw circle") );
+    ok = ( (ok) &&
+           (r.accept(erased) == "saw rect") );
+    ok = ( (ok) &&
+           (t.accept(erased) == "saw tri") );
 
     // erasing the visitor changes nothing
-    ok = ok && (c.accept(erased) == c.accept(v));
+    ok = ( (ok) &&
+           (c.accept(erased) == c.accept(v)) );
 
     // and both halves erased at once
     classic_shape* shape = &r;
 
-    ok = ok && (shape->accept(erased) == "saw rect");
+    ok = ( (ok) &&
+           (shape->accept(erased) == "saw rect") );
 
     return ok;
 }
@@ -528,7 +569,8 @@ tests_d_visitable_returns_the_visitors_value
   - the value is a real one, not a value-initialized R (which is what a
     swallowed dispatch would most plausibly produce)
 */
-bool tests_d_visitable_returns_the_visitors_value()
+bool
+tests_d_visitable_returns_the_visitors_value()
 {
     shape_namer v;
 
@@ -539,9 +581,12 @@ bool tests_d_visitable_returns_the_visitors_value()
 
     bool ok = true;
 
-    ok = ok && (via_accept == via_visit);
-    ok = ok && (via_accept == "saw circle");
-    ok = ok && (!via_accept.empty());        // not a value-initialized string
+    ok = ( (ok) &&
+           (via_accept == via_visit) );
+    ok = ( (ok) &&
+           (via_accept == "saw circle") );
+    ok = ( (ok) &&
+           (!via_accept.empty()) );  // not a value-initialized string
 
     return ok;
 }
@@ -558,7 +603,8 @@ tests_d_visitable_void_return
   - the element's side effect happens too, so the visitor received *this and not
     a copy
 */
-bool tests_d_visitable_void_return()
+bool
+tests_d_visitable_void_return()
 {
     dot         d;
     dot_counter v;
@@ -569,16 +615,20 @@ bool tests_d_visitable_void_return()
 
     bool ok = true;
 
-    ok = ok && (v.m_count == 3);    // once per accept()
-    ok = ok && (d.m_hits  == 3);    // the visitor got the element BY REFERENCE
+    ok = ( (ok) &&
+           (v.m_count == 3) );  // once per accept()
+    ok = ( (ok) &&
+           (d.m_hits  == 3) );  // the visitor got the element BY REFERENCE
 
     // and through the erased visitor base
     DVisitorBase<void>& erased = v;
 
     d.accept(erased);
 
-    ok = ok && (v.m_count == 4);
-    ok = ok && (d.m_hits  == 4);
+    ok = ( (ok) &&
+           (v.m_count == 4) );
+    ok = ( (ok) &&
+           (d.m_hits  == 4) );
 
     return ok;
 }
@@ -603,7 +653,8 @@ tests_d_visitable_unhandled_element_throws
     so the throw is about this element and not a broken visitor
   - and it throws through the type-erased visitor base as well
 */
-bool tests_d_visitable_unhandled_element_throws()
+bool
+tests_d_visitable_unhandled_element_throws()
 {
     circle_only_visitor v;   // handles classic_circle, and nothing else
 
@@ -613,7 +664,8 @@ bool tests_d_visitable_unhandled_element_throws()
     bool ok = true;
 
     // the element it DOES handle still works
-    ok = ok && (c.accept(v) == "only circle");
+    ok = ( (ok) &&
+           (c.accept(v) == "only circle") );
 
     // the element it does not is a program error, and is reported
     bool threw = false;
@@ -627,7 +679,8 @@ bool tests_d_visitable_unhandled_element_throws()
         threw = true;
     }
 
-    ok = ok && threw;
+    ok = ( (ok) &&
+           (threw) );
 
     // and likewise with the visitor erased - the path D_VISITABLE actually
     // takes
@@ -646,10 +699,12 @@ bool tests_d_visitable_unhandled_element_throws()
         threw_erased = true;
     }
 
-    ok = ok && threw_erased;
+    ok = ( (ok) &&
+           (threw_erased) );
 
     // and the handled element is STILL fine afterwards
-    ok = ok && (c.accept(erased) == "only circle");
+    ok = ( (ok) &&
+           (c.accept(erased) == "only circle") );
 
     return ok;
 }
@@ -667,7 +722,8 @@ tests_classic_visitor_accumulates_across_a_traversal
   - the visitor's state persists across accept() calls, so it was taken by
     reference throughout
 */
-bool tests_classic_visitor_accumulates_across_a_traversal()
+bool
+tests_classic_visitor_accumulates_across_a_traversal()
 {
     classic_circle c1;
     classic_circle c2;
@@ -694,12 +750,16 @@ bool tests_classic_visitor_accumulates_across_a_traversal()
 
     bool ok = true;
 
-    ok = ok && (v.m_circles == 2);
-    ok = ok && (v.m_rects   == 1);
-    ok = ok && (v.m_tris    == 3);
+    ok = ( (ok) &&
+           (v.m_circles == 2) );
+    ok = ( (ok) &&
+           (v.m_rects   == 1) );
+    ok = ( (ok) &&
+           (v.m_tris    == 3) );
 
     // the total is the traversal length: nothing was dropped or double-counted
-    ok = ok && ((v.m_circles + v.m_rects + v.m_tris) == 6);
+    ok = ( (ok) &&
+           ((v.m_circles + v.m_rects + v.m_tris) == 6) );
 
     return ok;
 }

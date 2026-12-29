@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test] : publisher_tests_factories.cpp
 //   The factories (section 10): make_bus builds a default synchronous bus for a
@@ -39,15 +39,22 @@ namespace
     {
         int* m_total;
 
-        explicit tally(int* _total = nullptr)
+        explicit
+        tally(
+            int* _total = nullptr
+        )
             : m_total(_total)
         {}
 
-        void
-        operator()(const std::string& /*_topic*/,
-                   const int&         _payload) const
+        void operator()(
+            const std::string& /*_topic*/,
+            const int&         _payload
+        ) const
         {
-            if (m_total != nullptr) { *m_total += _payload; }
+            if (m_total != nullptr)
+            {
+                *m_total += _payload;
+            }
 
             return;
         }
@@ -61,7 +68,8 @@ tests_make_bus
   - the returned object is exactly bus<Topic, Payload> with the default handler
   - it starts empty and then subscribes, publishes, and delivers normally
 */
-bool tests_make_bus()
+bool
+tests_make_bus()
 {
     auto b = make_bus<std::string, int>();
 
@@ -72,14 +80,20 @@ bool tests_make_bus()
 
     bool ok = (b.empty());
 
-    DSubscription s = b.subscribe("t", recorder(&log));
+    DSubscription s = b.subscribe("t",
+                                  recorder(&log));
 
-    DPubSubStatus st = b.publish("t", 6);
+    DPubSubStatus st = b.publish("t",
+                                 6);
 
-    ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (b.subscriber_count("t") == 1);
-    ok = ok && (log.size() == 1 && log[0].m_topic == "t" &&
-                log[0].m_payload == 6);
+    ok = ( (ok) &&
+           (st == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 1) );
+    ok = ( (ok) &&
+           ( (log.size() == 1)        &&
+             (log[0].m_topic == "t")  &&
+             (log[0].m_payload == 6) ) );
 
     return ok;
 }
@@ -92,7 +106,8 @@ tests_make_bus_custom_handler
     default
   - the custom handler is invoked on publish
 */
-bool tests_make_bus_custom_handler()
+bool
+tests_make_bus_custom_handler()
 {
     auto b = make_bus<std::string, int, tally>();
 
@@ -101,10 +116,13 @@ bool tests_make_bus_custom_handler()
 
     int total = 0;
 
-    DSubscription s = b.subscribe("t", tally(&total));
+    DSubscription s = b.subscribe("t",
+                                  tally(&total));
 
-    b.publish("t", 4);
-    b.publish("t", 3);
+    b.publish("t",
+              4);
+    b.publish("t",
+              3);
 
     return (total == 7);
 }
@@ -117,9 +135,11 @@ tests_make_message
   - the deduced type is DPubsubMessage<Topic, Payload>
   - the resulting message can be published through the matching overload
 */
-bool tests_make_message()
+bool
+tests_make_message()
 {
-    auto m = make_message(std::string("t"), 3);
+    auto m = make_message(std::string("t"),
+                          3);
 
     static_assert(std::is_same<decltype(m),
                                DPubsubMessage<std::string, int> >::value,
@@ -127,19 +147,25 @@ bool tests_make_message()
 
     bool ok = true;
 
-    ok = ok && (m.m_topic == "t");
-    ok = ok && (m.m_payload == 3);
+    ok = ( (ok) &&
+           (m.m_topic == "t") );
+    ok = ( (ok) &&
+           (m.m_payload == 3) );
 
     // the envelope routes through the message publish overload
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription s = b.subscribe("t", recorder(&log));
+    DSubscription s = b.subscribe("t",
+                                  recorder(&log));
 
     DPubSubStatus st = b.publish(m);
 
-    ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (log.size() == 1 && log[0].m_payload == 3);
+    ok = ( (ok) &&
+           (st == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           ( (log.size() == 1) &&
+             (log[0].m_payload == 3) ) );
 
     return ok;
 }

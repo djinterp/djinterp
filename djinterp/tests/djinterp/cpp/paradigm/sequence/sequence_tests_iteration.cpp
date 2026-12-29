@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_iteration.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,8 @@ tests_begin_end
   - the half-open range covers every element in order
   - the distance between begin and end is the size
 */
-bool tests_begin_end()
+bool
+tests_begin_end()
 {
     DIntSequence s{ 1, 2, 3 };
 
@@ -43,16 +44,24 @@ bool tests_begin_end()
     int first = 0;
     for (DIntSequence::iterator it = s.begin(); it != s.end(); ++it)
     {
-        if (it == s.begin()) { first = *it; }
+        if (it == s.begin())
+        {
+            first = *it;
+        }
+
         sum += *it;
     }
 
     bool ok = true;
 
-    ok = ok && (sum == 6);
-    ok = ok && (first == 1);
-    ok = ok && (std::distance(s.begin(), s.end()) ==
-                static_cast<DIntSequence::difference_type>(s.size()));
+    ok = ( (ok) &&
+           (sum == 6) );
+    ok = ( (ok) &&
+           (first == 1) );
+    ok = ( (ok) &&
+           (std::distance(s.begin(),
+                          s.end()) ==
+            static_cast<DIntSequence::difference_type>(s.size())) );
 
     return ok;
 }
@@ -64,7 +73,8 @@ tests_begin_end_const
   - the const overloads are selected, yielding const_iterators
   - the range still covers every element
 */
-bool tests_begin_end_const()
+bool
+tests_begin_end_const()
 {
     DIntSequence        mutable_seq{ 1, 2, 3 };
     const DIntSequence& s = mutable_seq;
@@ -92,7 +102,8 @@ tests_cbegin_cend
   - cbegin / cend yield const_iterators even from a mutable sequence
   - the range covers every element
 */
-bool tests_cbegin_cend()
+bool
+tests_cbegin_cend()
 {
     DIntSequence s{ 1, 2, 3 };
 
@@ -111,8 +122,11 @@ bool tests_cbegin_cend()
 
     bool ok = true;
 
-    ok = ok && (sum == 6);
-    ok = ok && (std::distance(s.cbegin(), s.cend()) == 3);
+    ok = ( (ok) &&
+           (sum == 6) );
+    ok = ( (ok) &&
+           (std::distance(s.cbegin(),
+                          s.cend()) == 3) );
 
     return ok;
 }
@@ -124,7 +138,8 @@ tests_range_for
   - a by-value range-for visits every element in order
   - a by-const-reference range-for does too
 */
-bool tests_range_for()
+bool
+tests_range_for()
 {
     DIntSequence s{ 4, 5, 6 };
 
@@ -132,7 +147,11 @@ bool tests_range_for()
     int first = 0;
     for (int v : s)
     {
-        if (sum == 0) { first = v; }
+        if (sum == 0)
+        {
+            first = v;
+        }
+
         sum += v;
     }
 
@@ -144,9 +163,12 @@ bool tests_range_for()
 
     bool ok = true;
 
-    ok = ok && (sum == 15);
-    ok = ok && (first == 4);
-    ok = ok && (const_sum == 15);
+    ok = ( (ok) &&
+           (sum == 15) );
+    ok = ( (ok) &&
+           (first == 4) );
+    ok = ( (ok) &&
+           (const_sum == 15) );
 
     return ok;
 }
@@ -158,20 +180,24 @@ tests_iterator_mutates
   - assigning through a dereferenced iterator changes the stored element
   - a mutating range-for reaches every element
 */
-bool tests_iterator_mutates()
+bool
+tests_iterator_mutates()
 {
     DIntSequence s{ 1, 2, 3 };
 
     *s.begin() = 99;
 
-    bool ok = (matches(s, { 99, 2, 3 }));
+    bool ok = (matches(s,
+                       { 99, 2, 3 }));
 
     for (int& v : s)
     {
         v *= 2;
     }
 
-    ok = ok && (matches(s, { 198, 4, 6 }));
+    ok = ( (ok) &&
+           (matches(s,
+                    { 198, 4, 6 })) );
 
     return ok;
 }
@@ -184,18 +210,31 @@ tests_iterator_std_algorithms
   - find locates a present element and reports end() for an absent one
   - sort reorders the sequence in place
 */
-bool tests_iterator_std_algorithms()
+bool
+tests_iterator_std_algorithms()
 {
     DIntSequence s{ 5, 3, 8, 1 };
 
     bool ok = true;
 
-    ok = ok && (std::accumulate(s.begin(), s.end(), 0) == 17);
-    ok = ok && (std::find(s.begin(), s.end(), 8) != s.end());
-    ok = ok && (std::find(s.begin(), s.end(), 99) == s.end());
+    ok = ( (ok) &&
+           (std::accumulate(s.begin(),
+                            s.end(),
+                            0) == 17) );
+    ok = ( (ok) &&
+           (std::find(s.begin(),
+                      s.end(),
+                      8) != s.end()) );
+    ok = ( (ok) &&
+           (std::find(s.begin(),
+                      s.end(),
+                      99) == s.end()) );
 
-    std::sort(s.begin(), s.end());
-    ok = ok && (matches(s, { 1, 3, 5, 8 }));
+    std::sort(s.begin(),
+              s.end());
+    ok = ( (ok) &&
+           (matches(s,
+                    { 1, 3, 5, 8 })) );
 
     return ok;
 }
@@ -207,7 +246,8 @@ tests_iteration_empty
   - begin equals end, so a range-for body never runs
   - the same holds for the const and cbegin/cend forms
 */
-bool tests_iteration_empty()
+bool
+tests_iteration_empty()
 {
     DIntSequence        s;
     const DIntSequence& cs = s;
@@ -221,10 +261,14 @@ bool tests_iteration_empty()
 
     bool ok = true;
 
-    ok = ok && (visits == 0);
-    ok = ok && (s.begin() == s.end());
-    ok = ok && (cs.begin() == cs.end());
-    ok = ok && (s.cbegin() == s.cend());
+    ok = ( (ok) &&
+           (visits == 0) );
+    ok = ( (ok) &&
+           (s.begin() == s.end()) );
+    ok = ( (ok) &&
+           (cs.begin() == cs.end()) );
+    ok = ( (ok) &&
+           (s.cbegin() == s.cend()) );
 
     return ok;
 }

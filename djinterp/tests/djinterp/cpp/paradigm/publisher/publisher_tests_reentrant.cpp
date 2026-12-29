@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++11, publisher's floor, this unit is empty, as
@@ -71,8 +71,13 @@ namespace
                                           const int&)>(std::move(_fn)))
         {}
 
-        DMoveOnlyHandler(DMoveOnlyHandler&&)            = default;
-        DMoveOnlyHandler& operator=(DMoveOnlyHandler&&) = default;
+        DMoveOnlyHandler(
+            DMoveOnlyHandler&& _other
+        ) = default;
+
+        DMoveOnlyHandler& operator=(
+            DMoveOnlyHandler&& _other
+        ) = default;
 
         void operator()(
             const std::string& _topic,
@@ -94,7 +99,8 @@ tests_reentrant_publish_subscribe_waits
   - the publish runs the two handlers subscribed before it
   - the next publish runs the new handler too
 */
-bool tests_reentrant_publish_subscribe_waits()
+bool
+tests_reentrant_publish_subscribe_waits()
 {
     bus_t                      b;
     std::vector<int>           log;
@@ -136,12 +142,17 @@ bool tests_reentrant_publish_subscribe_waits()
 
     bool ok = true;
 
-    ok = ok && (b.publish("t", 1) == DPubSubStatusOk);
-    ok = ok && (log == std::vector<int>{1, 2});
+    ok = ( (ok) &&
+           (b.publish("t",
+                      1) == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
 
     log.clear();
-    b.publish("t", 2);
-    ok = ok && (log == std::vector<int>{1, 2, 9});
+    b.publish("t",
+              2);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2, 9}) );
 
     return ok;
 }
@@ -153,7 +164,8 @@ tests_reentrant_publish_unsubscribe_self
   - its state is still alive after the unsubscribe
   - the handler after it still runs, and it is gone at once
 */
-bool tests_reentrant_publish_unsubscribe_self()
+bool
+tests_reentrant_publish_unsubscribe_self()
 {
     bus_t              b;
     std::vector<int>   log;
@@ -182,13 +194,17 @@ bool tests_reentrant_publish_unsubscribe_self()
                                        });
 
     self = first.token();
-    b.publish("t", 1);
+    b.publish("t",
+              1);
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 2});
-    ok = ok && (b.subscriber_count("t") == 1);
-    ok = ok && (second.active());
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 1) );
+    ok = ( (ok) &&
+           (second.active()) );
 
     return ok;
 }
@@ -199,7 +215,8 @@ tests_reentrant_publish_unsubscribe_later_skipped
   Tests the following:
   - the publish runs the handlers before and after it, each once
 */
-bool tests_reentrant_publish_unsubscribe_later_skipped()
+bool
+tests_reentrant_publish_unsubscribe_later_skipped()
 {
     bus_t              b;
     std::vector<int>   log;
@@ -226,7 +243,8 @@ bool tests_reentrant_publish_unsubscribe_later_skipped()
                                    });
 
     second = s2.token();
-    b.publish("t", 1);
+    b.publish("t",
+              1);
 
     return (log == std::vector<int>{1, 3});
 }
@@ -238,7 +256,8 @@ tests_reentrant_publish_unsubscribe_topic
   - its state is still alive after the topic goes
   - the handlers after it are skipped, and the topic is gone at once
 */
-bool tests_reentrant_publish_unsubscribe_topic()
+bool
+tests_reentrant_publish_unsubscribe_topic()
 {
     bus_t             b;
     std::vector<int>  log;
@@ -264,12 +283,15 @@ bool tests_reentrant_publish_unsubscribe_topic()
                                        log.push_back(2);
                                    });
 
-    b.publish("t", 1);
+    b.publish("t",
+              1);
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1});
-    ok = ok && (!b.has_subscribers("t"));
+    ok = ( (ok) &&
+           (log == std::vector<int>{1}) );
+    ok = ( (ok) &&
+           (!b.has_subscribers("t")) );
 
     return ok;
 }
@@ -282,7 +304,8 @@ tests_reentrant_publish_scoped_guard
   - a handler destroys the object before its handler's turn
   - the object's handler is skipped, so nothing reads the destroyed object
 */
-bool tests_reentrant_publish_scoped_guard()
+bool
+tests_reentrant_publish_scoped_guard()
 {
     bus_t                     b;
     std::vector<int>          log;
@@ -310,12 +333,15 @@ bool tests_reentrant_publish_scoped_guard()
                                        log.push_back(3);
                                    });
 
-    b.publish("t", 1);
+    b.publish("t",
+              1);
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 3});
-    ok = ok && (!guarded);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 3}) );
+    ok = ( (ok) &&
+           (!guarded) );
 
     return ok;
 }
@@ -327,38 +353,42 @@ tests_reentrant_publish_move_only_handler
   - its handlers run, in order
   - one may unsubscribe itself while it runs
 */
-bool tests_reentrant_publish_move_only_handler()
+bool
+tests_reentrant_publish_move_only_handler()
 {
     DBus<std::string, int, DMoveOnlyHandler> b;
     std::vector<int>                         log;
     DSubscriptionToken                       self;
 
-    DSubscription s1 = b.subscribe("t",
-                                   DMoveOnlyHandler(
-                                       [&b, &log, &self](const std::string&,
-                                                         const int&)
-                                       {
-                                           log.push_back(1);
-                                           (void)b.unsubscribe(self);
-                                       }));
+    DSubscription s1 =
+        b.subscribe("t",
+                    DMoveOnlyHandler([&b, &log, &self](const std::string&,
+                                                       const int&)
+                                     {
+                                         log.push_back(1);
+                                         (void)b.unsubscribe(self);
+                                     }));
     DSubscription s2 = b.subscribe("t",
-                                   DMoveOnlyHandler(
-                                       [&log](const std::string&,
-                                              const int&)
-                                       {
-                                           log.push_back(2);
-                                       }));
+                                   DMoveOnlyHandler([&log](const std::string&,
+                                                           const int&)
+                                                    {
+                                                        log.push_back(2);
+                                                    }));
 
     self = s1.token();
-    b.publish("t", 1);
+    b.publish("t",
+              1);
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 2});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
 
     log.clear();
-    b.publish("t", 2);
-    ok = ok && (log == std::vector<int>{2});
+    b.publish("t",
+              2);
+    ok = ( (ok) &&
+           (log == std::vector<int>{2}) );
 
     return ok;
 }

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/paradigm/pattern/pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -110,13 +110,27 @@ TABLE OF CONTENTS
 NS_DJINTERP
 
 // forward declarations
-template<typename Type, typename = void> struct pattern_has_input_type;
-template<typename Type, typename = void> struct pattern_has_key_type;
-template<typename Type, typename = void> struct pattern_has_value_type;
-template<typename Type, typename = void> struct pattern_has_do_match;
-template<typename Type, typename = void> struct pattern_has_do_extract;
-template<typename Type, typename = void> struct pattern_has_do_render;
-template<typename Type, typename = void> struct pattern_has_do_rewrite;
+template<typename Type,
+         typename = void>
+struct pattern_has_input_type;
+template<typename Type,
+         typename = void>
+struct pattern_has_key_type;
+template<typename Type,
+         typename = void>
+struct pattern_has_value_type;
+template<typename Type,
+         typename = void>
+struct pattern_has_do_match;
+template<typename Type,
+         typename = void>
+struct pattern_has_do_extract;
+template<typename Type,
+         typename = void>
+struct pattern_has_do_render;
+template<typename Type,
+         typename = void>
+struct pattern_has_do_rewrite;
 
 
 //==============================================================================
@@ -533,7 +547,8 @@ struct DPatternMatchResult
      *
      * @param[in] _captures  the captures the input bound.
      */
-    explicit DPatternMatchResult(
+    explicit
+    DPatternMatchResult(
         capture_map_type _captures
     )
         : m_matched (true),
@@ -547,7 +562,8 @@ struct DPatternMatchResult
      *
      * @param[in] _status  why the match failed.
      */
-    explicit DPatternMatchResult(
+    explicit
+    DPatternMatchResult(
         DPatternStatus _status
     )
         : m_matched (false),
@@ -561,8 +577,8 @@ struct DPatternMatchResult
      *
      * @return `matched`.
      */
-    D_NODISCARD
-    explicit operator bool() const
+    D_NODISCARD explicit
+    operator bool() const
     {
         return m_matched;
     }
@@ -607,8 +623,7 @@ public:
      * predicate-consuming combinator.
      */
     template<typename D = derived_type>
-    D_NODISCARD bool
-    operator()(
+    D_NODISCARD bool operator()(
         const typename D::input_type& _in
     ) const
     {
@@ -628,8 +643,7 @@ public:
      * @return `true` iff it does.
      */
     template<typename D = derived_type>
-    D_NODISCARD bool
-    match(
+    D_NODISCARD bool match(
         const typename D::input_type& _in
     ) const
     {
@@ -651,8 +665,7 @@ public:
      */
     template<typename D = derived_type>
     D_NODISCARD DPatternMatchResult<typename D::key_type,
-                                     typename D::value_type>
-    extract(
+                                     typename D::value_type> extract(
         const typename D::input_type& _in
     ) const
     {
@@ -672,8 +685,7 @@ public:
      * @return the input value.
      */
     template<typename D = derived_type>
-    D_NODISCARD typename D::input_type
-    render(
+    D_NODISCARD typename D::input_type render(
         const DPatternCaptureMap<typename D::key_type,
                                   typename D::value_type>& _captures
     ) const
@@ -700,8 +712,7 @@ public:
      * pattern, the input is returned unchanged.
      */
     template<typename D = derived_type>
-    D_NODISCARD typename D::input_type
-    rewrite(
+    D_NODISCARD typename D::input_type rewrite(
         const typename D::input_type& _in,
         const typename D::key_type&   _key,
         const typename D::value_type& _value
@@ -716,6 +727,7 @@ public:
 
 protected:
     DPattern() = default;
+
     ~DPattern() = default;
 
 private:
@@ -753,37 +765,32 @@ private:
     static
     void m_check_conformance()
     {
-        static_assert(
-            pattern_has_input_type<derived_type>::value,
-            "Pattern must define a public `input_type` typedef.");
+        static_assert(pattern_has_input_type<derived_type>::value,
+                      "Pattern must define a public `input_type` typedef.");
 
-        static_assert(
-            pattern_has_key_type<derived_type>::value,
-            "Pattern must define a public `key_type` typedef.");
+        static_assert(pattern_has_key_type<derived_type>::value,
+                      "Pattern must define a public `key_type` typedef.");
 
-        static_assert(
-            pattern_has_value_type<derived_type>::value,
-            "Pattern must define a public `value_type` typedef.");
+        static_assert(pattern_has_value_type<derived_type>::value,
+                      "Pattern must define a public `value_type` typedef.");
 
-        static_assert(
-            pattern_has_do_match<derived_type>::value,
-            "Pattern must define a public `do_match` member "
-            "function returning a bool-convertible value.");
+        static_assert(pattern_has_do_match<derived_type>::value,
+                      "Pattern must define a public `do_match` member "
+                      "function returning a bool-convertible value.");
 
-        static_assert(
-            pattern_has_do_extract<derived_type>::value,
-            "Pattern must define a public `do_extract` member "
-            "function returning a pattern_match_result.");
+        static_assert(pattern_has_do_extract<derived_type>::value,
+                      "Pattern must define a public `do_extract` member "
+                      "function returning a pattern_match_result.");
 
-        static_assert(
-            pattern_has_do_render<derived_type>::value,
-            "Pattern must define a public `do_render` member "
-            "function returning an input_type.");
+        static_assert(pattern_has_do_render<derived_type>::value,
+                      "Pattern must define a public `do_render` member "
+                      "function returning an input_type.");
 
-        static_assert(
-            pattern_has_do_rewrite<derived_type>::value,
-            "Pattern must define a public `do_rewrite` member "
-            "function returning an input_type.");
+        static_assert(pattern_has_do_rewrite<derived_type>::value,
+                      "Pattern must define a public `do_rewrite` member "
+                      "function returning an input_type.");
+
+        return;
     }
 };
 
@@ -794,7 +801,8 @@ private:
 
     // pattern_has_input_type
     //   trait: detects a public `input_type` typedef.
-    template<typename Type, typename>
+    template<typename Type,
+             typename>
     struct pattern_has_input_type : std::false_type
     {};
 
@@ -805,7 +813,8 @@ private:
 
     // pattern_has_key_type
     //   trait: detects a public `key_type` typedef.
-    template<typename Type, typename>
+    template<typename Type,
+             typename>
     struct pattern_has_key_type : std::false_type
     {};
 
@@ -816,7 +825,8 @@ private:
 
     // pattern_has_value_type
     //   trait: detects a public `value_type` typedef.
-    template<typename Type, typename>
+    template<typename Type,
+             typename>
     struct pattern_has_value_type : std::false_type
     {};
 
@@ -827,31 +837,30 @@ private:
 
     // pattern_has_do_match
     //   trait: detects a callable `do_match(input_type) -> bool`.
-    template<typename Type, typename>
+    template<typename Type,
+             typename>
     struct pattern_has_do_match : std::false_type
     {};
 
     template<typename Type>
     struct pattern_has_do_match<Type, void_t<
         decltype(
-            static_cast<bool>(
-                std::declval<const Type&>().do_match(
-                    std::declval<
+            static_cast<bool>(std::declval<const Type&>().do_match(std::declval<
                         const typename Type::input_type&>()))
         )>> : std::true_type
     {};
 
     // pattern_has_do_extract
     //   trait: detects a callable `do_extract(input_type)`.
-    template<typename Type, typename>
+    template<typename Type,
+             typename>
     struct pattern_has_do_extract : std::false_type
     {};
 
     template<typename Type>
     struct pattern_has_do_extract<Type, void_t<
         decltype(
-            std::declval<const Type&>().do_extract(
-                std::declval<
+            std::declval<const Type&>().do_extract(std::declval<
                     const typename Type::input_type&>())
         )>> : std::true_type
     {};
@@ -859,15 +868,15 @@ private:
     // pattern_has_do_render
     //   trait: detects a callable
     // `do_render(capture_map_type) -> input_type`.
-    template<typename Type, typename>
+    template<typename Type,
+             typename>
     struct pattern_has_do_render : std::false_type
     {};
 
     template<typename Type>
     struct pattern_has_do_render<Type, void_t<
         decltype(
-            std::declval<const Type&>().do_render(
-                std::declval<
+            std::declval<const Type&>().do_render(std::declval<
                     const DPatternCaptureMap<
                         typename Type::key_type,
                         typename Type::value_type>&>())
@@ -877,7 +886,8 @@ private:
     // pattern_has_do_rewrite
     //   trait: detects a callable
     // `do_rewrite(input_type, key_type, value_type) -> input_type`.
-    template<typename Type, typename>
+    template<typename Type,
+             typename>
     struct pattern_has_do_rewrite : std::false_type
     {};
 
@@ -898,13 +908,13 @@ private:
     struct is_pattern
     {
         static constexpr bool value =
-            ( pattern_has_input_type <Type>::value  &&
-              pattern_has_key_type   <Type>::value  &&
-              pattern_has_value_type <Type>::value  &&
-              pattern_has_do_match   <Type>::value  &&
-              pattern_has_do_extract <Type>::value  &&
-              pattern_has_do_render  <Type>::value  &&
-              pattern_has_do_rewrite <Type>::value );
+            ( (pattern_has_input_type <Type>::value)  &&
+              (pattern_has_key_type   <Type>::value)  &&
+              (pattern_has_value_type <Type>::value)  &&
+              (pattern_has_do_match   <Type>::value)  &&
+              (pattern_has_do_extract <Type>::value)  &&
+              (pattern_has_do_render  <Type>::value)  &&
+              (pattern_has_do_rewrite <Type>::value) );
     };
 
     // is_pattern_v
@@ -940,20 +950,17 @@ public:
     using match_result_type =
         DPatternMatchResult<key_type, value_type>;
 
-    static_assert(
-        std::is_same<typename PatternA::input_type,
-                     typename PatternB::input_type>::value,
-        "pattern_and requires matching input_type on both sides.");
+    static_assert(std::is_same<typename PatternA::input_type,
+                               typename PatternB::input_type>::value,
+                  "pattern_and requires matching input_type on both sides.");
 
-    static_assert(
-        std::is_same<typename PatternA::key_type,
-                     typename PatternB::key_type>::value,
-        "pattern_and requires matching key_type on both sides.");
+    static_assert(std::is_same<typename PatternA::key_type,
+                               typename PatternB::key_type>::value,
+                  "pattern_and requires matching key_type on both sides.");
 
-    static_assert(
-        std::is_same<typename PatternA::value_type,
-                     typename PatternB::value_type>::value,
-        "pattern_and requires matching value_type on both sides.");
+    static_assert(std::is_same<typename PatternA::value_type,
+                               typename PatternB::value_type>::value,
+                  "pattern_and requires matching value_type on both sides.");
 
     // DPatternAndCombinator
     /**
@@ -1101,17 +1108,15 @@ template<typename PatternA,
 D_NODISCARD
 DPatternAndCombinator<typename std::decay<PatternA>::type,
                        typename std::decay<PatternB>::type>
-pattern_and
-(
+pattern_and(
     PatternA&& _a,
     PatternB&& _b
 )
 {
     return DPatternAndCombinator<
         typename std::decay<PatternA>::type,
-        typename std::decay<PatternB>::type>(
-            std::forward<PatternA>(_a),
-            std::forward<PatternB>(_b));
+        typename std::decay<PatternB>::type>(std::forward<PatternA>(_a),
+                                             std::forward<PatternB>(_b));
 }
 
 // 6.2    pattern_or
@@ -1134,20 +1139,17 @@ public:
     using match_result_type =
         DPatternMatchResult<key_type, value_type>;
 
-    static_assert(
-        std::is_same<typename PatternA::input_type,
-                     typename PatternB::input_type>::value,
-        "pattern_or requires matching input_type on both sides.");
+    static_assert(std::is_same<typename PatternA::input_type,
+                               typename PatternB::input_type>::value,
+                  "pattern_or requires matching input_type on both sides.");
 
-    static_assert(
-        std::is_same<typename PatternA::key_type,
-                     typename PatternB::key_type>::value,
-        "pattern_or requires matching key_type on both sides.");
+    static_assert(std::is_same<typename PatternA::key_type,
+                               typename PatternB::key_type>::value,
+                  "pattern_or requires matching key_type on both sides.");
 
-    static_assert(
-        std::is_same<typename PatternA::value_type,
-                     typename PatternB::value_type>::value,
-        "pattern_or requires matching value_type on both sides.");
+    static_assert(std::is_same<typename PatternA::value_type,
+                               typename PatternB::value_type>::value,
+                  "pattern_or requires matching value_type on both sides.");
 
     // DPatternOrCombinator
     /**
@@ -1292,17 +1294,15 @@ template<typename PatternA,
 D_NODISCARD
 DPatternOrCombinator<typename std::decay<PatternA>::type,
                       typename std::decay<PatternB>::type>
-pattern_or
-(
+pattern_or(
     PatternA&& _a,
     PatternB&& _b
 )
 {
     return DPatternOrCombinator<
         typename std::decay<PatternA>::type,
-        typename std::decay<PatternB>::type>(
-            std::forward<PatternA>(_a),
-            std::forward<PatternB>(_b));
+        typename std::decay<PatternB>::type>(std::forward<PatternA>(_a),
+                                             std::forward<PatternB>(_b));
 }
 
 // 6.3    pattern_not
@@ -1332,7 +1332,8 @@ public:
      * @param[in] _p  the pattern.
      */
     template<typename PFwd>
-    explicit DPatternNotCombinator(
+    explicit
+    DPatternNotCombinator(
         PFwd&& _p
     )
         : m_p(std::forward<PFwd>(_p))
@@ -1379,8 +1380,7 @@ public:
      *
      * @return a value-initialized input.
      */
-    D_NODISCARD input_type
-    do_render(
+    D_NODISCARD input_type do_render(
         const capture_map_type& /*_c*/
     ) const
     {
@@ -1394,8 +1394,7 @@ public:
      * @param[in] _in  the input.
      * @return `_in`.
      */
-    D_NODISCARD input_type
-    do_rewrite(
+    D_NODISCARD input_type do_rewrite(
         const input_type& _in,
         const key_type&   /*_k*/,
         const value_type& /*_v*/
@@ -1435,8 +1434,7 @@ pattern_not(
 )
 {
     return DPatternNotCombinator<
-        typename std::decay<Pattern>::type>(
-            std::forward<Pattern>(_p));
+        typename std::decay<Pattern>::type>(std::forward<Pattern>(_p));
 }
 
 

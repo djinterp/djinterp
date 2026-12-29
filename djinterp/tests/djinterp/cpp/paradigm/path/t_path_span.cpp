@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/path/t_path_span.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/paradigm/path/path_span.hpp"  // the header under test
 #include <cstdio>  // std::printf
@@ -35,44 +35,66 @@ static const dj_path_grammar posix_g = { "/",
                                          D_PATH_GRAMMAR_DOT_LABELS };
 static const dj_path_grammar tree_g  = { ".", '.', NULL, NULL, 0u };
 
-int main()
+int
+main()
 {
-    const djinterp::DPathSpan p("/usr//local/./lib/../bin", posix_g);
+    const djinterp::DPathSpan p("/usr//local/./lib/../bin",
+                                posix_g);
     std::string labels;
 
-    for (djinterp::DPathSpan::const_iterator it = p.begin(); it != p.end();
+    for (djinterp::DPathSpan::const_iterator it = p.begin();
+         it != p.end();
          ++it)
     {
-        labels += std::string(it->text, it->length) + "|";
+        labels += std::string(it->text,
+                              it->length) + "|";
     }
     CHECK(labels == "usr|local|.|lib|..|bin|",
           "iterates every label, none empty");
-    CHECK(p.level() == 6 && p.anchored(), "level and anchor");
-    CHECK(p.str() == "/usr/local/bin", "str: rendered");
-    CHECK(p.parent().str() == "/usr/local", "parent");
-    CHECK(p.join(djinterp::DPathSpan("../sbin", posix_g)) == "/usr/local/sbin",
+    CHECK(( (p.level() == 6) &&
+            (p.anchored()) ),
+          "level and anchor");
+    CHECK(p.str() == "/usr/local/bin",
+          "str: rendered");
+    CHECK(p.parent().str() == "/usr/local",
+          "parent");
+    CHECK(p.join(djinterp::DPathSpan("../sbin",
+                                     posix_g)) == "/usr/local/sbin",
           "join");
-    CHECK(p.starts_with(djinterp::DPathSpan("/usr", posix_g)), "starts_with");
-    CHECK(p.meet(djinterp::DPathSpan("usr", posix_g)) == D_PATH_SPAN_NO_MEET,
+    CHECK(p.starts_with(djinterp::DPathSpan("/usr",
+                                            posix_g)),
+          "starts_with");
+    CHECK(p.meet(djinterp::DPathSpan("usr",
+                                     posix_g)) == D_PATH_SPAN_NO_MEET,
           "no meet across anchors");
     {
-        const djinterp::DPathSpan t("0.3.1", tree_g);
+        const djinterp::DPathSpan t("0.3.1",
+                                    tree_g);
         std::size_t n = 0;
 #if __cplusplus >= 201103L
-        for (const dj_path_label& l : t) { n += l.length; }
+        for (const dj_path_label& l : t)
+        {
+            n += l.length;
+        }
 #else
-        for (djinterp::DPathSpan::const_iterator it = t.begin(); it != t.end();
+        for (djinterp::DPathSpan::const_iterator it = t.begin();
+             it != t.end();
              it++)
         {
             n += it->length;
         }
 #endif
-        CHECK(n == 3 && t.level() == 3 && t.parent().str() == "0.3",
+        CHECK(( (n == 3)          &&
+                (t.level() == 3)  &&
+                (t.parent().str() == "0.3") ),
               "a tree's path");
     }
-    CHECK(djinterp::DPathSpan().level() == 0 &&
-              djinterp::DPathSpan().str().empty(),
+    CHECK(( (djinterp::DPathSpan().level() == 0) &&
+            (djinterp::DPathSpan().str().empty()) ),
           "the empty span");
-    std::printf("t_path_span.cpp: %d checks, %d failed\n", g_checks, g_failed);
+    std::printf("t_path_span.cpp: %d checks, %d failed\n",
+                g_checks,
+                g_failed);
+
     return g_failed != 0;
 }

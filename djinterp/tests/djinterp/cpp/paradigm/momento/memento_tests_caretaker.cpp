@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_caretaker.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,18 +29,22 @@ tests_caretaker_push_size
   - size reflects the number pushed
   - a fresh caretaker is empty
 */
-bool tests_caretaker_push_size()
+bool
+tests_caretaker_push_size()
 {
     DMementoCaretaker<int> ct;
 
-    bool ok = (ct.empty() && ct.size() == 0);
+    bool ok = ( (ct.empty()) &&
+                (ct.size() == 0) );
 
     ct.push(DMemento<int>(1));
     ct.push(DMemento<int>(2));
     ct.push(DMemento<int>(3));
 
-    ok = ok && (ct.size() == 3);
-    ok = ok && (!ct.empty());
+    ok = ( (ok) &&
+           (ct.size() == 3) );
+    ok = ( (ok) &&
+           (!ct.empty()) );
 
     return ok;
 }
@@ -52,7 +56,8 @@ tests_caretaker_pop
   - pop yields the newest entry
   - the history shrinks by one
 */
-bool tests_caretaker_pop()
+bool
+tests_caretaker_pop()
 {
     DMementoCaretaker<int> ct;
     ct.push(DMemento<int>(1));
@@ -62,8 +67,10 @@ bool tests_caretaker_pop()
 
     bool ok = true;
 
-    ok = ok && (m.m_state == 2);
-    ok = ok && (ct.size() == 1);
+    ok = ( (ok) &&
+           (m.m_state == 2) );
+    ok = ( (ok) &&
+           (ct.size() == 1) );
 
     return ok;
 }
@@ -75,7 +82,8 @@ tests_caretaker_peek
   - peek yields the newest entry
   - the history is unchanged
 */
-bool tests_caretaker_peek()
+bool
+tests_caretaker_peek()
 {
     DMementoCaretaker<int> ct;
     ct.push(DMemento<int>(5));
@@ -83,8 +91,10 @@ bool tests_caretaker_peek()
 
     bool ok = true;
 
-    ok = ok && (ct.peek().m_state == 9);
-    ok = ok && (ct.size() == 2);
+    ok = ( (ok) &&
+           (ct.peek().m_state == 9) );
+    ok = ( (ok) &&
+           (ct.size() == 2) );
 
     return ok;
 }
@@ -95,7 +105,8 @@ tests_caretaker_at
   Tests the following:
   - at(0) is the oldest, at(size-1) the newest
 */
-bool tests_caretaker_at()
+bool
+tests_caretaker_at()
 {
     DMementoCaretaker<int> ct;
     ct.push(DMemento<int>(10));
@@ -104,9 +115,12 @@ bool tests_caretaker_at()
 
     bool ok = true;
 
-    ok = ok && (ct.at(0).m_state == 10);
-    ok = ok && (ct.at(1).m_state == 20);
-    ok = ok && (ct.at(2).m_state == 30);
+    ok = ( (ok) &&
+           (ct.at(0).m_state == 10) );
+    ok = ( (ok) &&
+           (ct.at(1).m_state == 20) );
+    ok = ( (ok) &&
+           (ct.at(2).m_state == 30) );
 
     return ok;
 }
@@ -117,7 +131,8 @@ tests_caretaker_empty_clear
   Tests the following:
   - clear empties a populated history
 */
-bool tests_caretaker_empty_clear()
+bool
+tests_caretaker_empty_clear()
 {
     DMementoCaretaker<int> ct;
     ct.push(DMemento<int>(1));
@@ -125,7 +140,8 @@ bool tests_caretaker_empty_clear()
 
     ct.clear();
 
-    return (ct.empty() && ct.size() == 0);
+    return ( (ct.empty()) &&
+             (ct.size() == 0) );
 }
 
 /*
@@ -135,7 +151,8 @@ tests_caretaker_for_each
   - the callback visits every entry
   - the first-visited entry is the oldest
 */
-bool tests_caretaker_for_each()
+bool
+tests_caretaker_for_each()
 {
     DMementoCaretaker<int> ct;
     ct.push(DMemento<int>(1));
@@ -145,15 +162,21 @@ bool tests_caretaker_for_each()
     int sum   = 0;
     int first = -1;
     ct.for_each([&](const DMemento<int>& _m)
-    {
-        if (first < 0) { first = _m.m_state; }
-        sum += _m.m_state;
-    });
+                {
+                    if (first < 0)
+                    {
+                        first = _m.m_state;
+                    }
+
+                    sum += _m.m_state;
+                });
 
     bool ok = true;
 
-    ok = ok && (sum == 6);
-    ok = ok && (first == 1);   // oldest first
+    ok = ( (ok) &&
+           (sum == 6) );
+    ok = ( (ok) &&
+           (first == 1) );  // oldest first
 
     return ok;
 }
@@ -165,7 +188,8 @@ tests_caretaker_for_each_reverse
   - the callback visits every entry
   - the first-visited entry is the newest
 */
-bool tests_caretaker_for_each_reverse()
+bool
+tests_caretaker_for_each_reverse()
 {
     DMementoCaretaker<int> ct;
     ct.push(DMemento<int>(1));
@@ -175,15 +199,21 @@ bool tests_caretaker_for_each_reverse()
     int count = 0;
     int first = -1;
     ct.for_each_reverse([&](const DMemento<int>& _m)
-    {
-        if (first < 0) { first = _m.m_state; }
-        ++count;
-    });
+                        {
+                            if (first < 0)
+                            {
+                                first = _m.m_state;
+                            }
+
+                            ++count;
+                        });
 
     bool ok = true;
 
-    ok = ok && (count == 3);
-    ok = ok && (first == 3);   // newest first
+    ok = ( (ok) &&
+           (count == 3) );
+    ok = ( (ok) &&
+           (first == 3) );  // newest first
 
     return ok;
 }
@@ -195,7 +225,8 @@ tests_caretaker_try_pop
   - try_pop yields the newest entry when non-empty
   - try_pop yields nullopt when empty (C++17+)
 */
-bool tests_caretaker_try_pop()
+bool
+tests_caretaker_try_pop()
 {
 #if D_MEMENTO_HAS_OPTIONAL
     DMementoCaretaker<int> ct;
@@ -205,10 +236,13 @@ bool tests_caretaker_try_pop()
 
     bool ok = true;
 
-    ok = ok && (got.has_value() && got->m_state == 8);
+    ok = ( (ok) &&
+           ( (got.has_value()) &&
+             (got->m_state == 8) ) );
 
     std::optional<DMemento<int> > none = ct.try_pop();
-    ok = ok && (!none.has_value());
+    ok = ( (ok) &&
+           (!none.has_value()) );
 
     return ok;
 #else
@@ -223,7 +257,8 @@ tests_caretaker_coalescing
   - a duplicate of the newest snapshot is suppressed
   - distinct snapshots are retained
 */
-bool tests_caretaker_coalescing()
+bool
+tests_caretaker_coalescing()
 {
     DMementoCaretaker<int, DCoalescingHistory> ct;
 
@@ -234,9 +269,12 @@ bool tests_caretaker_coalescing()
 
     bool ok = true;
 
-    ok = ok && (ct.size() == 2);
-    ok = ok && (ct.at(0).m_state == 7);
-    ok = ok && (ct.at(1).m_state == 8);
+    ok = ( (ok) &&
+           (ct.size() == 2) );
+    ok = ( (ok) &&
+           (ct.at(0).m_state == 7) );
+    ok = ( (ok) &&
+           (ct.at(1).m_state == 8) );
 
     return ok;
 }
@@ -248,7 +286,8 @@ tests_caretaker_bounded
   - the history never exceeds the cap
   - the oldest entries are evicted
 */
-bool tests_caretaker_bounded()
+bool
+tests_caretaker_bounded()
 {
     DMementoCaretaker<int, DBoundedHistory<3> > ct;
 
@@ -259,9 +298,12 @@ bool tests_caretaker_bounded()
 
     bool ok = true;
 
-    ok = ok && (ct.size() == 3);
-    ok = ok && (ct.at(0).m_state == 4);   // 1..3 evicted
-    ok = ok && (ct.peek().m_state == 6);
+    ok = ( (ok) &&
+           (ct.size() == 3) );
+    ok = ( (ok) &&
+           (ct.at(0).m_state == 4) );  // 1..3 evicted
+    ok = ( (ok) &&
+           (ct.peek().m_state == 6) );
 
     return ok;
 }

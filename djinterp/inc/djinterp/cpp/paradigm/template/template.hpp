@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/paradigm/template/template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.13
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -150,6 +150,8 @@ NS_INTERNAL
     /**
      * @brief Tagless detector for `F(const Tau&, const Tau&)`.
      *
+     * @param[in] _n  the call's 0: an exact match, which the variadic
+     *                overload is not.
      * @return the sink type, `F(const Tau&, const Tau&)`; declared only, for
      *         unevaluated contexts.
      *
@@ -170,7 +172,7 @@ NS_INTERNAL
              typename Tau>
     auto
     transformation_sink_probe(
-        int
+        int _n
     ) -> invoke_result_t<const Fn&, const Tau&, const Tau&>;
 
     // transformation_sink_probe (fallback)
@@ -192,6 +194,8 @@ NS_INTERNAL
      * @brief Tagless detector for `g(const Tau&)` - the shape of a
      *        source-transformer F_t.
      *
+     * @param[in] _n  the call's 0: an exact match, which the variadic
+     *                overload is not.
      * @return the sink type, `g(const Tau&)`; declared only, for unevaluated
      *         contexts.
      *
@@ -204,7 +208,7 @@ NS_INTERNAL
              typename Tau>
     auto
     source_transformer_probe(
-        int
+        int _n
     ) -> invoke_result_t<const Fn&, const Tau&>;
 
     // source_transformer_probe (fallback)
@@ -373,7 +377,8 @@ NS_INTERNAL
          * @param[in] _fn              the transformation, F.
          * @param[in] _bound_template  the template, t.
          */
-        D_CONSTEXPR DTransformerHelper(
+        D_CONSTEXPR
+        DTransformerHelper(
             const Fn&  _fn,
             const Tau& _bound_template
         )
@@ -428,8 +433,8 @@ instantiate(
 )
 {
     return internal::DTransformerHelper<clean_t<Fn>, clean_t<Tau>>(
-        static_cast<Fn&&>(_fn),
-        static_cast<Tau&&>(_t));
+               static_cast<Fn&&>(_fn),
+               static_cast<Tau&&>(_t));
 }
 
 // 2.4    DTemplateSystem
@@ -459,8 +464,8 @@ public:
      *
      * @param[in] _fn  the transformation, F.
      */
-    D_CONSTEXPR
-    explicit DTemplateSystem(
+    explicit D_CONSTEXPR
+    DTemplateSystem(
         const Fn& _fn
     )
         : m_fn(_fn)
@@ -474,8 +479,7 @@ public:
      * @param[in] _source          the source, alpha.
      * @return the sink, beta.
      */
-    D_NODISCARD D_CONSTEXPR sink_type
-    apply(
+    D_NODISCARD D_CONSTEXPR sink_type apply(
         const Tau& _bound_template,
         const Tau& _source
     ) const
@@ -492,8 +496,7 @@ public:
      * @param[in] _source          the source, alpha.
      * @return the sink, beta.
      */
-    D_NODISCARD D_CONSTEXPR sink_type
-    operator()(
+    D_NODISCARD D_CONSTEXPR sink_type operator()(
         const Tau& _bound_template,
         const Tau& _source
     ) const
@@ -509,8 +512,7 @@ public:
      * @param[in] _bound_template  the template, t.
      * @return the source-transformer F_t.
      */
-    D_NODISCARD D_CONSTEXPR transformer_type
-    instantiate(
+    D_NODISCARD D_CONSTEXPR transformer_type instantiate(
         const Tau& _bound_template
     ) const
     {
@@ -524,8 +526,7 @@ public:
      *
      * @return a const reference to it.
      */
-    D_NODISCARD D_CONSTEXPR const Fn&
-    transformation() const
+    D_NODISCARD D_CONSTEXPR const Fn& transformation() const
     {
         return m_fn;
     }
@@ -586,7 +587,8 @@ NS_INTERNAL
         /**
          * @brief Constructs the empty chain, the identity.
          */
-        D_CONSTEXPR unary_chain_helper()
+        D_CONSTEXPR
+        unary_chain_helper()
         {}
 
         // operator()
@@ -620,8 +622,8 @@ NS_INTERNAL
          * @param[in] _g   the first stage.
          * @param[in] _gs  the stages after it, applied in order.
          */
-        D_CONSTEXPR
-        explicit unary_chain_helper(
+        explicit D_CONSTEXPR
+        unary_chain_helper(
             const G&     _g,
             const Gs&... _gs
         )
@@ -668,8 +670,8 @@ NS_INTERNAL
          * @param[in] _first  the first stage, binary: (template, source).
          * @param[in] _rest   the stages after it, applied in order.
          */
-        D_CONSTEXPR
-        explicit DStageChainHelper(
+        explicit D_CONSTEXPR
+        DStageChainHelper(
             const First&   _first,
             const Rest&... _rest
         )
@@ -728,8 +730,8 @@ stages(
 )
 {
     return internal::DStageChainHelper<clean_t<First>, clean_t<Rest>...>(
-        static_cast<First&&>(_first),
-        static_cast<Rest&&>(_rest)...);
+               static_cast<First&&>(_first),
+               static_cast<Rest&&>(_rest)...);
 }
 
 // 3.4    reader_chain_helper (internal)
@@ -756,8 +758,8 @@ NS_INTERNAL
          *
          * @param[in] _f  the stage.
          */
-        D_CONSTEXPR
-        explicit reader_chain_helper(
+        explicit D_CONSTEXPR
+        reader_chain_helper(
             const F& _f
         )
             : m_f(_f)
@@ -804,9 +806,10 @@ NS_INTERNAL
          * @param[in] _next  the stage after it.
          * @param[in] _rest  the stages after it, applied in order.
          */
-        D_CONSTEXPR reader_chain_helper(
-            const F&     _f,
-            const Next&  _next,
+        D_CONSTEXPR
+        reader_chain_helper(
+            const F&       _f,
+            const Next&    _next,
             const Rest&... _rest
         )
             : m_f(_f),
@@ -867,8 +870,8 @@ reader_stages(
 )
 {
     return internal::reader_chain_helper<clean_t<First>, clean_t<Rest>...>(
-        static_cast<First&&>(_first),
-        static_cast<Rest&&>(_rest)...);
+               static_cast<First&&>(_first),
+               static_cast<Rest&&>(_rest)...);
 }
 
 
@@ -924,7 +927,8 @@ public:
      * @param[in] _value      the result, rho.
      * @param[in] _remaining  the leftover source, tau.
      */
-    D_CONSTEXPR DParseOutcome(
+    D_CONSTEXPR
+    DParseOutcome(
         internal::DParseSuccessTag,
         const Result& _value,
         const Source& _remaining
@@ -941,7 +945,8 @@ public:
      *
      * @param[in] _error  the failure, E.
      */
-    D_CONSTEXPR DParseOutcome(
+    D_CONSTEXPR
+    DParseOutcome(
         internal::DParseFailureTag,
         const Error& _error
     )
@@ -1059,9 +1064,9 @@ parse_success(
 )
 {
     return DParseOutcome<clean_t<Result>, clean_t<Source>, Error>(
-        internal::DParseSuccessTag{},
-        static_cast<Result&&>(_value),
-        static_cast<Source&&>(_rem));
+               internal::DParseSuccessTag{},
+               static_cast<Result&&>(_value),
+               static_cast<Source&&>(_rem));
 }
 
 // parse_failure
@@ -1084,15 +1089,16 @@ parse_failure(
 )
 {
     return DParseOutcome<Result, Source, clean_t<Error>>(
-        internal::DParseFailureTag{},
-        static_cast<Error&&>(_error));
+               internal::DParseFailureTag{},
+               static_cast<Error&&>(_error));
 }
 
 // 4.4    is_parse_outcome
 //------------------------------------------------------------------------------
 // is_parse_outcome
 //   trait: true iff Type is a DParseOutcome<...> (+ is_parse_outcome_v).
-D_TYPE_TRAIT_IS_SPECIALIZATION_OF(is_parse_outcome, DParseOutcome)
+D_TYPE_TRAIT_IS_SPECIALIZATION_OF(is_parse_outcome,
+                                  DParseOutcome)
 
 // 4.5    DParserSystem
 //------------------------------------------------------------------------------
@@ -1129,7 +1135,8 @@ NS_INTERNAL
          * @param[in] _p  the first parser.
          * @param[in] _q  the second parser.
          */
-        D_CONSTEXPR DKleisliThenHelper(
+        D_CONSTEXPR
+        DKleisliThenHelper(
             const P& _p,
             const Q& _q
         )
@@ -1186,7 +1193,8 @@ NS_INTERNAL
          * @param[in] _k  the continuation: maps `_p`'s result to the next
          *                parser.
          */
-        D_CONSTEXPR DKleisliBindHelper(
+        D_CONSTEXPR
+        DKleisliBindHelper(
             const P& _p,
             const K& _k
         )
@@ -1252,8 +1260,8 @@ kleisli_then(
 )
 {
     return internal::DKleisliThenHelper<clean_t<P>, clean_t<Q>>(
-        static_cast<P&&>(_p),
-        static_cast<Q&&>(_q));
+               static_cast<P&&>(_p),
+               static_cast<Q&&>(_q));
 }
 
 // kleisli_bind
@@ -1275,8 +1283,8 @@ kleisli_bind(
 )
 {
     return internal::DKleisliBindHelper<clean_t<P>, clean_t<K>>(
-        static_cast<P&&>(_p),
-        static_cast<K&&>(_k));
+               static_cast<P&&>(_p),
+               static_cast<K&&>(_k));
 }
 
 NS_END  // djinterp

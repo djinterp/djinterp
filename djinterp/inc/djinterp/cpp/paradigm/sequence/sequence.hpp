@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/paradigm/sequence/sequence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -165,7 +165,8 @@ public:
              typename = typename std::enable_if<
                  ( (sizeof...(Args) > 0) &&
                    conjunction<std::is_same<Args, Type>...>::value )>::type>
-    explicit DSequence(
+    explicit
+    DSequence(
         Args... _args
     )
         : m_data{_args...}
@@ -216,7 +217,7 @@ public:
      */
     DSequence(
         const Type* _data,
-        size_type    _count
+        size_type   _count
     )
         : m_data(_data,
                  _data + _count)
@@ -228,7 +229,8 @@ public:
      *
      * @param[in] _vec  the vector, moved from.
      */
-    explicit DSequence(
+    explicit
+    DSequence(
         std::vector<Type>&& _vec
     )
         : m_data(static_cast<std::vector<Type>&&>(_vec))
@@ -240,7 +242,8 @@ public:
      *
      * @param[in] _vec  the vector, copied.
      */
-    explicit DSequence(
+    explicit
+    DSequence(
         const std::vector<Type>& _vec
     )
         : m_data(_vec)
@@ -254,7 +257,7 @@ public:
      * @param[in] _value  the element to copy.
      */
     DSequence(
-        size_type _count,
+        size_type   _count,
         const Type& _value
     )
         : m_data(_count,
@@ -476,8 +479,7 @@ public:
         Type&& _value
     )
     {
-        m_data.push_back(
-            static_cast<Type&&>(_value));
+        m_data.push_back(static_cast<Type&&>(_value));
 
         return;
     }
@@ -507,10 +509,9 @@ public:
             return;
         }
 
-        m_data.insert(
-            m_data.end(),
-            _other.m_data.begin(),
-            _other.m_data.end());
+        m_data.insert(m_data.end(),
+                      _other.m_data.begin(),
+                      _other.m_data.end());
 
         return;
     }
@@ -572,9 +573,8 @@ public:
         size_type _count
     ) const
     {
-        return DSequence(
-            m_data.data() + _offset,
-            _count);
+        return DSequence(m_data.data() + _offset,
+                         _count);
     }
 
     // head
@@ -724,7 +724,8 @@ make_sequence(
     std::size_t _count
 )
 {
-    return DSequence<Type>(_data, _count);
+    return DSequence<Type>(_data,
+                           _count);
 }
 
 // make_sequence (C array)
@@ -741,7 +742,8 @@ make_sequence(
     const Type (&_arr)[N]
 )
 {
-    return DSequence<Type>(_arr, N);
+    return DSequence<Type>(_arr,
+                           N);
 }
 
 NS_END  // djinterp

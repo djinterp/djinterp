@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_config.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -46,7 +46,8 @@ namespace
     // /Zc:__cplusplus is given, and states its dialect in _MSVC_LANG at
     // every setting, so on MSVC that is the one read.
     D_CONSTEXPR
-    long dialect()
+    long
+    dialect()
     {
 #if defined(_MSVC_LANG)
         return static_cast<long>(_MSVC_LANG);
@@ -58,19 +59,22 @@ namespace
     // dialect_is
     //   fixture: whether the dialect is at least the one named.
     D_CONSTEXPR
-    bool dialect_is_cpp11_or_higher()
+    bool
+    dialect_is_cpp11_or_higher()
     {
         return (dialect() >= 201103L);
     }
 
     D_CONSTEXPR
-    bool dialect_is_cpp17_or_higher()
+    bool
+    dialect_is_cpp17_or_higher()
     {
         return (dialect() >= 201703L);
     }
 
     D_CONSTEXPR
-    bool dialect_is_cpp20_or_higher()
+    bool
+    dialect_is_cpp20_or_higher()
     {
         return (dialect() >= 202002L);
     }
@@ -87,7 +91,8 @@ tests_feature_gate_variadic_templates
   - the gate is defined at all (an undefined macro would expand to 0 in #if and
     silently disable everything)
 */
-bool tests_feature_gate_variadic_templates()
+bool
+tests_feature_gate_variadic_templates()
 {
 #ifndef D_VISITOR_HAS_VARIADIC_TEMPLATES
     return false;   // not merely off - absent
@@ -106,7 +111,8 @@ tests_feature_gate_variant
   Tests the following:
   - the gate is 1 exactly when the dialect is C++17 or higher
 */
-bool tests_feature_gate_variant()
+bool
+tests_feature_gate_variant()
 {
 #ifndef D_VISITOR_HAS_VARIANT
     return false;
@@ -123,7 +129,8 @@ tests_feature_gate_concepts
   Tests the following:
   - the gate is 1 exactly when the dialect is C++20 or higher
 */
-bool tests_feature_gate_concepts()
+bool
+tests_feature_gate_concepts()
 {
 #ifndef D_VISITOR_HAS_CONCEPTS
     return false;
@@ -144,7 +151,8 @@ tests_feature_gate_fold_expressions
   not lie. Tests the following:
   - the gate is 1 exactly when the dialect is C++17 or higher
 */
-bool tests_feature_gate_fold_expressions()
+bool
+tests_feature_gate_fold_expressions()
 {
 #ifndef D_VISITOR_HAS_FOLD_EXPRESSIONS
     return false;
@@ -163,7 +171,8 @@ tests_feature_gate_deduction_guides
   Tests the following:
   - the gate is 1 exactly when the dialect is C++17 or higher
 */
-bool tests_feature_gate_deduction_guides()
+bool
+tests_feature_gate_deduction_guides()
 {
 #ifndef D_VISITOR_HAS_DEDUCTION_GUIDES
     return false;
@@ -186,7 +195,8 @@ tests_feature_gates_agree_with_each_other
     A dialect cannot have std::variant without variadic templates, so a gate set
     that is not monotone is incoherent regardless of which entry is wrong.
 */
-bool tests_feature_gates_agree_with_each_other()
+bool
+tests_feature_gates_agree_with_each_other()
 {
     D_CONSTEXPR bool variadic = (D_VISITOR_HAS_VARIADIC_TEMPLATES != 0);
     D_CONSTEXPR bool variant  = (D_VISITOR_HAS_VARIANT != 0);
@@ -197,12 +207,18 @@ bool tests_feature_gates_agree_with_each_other()
     bool ok = true;
 
     // the three C++17 gates are the same predicate
-    ok = ok && (variant == folds);
-    ok = ok && (variant == guides);
+    ok = ( (ok) &&
+           (variant == folds) );
+    ok = ( (ok) &&
+           (variant == guides) );
 
     // monotone: each feature implies every earlier one
-    ok = ok && (!concepts || variant);
-    ok = ok && (!variant  || variadic);
+    ok = ( (ok) &&
+           ( (!concepts) ||
+             (variant) ) );
+    ok = ( (ok) &&
+           ( (!variant) ||
+             (variadic) ) );
 
     return ok;
 }
@@ -216,7 +232,8 @@ tests_default_return_type_is_void
     default argument, but a WRONGLY defined one would silently change every
     root's signature, so it is worth naming explicitly)
 */
-bool tests_default_return_type_is_void()
+bool
+tests_default_return_type_is_void()
 {
 #ifndef D_VISITOR_DEFAULT_RETURN_TYPE
     return false;
@@ -241,9 +258,11 @@ tests_default_return_type_propagates_to_every_root
   - each defaulted spelling names the SAME type as the explicit <void> spelling,
     so the default argument is not merely present but correct
 */
-bool tests_default_return_type_propagates_to_every_root()
+bool
+tests_default_return_type_propagates_to_every_root()
 {
-    struct element {};
+    struct element
+    {};
 
     // each root's own typedef reports void...
     static_assert(std::is_same<DVisitorBase<>::return_type, void>::value,

@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_algebra.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -44,7 +44,8 @@ tests_evaluate_applies_transformer
   - evaluate(g, alpha) is g(alpha)
   - it works for a transformer whose sink is not the carrier
 */
-bool tests_evaluate_applies_transformer()
+bool
+tests_evaluate_applies_transformer()
 {
     DExclaim g;
     measure m;
@@ -53,8 +54,12 @@ bool tests_evaluate_applies_transformer()
 
     bool ok = true;
 
-    ok = ok && (evaluate(g, a) == "abc!");
-    ok = ok && (evaluate(m, a) == 3u);
+    ok = ( (ok) &&
+           (evaluate(g,
+                     a) == "abc!") );
+    ok = ( (ok) &&
+           (evaluate(m,
+                     a) == 3u) );
 
     return ok;
 }
@@ -66,15 +71,21 @@ tests_evaluate_accepts_rvalue_transformer
   - a temporary transformer is accepted
   - so is the temporary that instantiate returns, which is the common spelling
 */
-bool tests_evaluate_accepts_rvalue_transformer()
+bool
+tests_evaluate_accepts_rvalue_transformer()
 {
     const carrier t = "greet";
     const carrier a = "world";
 
     bool ok = true;
 
-    ok = ok && (evaluate(DExclaim(), a) == "world!");
-    ok = ok && (evaluate(instantiate(concat(), t), a) == "greet:world");
+    ok = ( (ok) &&
+           (evaluate(DExclaim(),
+                     a) == "world!") );
+    ok = ( (ok) &&
+           (evaluate(instantiate(concat(),
+                                 t),
+                     a) == "greet:world") );
 
     return ok;
 }
@@ -87,19 +98,25 @@ tests_evaluate_propagates_noexcept
   - evaluating a noexcept transformer is noexcept
   - evaluating a potentially-throwing transformer is not
 */
-bool tests_evaluate_propagates_noexcept()
+bool
+tests_evaluate_propagates_noexcept()
 {
     DNoexceptUnary safe;
     DThrowingUnary risky;
 
     const int a = 1;
 
-    static_assert(noexcept(evaluate(safe, a)),
+    static_assert(noexcept(evaluate(safe,
+                                    a)),
                   "a noexcept transformer makes evaluate noexcept");
-    static_assert(!noexcept(evaluate(risky, a)),
+    static_assert(!noexcept(evaluate(risky,
+                                     a)),
                   "a throwing transformer does not");
 
-    return ( noexcept(evaluate(safe, a)) && !noexcept(evaluate(risky, a)) );
+    return ( (noexcept(evaluate(safe,
+                                a))) &&
+             (!noexcept(evaluate(risky,
+                                 a))) );
 }
 
 /*
@@ -110,17 +127,22 @@ tests_instantiate_binds_the_template
   - the returned F_t applies F with the bound template
   - a second F_t over a different template is independent of the first
 */
-bool tests_instantiate_binds_the_template()
+bool
+tests_instantiate_binds_the_template()
 {
     concat F;
 
-    auto greet_t = instantiate(F, carrier("greet"));
-    auto shout_t = instantiate(F, carrier("shout"));
+    auto greet_t = instantiate(F,
+                               carrier("greet"));
+    auto shout_t = instantiate(F,
+                               carrier("shout"));
 
     bool ok = true;
 
-    ok = ok && (greet_t(carrier("world")) == "greet:world");
-    ok = ok && (shout_t(carrier("world")) == "shout:world");
+    ok = ( (ok) &&
+           (greet_t(carrier("world")) == "greet:world") );
+    ok = ( (ok) &&
+           (shout_t(carrier("world")) == "shout:world") );
 
     // the transformer really is an F_t: the module's own trait says so
     static_assert(is_source_transformer<decltype(greet_t), carrier>::value,
@@ -137,13 +159,16 @@ tests_instantiate_decays_its_arguments
   - passing lvalues and passing rvalues produce the same transformer type
   - an F_t built from temporaries still works after those temporaries are gone
 */
-bool tests_instantiate_decays_its_arguments()
+bool
+tests_instantiate_decays_its_arguments()
 {
     concat        F;
     const carrier t = "greet";
 
-    auto from_lvalues  = instantiate(F, t);
-    auto from_rvalues  = instantiate(concat(), carrier("greet"));
+    auto from_lvalues  = instantiate(F,
+                                     t);
+    auto from_rvalues  = instantiate(concat(),
+                                     carrier("greet"));
 
     static_assert(std::is_same<decltype(from_lvalues),
                                decltype(from_rvalues)>::value,
@@ -156,8 +181,10 @@ bool tests_instantiate_decays_its_arguments()
     // the temporaries are long gone; the transformer still holds its own copies
     bool ok = true;
 
-    ok = ok && (from_rvalues(carrier("world")) == "greet:world");
-    ok = ok && (from_lvalues(carrier("world")) == "greet:world");
+    ok = ( (ok) &&
+           (from_rvalues(carrier("world")) == "greet:world") );
+    ok = ( (ok) &&
+           (from_lvalues(carrier("world")) == "greet:world") );
 
     return ok;
 }
@@ -169,7 +196,8 @@ tests_transformer_typedefs
   - carrier_type is tau
   - sink_type is the deduced sigma, including when sigma is not tau
 */
-bool tests_transformer_typedefs()
+bool
+tests_transformer_typedefs()
 {
     using same_sink = internal::DTransformerHelper<concat, carrier>;
     using diff_sink = internal::DTransformerHelper<total_len, carrier>;
@@ -197,7 +225,8 @@ tests_factorization_identity
   - it holds for one whose sink is NOT the carrier
   - it holds across several (template, source) pairs, including empty ones
 */
-bool tests_factorization_identity()
+bool
+tests_factorization_identity()
 {
     concat    F;
     total_len G;
@@ -218,10 +247,18 @@ bool tests_factorization_identity()
         const carrier& a = pair[1];
 
         // sigma == tau
-        ok = ok && (evaluate(instantiate(F, t), a) == F(t, a));
+        ok = ( (ok) &&
+               (evaluate(instantiate(F,
+                                     t),
+                         a) == F(t,
+                                 a)) );
 
         // sigma != tau
-        ok = ok && (evaluate(instantiate(G, t), a) == G(t, a));
+        ok = ( (ok) &&
+               (evaluate(instantiate(G,
+                                     t),
+                         a) == G(t,
+                                 a)) );
     }
 
     return ok;
@@ -233,7 +270,8 @@ tests_template_system_apply
   Tests the following:
   - apply(t, alpha) equals F(t, alpha)
 */
-bool tests_template_system_apply()
+bool
+tests_template_system_apply()
 {
     concat F;
 
@@ -244,8 +282,13 @@ bool tests_template_system_apply()
 
     bool ok = true;
 
-    ok = ok && (sys.apply(t, a) == "greet:world");
-    ok = ok && (sys.apply(t, a) == F(t, a));
+    ok = ( (ok) &&
+           (sys.apply(t,
+                      a) == "greet:world") );
+    ok = ( (ok) &&
+           (sys.apply(t,
+                      a) == F(t,
+                              a)) );
 
     return ok;
 }
@@ -256,14 +299,19 @@ tests_template_system_operator_call
   Tests the following:
   - sys(t, alpha) and sys.apply(t, alpha) agree
 */
-bool tests_template_system_operator_call()
+bool
+tests_template_system_operator_call()
 {
     DTemplateSystem<concat, carrier> sys{ concat() };
 
     const carrier t = "greet";
     const carrier a = "world";
 
-    return (sys(t, a) == sys.apply(t, a)) && (sys(t, a) == "greet:world");
+    return ( (sys(t,
+                  a) == sys.apply(t,
+                                  a)) &&
+             (sys(t,
+                  a) == "greet:world") );
 }
 
 /*
@@ -274,7 +322,8 @@ tests_template_system_instantiate
   - the returned transformer applies F with the bound template
   - its type is the system's advertised transformer_type
 */
-bool tests_template_system_instantiate()
+bool
+tests_template_system_instantiate()
 {
     DTemplateSystem<concat, carrier> sys{ concat() };
 
@@ -300,7 +349,8 @@ tests_template_system_identity
   - the two agree across several (template, source) pairs
   - and for a system whose sink is not the carrier
 */
-bool tests_template_system_identity()
+bool
+tests_template_system_identity()
 {
     DTemplateSystem<concat, carrier>    sys{ concat() };
     DTemplateSystem<total_len, carrier> lensys{ total_len() };
@@ -318,8 +368,14 @@ bool tests_template_system_identity()
         const carrier& t = pair[0];
         const carrier& a = pair[1];
 
-        ok = ok && (sys.apply(t, a) == evaluate(sys.instantiate(t), a));
-        ok = ok && (lensys.apply(t, a) == evaluate(lensys.instantiate(t), a));
+        ok = ( (ok) &&
+               (sys.apply(t,
+                          a) == evaluate(sys.instantiate(t),
+                                         a)) );
+        ok = ( (ok) &&
+               (lensys.apply(t,
+                             a) == evaluate(lensys.instantiate(t),
+                                            a)) );
     }
 
     return ok;
@@ -332,7 +388,8 @@ tests_template_system_transformation_accessor
   - transformation() yields a const reference to the stored F
   - calling it directly agrees with apply
 */
-bool tests_template_system_transformation_accessor()
+bool
+tests_template_system_transformation_accessor()
 {
     DTemplateSystem<concat, carrier> sys{ concat() };
 
@@ -343,7 +400,8 @@ bool tests_template_system_transformation_accessor()
     const carrier t = "greet";
     const carrier a = "world";
 
-    return (sys.transformation()(t, a) == sys.apply(t, a));
+    return (sys.transformation()(t, a) == sys.apply(t,
+                                                    a));
 }
 
 /*
@@ -353,7 +411,8 @@ tests_template_system_typedefs
   - carrier_type, sink_type, transformation_type and transformer_type are all
     what the system was built over
 */
-bool tests_template_system_typedefs()
+bool
+tests_template_system_typedefs()
 {
     using sys_t = DTemplateSystem<concat, carrier>;
 
@@ -378,7 +437,8 @@ tests_template_system_ctor_is_explicit
   - the constructor is explicit, so F is not convertible to DTemplateSystem
   - but it is constructible from one
 */
-bool tests_template_system_ctor_is_explicit()
+bool
+tests_template_system_ctor_is_explicit()
 {
     using sys_t = DTemplateSystem<concat, carrier>;
 
@@ -387,8 +447,8 @@ bool tests_template_system_ctor_is_explicit()
     static_assert(std::is_constructible<sys_t, const concat&>::value,
                   "but it does construct explicitly");
 
-    return ( !std::is_convertible<concat, sys_t>::value &&
-              std::is_constructible<sys_t, const concat&>::value );
+    return ( (!std::is_convertible<concat, sys_t>::value) &&
+             (std::is_constructible<sys_t, const concat&>::value) );
 }
 
 /*
@@ -397,7 +457,8 @@ tests_template_system_sink_differs_from_carrier
   Tests the following:
   - a system over total_len has a size_t sink and returns sizes
 */
-bool tests_template_system_sink_differs_from_carrier()
+bool
+tests_template_system_sink_differs_from_carrier()
 {
     DTemplateSystem<total_len, carrier> sys{ total_len() };
 
@@ -407,7 +468,8 @@ bool tests_template_system_sink_differs_from_carrier()
                                 decltype(sys)::carrier_type>::value,
                   "and need not be tau");
 
-    return (sys.apply(carrier("greet"), carrier("world")) == 10u);
+    return (sys.apply(carrier("greet"),
+                      carrier("world")) == 10u);
 }
 
 /*
@@ -419,7 +481,8 @@ tests_template_system_is_itself_a_transformation
   - DTemplateSystem<concat, tau> is a transformation over tau
   - its sink deduces to the same sigma
 */
-bool tests_template_system_is_itself_a_transformation()
+bool
+tests_template_system_is_itself_a_transformation()
 {
     using sys_t = DTemplateSystem<concat, carrier>;
 
@@ -434,8 +497,10 @@ bool tests_template_system_is_itself_a_transformation()
 
     auto outer = make_template_system<carrier>(inner);
 
-    return (outer.apply(carrier("greet"), carrier("world")) ==
-            inner.apply(carrier("greet"), carrier("world")));
+    return (outer.apply(carrier("greet"),
+                        carrier("world")) ==
+            inner.apply(carrier("greet"),
+                        carrier("world")));
 }
 
 /*
@@ -447,7 +512,8 @@ tests_make_template_system
   - an rvalue transformation is decayed into it
   - the system behaves as one built directly
 */
-bool tests_make_template_system()
+bool
+tests_make_template_system()
 {
     auto sys = make_template_system<carrier>(concat());
 
@@ -464,8 +530,11 @@ bool tests_make_template_system()
     const carrier t = "greet";
     const carrier a = "world";
 
-    return (sys.apply(t, a) == "greet:world") &&
-           (from_lvalue.apply(t, a) == sys.apply(t, a));
+    return ( (sys.apply(t,
+                        a) == "greet:world") &&
+             (from_lvalue.apply(t,
+                                a) == sys.apply(t,
+                                                a)) );
 }
 
 /*
@@ -479,22 +548,34 @@ tests_algebra_is_constexpr
   - DTemplateSystem's ctor, apply, operator() and instantiate all fold
   - make_template_system folds
 */
-bool tests_algebra_is_constexpr()
+bool
+tests_algebra_is_constexpr()
 {
-    D_CONSTEXPR auto transformer = instantiate(DMul(), 6);
-    D_CONSTEXPR int  sink        = evaluate(transformer, 7);
+    D_CONSTEXPR auto transformer = instantiate(DMul(),
+                                               6);
+    D_CONSTEXPR int  sink        = evaluate(transformer,
+                                            7);
 
-    static_assert(sink == 42, "instantiate + evaluate fold");
-    static_assert(evaluate(instantiate(DMul(), 6), 7) == DMul()(6, 7),
+    static_assert(sink == 42,
+                  "instantiate + evaluate fold");
+    static_assert(evaluate(instantiate(DMul(),
+                                       6),
+                           7) == DMul()(6, 7),
                   "the factorization identity holds at compile time");
 
     D_CONSTEXPR auto sys = make_template_system<int>(DMul());
 
-    static_assert(sys.apply(6, 7) == 42, "apply folds");
-    static_assert(sys(6, 7) == 42, "operator() folds");
-    static_assert(evaluate(sys.instantiate(6), 7) == 42,
+    static_assert(sys.apply(6,
+                            7) == 42,
+                  "apply folds");
+    static_assert(sys(6,
+                      7) == 42,
+                  "operator() folds");
+    static_assert(evaluate(sys.instantiate(6),
+                           7) == 42,
                   "the system identity holds at compile time");
-    static_assert(sys.transformation()(6, 7) == 42, "transformation() folds");
+    static_assert(sys.transformation()(6, 7) == 42,
+                  "transformation() folds");
 
     return (sink == 42);
 }

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test] : pattern_tests_traits.cpp
 //   The pattern traits (section 5) and the C++20 concept (section 7): the
@@ -34,7 +34,12 @@ namespace
         using key_type   = std::string;
         using value_type = int;
 
-        bool do_match(const int&) const { return true; }
+        bool do_match(
+            const int&
+        ) const
+        {
+            return true;
+        }
 
         DPatternMatchResult<std::string, int> do_extract(
             const int&
@@ -43,12 +48,18 @@ namespace
             return DPatternMatchResult<std::string, int>(DPatternStatusNoMatch);
         }
 
-        int do_render(const DPatternCaptureMap<std::string, int>&) const
+        int do_render(
+            const DPatternCaptureMap<std::string, int>&
+        ) const
         {
             return 0;
         }
 
-        int do_rewrite(const int& _in, const std::string&, const int&) const
+        int do_rewrite(
+            const int& _in,
+            const std::string&,
+            const int&
+        ) const
         {
             return _in;
         }
@@ -59,7 +70,13 @@ namespace
     {
         using key_type   = std::string;
         using value_type = int;
-        bool do_match(const int&) const { return true; }
+
+        bool do_match(
+            const int&
+        ) const
+        {
+            return true;
+        }
     };
 
     struct DNoDoMatch
@@ -75,8 +92,16 @@ namespace
         using input_type = int;
         using key_type   = std::string;
         using value_type = int;
-        struct opaque {};
-        opaque do_match(const int&) const { return opaque{}; }
+
+        struct opaque
+        {};
+
+        opaque do_match(
+            const int&
+        ) const
+        {
+            return opaque{};
+        }
     };
 }
 
@@ -86,13 +111,16 @@ tests_trait_has_input_type
   Tests the following:
   - true for a type with an input_type typedef, false without
 */
-bool tests_trait_has_input_type()
+bool
+tests_trait_has_input_type()
 {
-    static_assert( pattern_has_input_type<DTagPattern>::value,   "present");
-    static_assert(!pattern_has_input_type<no_input_type>::value, "absent");
+    static_assert(pattern_has_input_type<DTagPattern>::value,
+                  "present");
+    static_assert(!pattern_has_input_type<no_input_type>::value,
+                  "absent");
 
-    return ( pattern_has_input_type<DTagPattern>::value &&
-            !pattern_has_input_type<no_input_type>::value );
+    return ( (pattern_has_input_type<DTagPattern>::value) &&
+             (!pattern_has_input_type<no_input_type>::value) );
 }
 
 /*
@@ -101,10 +129,11 @@ tests_trait_has_key_type
   Tests the following:
   - true for DTagPattern, false for a type lacking key_type (int)
 */
-bool tests_trait_has_key_type()
+bool
+tests_trait_has_key_type()
 {
-    return ( pattern_has_key_type<DTagPattern>::value &&
-            !pattern_has_key_type<int>::value );
+    return ( (pattern_has_key_type<DTagPattern>::value) &&
+             (!pattern_has_key_type<int>::value) );
 }
 
 /*
@@ -113,10 +142,11 @@ tests_trait_has_value_type
   Tests the following:
   - true for DTagPattern, false for a type lacking value_type (int)
 */
-bool tests_trait_has_value_type()
+bool
+tests_trait_has_value_type()
 {
-    return ( pattern_has_value_type<DTagPattern>::value &&
-            !pattern_has_value_type<int>::value );
+    return ( (pattern_has_value_type<DTagPattern>::value) &&
+             (!pattern_has_value_type<int>::value) );
 }
 
 /*
@@ -127,13 +157,17 @@ tests_trait_has_do_match
   - false when do_match is absent
   - false when do_match returns a non-bool-convertible type
 */
-bool tests_trait_has_do_match()
+bool
+tests_trait_has_do_match()
 {
     bool ok = true;
 
-    ok = ok && ( pattern_has_do_match<DTagPattern>::value);
-    ok = ok && (!pattern_has_do_match<DNoDoMatch>::value);
-    ok = ok && (!pattern_has_do_match<DWrongDoMatch>::value);
+    ok = ( (ok) &&
+           ( pattern_has_do_match<DTagPattern>::value) );
+    ok = ( (ok) &&
+           (!pattern_has_do_match<DNoDoMatch>::value) );
+    ok = ( (ok) &&
+           (!pattern_has_do_match<DWrongDoMatch>::value) );
 
     return ok;
 }
@@ -144,10 +178,11 @@ tests_trait_has_do_extract
   Tests the following:
   - true for DTagPattern, false for a type without do_extract
 */
-bool tests_trait_has_do_extract()
+bool
+tests_trait_has_do_extract()
 {
-    return ( pattern_has_do_extract<DTagPattern>::value &&
-            !pattern_has_do_extract<DNoDoMatch>::value );
+    return ( (pattern_has_do_extract<DTagPattern>::value) &&
+             (!pattern_has_do_extract<DNoDoMatch>::value) );
 }
 
 /*
@@ -156,10 +191,11 @@ tests_trait_has_do_render
   Tests the following:
   - true for DTagPattern, false for a type without do_render
 */
-bool tests_trait_has_do_render()
+bool
+tests_trait_has_do_render()
 {
-    return ( pattern_has_do_render<DTagPattern>::value &&
-            !pattern_has_do_render<DNoDoMatch>::value );
+    return ( (pattern_has_do_render<DTagPattern>::value) &&
+             (!pattern_has_do_render<DNoDoMatch>::value) );
 }
 
 /*
@@ -168,10 +204,11 @@ tests_trait_has_do_rewrite
   Tests the following:
   - true for DTagPattern, false for a type without do_rewrite
 */
-bool tests_trait_has_do_rewrite()
+bool
+tests_trait_has_do_rewrite()
 {
-    return ( pattern_has_do_rewrite<DTagPattern>::value &&
-            !pattern_has_do_rewrite<DNoDoMatch>::value );
+    return ( (pattern_has_do_rewrite<DTagPattern>::value) &&
+             (!pattern_has_do_rewrite<DNoDoMatch>::value) );
 }
 
 /*
@@ -181,10 +218,13 @@ tests_trait_is_pattern_conforming
   - true for the base-derived DTagPattern
   - true for a plain conforming type that does not derive from pattern<>
 */
-bool tests_trait_is_pattern_conforming()
+bool
+tests_trait_is_pattern_conforming()
 {
-    static_assert(is_pattern<DTagPattern>::value,      "derived conforms");
-    static_assert(is_pattern<DPlainConforming>::value, "plain conforms");
+    static_assert(is_pattern<DTagPattern>::value,
+                  "derived conforms");
+    static_assert(is_pattern<DPlainConforming>::value,
+                  "plain conforms");
 
     return ( is_pattern<DTagPattern>::value &&
              is_pattern<DPlainConforming>::value );
@@ -197,14 +237,19 @@ tests_trait_is_pattern_nonconforming
   - false for an unrelated type (int)
   - false for each type missing exactly one requirement
 */
-bool tests_trait_is_pattern_nonconforming()
+bool
+tests_trait_is_pattern_nonconforming()
 {
     bool ok = true;
 
-    ok = ok && (!is_pattern<int>::value);
-    ok = ok && (!is_pattern<no_input_type>::value);
-    ok = ok && (!is_pattern<DNoDoMatch>::value);
-    ok = ok && (!is_pattern<DWrongDoMatch>::value);
+    ok = ( (ok) &&
+           (!is_pattern<int>::value) );
+    ok = ( (ok) &&
+           (!is_pattern<no_input_type>::value) );
+    ok = ( (ok) &&
+           (!is_pattern<DNoDoMatch>::value) );
+    ok = ( (ok) &&
+           (!is_pattern<DWrongDoMatch>::value) );
 
     return ok;
 }
@@ -215,14 +260,19 @@ tests_trait_is_pattern_v
   Tests the following:
   - is_pattern_v mirrors is_pattern<>::value for conforming and non-conforming
 */
-bool tests_trait_is_pattern_v()
+bool
+tests_trait_is_pattern_v()
 {
     bool ok = true;
 
-    ok = ok && (is_pattern_v<DTagPattern> == is_pattern<DTagPattern>::value);
-    ok = ok && (is_pattern_v<int> == is_pattern<int>::value);
-    ok = ok && (is_pattern_v<DTagPattern>);
-    ok = ok && (!is_pattern_v<int>);
+    ok = ( (ok) &&
+           (is_pattern_v<DTagPattern> == is_pattern<DTagPattern>::value) );
+    ok = ( (ok) &&
+           (is_pattern_v<int> == is_pattern<int>::value) );
+    ok = ( (ok) &&
+           (is_pattern_v<DTagPattern>) );
+    ok = ( (ok) &&
+           (!is_pattern_v<int>) );
 
     return ok;
 }
@@ -233,13 +283,17 @@ tests_trait_pattern_type_concept
   Tests the following:
   - satisfied by a conforming type and not by a non-conforming one (C++20+)
 */
-bool tests_trait_pattern_type_concept()
+bool
+tests_trait_pattern_type_concept()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert( pattern_type<DTagPattern>, "conforms");
-    static_assert(!pattern_type<int>,         "does not");
+    static_assert(pattern_type<DTagPattern>,
+                  "conforms");
+    static_assert(!pattern_type<int>,
+                  "does not");
 
-    return ( pattern_type<DTagPattern> && !pattern_type<int> );
+    return ( (pattern_type<DTagPattern>) &&
+             (!pattern_type<int>) );
 #else
     return true;
 #endif

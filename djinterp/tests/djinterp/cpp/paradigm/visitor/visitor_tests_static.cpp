@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_static.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -85,7 +85,7 @@ namespace
         _Visitor,
         _Element,
         void_t<decltype(std::declval<_Visitor&>().apply(
-            std::declval<_Element&>()))> >
+                            std::declval<_Element&>()))> >
         : std::true_type
     {};
 }
@@ -100,7 +100,8 @@ tests_visit_result_deduces_the_return_type
   - the same visitor over two different elements agrees, since both its
     overloads return the same type
 */
-bool tests_visit_result_deduces_the_return_type()
+bool
+tests_visit_result_deduces_the_return_type()
 {
     static_assert(std::is_same<
                       internal::visit_result<tag_visitor, static_circle>::type,
@@ -132,7 +133,8 @@ tests_visit_result_is_sfinae_friendly
   - consequently apply() does not exist for the unhandled pair, and asking THAT
     is not an error either
 */
-bool tests_visit_result_is_sfinae_friendly()
+bool
+tests_visit_result_is_sfinae_friendly()
 {
     static_assert(has_visit_result<id_visitor, static_circle>::value,
                   "a handled element has a deduced result");
@@ -149,8 +151,8 @@ bool tests_visit_result_is_sfinae_friendly()
     static_assert(!has_apply<id_visitor, static_tri>::value,
                   "and does not for an unhandled one");
 
-    return ( has_visit_result<id_visitor, static_circle>::value &&
-            !has_visit_result<id_visitor, static_tri>::value );
+    return ( (has_visit_result<id_visitor, static_circle>::value) &&
+             (!has_visit_result<id_visitor, static_tri>::value) );
 }
 
 /*
@@ -159,7 +161,8 @@ tests_visit_result_t_alias_agrees
   Tests the following:
   - visit_result_t<V, E> is visit_result<V, E>::type, for several pairs
 */
-bool tests_visit_result_t_alias_agrees()
+bool
+tests_visit_result_t_alias_agrees()
 {
     static_assert(std::is_same<
                       internal::visit_result_t<tag_visitor, static_circle>,
@@ -189,7 +192,8 @@ tests_visit_result_distinguishes_const_elements
     exactly what separates apply()'s third overload from its second
   - and a non-const-callable visitor does NOT resolve under a const visitor
 */
-bool tests_visit_result_distinguishes_const_elements()
+bool
+tests_visit_result_distinguishes_const_elements()
 {
     // tag_visitor declares visit(E&) and visit(const E&) separately
     static_assert(has_visit_result<tag_visitor, static_circle>::value,
@@ -224,7 +228,8 @@ tests_static_visitor_apply_dispatches_by_type
   - the two results differ
   - a second visitor over the same elements dispatches independently
 */
-bool tests_static_visitor_apply_dispatches_by_type()
+bool
+tests_static_visitor_apply_dispatches_by_type()
 {
     static_circle c;
     static_rect   r;
@@ -233,16 +238,22 @@ bool tests_static_visitor_apply_dispatches_by_type()
 
     bool ok = true;
 
-    ok = ok && (v.apply(c) == "circle/mut");
-    ok = ok && (v.apply(r) == "rect/mut");
-    ok = ok && (v.apply(c) != v.apply(r));
+    ok = ( (ok) &&
+           (v.apply(c) == "circle/mut") );
+    ok = ( (ok) &&
+           (v.apply(r) == "rect/mut") );
+    ok = ( (ok) &&
+           (v.apply(c) != v.apply(r)) );
 
     // a different visitor over the same elements
     id_visitor iv;
 
-    ok = ok && (iv.apply(c) == 10);   // c.m_id * 10
-    ok = ok && (iv.apply(r) == 20);   // r.m_id * 10
-    ok = ok && (iv.apply(c) != iv.apply(r));
+    ok = ( (ok) &&
+           (iv.apply(c) == 10) );  // c.m_id * 10
+    ok = ( (ok) &&
+           (iv.apply(r) == 20) );  // r.m_id * 10
+    ok = ( (ok) &&
+           (iv.apply(c) != iv.apply(r)) );
 
     return ok;
 }
@@ -258,7 +269,8 @@ tests_static_visitor_apply_selects_const_element_overload
     swallow both
   - and this holds for each element type independently
 */
-bool tests_static_visitor_apply_selects_const_element_overload()
+bool
+tests_static_visitor_apply_selects_const_element_overload()
 {
     const static_circle cc;
     const static_rect   cr;
@@ -269,12 +281,16 @@ bool tests_static_visitor_apply_selects_const_element_overload()
 
     bool ok = true;
 
-    ok = ok && (v.apply(cc) == "circle/const-elem");
-    ok = ok && (v.apply(cr) == "rect/const-elem");
+    ok = ( (ok) &&
+           (v.apply(cc) == "circle/const-elem") );
+    ok = ( (ok) &&
+           (v.apply(cr) == "rect/const-elem") );
 
     // the mutable element still goes to the mutable overload
-    ok = ok && (v.apply(mc) == "circle/mut");
-    ok = ok && (v.apply(mc) != v.apply(cc));
+    ok = ( (ok) &&
+           (v.apply(mc) == "circle/mut") );
+    ok = ( (ok) &&
+           (v.apply(mc) != v.apply(cc)) );
 
     return ok;
 }
@@ -293,7 +309,8 @@ tests_static_visitor_apply_selects_const_visitor_overload
   - a visitor whose visit() is NOT const-qualified cannot be used const at all,
     which is what makes the third overload distinct rather than redundant
 */
-bool tests_static_visitor_apply_selects_const_visitor_overload()
+bool
+tests_static_visitor_apply_selects_const_visitor_overload()
 {
     const static_circle cc;
     const static_rect   cr;
@@ -302,13 +319,16 @@ bool tests_static_visitor_apply_selects_const_visitor_overload()
 
     bool ok = true;
 
-    ok = ok && (cv.apply(cc) == "circle/const-visitor");
-    ok = ok && (cv.apply(cr) == "rect/const-visitor");
+    ok = ( (ok) &&
+           (cv.apply(cc) == "circle/const-visitor") );
+    ok = ( (ok) &&
+           (cv.apply(cr) == "rect/const-visitor") );
 
     // a non-const object of the same visitor type reaches the same visit()
     const_tag_visitor mv;
 
-    ok = ok && (mv.apply(cc) == "circle/const-visitor");
+    ok = ( (ok) &&
+           (mv.apply(cc) == "circle/const-visitor") );
 
     // and the distinctness of the third overload: a visitor with only non-const
     // visit()s cannot be applied const.  If overload three did not exist, or if
@@ -333,7 +353,8 @@ tests_static_visitor_return_type_follows_the_visitor
   - two visitors over the same element produce different return types
   - the values agree with calling visit() directly
 */
-bool tests_static_visitor_return_type_follows_the_visitor()
+bool
+tests_static_visitor_return_type_follows_the_visitor()
 {
     static_circle c;
 
@@ -350,8 +371,10 @@ bool tests_static_visitor_return_type_follows_the_visitor()
 
     bool ok = true;
 
-    ok = ok && (tv.apply(c) == tv.visit(c));
-    ok = ok && (iv.apply(c) == iv.visit(c));
+    ok = ( (ok) &&
+           (tv.apply(c) == tv.visit(c)) );
+    ok = ( (ok) &&
+           (iv.apply(c) == iv.visit(c)) );
 
     return ok;
 }
@@ -370,7 +393,8 @@ tests_static_visitor_has_no_vtable
   - by contrast, the two runtime roots ARE - which is what makes the comparison
     mean something rather than being a vacuous check on an empty class
 */
-bool tests_static_visitor_has_no_vtable()
+bool
+tests_static_visitor_has_no_vtable()
 {
     static_assert(!std::is_polymorphic<DStaticVisitor<tag_visitor> >::value,
                   "the CRTP visitor base has no vtable");
@@ -403,7 +427,8 @@ tests_static_visitable_accept_forwards_to_apply
   - accept() dispatches by element type, i.e. it forwards the DERIVED type
     through the CRTP static_cast rather than the base
 */
-bool tests_static_visitable_accept_forwards_to_apply()
+bool
+tests_static_visitable_accept_forwards_to_apply()
 {
     static_circle c;
     static_rect   r;
@@ -412,19 +437,26 @@ bool tests_static_visitable_accept_forwards_to_apply()
 
     bool ok = true;
 
-    ok = ok && (c.accept(v) == v.apply(c));
-    ok = ok && (r.accept(v) == v.apply(r));
+    ok = ( (ok) &&
+           (c.accept(v) == v.apply(c)) );
+    ok = ( (ok) &&
+           (r.accept(v) == v.apply(r)) );
 
     // and it really did dispatch by element type
-    ok = ok && (c.accept(v) == "circle/mut");
-    ok = ok && (r.accept(v) == "rect/mut");
-    ok = ok && (c.accept(v) != r.accept(v));
+    ok = ( (ok) &&
+           (c.accept(v) == "circle/mut") );
+    ok = ( (ok) &&
+           (r.accept(v) == "rect/mut") );
+    ok = ( (ok) &&
+           (c.accept(v) != r.accept(v)) );
 
     // with a different visitor too
     id_visitor iv;
 
-    ok = ok && (c.accept(iv) == 10);
-    ok = ok && (r.accept(iv) == 20);
+    ok = ( (ok) &&
+           (c.accept(iv) == 10) );
+    ok = ( (ok) &&
+           (r.accept(iv) == 20) );
 
     return ok;
 }
@@ -439,7 +471,8 @@ tests_static_visitable_accept_const
   - a non-const element still reaches the mutable overload, so the const
     accept() did not swallow both
 */
-bool tests_static_visitable_accept_const()
+bool
+tests_static_visitable_accept_const()
 {
     const static_circle cc;
     const static_rect   cr;
@@ -450,15 +483,20 @@ bool tests_static_visitable_accept_const()
 
     bool ok = true;
 
-    ok = ok && (cc.accept(v) == "circle/const-elem");
-    ok = ok && (cr.accept(v) == "rect/const-elem");
+    ok = ( (ok) &&
+           (cc.accept(v) == "circle/const-elem") );
+    ok = ( (ok) &&
+           (cr.accept(v) == "rect/const-elem") );
 
     // accept() and apply() agree on the const element
-    ok = ok && (cc.accept(v) == v.apply(cc));
+    ok = ( (ok) &&
+           (cc.accept(v) == v.apply(cc)) );
 
     // and the mutable element is unaffected
-    ok = ok && (mc.accept(v) == "circle/mut");
-    ok = ok && (mc.accept(v) != cc.accept(v));
+    ok = ( (ok) &&
+           (mc.accept(v) == "circle/mut") );
+    ok = ( (ok) &&
+           (mc.accept(v) != cc.accept(v)) );
 
     return ok;
 }
@@ -473,7 +511,8 @@ tests_static_visitable_accept_return_type
   - the const overload's return type follows the CONST-element deduction, which
     may differ from the mutable one
 */
-bool tests_static_visitable_accept_return_type()
+bool
+tests_static_visitable_accept_return_type()
 {
     static_circle       mc;
     const static_circle cc;
@@ -514,7 +553,8 @@ tests_static_visitor_dispatch_is_compile_time
     same question with a value at RUNTIME, which is only possible because it has
     a runtime dispatch to fail
 */
-bool tests_static_visitor_dispatch_is_compile_time()
+bool
+tests_static_visitor_dispatch_is_compile_time()
 {
     // handled: the call exists
     static_assert(has_apply<id_visitor, static_circle>::value,

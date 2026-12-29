@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/cpp/paradigm/path/path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -192,8 +192,7 @@ struct DPathComponent
     /**
      * @brief Constructs an empty component.
      */
-    DPathComponent
-    ()
+    DPathComponent()
         : m_offset(0),
           m_length(0)
     {}
@@ -205,8 +204,7 @@ struct DPathComponent
      * @param[in] _offset  the component's first byte in its source.
      * @param[in] _length  the component's length, in bytes.
      */
-    DPathComponent
-    (
+    DPathComponent(
         std::size_t _offset,
         std::size_t _length
     )
@@ -1104,10 +1102,9 @@ path_meet(
     }
 
     // an EMPTY meet is still a meet: for two absolute paths it is the root
-    return path_from_components(
-        common,
-        path_has_root_separator(_a),
-        _sep);
+    return path_from_components(common,
+                                path_has_root_separator(_a),
+                                _sep);
 }
 
 // path_common_prefix

@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_pipelines.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -47,7 +47,8 @@ tests_stages_binary_stage_only
   Tests the following:
   - stages(f_1) applies f_1 and returns its result unchanged
 */
-bool tests_stages_binary_stage_only()
+bool
+tests_stages_binary_stage_only()
 {
     auto pipeline = stages(concat());
 
@@ -56,9 +57,13 @@ bool tests_stages_binary_stage_only()
 
     bool ok = true;
 
-    ok = ok && (pipeline(t, a) == "greet:world");
-    ok = ok && (pipeline(t, a) ==
-                concat()(t, a)); // the identity tail changes nothing
+    ok = ( (ok) &&
+           (pipeline(t,
+                     a) == "greet:world") );
+    ok = ( (ok) &&
+           (pipeline(t,
+                     a) ==
+            concat()(t, a)) );  // the identity tail changes nothing
 
     return ok;
 }
@@ -69,14 +74,17 @@ tests_stages_one_unary_stage
   Tests the following:
   - stages(f_1, f_2)(t, alpha) is f_2(f_1(t, alpha))
 */
-bool tests_stages_one_unary_stage()
+bool
+tests_stages_one_unary_stage()
 {
-    auto pipeline = stages(concat(), DExclaim());
+    auto pipeline = stages(concat(),
+                           DExclaim());
 
     const carrier t = "greet";
     const carrier a = "world";
 
-    return (pipeline(t, a) == "greet:world!");
+    return (pipeline(t,
+                     a) == "greet:world!");
 }
 
 /*
@@ -87,15 +95,20 @@ tests_stages_many_unary_stages
   - concat (string), then measure (size_t), then twice (size_t) composes
   - the chain's sink is the LAST stage's result type
 */
-bool tests_stages_many_unary_stages()
+bool
+tests_stages_many_unary_stages()
 {
-    auto pipeline = stages(concat(), DExclaim(), measure(), twice());
+    auto pipeline = stages(concat(),
+                           DExclaim(),
+                           measure(),
+                           twice());
 
     const carrier t = "ab";
     const carrier a = "cde";
 
     // "ab" ":" "cde" -> "ab:cde" (6) -> "ab:cde!" (7) -> 7 -> 14
-    bool ok = (pipeline(t, a) == 14u);
+    bool ok = (pipeline(t,
+                        a) == 14u);
 
     static_assert(
         std::is_same<transformation_sink_t<decltype(pipeline), carrier>,
@@ -116,22 +129,32 @@ tests_stages_composition_order
   - the reversed spelling gives a different answer, so the ordering is real and
     not an accident of the fixtures
 */
-bool tests_stages_composition_order()
+bool
+tests_stages_composition_order()
 {
-    auto exclaim_then_measure = stages(concat(), DExclaim(), measure());
+    auto exclaim_then_measure = stages(concat(),
+                                       DExclaim(),
+                                       measure());
 
     const carrier t = "ab";
     const carrier a = "cd";
 
     // "ab:cd" is 5 chars; exclaim first -> "ab:cd!" -> 6
-    bool ok = (exclaim_then_measure(t, a) == 6u);
+    bool ok = (exclaim_then_measure(t,
+                                    a) == 6u);
 
     // and the other order is observably different: measure first -> 5, then a
     // unary stage on the size
-    auto measure_then_twice = stages(concat(), measure(), twice());
+    auto measure_then_twice = stages(concat(),
+                                     measure(),
+                                     twice());
 
-    ok = ok && (measure_then_twice(t, a) == 10u);   // 5 * 2, NOT 6 * 2
-    ok = ok && (measure_then_twice(t, a) != 12u);
+    ok = ( (ok) &&
+           (measure_then_twice(t,
+                               a) == 10u) );  // 5 * 2, NOT 6 * 2
+    ok = ( (ok) &&
+           (measure_then_twice(t,
+                               a) != 12u) );
 
     return ok;
 }
@@ -144,9 +167,11 @@ tests_stages_is_a_transformation
   - the chain satisfies is_transformation over the carrier
   - its sink is detectable
 */
-bool tests_stages_is_a_transformation()
+bool
+tests_stages_is_a_transformation()
 {
-    auto pipeline = stages(concat(), DExclaim());
+    auto pipeline = stages(concat(),
+                           DExclaim());
 
     using pipeline_t = decltype(pipeline);
 
@@ -167,9 +192,12 @@ tests_stages_plugs_into_template_system
   - a system over a stage chain applies it correctly
   - apply(t, alpha) == evaluate(instantiate(t), alpha) for that system
 */
-bool tests_stages_plugs_into_template_system()
+bool
+tests_stages_plugs_into_template_system()
 {
-    auto pipeline = stages(concat(), measure(), twice());
+    auto pipeline = stages(concat(),
+                           measure(),
+                           twice());
 
     auto sys = make_template_system<carrier>(pipeline);
 
@@ -178,10 +206,15 @@ bool tests_stages_plugs_into_template_system()
 
     bool ok = true;
 
-    ok = ok && (sys.apply(t, a) == 12u);                                // 6 * 2
-    ok = ok &&
-         (sys.apply(t, a) == evaluate(sys.instantiate(t), a)); // identity holds
-    ok = ok && (std::is_same<decltype(sys)::sink_type, std::size_t>::value);
+    ok = ( (ok) &&
+           (sys.apply(t,
+                      a) == 12u) );  // 6 * 2
+    ok = ( (ok) &&
+           (sys.apply(t,
+                      a) == evaluate(sys.instantiate(t),
+                                     a)) );  // identity holds
+    ok = ( (ok) &&
+           (std::is_same<decltype(sys)::sink_type, std::size_t>::value) );
 
     return ok;
 }
@@ -193,13 +226,16 @@ tests_stages_decays_its_arguments
   - passing lvalues and rvalues produces the same chain type
   - a chain built from temporaries still works after they are gone
 */
-bool tests_stages_decays_its_arguments()
+bool
+tests_stages_decays_its_arguments()
 {
     concat  first;
     DExclaim second;
 
-    auto from_lvalues = stages(first, second);
-    auto from_rvalues = stages(concat(), DExclaim());
+    auto from_lvalues = stages(first,
+                               second);
+    auto from_rvalues = stages(concat(),
+                               DExclaim());
 
     static_assert(std::is_same<decltype(from_lvalues),
                                decltype(from_rvalues)>::value,
@@ -212,8 +248,11 @@ bool tests_stages_decays_its_arguments()
     const carrier t = "greet";
     const carrier a = "world";
 
-    return (from_rvalues(t, a) == "greet:world!") &&
-           (from_lvalues(t, a) == from_rvalues(t, a));
+    return ( (from_rvalues(t,
+                           a) == "greet:world!") &&
+             (from_lvalues(t,
+                           a) == from_rvalues(t,
+                                              a)) );
 }
 
 /*
@@ -222,14 +261,16 @@ tests_reader_stages_single_stage
   Tests the following:
   - reader_stages(f)(t, alpha) is f(t, alpha)
 */
-bool tests_reader_stages_single_stage()
+bool
+tests_reader_stages_single_stage()
 {
     auto pipeline = reader_stages(wrap());
 
     const carrier t = "T";
     const carrier a = "A";
 
-    return (pipeline(t, a) == "T<A>");
+    return (pipeline(t,
+                     a) == "T<A>");
 }
 
 /*
@@ -238,16 +279,19 @@ tests_reader_stages_two_stages
   Tests the following:
   - reader_stages(f_1, f_2)(t, alpha) is f_2(t, f_1(t, alpha))
 */
-bool tests_reader_stages_two_stages()
+bool
+tests_reader_stages_two_stages()
 {
-    auto pipeline = reader_stages(wrap(), DSuffixTemplate());
+    auto pipeline = reader_stages(wrap(),
+                                  DSuffixTemplate());
 
     const carrier t = "T";
     const carrier a = "A";
 
     // f_1: "T" + "<A>"  -> "T<A>"
     // f_2: "T<A>" + "/" + "T" -> "T<A>/T"      <- f_2 still sees the template
-    return (pipeline(t, a) == "T<A>/T");
+    return (pipeline(t,
+                     a) == "T<A>/T");
 }
 
 /*
@@ -265,22 +309,32 @@ tests_reader_stages_threads_the_template
     stage is reading it rather than having closed over a constant
   - a three-stage chain threads the template all the way to the end
 */
-bool tests_reader_stages_threads_the_template()
+bool
+tests_reader_stages_threads_the_template()
 {
-    auto pipeline = reader_stages(wrap(), DSuffixTemplate());
+    auto pipeline = reader_stages(wrap(),
+                                  DSuffixTemplate());
 
     bool ok = true;
 
     // stage 2 appends the template, so the template must have reached it
-    ok = ok && (pipeline(carrier("T"), carrier("A")) == "T<A>/T");
+    ok = ( (ok) &&
+           (pipeline(carrier("T"),
+                     carrier("A")) == "T<A>/T") );
     ok =
-        ok && (pipeline(carrier("Z"), carrier("A")) == "Z<A>/Z"); // it tracks t
+        ( (ok) &&
+          (pipeline(carrier("Z"),
+                    carrier("A")) == "Z<A>/Z") );  // it tracks t
 
     // three stages: the template must still be visible at the last one
-    auto deep = reader_stages(wrap(), wrap(), DSuffixTemplate());
+    auto deep = reader_stages(wrap(),
+                              wrap(),
+                              DSuffixTemplate());
 
     // f_1: "T<A>" ; f_2: "T<T<A>>" ; f_3: "T<T<A>>/T"
-    ok = ok && (deep(carrier("T"), carrier("A")) == "T<T<A>>/T");
+    ok = ( (ok) &&
+           (deep(carrier("T"),
+                 carrier("A")) == "T<T<A>>/T") );
 
     return ok;
 }
@@ -293,9 +347,11 @@ tests_reader_stages_is_a_transformation
   - the chain satisfies is_transformation over the carrier
   - it plugs into a DTemplateSystem and the identity holds
 */
-bool tests_reader_stages_is_a_transformation()
+bool
+tests_reader_stages_is_a_transformation()
 {
-    auto pipeline = reader_stages(wrap(), DSuffixTemplate());
+    auto pipeline = reader_stages(wrap(),
+                                  DSuffixTemplate());
 
     using pipeline_t = decltype(pipeline);
 
@@ -309,8 +365,13 @@ bool tests_reader_stages_is_a_transformation()
 
     bool ok = true;
 
-    ok = ok && (sys.apply(t, a) == "T<A>/T");
-    ok = ok && (sys.apply(t, a) == evaluate(sys.instantiate(t), a));
+    ok = ( (ok) &&
+           (sys.apply(t,
+                      a) == "T<A>/T") );
+    ok = ( (ok) &&
+           (sys.apply(t,
+                      a) == evaluate(sys.instantiate(t),
+                                     a)) );
 
     return ok;
 }
@@ -325,23 +386,34 @@ tests_pipelines_are_constexpr
   - a stages() chain with several unary stages folds
   - a reader_stages() chain folds, with the template threaded through
 */
-bool tests_pipelines_are_constexpr()
+bool
+tests_pipelines_are_constexpr()
 {
     // identity tail
-    static_assert(stages(DMul())(6, 7) == 42, "an empty unary tail folds");
+    static_assert(stages(DMul())(6, 7) == 42,
+                  "an empty unary tail folds");
 
     // (6 * 7) + 1 = 43, doubled = 86
-    D_CONSTEXPR auto pipeline = stages(DMul(), add_one(), doubler());
+    D_CONSTEXPR auto pipeline = stages(DMul(),
+                                       add_one(),
+                                       doubler());
 
-    static_assert(pipeline(6, 7) == 86, "a stage chain folds");
+    static_assert(pipeline(6,
+                           7) == 86,
+                  "a stage chain folds");
 
     // reader: f_1(t=10, x=1) = 11 ; f_2(t=10, x=11) = 21
-    D_CONSTEXPR auto reader = reader_stages(DReaderAdd(), DReaderAdd());
+    D_CONSTEXPR auto reader = reader_stages(DReaderAdd(),
+                                            DReaderAdd());
 
-    static_assert(reader(10, 1) == 21,
+    static_assert(reader(10,
+                         1) == 21,
                   "a Reader chain folds, with t threaded to both stages");
 
-    return (pipeline(6, 7) == 86) && (reader(10, 1) == 21);
+    return ( (pipeline(6,
+                       7) == 86) &&
+             (reader(10,
+                     1) == 21) );
 }
 
 NS_END  // testing

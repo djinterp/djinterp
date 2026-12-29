@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/paradigm/observer/observer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -120,7 +120,7 @@ NS_DJINTERP
 template<typename>
 struct sig_decompose;
 
-template<typename Ret,
+template<typename    Ret,
          typename... Args>
 struct sig_decompose<Ret(Args...)>
 {
@@ -156,7 +156,8 @@ public:
      *
      * @param[in] _alive  the slot's flag, shared with the observer.
      */
-    explicit DConnection(
+    explicit
+    DConnection(
         std::shared_ptr<bool> _alive
     )
         : m_alive(std::move(_alive))
@@ -273,10 +274,11 @@ public:
 
     // no copy
     DScopedConnection(
-        const DScopedConnection&
+        const DScopedConnection& _other
     ) = delete;
+
     DScopedConnection& operator=(
-        const DScopedConnection&
+        const DScopedConnection& _other
     ) = delete;
 
     // disconnect
@@ -429,7 +431,9 @@ template<typename Signature,
 class DDelegate;
 
 // partial specialisation that decomposes R(Args...)
-template<typename Ret, typename... Args, typename Callable>
+template<typename    Ret,
+         typename... Args,
+         typename    Callable>
 class DDelegate<Ret(Args...), Callable>
 {
 public:
@@ -699,9 +703,9 @@ private:
 
 // forward declarations
 // primary template (unspecialised)
-template<typename Signature,
+template<typename    Signature,
          std::size_t Capacity,
-         typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
+         typename    Callable = typename sig_decompose<Signature>::fn_ptr_type>
 class event;
 
 // DSlotId
@@ -1103,7 +1107,9 @@ template<typename Signature,
 class observer;
 
 // partial specialisation
-template<typename Ret, typename... Args, typename Callable>
+template<typename    Ret,
+         typename... Args,
+         typename    Callable>
 class observer<Ret(Args...), Callable>
 {
 public:
@@ -1345,6 +1351,7 @@ private:
 namespace observer_traits
 {
 NS_INTERNAL
+
     // ---- method detectors ---------------------------------------------------
 
     // has_connect
@@ -1357,7 +1364,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_connect<Type, void_t<
         decltype(std::declval<Type>().connect(
-            std::declval<typename Type::callable_type>()))
+                     std::declval<typename Type::callable_type>()))
     >> : std::true_type
     {};
 
@@ -1510,7 +1517,7 @@ NS_INTERNAL
     struct connect_returns_connection<Type, typename std::enable_if<
         std::is_same<
             decltype(std::declval<Type>().connect(
-                std::declval<typename Type::callable_type>())),
+                         std::declval<typename Type::callable_type>())),
             DConnection
         >::value
     >::type> : std::true_type
@@ -1527,7 +1534,7 @@ NS_INTERNAL
     struct connect_returns_slot_id<Type, typename std::enable_if<
         std::is_same<
             decltype(std::declval<Type>().connect(
-                std::declval<typename Type::callable_type>())),
+                         std::declval<typename Type::callable_type>())),
             DSlotId
         >::value
     >::type> : std::true_type
@@ -1544,7 +1551,7 @@ NS_INTERNAL
     struct connect_returns_void<Type, typename std::enable_if<
         std::is_void<
             decltype(std::declval<Type>().connect(
-                std::declval<typename Type::callable_type>()))
+                         std::declval<typename Type::callable_type>()))
         >::value
     >::type> : std::true_type
     {};
@@ -1708,7 +1715,8 @@ struct is_bounded : std::false_type
 
 template<typename Type>
 struct is_bounded<Type, typename std::enable_if<
-    internal::has_static_capacity<Type>::value && (Type::capacity > 0)
+    ( internal::has_static_capacity<Type>::value &&
+      (Type::capacity > 0) )
 >::type> : std::true_type
 {};
 

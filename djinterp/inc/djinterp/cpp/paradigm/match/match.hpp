@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -210,7 +210,7 @@ NS_INTERNAL
     template<typename Handler,
              typename In,
              typename Caps,
-             bool InputOnly>
+             bool     InputOnly>
     struct handler_result_picker<Handler, In, Caps, true, InputOnly>
     {
         using type = decltype(std::declval<const Handler&>()(
@@ -245,9 +245,10 @@ NS_INTERNAL
         const Handler& _handler,
         const In&      _in,
         const Caps&    _caps,
-        int             /*_rank*/
+        int            /*_rank*/
     )
-    -> decltype(_handler(_in, _caps))
+    -> decltype(_handler(_in,
+                         _caps))
     {
         return _handler(_in,
                         _caps);
@@ -272,7 +273,7 @@ NS_INTERNAL
         const Handler& _handler,
         const In&      _in,
         const Caps&    /*_caps*/,
-        long            /*_rank*/
+        long           /*_rank*/
     )
     -> decltype(_handler(_in))
     {
@@ -341,8 +342,7 @@ template<typename Guard,
          typename Input>
 struct is_match_guard<Guard, Input, void_t<
     decltype(
-        static_cast<bool>(
-            std::declval<const Guard&>()(
+        static_cast<bool>(std::declval<const Guard&>()(
                 std::declval<const Input&>())))
 >> : std::true_type
 {};
@@ -392,10 +392,9 @@ public:
     using result_type      =
         match_handler_result_t<Handler, input_type, capture_map_type>;
 
-    static_assert(
-        is_pattern<Pattern>::value,
-        "match_clause: Pattern must satisfy the pattern protocol "
-        "(the four do_* faces of pattern.hpp).");
+    static_assert(is_pattern<Pattern>::value,
+                  "match_clause: Pattern must satisfy the pattern protocol "
+                  "(the four do_* faces of pattern.hpp).");
 
     static_assert(
         !std::is_same<result_type, internal::no_handler_result>::value,
@@ -526,17 +525,15 @@ template<typename Pattern,
 D_NODISCARD
 DMatchClause<typename std::decay<Pattern>::type,
              typename std::decay<Handler>::type>
-when
-(
+when(
     Pattern&& _pattern,
     Handler&& _handler
 )
 {
     return DMatchClause<
         typename std::decay<Pattern>::type,
-        typename std::decay<Handler>::type>(
-            std::forward<Pattern>(_pattern),
-            std::forward<Handler>(_handler));
+        typename std::decay<Handler>::type>(std::forward<Pattern>(_pattern),
+                                            std::forward<Handler>(_handler));
 }
 
 
@@ -646,10 +643,9 @@ public:
             is_pattern<Pattern>::value,
             "matcher::when: Pattern must satisfy the pattern protocol.");
 
-        static_assert(
-            is_match_guard<Guard, input_type>::value,
-            "matcher::when: Guard must be callable as "
-            "(const input_type&) -> bool.");
+        static_assert(is_match_guard<Guard, input_type>::value,
+                      "matcher::when: Guard must be callable as "
+                      "(const input_type&) -> bool.");
 
         using caps_type = typename Pattern::capture_map_type;
         using result_t  =
@@ -694,9 +690,7 @@ public:
              typename std::enable_if<
                  is_input_handler<Handler, input_type>::value,
                  int>::type = 0>
-    DMatcher&
-    otherwise
-    (
+    DMatcher& otherwise(
         Handler _handler
     )
     {
@@ -845,9 +839,7 @@ private:
      * @return a callable answering whether an input matches.
      */
     template<typename Pattern>
-    static std::function<bool(const input_type&)>
-    m_make_test
-    (
+    static std::function<bool(const input_type&)> m_make_test(
         const Pattern& _pattern
     )
     {
@@ -868,9 +860,7 @@ private:
      */
     template<typename Pattern,
              typename Guard>
-    static std::function<bool(const input_type&)>
-    m_make_guarded_test
-    (
+    static std::function<bool(const input_type&)> m_make_guarded_test(
         const Pattern& _pattern,
         const Guard&   _guard
     )
@@ -894,10 +884,8 @@ private:
      */
     template<typename Pattern,
              typename Handler>
-    static std::function<output_type(const input_type&)>
-    m_make_run
-    (
-        std::true_type  /*_capture_aware*/,
+    static std::function<output_type(const input_type&)> m_make_run(
+        std::true_type /*_capture_aware*/,
         const Pattern& _pattern,
         const Handler& _handler
     )
@@ -922,12 +910,10 @@ private:
      */
     template<typename Pattern,
              typename Handler>
-    static std::function<output_type(const input_type&)>
-    m_make_run
-    (
+    static std::function<output_type(const input_type&)> m_make_run(
         std::false_type /*_capture_aware*/,
-        const Pattern& /*_pattern*/,
-        const Handler& _handler
+        const Pattern&  /*_pattern*/,
+        const Handler&  _handler
     )
     {
         return [_handler](const input_type& _in) -> output_type
@@ -1023,9 +1009,8 @@ template<typename Type>
 struct is_match_clause<Type, void_t<
     typename Type::input_type,
     decltype(
-        static_cast<bool>(
-            std::declval<const Type&>().matches(
-                std::declval<const typename Type::input_type&>())))
+        static_cast<bool>(std::declval<const Type&>().matches(
+            std::declval<const typename Type::input_type&>())))
 >> : std::true_type
 {};
 

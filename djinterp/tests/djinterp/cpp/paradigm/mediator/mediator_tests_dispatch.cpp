@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -34,7 +34,14 @@ namespace
         int  m_id;
         int* m_counter;
 
-        void operator()(const ping&) const { ++(*m_counter); }
+        void operator()(
+            const ping&
+        ) const
+        {
+            ++(*m_counter);
+
+            return;
+        }
     };
 }
 
@@ -44,16 +51,27 @@ tests_broadcast_policy
   Tests the following:
   - all handlers in the range are invoked exactly once
 */
-bool tests_broadcast_policy()
+bool
+tests_broadcast_policy()
 {
     int count = 0;
 
     std::vector<std::function<void(const ping&)>> handlers;
-    handlers.push_back([&](const ping&) { ++count; });
-    handlers.push_back([&](const ping&) { ++count; });
-    handlers.push_back([&](const ping&) { ++count; });
+    handlers.push_back([&](const ping&)
+                       {
+                           ++count;
+                       });
+    handlers.push_back([&](const ping&)
+                       {
+                           ++count;
+                       });
+    handlers.push_back([&](const ping&)
+                       {
+                           ++count;
+                       });
 
-    DBroadcastPolicy::dispatch(handlers, ping{ 1 });
+    DBroadcastPolicy::dispatch(handlers,
+                               ping{ 1 });
 
     return (count == 3);
 }
@@ -65,7 +83,8 @@ tests_targeted_policy
   - handlers for which the predicate is true are invoked
   - handlers for which the predicate is false are skipped
 */
-bool tests_targeted_policy()
+bool
+tests_targeted_policy()
 {
     int hit_0 = 0;
     int hit_1 = 0;
@@ -77,14 +96,21 @@ bool tests_targeted_policy()
         id_handler{ 1, &hit_1 }
     };
 
-    auto pred = [](const id_handler& _h) { return (_h.m_id == 1); };
+    auto pred = [](const id_handler& _h)
+    {
+        return (_h.m_id == 1);
+    };
 
-    DTargetedPolicy::dispatch(handlers, ping{ 1 }, pred);
+    DTargetedPolicy::dispatch(handlers,
+                              ping{ 1 },
+                              pred);
 
     bool ok = true;
 
-    ok = ok && (hit_0 == 0);
-    ok = ok && (hit_1 == 2);
+    ok = ( (ok) &&
+           (hit_0 == 0) );
+    ok = ( (ok) &&
+           (hit_1 == 2) );
 
     return ok;
 }
@@ -96,22 +122,37 @@ tests_filtered_policy
   - a passing event reaches every handler
   - a failing event reaches no handler
 */
-bool tests_filtered_policy()
+bool
+tests_filtered_policy()
 {
     int count = 0;
 
     std::vector<std::function<void(const ping&)>> handlers;
-    handlers.push_back([&](const ping&) { ++count; });
-    handlers.push_back([&](const ping&) { ++count; });
+    handlers.push_back([&](const ping&)
+                       {
+                           ++count;
+                       });
+    handlers.push_back([&](const ping&)
+                       {
+                           ++count;
+                       });
 
-    auto passes = [](const ping& _p) { return (_p.m_n > 0); };
+    auto passes = [](const ping& _p)
+    {
+        return (_p.m_n > 0);
+    };
 
-    DFilteredPolicy::dispatch(handlers, ping{ 5 }, passes);   // passes -> all
+    DFilteredPolicy::dispatch(handlers,
+                              ping{ 5 },
+                              passes);  // passes -> all
     bool ok = (count == 2);
 
     count = 0;
-    DFilteredPolicy::dispatch(handlers, ping{ -1 }, passes);  // fails -> none
-    ok = ok && (count == 0);
+    DFilteredPolicy::dispatch(handlers,
+                              ping{ -1 },
+                              passes);  // fails -> none
+    ok = ( (ok) &&
+           (count == 0) );
 
     return ok;
 }

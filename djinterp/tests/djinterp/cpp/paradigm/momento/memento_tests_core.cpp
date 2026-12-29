@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_core.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -33,7 +33,9 @@ namespace
     {
         int m_value;
 
-        doc_state() : m_value(0) {}
+        doc_state()
+            : m_value(0)
+        {}
     };
 }
 
@@ -43,7 +45,8 @@ tests_memento_metadata_default
   Tests the following:
   - the default sequence number is zero
 */
-bool tests_memento_metadata_default()
+bool
+tests_memento_metadata_default()
 {
     DMementoMetadata meta;
 
@@ -56,7 +59,8 @@ tests_memento_metadata_sequence
   Tests the following:
   - the supplied sequence number is stored
 */
-bool tests_memento_metadata_sequence()
+bool
+tests_memento_metadata_sequence()
 {
     DMementoMetadata meta(11);
 
@@ -69,15 +73,19 @@ tests_memento_metadata_tag
   Tests the following:
   - the sequence and tag are both stored (C++17+)
 */
-bool tests_memento_metadata_tag()
+bool
+tests_memento_metadata_tag()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    DMementoMetadata meta(4, std::string_view("checkpoint"));
+    DMementoMetadata meta(4,
+                          std::string_view("checkpoint"));
 
     bool ok = true;
 
-    ok = ok && (meta.m_sequence == 4);
-    ok = ok && (meta.m_tag == std::string_view("checkpoint"));
+    ok = ( (ok) &&
+           (meta.m_sequence == 4) );
+    ok = ( (ok) &&
+           (meta.m_tag == std::string_view("checkpoint")) );
 
     return ok;
 #else
@@ -92,14 +100,18 @@ tests_memento_construction
   - the stored state matches the constructor argument
   - the stored metadata sequence matches the constructor argument
 */
-bool tests_memento_construction()
+bool
+tests_memento_construction()
 {
-    DMemento<int> m(42, DMementoMetadata(3));
+    DMemento<int> m(42,
+                    DMementoMetadata(3));
 
     bool ok = true;
 
-    ok = ok && (m.m_state == 42);
-    ok = ok && (m.m_meta.m_sequence == 3);
+    ok = ( (ok) &&
+           (m.m_state == 42) );
+    ok = ( (ok) &&
+           (m.m_meta.m_sequence == 3) );
 
     return ok;
 }
@@ -110,14 +122,17 @@ tests_memento_default
   Tests the following:
   - the snapshot is value-initialized and the metadata sequence is zero
 */
-bool tests_memento_default()
+bool
+tests_memento_default()
 {
     DMemento<int> m;
 
     bool ok = true;
 
-    ok = ok && (m.m_state == 0);
-    ok = ok && (m.m_meta.m_sequence == 0);
+    ok = ( (ok) &&
+           (m.m_state == 0) );
+    ok = ( (ok) &&
+           (m.m_meta.m_sequence == 0) );
 
     return ok;
 }
@@ -129,7 +144,8 @@ tests_originator_create_restore
   - create_memento captures the current state
   - restore_memento returns the originator to the captured state after mutation
 */
-bool tests_originator_create_restore()
+bool
+tests_originator_create_restore()
 {
     doc_state d;
     d.m_value = 3;
@@ -151,7 +167,8 @@ tests_originator_sequence_monotonic
   - current_sequence advances by one per capture (measured without a restore,
     which - under a whole-object snapshot policy - would rewind the counter)
 */
-bool tests_originator_sequence_monotonic()
+bool
+tests_originator_sequence_monotonic()
 {
     doc_state d;
 
@@ -161,10 +178,14 @@ bool tests_originator_sequence_monotonic()
     doc_state::memento_type m1 = d.create_memento();
     doc_state::memento_type m2 = d.create_memento();
 
-    ok = ok && (m0.m_meta.m_sequence == 0);
-    ok = ok && (m1.m_meta.m_sequence == 1);
-    ok = ok && (m2.m_meta.m_sequence == 2);
-    ok = ok && (d.current_sequence() == 3);
+    ok = ( (ok) &&
+           (m0.m_meta.m_sequence == 0) );
+    ok = ( (ok) &&
+           (m1.m_meta.m_sequence == 1) );
+    ok = ( (ok) &&
+           (m2.m_meta.m_sequence == 2) );
+    ok = ( (ok) &&
+           (d.current_sequence() == 3) );
 
     return ok;
 }
@@ -175,7 +196,8 @@ tests_originator_tagged
   Tests the following:
   - a tagged capture stores both the sequence and the tag (C++17+)
 */
-bool tests_originator_tagged()
+bool
+tests_originator_tagged()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     doc_state d;
@@ -185,9 +207,12 @@ bool tests_originator_tagged()
 
     bool ok = true;
 
-    ok = ok && (m.m_meta.m_sequence == 0);
-    ok = ok && (m.m_meta.m_tag == std::string_view("save-A"));
-    ok = ok && (m.m_state.m_value == 5);
+    ok = ( (ok) &&
+           (m.m_meta.m_sequence == 0) );
+    ok = ( (ok) &&
+           (m.m_meta.m_tag == std::string_view("save-A")) );
+    ok = ( (ok) &&
+           (m.m_state.m_value == 5) );
 
     return ok;
 #else

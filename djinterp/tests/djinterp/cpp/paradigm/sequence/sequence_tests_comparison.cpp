@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_comparison.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -31,23 +31,30 @@ tests_equality
   - the same holds for a class element type
   - order matters: a permutation is not equal
 */
-bool tests_equality()
+bool
+tests_equality()
 {
     DIntSequence a{ 1, 2, 3 };
     DIntSequence b{ 1, 2, 3 };
 
     bool ok = true;
 
-    ok = ok && (a == b);
-    ok = ok && (!(a != b));
+    ok = ( (ok) &&
+           (a == b) );
+    ok = ( (ok) &&
+           (!(a != b)) );
 
-    DStringSequence sa(std::string("x"), std::string("y"));
-    DStringSequence sb(std::string("x"), std::string("y"));
+    DStringSequence sa(std::string("x"),
+                       std::string("y"));
+    DStringSequence sb(std::string("x"),
+                       std::string("y"));
 
-    ok = ok && (sa == sb);
+    ok = ( (ok) &&
+           (sa == sb) );
 
     DIntSequence permuted{ 3, 2, 1 };
-    ok = ok && (!(a == permuted));         // order is part of the value
+    ok = ( (ok) &&
+           (!(a == permuted)) );  // order is part of the value
 
     return ok;
 }
@@ -58,16 +65,20 @@ tests_equality_self
   Tests the following:
   - comparison with itself is true, for both a populated and an empty sequence
 */
-bool tests_equality_self()
+bool
+tests_equality_self()
 {
     DIntSequence s{ 1, 2, 3 };
     DIntSequence none;
 
     bool ok = true;
 
-    ok = ok && (s == s);
-    ok = ok && (!(s != s));
-    ok = ok && (none == none);
+    ok = ( (ok) &&
+           (s == s) );
+    ok = ( (ok) &&
+           (!(s != s)) );
+    ok = ( (ok) &&
+           (none == none) );
 
     return ok;
 }
@@ -80,7 +91,8 @@ tests_equality_different_size
   - a prefix is not equal to the longer sequence it prefixes
   - an empty sequence is not equal to a populated one, in either order
 */
-bool tests_equality_different_size()
+bool
+tests_equality_different_size()
 {
     DIntSequence three{ 1, 2, 3 };
     DIntSequence two{ 1, 2 };
@@ -88,10 +100,14 @@ bool tests_equality_different_size()
 
     bool ok = true;
 
-    ok = ok && (!(three == two));          // a common prefix is not enough
-    ok = ok && (three != two);
-    ok = ok && (!(none == three));
-    ok = ok && (!(three == none));
+    ok = ( (ok) &&
+           (!(three == two)) );  // a common prefix is not enough
+    ok = ( (ok) &&
+           (three != two) );
+    ok = ( (ok) &&
+           (!(none == three)) );
+    ok = ( (ok) &&
+           (!(three == none)) );
 
     return ok;
 }
@@ -104,7 +120,8 @@ tests_equality_different_elements
   - a difference in the last element is detected
   - a difference in the first element is detected
 */
-bool tests_equality_different_elements()
+bool
+tests_equality_different_elements()
 {
     DIntSequence a{ 1, 2, 3 };
     DIntSequence last_differs{ 1, 2, 4 };
@@ -112,10 +129,14 @@ bool tests_equality_different_elements()
 
     bool ok = true;
 
-    ok = ok && (!(a == last_differs));
-    ok = ok && (a != last_differs);
-    ok = ok && (!(a == first_differs));
-    ok = ok && (a != first_differs);
+    ok = ( (ok) &&
+           (!(a == last_differs)) );
+    ok = ( (ok) &&
+           (a != last_differs) );
+    ok = ( (ok) &&
+           (!(a == first_differs)) );
+    ok = ( (ok) &&
+           (a != first_differs) );
 
     return ok;
 }
@@ -127,20 +148,24 @@ tests_equality_empty
   - two empty sequences are equal
   - a cleared sequence equals a never-populated one
 */
-bool tests_equality_empty()
+bool
+tests_equality_empty()
 {
     DIntSequence a;
     DIntSequence b;
 
     bool ok = true;
 
-    ok = ok && (a == b);
-    ok = ok && (!(a != b));
+    ok = ( (ok) &&
+           (a == b) );
+    ok = ( (ok) &&
+           (!(a != b)) );
 
     DIntSequence cleared{ 1, 2, 3 };
     cleared.clear();
 
-    ok = ok && (cleared == a);
+    ok = ( (ok) &&
+           (cleared == a) );
 
     return ok;
 }
@@ -151,7 +176,8 @@ tests_inequality
   Tests the following:
   - for every pairing, (a != b) equals !(a == b)
 */
-bool tests_inequality()
+bool
+tests_inequality()
 {
     DIntSequence a{ 1, 2, 3 };
     DIntSequence same{ 1, 2, 3 };
@@ -161,10 +187,14 @@ bool tests_inequality()
 
     bool ok = true;
 
-    ok = ok && ((a != same)      == !(a == same));
-    ok = ok && ((a != shorter)   == !(a == shorter));
-    ok = ok && ((a != differing) == !(a == differing));
-    ok = ok && ((a != none)      == !(a == none));
+    ok = ( (ok) &&
+           ((a != same)      == !(a == same)) );
+    ok = ( (ok) &&
+           ((a != shorter)   == !(a == shorter)) );
+    ok = ( (ok) &&
+           ((a != differing) == !(a == differing)) );
+    ok = ( (ok) &&
+           ((a != none)      == !(a == none)) );
 
     return ok;
 }

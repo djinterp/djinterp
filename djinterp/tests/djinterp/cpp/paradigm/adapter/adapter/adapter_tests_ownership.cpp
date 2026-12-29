@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_ownership.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -31,21 +31,25 @@ tests_feature_gates
   - D_ADAPTER_HAS_CONCEPTS mirrors the C++20 gate
   - D_ADAPTER_HAS_DEDUCTION_GUIDES mirrors the C++17 gate
 */
-bool tests_feature_gates()
+bool
+tests_feature_gates()
 {
     bool ok = true;
 
     // if-constexpr availability follows C++17
-    ok = ok && (D_ADAPTER_HAS_IF_CONSTEXPR ==
-                (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0));
+    ok = ( (ok) &&
+           (D_ADAPTER_HAS_IF_CONSTEXPR ==
+            (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0)) );
 
     // concept availability follows C++20
-    ok = ok && (D_ADAPTER_HAS_CONCEPTS ==
-                (D_ENV_LANG_IS_CPP20_OR_HIGHER ? 1 : 0));
+    ok = ( (ok) &&
+           (D_ADAPTER_HAS_CONCEPTS ==
+            (D_ENV_LANG_IS_CPP20_OR_HIGHER ? 1 : 0)) );
 
     // deduction-guide availability follows C++17
-    ok = ok && (D_ADAPTER_HAS_DEDUCTION_GUIDES ==
-                (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0));
+    ok = ( (ok) &&
+           (D_ADAPTER_HAS_DEDUCTION_GUIDES ==
+            (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0)) );
 
     return ok;
 }
@@ -58,7 +62,8 @@ tests_by_reference
   - access() returns a reference bound to the very same object
   - writes through the returned reference reach the adaptee
 */
-bool tests_by_reference()
+bool
+tests_by_reference()
 {
     using storage = DByReference::storage<int>;
 
@@ -72,12 +77,15 @@ bool tests_by_reference()
     int  x = 5;
     int& r = storage::access(x);
 
-    ok = ok && (&r == &x);
-    ok = ok && (r == 5);
+    ok = ( (ok) &&
+           (&r == &x) );
+    ok = ( (ok) &&
+           (r == 5) );
 
     // write-through
     r = 9;
-    ok = ok && (x == 9);
+    ok = ( (ok) &&
+           (x == 9) );
 
     return ok;
 }
@@ -90,7 +98,8 @@ tests_by_pointer
   - access() dereferences the pointer to the same object
   - writes through the returned reference reach the pointee
 */
-bool tests_by_pointer()
+bool
+tests_by_pointer()
 {
     using storage = DByPointer::storage<int>;
 
@@ -104,12 +113,15 @@ bool tests_by_pointer()
     int  x = 7;
     int& r = storage::access(&x);
 
-    ok = ok && (&r == &x);
-    ok = ok && (r == 7);
+    ok = ( (ok) &&
+           (&r == &x) );
+    ok = ( (ok) &&
+           (r == 7) );
 
     // write-through
     r = 3;
-    ok = ok && (x == 3);
+    ok = ( (ok) &&
+           (x == 3) );
 
     return ok;
 }
@@ -122,7 +134,8 @@ tests_by_value
   - access() returns a reference to the stored object
   - writes through the returned reference reach the stored object
 */
-bool tests_by_value()
+bool
+tests_by_value()
 {
     using storage = DByValue::storage<int>;
 
@@ -136,12 +149,15 @@ bool tests_by_value()
     int  v = 4;
     int& r = storage::access(v);
 
-    ok = ok && (&r == &v);
-    ok = ok && (r == 4);
+    ok = ( (ok) &&
+           (&r == &v) );
+    ok = ( (ok) &&
+           (r == 4) );
 
     // write-through
     r = 8;
-    ok = ok && (v == 8);
+    ok = ( (ok) &&
+           (v == 8) );
 
     return ok;
 }
@@ -154,7 +170,8 @@ tests_by_shared_ptr
   - access() dereferences the shared_ptr to the managed object
   - writes through the returned reference reach the managed object
 */
-bool tests_by_shared_ptr()
+bool
+tests_by_shared_ptr()
 {
     using storage = DBySharedPtr::storage<int>;
 
@@ -169,12 +186,15 @@ bool tests_by_shared_ptr()
     std::shared_ptr<int> sp = std::make_shared<int>(11);
     int&                 r  = storage::access(sp);
 
-    ok = ok && (&r == sp.get());
-    ok = ok && (r == 11);
+    ok = ( (ok) &&
+           (&r == sp.get()) );
+    ok = ( (ok) &&
+           (r == 11) );
 
     // write-through
     r = 22;
-    ok = ok && (*sp == 22);
+    ok = ( (ok) &&
+           (*sp == 22) );
 
     return ok;
 }
@@ -187,7 +207,8 @@ tests_by_unique_ptr
   - access() dereferences the unique_ptr to the managed object
   - writes through the returned reference reach the managed object
 */
-bool tests_by_unique_ptr()
+bool
+tests_by_unique_ptr()
 {
     using storage = DByUniquePtr::storage<int>;
 
@@ -202,12 +223,15 @@ bool tests_by_unique_ptr()
     std::unique_ptr<int> up(new int(13));
     int&                 r = storage::access(up);
 
-    ok = ok && (&r == up.get());
-    ok = ok && (r == 13);
+    ok = ( (ok) &&
+           (&r == up.get()) );
+    ok = ( (ok) &&
+           (r == 13) );
 
     // write-through
     r = 26;
-    ok = ok && (*up == 26);
+    ok = ( (ok) &&
+           (*up == 26) );
 
     return ok;
 }

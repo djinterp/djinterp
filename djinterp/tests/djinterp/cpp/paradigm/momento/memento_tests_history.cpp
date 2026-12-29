@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_history.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -36,7 +36,8 @@ tests_unlimited_history
   - should_push always returns true
   - after_push leaves the container untouched
 */
-bool tests_unlimited_history()
+bool
+tests_unlimited_history()
 {
     int_history h;
     h.push_back(DMemento<int>(1));
@@ -44,9 +45,12 @@ bool tests_unlimited_history()
 
     bool ok = true;
 
-    ok = ok && (DUnlimitedHistory::should_push(h, 3));
+    ok = ( (ok) &&
+           (DUnlimitedHistory::should_push(h,
+                                           3)) );
     DUnlimitedHistory::after_push(h);
-    ok = ok && (h.size() == 2);
+    ok = ( (ok) &&
+           (h.size() == 2) );
 
     return ok;
 }
@@ -57,7 +61,8 @@ tests_bounded_history_evicts
   Tests the following:
   - after_push trims the container down to the cap, dropping the oldest
 */
-bool tests_bounded_history_evicts()
+bool
+tests_bounded_history_evicts()
 {
     int_history h;
     for (int i = 1; i <= 5; ++i)
@@ -69,9 +74,12 @@ bool tests_bounded_history_evicts()
 
     bool ok = true;
 
-    ok = ok && (h.size() == 3);
-    ok = ok && (h.front().m_state == 3);   // 1 and 2 evicted
-    ok = ok && (h.back().m_state == 5);
+    ok = ( (ok) &&
+           (h.size() == 3) );
+    ok = ( (ok) &&
+           (h.front().m_state == 3) );  // 1 and 2 evicted
+    ok = ( (ok) &&
+           (h.back().m_state == 5) );
 
     return ok;
 }
@@ -83,15 +91,17 @@ tests_bounded_history_max_size
   - the max_size constant equals the template argument
   - the default cap equals D_MEMENTO_DEFAULT_HISTORY_CAPACITY
 */
-bool tests_bounded_history_max_size()
+bool
+tests_bounded_history_max_size()
 {
-    static_assert(DBoundedHistory<8>::max_size == 8, "explicit cap");
+    static_assert(DBoundedHistory<8>::max_size == 8,
+                  "explicit cap");
     static_assert(DBoundedHistory<>::max_size ==
                       D_MEMENTO_DEFAULT_HISTORY_CAPACITY,
                   "default cap");
 
-    return ( DBoundedHistory<8>::max_size == 8 &&
-             DBoundedHistory<>::max_size == 64 );
+    return ( (DBoundedHistory<8>::max_size == 8) &&
+             (DBoundedHistory<>::max_size == 64) );
 }
 
 /*
@@ -101,14 +111,18 @@ tests_coalescing_history_suppresses
   - should_push is true for the first entry
   - should_push is false when the candidate equals the newest stored snapshot
 */
-bool tests_coalescing_history_suppresses()
+bool
+tests_coalescing_history_suppresses()
 {
     int_history h;
 
-    bool ok = DCoalescingHistory::should_push(h, 7);   // empty -> true
+    bool ok = DCoalescingHistory::should_push(h,
+                                              7);  // empty -> true
 
     h.push_back(DMemento<int>(7));
-    ok = ok && (!DCoalescingHistory::should_push(h, 7));   // duplicate -> false
+    ok = ( (ok) &&
+           (!DCoalescingHistory::should_push(h,
+                                             7)) );  // duplicate -> false
 
     return ok;
 }
@@ -119,12 +133,14 @@ tests_coalescing_history_distinct
   Tests the following:
   - should_push is true when the candidate differs from the newest stored one
 */
-bool tests_coalescing_history_distinct()
+bool
+tests_coalescing_history_distinct()
 {
     int_history h;
     h.push_back(DMemento<int>(7));
 
-    return DCoalescingHistory::should_push(h, 8);   // distinct -> true
+    return DCoalescingHistory::should_push(h,
+                                           8);  // distinct -> true
 }
 
 NS_END  // testing

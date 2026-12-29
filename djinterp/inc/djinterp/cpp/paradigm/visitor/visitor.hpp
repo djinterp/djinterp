@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/visitor/visitor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -202,7 +202,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DVisitorBase()
+    virtual
+    ~DVisitorBase()
     {}
 };
 
@@ -226,7 +227,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DVisitableBase()
+    virtual
+    ~DVisitableBase()
     {}
 
     // accept
@@ -310,7 +312,8 @@ NS_INTERNAL
          * @brief Destroys the object; virtual, so a derived one is destroyed
          *        through this base.
          */
-        virtual ~visitor_of_impl()
+        virtual
+        ~visitor_of_impl()
         {}
 
         // visit
@@ -330,7 +333,7 @@ NS_INTERNAL
     //   trait: recursive base for building visit() overload sets.  TERMINAL
     // case: no element types, and therefore no visit() - which is exactly why
     // the recursive case must never name this one in a using-declaration.
-    template<typename ReturnType,
+    template<typename    ReturnType,
              typename... Types>
     struct visitor_of_base
     {
@@ -339,7 +342,8 @@ NS_INTERNAL
          * @brief Destroys the object; virtual, so a derived one is destroyed
          *        through this base.
          */
-        virtual ~visitor_of_base()
+        virtual
+        ~visitor_of_base()
         {}
     };
 
@@ -420,7 +424,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DAcyclicVisitor()
+    virtual
+    ~DAcyclicVisitor()
     {}
 };
 
@@ -444,7 +449,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DVisitorOf()
+    virtual
+    ~DVisitorOf()
     {}
 
     // visit
@@ -487,7 +493,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DAcyclicVisitable()
+    virtual
+    ~DAcyclicVisitable()
     {}
 
     // accept
@@ -808,8 +815,8 @@ NS_INTERNAL
      * @return the visitor's result for the alternative the variant holds, as
      *         the alternatives' results' common type.
      */
-    template<typename Visitor,
-             typename Variant,
+    template<typename       Visitor,
+             typename       Variant,
              std::size_t... Is>
     D_CONSTEXPR_INLINE
     decltype(auto)
@@ -820,9 +827,8 @@ NS_INTERNAL
     )
     {
         using return_type = typename std::common_type<
-            decltype(_visitor(
-                std::integral_constant<std::size_t, Is>{},
-                std::get<Is>(std::forward<Variant>(_variant))))...
+            decltype(_visitor(std::integral_constant<std::size_t, Is>{},
+                              std::get<Is>(std::forward<Variant>(_variant))))...
         >::type;
 
         using dispatch_fn = return_type(*)(
@@ -840,9 +846,8 @@ NS_INTERNAL
                 Variant&& _var
             ) -> return_type
             {
-                return _v(
-                    std::integral_constant<std::size_t, Is>{},
-                    std::get<Is>(std::forward<Variant>(_var)));
+                return _v(std::integral_constant<std::size_t, Is>{},
+                          std::get<Is>(std::forward<Variant>(_var)));
             }...
         };
 
@@ -883,9 +888,9 @@ variant_visit_with_index(
 )
 {
     return internal::variant_visit_with_index_impl(
-        std::forward<Visitor>(_visitor),
-        std::forward<Variant>(_variant),
-        re_std::make_index_sequence<
+               std::forward<Visitor>(_visitor),
+               std::forward<Variant>(_variant),
+               re_std::make_index_sequence<
             std::variant_size<
                 typename std::remove_reference<Variant>::type>::value>{});
 }

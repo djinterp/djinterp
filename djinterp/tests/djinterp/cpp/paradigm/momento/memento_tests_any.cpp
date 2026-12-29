@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_any.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -31,15 +31,19 @@ tests_any_memento_construct_holds
   - has_value is true after construction
   - holds<T> is true for the stored type and false for another
 */
-bool tests_any_memento_construct_holds()
+bool
+tests_any_memento_construct_holds()
 {
     DAnyMemento m(int(42));
 
     bool ok = true;
 
-    ok = ok && (m.has_value());
-    ok = ok && (m.holds<int>());
-    ok = ok && (!m.holds<double>());
+    ok = ( (ok) &&
+           (m.has_value()) );
+    ok = ( (ok) &&
+           (m.holds<int>()) );
+    ok = ( (ok) &&
+           (!m.holds<double>()) );
 
     return ok;
 }
@@ -52,7 +56,8 @@ tests_any_memento_get_sbo
   - a bool snapshot reads back by value
   - a floating-point snapshot reads back by value
 */
-bool tests_any_memento_get_sbo()
+bool
+tests_any_memento_get_sbo()
 {
     DAnyMemento mi(int(-7));
     DAnyMemento mb(true);
@@ -60,9 +65,12 @@ bool tests_any_memento_get_sbo()
 
     bool ok = true;
 
-    ok = ok && (mi.get<int>() == -7);
-    ok = ok && (mb.get<bool>() == true);
-    ok = ok && (md.get<double>() == 3.5);
+    ok = ( (ok) &&
+           (mi.get<int>() == -7) );
+    ok = ( (ok) &&
+           (mb.get<bool>() == true) );
+    ok = ( (ok) &&
+           (md.get<double>() == 3.5) );
 
     return ok;
 }
@@ -73,7 +81,8 @@ tests_any_memento_get_heap
   Tests the following:
   - a std::string snapshot reads back by const reference with the right value
 */
-bool tests_any_memento_get_heap()
+bool
+tests_any_memento_get_heap()
 {
     DAnyMemento m(std::string("hello"));
 
@@ -88,7 +97,8 @@ tests_any_memento_get_mutable
   Tests the following:
   - the stored snapshot can be mutated in place through the mutable get
 */
-bool tests_any_memento_get_mutable()
+bool
+tests_any_memento_get_mutable()
 {
     DAnyMemento m(std::string("ab"));
 
@@ -104,7 +114,8 @@ tests_any_memento_type
   - two mementos holding the same type share a type id
   - two mementos holding different types have different type ids
 */
-bool tests_any_memento_type()
+bool
+tests_any_memento_type()
 {
     DAnyMemento a(int(1));
     DAnyMemento b(int(2));
@@ -112,8 +123,10 @@ bool tests_any_memento_type()
 
     bool ok = true;
 
-    ok = ok && (a.type() == b.type());
-    ok = ok && (a.type() != c.type());
+    ok = ( (ok) &&
+           (a.type() == b.type()) );
+    ok = ( (ok) &&
+           (a.type() != c.type()) );
 
     return ok;
 }
@@ -124,7 +137,8 @@ tests_any_memento_reset
   Tests the following:
   - has_value is false after reset
 */
-bool tests_any_memento_reset()
+bool
+tests_any_memento_reset()
 {
     DAnyMemento m(int(5));
     m.reset();
@@ -138,9 +152,11 @@ tests_any_memento_metadata
   Tests the following:
   - a memento constructed with metadata carries the sequence through
 */
-bool tests_any_memento_metadata()
+bool
+tests_any_memento_metadata()
 {
-    DAnyMemento m(int(9), DMementoMetadata(6));
+    DAnyMemento m(int(9),
+                  DMementoMetadata(6));
 
     return (m.metadata().m_sequence == 6);
 }
@@ -152,7 +168,8 @@ tests_any_caretaker_push_pop
   - push grows the history
   - pop returns and removes the newest memento
 */
-bool tests_any_caretaker_push_pop()
+bool
+tests_any_caretaker_push_pop()
 {
     DAnyMementoCaretaker<> ct;
 
@@ -162,8 +179,11 @@ bool tests_any_caretaker_push_pop()
     bool ok = (ct.size() == 2);
 
     DAnyMemento m = ct.pop();
-    ok = ok && (m.holds<int>() && m.get<int>() == 2);
-    ok = ok && (ct.size() == 1);
+    ok = ( (ok) &&
+           ( (m.holds<int>()) &&
+             (m.get<int>() == 2) ) );
+    ok = ( (ok) &&
+           (ct.size() == 1) );
 
     return ok;
 }
@@ -174,7 +194,8 @@ tests_any_caretaker_peek
   Tests the following:
   - peek returns the newest memento without removing it
 */
-bool tests_any_caretaker_peek()
+bool
+tests_any_caretaker_peek()
 {
     DAnyMementoCaretaker<> ct;
     ct.push(DAnyMemento(int(1)));
@@ -182,9 +203,12 @@ bool tests_any_caretaker_peek()
 
     bool ok = true;
 
-    ok = ok && (ct.peek().holds<std::string>());
-    ok = ok && (ct.peek().get<std::string>() == "top");
-    ok = ok && (ct.size() == 2);
+    ok = ( (ok) &&
+           (ct.peek().holds<std::string>()) );
+    ok = ( (ok) &&
+           (ct.peek().get<std::string>() == "top") );
+    ok = ( (ok) &&
+           (ct.size() == 2) );
 
     return ok;
 }
@@ -195,7 +219,8 @@ tests_any_caretaker_heterogeneous
   Tests the following:
   - mementos of different stored types coexist and read back correctly
 */
-bool tests_any_caretaker_heterogeneous()
+bool
+tests_any_caretaker_heterogeneous()
 {
     DAnyMementoCaretaker<> ct;
     ct.push(DAnyMemento(int(1)));
@@ -206,23 +231,30 @@ bool tests_any_caretaker_heterogeneous()
     int  idx = 0;
     bool ok  = true;
     ct.for_each([&](const DAnyMemento& _m)
-    {
-        if (idx == 0)
-        {
-            ok = ok && (_m.holds<int>() && _m.get<int>() == 1);
-        }
-        else if (idx == 1)
-        {
-            ok = ok &&
-                 (_m.holds<std::string>() && _m.get<std::string>() == "two");
-        }
-        else if (idx == 2)
-        {
-            ok = ok && (_m.holds<double>() && _m.get<double>() == 3.0);
-        }
-        ++idx;
-    });
-    ok = ok && (idx == 3);
+                {
+                    if (idx == 0)
+                    {
+                        ok = ( (ok) &&
+                               ( (_m.holds<int>()) &&
+                                 (_m.get<int>() == 1) ) );
+                    }
+                    else if (idx == 1)
+                    {
+                        ok = ( (ok) &&
+                               ( (_m.holds<std::string>()) &&
+                                 (_m.get<std::string>() == "two") ) );
+                    }
+                    else if (idx == 2)
+                    {
+                        ok = ( (ok) &&
+                               ( (_m.holds<double>()) &&
+                                 (_m.get<double>() == 3.0) ) );
+                    }
+
+                    ++idx;
+                });
+    ok = ( (ok) &&
+           (idx == 3) );
 
     return ok;
 }
@@ -233,7 +265,8 @@ tests_any_caretaker_for_each
   Tests the following:
   - the callback visits every stored memento
 */
-bool tests_any_caretaker_for_each()
+bool
+tests_any_caretaker_for_each()
 {
     DAnyMementoCaretaker<> ct;
     ct.push(DAnyMemento(int(1)));
@@ -241,7 +274,10 @@ bool tests_any_caretaker_for_each()
     ct.push(DAnyMemento(int(3)));
 
     int count = 0;
-    ct.for_each([&](const DAnyMemento&) { ++count; });
+    ct.for_each([&](const DAnyMemento&)
+                {
+                    ++count;
+                });
 
     return (count == 3);
 }
@@ -253,7 +289,8 @@ tests_any_caretaker_empty_clear
   - a fresh caretaker is empty
   - clear empties a populated caretaker
 */
-bool tests_any_caretaker_empty_clear()
+bool
+tests_any_caretaker_empty_clear()
 {
     DAnyMementoCaretaker<> ct;
 
@@ -261,10 +298,13 @@ bool tests_any_caretaker_empty_clear()
 
     ct.push(DAnyMemento(int(1)));
     ct.push(DAnyMemento(int(2)));
-    ok = ok && (!ct.empty());
+    ok = ( (ok) &&
+           (!ct.empty()) );
 
     ct.clear();
-    ok = ok && (ct.empty() && ct.size() == 0);
+    ok = ( (ok) &&
+           ( (ct.empty()) &&
+             (ct.size() == 0) ) );
 
     return ok;
 }
@@ -276,7 +316,8 @@ tests_any_caretaker_try_pop
   - try_pop yields the newest memento when non-empty
   - try_pop yields nullopt when empty (C++17+)
 */
-bool tests_any_caretaker_try_pop()
+bool
+tests_any_caretaker_try_pop()
 {
 #if D_MEMENTO_HAS_OPTIONAL
     DAnyMementoCaretaker<> ct;
@@ -284,10 +325,13 @@ bool tests_any_caretaker_try_pop()
 
     std::optional<DAnyMemento> got = ct.try_pop();
 
-    bool ok = (got.has_value() && got->holds<int>() && got->get<int>() == 8);
+    bool ok = ( (got.has_value())    &&
+                (got->holds<int>())  &&
+                (got->get<int>() == 8) );
 
     std::optional<DAnyMemento> none = ct.try_pop();
-    ok = ok && (!none.has_value());
+    ok = ( (ok) &&
+           (!none.has_value()) );
 
     return ok;
 #else

@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_acyclic.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -62,7 +62,8 @@ namespace
             : m_seen(0)
         {}
 
-        D_ACYCLIC_VISITABLE(late_element, void)
+        D_ACYCLIC_VISITABLE(late_element,
+                            void)
     };
 
     // late_visitor
@@ -84,6 +85,8 @@ namespace
         {
             ++m_lates;
             ++_e.m_seen;
+
+            return;
         }
     };
 }
@@ -100,7 +103,8 @@ tests_acyclic_visitor_is_polymorphic
   - it is NOT abstract: it names no element type and declares no visit(), so a
     visitor that handles nothing is a legitimate, constructible thing
 */
-bool tests_acyclic_visitor_is_polymorphic()
+bool
+tests_acyclic_visitor_is_polymorphic()
 {
     static_assert(std::is_polymorphic<DAcyclicVisitor>::value,
                   "dynamic_cast requires a polymorphic source");
@@ -125,7 +129,8 @@ tests_visitor_of_is_abstract
   - DVisitorOf<E> is NOT related to DAcyclicVisitor: the interfaces are mixed in
     independently, which is what lets a visitor pick an arbitrary subset
 */
-bool tests_visitor_of_is_abstract()
+bool
+tests_visitor_of_is_abstract()
 {
     static_assert(std::is_abstract<DVisitorOf<acyclic_circle> >::value,
                   "visit() is pure virtual");
@@ -151,7 +156,8 @@ tests_visitor_of_return_type_typedef
     the interface's identity - which is why D_ACYCLIC_VISITABLE must name it
     when it casts
 */
-bool tests_visitor_of_return_type_typedef()
+bool
+tests_visitor_of_return_type_typedef()
 {
     static_assert(std::is_same<DVisitorOf<scored_node, int>::return_type,
                                int>::value,
@@ -177,7 +183,8 @@ tests_visitor_of_default_return_type_is_void
   - DVisitorOf<E> is DVisitorOf<E, void>
   - a void-returning element's visitor derives from exactly that type
 */
-bool tests_visitor_of_default_return_type_is_void()
+bool
+tests_visitor_of_default_return_type_is_void()
 {
     static_assert(std::is_same<DVisitorOf<acyclic_circle>,
                                DVisitorOf<acyclic_circle, void> >::value,
@@ -205,7 +212,8 @@ tests_acyclic_visitable_default_is_void
   - the class takes exactly one template argument now, so the explicit spelling
     a caller would reach for is the one that works
 */
-bool tests_acyclic_visitable_default_is_void()
+bool
+tests_acyclic_visitable_default_is_void()
 {
     static_assert(std::is_same<DAcyclicVisitable<>,
                                DAcyclicVisitable<void> >::value,
@@ -234,7 +242,8 @@ tests_acyclic_visitable_return_type_typedef
   - it agrees with the DVisitorOf<E, R> the element's macro will dispatch
     through
 */
-bool tests_acyclic_visitable_return_type_typedef()
+bool
+tests_acyclic_visitable_return_type_typedef()
 {
     static_assert(std::is_same<DAcyclicVisitable<>::return_type, void>::value,
                   "the default return type is void");
@@ -257,7 +266,8 @@ tests_acyclic_visitable_is_abstract
   - DAcyclicVisitable<R> is abstract
   - a concrete element expanding D_ACYCLIC_VISITABLE is not
 */
-bool tests_acyclic_visitable_is_abstract()
+bool
+tests_acyclic_visitable_is_abstract()
 {
     static_assert(std::is_abstract<DAcyclicVisitable<> >::value,
                   "accept() is pure virtual");
@@ -283,7 +293,8 @@ tests_d_acyclic_visitable_dispatches_to_the_matching_interface
     the original object
   - dispatch works through the element root, where the static type says nothing
 */
-bool tests_d_acyclic_visitable_dispatches_to_the_matching_interface()
+bool
+tests_d_acyclic_visitable_dispatches_to_the_matching_interface()
 {
     acyclic_circle c;
     acyclic_rect   r;
@@ -295,12 +306,16 @@ bool tests_d_acyclic_visitable_dispatches_to_the_matching_interface()
 
     bool ok = true;
 
-    ok = ok && (v.m_circles == 1);
-    ok = ok && (v.m_rects   == 1);
+    ok = ( (ok) &&
+           (v.m_circles == 1) );
+    ok = ( (ok) &&
+           (v.m_rects   == 1) );
 
     // the element itself was mutated - so visit() got *this, not a copy
-    ok = ok && (c.m_seen == 1);
-    ok = ok && (r.m_seen == 1);
+    ok = ( (ok) &&
+           (c.m_seen == 1) );
+    ok = ( (ok) &&
+           (r.m_seen == 1) );
 
     // and through the element root, whose static type carries no element
     // identity
@@ -308,9 +323,12 @@ bool tests_d_acyclic_visitable_dispatches_to_the_matching_interface()
 
     elem->accept(v);
 
-    ok = ok && (v.m_circles == 2);
-    ok = ok && (c.m_seen    == 2);
-    ok = ok && (v.m_rects   == 1);    // still: the rect overload did not fire
+    ok = ( (ok) &&
+           (v.m_circles == 2) );
+    ok = ( (ok) &&
+           (c.m_seen    == 2) );
+    ok = ( (ok) &&
+           (v.m_rects   == 1) );  // still: the rect overload did not fire
 
     return ok;
 }
@@ -335,7 +353,8 @@ tests_d_acyclic_visitable_ignores_unhandled
   - and the visitor still dispatches correctly afterwards for what it does
     handle
 */
-bool tests_d_acyclic_visitable_ignores_unhandled()
+bool
+tests_d_acyclic_visitable_ignores_unhandled()
 {
     acyclic_circle c;
     acyclic_tri    t;      // round_visitor has never heard of this type
@@ -347,22 +366,29 @@ bool tests_d_acyclic_visitable_ignores_unhandled()
 
     bool ok = true;
 
-    ok = ok && (t.m_seen    == 0);   // nothing ran on the element
-    ok = ok && (v.m_circles == 0);   // and no OTHER overload fired by mistake
-    ok = ok && (v.m_rects   == 0);
+    ok = ( (ok) &&
+           (t.m_seen    == 0) );  // nothing ran on the element
+    ok = ( (ok) &&
+           (v.m_circles == 0) );  // and no OTHER overload fired by mistake
+    ok = ( (ok) &&
+           (v.m_rects   == 0) );
 
     // the visitor is undamaged and still works for what it handles
     c.accept(v);
 
-    ok = ok && (v.m_circles == 1);
-    ok = ok && (c.m_seen    == 1);
+    ok = ( (ok) &&
+           (v.m_circles == 1) );
+    ok = ( (ok) &&
+           (c.m_seen    == 1) );
 
     // and skipping is repeatable, not a one-off
     t.accept(v);
     t.accept(v);
 
-    ok = ok && (t.m_seen    == 0);
-    ok = ok && (v.m_circles == 1);   // still untouched by the triangles
+    ok = ( (ok) &&
+           (t.m_seen    == 0) );
+    ok = ( (ok) &&
+           (v.m_circles == 1) );  // still untouched by the triangles
 
     return ok;
 }
@@ -377,7 +403,8 @@ tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor
   - every element accepts it without throwing
   - no element is touched
 */
-bool tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor()
+bool
+tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor()
 {
     blind_visitor v;
 
@@ -391,9 +418,12 @@ bool tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor()
 
     bool ok = true;
 
-    ok = ok && (c.m_seen == 0);
-    ok = ok && (r.m_seen == 0);
-    ok = ok && (t.m_seen == 0);
+    ok = ( (ok) &&
+           (c.m_seen == 0) );
+    ok = ( (ok) &&
+           (r.m_seen == 0) );
+    ok = ( (ok) &&
+           (t.m_seen == 0) );
 
     return ok;
 }
@@ -411,7 +441,8 @@ tests_d_acyclic_visitable_returns_default_when_unhandled
     distinctive value, so the default is unmistakably a default and not a
     coincidence
 */
-bool tests_d_acyclic_visitable_returns_default_when_unhandled()
+bool
+tests_d_acyclic_visitable_returns_default_when_unhandled()
 {
     scored_node n;
 
@@ -419,13 +450,16 @@ bool tests_d_acyclic_visitable_returns_default_when_unhandled()
 
     bool ok = true;
 
-    ok = ok && (n.accept(blind) == 0);      // value-initialized int
+    ok = ( (ok) &&
+           (n.accept(blind) == 0) );  // value-initialized int
 
     // and the handled case returns something that could not be mistaken for it
     scorer s;
 
-    ok = ok && (n.accept(s) == 42);
-    ok = ok && (n.accept(s) != n.accept(blind));
+    ok = ( (ok) &&
+           (n.accept(s) == 42) );
+    ok = ( (ok) &&
+           (n.accept(s) != n.accept(blind)) );
 
     return ok;
 }
@@ -438,7 +472,8 @@ tests_d_acyclic_visitable_non_void_return
   - accept()'s static return type is the element's R, not something decayed or
     defaulted
 */
-bool tests_d_acyclic_visitable_non_void_return()
+bool
+tests_d_acyclic_visitable_non_void_return()
 {
     scored_node n;
     scorer      s;
@@ -453,8 +488,10 @@ bool tests_d_acyclic_visitable_non_void_return()
 
     bool ok = true;
 
-    ok = ok && (via_accept == 42);
-    ok = ok && (via_accept == via_visit);
+    ok = ( (ok) &&
+           (via_accept == 42) );
+    ok = ( (ok) &&
+           (via_accept == via_visit) );
 
     return ok;
 }
@@ -478,7 +515,8 @@ tests_acyclic_visitor_is_decoupled_from_the_element_set
     turn
   - so the coupling really does run in neither direction
 */
-bool tests_acyclic_visitor_is_decoupled_from_the_element_set()
+bool
+tests_acyclic_visitor_is_decoupled_from_the_element_set()
 {
     // the root names no element type: that is the whole trick
     static_assert(!std::is_base_of<DVisitorOf<acyclic_circle>,
@@ -496,29 +534,38 @@ bool tests_acyclic_visitor_is_decoupled_from_the_element_set()
 
     late.accept(old_visitor);
 
-    ok = ok && (late.m_seen           == 0);
-    ok = ok && (old_visitor.m_circles == 0);
-    ok = ok && (old_visitor.m_rects   == 0);
+    ok = ( (ok) &&
+           (late.m_seen           == 0) );
+    ok = ( (ok) &&
+           (old_visitor.m_circles == 0) );
+    ok = ( (ok) &&
+           (old_visitor.m_rects   == 0) );
 
     // a NEW visitor handles the new element...
     late_visitor new_visitor;
 
     late.accept(new_visitor);
 
-    ok = ok && (new_visitor.m_lates == 1);
-    ok = ok && (late.m_seen         == 1);
+    ok = ( (ok) &&
+           (new_visitor.m_lates == 1) );
+    ok = ( (ok) &&
+           (late.m_seen         == 1) );
 
     // ...and ignores the old ones, without either side having been modified
     old_elem.accept(new_visitor);
 
-    ok = ok && (old_elem.m_seen     == 0);
-    ok = ok && (new_visitor.m_lates == 1);
+    ok = ( (ok) &&
+           (old_elem.m_seen     == 0) );
+    ok = ( (ok) &&
+           (new_visitor.m_lates == 1) );
 
     // the old pairing still works, untouched by any of this
     old_elem.accept(old_visitor);
 
-    ok = ok && (old_elem.m_seen       == 1);
-    ok = ok && (old_visitor.m_circles == 1);
+    ok = ( (ok) &&
+           (old_elem.m_seen       == 1) );
+    ok = ( (ok) &&
+           (old_visitor.m_circles == 1) );
 
     return ok;
 }
@@ -536,7 +583,8 @@ tests_acyclic_visitor_accumulates_across_a_traversal
     of the traversal - so the skipped ones were skipped, not miscounted as
     something
 */
-bool tests_acyclic_visitor_accumulates_across_a_traversal()
+bool
+tests_acyclic_visitor_accumulates_across_a_traversal()
 {
     acyclic_circle c1;
     acyclic_circle c2;
@@ -561,16 +609,21 @@ bool tests_acyclic_visitor_accumulates_across_a_traversal()
 
     bool ok = true;
 
-    ok = ok && (v.m_circles == 2);
-    ok = ok && (v.m_rects   == 1);
+    ok = ( (ok) &&
+           (v.m_circles == 2) );
+    ok = ( (ok) &&
+           (v.m_rects   == 1) );
 
     // the unhandled ones contributed nothing at all
-    ok = ok && (t1.m_seen == 0);
-    ok = ok && (t2.m_seen == 0);
+    ok = ( (ok) &&
+           (t1.m_seen == 0) );
+    ok = ( (ok) &&
+           (t2.m_seen == 0) );
 
     // and the tallies sum to the HANDLED count (3), not the traversal length
     // (5)
-    ok = ok && ((v.m_circles + v.m_rects) == 3);
+    ok = ( (ok) &&
+           ((v.m_circles + v.m_rects) == 3) );
 
     return ok;
 }

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_customization.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test] : publisher_tests_customization.cpp
 //   The customization points (section 6) and the concrete bus (section 7).
@@ -52,8 +52,10 @@ namespace
     int g_fn_total = 0;
 
     void
-    fn_handler(const std::string& /*_topic*/,
-               const int&         _payload)
+    fn_handler(
+        const std::string& /*_topic*/,
+        const int&         _payload
+    )
     {
         g_fn_total += _payload;
 
@@ -70,15 +72,22 @@ namespace
     {
         int* m_total;
 
-        explicit accumulate(int* _total = nullptr)
+        explicit
+        accumulate(
+            int* _total = nullptr
+        )
             : m_total(_total)
         {}
 
-        void
-        operator()(const std::string& /*_topic*/,
-                   const int&         _payload) const
+        void operator()(
+            const std::string& /*_topic*/,
+            const int&         _payload
+        ) const
         {
-            if (m_total != nullptr) { *m_total += _payload; }
+            if (m_total != nullptr)
+            {
+                *m_total += _payload;
+            }
 
             return;
         }
@@ -92,15 +101,22 @@ namespace
     {
         int* m_total;
 
-        explicit int_accumulate(int* _total = nullptr)
+        explicit
+        int_accumulate(
+            int* _total = nullptr
+        )
             : m_total(_total)
         {}
 
-        void
-        operator()(const int& /*_topic*/,
-                   const int& _payload) const
+        void operator()(
+            const int& /*_topic*/,
+            const int& _payload
+        ) const
         {
-            if (m_total != nullptr) { *m_total += _payload; }
+            if (m_total != nullptr)
+            {
+                *m_total += _payload;
+            }
 
             return;
         }
@@ -122,11 +138,13 @@ namespace
         {}
 
         D_NODISCARD
-        bool
-        should_publish(const std::string& /*_topic*/,
-                       const int&         _payload)
+        bool should_publish(
+            const std::string& /*_topic*/,
+            const int&         _payload
+        )
         {
-            return (m_open && _payload > 0);
+            return ( (m_open) &&
+                     (_payload > 0) );
         }
     };
 
@@ -142,7 +160,8 @@ namespace
             const int&         _payload
         )
         {
-            _handler(_topic, 2 * _payload);
+            _handler(_topic,
+                     2 * _payload);
 
             return;
         }
@@ -161,9 +180,10 @@ namespace
             : m_published(0)
         {}
 
-        DPubSubStatus
-        do_publish(const std::string& /*_topic*/,
-                   const int&         /*_payload*/)
+        DPubSubStatus do_publish(
+            const std::string& /*_topic*/,
+            const int&         /*_payload*/
+        )
         {
             ++m_published;
 
@@ -181,22 +201,30 @@ tests_bus_default_hooks
     topic and payload, unmodified
   - the default do_publish reports Ok when at least one subscriber received it
 */
-bool tests_bus_default_hooks()
+bool
+tests_bus_default_hooks()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription s = b.subscribe("t", recorder(&log));
+    DSubscription s = b.subscribe("t",
+                                  recorder(&log));
 
-    DPubSubStatus st = b.publish("t", 11);
+    DPubSubStatus st = b.publish("t",
+                                 11);
 
     bool ok = true;
 
-    ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (st != DPubSubStatusRejected);            // nothing vetoed
-    ok = ok && (log.size() == 1);
+    ok = ( (ok) &&
+           (st == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           (st != DPubSubStatusRejected) );  // nothing vetoed
+    ok = ( (ok) &&
+           (log.size() == 1) );
     // delivered verbatim
-    ok = ok && (log[0].m_topic == "t" && log[0].m_payload == 11);
+    ok = ( (ok) &&
+           ( (log[0].m_topic == "t") &&
+             (log[0].m_payload == 11) ) );
 
     return ok;
 }
@@ -210,17 +238,17 @@ tests_bus_typedefs
   - token_type, subscription_type, message_type and status_type name the shared
     module types
 */
-bool tests_bus_typedefs()
+bool
+tests_bus_typedefs()
 {
     static_assert(std::is_same<string_bus::topic_type, std::string>::value,
                   "topic_type");
     static_assert(std::is_same<string_bus::payload_type, int>::value,
                   "payload_type");
-    static_assert(
-        std::is_same<
+    static_assert(std::is_same<
             string_bus::handler_type,
             std::function<void(const std::string&, const int&)>>::value,
-        "handler defaults to std::function");
+                  "handler defaults to std::function");
     static_assert(
         std::is_same<string_bus::token_type, DSubscriptionToken>::value,
         "token_type");
@@ -244,22 +272,29 @@ tests_bus_fn_ptr_handler
   - a free function can be registered and is invoked on publish
   - multiple registrations of it each receive the payload
 */
-bool tests_bus_fn_ptr_handler()
+bool
+tests_bus_fn_ptr_handler()
 {
     fn_ptr_bus b;
 
-    DSubscription s1 = b.subscribe("t", &fn_handler);
-    DSubscription s2 = b.subscribe("t", &fn_handler);
+    DSubscription s1 = b.subscribe("t",
+                                   &fn_handler);
+    DSubscription s2 = b.subscribe("t",
+                                   &fn_handler);
 
     g_fn_total = 0;
 
-    DPubSubStatus st = b.publish("t", 5);
+    DPubSubStatus st = b.publish("t",
+                                 5);
 
     bool ok = true;
 
-    ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (b.subscriber_count("t") == 2);
-    ok = ok && (g_fn_total == 10);         // both registrations fired
+    ok = ( (ok) &&
+           (st == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 2) );
+    ok = ( (ok) &&
+           (g_fn_total == 10) );  // both registrations fired
 
     return ok;
 }
@@ -271,22 +306,27 @@ tests_bus_functor_handler
   - the functor is stored and invoked directly (no std::function in the way)
   - revoking the subscription stops delivery to it
 */
-bool tests_bus_functor_handler()
+bool
+tests_bus_functor_handler()
 {
     functor_bus b;
 
     int total = 0;
 
-    DSubscription s = b.subscribe("t", accumulate(&total));
+    DSubscription s = b.subscribe("t",
+                                  accumulate(&total));
 
-    b.publish("t", 7);
+    b.publish("t",
+              7);
 
     bool ok = (total == 7);
 
     s.unsubscribe();
-    b.publish("t", 7);
+    b.publish("t",
+              7);
 
-    ok = ok && (total == 7);               // no further delivery
+    ok = ( (ok) &&
+           (total == 7) );  // no further delivery
 
     return ok;
 }
@@ -298,23 +338,32 @@ tests_bus_nonstring_topic
   - an int-keyed bus routes by topic equality
   - a publish to a different topic value does not reach the subscriber
 */
-bool tests_bus_nonstring_topic()
+bool
+tests_bus_nonstring_topic()
 {
     int_topic_bus b;
 
     int total = 0;
 
-    DSubscription s = b.subscribe(7, int_accumulate(&total));
+    DSubscription s = b.subscribe(7,
+                                  int_accumulate(&total));
 
-    DPubSubStatus hit  = b.publish(7, 5);
-    DPubSubStatus miss = b.publish(8, 5);   // a different topic value
+    DPubSubStatus hit  = b.publish(7,
+                                   5);
+    DPubSubStatus miss = b.publish(8,
+                                   5);  // a different topic value
 
     bool ok = true;
 
-    ok = ok && (hit == DPubSubStatusOk);
-    ok = ok && (miss == DPubSubStatusNoSubscribers);
-    ok = ok && (total == 5);                // only the matching topic delivered
-    ok = ok && (b.has_subscribers(7) && !b.has_subscribers(8));
+    ok = ( (ok) &&
+           (hit == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           (miss == DPubSubStatusNoSubscribers) );
+    ok = ( (ok) &&
+           (total == 5) );  // only the matching topic delivered
+    ok = ( (ok) &&
+           ( (b.has_subscribers(7)) &&
+             (!b.has_subscribers(8)) ) );
 
     return ok;
 }
@@ -326,22 +375,30 @@ tests_hook_should_publish_veto
   - an allowed payload is delivered and reports Ok
   - a vetoed payload reports Rejected and reaches no handler
 */
-bool tests_hook_should_publish_veto()
+bool
+tests_hook_should_publish_veto()
 {
     veto_broker           vb;
     std::vector<delivery> log;
 
-    DSubscription s = vb.subscribe("t", recorder(&log));
+    DSubscription s = vb.subscribe("t",
+                                   recorder(&log));
 
-    DPubSubStatus allowed = vb.publish("t", 5);
-    DPubSubStatus vetoed  = vb.publish("t", -1);   // non-positive -> vetoed
+    DPubSubStatus allowed = vb.publish("t",
+                                       5);
+    DPubSubStatus vetoed  = vb.publish("t",
+                                       -1);  // non-positive -> vetoed
 
     bool ok = true;
 
-    ok = ok && (allowed == DPubSubStatusOk);
-    ok = ok && (vetoed == DPubSubStatusRejected);
+    ok = ( (ok) &&
+           (allowed == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           (vetoed == DPubSubStatusRejected) );
     // only the allowed one
-    ok = ok && (log.size() == 1 && log[0].m_payload == 5);
+    ok = ( (ok) &&
+           ( (log.size() == 1) &&
+             (log[0].m_payload == 5) ) );
 
     return ok;
 }
@@ -354,28 +411,39 @@ tests_hook_should_publish_state
   - re-opening it restores delivery
   - the subscriber itself is untouched throughout
 */
-bool tests_hook_should_publish_state()
+bool
+tests_hook_should_publish_state()
 {
     veto_broker           vb;
     std::vector<delivery> log;
 
-    DSubscription s = vb.subscribe("t", recorder(&log));
+    DSubscription s = vb.subscribe("t",
+                                   recorder(&log));
 
     vb.m_open = false;
-    DPubSubStatus closed = vb.publish("t", 5);
+    DPubSubStatus closed = vb.publish("t",
+                                      5);
 
     bool ok = true;
 
-    ok = ok && (closed == DPubSubStatusRejected);
-    ok = ok && (log.empty());
-    ok = ok && (s.active());               // the registration is unaffected
-    ok = ok && (vb.subscriber_count("t") == 1);
+    ok = ( (ok) &&
+           (closed == DPubSubStatusRejected) );
+    ok = ( (ok) &&
+           (log.empty()) );
+    ok = ( (ok) &&
+           (s.active()) );  // the registration is unaffected
+    ok = ( (ok) &&
+           (vb.subscriber_count("t") == 1) );
 
     vb.m_open = true;
-    DPubSubStatus reopened = vb.publish("t", 5);
+    DPubSubStatus reopened = vb.publish("t",
+                                        5);
 
-    ok = ok && (reopened == DPubSubStatusOk);
-    ok = ok && (log.size() == 1 && log[0].m_payload == 5);
+    ok = ( (ok) &&
+           (reopened == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           ( (log.size() == 1) &&
+             (log[0].m_payload == 5) ) );
 
     return ok;
 }
@@ -389,24 +457,33 @@ tests_hook_do_deliver_override
   - routing is otherwise unchanged: every live subscriber is still visited and
     the status is still Ok
 */
-bool tests_hook_do_deliver_override()
+bool
+tests_hook_do_deliver_override()
 {
     doubling_broker       db;
     std::vector<delivery> first;
     std::vector<delivery> second;
 
-    DSubscription s1 = db.subscribe("t", recorder(&first));
-    DSubscription s2 = db.subscribe("t", recorder(&second));
+    DSubscription s1 = db.subscribe("t",
+                                    recorder(&first));
+    DSubscription s2 = db.subscribe("t",
+                                    recorder(&second));
 
-    DPubSubStatus st = db.publish("t", 5);
+    DPubSubStatus st = db.publish("t",
+                                  5);
 
     bool ok = true;
 
-    ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (first.size() == 1 && first[0].m_payload == 10);    // doubled
-    ok = ok &&
-         (second.size() == 1 && second[0].m_payload == 10); // every subscriber
-    ok = ok && (first[0].m_topic == "t"); // topic passes through
+    ok = ( (ok) &&
+           (st == DPubSubStatusOk) );
+    ok = ( (ok) &&
+           ( (first.size() == 1) &&
+             (first[0].m_payload == 10) ) );  // doubled
+    ok = ( (ok) &&
+           ( (second.size() == 1) &&
+             (second[0].m_payload == 10) ) );  // every subscriber
+    ok = ( (ok) &&
+           (first[0].m_topic == "t") );  // topic passes through
 
     return ok;
 }
@@ -421,29 +498,39 @@ tests_hook_do_publish_override
   - no subscriber is invoked, since the registry is never consulted
   - the message and call-operator overloads route through the same override
 */
-bool tests_hook_do_publish_override()
+bool
+tests_hook_do_publish_override()
 {
     counting_broker       cb;
     std::vector<delivery> log;
 
-    DSubscription s = cb.subscribe("t", recorder(&log));
+    DSubscription s = cb.subscribe("t",
+                                   recorder(&log));
 
-    DPubSubStatus st = cb.publish("t", 5);
+    DPubSubStatus st = cb.publish("t",
+                                  5);
 
     bool ok = true;
 
-    ok = ok && (cb.m_published == 1);
+    ok = ( (ok) &&
+           (cb.m_published == 1) );
     ok = ok &&
          (st == DPubSubStatusTopicNotFound); // the default never returns this
-    ok = ok && (log.empty());                // delivery bypassed entirely
+    ok = ( (ok) &&
+           (log.empty()) );                  // delivery bypassed entirely
 
     // the other publication faces funnel through do_publish too
-    cb.publish(DPubsubMessage<std::string, int>("t", 1));
-    cb("t", 1);
+    cb.publish(DPubsubMessage<std::string, int>("t",
+                                                1));
+    cb("t",
+       1);
 
-    ok = ok && (cb.m_published == 3);
-    ok = ok && (log.empty());
-    ok = ok && (cb.subscriber_count("t") == 1); // the registration still exists
+    ok = ( (ok) &&
+           (cb.m_published == 3) );
+    ok = ( (ok) &&
+           (log.empty()) );
+    ok = ( (ok) &&
+           (cb.subscriber_count("t") == 1) );  // the registration still exists
 
     return ok;
 }

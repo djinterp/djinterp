@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -31,22 +31,29 @@ tests_memento_source_concept
   - satisfied by a merely copy-constructible type (plain_state)
   - not satisfied by a non-copyable type lacking the protocol
 */
-bool tests_memento_source_concept()
+bool
+tests_memento_source_concept()
 {
 #if D_MEMENTO_HAS_CONCEPTS
     struct noncopy_noproto
     {
         noncopy_noproto() = default;
-        noncopy_noproto(const noncopy_noproto&) = delete;
+
+        noncopy_noproto(
+            const noncopy_noproto& _other
+        ) = delete;
     };
 
-    static_assert( memento_source<sr_state>,       "protocol source");
-    static_assert( memento_source<plain_state>,    "copyable source");
-    static_assert(!memento_source<noncopy_noproto>,"neither");
+    static_assert(memento_source<sr_state>,
+                  "protocol source");
+    static_assert(memento_source<plain_state>,
+                  "copyable source");
+    static_assert(!memento_source<noncopy_noproto>,
+                  "neither");
 
-    return ( memento_source<sr_state>     &&
-             memento_source<plain_state>  &&
-            !memento_source<noncopy_noproto> );
+    return ( (memento_source<sr_state>)     &&
+             (memento_source<plain_state>)  &&
+             (!memento_source<noncopy_noproto>) );
 #else
     return true;
 #endif
@@ -59,13 +66,17 @@ tests_memento_target_concept
   - satisfied by a copy-assignable type (int)
   - satisfied by a save_state/restore_state type (sr_state)
 */
-bool tests_memento_target_concept()
+bool
+tests_memento_target_concept()
 {
 #if D_MEMENTO_HAS_CONCEPTS
-    static_assert(memento_target<int>,      "assignable target");
-    static_assert(memento_target<sr_state>, "restorable target");
+    static_assert(memento_target<int>,
+                  "assignable target");
+    static_assert(memento_target<sr_state>,
+                  "restorable target");
 
-    return (memento_target<int> && memento_target<sr_state>);
+    return ( memento_target<int> &&
+             memento_target<sr_state> );
 #else
     return true;
 #endif
@@ -78,11 +89,14 @@ tests_snapshot_strategy_concept
   - satisfied by DDeepCopySnapshot for a copyable state
   - satisfied by DCloneSnapshot for a clonable state
 */
-bool tests_snapshot_strategy_concept()
+bool
+tests_snapshot_strategy_concept()
 {
 #if D_MEMENTO_HAS_CONCEPTS
-    static_assert(snapshot_strategy<DDeepCopySnapshot, int>, "deep-copy");
-    static_assert(snapshot_strategy<DCloneSnapshot, clonable_state>, "clone");
+    static_assert(snapshot_strategy<DDeepCopySnapshot, int>,
+                  "deep-copy");
+    static_assert(snapshot_strategy<DCloneSnapshot, clonable_state>,
+                  "clone");
 
     return ( snapshot_strategy<DDeepCopySnapshot, int> &&
              snapshot_strategy<DCloneSnapshot, clonable_state> );
@@ -97,7 +111,8 @@ tests_history_policy_concept
   Tests the following:
   - satisfied by DUnlimitedHistory and DBoundedHistory over a memento container
 */
-bool tests_history_policy_concept()
+bool
+tests_history_policy_concept()
 {
 #if D_MEMENTO_HAS_CONCEPTS
     using container = std::vector<DMemento<int> >;
@@ -120,7 +135,8 @@ tests_constrained_checkpoint
   Tests the following:
   - a checkpoint of a copyable state yields a memento holding that state
 */
-bool tests_constrained_checkpoint()
+bool
+tests_constrained_checkpoint()
 {
 #if D_MEMENTO_HAS_CONCEPTS
     auto m = constrained_checkpoint(123);

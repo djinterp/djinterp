@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -135,17 +135,24 @@ tests_has_value_type
   - true for a type exposing value_type (probe_value, std::vector<int>)
   - false for a type without it (probe_none, int)
 */
-bool tests_has_value_type()
+bool
+tests_has_value_type()
 {
-    static_assert(di::has_value_type<probe_value>::value, "value_type present");
-    static_assert(!di::has_value_type<probe_none>::value, "value_type absent");
+    static_assert(di::has_value_type<probe_value>::value,
+                  "value_type present");
+    static_assert(!di::has_value_type<probe_none>::value,
+                  "value_type absent");
 
     bool ok = true;
 
-    ok = ok && ( di::has_value_type<probe_value>::value);
-    ok = ok && ( di::has_value_type<std::vector<int>>::value);
-    ok = ok && (!di::has_value_type<probe_none>::value);
-    ok = ok && (!di::has_value_type<int>::value);
+    ok = ( (ok) &&
+           ( di::has_value_type<probe_value>::value) );
+    ok = ( (ok) &&
+           ( di::has_value_type<std::vector<int>>::value) );
+    ok = ( (ok) &&
+           (!di::has_value_type<probe_none>::value) );
+    ok = ( (ok) &&
+           (!di::has_value_type<int>::value) );
 
     return ok;
 }
@@ -157,17 +164,24 @@ tests_has_size_method
   - true for a type with a const size() (probe_sized, std::vector<int>)
   - false for a type without one (probe_none, probe_iterable)
 */
-bool tests_has_size_method()
+bool
+tests_has_size_method()
 {
-    static_assert(di::has_size_method<probe_sized>::value, "size() present");
-    static_assert(!di::has_size_method<probe_none>::value, "size() absent");
+    static_assert(di::has_size_method<probe_sized>::value,
+                  "size() present");
+    static_assert(!di::has_size_method<probe_none>::value,
+                  "size() absent");
 
     bool ok = true;
 
-    ok = ok && ( di::has_size_method<probe_sized>::value);
-    ok = ok && ( di::has_size_method<std::vector<int>>::value);
-    ok = ok && (!di::has_size_method<probe_none>::value);
-    ok = ok && (!di::has_size_method<probe_iterable>::value);
+    ok = ( (ok) &&
+           ( di::has_size_method<probe_sized>::value) );
+    ok = ( (ok) &&
+           ( di::has_size_method<std::vector<int>>::value) );
+    ok = ( (ok) &&
+           (!di::has_size_method<probe_none>::value) );
+    ok = ( (ok) &&
+           (!di::has_size_method<probe_iterable>::value) );
 
     return ok;
 }
@@ -179,18 +193,24 @@ tests_has_begin_end
   - true for a type with begin()/end() (probe_iterable, std::vector<int>)
   - false for a type without them (probe_none, probe_sized)
 */
-bool tests_has_begin_end()
+bool
+tests_has_begin_end()
 {
     static_assert(di::has_begin_end<probe_iterable>::value,
                   "begin/end present");
-    static_assert(!di::has_begin_end<probe_sized>::value, "begin/end absent");
+    static_assert(!di::has_begin_end<probe_sized>::value,
+                  "begin/end absent");
 
     bool ok = true;
 
-    ok = ok && ( di::has_begin_end<probe_iterable>::value);
-    ok = ok && ( di::has_begin_end<std::vector<int>>::value);
-    ok = ok && (!di::has_begin_end<probe_none>::value);
-    ok = ok && (!di::has_begin_end<probe_sized>::value);
+    ok = ( (ok) &&
+           ( di::has_begin_end<probe_iterable>::value) );
+    ok = ( (ok) &&
+           ( di::has_begin_end<std::vector<int>>::value) );
+    ok = ( (ok) &&
+           (!di::has_begin_end<probe_none>::value) );
+    ok = ( (ok) &&
+           (!di::has_begin_end<probe_sized>::value) );
 
     return ok;
 }
@@ -202,18 +222,24 @@ tests_has_push_back
   - true for a type with push_back(value_type) (probe_pushable, vector)
   - false for value_type-only or insert-only types (probe_value, std::set)
 */
-bool tests_has_push_back()
+bool
+tests_has_push_back()
 {
     static_assert(di::has_push_back<probe_pushable>::value,
                   "push_back present");
-    static_assert(!di::has_push_back<probe_value>::value, "push_back absent");
+    static_assert(!di::has_push_back<probe_value>::value,
+                  "push_back absent");
 
     bool ok = true;
 
-    ok = ok && ( di::has_push_back<probe_pushable>::value);
-    ok = ok && ( di::has_push_back<std::vector<int>>::value);
-    ok = ok && (!di::has_push_back<probe_value>::value);
-    ok = ok && (!di::has_push_back<std::set<int>>::value);
+    ok = ( (ok) &&
+           ( di::has_push_back<probe_pushable>::value) );
+    ok = ( (ok) &&
+           ( di::has_push_back<std::vector<int>>::value) );
+    ok = ( (ok) &&
+           (!di::has_push_back<probe_value>::value) );
+    ok = ( (ok) &&
+           (!di::has_push_back<std::set<int>>::value) );
 
     return ok;
 }
@@ -225,17 +251,24 @@ tests_has_insert
   - true for a type with insert(value_type) (probe_insertable, std::set)
   - false for probe_value and std::vector (whose insert needs an iterator)
 */
-bool tests_has_insert()
+bool
+tests_has_insert()
 {
-    static_assert(di::has_insert<probe_insertable>::value, "insert present");
-    static_assert(!di::has_insert<probe_value>::value, "insert absent");
+    static_assert(di::has_insert<probe_insertable>::value,
+                  "insert present");
+    static_assert(!di::has_insert<probe_value>::value,
+                  "insert absent");
 
     bool ok = true;
 
-    ok = ok && ( di::has_insert<probe_insertable>::value);
-    ok = ok && ( di::has_insert<std::set<int>>::value);
-    ok = ok && (!di::has_insert<probe_value>::value);
-    ok = ok && (!di::has_insert<std::vector<int>>::value);
+    ok = ( (ok) &&
+           ( di::has_insert<probe_insertable>::value) );
+    ok = ( (ok) &&
+           ( di::has_insert<std::set<int>>::value) );
+    ok = ( (ok) &&
+           (!di::has_insert<probe_value>::value) );
+    ok = ( (ok) &&
+           (!di::has_insert<std::vector<int>>::value) );
 
     return ok;
 }
@@ -247,7 +280,8 @@ tests_has_subscript_operator
   - true for a type with operator[](size_t) (probe_indexable, vector)
   - false for a type without one (probe_none, std::set)
 */
-bool tests_has_subscript_operator()
+bool
+tests_has_subscript_operator()
 {
     static_assert(di::has_subscript_operator<probe_indexable>::value,
                   "subscript present");
@@ -256,10 +290,14 @@ bool tests_has_subscript_operator()
 
     bool ok = true;
 
-    ok = ok && ( di::has_subscript_operator<probe_indexable>::value);
-    ok = ok && ( di::has_subscript_operator<std::vector<int>>::value);
-    ok = ok && (!di::has_subscript_operator<probe_none>::value);
-    ok = ok && (!di::has_subscript_operator<std::set<int>>::value);
+    ok = ( (ok) &&
+           ( di::has_subscript_operator<probe_indexable>::value) );
+    ok = ( (ok) &&
+           ( di::has_subscript_operator<std::vector<int>>::value) );
+    ok = ( (ok) &&
+           (!di::has_subscript_operator<probe_none>::value) );
+    ok = ( (ok) &&
+           (!di::has_subscript_operator<std::set<int>>::value) );
 
     return ok;
 }
@@ -272,10 +310,11 @@ tests_value_types_compatible
   - false on an inconvertible value_type pair (int -> std::string)
   - false when either side lacks value_type
 */
-bool tests_value_types_compatible()
+bool
+tests_value_types_compatible()
 {
-    static_assert( di::value_types_compatible<std::vector<int>,
-                                              std::vector<long>>::value,
+    static_assert(di::value_types_compatible<std::vector<int>,
+                                             std::vector<long>>::value,
                   "int -> long compatible");
     static_assert(!di::value_types_compatible<std::vector<int>,
                                               std::vector<std::string>>::value,
@@ -283,16 +322,21 @@ bool tests_value_types_compatible()
 
     bool ok = true;
 
-    ok = ok && ( di::value_types_compatible<std::vector<int>,
-                                            std::vector<long>>::value);
-    ok = ok && ( di::value_types_compatible<std::vector<int>,
-                                            std::vector<int>>::value);
-    ok = ok && (!di::value_types_compatible<std::vector<int>,
-                                            std::vector<std::string>>::value);
-    ok = ok && (!di::value_types_compatible<probe_none,
-                                            std::vector<int>>::value);
-    ok = ok && (!di::value_types_compatible<std::vector<int>,
-                                            probe_none>::value);
+    ok = ( (ok) &&
+           ( di::value_types_compatible<std::vector<int>,
+                                    std::vector<long>>::value) );
+    ok = ( (ok) &&
+           ( di::value_types_compatible<std::vector<int>,
+                                    std::vector<int>>::value) );
+    ok = ( (ok) &&
+           (!di::value_types_compatible<std::vector<int>,
+                                    std::vector<std::string>>::value) );
+    ok = ( (ok) &&
+           (!di::value_types_compatible<probe_none,
+                                    std::vector<int>>::value) );
+    ok = ( (ok) &&
+           (!di::value_types_compatible<std::vector<int>,
+                                    probe_none>::value) );
 
     return ok;
 }
@@ -305,9 +349,10 @@ tests_is_invocable_mapping
   - false when Fn is not callable with From&
   - false when Fn's result is not convertible to To
 */
-bool tests_is_invocable_mapping()
+bool
+tests_is_invocable_mapping()
 {
-    static_assert( di::is_invocable_mapping<int_to_long, int, long>::value,
+    static_assert(di::is_invocable_mapping<int_to_long, int, long>::value,
                   "int& -> long, convertible to long");
     static_assert(
         !di::is_invocable_mapping<int_to_long, std::string, long>::value,
@@ -315,12 +360,15 @@ bool tests_is_invocable_mapping()
 
     bool ok = true;
 
-    ok = ok && ( di::is_invocable_mapping<int_to_long, int, long>::value);
-    ok = ok && ( di::is_invocable_mapping<int_to_long, int, double>::value);
-    ok = ok &&
-         (!di::is_invocable_mapping<int_to_long, std::string, long>::value);
+    ok = ( (ok) &&
+           ( di::is_invocable_mapping<int_to_long, int, long>::value) );
+    ok = ( (ok) &&
+           ( di::is_invocable_mapping<int_to_long, int, double>::value) );
+    ok = ( (ok) &&
+           (!di::is_invocable_mapping<int_to_long, std::string, long>::value) );
     ok =
-        ok && (!di::is_invocable_mapping<int_to_long, int, std::string>::value);
+        ( (ok) &&
+          (!di::is_invocable_mapping<int_to_long, int, std::string>::value) );
 
     return ok;
 }
@@ -334,31 +382,37 @@ tests_are_value_type_compatible
   - false for inconvertible value types and for non-container types
   - the _v alias mirrors the trait's ::value
 */
-bool tests_are_value_type_compatible()
+bool
+tests_are_value_type_compatible()
 {
-    static_assert( are_value_type_compatible<std::vector<int>,
-                                             std::vector<long>>::value,
+    static_assert(are_value_type_compatible<std::vector<int>,
+                                            std::vector<long>>::value,
                   "int -> long");
-    static_assert( are_value_type_compatible<std::vector<int>&,
-                                             const std::vector<long>&>::value,
+    static_assert(are_value_type_compatible<std::vector<int>&,
+                                            const std::vector<long>&>::value,
                   "clean_t strips ref/const");
 
     bool ok = true;
 
-    ok = ok && ( are_value_type_compatible<std::vector<int>,
-                                           std::vector<long>>::value);
-    ok = ok && ( are_value_type_compatible<std::vector<int>&,
-                                           const std::vector<long>&>::value);
-    ok = ok && (!are_value_type_compatible<std::vector<int>,
-                                           std::vector<std::string>>::value);
-    ok = ok && (!are_value_type_compatible<int, int>::value);
+    ok = ( (ok) &&
+           ( are_value_type_compatible<std::vector<int>,
+                                   std::vector<long>>::value) );
+    ok = ( (ok) &&
+           ( are_value_type_compatible<std::vector<int>&,
+                                   const std::vector<long>&>::value) );
+    ok = ( (ok) &&
+           (!are_value_type_compatible<std::vector<int>,
+                                   std::vector<std::string>>::value) );
+    ok = ( (ok) &&
+           (!are_value_type_compatible<int, int>::value) );
 
     // _v mirrors ::value
     ok =
         ok &&
         (are_value_type_compatible_v<std::vector<int>, std::vector<long>> ==
          are_value_type_compatible<std::vector<int>, std::vector<long>>::value);
-    ok = ok && (are_value_type_compatible_v<int, int> == false);
+    ok = ( (ok) &&
+           (are_value_type_compatible_v<int, int> == false) );
 
     return ok;
 }
@@ -374,10 +428,11 @@ tests_is_structurally_adaptable
   - false when there is no shared structural surface
   - the _v alias mirrors the trait's ::value
 */
-bool tests_is_structurally_adaptable()
+bool
+tests_is_structurally_adaptable()
 {
-    static_assert( is_structurally_adaptable<std::vector<int>,
-                                             std::vector<long>>::value,
+    static_assert(is_structurally_adaptable<std::vector<int>,
+                                            std::vector<long>>::value,
                   "both iterable");
     static_assert(!is_structurally_adaptable<probe_sized,
                                              probe_iterable>::value,
@@ -386,20 +441,26 @@ bool tests_is_structurally_adaptable()
     bool ok = true;
 
     // shared begin/end
-    ok = ok && ( is_structurally_adaptable<std::vector<int>,
-                                           std::vector<long>>::value);
+    ok = ( (ok) &&
+           ( is_structurally_adaptable<std::vector<int>,
+                                   std::vector<long>>::value) );
     // shared size()
-    ok = ok && ( is_structurally_adaptable<probe_sized, probe_sized>::value);
+    ok = ( (ok) &&
+           ( is_structurally_adaptable<probe_sized, probe_sized>::value) );
     // shared operator[]
-    ok = ok && ( is_structurally_adaptable<probe_indexable,
-                                           probe_indexable>::value);
+    ok = ( (ok) &&
+           ( is_structurally_adaptable<probe_indexable,
+                                   probe_indexable>::value) );
     // disjoint surfaces
-    ok = ok && (!is_structurally_adaptable<probe_sized, probe_iterable>::value);
-    ok = ok && (!is_structurally_adaptable<probe_none, probe_none>::value);
+    ok = ( (ok) &&
+           (!is_structurally_adaptable<probe_sized, probe_iterable>::value) );
+    ok = ( (ok) &&
+           (!is_structurally_adaptable<probe_none, probe_none>::value) );
 
     // _v mirrors ::value
-    ok = ok && (is_structurally_adaptable_v<probe_sized, probe_sized> ==
-                is_structurally_adaptable<probe_sized, probe_sized>::value);
+    ok = ( (ok) &&
+           (is_structurally_adaptable_v<probe_sized, probe_sized> ==
+            is_structurally_adaptable<probe_sized, probe_sized>::value) );
 
     return ok;
 }
@@ -412,20 +473,24 @@ tests_is_invocable_adapter
   - false when Fn cannot be called with From&
   - the _v alias mirrors the trait's ::value
 */
-bool tests_is_invocable_adapter()
+bool
+tests_is_invocable_adapter()
 {
-    static_assert( is_invocable_adapter<int_to_long, int, long>::value,
+    static_assert(is_invocable_adapter<int_to_long, int, long>::value,
                   "invocable mapping");
     static_assert(!is_invocable_adapter<int_to_long, std::string, long>::value,
                   "not invocable");
 
     bool ok = true;
 
-    ok = ok && ( is_invocable_adapter<int_to_long, int, long>::value);
-    ok = ok && (!is_invocable_adapter<int_to_long, std::string, long>::value);
+    ok = ( (ok) &&
+           ( is_invocable_adapter<int_to_long, int, long>::value) );
+    ok = ( (ok) &&
+           (!is_invocable_adapter<int_to_long, std::string, long>::value) );
 
-    ok = ok && (is_invocable_adapter_v<int_to_long, int, long> ==
-                is_invocable_adapter<int_to_long, int, long>::value);
+    ok = ( (ok) &&
+           (is_invocable_adapter_v<int_to_long, int, long> ==
+            is_invocable_adapter<int_to_long, int, long>::value) );
 
     return ok;
 }
@@ -440,7 +505,8 @@ tests_adaptation_class
   - set<int>: iterable + sized, has insert, NO push_back, NOT indexable
   - probe_none: every classification flag false
 */
-bool tests_adaptation_class()
+bool
+tests_adaptation_class()
 {
     using vv = DAdaptationClass<std::vector<int>, std::vector<int>>;
     using ss = DAdaptationClass<std::set<int>,    std::set<int>>;
@@ -449,40 +515,70 @@ bool tests_adaptation_class()
     bool ok = true;
 
     // vector<int> / vector<int>
-    ok = ok && ( vv::compatible_values);
-    ok = ok && ( vv::structurally_adaptable);
-    ok = ok && ( vv::adaptee_iterable);
-    ok = ok && ( vv::target_iterable);
-    ok = ok && ( vv::adaptee_sized);
-    ok = ok && ( vv::target_sized);
-    ok = ok && ( vv::adaptee_indexable);
-    ok = ok && ( vv::target_indexable);
-    ok = ok && ( vv::adaptee_has_push_back);
-    ok = ok && (!vv::adaptee_has_insert); // vector has no single-arg insert
-    ok = ok && ( vv::is_directly_adaptable);
+    ok = ( (ok) &&
+           ( vv::compatible_values) );
+    ok = ( (ok) &&
+           ( vv::structurally_adaptable) );
+    ok = ( (ok) &&
+           ( vv::adaptee_iterable) );
+    ok = ( (ok) &&
+           ( vv::target_iterable) );
+    ok = ( (ok) &&
+           ( vv::adaptee_sized) );
+    ok = ( (ok) &&
+           ( vv::target_sized) );
+    ok = ( (ok) &&
+           ( vv::adaptee_indexable) );
+    ok = ( (ok) &&
+           ( vv::target_indexable) );
+    ok = ( (ok) &&
+           ( vv::adaptee_has_push_back) );
+    ok = ( (ok) &&
+           (!vv::adaptee_has_insert) );  // vector has no single-arg insert
+    ok = ( (ok) &&
+           ( vv::is_directly_adaptable) );
 
     // set<int> / set<int>
-    ok = ok && ( ss::compatible_values);
-    ok = ok && ( ss::structurally_adaptable);
-    ok = ok && ( ss::adaptee_iterable);
-    ok = ok && ( ss::adaptee_sized);
-    ok = ok && (!ss::adaptee_indexable);         // set has no operator[]
-    ok = ok && (!ss::adaptee_has_push_back);     // set has no push_back
-    ok = ok && ( ss::adaptee_has_insert);        // set has single-arg insert
-    ok = ok && ( ss::is_directly_adaptable);
+    ok = ( (ok) &&
+           ( ss::compatible_values) );
+    ok = ( (ok) &&
+           ( ss::structurally_adaptable) );
+    ok = ( (ok) &&
+           ( ss::adaptee_iterable) );
+    ok = ( (ok) &&
+           ( ss::adaptee_sized) );
+    ok = ( (ok) &&
+           (!ss::adaptee_indexable) );  // set has no operator[]
+    ok = ( (ok) &&
+           (!ss::adaptee_has_push_back) );  // set has no push_back
+    ok = ( (ok) &&
+           ( ss::adaptee_has_insert) );  // set has single-arg insert
+    ok = ( (ok) &&
+           ( ss::is_directly_adaptable) );
 
     // probe_none / probe_none
-    ok = ok && (!nn::compatible_values);
-    ok = ok && (!nn::structurally_adaptable);
-    ok = ok && (!nn::adaptee_iterable);
-    ok = ok && (!nn::target_iterable);
-    ok = ok && (!nn::adaptee_sized);
-    ok = ok && (!nn::target_sized);
-    ok = ok && (!nn::adaptee_indexable);
-    ok = ok && (!nn::target_indexable);
-    ok = ok && (!nn::adaptee_has_push_back);
-    ok = ok && (!nn::adaptee_has_insert);
-    ok = ok && (!nn::is_directly_adaptable);
+    ok = ( (ok) &&
+           (!nn::compatible_values) );
+    ok = ( (ok) &&
+           (!nn::structurally_adaptable) );
+    ok = ( (ok) &&
+           (!nn::adaptee_iterable) );
+    ok = ( (ok) &&
+           (!nn::target_iterable) );
+    ok = ( (ok) &&
+           (!nn::adaptee_sized) );
+    ok = ( (ok) &&
+           (!nn::target_sized) );
+    ok = ( (ok) &&
+           (!nn::adaptee_indexable) );
+    ok = ( (ok) &&
+           (!nn::target_indexable) );
+    ok = ( (ok) &&
+           (!nn::adaptee_has_push_back) );
+    ok = ( (ok) &&
+           (!nn::adaptee_has_insert) );
+    ok = ( (ok) &&
+           (!nn::is_directly_adaptable) );
 
     return ok;
 }

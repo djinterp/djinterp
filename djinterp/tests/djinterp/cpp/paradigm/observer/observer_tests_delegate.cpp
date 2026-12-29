@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_delegate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -30,10 +30,44 @@ namespace
     // fn_ptr-compatible fixtures (the delegate default stores a raw fn ptr).
     int g_sum = 0;
 
-    void bump(int _x)          { g_sum += _x; }
-    void bump_twice(int _x)    { g_sum += 2 * _x; }
-    int  doubler(int _x)       { return 2 * _x; }
-    void add_pair(int _a, int _b) { g_sum += _a + _b; }
+    void
+    bump(
+        int _x
+    )
+    {
+        g_sum += _x;
+
+        return;
+    }
+
+    void
+    bump_twice(
+        int _x
+    )
+    {
+        g_sum += 2 * _x;
+
+        return;
+    }
+
+    int
+    doubler(
+        int _x
+    )
+    {
+        return 2 * _x;
+    }
+
+    void
+    add_pair(
+        int _a,
+        int _b
+    )
+    {
+        g_sum += _a + _b;
+
+        return;
+    }
 }
 
 /*
@@ -42,11 +76,13 @@ tests_delegate_default_state
   Tests the following:
   - unconnected on construction, count zero
 */
-bool tests_delegate_default_state()
+bool
+tests_delegate_default_state()
 {
     DDelegate<void(int)> d;
 
-    return (!d.connected() && d.count() == 0);
+    return ( (!d.connected()) &&
+             (d.count() == 0) );
 }
 
 /*
@@ -56,18 +92,22 @@ tests_delegate_connect_replace
   - connect makes the delegate connected with count one
   - a second connect replaces the callable (still count one)
 */
-bool tests_delegate_connect_replace()
+bool
+tests_delegate_connect_replace()
 {
     DDelegate<void(int)> d;
 
     d.connect(&bump);
-    bool ok = (d.connected() && d.count() == 1);
+    bool ok = ( (d.connected()) &&
+                (d.count() == 1) );
 
     g_sum = 0;
     d.connect(&bump_twice);      // replaces
     d.notify(5);
-    ok = ok && (d.count() == 1);
-    ok = ok && (g_sum == 10);    // bump_twice ran, not bump
+    ok = ( (ok) &&
+           (d.count() == 1) );
+    ok = ( (ok) &&
+           (g_sum == 10) );  // bump_twice ran, not bump
 
     return ok;
 }
@@ -78,13 +118,15 @@ tests_delegate_disconnect
   Tests the following:
   - disconnect makes the delegate unconnected with count zero
 */
-bool tests_delegate_disconnect()
+bool
+tests_delegate_disconnect()
 {
     DDelegate<void(int)> d(&bump);
 
     d.disconnect();
 
-    return (!d.connected() && d.count() == 0);
+    return ( (!d.connected()) &&
+             (d.count() == 0) );
 }
 
 /*
@@ -93,7 +135,8 @@ tests_delegate_disconnect_all
   Tests the following:
   - disconnect_all clears the callable
 */
-bool tests_delegate_disconnect_all()
+bool
+tests_delegate_disconnect_all()
 {
     DDelegate<void(int)> d(&bump);
 
@@ -109,7 +152,8 @@ tests_delegate_notify_void
   - notify invokes the callable with the argument
   - notify on an unconnected delegate is a safe no-op
 */
-bool tests_delegate_notify_void()
+bool
+tests_delegate_notify_void()
 {
     DDelegate<void(int)> d;
 
@@ -119,7 +163,8 @@ bool tests_delegate_notify_void()
 
     d.connect(&bump);
     d.notify(9);
-    ok = ok && (g_sum == 9);
+    ok = ( (ok) &&
+           (g_sum == 9) );
 
     return ok;
 }
@@ -131,14 +176,16 @@ tests_delegate_notify_nonvoid
   - an unconnected delegate returns a value-initialized result
   - a connected delegate returns the callable's result
 */
-bool tests_delegate_notify_nonvoid()
+bool
+tests_delegate_notify_nonvoid()
 {
     DDelegate<int(int)> d;
 
     bool ok = (d.notify(21) == 0);   // R{} == 0 when unconnected
 
     d.connect(&doubler);
-    ok = ok && (d.notify(21) == 42);
+    ok = ( (ok) &&
+           (d.notify(21) == 42) );
 
     return ok;
 }
@@ -149,7 +196,8 @@ tests_delegate_operator_call
   Tests the following:
   - invoking the delegate via operator() runs the callable
 */
-bool tests_delegate_operator_call()
+bool
+tests_delegate_operator_call()
 {
     DDelegate<void(int)> d(&bump);
 
@@ -165,14 +213,16 @@ tests_delegate_get
   Tests the following:
   - get is null before connect and non-null after
 */
-bool tests_delegate_get()
+bool
+tests_delegate_get()
 {
     DDelegate<void(int)> d;
 
     bool ok = (d.get() == nullptr);
 
     d.connect(&bump);
-    ok = ok && (d.get() != nullptr);
+    ok = ( (ok) &&
+           (d.get() != nullptr) );
 
     return ok;
 }
@@ -183,7 +233,8 @@ tests_delegate_implicit_ctor
   Tests the following:
   - a delegate built from a callable is connected
 */
-bool tests_delegate_implicit_ctor()
+bool
+tests_delegate_implicit_ctor()
 {
     DDelegate<void(int)> d(&bump);
 
@@ -196,9 +247,11 @@ tests_delegate_capacity
   Tests the following:
   - capacity is one
 */
-bool tests_delegate_capacity()
+bool
+tests_delegate_capacity()
 {
-    static_assert(DDelegate<void(int)>::capacity == 1, "single slot");
+    static_assert(DDelegate<void(int)>::capacity == 1,
+                  "single slot");
 
     return (DDelegate<void(int)>::capacity == 1);
 }
@@ -209,12 +262,16 @@ tests_delegate_stdfunction_captures
   Tests the following:
   - a capturing lambda stored via std::function is invoked on notify
 */
-bool tests_delegate_stdfunction_captures()
+bool
+tests_delegate_stdfunction_captures()
 {
     int local = 0;
 
     DDelegate<void(int), std::function<void(int)> > d;
-    d.connect([&](int _x) { local += _x; });
+    d.connect([&](int _x)
+              {
+                  local += _x;
+              });
     d.notify(4);
     d(6);
 
@@ -227,12 +284,14 @@ tests_delegate_multi_arg
   Tests the following:
   - a two-argument signature forwards both arguments to the callable
 */
-bool tests_delegate_multi_arg()
+bool
+tests_delegate_multi_arg()
 {
     DDelegate<void(int, int)> d(&add_pair);
 
     g_sum = 0;
-    d.notify(3, 4);
+    d.notify(3,
+             4);
 
     return (g_sum == 7);
 }
@@ -244,7 +303,8 @@ tests_observer_ptr_alias
   - DObserverPtr<Sig> is exactly delegate<Sig>
   - it behaves as a single-slot delegate
 */
-bool tests_observer_ptr_alias()
+bool
+tests_observer_ptr_alias()
 {
     static_assert(
         std::is_same<DObserverPtr<void(int)>, DDelegate<void(int)>>::value,
@@ -254,9 +314,9 @@ bool tests_observer_ptr_alias()
     g_sum = 0;
     d.notify(5);
 
-    return (std::is_same<DObserverPtr<void(int)>,
-                         DDelegate<void(int)>>::value &&
-            g_sum == 5);
+    return ( (std::is_same<DObserverPtr<void(int)>,
+                          DDelegate<void(int)>>::value) &&
+             (g_sum == 5) );
 }
 
 NS_END  // testing

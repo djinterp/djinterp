@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PUBLISHER_TESTS_
@@ -99,8 +99,10 @@ struct delivery
           m_payload(0)
     {}
 
-    delivery(const std::string& _topic,
-             int                _payload)
+    delivery(
+        const std::string& _topic,
+        int                _payload
+    )
         : m_topic  (_topic),
           m_payload(_payload)
     {}
@@ -116,7 +118,10 @@ struct recorder
 {
     std::vector<delivery>* m_log;
 
-    explicit recorder(std::vector<delivery>* _log = nullptr)
+    explicit
+    recorder(
+        std::vector<delivery>* _log = nullptr
+    )
         : m_log(_log)
     {}
 
@@ -127,7 +132,8 @@ struct recorder
     {
         if (m_log != nullptr)
         {
-            m_log->push_back(delivery(_topic, _payload));
+            m_log->push_back(delivery(_topic,
+                                      _payload));
         }
 
         return;
@@ -139,123 +145,316 @@ struct recorder
 ///////////////////////////////////////////////////////////////////////////////
 
 // - section: status codes & tokens (publisher_tests_status_token.cpp)
-bool tests_status_codes();
-bool tests_status_default_publish_codes();
-bool tests_token_default();
-bool tests_token_explicit();
-bool tests_token_valid();
-bool tests_token_equality();
-bool tests_token_id_type();
+bool
+tests_status_codes();
+
+bool
+tests_status_default_publish_codes();
+
+bool
+tests_token_default();
+
+bool
+tests_token_explicit();
+
+bool
+tests_token_valid();
+
+bool
+tests_token_equality();
+
+bool
+tests_token_id_type();
 
 // - section: subscription handles (publisher_tests_subscription.cpp)
-bool tests_subscription_default();
-bool tests_subscription_active();
-bool tests_subscription_token_accessor();
-bool tests_subscription_unsubscribe();
-bool tests_subscription_unsubscribe_idempotent();
-bool tests_subscription_default_unsubscribe_safe();
-bool tests_subscription_release();
-bool tests_subscription_copies_share_flag();
-bool tests_subscription_outlives_broker();
-bool tests_scoped_subscription_default();
-bool tests_scoped_subscription_raii();
-bool tests_scoped_subscription_move_ctor();
-bool tests_scoped_subscription_move_assign();
-bool tests_scoped_subscription_self_move();
-bool tests_scoped_subscription_release();
-bool tests_scoped_subscription_unsubscribe();
-bool tests_scoped_subscription_move_only();
-bool tests_scoped_subscriptions_default();
-bool tests_scoped_subscriptions_add();
-bool tests_scoped_subscriptions_plus_equals();
-bool tests_scoped_subscriptions_raii();
-bool tests_scoped_subscriptions_unsubscribe_all();
+bool
+tests_subscription_default();
+
+bool
+tests_subscription_active();
+
+bool
+tests_subscription_token_accessor();
+
+bool
+tests_subscription_unsubscribe();
+
+bool
+tests_subscription_unsubscribe_idempotent();
+
+bool
+tests_subscription_default_unsubscribe_safe();
+
+bool
+tests_subscription_release();
+
+bool
+tests_subscription_copies_share_flag();
+
+bool
+tests_subscription_outlives_broker();
+
+bool
+tests_scoped_subscription_default();
+
+bool
+tests_scoped_subscription_raii();
+
+bool
+tests_scoped_subscription_move_ctor();
+
+bool
+tests_scoped_subscription_move_assign();
+
+bool
+tests_scoped_subscription_self_move();
+
+bool
+tests_scoped_subscription_release();
+
+bool
+tests_scoped_subscription_unsubscribe();
+
+bool
+tests_scoped_subscription_move_only();
+
+bool
+tests_scoped_subscriptions_default();
+
+bool
+tests_scoped_subscriptions_add();
+
+bool
+tests_scoped_subscriptions_plus_equals();
+
+bool
+tests_scoped_subscriptions_raii();
+
+bool
+tests_scoped_subscriptions_unsubscribe_all();
 
 // - section: message envelope (publisher_tests_message.cpp)
-bool tests_message_default();
-bool tests_message_copy_ctor();
-bool tests_message_move_ctor();
-bool tests_message_typedefs();
+bool
+tests_message_default();
+
+bool
+tests_message_copy_ctor();
+
+bool
+tests_message_move_ctor();
+
+bool
+tests_message_typedefs();
 
 // - section: subscriber registry (publisher_tests_registry.cpp)
-bool tests_registry_default();
-bool tests_registry_add();
-bool tests_registry_dispatch();
-bool tests_registry_dispatch_unknown_topic();
-bool tests_registry_dispatch_skips_dead();
-bool tests_registry_remove();
-bool tests_registry_remove_absent();
-bool tests_registry_remove_drops_empty_bucket();
-bool tests_registry_remove_topic();
-bool tests_registry_remove_topic_absent();
-bool tests_registry_clear();
-bool tests_registry_compact();
-bool tests_registry_compact_drops_dead_bucket();
-bool tests_registry_subscriber_count();
-bool tests_registry_has_subscribers();
-bool tests_registry_topic_count();
-bool tests_registry_empty();
-bool tests_registry_reserve_topics();
+bool
+tests_registry_default();
+
+bool
+tests_registry_add();
+
+bool
+tests_registry_dispatch();
+
+bool
+tests_registry_dispatch_unknown_topic();
+
+bool
+tests_registry_dispatch_skips_dead();
+
+bool
+tests_registry_remove();
+
+bool
+tests_registry_remove_absent();
+
+bool
+tests_registry_remove_drops_empty_bucket();
+
+bool
+tests_registry_remove_topic();
+
+bool
+tests_registry_remove_topic_absent();
+
+bool
+tests_registry_clear();
+
+bool
+tests_registry_compact();
+
+bool
+tests_registry_compact_drops_dead_bucket();
+
+bool
+tests_registry_subscriber_count();
+
+bool
+tests_registry_has_subscribers();
+
+bool
+tests_registry_topic_count();
+
+bool
+tests_registry_empty();
+
+bool
+tests_registry_reserve_topics();
 
 // - section: broker surface (publisher_tests_broker.cpp)
-bool tests_broker_default_state();
-bool tests_broker_subscribe_tokens();
-bool tests_broker_publish_delivers();
-bool tests_broker_publish_order();
-bool tests_broker_publish_no_subscribers();
-bool tests_broker_publish_topic_isolation();
-bool tests_broker_publish_message();
-bool tests_broker_operator_call();
-bool tests_broker_unsubscribe_eager();
-bool tests_broker_unsubscribe_absent();
-bool tests_broker_unsubscribe_lazily_revoked_token();
-bool tests_broker_unsubscribe_topic();
-bool tests_broker_unsubscribe_topic_absent();
-bool tests_broker_unsubscribe_all();
-bool tests_broker_lazy_revoke_skipped();
-bool tests_broker_lazy_revoke_all_dead();
-bool tests_broker_compact();
-bool tests_broker_subscriber_count();
-bool tests_broker_has_subscribers();
-bool tests_broker_topic_count();
-bool tests_broker_empty();
-bool tests_broker_reserve_topics();
-bool tests_broker_not_directly_constructible();
+bool
+tests_broker_default_state();
+
+bool
+tests_broker_subscribe_tokens();
+
+bool
+tests_broker_publish_delivers();
+
+bool
+tests_broker_publish_order();
+
+bool
+tests_broker_publish_no_subscribers();
+
+bool
+tests_broker_publish_topic_isolation();
+
+bool
+tests_broker_publish_message();
+
+bool
+tests_broker_operator_call();
+
+bool
+tests_broker_unsubscribe_eager();
+
+bool
+tests_broker_unsubscribe_absent();
+
+bool
+tests_broker_unsubscribe_lazily_revoked_token();
+
+bool
+tests_broker_unsubscribe_topic();
+
+bool
+tests_broker_unsubscribe_topic_absent();
+
+bool
+tests_broker_unsubscribe_all();
+
+bool
+tests_broker_lazy_revoke_skipped();
+
+bool
+tests_broker_lazy_revoke_all_dead();
+
+bool
+tests_broker_compact();
+
+bool
+tests_broker_subscriber_count();
+
+bool
+tests_broker_has_subscribers();
+
+bool
+tests_broker_topic_count();
+
+bool
+tests_broker_empty();
+
+bool
+tests_broker_reserve_topics();
+
+bool
+tests_broker_not_directly_constructible();
 
 // - section: customization points & bus (publisher_tests_customization.cpp)
-bool tests_bus_default_hooks();
-bool tests_bus_typedefs();
-bool tests_bus_fn_ptr_handler();
-bool tests_bus_functor_handler();
-bool tests_bus_nonstring_topic();
-bool tests_hook_should_publish_veto();
-bool tests_hook_should_publish_state();
-bool tests_hook_do_deliver_override();
-bool tests_hook_do_publish_override();
+bool
+tests_bus_default_hooks();
+
+bool
+tests_bus_typedefs();
+
+bool
+tests_bus_fn_ptr_handler();
+
+bool
+tests_bus_functor_handler();
+
+bool
+tests_bus_nonstring_topic();
+
+bool
+tests_hook_should_publish_veto();
+
+bool
+tests_hook_should_publish_state();
+
+bool
+tests_hook_do_deliver_override();
+
+bool
+tests_hook_do_publish_override();
 
 // - section: traits & concepts (publisher_tests_traits.cpp)
-bool tests_trait_has_subscribe();
-bool tests_trait_has_publish();
-bool tests_trait_has_unsubscribe();
-bool tests_trait_is_broker();
-bool tests_trait_is_broker_v();
-bool tests_trait_is_subscription();
-bool tests_trait_is_subscription_v();
-bool tests_concept_broker_type();
-bool tests_concept_handler_for();
+bool
+tests_trait_has_subscribe();
+
+bool
+tests_trait_has_publish();
+
+bool
+tests_trait_has_unsubscribe();
+
+bool
+tests_trait_is_broker();
+
+bool
+tests_trait_is_broker_v();
+
+bool
+tests_trait_is_subscription();
+
+bool
+tests_trait_is_subscription_v();
+
+bool
+tests_concept_broker_type();
+
+bool
+tests_concept_handler_for();
 
 // - section: factories (publisher_tests_factories.cpp)
-bool tests_make_bus();
-bool tests_make_bus_custom_handler();
-bool tests_make_message();
+bool
+tests_make_bus();
+
+bool
+tests_make_bus_custom_handler();
+
+bool
+tests_make_message();
 
 // - section: edits during a publish (publisher_tests_reentrant.cpp)
-bool tests_reentrant_publish_subscribe_waits();
-bool tests_reentrant_publish_unsubscribe_self();
-bool tests_reentrant_publish_unsubscribe_later_skipped();
-bool tests_reentrant_publish_unsubscribe_topic();
-bool tests_reentrant_publish_scoped_guard();
-bool tests_reentrant_publish_move_only_handler();
+bool
+tests_reentrant_publish_subscribe_waits();
+
+bool
+tests_reentrant_publish_unsubscribe_self();
+
+bool
+tests_reentrant_publish_unsubscribe_later_skipped();
+
+bool
+tests_reentrant_publish_unsubscribe_topic();
+
+bool
+tests_reentrant_publish_scoped_guard();
+
+bool
+tests_reentrant_publish_move_only_handler();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -267,7 +466,8 @@ bool tests_reentrant_publish_move_only_handler();
 //   function: assembles the DModuleSpec - one block per semantic section of the
 // module, one test per tests_* predicate.  Compiled only in the runner TU.
 inline
-::djinterp::test::DModuleSpec publisher_spec()
+::djinterp::test::DModuleSpec
+publisher_spec()
 {
     namespace dt = ::djinterp::test;
 

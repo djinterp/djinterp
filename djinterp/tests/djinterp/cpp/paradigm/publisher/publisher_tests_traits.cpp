@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test] : publisher_tests_traits.cpp
 //   The conformance traits (section 8) and the C++20 concepts (section 9).
@@ -43,13 +43,16 @@ tests_trait_has_subscribe
   Tests the following:
   - true for a bus, false for a non-broker type
 */
-bool tests_trait_has_subscribe()
+bool
+tests_trait_has_subscribe()
 {
-    static_assert( pubsub_has_subscribe<string_bus>::value, "bus subscribes");
-    static_assert(!pubsub_has_subscribe<int>::value,        "int does not");
+    static_assert(pubsub_has_subscribe<string_bus>::value,
+                  "bus subscribes");
+    static_assert(!pubsub_has_subscribe<int>::value,
+                  "int does not");
 
-    return ( pubsub_has_subscribe<string_bus>::value &&
-            !pubsub_has_subscribe<int>::value );
+    return ( (pubsub_has_subscribe<string_bus>::value) &&
+             (!pubsub_has_subscribe<int>::value) );
 }
 
 /*
@@ -58,13 +61,16 @@ tests_trait_has_publish
   Tests the following:
   - true for a bus, false for a non-broker type
 */
-bool tests_trait_has_publish()
+bool
+tests_trait_has_publish()
 {
-    static_assert( pubsub_has_publish<string_bus>::value, "bus publishes");
-    static_assert(!pubsub_has_publish<int>::value,        "int does not");
+    static_assert(pubsub_has_publish<string_bus>::value,
+                  "bus publishes");
+    static_assert(!pubsub_has_publish<int>::value,
+                  "int does not");
 
-    return ( pubsub_has_publish<string_bus>::value &&
-            !pubsub_has_publish<int>::value );
+    return ( (pubsub_has_publish<string_bus>::value) &&
+             (!pubsub_has_publish<int>::value) );
 }
 
 /*
@@ -73,14 +79,16 @@ tests_trait_has_unsubscribe
   Tests the following:
   - true for a bus, false for a non-broker type
 */
-bool tests_trait_has_unsubscribe()
+bool
+tests_trait_has_unsubscribe()
 {
     static_assert(pubsub_has_unsubscribe<string_bus>::value,
                   "bus unsubscribes");
-    static_assert(!pubsub_has_unsubscribe<int>::value,        "int does not");
+    static_assert(!pubsub_has_unsubscribe<int>::value,
+                  "int does not");
 
-    return ( pubsub_has_unsubscribe<string_bus>::value &&
-            !pubsub_has_unsubscribe<int>::value );
+    return ( (pubsub_has_unsubscribe<string_bus>::value) &&
+             (!pubsub_has_unsubscribe<int>::value) );
 }
 
 /*
@@ -92,16 +100,22 @@ tests_trait_is_broker
   - a subscription handle - which has unsubscribe() but neither subscribe nor
     publish - is not mistaken for a broker
 */
-bool tests_trait_is_broker()
+bool
+tests_trait_is_broker()
 {
-    static_assert( is_broker<string_bus>::value, "bus is a broker");
-    static_assert(!is_broker<int>::value,        "int is not");
+    static_assert(is_broker<string_bus>::value,
+                  "bus is a broker");
+    static_assert(!is_broker<int>::value,
+                  "int is not");
 
     bool ok = true;
 
-    ok = ok && ( is_broker<string_bus>::value);
-    ok = ok && (!is_broker<int>::value);
-    ok = ok && (!is_broker<DSubscription>::value);   // a handle is not a broker
+    ok = ( (ok) &&
+           ( is_broker<string_bus>::value) );
+    ok = ( (ok) &&
+           (!is_broker<int>::value) );
+    ok = ( (ok) &&
+           (!is_broker<DSubscription>::value) );  // a handle is not a broker
 
     return ok;
 }
@@ -112,17 +126,22 @@ tests_trait_is_broker_v
   Tests the following:
   - the _v alias mirrors is_broker<>::value for conforming and non-conforming
 */
-bool tests_trait_is_broker_v()
+bool
+tests_trait_is_broker_v()
 {
     bool ok = true;
 
     // the alias exists where publisher.hpp defines it: with variable
     // templates, C++14 and up
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    ok = ok && (is_broker_v<string_bus> == is_broker<string_bus>::value);
-    ok = ok && (is_broker_v<int> == is_broker<int>::value);
-    ok = ok && ( is_broker_v<string_bus>);
-    ok = ok && (!is_broker_v<int>);
+    ok = ( (ok) &&
+           (is_broker_v<string_bus> == is_broker<string_bus>::value) );
+    ok = ( (ok) &&
+           (is_broker_v<int> == is_broker<int>::value) );
+    ok = ( (ok) &&
+           ( is_broker_v<string_bus>) );
+    ok = ( (ok) &&
+           (!is_broker_v<int>) );
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     return ok;
@@ -138,22 +157,31 @@ tests_trait_is_subscription
     unsubscribe(), and has no active()
   - an unrelated type does not
 */
-bool tests_trait_is_subscription()
+bool
+tests_trait_is_subscription()
 {
-    static_assert( is_subscription<DSubscription>::value,         "handle");
-    static_assert( is_subscription<DScopedSubscription>::value,  "RAII guard");
+    static_assert(is_subscription<DSubscription>::value,
+                  "handle");
+    static_assert(is_subscription<DScopedSubscription>::value,
+                  "RAII guard");
     static_assert(!is_subscription<DScopedSubscriptions>::value,
                   "the group is not");
-    static_assert(!is_subscription<int>::value,                  "int is not");
+    static_assert(!is_subscription<int>::value,
+                  "int is not");
 
     bool ok = true;
 
-    ok = ok && ( is_subscription<DSubscription>::value);
-    ok = ok && ( is_subscription<DScopedSubscription>::value);
-    ok = ok && (!is_subscription<DScopedSubscriptions>::value);
-    ok = ok && (!is_subscription<int>::value);
+    ok = ( (ok) &&
+           ( is_subscription<DSubscription>::value) );
+    ok = ( (ok) &&
+           ( is_subscription<DScopedSubscription>::value) );
+    ok = ( (ok) &&
+           (!is_subscription<DScopedSubscriptions>::value) );
+    ok = ( (ok) &&
+           (!is_subscription<int>::value) );
     ok =
-        ok && (!is_subscription<string_bus>::value); // a broker is not a handle
+        ( (ok) &&
+          (!is_subscription<string_bus>::value) );  // a broker is not a handle
 
     return ok;
 }
@@ -164,18 +192,23 @@ tests_trait_is_subscription_v
   Tests the following:
   - the _v alias mirrors is_subscription<>::value across the handle family
 */
-bool tests_trait_is_subscription_v()
+bool
+tests_trait_is_subscription_v()
 {
     bool ok = true;
 
     // as is_broker_v: C++14 and up
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    ok = ok && (is_subscription_v<DSubscription> ==
-                is_subscription<DSubscription>::value);
-    ok = ok && (is_subscription_v<DScopedSubscriptions> ==
-                is_subscription<DScopedSubscriptions>::value);
-    ok = ok && ( is_subscription_v<DSubscription>);
-    ok = ok && (!is_subscription_v<int>);
+    ok = ( (ok) &&
+           (is_subscription_v<DSubscription> ==
+            is_subscription<DSubscription>::value) );
+    ok = ( (ok) &&
+           (is_subscription_v<DScopedSubscriptions> ==
+            is_subscription<DScopedSubscriptions>::value) );
+    ok = ( (ok) &&
+           ( is_subscription_v<DSubscription>) );
+    ok = ( (ok) &&
+           (!is_subscription_v<int>) );
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     return ok;
@@ -187,14 +220,18 @@ tests_concept_broker_type
   Tests the following:
   - satisfied by a bus and not by a non-broker type (C++20+)
 */
-bool tests_concept_broker_type()
+bool
+tests_concept_broker_type()
 {
 #if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
-    static_assert( broker_type<string_bus>, "bus conforms");
-    static_assert(!broker_type<int>,        "int does not");
+    static_assert(broker_type<string_bus>,
+                  "bus conforms");
+    static_assert(!broker_type<int>,
+                  "int does not");
 
-    return (broker_type<string_bus> && !broker_type<int>);
+    return ( (broker_type<string_bus>) &&
+             (!broker_type<int>) );
 #else
     return true;
 #endif
@@ -208,22 +245,24 @@ tests_concept_handler_for
     recorder functor and a lambda
   - not satisfied by a non-invocable type (C++20+)
 */
-bool tests_concept_handler_for()
+bool
+tests_concept_handler_for()
 {
 #if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
-    auto lam = [](const std::string&, const int&) {};
+    auto lam = [](const std::string&, const int&)
+    {};
 
-    static_assert( publisher_handler_for<recorder, std::string, int>,
+    static_assert(publisher_handler_for<recorder, std::string, int>,
                   "functor");
-    static_assert( publisher_handler_for<decltype(lam), std::string, int>,
+    static_assert(publisher_handler_for<decltype(lam), std::string, int>,
                   "lambda");
     static_assert(!publisher_handler_for<int, std::string, int>,
                   "int is not");
 
-    return ( publisher_handler_for<recorder, std::string, int>       &&
-             publisher_handler_for<decltype(lam), std::string, int>  &&
-            !publisher_handler_for<int, std::string, int> );
+    return ( (publisher_handler_for<recorder, std::string, int>)       &&
+             (publisher_handler_for<decltype(lam), std::string, int>)  &&
+             (!publisher_handler_for<int, std::string, int>) );
 #else
     return true;
 #endif

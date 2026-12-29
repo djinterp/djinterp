@@ -74,7 +74,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_VISITOR_TESTS_
@@ -126,7 +126,8 @@ class classic_tri;
 class classic_shape : public DVisitableBase<std::string>
 {
 public:
-    virtual ~classic_shape()
+    virtual
+    ~classic_shape()
     {}
 };
 
@@ -213,9 +214,9 @@ public:
     int m_tris;
 
     shape_counter()
-        : m_circles(0)
-        , m_rects(0)
-        , m_tris(0)
+        : m_circles(0),
+          m_rects(0),
+          m_tris(0)
     {}
 
     std::string visit(
@@ -223,6 +224,7 @@ public:
     )
     {
         ++m_circles;
+
         return "c";
     }
 
@@ -231,6 +233,7 @@ public:
     )
     {
         ++m_rects;
+
         return "r";
     }
 
@@ -239,6 +242,7 @@ public:
     )
     {
         ++m_tris;
+
         return "t";
     }
 };
@@ -273,7 +277,8 @@ class dot;
 class dot_base : public DVisitableBase<>
 {
 public:
-    virtual ~dot_base()
+    virtual
+    ~dot_base()
     {}
 };
 
@@ -306,6 +311,8 @@ public:
     {
         ++m_count;
         ++_d.m_hits;
+
+        return;
     }
 };
 
@@ -332,7 +339,8 @@ public:
         : m_seen(0)
     {}
 
-    D_ACYCLIC_VISITABLE(acyclic_circle, void)
+    D_ACYCLIC_VISITABLE(acyclic_circle,
+                        void)
 };
 
 class acyclic_rect : public DAcyclicVisitable<>
@@ -344,7 +352,8 @@ public:
         : m_seen(0)
     {}
 
-    D_ACYCLIC_VISITABLE(acyclic_rect, void)
+    D_ACYCLIC_VISITABLE(acyclic_rect,
+                        void)
 };
 
 class acyclic_tri : public DAcyclicVisitable<>
@@ -356,7 +365,8 @@ public:
         : m_seen(0)
     {}
 
-    D_ACYCLIC_VISITABLE(acyclic_tri, void)
+    D_ACYCLIC_VISITABLE(acyclic_tri,
+                        void)
 };
 
 // round_visitor
@@ -373,8 +383,8 @@ public:
     int m_rects;
 
     round_visitor()
-        : m_circles(0)
-        , m_rects(0)
+        : m_circles(0),
+          m_rects(0)
     {}
 
     void visit(
@@ -383,6 +393,8 @@ public:
     {
         ++m_circles;
         ++_e.m_seen;
+
+        return;
     }
 
     void visit(
@@ -391,6 +403,8 @@ public:
     {
         ++m_rects;
         ++_e.m_seen;
+
+        return;
     }
 };
 
@@ -410,7 +424,8 @@ class scored_node;
 class scored_node : public DAcyclicVisitable<int>
 {
 public:
-    D_ACYCLIC_VISITABLE(scored_node, int)
+    D_ACYCLIC_VISITABLE(scored_node,
+                        int)
 };
 
 // scorer
@@ -569,90 +584,232 @@ using number = std::variant<int, double>;
 ///////////////////////////////////////////////////////////////////////////////
 
 // - 1. configuration & feature gates ---------------------------------------
-bool tests_feature_gate_variadic_templates();
-bool tests_feature_gate_variant();
-bool tests_feature_gate_concepts();
-bool tests_feature_gate_fold_expressions();
-bool tests_feature_gate_deduction_guides();
-bool tests_feature_gates_agree_with_each_other();
-bool tests_default_return_type_is_void();
-bool tests_default_return_type_propagates_to_every_root();
+bool
+tests_feature_gate_variadic_templates();
+
+bool
+tests_feature_gate_variant();
+
+bool
+tests_feature_gate_concepts();
+
+bool
+tests_feature_gate_fold_expressions();
+
+bool
+tests_feature_gate_deduction_guides();
+
+bool
+tests_feature_gates_agree_with_each_other();
+
+bool
+tests_default_return_type_is_void();
+
+bool
+tests_default_return_type_propagates_to_every_root();
 
 // - 2. classic visitor ----------------------------------------------------
-bool tests_visitor_base_return_type_typedef();
-bool tests_visitor_base_is_polymorphic();
-bool tests_visitable_base_return_type_typedef();
-bool tests_visitable_base_is_abstract();
-bool tests_visitor_of_impl_is_abstract();
-bool tests_concrete_visitor_single_element();
-bool tests_concrete_visitor_multiple_elements();
-bool tests_concrete_visitor_is_a_visitor_base();
-bool tests_concrete_visitor_inherits_every_per_type_interface();
-bool tests_concrete_visitor_is_abstract_until_all_visits_implemented();
-bool tests_concrete_visitor_overload_set_is_unambiguous();
-bool tests_concrete_visitor_return_type_typedef();
-bool tests_d_visitable_dispatches_to_the_matching_overload();
-bool tests_d_visitable_double_dispatch_through_element_base();
-bool tests_d_visitable_dispatch_through_visitor_base();
-bool tests_d_visitable_returns_the_visitors_value();
-bool tests_d_visitable_void_return();
-bool tests_d_visitable_unhandled_element_throws();
-bool tests_classic_visitor_accumulates_across_a_traversal();
+bool
+tests_visitor_base_return_type_typedef();
+
+bool
+tests_visitor_base_is_polymorphic();
+
+bool
+tests_visitable_base_return_type_typedef();
+
+bool
+tests_visitable_base_is_abstract();
+
+bool
+tests_visitor_of_impl_is_abstract();
+
+bool
+tests_concrete_visitor_single_element();
+
+bool
+tests_concrete_visitor_multiple_elements();
+
+bool
+tests_concrete_visitor_is_a_visitor_base();
+
+bool
+tests_concrete_visitor_inherits_every_per_type_interface();
+
+bool
+tests_concrete_visitor_is_abstract_until_all_visits_implemented();
+
+bool
+tests_concrete_visitor_overload_set_is_unambiguous();
+
+bool
+tests_concrete_visitor_return_type_typedef();
+
+bool
+tests_d_visitable_dispatches_to_the_matching_overload();
+
+bool
+tests_d_visitable_double_dispatch_through_element_base();
+
+bool
+tests_d_visitable_dispatch_through_visitor_base();
+
+bool
+tests_d_visitable_returns_the_visitors_value();
+
+bool
+tests_d_visitable_void_return();
+
+bool
+tests_d_visitable_unhandled_element_throws();
+
+bool
+tests_classic_visitor_accumulates_across_a_traversal();
 
 // - 3. acyclic visitor ---------------------------------------------------
-bool tests_acyclic_visitor_is_polymorphic();
-bool tests_visitor_of_is_abstract();
-bool tests_visitor_of_return_type_typedef();
-bool tests_visitor_of_default_return_type_is_void();
-bool tests_acyclic_visitable_default_is_void();
-bool tests_acyclic_visitable_return_type_typedef();
-bool tests_acyclic_visitable_is_abstract();
-bool tests_d_acyclic_visitable_dispatches_to_the_matching_interface();
-bool tests_d_acyclic_visitable_ignores_unhandled();
-bool tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor();
-bool tests_d_acyclic_visitable_returns_default_when_unhandled();
-bool tests_d_acyclic_visitable_non_void_return();
-bool tests_acyclic_visitor_is_decoupled_from_the_element_set();
-bool tests_acyclic_visitor_accumulates_across_a_traversal();
+bool
+tests_acyclic_visitor_is_polymorphic();
+
+bool
+tests_visitor_of_is_abstract();
+
+bool
+tests_visitor_of_return_type_typedef();
+
+bool
+tests_visitor_of_default_return_type_is_void();
+
+bool
+tests_acyclic_visitable_default_is_void();
+
+bool
+tests_acyclic_visitable_return_type_typedef();
+
+bool
+tests_acyclic_visitable_is_abstract();
+
+bool
+tests_d_acyclic_visitable_dispatches_to_the_matching_interface();
+
+bool
+tests_d_acyclic_visitable_ignores_unhandled();
+
+bool
+tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor();
+
+bool
+tests_d_acyclic_visitable_returns_default_when_unhandled();
+
+bool
+tests_d_acyclic_visitable_non_void_return();
+
+bool
+tests_acyclic_visitor_is_decoupled_from_the_element_set();
+
+bool
+tests_acyclic_visitor_accumulates_across_a_traversal();
 
 // - 4. static visitor -----------------------------------------------------
-bool tests_visit_result_deduces_the_return_type();
-bool tests_visit_result_is_sfinae_friendly();
-bool tests_visit_result_t_alias_agrees();
-bool tests_visit_result_distinguishes_const_elements();
-bool tests_static_visitor_apply_dispatches_by_type();
-bool tests_static_visitor_apply_selects_const_element_overload();
-bool tests_static_visitor_apply_selects_const_visitor_overload();
-bool tests_static_visitor_return_type_follows_the_visitor();
-bool tests_static_visitor_has_no_vtable();
-bool tests_static_visitable_accept_forwards_to_apply();
-bool tests_static_visitable_accept_const();
-bool tests_static_visitable_accept_return_type();
-bool tests_static_visitor_dispatch_is_compile_time();
+bool
+tests_visit_result_deduces_the_return_type();
+
+bool
+tests_visit_result_is_sfinae_friendly();
+
+bool
+tests_visit_result_t_alias_agrees();
+
+bool
+tests_visit_result_distinguishes_const_elements();
+
+bool
+tests_static_visitor_apply_dispatches_by_type();
+
+bool
+tests_static_visitor_apply_selects_const_element_overload();
+
+bool
+tests_static_visitor_apply_selects_const_visitor_overload();
+
+bool
+tests_static_visitor_return_type_follows_the_visitor();
+
+bool
+tests_static_visitor_has_no_vtable();
+
+bool
+tests_static_visitable_accept_forwards_to_apply();
+
+bool
+tests_static_visitable_accept_const();
+
+bool
+tests_static_visitable_accept_return_type();
+
+bool
+tests_static_visitor_dispatch_is_compile_time();
 
 // - 5. variant visitor (C++17+) --------------------------------------------
-bool tests_overloaded_combines_callables();
-bool tests_overloaded_deduction_guide();
-bool tests_overloaded_generic_fallback();
-bool tests_make_visitor_builds_an_overload_set();
-bool tests_make_visitor_decays_its_arguments();
-bool tests_variant_visit_dispatches_on_the_active_alternative();
-bool tests_variant_visit_returns_the_visitors_value();
-bool tests_variant_visit_multi_variant();
-bool tests_variant_visit_is_constexpr();
-bool tests_variant_visit_with_index_supplies_the_index();
-bool tests_variant_visit_with_index_is_a_compile_time_constant();
-bool tests_variant_visit_with_index_covers_every_alternative();
+bool
+tests_overloaded_combines_callables();
+
+bool
+tests_overloaded_deduction_guide();
+
+bool
+tests_overloaded_generic_fallback();
+
+bool
+tests_make_visitor_builds_an_overload_set();
+
+bool
+tests_make_visitor_decays_its_arguments();
+
+bool
+tests_variant_visit_dispatches_on_the_active_alternative();
+
+bool
+tests_variant_visit_returns_the_visitors_value();
+
+bool
+tests_variant_visit_multi_variant();
+
+bool
+tests_variant_visit_is_constexpr();
+
+bool
+tests_variant_visit_with_index_supplies_the_index();
+
+bool
+tests_variant_visit_with_index_is_a_compile_time_constant();
+
+bool
+tests_variant_visit_with_index_covers_every_alternative();
 
 // - 6. concepts (C++20+) --------------------------------------------------
-bool tests_concept_visitable_type();
-bool tests_concept_visitable_type_rejects_non_visitable();
-bool tests_concept_visitor_for();
-bool tests_concept_visitor_for_rejects_partial_visitor();
-bool tests_concept_acyclic_visitor_for();
-bool tests_concept_acyclic_visitor_for_rejects_plain_visitor();
-bool tests_constrained_accept_dispatches();
-bool tests_constrained_accept_is_gated_by_the_concept();
+bool
+tests_concept_visitable_type();
+
+bool
+tests_concept_visitable_type_rejects_non_visitable();
+
+bool
+tests_concept_visitor_for();
+
+bool
+tests_concept_visitor_for_rejects_partial_visitor();
+
+bool
+tests_concept_acyclic_visitor_for();
+
+bool
+tests_concept_acyclic_visitor_for_rejects_plain_visitor();
+
+bool
+tests_constrained_accept_dispatches();
+
+bool
+tests_constrained_accept_is_gated_by_the_concept();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                        MODULE SPECIFICATION                              ///
@@ -669,7 +826,8 @@ bool tests_constrained_accept_is_gated_by_the_concept();
 // so the spec - and therefore the test count - is identical across every
 // dialect, and the runner needs no conditional wiring.
 inline
-::djinterp::test::DModuleSpec visitor_spec()
+::djinterp::test::DModuleSpec
+visitor_spec()
 {
     namespace dt = ::djinterp::test;
 

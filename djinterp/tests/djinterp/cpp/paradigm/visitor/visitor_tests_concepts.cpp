@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -81,6 +81,7 @@ namespace
         {
             return "circle";
         }
+
         // ...and nothing for static_rect
     };
 
@@ -95,7 +96,9 @@ namespace
     struct acceptor
     {
         template<typename _Visitor>
-        void accept(_Visitor&)
+        void accept(
+            _Visitor&
+        )
         {}
     };
 
@@ -111,10 +114,14 @@ namespace
                            DVisitorOf<acyclic_circle>,
                            DVisitorOf<acyclic_rect>
     {
-        void visit(acyclic_circle&) override
+        void visit(
+            acyclic_circle&
+        ) override
         {}
 
-        void visit(acyclic_rect&) override
+        void visit(
+            acyclic_rect&
+        ) override
         {}
     };
 
@@ -124,7 +131,9 @@ namespace
     // start from. It is the case the concept's first conjunct exists to catch.
     struct rootless_acyclic : DVisitorOf<acyclic_circle>
     {
-        void visit(acyclic_circle&) override
+        void visit(
+            acyclic_circle&
+        ) override
         {}
     };
 
@@ -161,7 +170,8 @@ tests_concept_visitable_type
     with the visitor type it actually accepts - which is what makes the concept
     useful rather than merely true of a toy
 */
-bool tests_concept_visitable_type()
+bool
+tests_concept_visitable_type()
 {
 #if D_VISITOR_HAS_CONCEPTS
     static_assert(visitable_type<acceptor, total_visitor>,
@@ -189,7 +199,8 @@ tests_concept_visitable_type_rejects_non_visitable
   - an element is rejected for a VISITOR it cannot accept, even though it does
     have an accept() - the concept is about the pair, not the element alone
 */
-bool tests_concept_visitable_type_rejects_non_visitable()
+bool
+tests_concept_visitable_type_rejects_non_visitable()
 {
 #if D_VISITOR_HAS_CONCEPTS
     static_assert(!visitable_type<no_accept, total_visitor>,
@@ -219,7 +230,8 @@ tests_concept_visitor_for
     true
   - the concept is structural: a visitor deriving from nothing qualifies
 */
-bool tests_concept_visitor_for()
+bool
+tests_concept_visitor_for()
 {
 #if D_VISITOR_HAS_CONCEPTS
     static_assert(visitor_for<total_visitor, static_circle, static_rect>,
@@ -256,7 +268,8 @@ tests_concept_visitor_for_rejects_partial_visitor
   - a visitor with no visit() at all is rejected
   - the empty element list is vacuously satisfied, which is the fold's identity
 */
-bool tests_concept_visitor_for_rejects_partial_visitor()
+bool
+tests_concept_visitor_for_rejects_partial_visitor()
 {
 #if D_VISITOR_HAS_CONCEPTS
     static_assert(!visitor_for<partial_visitor, static_circle, static_rect>,
@@ -294,7 +307,8 @@ tests_concept_acyclic_visitor_for
   - the round_visitor fixture from the acyclic section qualifies for the
     elements it handles
 */
-bool tests_concept_acyclic_visitor_for()
+bool
+tests_concept_acyclic_visitor_for()
 {
 #if D_VISITOR_HAS_CONCEPTS
     static_assert(acyclic_visitor_for<plain_acyclic,
@@ -329,7 +343,8 @@ tests_concept_acyclic_visitor_for_rejects_plain_visitor
     overloads yet derives from nothing - is rejected, which is what
     distinguishes this concept from visitor_for
 */
-bool tests_concept_acyclic_visitor_for_rejects_plain_visitor()
+bool
+tests_concept_acyclic_visitor_for_rejects_plain_visitor()
 {
 #if D_VISITOR_HAS_CONCEPTS
     // has DVisitorOf<acyclic_circle>, but not the root
@@ -377,7 +392,8 @@ tests_constrained_accept_dispatches
   - it dispatches by element type
   - its return type is the visitor's
 */
-bool tests_constrained_accept_dispatches()
+bool
+tests_constrained_accept_dispatches()
 {
 #if D_VISITOR_HAS_CONCEPTS
     static_circle c;
@@ -385,18 +401,28 @@ bool tests_constrained_accept_dispatches()
 
     total_visitor v;
 
-    static_assert(std::is_same<decltype(constrained_accept(c, v)),
+    static_assert(std::is_same<decltype(constrained_accept(c,
+                                                           v)),
                                std::string>::value,
                   "the return type is the visitor's");
 
     bool ok = true;
 
-    ok = ok && (constrained_accept(c, v) == "circle");
-    ok = ok && (constrained_accept(r, v) == "rect");
-    ok = ok && (constrained_accept(c, v) != constrained_accept(r, v));
+    ok = ( (ok) &&
+           (constrained_accept(c,
+                               v) == "circle") );
+    ok = ( (ok) &&
+           (constrained_accept(r,
+                               v) == "rect") );
+    ok = ( (ok) &&
+           (constrained_accept(c,
+                               v) != constrained_accept(r,
+                                                        v)) );
 
     // and it agrees with calling visit() directly
-    ok = ok && (constrained_accept(c, v) == v.visit(c));
+    ok = ( (ok) &&
+           (constrained_accept(c,
+                               v) == v.visit(c)) );
 
     return ok;
 #else
@@ -422,7 +448,8 @@ tests_constrained_accept_is_gated_by_the_concept
   - the gate tracks visitor_for exactly, positive and negative - so the
     constraint is the concept, with no drift
 */
-bool tests_constrained_accept_is_gated_by_the_concept()
+bool
+tests_constrained_accept_is_gated_by_the_concept()
 {
 #if D_VISITOR_HAS_CONCEPTS
     // viable where the visitor handles the element
@@ -446,8 +473,8 @@ bool tests_constrained_accept_is_gated_by_the_concept()
                   visitor_for<partial_visitor, static_rect>,
                   "the constraint tracks visitor_for (negative)");
 
-    return ( try_constrained_accept<static_circle, total_visitor>::value &&
-            !try_constrained_accept<static_rect, partial_visitor>::value );
+    return ( (try_constrained_accept<static_circle, total_visitor>::value) &&
+             (!try_constrained_accept<static_rect, partial_visitor>::value) );
 #else
     return true;
 #endif

@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_variant.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -61,23 +61,37 @@ tests_overloaded_combines_callables
   - the overload set really is a set: calling it with each argument type
     resolves
 */
-bool tests_overloaded_combines_callables()
+bool
+tests_overloaded_combines_callables()
 {
 #if D_VISITOR_HAS_VARIANT
     auto vis = DOverloaded{
-        [](int)                { return std::string("int"); },
-        [](double)             { return std::string("double"); },
-        [](const std::string&) { return std::string("string"); }
+        [](int)
+        {
+            return std::string("int");
+        },
+        [](double)
+        {
+            return std::string("double");
+        },
+        [](const std::string&)
+        {
+            return std::string("string");
+        }
     };
 
     bool ok = true;
 
-    ok = ok && (vis(1)                  == "int");
-    ok = ok && (vis(1.5)                == "double");
-    ok = ok && (vis(std::string("x"))   == "string");
+    ok = ( (ok) &&
+           (vis(1)                  == "int") );
+    ok = ( (ok) &&
+           (vis(1.5)                == "double") );
+    ok = ( (ok) &&
+           (vis(std::string("x"))   == "string") );
 
     // and they are genuinely different overloads
-    ok = ok && (vis(1) != vis(1.5));
+    ok = ( (ok) &&
+           (vis(1) != vis(1.5)) );
 
     return ok;
 #else
@@ -97,14 +111,21 @@ tests_overloaded_deduction_guide
     callables
   - the gate advertising deduction guides is on, in the dialect where they exist
 */
-bool tests_overloaded_deduction_guide()
+bool
+tests_overloaded_deduction_guide()
 {
 #if D_VISITOR_HAS_VARIANT
     static_assert(D_VISITOR_HAS_DEDUCTION_GUIDES != 0,
                   "the variant section implies deduction guides");
 
-    auto f = [](int) { return 1; };
-    auto g = [](double) { return 2; };
+    auto f = [](int)
+    {
+        return 1;
+    };
+    auto g = [](double)
+    {
+        return 2;
+    };
 
     auto deduced = DOverloaded{f, g};
 
@@ -115,13 +136,16 @@ bool tests_overloaded_deduction_guide()
 
     // and that is exactly what make_visitor builds from the same callables
     static_assert(std::is_same<decltype(deduced),
-                               decltype(make_visitor(f, g))>::value,
+                               decltype(make_visitor(f,
+                                                     g))>::value,
                   "the guide and the factory agree");
 
     bool ok = true;
 
-    ok = ok && (deduced(1)   == 1);
-    ok = ok && (deduced(1.0) == 2);
+    ok = ( (ok) &&
+           (deduced(1)   == 1) );
+    ok = ( (ok) &&
+           (deduced(1.0) == 2) );
 
     return ok;
 #else
@@ -142,12 +166,19 @@ tests_overloaded_generic_fallback
   - the generic one catches every other alternative
   - so exhaustiveness is satisfied without enumerating the whole set
 */
-bool tests_overloaded_generic_fallback()
+bool
+tests_overloaded_generic_fallback()
 {
 #if D_VISITOR_HAS_VARIANT
     auto vis = DOverloaded{
-        [](int _i)   { return _i * 2; },
-        [](auto&&)   { return -1; }
+        [](int _i)
+        {
+            return _i * 2;
+        },
+        [](auto&&)
+        {
+            return -1;
+        }
     };
 
     cell as_int    = 21;
@@ -157,11 +188,17 @@ bool tests_overloaded_generic_fallback()
     bool ok = true;
 
     // the exact match wins over the catch-all...
-    ok = ok && (variant_visit(vis, as_int) == 42);
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          as_int) == 42) );
 
     // ...and the catch-all covers the rest
-    ok = ok && (variant_visit(vis, as_double) == -1);
-    ok = ok && (variant_visit(vis, as_string) == -1);
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          as_double) == -1) );
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          as_string) == -1) );
 
     return ok;
 #else
@@ -178,24 +215,39 @@ tests_make_visitor_builds_an_overload_set
   - it dispatches through variant_visit exactly as the CTAD spelling does
   - its type is overloaded<decay_t<Fns>...>
 */
-bool tests_make_visitor_builds_an_overload_set()
+bool
+tests_make_visitor_builds_an_overload_set()
 {
 #if D_VISITOR_HAS_VARIANT
     auto vis =
-        make_visitor([](int)                { return std::string("int"); },
-                     [](double)             { return std::string("double"); },
-                     [](const std::string&) { return std::string("string"); });
+        make_visitor([](int)
+                     {
+                         return std::string("int");
+                     },
+                     [](double)
+                     {
+                         return std::string("double");
+                     },
+                     [](const std::string&)
+                     {
+                         return std::string("string");
+                     });
 
     cell v = 1.5;
 
     bool ok = true;
 
-    ok = ok && (vis(1)              == "int");
-    ok = ok && (variant_visit(vis, v) == "double");
+    ok = ( (ok) &&
+           (vis(1)              == "int") );
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          v) == "double") );
 
     v = std::string("x");
 
-    ok = ok && (variant_visit(vis, v) == "string");
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          v) == "string") );
 
     return ok;
 #else
@@ -212,15 +264,29 @@ tests_make_visitor_decays_its_arguments
   - that type is overloaded<decay_t<Fns>...>, i.e. references are stripped
   - a set built from temporaries still works after they are gone
 */
-bool tests_make_visitor_decays_its_arguments()
+bool
+tests_make_visitor_decays_its_arguments()
 {
 #if D_VISITOR_HAS_VARIANT
-    auto f = [](int) { return 1; };
-    auto g = [](double) { return 2; };
+    auto f = [](int)
+    {
+        return 1;
+    };
+    auto g = [](double)
+    {
+        return 2;
+    };
 
-    auto from_lvalues = make_visitor(f, g);
-    auto from_rvalues = make_visitor([](int) { return 1; },
-                                     [](double) { return 2; });
+    auto from_lvalues = make_visitor(f,
+                                     g);
+    auto from_rvalues = make_visitor([](int)
+                                     {
+                                         return 1;
+                                     },
+                                     [](double)
+                                     {
+                                         return 2;
+                                     });
 
     // lvalues decay to the same type the guide would have deduced
     static_assert(std::is_same<decltype(from_lvalues),
@@ -231,9 +297,12 @@ bool tests_make_visitor_decays_its_arguments()
     // and a set built from temporaries outlives them
     bool ok = true;
 
-    ok = ok && (from_rvalues(1)   == 1);
-    ok = ok && (from_rvalues(1.0) == 2);
-    ok = ok && (from_lvalues(1)   == from_rvalues(1));
+    ok = ( (ok) &&
+           (from_rvalues(1)   == 1) );
+    ok = ( (ok) &&
+           (from_rvalues(1.0) == 2) );
+    ok = ( (ok) &&
+           (from_lvalues(1)   == from_rvalues(1)) );
 
     return ok;
 #else
@@ -251,33 +320,51 @@ tests_variant_visit_dispatches_on_the_active_alternative
   - re-assigning the variant changes which handler fires, so the dispatch is on
     the runtime state and not on the static type
 */
-bool tests_variant_visit_dispatches_on_the_active_alternative()
+bool
+tests_variant_visit_dispatches_on_the_active_alternative()
 {
 #if D_VISITOR_HAS_VARIANT
     auto vis = DOverloaded{
-        [](int)                { return std::string("int"); },
-        [](double)             { return std::string("double"); },
-        [](const std::string&) { return std::string("string"); }
+        [](int)
+        {
+            return std::string("int");
+        },
+        [](double)
+        {
+            return std::string("double");
+        },
+        [](const std::string&)
+        {
+            return std::string("string");
+        }
     };
 
     cell v = 1;                       // first alternative
 
     bool ok = true;
 
-    ok = ok && (variant_visit(vis, v) == "int");
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          v) == "int") );
 
     v = 1.5;                          // second
 
-    ok = ok && (variant_visit(vis, v) == "double");
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          v) == "double") );
 
     v = std::string("hello");         // third
 
-    ok = ok && (variant_visit(vis, v) == "string");
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          v) == "string") );
 
     // back again: nothing is sticky
     v = 7;
 
-    ok = ok && (variant_visit(vis, v) == "int");
+    ok = ( (ok) &&
+           (variant_visit(vis,
+                          v) == "int") );
 
     return ok;
 #else
@@ -294,17 +381,28 @@ tests_variant_visit_returns_the_visitors_value
   - the static return type is the handler's
   - the value is carried from the ACTIVE alternative's payload, not synthesized
 */
-bool tests_variant_visit_returns_the_visitors_value()
+bool
+tests_variant_visit_returns_the_visitors_value()
 {
 #if D_VISITOR_HAS_VARIANT
     auto doubler = DOverloaded{
-        [](int _i)              { return _i * 2; },
-        [](double _d)           { return static_cast<int>(_d * 10); },
-        [](const std::string& _s) { return static_cast<int>(_s.size()); }
+        [](int _i)
+        {
+            return _i * 2;
+        },
+        [](double _d)
+        {
+            return static_cast<int>(_d * 10);
+        },
+        [](const std::string& _s)
+        {
+            return static_cast<int>(_s.size());
+        }
     };
 
     static_assert(std::is_same<
-                      decltype(variant_visit(doubler, std::declval<cell&>())),
+                      decltype(variant_visit(doubler,
+                                             std::declval<cell&>())),
                       int>::value,
                   "the return type is the handler's");
 
@@ -312,15 +410,21 @@ bool tests_variant_visit_returns_the_visitors_value()
 
     bool ok = true;
 
-    ok = ok && (variant_visit(doubler, v) == 42);
+    ok = ( (ok) &&
+           (variant_visit(doubler,
+                          v) == 42) );
 
     v = 1.5;
 
-    ok = ok && (variant_visit(doubler, v) == 15);
+    ok = ( (ok) &&
+           (variant_visit(doubler,
+                          v) == 15) );
 
     v = std::string("abcd");
 
-    ok = ok && (variant_visit(doubler, v) == 4);   // read from the payload
+    ok = ( (ok) &&
+           (variant_visit(doubler,
+                          v) == 4) );  // read from the payload
 
     return ok;
 #else
@@ -342,14 +446,27 @@ tests_variant_visit_multi_variant
   - the single-variant overload is still selected for a single variant, i.e. the
     two overloads of variant_visit do not collide
 */
-bool tests_variant_visit_multi_variant()
+bool
+tests_variant_visit_multi_variant()
 {
 #if D_VISITOR_HAS_VARIANT
     auto pair_vis = DOverloaded{
-        [](int, int)       { return 0; },
-        [](int, double)    { return 1; },
-        [](double, int)    { return 2; },
-        [](double, double) { return 3; }
+        [](int, int)
+        {
+            return 0;
+        },
+        [](int, double)
+        {
+            return 1;
+        },
+        [](double, int)
+        {
+            return 2;
+        },
+        [](double, double)
+        {
+            return 3;
+        }
     };
 
     number a = 1;
@@ -358,30 +475,50 @@ bool tests_variant_visit_multi_variant()
     bool ok = true;
 
     // all four cells of the cross product
-    ok = ok && (variant_visit(pair_vis, a, b) == 0);
+    ok = ( (ok) &&
+           (variant_visit(pair_vis,
+                          a,
+                          b) == 0) );
 
     b = 2.0;
 
-    ok = ok && (variant_visit(pair_vis, a, b) == 1);
+    ok = ( (ok) &&
+           (variant_visit(pair_vis,
+                          a,
+                          b) == 1) );
 
     a = 1.0;
 
-    ok = ok && (variant_visit(pair_vis, a, b) == 3);
+    ok = ( (ok) &&
+           (variant_visit(pair_vis,
+                          a,
+                          b) == 3) );
 
     b = 2;
 
-    ok = ok && (variant_visit(pair_vis, a, b) == 2);
+    ok = ( (ok) &&
+           (variant_visit(pair_vis,
+                          a,
+                          b) == 2) );
 
     // and the single-variant overload still resolves for a single argument -
     // the two variant_visit overloads are partially ordered, not ambiguous
     auto single = DOverloaded{
-        [](int)    { return 10; },
-        [](double) { return 20; }
+        [](int)
+        {
+            return 10;
+        },
+        [](double)
+        {
+            return 20;
+        }
     };
 
     number one = 5;
 
-    ok = ok && (variant_visit(single, one) == 10);
+    ok = ( (ok) &&
+           (variant_visit(single,
+                          one) == 10) );
 
     return ok;
 #else
@@ -402,7 +539,8 @@ tests_variant_visit_is_constexpr
   - it dispatches on the correct alternative at compile time
   - the whole overload-set construction folds too, not just the visit
 */
-bool tests_variant_visit_is_constexpr()
+bool
+tests_variant_visit_is_constexpr()
 {
 #if D_VISITOR_HAS_VARIANT
     D_CONSTEXPR std::variant<int, double> v = 7;
@@ -412,17 +550,22 @@ bool tests_variant_visit_is_constexpr()
         return static_cast<int>(_x);
     };
 
-    D_CONSTEXPR int folded = variant_visit(to_int, v);
+    D_CONSTEXPR int folded = variant_visit(to_int,
+                                           v);
 
-    static_assert(folded == 7, "variant_visit folds in a constant expression");
+    static_assert(folded == 7,
+                  "variant_visit folds in a constant expression");
 
     // and on the OTHER alternative, so the compile-time dispatch is real
     D_CONSTEXPR std::variant<int, double> d = 2.75;
-    D_CONSTEXPR int folded_d = variant_visit(to_int, d);
+    D_CONSTEXPR int folded_d = variant_visit(to_int,
+                                             d);
 
-    static_assert(folded_d == 2, "and dispatches on the active alternative");
+    static_assert(folded_d == 2,
+                  "and dispatches on the active alternative");
 
-    return ((folded == 7) && (folded_d == 2));
+    return ( (folded == 7) &&
+             (folded_d == 2) );
 #else
     return true;
 #endif
@@ -436,7 +579,8 @@ tests_variant_visit_with_index_supplies_the_index
   - the value is passed too, and is the right one - an index-only dispatch that
     dropped the payload would still satisfy an index check
 */
-bool tests_variant_visit_with_index_supplies_the_index()
+bool
+tests_variant_visit_with_index_supplies_the_index()
 {
 #if D_VISITOR_HAS_VARIANT
     cell v = 1;
@@ -448,34 +592,41 @@ bool tests_variant_visit_with_index_supplies_the_index()
 
     bool ok = true;
 
-    ok = ok && (variant_visit_with_index(index_of, v) == 0u);
+    ok = ( (ok) &&
+           (variant_visit_with_index(index_of,
+                                     v) == 0u) );
 
     v = 1.5;
 
-    ok = ok && (variant_visit_with_index(index_of, v) == 1u);
+    ok = ( (ok) &&
+           (variant_visit_with_index(index_of,
+                                     v) == 1u) );
 
     v = std::string("x");
 
-    ok = ok && (variant_visit_with_index(index_of, v) == 2u);
+    ok = ( (ok) &&
+           (variant_visit_with_index(index_of,
+                                     v) == 2u) );
 
     // and the VALUE arrives too, not just the index
     cell n = 21;
 
-    auto doubled = variant_visit_with_index(
-        [](auto, auto& _val) -> int
-        {
-            using held_t = clean_t<decltype(_val)>;
+    auto doubled =
+        variant_visit_with_index([](auto, auto& _val) -> int
+                                 {
+                                     using held_t = clean_t<decltype(_val)>;
 
-            if (std::is_same<held_t, int>::value)
-            {
-                return 42;
-            }
+                                     if (std::is_same<held_t, int>::value)
+                                     {
+                                         return 42;
+                                     }
 
-            return 0;
-        },
-        n);
+                                     return 0;
+                                 },
+                                 n);
 
-    ok = ok && (doubled == 42);
+    ok = ( (ok) &&
+           (doubled == 42) );
 
     return ok;
 #else
@@ -495,7 +646,8 @@ tests_variant_visit_with_index_is_a_compile_time_constant
     runtime index could not be
   - the constant matches the variant's own runtime index()
 */
-bool tests_variant_visit_with_index_is_a_compile_time_constant()
+bool
+tests_variant_visit_with_index_is_a_compile_time_constant()
 {
 #if D_VISITOR_HAS_VARIANT
     cell v = 1.5;   // alternative 1
@@ -523,7 +675,8 @@ bool tests_variant_visit_with_index_is_a_compile_time_constant()
 
     bool ok = true;
 
-    ok = ok && is_constant;
+    ok = ( (ok) &&
+           (is_constant) );
 
     // and the compile-time constant agrees with the variant's runtime index
     const std::size_t reported = variant_visit_with_index(
@@ -533,8 +686,10 @@ bool tests_variant_visit_with_index_is_a_compile_time_constant()
         },
         v);
 
-    ok = ok && (reported == v.index());
-    ok = ok && (reported == 1u);
+    ok = ( (ok) &&
+           (reported == v.index()) );
+    ok = ( (ok) &&
+           (reported == 1u) );
 
     return ok;
 #else
@@ -555,7 +710,8 @@ tests_variant_visit_with_index_covers_every_alternative
     arity
   - index and value agree throughout: each index maps to the type actually held
 */
-bool tests_variant_visit_with_index_covers_every_alternative()
+bool
+tests_variant_visit_with_index_covers_every_alternative()
 {
 #if D_VISITOR_HAS_VARIANT
     auto probe = [](auto _index, auto& _val) -> bool
@@ -572,15 +728,21 @@ bool tests_variant_visit_with_index_covers_every_alternative()
 
     cell v = 1;                                  // FIRST alternative
 
-    ok = ok && variant_visit_with_index(probe, v);
+    ok = ( (ok) &&
+           (variant_visit_with_index(probe,
+                                     v)) );
 
     v = 1.5;                                     // middle
 
-    ok = ok && variant_visit_with_index(probe, v);
+    ok = ( (ok) &&
+           (variant_visit_with_index(probe,
+                                     v)) );
 
     v = std::string("x");                        // LAST alternative
 
-    ok = ok && variant_visit_with_index(probe, v);
+    ok = ( (ok) &&
+           (variant_visit_with_index(probe,
+                                     v)) );
 
     // a different arity, so the index_sequence is not tied to one size
     auto probe2 = [](auto _index, auto& _val) -> bool
@@ -594,11 +756,15 @@ bool tests_variant_visit_with_index_covers_every_alternative()
 
     number n = 3;
 
-    ok = ok && variant_visit_with_index(probe2, n);
+    ok = ( (ok) &&
+           (variant_visit_with_index(probe2,
+                                     n)) );
 
     n = 3.0;
 
-    ok = ok && variant_visit_with_index(probe2, n);
+    ok = ( (ok) &&
+           (variant_visit_with_index(probe2,
+                                     n)) );
 
     return ok;
 #else

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -226,8 +226,7 @@ NS_INTERNAL
 
     template<typename T>
     struct has_notify_method<T, D_VOID_T<decltype(
-        std::declval<T>().notify(
-            std::declval<const re_std::any&>()))
+        std::declval<T>().notify(std::declval<const re_std::any&>()))
     >> : std::true_type
     {};
 
@@ -258,8 +257,7 @@ NS_INTERNAL
 
     template<typename T>
     struct has_set_mediator_method<T, D_VOID_T<decltype(
-        std::declval<T>().set_mediator(
-            std::declval<std::nullptr_t>()))
+        std::declval<T>().set_mediator(std::declval<std::nullptr_t>()))
     >> : std::true_type
     {};
 
@@ -274,8 +272,7 @@ NS_INTERNAL
 
     template<typename T>
     struct has_on_event_method<T, D_VOID_T<decltype(
-        std::declval<T>().on_event(
-            std::declval<const re_std::any&>()))
+        std::declval<T>().on_event(std::declval<const re_std::any&>()))
     >> : std::true_type
     {};
 
@@ -371,7 +368,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DMediatorBase()
+    virtual
+    ~DMediatorBase()
     {}
 
     // receive
@@ -412,7 +410,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DColleagueBase()
+    virtual
+    ~DColleagueBase()
     {}
 
     // set_mediator
@@ -539,14 +538,13 @@ public:
         DColleagueId _id
     )
     {
-        m_colleagues.erase(
-            std::remove_if(m_colleagues.begin(),
-                           m_colleagues.end(),
-                           [_id](const colleague_entry& _entry)
-                           {
-                               return (_entry.m_id == _id);
-                           }),
-            m_colleagues.end());
+        m_colleagues.erase(std::remove_if(m_colleagues.begin(),
+                                          m_colleagues.end(),
+                                          [_id](const colleague_entry& _entry)
+                                          {
+                                              return (_entry.m_id == _id);
+                                          }),
+                           m_colleagues.end());
 
         return;
     }
@@ -617,15 +615,14 @@ private:
         DColleagueId _id
     ) const
     {
-        const auto it = std::lower_bound(
-            m_colleagues.begin(),
-            m_colleagues.end(),
-            _id,
-            [](const colleague_entry& _entry,
-               DColleagueId           _key)
-            {
-                return (_entry.m_id < _key);
-            });
+        const auto it = std::lower_bound(m_colleagues.begin(),
+                                         m_colleagues.end(),
+                                         _id,
+                                         [](const colleague_entry& _entry,
+                                            DColleagueId           _key)
+                                         {
+                                             return (_entry.m_id < _key);
+                                         });
 
         return ( (it != m_colleagues.end()) &&
                  (it->m_id == _id) );
@@ -659,7 +656,8 @@ NS_INTERNAL
          * @brief Destroys the object; virtual, so a derived one is destroyed
          *        through this base.
          */
-        virtual ~event_handler_base()
+        virtual
+        ~event_handler_base()
         {}
 
         // invoke
@@ -673,6 +671,7 @@ NS_INTERNAL
         void invoke(
             const re_std::any& _event
         ) = 0;
+
         // event_type
         /**
          * @brief The type id of the handler's event type.
@@ -698,7 +697,8 @@ NS_INTERNAL
          *
          * @param[in] _fn  the callable, called with an Event.
          */
-        explicit typed_event_handler(
+        explicit
+        typed_event_handler(
             Fn _fn
         )
             : m_fn(std::move(_fn))
@@ -775,11 +775,10 @@ public:
     {
         DSubscriptionId tok = m_next_token++;
 
-        m_handlers.push_back(
-            { tok,
-              std::shared_ptr<internal::event_handler_base>(
-                  new internal::typed_event_handler<Event, Fn>(
-                      std::move(_fn))) });
+        m_handlers.push_back({ tok,
+                               std::shared_ptr<internal::event_handler_base>(
+                                   new internal::typed_event_handler<Event, Fn>(
+                                           std::move(_fn))) });
 
         return tok;
     }
@@ -794,14 +793,13 @@ public:
         DSubscriptionId _token
     )
     {
-        m_handlers.erase(
-            std::remove_if(m_handlers.begin(),
-                           m_handlers.end(),
-                           [_token](const DHandlerEntry& e)
-                           {
-                               return (e.m_token == _token);
-                           }),
-            m_handlers.end());
+        m_handlers.erase(std::remove_if(m_handlers.begin(),
+                                        m_handlers.end(),
+                                        [_token](const DHandlerEntry& e)
+                                        {
+                                            return (e.m_token == _token);
+                                        }),
+                         m_handlers.end());
 
         return;
     }
@@ -942,15 +940,14 @@ private:
         DSubscriptionId _token
     ) const
     {
-        const auto it = std::lower_bound(
-            m_handlers.begin(),
-            m_handlers.end(),
-            _token,
-            [](const DHandlerEntry& _entry,
-               DSubscriptionId      _key)
-            {
-                return (_entry.m_token < _key);
-            });
+        const auto it = std::lower_bound(m_handlers.begin(),
+                                         m_handlers.end(),
+                                         _token,
+                                         [](const DHandlerEntry& _entry,
+                                            DSubscriptionId      _key)
+                                         {
+                                             return (_entry.m_token < _key);
+                                         });
 
         return ( (it != m_handlers.end()) &&
                  (it->m_token == _token) );
@@ -1043,15 +1040,14 @@ public:
 
         DSubscriptionId tok = m_next_token++;
 
-        m_handlers.push_back(
-            { tok,
-              [fn = std::move(_fn)](const event_variant& _v)
-              {
-                  if (auto* p = std::get_if<Event>(&_v))
-                  {
-                      fn(*p);
-                  }
-              } });
+        m_handlers.push_back({ tok,
+                               [fn = std::move(_fn)](const event_variant& _v)
+                               {
+                                   if (auto* p = std::get_if<Event>(&_v))
+                                   {
+                                       fn(*p);
+                                   }
+                               } });
 
         return tok;
     }
@@ -1073,13 +1069,12 @@ public:
     {
         DSubscriptionId tok = m_next_token++;
 
-        m_handlers.push_back(
-            { tok,
-              [fn = std::move(_fn)](const event_variant& _v)
-              {
-                  std::visit(fn,
-                             _v);
-              } });
+        m_handlers.push_back({ tok,
+                               [fn = std::move(_fn)](const event_variant& _v)
+                               {
+                                   std::visit(fn,
+                                              _v);
+                               } });
 
         return tok;
     }
@@ -1094,14 +1089,13 @@ public:
         DSubscriptionId _token
     )
     {
-        m_handlers.erase(
-            std::remove_if(m_handlers.begin(),
-                           m_handlers.end(),
-                           [_token](const DHandlerEntry& e)
-                           {
-                               return (e.m_token == _token);
-                           }),
-            m_handlers.end());
+        m_handlers.erase(std::remove_if(m_handlers.begin(),
+                                        m_handlers.end(),
+                                        [_token](const DHandlerEntry& e)
+                                        {
+                                            return (e.m_token == _token);
+                                        }),
+                         m_handlers.end());
 
         return;
     }
@@ -1183,15 +1177,14 @@ private:
         DSubscriptionId _token
     ) const
     {
-        const auto it = std::lower_bound(
-            m_handlers.begin(),
-            m_handlers.end(),
-            _token,
-            [](const DHandlerEntry& _entry,
-               DSubscriptionId      _key)
-            {
-                return (_entry.m_token < _key);
-            });
+        const auto it = std::lower_bound(m_handlers.begin(),
+                                         m_handlers.end(),
+                                         _token,
+                                         [](const DHandlerEntry& _entry,
+                                            DSubscriptionId      _key)
+                                         {
+                                             return (_entry.m_token < _key);
+                                         });
 
         return ( (it != m_handlers.end()) &&
                  (it->m_token == _token) );
@@ -1344,9 +1337,8 @@ public:
         Fn               _fn
     )
     {
-        return connect(
-            _channel,
-            typed_handler<Event, Fn>{std::move(_fn)});
+        return connect(_channel,
+                       typed_handler<Event, Fn>{std::move(_fn)});
     }
 
     // disconnect
@@ -1359,14 +1351,13 @@ public:
         DSubscriptionId _token
     )
     {
-        m_slots.erase(
-            std::remove_if(m_slots.begin(),
-                           m_slots.end(),
-                           [_token](const slot_entry& s)
-                           {
-                               return (s.m_token == _token);
-                           }),
-            m_slots.end());
+        m_slots.erase(std::remove_if(m_slots.begin(),
+                                     m_slots.end(),
+                                     [_token](const slot_entry& s)
+                                     {
+                                         return (s.m_token == _token);
+                                     }),
+                      m_slots.end());
 
         return;
     }
@@ -1381,14 +1372,13 @@ public:
         const DSignalId& _channel
     )
     {
-        m_slots.erase(
-            std::remove_if(m_slots.begin(),
-                           m_slots.end(),
-                           [&_channel](const slot_entry& s)
-                           {
-                               return (s.m_channel == _channel);
-                           }),
-            m_slots.end());
+        m_slots.erase(std::remove_if(m_slots.begin(),
+                                     m_slots.end(),
+                                     [&_channel](const slot_entry& s)
+                                     {
+                                         return (s.m_channel == _channel);
+                                     }),
+                      m_slots.end());
 
         return;
     }
@@ -1541,15 +1531,14 @@ private:
         DSubscriptionId _token
     ) const
     {
-        const auto it = std::lower_bound(
-            m_slots.begin(),
-            m_slots.end(),
-            _token,
-            [](const slot_entry& _entry,
-               DSubscriptionId   _key)
-            {
-                return (_entry.m_token < _key);
-            });
+        const auto it = std::lower_bound(m_slots.begin(),
+                                         m_slots.end(),
+                                         _token,
+                                         [](const slot_entry& _entry,
+                                            DSubscriptionId   _key)
+                                         {
+                                             return (_entry.m_token < _key);
+                                         });
 
         return ( (it != m_slots.end()) &&
                  (it->m_token == _token) );
@@ -1626,9 +1615,8 @@ protected:
     {
         if (m_mediator)
         {
-            m_mediator->template route<Derived>(
-                static_cast<Derived&>(*this),
-                _event);
+            m_mediator->template route<Derived>(static_cast<Derived&>(*this),
+                                                _event);
         }
 
         return;
@@ -1657,7 +1645,7 @@ private:
 //           broadcast_except(s, e);
 //       }
 //   };
-template<typename Derived,
+template<typename    Derived,
          typename... Colleagues>
 class DStaticMediator
 {
@@ -1723,9 +1711,8 @@ protected:
         const Event& _event
     )
     {
-        m_broadcast_impl<0>(
-            static_cast<void*>(&_sender),
-            _event);
+        m_broadcast_impl<0>(static_cast<void*>(&_sender),
+                            _event);
 
         return;
     }
@@ -1737,9 +1724,8 @@ private:
      */
     template<std::size_t I,
              typename    Event>
-    typename std::enable_if<(I >= sizeof...(Colleagues))>::type
-    m_broadcast_impl(
-        void*         /* _sender_addr */,
+    typename std::enable_if<(I >= sizeof...(Colleagues))>::type m_broadcast_impl(
+        void*        /* _sender_addr */,
         const Event& /* _event */
     )
     {
@@ -1756,9 +1742,8 @@ private:
      */
     template<std::size_t I,
              typename    Event>
-    typename std::enable_if<(I < sizeof...(Colleagues))>::type
-    m_broadcast_impl(
-        void*         _sender_addr,
+    typename std::enable_if<(I < sizeof...(Colleagues))>::type m_broadcast_impl(
+        void*        _sender_addr,
         const Event& _event
     )
     {
@@ -1770,7 +1755,8 @@ private:
             colleague->on_event(_event);
         }
 
-        m_broadcast_impl<I + 1>(_sender_addr, _event);
+        m_broadcast_impl<I + 1>(_sender_addr,
+                                _event);
 
         return;
     }
@@ -1938,7 +1924,7 @@ make_signal_hub()
  * @param[in]     _fns  the handlers.
  * @return the tokens, in the order of the handlers.
  */
-template<typename Event,
+template<typename    Event,
          typename... Fns>
 inline
 std::vector<DSubscriptionId>
@@ -1954,8 +1940,7 @@ subscribe_many(
     using expand = int[];
     (void)expand{
         (tokens.push_back(
-            _bus.template subscribe<Event>(
-                std::forward<Fns>(_fns))), 0)...
+             _bus.template subscribe<Event>(std::forward<Fns>(_fns))), 0)...
     };
 
     return tokens;
@@ -2034,7 +2019,7 @@ concept mediator_handler_for = std::invocable<Fn, const Event&>;
  * @param[in]     _fn   the handler.
  * @return a token that can be used to unsubscribe.
  */
-template<typename Event,
+template<typename                    Event,
          mediator_handler_for<Event> Fn>
 inline
 DSubscriptionId

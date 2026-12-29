@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -32,13 +32,21 @@ namespace
     // inc : a unary callable (invocable with int).
     struct inc
     {
-        int operator()(int _x) const { return _x + 1; }
+        int operator()(
+            int _x
+        ) const
+        {
+            return _x + 1;
+        }
     };
 
     // nullary : a zero-argument callable.
     struct nullary
     {
-        int operator()() const { return 0; }
+        int operator()() const
+        {
+            return 0;
+        }
     };
 }
 
@@ -51,7 +59,8 @@ tests_adaptable_to
   - rejected when there is no value_type / structural surface
   - rejected when structure overlaps but value types are incompatible
 */
-bool tests_adaptable_to()
+bool
+tests_adaptable_to()
 {
 #if D_ADAPTER_HAS_CONCEPTS
     static_assert(adaptable_to<std::vector<int>, std::vector<long>>,
@@ -61,11 +70,15 @@ bool tests_adaptable_to()
 
     bool ok = true;
 
-    ok = ok && ( adaptable_to<std::vector<int>, std::vector<long>>);
-    ok = ok && ( adaptable_to<std::vector<int>, std::vector<int>>);
-    ok = ok && (!adaptable_to<int, int>);
+    ok = ( (ok) &&
+           ( adaptable_to<std::vector<int>, std::vector<long>>) );
+    ok = ( (ok) &&
+           ( adaptable_to<std::vector<int>, std::vector<int>>) );
+    ok = ( (ok) &&
+           (!adaptable_to<int, int>) );
     // structure overlaps (both iterable) but int -> string is not convertible
-    ok = ok && (!adaptable_to<std::vector<int>, std::vector<std::string>>);
+    ok = ( (ok) &&
+           (!adaptable_to<std::vector<int>, std::vector<std::string>>) );
 
     return ok;
 #else
@@ -82,18 +95,23 @@ tests_adapter_for
   - rejected by a plain scalar
   - rejected by a bare adaptee that lacks the adapter surface
 */
-bool tests_adapter_for()
+bool
+tests_adapter_for()
 {
 #if D_ADAPTER_HAS_CONCEPTS
     using oa = DObjectAdapter<legacy_seq, legacy_policy, DByPointer>;
 
-    static_assert(adapter_for<oa>,   "object_adapter models adapter_for");
-    static_assert(!adapter_for<int>, "int does not model adapter_for");
+    static_assert(adapter_for<oa>,
+                  "object_adapter models adapter_for");
+    static_assert(!adapter_for<int>,
+                  "int does not model adapter_for");
 
     bool ok = true;
 
-    ok = ok && ( adapter_for<oa>);
-    ok = ok && (!adapter_for<int>);
+    ok = ( (ok) &&
+           ( adapter_for<oa>) );
+    ok = ( (ok) &&
+           (!adapter_for<int>) );
     ok = ok &&
          (!adapter_for<legacy_seq>); // has num_elements(), not size()/adaptee()
 
@@ -111,7 +129,8 @@ tests_function_adaptable
   - rejected when the callable is not invocable with those arguments
   - satisfied for a nullary callable with no arguments
 */
-bool tests_function_adaptable()
+bool
+tests_function_adaptable()
 {
 #if D_ADAPTER_HAS_CONCEPTS
     static_assert(function_adaptable<inc, int>,
@@ -121,9 +140,12 @@ bool tests_function_adaptable()
 
     bool ok = true;
 
-    ok = ok && ( function_adaptable<inc, int>);
-    ok = ok && (!function_adaptable<inc, std::string>);
-    ok = ok && ( function_adaptable<nullary>);
+    ok = ( (ok) &&
+           ( function_adaptable<inc, int>) );
+    ok = ( (ok) &&
+           (!function_adaptable<inc, std::string>) );
+    ok = ( (ok) &&
+           ( function_adaptable<nullary>) );
 
     return ok;
 #else
@@ -138,7 +160,8 @@ tests_constrained_adapt
   - the produced adapter delegates size()/get() correctly
   (Its adaptable_to constraint is exercised compile-time by tests_adaptable_to.)
 */
-bool tests_constrained_adapt()
+bool
+tests_constrained_adapt()
 {
 #if D_ADAPTER_HAS_CONCEPTS
 #if D_ADAPTER_BYREF_FIXED
@@ -150,8 +173,10 @@ bool tests_constrained_adapt()
 
     bool ok = true;
 
-    ok = ok && (a.size() == 3);
-    ok = ok && (a.get(0) == 1);
+    ok = ( (ok) &&
+           (a.size() == 3) );
+    ok = ( (ok) &&
+           (a.get(0) == 1) );
 
     return ok;
 #else

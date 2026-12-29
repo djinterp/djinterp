@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_factory.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,12 +35,24 @@ namespace
     // add3 / inc : DFunctionAdapter factory inputs.
     struct add3
     {
-        int operator()(int _a, int _b, int _c) const { return _a + _b + _c; }
+        int operator()(
+            int _a,
+            int _b,
+            int _c
+        ) const
+        {
+            return _a + _b + _c;
+        }
     };
 
     struct inc
     {
-        int operator()(int _x) const { return _x + 1; }
+        int operator()(
+            int _x
+        ) const
+        {
+            return _x + 1;
+        }
     };
 
     // cstr_len / size_to_int : DResultAdapter factory inputs.
@@ -64,18 +76,33 @@ namespace
 
     struct size_to_int
     {
-        int operator()(std::size_t _n) const { return static_cast<int>(_n); }
+        int operator()(
+            std::size_t _n
+        ) const
+        {
+            return static_cast<int>(_n);
+        }
     };
 
     // square / plus1 : compose factory inputs.
     struct square
     {
-        int operator()(int _x) const { return _x * _x; }
+        int operator()(
+            int _x
+        ) const
+        {
+            return _x * _x;
+        }
     };
 
     struct plus1
     {
-        int operator()(int _x) const { return _x + 1; }
+        int operator()(
+            int _x
+        ) const
+        {
+            return _x + 1;
+        }
     };
 }
 
@@ -86,7 +113,8 @@ tests_make_object_adapter
   - the deduced ownership policy is DByReference
   - size()/get() delegate correctly
 */
-bool tests_make_object_adapter()
+bool
+tests_make_object_adapter()
 {
 #if D_ADAPTER_BYREF_FIXED
     legacy_seq s;
@@ -100,8 +128,10 @@ bool tests_make_object_adapter()
 
     bool ok = true;
 
-    ok = ok && (a.size() == 3);
-    ok = ok && (a.get(0) == 1);
+    ok = ( (ok) &&
+           (a.size() == 3) );
+    ok = ( (ok) &&
+           (a.get(0) == 1) );
 
     return ok;
 #else
@@ -117,7 +147,8 @@ tests_make_owning_adapter
   - the deduced ownership policy is by_value and adaptee_type is correct
   - non-const get() reads/writes the owned copy; the source is untouched
 */
-bool tests_make_owning_adapter()
+bool
+tests_make_owning_adapter()
 {
     legacy_seq s;
     s.m_data = { 4, 5 };
@@ -131,12 +162,16 @@ bool tests_make_owning_adapter()
 
     bool ok = true;
 
-    ok = ok && (a.get(0) == 4);
-    ok = ok && (a.get(1) == 5);
+    ok = ( (ok) &&
+           (a.get(0) == 4) );
+    ok = ( (ok) &&
+           (a.get(1) == 5) );
 
     a.get(0) = 40;
-    ok = ok && (a.get(0) == 40);
-    ok = ok && (s.m_data[0] == 4);
+    ok = ( (ok) &&
+           (a.get(0) == 40) );
+    ok = ( (ok) &&
+           (s.m_data[0] == 4) );
 
     return ok;
 }
@@ -147,13 +182,18 @@ tests_make_function_adapter_transform
   Tests the following:
   - the transform is applied per argument before the inner callable
 */
-bool tests_make_function_adapter_transform()
+bool
+tests_make_function_adapter_transform()
 {
-    auto fa = make_function_adapter(add3{}, inc{});
+    auto fa = make_function_adapter(add3{},
+                                    inc{});
 
     bool ok = true;
 
-    ok = ok && (fa(1, 2, 3) == 9);
+    ok = ( (ok) &&
+           (fa(1,
+               2,
+               3) == 9) );
 
     return ok;
 }
@@ -164,13 +204,17 @@ tests_make_function_adapter_passthrough
   Tests the following:
   - arguments are forwarded unchanged to the inner callable
 */
-bool tests_make_function_adapter_passthrough()
+bool
+tests_make_function_adapter_passthrough()
 {
     auto fp = make_function_adapter(add3{});
 
     bool ok = true;
 
-    ok = ok && (fp(1, 2, 3) == 6);
+    ok = ( (ok) &&
+           (fp(1,
+               2,
+               3) == 6) );
 
     return ok;
 }
@@ -181,13 +225,16 @@ tests_make_result_adapter
   Tests the following:
   - the inner result is transformed by the result transform
 */
-bool tests_make_result_adapter()
+bool
+tests_make_result_adapter()
 {
-    auto ra = make_result_adapter(cstr_len{}, size_to_int{});
+    auto ra = make_result_adapter(cstr_len{},
+                                  size_to_int{});
 
     bool ok = true;
 
-    ok = ok && (ra("hello") == 5);
+    ok = ( (ok) &&
+           (ra("hello") == 5) );
 
     return ok;
 }
@@ -198,13 +245,16 @@ tests_make_compose
   Tests the following:
   - composition evaluates outer(inner(args...))
 */
-bool tests_make_compose()
+bool
+tests_make_compose()
 {
-    auto ca = make_compose(square{}, plus1{});
+    auto ca = make_compose(square{},
+                           plus1{});
 
     bool ok = true;
 
-    ok = ok && (ca(3) == 16);
+    ok = ( (ok) &&
+           (ca(3) == 16) );
 
     return ok;
 }
@@ -216,7 +266,8 @@ tests_make_adapted_ref
   - adaptee_type is correct
   - size()/get() delegate and write-through get() reaches the adaptee
 */
-bool tests_make_adapted_ref()
+bool
+tests_make_adapted_ref()
 {
     legacy_seq s;
     s.m_data = { 7, 8 };
@@ -228,11 +279,14 @@ bool tests_make_adapted_ref()
 
     bool ok = true;
 
-    ok = ok && (r.size() == 2);
-    ok = ok && (r.get(0) == 7);
+    ok = ( (ok) &&
+           (r.size() == 2) );
+    ok = ( (ok) &&
+           (r.get(0) == 7) );
 
     r.get(1) = 80;
-    ok = ok && (s.m_data[1] == 80);
+    ok = ( (ok) &&
+           (s.m_data[1] == 80) );
 
     return ok;
 }
@@ -245,11 +299,16 @@ tests_make_adapted_view
   - traversal yields the projected values
   - size() passes through to the adaptee
 */
-bool tests_make_adapted_view()
+bool
+tests_make_adapted_view()
 {
     std::vector<int> v = { 1, 2, 3 };
 
-    auto view = make_adapted_view(v, [](int& _x) { return _x + 100; });
+    auto view = make_adapted_view(v,
+                                  [](int& _x)
+                                  {
+                                      return _x + 100;
+                                  });
 
     bool ok = true;
 
@@ -259,11 +318,16 @@ bool tests_make_adapted_view()
         got.push_back(*it);
     }
 
-    ok = ok && (got.size() == 3);
-    ok = ok && (got[0] == 101);
-    ok = ok && (got[1] == 102);
-    ok = ok && (got[2] == 103);
-    ok = ok && (view.size() == 3);
+    ok = ( (ok) &&
+           (got.size() == 3) );
+    ok = ( (ok) &&
+           (got[0] == 101) );
+    ok = ( (ok) &&
+           (got[1] == 102) );
+    ok = ( (ok) &&
+           (got[2] == 103) );
+    ok = ( (ok) &&
+           (view.size() == 3) );
 
     return ok;
 }

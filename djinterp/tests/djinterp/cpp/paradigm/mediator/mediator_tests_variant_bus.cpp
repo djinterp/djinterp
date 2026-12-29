@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_variant_bus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test] : mediator_tests_variant_bus.cpp
 //   The closed-set DVariantEventBus (section 5, C++17+).  DVariantEventBus
@@ -33,8 +33,23 @@ namespace
         int* m_pings;
         int* m_pongs;
 
-        void operator()(const ping&) const { ++(*m_pings); }
-        void operator()(const pong&) const { ++(*m_pongs); }
+        void operator()(
+            const ping&
+        ) const
+        {
+            ++(*m_pings);
+
+            return;
+        }
+
+        void operator()(
+            const pong&
+        ) const
+        {
+            ++(*m_pongs);
+
+            return;
+        }
     };
 }
 #endif
@@ -46,19 +61,24 @@ tests_variant_bus_subscribe_publish
   - a ping handler fires when a ping is published
   - the same handler stays silent when a pong is published
 */
-bool tests_variant_bus_subscribe_publish()
+bool
+tests_variant_bus_subscribe_publish()
 {
 #if D_MEDIATOR_HAS_VARIANT
     DVariantEventBus<ping, pong> bus;
     int                           seen = 0;
 
-    bus.subscribe<ping>([&](const ping& _e) { seen += _e.m_n; });
+    bus.subscribe<ping>([&](const ping& _e)
+                        {
+                            seen += _e.m_n;
+                        });
 
     bus.publish(ping{ 4 });
     bool ok = (seen == 4);
 
     bus.publish(pong{ 9 });         // different alternative: no fire
-    ok = ok && (seen == 4);
+    ok = ( (ok) &&
+           (seen == 4) );
 
     return ok;
 #else
@@ -73,15 +93,22 @@ tests_variant_bus_multiple_types
   - publishing ping fires only the ping handler
   - publishing pong fires only the pong handler
 */
-bool tests_variant_bus_multiple_types()
+bool
+tests_variant_bus_multiple_types()
 {
 #if D_MEDIATOR_HAS_VARIANT
     DVariantEventBus<ping, pong> bus;
     int                           pings = 0;
     int                           pongs = 0;
 
-    bus.subscribe<ping>([&](const ping&) { ++pings; });
-    bus.subscribe<pong>([&](const pong&) { ++pongs; });
+    bus.subscribe<ping>([&](const ping&)
+                        {
+                            ++pings;
+                        });
+    bus.subscribe<pong>([&](const pong&)
+                        {
+                            ++pongs;
+                        });
 
     bus.publish(ping{ 0 });
     bus.publish(pong{ 0 });
@@ -89,8 +116,10 @@ bool tests_variant_bus_multiple_types()
 
     bool ok = true;
 
-    ok = ok && (pings == 1);
-    ok = ok && (pongs == 2);
+    ok = ( (ok) &&
+           (pings == 1) );
+    ok = ( (ok) &&
+           (pongs == 2) );
 
     return ok;
 #else
@@ -105,7 +134,8 @@ tests_variant_bus_subscribe_all
   - a visitor sees ping events on its ping overload
   - the same visitor sees pong events on its pong overload
 */
-bool tests_variant_bus_subscribe_all()
+bool
+tests_variant_bus_subscribe_all()
 {
 #if D_MEDIATOR_HAS_VARIANT
     DVariantEventBus<ping, pong> bus;
@@ -120,8 +150,10 @@ bool tests_variant_bus_subscribe_all()
 
     bool ok = true;
 
-    ok = ok && (pings == 2);
-    ok = ok && (pongs == 1);
+    ok = ( (ok) &&
+           (pings == 2) );
+    ok = ( (ok) &&
+           (pongs == 1) );
 
     return ok;
 #else
@@ -136,21 +168,26 @@ tests_variant_bus_unsubscribe
   - handler_count drops after unsubscribe
   - the removed handler no longer fires
 */
-bool tests_variant_bus_unsubscribe()
+bool
+tests_variant_bus_unsubscribe()
 {
 #if D_MEDIATOR_HAS_VARIANT
     DVariantEventBus<ping, pong> bus;
     int                           seen = 0;
 
     DSubscriptionId tok =
-        bus.subscribe<ping>([&](const ping&) { ++seen; });
+        bus.subscribe<ping>([&](const ping&)
+                            {
+                                ++seen;
+                            });
 
     bus.unsubscribe(tok);
 
     bool ok = (bus.handler_count() == 0);
 
     bus.publish(ping{ 0 });
-    ok = ok && (seen == 0);
+    ok = ( (ok) &&
+           (seen == 0) );
 
     return ok;
 #else
@@ -164,21 +201,28 @@ tests_variant_bus_handler_count
   Tests the following:
   - count rises with each subscribe (typed and visitor)
 */
-bool tests_variant_bus_handler_count()
+bool
+tests_variant_bus_handler_count()
 {
 #if D_MEDIATOR_HAS_VARIANT
     DVariantEventBus<ping, pong> bus;
 
     bool ok = (bus.handler_count() == 0);
 
-    bus.subscribe<ping>([](const ping&) {});
-    ok = ok && (bus.handler_count() == 1);
+    bus.subscribe<ping>([](const ping&)
+                        {});
+    ok = ( (ok) &&
+           (bus.handler_count() == 1) );
 
-    bus.subscribe<pong>([](const pong&) {});
-    ok = ok && (bus.handler_count() == 2);
+    bus.subscribe<pong>([](const pong&)
+                        {});
+    ok = ( (ok) &&
+           (bus.handler_count() == 2) );
 
-    bus.subscribe_all([](const auto&) {});
-    ok = ok && (bus.handler_count() == 3);
+    bus.subscribe_all([](const auto&)
+                      {});
+    ok = ( (ok) &&
+           (bus.handler_count() == 3) );
 
     return ok;
 #else
@@ -193,21 +237,29 @@ tests_variant_bus_clear
   - handler_count is zero after clear
   - publishing after clear invokes nothing
 */
-bool tests_variant_bus_clear()
+bool
+tests_variant_bus_clear()
 {
 #if D_MEDIATOR_HAS_VARIANT
     DVariantEventBus<ping, pong> bus;
     int                           seen = 0;
 
-    bus.subscribe<ping>([&](const ping&) { ++seen; });
-    bus.subscribe<pong>([&](const pong&) { ++seen; });
+    bus.subscribe<ping>([&](const ping&)
+                        {
+                            ++seen;
+                        });
+    bus.subscribe<pong>([&](const pong&)
+                        {
+                            ++seen;
+                        });
 
     bus.clear();
 
     bool ok = (bus.handler_count() == 0);
 
     bus.publish(ping{ 0 });
-    ok = ok && (seen == 0);
+    ok = ( (ok) &&
+           (seen == 0) );
 
     return ok;
 #else

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_sig_decompose.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,7 +28,8 @@ tests_sig_decompose_return_type
   Tests the following:
   - return_type is the signature's return type (void and non-void)
 */
-bool tests_sig_decompose_return_type()
+bool
+tests_sig_decompose_return_type()
 {
     static_assert(
         std::is_same<sig_decompose<void(int)>::return_type, void>::value,
@@ -48,15 +49,19 @@ tests_sig_decompose_arity
   - arity is zero for a no-argument signature
   - arity counts each argument
 */
-bool tests_sig_decompose_arity()
+bool
+tests_sig_decompose_arity()
 {
-    static_assert(sig_decompose<void()>::arity == 0,          "nullary");
-    static_assert(sig_decompose<void(int)>::arity == 1,       "unary");
-    static_assert(sig_decompose<void(int, int, int)>::arity == 3, "ternary");
+    static_assert(sig_decompose<void()>::arity == 0,
+                  "nullary");
+    static_assert(sig_decompose<void(int)>::arity == 1,
+                  "unary");
+    static_assert(sig_decompose<void(int, int, int)>::arity == 3,
+                  "ternary");
 
-    return ( sig_decompose<void()>::arity == 0     &&
-             sig_decompose<void(int)>::arity == 1  &&
-             sig_decompose<void(int, int, int)>::arity == 3 );
+    return ( (sig_decompose<void()>::arity == 0)     &&
+             (sig_decompose<void(int)>::arity == 1)  &&
+             (sig_decompose<void(int, int, int)>::arity == 3) );
 }
 
 /*
@@ -65,7 +70,8 @@ tests_sig_decompose_fn_ptr_type
   Tests the following:
   - fn_ptr_type is the pointer-to-function type for the signature
 */
-bool tests_sig_decompose_fn_ptr_type()
+bool
+tests_sig_decompose_fn_ptr_type()
 {
     static_assert(std::is_same<
                       sig_decompose<int(char, double)>::fn_ptr_type,
@@ -83,15 +89,19 @@ tests_sig_decompose_void_and_multi
   Tests the following:
   - return_type, arity, and fn_ptr_type are all consistent for void(int, double)
 */
-bool tests_sig_decompose_void_and_multi()
+bool
+tests_sig_decompose_void_and_multi()
 {
     using S = sig_decompose<void(int, double)>;
 
     bool ok = true;
 
-    ok = ok && (std::is_same<S::return_type, void>::value);
-    ok = ok && (S::arity == 2);
-    ok = ok && (std::is_same<S::fn_ptr_type, void(*)(int, double)>::value);
+    ok = ( (ok) &&
+           (std::is_same<S::return_type, void>::value) );
+    ok = ( (ok) &&
+           (S::arity == 2) );
+    ok = ( (ok) &&
+           (std::is_same<S::fn_ptr_type, void(*)(int, double)>::value) );
 
     return ok;
 }

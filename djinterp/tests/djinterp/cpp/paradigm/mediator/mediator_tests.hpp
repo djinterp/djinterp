@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEDIATOR_TESTS_
@@ -126,94 +126,227 @@ struct tick
 ///////////////////////////////////////////////////////////////////////////////
 
 // - section: configuration & mediator traits (mediator_tests_traits.cpp)
-bool tests_feature_gates();
-bool tests_has_notify_method();
-bool tests_has_subscribe_method();
-bool tests_has_set_mediator_method();
-bool tests_has_on_event_method();
-bool tests_is_mediator_like();
-bool tests_is_colleague_like();
-bool tests_mediator_capability();
+bool
+tests_feature_gates();
+
+bool
+tests_has_notify_method();
+
+bool
+tests_has_subscribe_method();
+
+bool
+tests_has_set_mediator_method();
+
+bool
+tests_has_on_event_method();
+
+bool
+tests_is_mediator_like();
+
+bool
+tests_is_colleague_like();
+
+bool
+tests_mediator_capability();
 
 // - section: classic mediator (mediator_tests_classic.cpp)
-bool tests_colleague_id_type();
-bool tests_colleague_base_defaults();
-bool tests_concrete_mediator_add();
-bool tests_concrete_mediator_broadcast();
-bool tests_concrete_mediator_remove();
-bool tests_colleague_send_no_mediator();
+bool
+tests_colleague_id_type();
+
+bool
+tests_colleague_base_defaults();
+
+bool
+tests_concrete_mediator_add();
+
+bool
+tests_concrete_mediator_broadcast();
+
+bool
+tests_concrete_mediator_remove();
+
+bool
+tests_colleague_send_no_mediator();
 
 // - section: event bus (mediator_tests_event_bus.cpp)
-bool tests_subscription_token_type();
-bool tests_event_bus_subscribe_publish();
-bool tests_event_bus_type_filtering();
-bool tests_event_bus_multiple_handlers();
-bool tests_event_bus_unsubscribe();
-bool tests_event_bus_publish_move();
-bool tests_event_bus_publish_lvalue();
-bool tests_event_bus_notify();
-bool tests_event_bus_notify_type_gated();
-bool tests_event_bus_handler_counts();
-bool tests_event_bus_clear();
+bool
+tests_subscription_token_type();
+
+bool
+tests_event_bus_subscribe_publish();
+
+bool
+tests_event_bus_type_filtering();
+
+bool
+tests_event_bus_multiple_handlers();
+
+bool
+tests_event_bus_unsubscribe();
+
+bool
+tests_event_bus_publish_move();
+
+bool
+tests_event_bus_publish_lvalue();
+
+bool
+tests_event_bus_notify();
+
+bool
+tests_event_bus_notify_type_gated();
+
+bool
+tests_event_bus_handler_counts();
+
+bool
+tests_event_bus_clear();
 
 // - section: variant event bus (mediator_tests_variant_bus.cpp)
-bool tests_variant_bus_subscribe_publish();
-bool tests_variant_bus_multiple_types();
-bool tests_variant_bus_subscribe_all();
-bool tests_variant_bus_unsubscribe();
-bool tests_variant_bus_handler_count();
-bool tests_variant_bus_clear();
+bool
+tests_variant_bus_subscribe_publish();
+
+bool
+tests_variant_bus_multiple_types();
+
+bool
+tests_variant_bus_subscribe_all();
+
+bool
+tests_variant_bus_unsubscribe();
+
+bool
+tests_variant_bus_handler_count();
+
+bool
+tests_variant_bus_clear();
 
 // - section: signal hub (mediator_tests_signal_hub.cpp)
-bool tests_signal_id_type();
-bool tests_signal_hub_connect_emit();
-bool tests_signal_hub_connect_literal();
-bool tests_signal_hub_multicast();
-bool tests_signal_hub_channels();
-bool tests_signal_hub_disconnect();
-bool tests_signal_hub_disconnect_all();
-bool tests_signal_hub_connect_typed();
-bool tests_signal_hub_emit_typed();
-bool tests_signal_hub_string_view_connect();
-bool tests_signal_hub_has_channel();
-bool tests_signal_hub_clear();
+bool
+tests_signal_id_type();
+
+bool
+tests_signal_hub_connect_emit();
+
+bool
+tests_signal_hub_connect_literal();
+
+bool
+tests_signal_hub_multicast();
+
+bool
+tests_signal_hub_channels();
+
+bool
+tests_signal_hub_disconnect();
+
+bool
+tests_signal_hub_disconnect_all();
+
+bool
+tests_signal_hub_connect_typed();
+
+bool
+tests_signal_hub_emit_typed();
+
+bool
+tests_signal_hub_string_view_connect();
+
+bool
+tests_signal_hub_has_channel();
+
+bool
+tests_signal_hub_clear();
 
 // - section: static mediator - CRTP (mediator_tests_static.cpp)
-bool tests_static_colleague_defaults();
-bool tests_static_mediator_register();
-bool tests_static_mediator_get_colleague();
-bool tests_static_mediator_broadcast();
-bool tests_static_mediator_broadcast_reverse();
-bool tests_static_colleague_send_no_mediator();
+bool
+tests_static_colleague_defaults();
+
+bool
+tests_static_mediator_register();
+
+bool
+tests_static_mediator_get_colleague();
+
+bool
+tests_static_mediator_broadcast();
+
+bool
+tests_static_mediator_broadcast_reverse();
+
+bool
+tests_static_colleague_send_no_mediator();
 
 // - section: dispatch policies (mediator_tests_dispatch.cpp)
-bool tests_broadcast_policy();
-bool tests_targeted_policy();
-bool tests_filtered_policy();
+bool
+tests_broadcast_policy();
+
+bool
+tests_targeted_policy();
+
+bool
+tests_filtered_policy();
 
 // - section: edits during a dispatch (mediator_tests_reentrant.cpp)
-bool tests_reentrant_mediator_remove_later_skipped();
-bool tests_reentrant_mediator_destroy_later_not_touched();
-bool tests_reentrant_mediator_add_waits();
-bool tests_reentrant_event_bus_unsubscribe_self();
-bool tests_reentrant_event_bus_subscribe_waits();
-bool tests_reentrant_event_bus_unsubscribe_later_skipped();
-bool tests_reentrant_variant_bus_unsubscribe_self();
-bool tests_reentrant_variant_bus_subscribe_waits();
-bool tests_reentrant_signal_hub_disconnect_self();
-bool tests_reentrant_signal_hub_connect_waits();
+bool
+tests_reentrant_mediator_remove_later_skipped();
+
+bool
+tests_reentrant_mediator_destroy_later_not_touched();
+
+bool
+tests_reentrant_mediator_add_waits();
+
+bool
+tests_reentrant_event_bus_unsubscribe_self();
+
+bool
+tests_reentrant_event_bus_subscribe_waits();
+
+bool
+tests_reentrant_event_bus_unsubscribe_later_skipped();
+
+bool
+tests_reentrant_variant_bus_unsubscribe_self();
+
+bool
+tests_reentrant_variant_bus_subscribe_waits();
+
+bool
+tests_reentrant_signal_hub_disconnect_self();
+
+bool
+tests_reentrant_signal_hub_connect_waits();
 
 // - section: factories + concept-constrained interfaces
 //   (mediator_tests_factory_concepts.cpp)
-bool tests_make_event_bus();
-bool tests_make_signal_hub();
-bool tests_subscribe_many();
-bool tests_unsubscribe_all();
-bool tests_mediator_for();
-bool tests_colleague_of();
-bool tests_handler_for();
-bool tests_constrained_subscribe();
-bool tests_constrained_connect();
+bool
+tests_make_event_bus();
+
+bool
+tests_make_signal_hub();
+
+bool
+tests_subscribe_many();
+
+bool
+tests_unsubscribe_all();
+
+bool
+tests_mediator_for();
+
+bool
+tests_colleague_of();
+
+bool
+tests_handler_for();
+
+bool
+tests_constrained_subscribe();
+
+bool
+tests_constrained_connect();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -227,7 +360,8 @@ bool tests_constrained_connect();
 // only in the runner TU (the sole definer of DTEST_SPEC_MODE); the section TUs
 // supply the predicate bodies these entries point at.
 inline
-::djinterp::test::DModuleSpec mediator_spec()
+::djinterp::test::DModuleSpec
+mediator_spec()
 {
     namespace dt = ::djinterp::test;
 

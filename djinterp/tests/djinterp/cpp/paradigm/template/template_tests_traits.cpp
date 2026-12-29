@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,7 +41,8 @@ namespace
     // free_transformation
     //   fixture: a plain function, so the traits can be checked against a
     // function POINTER as well as against class-type callables.
-    std::string free_transformation(
+    std::string
+    free_transformation(
         const std::string& _bound_template,
         const std::string& _source
     )
@@ -59,7 +60,8 @@ tests_transformation_sink_deduces_sigma
   Tests the following:
   - concat, whose sink is the carrier, deduces std::string
 */
-bool tests_transformation_sink_deduces_sigma()
+bool
+tests_transformation_sink_deduces_sigma()
 {
     using sigma = transformation_sink<concat, carrier>::type;
 
@@ -75,7 +77,8 @@ tests_transformation_sink_sigma_differs_from_carrier
   Tests the following:
   - total_len, whose sink is a size, deduces std::size_t and not the carrier
 */
-bool tests_transformation_sink_sigma_differs_from_carrier()
+bool
+tests_transformation_sink_sigma_differs_from_carrier()
 {
     using sigma = transformation_sink_t<total_len, carrier>;
 
@@ -84,8 +87,8 @@ bool tests_transformation_sink_sigma_differs_from_carrier()
     static_assert(!std::is_same<sigma, carrier>::value,
                   "sigma is not assumed to be tau");
 
-    return ( std::is_same<sigma, std::size_t>::value &&
-            !std::is_same<sigma, carrier>::value );
+    return ( (std::is_same<sigma, std::size_t>::value) &&
+             (!std::is_same<sigma, carrier>::value) );
 }
 
 /*
@@ -96,7 +99,8 @@ tests_transformation_sink_is_nonesuch_when_not_callable
   - a type with no operator() has a sink of nonesuch
   - so does a binary callable that cannot take const tau& arguments
 */
-bool tests_transformation_sink_is_nonesuch_when_not_callable()
+bool
+tests_transformation_sink_is_nonesuch_when_not_callable()
 {
     using none  = transformation_sink_t<not_callable, carrier>;
     using none2 = transformation_sink_t<DNeedsMutableRef, carrier>;
@@ -117,7 +121,8 @@ tests_transformation_sink_t_alias
   - transformation_sink_t is transformation_sink<...>::type, for a detectable
     sink and for the nonesuch case alike
 */
-bool tests_transformation_sink_t_alias()
+bool
+tests_transformation_sink_t_alias()
 {
     static_assert(
         std::is_same<transformation_sink_t<concat, carrier>,
@@ -138,7 +143,8 @@ tests_is_transformation_accepts_binary
   - concat (sigma == tau) is a transformation
   - total_len (sigma != tau) is a transformation too - the sink is unconstrained
 */
-bool tests_is_transformation_accepts_binary()
+bool
+tests_is_transformation_accepts_binary()
 {
     static_assert(is_transformation<concat, carrier>::value,
                   "concat is a transformation");
@@ -155,7 +161,8 @@ tests_is_transformation_rejects_unary
   Tests the following:
   - a callable taking a single source is not a transformation over the carrier
 */
-bool tests_is_transformation_rejects_unary()
+bool
+tests_is_transformation_rejects_unary()
 {
     static_assert(!is_transformation<DUnaryOnly, carrier>::value,
                   "a unary callable is an F_t, not an F");
@@ -169,7 +176,8 @@ tests_is_transformation_rejects_not_callable
   Tests the following:
   - not_callable is not a transformation
 */
-bool tests_is_transformation_rejects_not_callable()
+bool
+tests_is_transformation_rejects_not_callable()
 {
     static_assert(!is_transformation<not_callable, carrier>::value,
                   "no operator(), no transformation");
@@ -185,7 +193,8 @@ tests_is_transformation_rejects_mutable_ref_parameters
   arity. Tests the following:
   - DNeedsMutableRef is rejected
 */
-bool tests_is_transformation_rejects_mutable_ref_parameters()
+bool
+tests_is_transformation_rejects_mutable_ref_parameters()
 {
     static_assert(!is_transformation<DNeedsMutableRef, carrier>::value,
                   "F is invoked with const tau& arguments");
@@ -207,7 +216,8 @@ tests_is_transformation_rejects_non_const_callable
   - the const-callable counterpart still is, so the rule is const-callability
     and not something coarser
 */
-bool tests_is_transformation_rejects_non_const_callable()
+bool
+tests_is_transformation_rejects_non_const_callable()
 {
     static_assert(!is_transformation<DMutableBinary, carrier>::value,
                   "the algebra invokes F from a const member; F must be "
@@ -215,8 +225,8 @@ bool tests_is_transformation_rejects_non_const_callable()
     static_assert(is_transformation<concat, carrier>::value,
                   "and the const-callable counterpart is unaffected");
 
-    return ( !is_transformation<DMutableBinary, carrier>::value &&
-              is_transformation<concat, carrier>::value );
+    return ( (!is_transformation<DMutableBinary, carrier>::value) &&
+             (is_transformation<concat, carrier>::value) );
 }
 
 /*
@@ -226,7 +236,8 @@ tests_is_transformation_v_agrees_with_trait
   - is_transformation_v equals is_transformation<...>::value, positive and
     negative
 */
-bool tests_is_transformation_v_agrees_with_trait()
+bool
+tests_is_transformation_v_agrees_with_trait()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(is_transformation_v<concat, carrier> ==
@@ -236,8 +247,8 @@ bool tests_is_transformation_v_agrees_with_trait()
                   is_transformation<DUnaryOnly, carrier>::value,
                   "_v tracks the trait (negative)");
 
-    return ( is_transformation_v<concat, carrier> &&
-            !is_transformation_v<DUnaryOnly, carrier> );
+    return ( (is_transformation_v<concat, carrier>) &&
+             (!is_transformation_v<DUnaryOnly, carrier>) );
 #else
     // no variable templates on this dialect; the trait itself is covered above.
     return true;
@@ -251,7 +262,8 @@ tests_source_transformer_sink_deduces_sigma
   - DUnaryOnly deduces std::string
   - a unary stage whose sink is a size deduces std::size_t
 */
-bool tests_source_transformer_sink_deduces_sigma()
+bool
+tests_source_transformer_sink_deduces_sigma()
 {
     using sigma  = source_transformer_sink<DUnaryOnly, carrier>::type;
     using sigma2 = source_transformer_sink_t<measure, carrier>;
@@ -272,7 +284,8 @@ tests_source_transformer_sink_is_nonesuch_when_not_callable
   - a type with no operator() has a source-transformer sink of nonesuch
   - so does a binary callable, which cannot be applied to a single source
 */
-bool tests_source_transformer_sink_is_nonesuch_when_not_callable()
+bool
+tests_source_transformer_sink_is_nonesuch_when_not_callable()
 {
     using none  = source_transformer_sink_t<not_callable, carrier>;
     using none2 = source_transformer_sink_t<concat, carrier>;
@@ -292,7 +305,8 @@ tests_source_transformer_sink_t_alias
   Tests the following:
   - source_transformer_sink_t is source_transformer_sink<...>::type
 */
-bool tests_source_transformer_sink_t_alias()
+bool
+tests_source_transformer_sink_t_alias()
 {
     static_assert(
         std::is_same<source_transformer_sink_t<DUnaryOnly, carrier>,
@@ -309,7 +323,8 @@ tests_is_source_transformer_accepts_unary
   - a callable taking one source is a source-transformer
   - one whose sink differs from the carrier is too
 */
-bool tests_is_source_transformer_accepts_unary()
+bool
+tests_is_source_transformer_accepts_unary()
 {
     static_assert(is_source_transformer<DUnaryOnly, carrier>::value,
                   "a unary callable is an F_t");
@@ -326,15 +341,16 @@ tests_is_source_transformer_rejects_binary
   Tests the following:
   - a transformation is not itself a source-transformer over the carrier
 */
-bool tests_is_source_transformer_rejects_binary()
+bool
+tests_is_source_transformer_rejects_binary()
 {
     static_assert(!is_source_transformer<concat, carrier>::value,
                   "an F takes a template AND a source");
     static_assert(!is_source_transformer<not_callable, carrier>::value,
                   "and the uncallable is neither");
 
-    return ( !is_source_transformer<concat, carrier>::value &&
-             !is_source_transformer<not_callable, carrier>::value );
+    return ( (!is_source_transformer<concat, carrier>::value) &&
+             (!is_source_transformer<not_callable, carrier>::value) );
 }
 
 /*
@@ -348,15 +364,16 @@ tests_is_source_transformer_rejects_non_const_callable
     source-transformer
   - the const-callable counterpart still is
 */
-bool tests_is_source_transformer_rejects_non_const_callable()
+bool
+tests_is_source_transformer_rejects_non_const_callable()
 {
     static_assert(!is_source_transformer<DMutableUnary, carrier>::value,
                   "an F_t is stored and invoked from a const member");
     static_assert(is_source_transformer<DUnaryOnly, carrier>::value,
                   "and the const-callable counterpart is unaffected");
 
-    return ( !is_source_transformer<DMutableUnary, carrier>::value &&
-              is_source_transformer<DUnaryOnly, carrier>::value );
+    return ( (!is_source_transformer<DMutableUnary, carrier>::value) &&
+             (is_source_transformer<DUnaryOnly, carrier>::value) );
 }
 
 /*
@@ -365,7 +382,8 @@ tests_is_source_transformer_v_agrees_with_trait
   Tests the following:
   - is_source_transformer_v equals the trait's value, positive and negative
 */
-bool tests_is_source_transformer_v_agrees_with_trait()
+bool
+tests_is_source_transformer_v_agrees_with_trait()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     static_assert(is_source_transformer_v<DUnaryOnly, carrier> ==
@@ -375,8 +393,8 @@ bool tests_is_source_transformer_v_agrees_with_trait()
                   is_source_transformer<concat, carrier>::value,
                   "_v tracks the trait (negative)");
 
-    return ( is_source_transformer_v<DUnaryOnly, carrier> &&
-            !is_source_transformer_v<concat, carrier> );
+    return ( (is_source_transformer_v<DUnaryOnly, carrier>) &&
+             (!is_source_transformer_v<concat, carrier>) );
 #else
     return true;
 #endif
@@ -390,7 +408,8 @@ tests_traits_accept_lambdas_and_function_pointers
   - a lambda of transformation shape qualifies, and its sink is deduced
   - a plain function pointer qualifies, and its sink is deduced
 */
-bool tests_traits_accept_lambdas_and_function_pointers()
+bool
+tests_traits_accept_lambdas_and_function_pointers()
 {
     auto lambda = [](const carrier& _bound_template, const carrier& _source)
     {
@@ -420,8 +439,14 @@ bool tests_traits_accept_lambdas_and_function_pointers()
 
     bool ok = true;
 
-    ok = ok && (evaluate(instantiate(lambda, t), a) == "T|A");
-    ok = ok && (evaluate(instantiate(fp, t), a) == "T-A");
+    ok = ( (ok) &&
+           (evaluate(instantiate(lambda,
+                                 t),
+                     a) == "T|A") );
+    ok = ( (ok) &&
+           (evaluate(instantiate(fp,
+                                 t),
+                     a) == "T-A") );
 
     return ok;
 }

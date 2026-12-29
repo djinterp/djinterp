@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_function.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -144,9 +144,11 @@ tests_function_adapter_transform
   - each argument is passed through the transform, then to the inner callable
   - the transform-type / function-type aliases resolve
 */
-bool tests_function_adapter_transform()
+bool
+tests_function_adapter_transform()
 {
-    DFunctionAdapter<add3, inc> fa(add3{}, inc{});
+    DFunctionAdapter<add3, inc> fa(add3{},
+                                   inc{});
 
     static_assert(std::is_same<decltype(fa)::function_type, add3>::value,
                   "function_type");
@@ -156,8 +158,14 @@ bool tests_function_adapter_transform()
     bool ok = true;
 
     // add3(inc(1), inc(2), inc(3)) == 2 + 3 + 4
-    ok = ok && (fa(1, 2, 3) == 9);
-    ok = ok && (fa(10, 20, 30) == 63);
+    ok = ( (ok) &&
+           (fa(1,
+               2,
+               3) == 9) );
+    ok = ( (ok) &&
+           (fa(10,
+               20,
+               30) == 63) );
 
     return ok;
 }
@@ -168,13 +176,18 @@ tests_function_adapter_transform_const
   Tests the following:
   - a const adapter invokes correctly through the const overload
 */
-bool tests_function_adapter_transform_const()
+bool
+tests_function_adapter_transform_const()
 {
-    const DFunctionAdapter<add3, inc> fa(add3{}, inc{});
+    const DFunctionAdapter<add3, inc> fa(add3{},
+                                         inc{});
 
     bool ok = true;
 
-    ok = ok && (fa(1, 2, 3) == 9);
+    ok = ( (ok) &&
+           (fa(1,
+               2,
+               3) == 9) );
 
     return ok;
 }
@@ -186,7 +199,8 @@ tests_function_adapter_passthrough
   - arguments are forwarded unchanged to the inner callable
   - the function-type alias resolves
 */
-bool tests_function_adapter_passthrough()
+bool
+tests_function_adapter_passthrough()
 {
     DFunctionAdapter<add3> fp(add3{});
 
@@ -195,8 +209,14 @@ bool tests_function_adapter_passthrough()
 
     bool ok = true;
 
-    ok = ok && (fp(1, 2, 3) == 6);
-    ok = ok && (fp(4, 5, 6) == 15);
+    ok = ( (ok) &&
+           (fp(1,
+               2,
+               3) == 6) );
+    ok = ( (ok) &&
+           (fp(4,
+               5,
+               6) == 15) );
 
     return ok;
 }
@@ -207,13 +227,17 @@ tests_function_adapter_passthrough_const
   Tests the following:
   - a const passthrough adapter forwards correctly
 */
-bool tests_function_adapter_passthrough_const()
+bool
+tests_function_adapter_passthrough_const()
 {
     const DFunctionAdapter<add3> fp(add3{});
 
     bool ok = true;
 
-    ok = ok && (fp(1, 2, 3) == 6);
+    ok = ( (ok) &&
+           (fp(1,
+               2,
+               3) == 6) );
 
     return ok;
 }
@@ -225,9 +249,11 @@ tests_result_adapter
   - the inner result is passed through the result transform
   - the function-type / transform-type aliases resolve
 */
-bool tests_result_adapter()
+bool
+tests_result_adapter()
 {
-    DResultAdapter<cstr_len, size_to_int> ra(cstr_len{}, size_to_int{});
+    DResultAdapter<cstr_len, size_to_int> ra(cstr_len{},
+                                             size_to_int{});
 
     static_assert(std::is_same<decltype(ra)::function_type, cstr_len>::value,
                   "function_type");
@@ -237,8 +263,10 @@ bool tests_result_adapter()
 
     bool ok = true;
 
-    ok = ok && (ra("hello") == 5);
-    ok = ok && (ra("") == 0);
+    ok = ( (ok) &&
+           (ra("hello") == 5) );
+    ok = ( (ok) &&
+           (ra("") == 0) );
 
     return ok;
 }
@@ -249,13 +277,16 @@ tests_result_adapter_const
   Tests the following:
   - a const result adapter transforms correctly through the const overload
 */
-bool tests_result_adapter_const()
+bool
+tests_result_adapter_const()
 {
-    const DResultAdapter<cstr_len, size_to_int> ra(cstr_len{}, size_to_int{});
+    const DResultAdapter<cstr_len, size_to_int> ra(cstr_len{},
+                                                   size_to_int{});
 
     bool ok = true;
 
-    ok = ok && (ra("hi") == 2);
+    ok = ( (ok) &&
+           (ra("hi") == 2) );
 
     return ok;
 }
@@ -266,17 +297,24 @@ tests_argument_adapter
   Tests the following:
   - each argument is routed through its own positional transform
 */
-bool tests_argument_adapter()
+bool
+tests_argument_adapter()
 {
     DArgumentAdapter<combine2, std::tuple<DTimes2, plus10>>
-        aa(combine2{}, std::make_tuple(DTimes2{}, plus10{}));
+        aa(combine2{},
+           std::make_tuple(DTimes2{},
+                           plus10{}));
 
     bool ok = true;
 
     // combine2(times2(3), plus10(4)) == combine2(6, 14) == 614
-    ok = ok && (aa(3, 4) == 614);
+    ok = ( (ok) &&
+           (aa(3,
+               4) == 614) );
     // combine2(times2(1), plus10(0)) == combine2(2, 10) == 210
-    ok = ok && (aa(1, 0) == 210);
+    ok = ( (ok) &&
+           (aa(1,
+               0) == 210) );
 
     return ok;
 }
@@ -287,16 +325,20 @@ tests_compose_adapter
   Tests the following:
   - the inner callable runs first, then the outer on its result
 */
-bool tests_compose_adapter()
+bool
+tests_compose_adapter()
 {
-    DComposeAdapter<square, plus1> ca(square{}, plus1{});
+    DComposeAdapter<square, plus1> ca(square{},
+                                      plus1{});
 
     bool ok = true;
 
     // square(plus1(3)) == square(4) == 16
-    ok = ok && (ca(3) == 16);
+    ok = ( (ok) &&
+           (ca(3) == 16) );
     // square(plus1(0)) == square(1) == 1
-    ok = ok && (ca(0) == 1);
+    ok = ( (ok) &&
+           (ca(0) == 1) );
 
     return ok;
 }
@@ -307,14 +349,17 @@ tests_compose_adapter_const
   Tests the following:
   - a const compose adapter evaluates correctly through the const overload
 */
-bool tests_compose_adapter_const()
+bool
+tests_compose_adapter_const()
 {
-    const DComposeAdapter<square, plus1> ca(square{}, plus1{});
+    const DComposeAdapter<square, plus1> ca(square{},
+                                            plus1{});
 
     bool ok = true;
 
     // square(plus1(2)) == square(3) == 9
-    ok = ok && (ca(2) == 9);
+    ok = ( (ok) &&
+           (ca(2) == 9) );
 
     return ok;
 }

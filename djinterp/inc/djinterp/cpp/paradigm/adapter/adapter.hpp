@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -439,8 +439,7 @@ NS_INTERNAL
 
     template<typename T>
     struct has_push_back<T, D_VOID_T<decltype(
-        std::declval<T>().push_back(
-            std::declval<typename T::value_type>()))
+        std::declval<T>().push_back(std::declval<typename T::value_type>()))
     >> : std::true_type
     {};
 
@@ -453,8 +452,7 @@ NS_INTERNAL
 
     template<typename T>
     struct has_insert<T, D_VOID_T<decltype(
-        std::declval<T>().insert(
-            std::declval<typename T::value_type>()))
+        std::declval<T>().insert(std::declval<typename T::value_type>()))
     >> : std::true_type
     {};
 
@@ -669,7 +667,8 @@ public:
      *
      * @param[in] _adaptee  the adaptee, in its stored form.
      */
-    explicit DObjectAdapter(
+    explicit
+    DObjectAdapter(
         stored_type _adaptee
     )
         : m_adaptee(std::forward<stored_type>(_adaptee))
@@ -681,8 +680,7 @@ public:
      *
      * @return a reference to it.
      */
-    D_CONSTEXPR_CPP14 Adaptee&
-    adaptee() noexcept
+    D_CONSTEXPR_CPP14 Adaptee& adaptee() noexcept
     {
         return storage_policy::access(m_adaptee);
     }
@@ -693,8 +691,7 @@ public:
      *
      * @return a const reference to it.
      */
-    D_CONSTEXPR_INLINE const Adaptee&
-    adaptee() const noexcept
+    D_CONSTEXPR_INLINE const Adaptee& adaptee() const noexcept
     {
         return storage_policy::access(m_adaptee);
     }
@@ -724,7 +721,8 @@ public:
     auto get(
         Index _i
     )
-        -> decltype(P::get(std::declval<Adaptee&>(), _i))
+        -> decltype(P::get(std::declval<Adaptee&>(),
+                           _i))
     {
         return AdaptationPolicy::get(adaptee(),
                                      _i);
@@ -742,7 +740,8 @@ public:
     auto get(
         Index _i
     ) const
-        -> decltype(P::get(std::declval<const Adaptee&>(), _i))
+        -> decltype(P::get(std::declval<const Adaptee&>(),
+                           _i))
     {
         return AdaptationPolicy::get(adaptee(),
                                      _i);
@@ -755,18 +754,16 @@ public:
      * @param[in] _args  the arguments, forwarded.
      * @return what the policy's forward() returns.
      */
-    template<typename P = AdaptationPolicy,
+    template<typename    P = AdaptationPolicy,
              typename... Args>
     auto forward(
         Args&&... _args
     )
-        -> decltype(P::forward(
-            std::declval<Adaptee&>(),
-            std::forward<Args>(_args)...))
+        -> decltype(P::forward(std::declval<Adaptee&>(),
+                               std::forward<Args>(_args)...))
     {
-        return AdaptationPolicy::forward(
-            adaptee(),
-            std::forward<Args>(_args)...);
+        return AdaptationPolicy::forward(adaptee(),
+                                         std::forward<Args>(_args)...);
     }
 
 private:
@@ -837,7 +834,8 @@ public:
      *
      * @param[in] _a  the adaptee.
      */
-    explicit DClassAdapter(
+    explicit
+    DClassAdapter(
         const Adaptee& _a
     )
         : Target(),
@@ -850,7 +848,8 @@ public:
      *
      * @param[in] _a  the adaptee, moved from.
      */
-    explicit DClassAdapter(
+    explicit
+    DClassAdapter(
         Adaptee&& _a
     )
         : Target(),
@@ -906,7 +905,8 @@ public:
      *
      * @param[in] _adaptee  the adaptee, in its stored form.
      */
-    explicit DInterfaceAdapter(
+    explicit
+    DInterfaceAdapter(
         stored_type _adaptee
     )
         : m_adaptee(std::forward<stored_type>(_adaptee))
@@ -919,8 +919,7 @@ protected:
      *
      * @return a reference to it.
      */
-    D_CONSTEXPR_CPP14 Adaptee&
-    adaptee() noexcept
+    D_CONSTEXPR_CPP14 Adaptee& adaptee() noexcept
     {
         return storage_policy::access(m_adaptee);
     }
@@ -931,8 +930,7 @@ protected:
      *
      * @return a const reference to it.
      */
-    D_CONSTEXPR_INLINE const Adaptee&
-    adaptee() const noexcept
+    D_CONSTEXPR_INLINE const Adaptee& adaptee() const noexcept
     {
         return storage_policy::access(m_adaptee);
     }
@@ -965,8 +963,8 @@ struct DForwardAsIs
      * @param[in]     _args  the arguments, forwarded.
      * @return the member's result.
      */
-    template<typename Adaptee,
-             typename Method,
+    template<typename    Adaptee,
+             typename    Method,
              typename... Args>
     static
     auto invoke(
@@ -997,8 +995,8 @@ struct DForwardWithTransform
      * @param[in]     _args   the arguments, forwarded.
      * @return the member's result.
      */
-    template<typename Adaptee,
-             typename Method,
+    template<typename    Adaptee,
+             typename    Method,
              typename... Args>
     static
     auto invoke(
@@ -1104,7 +1102,8 @@ public:
      *
      * @param[in] _fn  the callable.
      */
-    explicit DFunctionAdapter(
+    explicit
+    DFunctionAdapter(
         Fn _fn
     )
         : m_fn(std::move(_fn))
@@ -1277,8 +1276,7 @@ private:
         Args&&... _args
     )
     {
-        return m_fn(
-            std::get<Is>(m_xforms)(std::forward<Args>(_args))...);
+        return m_fn(std::get<Is>(m_xforms)(std::forward<Args>(_args))...);
     }
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -1376,7 +1374,8 @@ public:
      *
      * @param[in,out] _adaptee  the adaptee; it must outlive the view.
      */
-    explicit DAdaptedRef(
+    explicit
+    DAdaptedRef(
         Adaptee& _adaptee
     ) noexcept
         : m_ref(_adaptee)
@@ -1429,7 +1428,8 @@ public:
     auto get(
         Index _i
     )
-        -> decltype(P::get(std::declval<Adaptee&>(), _i))
+        -> decltype(P::get(std::declval<Adaptee&>(),
+                           _i))
     {
         return AdaptationPolicy::get(m_ref,
                                      _i);
@@ -1447,7 +1447,8 @@ public:
     auto get(
         Index _i
     ) const
-        -> decltype(P::get(std::declval<const Adaptee&>(), _i))
+        -> decltype(P::get(std::declval<const Adaptee&>(),
+                           _i))
     {
         return AdaptationPolicy::get(m_ref,
                                      _i);
@@ -1476,7 +1477,8 @@ public:
      *
      * @param[in] _adaptee  the adaptee; it must outlive the view.
      */
-    explicit DAdaptedConstRef(
+    explicit
+    DAdaptedConstRef(
         const Adaptee& _adaptee
     ) noexcept
         : m_ref(_adaptee)
@@ -1518,7 +1520,8 @@ public:
     auto get(
         Index _i
     ) const
-        -> decltype(P::get(std::declval<const Adaptee&>(), _i))
+        -> decltype(P::get(std::declval<const Adaptee&>(),
+                           _i))
     {
         return AdaptationPolicy::get(m_ref,
                                      _i);
@@ -1567,8 +1570,7 @@ public:
     class iterator
     {
     private:
-        using inner_iterator = decltype(std::begin(
-            std::declval<Adaptee&>()));
+        using inner_iterator = decltype(std::begin(std::declval<Adaptee&>()));
 
     public:
         // iterator
@@ -1579,7 +1581,8 @@ public:
          * @param[in] _it    the underlying iterator.
          * @param[in] _proj  the projection; it must outlive the iterator.
          */
-        explicit iterator(
+        explicit
+        iterator(
             inner_iterator _it,
             Projection*    _proj
         )
@@ -1778,8 +1781,8 @@ make_function_adapter(
 {
     return DFunctionAdapter<typename std::decay<Fn>::type,
                             typename std::decay<Transform>::type>(
-        std::forward<Fn>(_fn),
-        std::forward<Transform>(_xform));
+               std::forward<Fn>(_fn),
+               std::forward<Transform>(_xform));
 }
 
 // make_function_adapter (no transform)
@@ -1797,7 +1800,7 @@ make_function_adapter(
 )
 {
     return DFunctionAdapter<typename std::decay<Fn>::type>(
-        std::forward<Fn>(_fn));
+               std::forward<Fn>(_fn));
 }
 
 // make_result_adapter
@@ -1819,8 +1822,8 @@ make_result_adapter(
 {
     return DResultAdapter<typename std::decay<Fn>::type,
                           typename std::decay<ResultTransform>::type>(
-        std::forward<Fn>(_fn),
-        std::forward<ResultTransform>(_xform));
+               std::forward<Fn>(_fn),
+               std::forward<ResultTransform>(_xform));
 }
 
 // make_compose
@@ -1842,8 +1845,8 @@ make_compose(
 {
     return DComposeAdapter<typename std::decay<Outer>::type,
                            typename std::decay<Inner>::type>(
-        std::forward<Outer>(_outer),
-        std::forward<Inner>(_inner));
+               std::forward<Outer>(_outer),
+               std::forward<Inner>(_inner));
 }
 
 // 10.3   make_adapted_ref
@@ -1884,8 +1887,8 @@ make_adapted_view(
 )
 {
     return DAdaptedView<Adaptee, typename std::decay<Projection>::type>(
-        _adaptee,
-        std::forward<Projection>(_proj));
+               _adaptee,
+               std::forward<Projection>(_proj));
 }
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -1925,7 +1928,7 @@ concept adapter_for = requires(Adapter& _a, const Adapter& _ca)
 // function_adaptable
 //   concept: constrains callables that can be wrapped by
 // DFunctionAdapter (must be invocable).
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 concept function_adaptable = std::invocable<Fn, Args...>;
 

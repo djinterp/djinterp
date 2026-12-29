@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PATTERN_TESTS_
@@ -86,24 +86,28 @@ struct DTagPattern
     int         m_value;
     bool        m_matches;
 
-    DTagPattern(std::string _key,
-                int         _value,
-                bool        _matches = true)
+    DTagPattern(
+        std::string _key,
+        int         _value,
+        bool        _matches = true
+    )
         : m_key    (std::move(_key)),
           m_value  (_value),
           m_matches(_matches)
     {}
 
     D_NODISCARD
-    bool
-    do_match(const int& /*_in*/) const
+    bool do_match(
+        const int& /*_in*/
+    ) const
     {
         return m_matches;
     }
 
     D_NODISCARD
-    match_result_type
-    do_extract(const int& /*_in*/) const
+    match_result_type do_extract(
+        const int& /*_in*/
+    ) const
     {
         if (!m_matches)
         {
@@ -111,7 +115,8 @@ struct DTagPattern
         }
 
         capture_map_type c;
-        c.set(m_key, m_value);
+        c.set(m_key,
+              m_value);
 
         return match_result_type(std::move(c));
     }
@@ -142,68 +147,171 @@ struct DTagPattern
 ///////////////////////////////////////////////////////////////////////////////
 
 // - section: status codes + capture map (pattern_tests_capture.cpp)
-bool tests_status_codes();
-bool tests_capture_construction();
-bool tests_map_capacity();
-bool tests_map_find();
-bool tests_map_find_mutable();
-bool tests_map_has();
-bool tests_map_set_replace();
-bool tests_map_set_move();
-bool tests_map_erase();
-bool tests_map_merge();
-bool tests_map_iteration();
-bool tests_map_entries();
+bool
+tests_status_codes();
+
+bool
+tests_capture_construction();
+
+bool
+tests_map_capacity();
+
+bool
+tests_map_find();
+
+bool
+tests_map_find_mutable();
+
+bool
+tests_map_has();
+
+bool
+tests_map_set_replace();
+
+bool
+tests_map_set_move();
+
+bool
+tests_map_erase();
+
+bool
+tests_map_merge();
+
+bool
+tests_map_iteration();
+
+bool
+tests_map_entries();
 
 // - section: match result (pattern_tests_match_result.cpp)
-bool tests_match_result_default();
-bool tests_match_result_success();
-bool tests_match_result_failure();
-bool tests_match_result_operator_bool();
-bool tests_match_result_captures();
+bool
+tests_match_result_default();
+
+bool
+tests_match_result_success();
+
+bool
+tests_match_result_failure();
+
+bool
+tests_match_result_operator_bool();
+
+bool
+tests_match_result_captures();
 
 // - section: CRTP base faces (pattern_tests_base.cpp)
-bool tests_base_match();
-bool tests_base_operator_call();
-bool tests_base_extract_matched();
-bool tests_base_extract_unmatched();
-bool tests_base_render();
-bool tests_base_rewrite_matching();
-bool tests_base_rewrite_nonmatching();
+bool
+tests_base_match();
+
+bool
+tests_base_operator_call();
+
+bool
+tests_base_extract_matched();
+
+bool
+tests_base_extract_unmatched();
+
+bool
+tests_base_render();
+
+bool
+tests_base_rewrite_matching();
+
+bool
+tests_base_rewrite_nonmatching();
 
 // - section: capability traits + concept (pattern_tests_traits.cpp)
-bool tests_trait_has_input_type();
-bool tests_trait_has_key_type();
-bool tests_trait_has_value_type();
-bool tests_trait_has_do_match();
-bool tests_trait_has_do_extract();
-bool tests_trait_has_do_render();
-bool tests_trait_has_do_rewrite();
-bool tests_trait_is_pattern_conforming();
-bool tests_trait_is_pattern_nonconforming();
-bool tests_trait_is_pattern_v();
-bool tests_trait_pattern_type_concept();
+bool
+tests_trait_has_input_type();
+
+bool
+tests_trait_has_key_type();
+
+bool
+tests_trait_has_value_type();
+
+bool
+tests_trait_has_do_match();
+
+bool
+tests_trait_has_do_extract();
+
+bool
+tests_trait_has_do_render();
+
+bool
+tests_trait_has_do_rewrite();
+
+bool
+tests_trait_is_pattern_conforming();
+
+bool
+tests_trait_is_pattern_nonconforming();
+
+bool
+tests_trait_is_pattern_v();
+
+bool
+tests_trait_pattern_type_concept();
 
 // - section: combinators (pattern_tests_combinators.cpp)
-bool tests_and_match();
-bool tests_and_extract_merge();
-bool tests_and_extract_collision();
-bool tests_and_short_circuit();
-bool tests_and_render();
-bool tests_and_rewrite();
-bool tests_and_introspection();
-bool tests_or_match();
-bool tests_or_extract_left();
-bool tests_or_extract_right();
-bool tests_or_render();
-bool tests_or_rewrite();
-bool tests_not_match();
-bool tests_not_extract();
-bool tests_not_render();
-bool tests_not_rewrite();
-bool tests_not_introspection();
-bool tests_combinator_nesting();
-bool tests_combinator_factory_decay();
+bool
+tests_and_match();
+
+bool
+tests_and_extract_merge();
+
+bool
+tests_and_extract_collision();
+
+bool
+tests_and_short_circuit();
+
+bool
+tests_and_render();
+
+bool
+tests_and_rewrite();
+
+bool
+tests_and_introspection();
+
+bool
+tests_or_match();
+
+bool
+tests_or_extract_left();
+
+bool
+tests_or_extract_right();
+
+bool
+tests_or_render();
+
+bool
+tests_or_rewrite();
+
+bool
+tests_not_match();
+
+bool
+tests_not_extract();
+
+bool
+tests_not_render();
+
+bool
+tests_not_rewrite();
+
+bool
+tests_not_introspection();
+
+bool
+tests_combinator_nesting();
+
+bool
+tests_combinator_factory_decay();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -215,7 +323,8 @@ bool tests_combinator_factory_decay();
 //   function: assembles the DModuleSpec - one block per semantic section of
 // pattern.hpp, one test per tests_* predicate. Compiled only in the runner TU.
 inline
-::djinterp::test::DModuleSpec pattern_spec()
+::djinterp::test::DModuleSpec
+pattern_spec()
 {
     namespace dt = ::djinterp::test;
 
