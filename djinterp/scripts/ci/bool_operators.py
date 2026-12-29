@@ -34,18 +34,20 @@
 # path:      /scripts/ci/bool_operators.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-#                                                            revised: 2026.12.23
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import collections
 import os
 import re
 import sys
 
-EXTENSIONS = ('.h', '.hpp', '.c', '.cpp', '.inl', '.tpp')
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_rules
+
 # test data read byte for byte, as blank_lines.py has it
 DATA_PARTS = ('/fixtures/', '/fixture/', '/expected/', '/golden/', '/corpus/',
               '/data/', '/samples/', '/testdata/')
-DATA_ROOTS = ('tests/dawk/',)
 GENERATED = re.compile(r'(auto-?generated|generated (by|from|with)\b|'
                        r'do not (edit|modify)|made by GNU Bison)', re.I)
 TOKEN = re.compile(r'''
@@ -75,7 +77,7 @@ PASSES = 8
 def is_data(path):
     """Whether a path is test data, read byte for byte."""
     path = path.replace(os.sep, '/')
-    return (path.startswith(DATA_ROOTS) or
+    return (path.startswith(tree_rules.DATA_ROOTS) or
             any(part in '/' + path for part in DATA_PARTS))
 
 
@@ -323,7 +325,7 @@ def files(root, paths):
         full = os.path.join(root, path)
         if os.path.isfile(full):
             rel = os.path.relpath(full, root)
-            if rel.endswith(EXTENSIONS) and not is_data(rel):
+            if tree_rules.is_code(rel) and not is_data(rel):
                 yield rel
             continue
         for folder, subfolders, names in os.walk(full):
@@ -331,7 +333,7 @@ def files(root, paths):
                                    if d not in ('.git', 'bin', 'build'))
             for name in sorted(names):
                 rel = os.path.relpath(os.path.join(folder, name), root)
-                if name.endswith(EXTENSIONS) and not is_data(rel):
+                if tree_rules.is_code(rel) and not is_data(rel):
                     yield rel
 
 
@@ -344,7 +346,7 @@ def main(argv):
                          '[PATH...]\n')
         return 2
     root = args[0]
-    paths = args[1:] or ['inc', 'src', 'tests', 'build/cmake/config/testing']
+    paths = args[1:] or tree_rules.CODE
     total_files = 0
     total_lines = 0
     total_left = 0

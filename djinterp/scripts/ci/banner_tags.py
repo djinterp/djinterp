@@ -27,7 +27,7 @@
 # path:      /scripts/ci/banner_tags.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.12.11
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 
 import argparse
@@ -107,7 +107,7 @@ def collect(style, paths):
     for item in paths:
         full = os.path.join(style.TREE, item)
         if os.path.isfile(full):
-            if full.endswith(style.EXTENSIONS):
+            if style.tree_rules.is_code(style.rel(full)):
                 found.append(style.rel(full))
             continue
         for directory, names, entries in os.walk(full):
@@ -115,8 +115,9 @@ def collect(style, paths):
             if style.is_test_data(style.rel(directory) + '/'):
                 continue
             for entry in sorted(entries):
-                if entry.endswith(style.EXTENSIONS):
-                    found.append(style.rel(os.path.join(directory, entry)))
+                path = style.rel(os.path.join(directory, entry))
+                if style.tree_rules.is_code(path):
+                    found.append(path)
     return found
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #*******************************************************************************
-# djinterp [ci]                                              check_one_program.py
+# djinterp [ci]                                             check_one_program.py
 #
 # Every public header in one program. The ladder compiles each header alone, so
 # it never sees two of them give one name to different things: a program that
@@ -8,16 +8,17 @@
 # This includes them all in one C++ unit, and the C headers in one C unit, at
 # each level it is given, and lists what the compiler refuses, once for each
 # place.
-#   It leaves out what is not meant to be there with the rest: the programs' own
-# headers (tools/), the configuration, which each header brings itself, DTest's
-# doubles of the archive and compress facades, and the wasm module's C library,
-# which stands in for the platform's.
+#   It leaves out what is not meant to be there with the rest, as tree_rules.py
+# lists it: in djinterp's tree the programs' own headers (tools/), the
+# configuration, which each header brings itself, DTest's doubles of the
+# archive and compress facades, and the wasm module's C library, which stands
+# in for the platform's.
 #
-#   With --names it asks for more: that each header stands where another system's
-# headers were included first. Windows' define near, far, small, min and max as
-# macros, the BSDs' minor and roundup, <complex.h> complex and I, and a local
-# or a function of such a name does not compile there. The names are defined
-# after the system headers this program takes, and ahead of the tree's.
+#   With --names it asks for more: that each header stands where another
+# system's headers were included first. Windows' define near, far, small, min
+# and max as macros, the BSDs' minor and roundup, <complex.h> complex and I, and
+# a local or a function of such a name does not compile there. The names are
+# defined after the system headers this program takes, and ahead of the tree's.
 #
 #   usage:   python3 scripts/ci/check_one_program.py [options] [LEVEL...]
 #   options: --cxx CXX    the compiler (default: clang++; g++ does as well),
@@ -37,7 +38,7 @@
 # path:      /scripts/ci/check_one_program.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import os
@@ -45,12 +46,13 @@ import re
 import subprocess
 import sys
 
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_rules
+
 TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
     __file__))))
 LEVELS = ('c99', 'c17', 'c++98', 'c++11', 'c++17', 'c++20')
-LIBRARIES = ('djinterp', 're_std')
-LEFT_OUT = ('/djinterp/tools/', '/djinterp/config/', '/pack_facade/',
-            '/modules/wasm/c/libc/')
 # what a POSIX unit defines before its first header, as the ladder does
 MACROS = ('-D_XOPEN_SOURCE=700', '-D_DEFAULT_SOURCE')
 # what other systems' headers define, as they define it: windows.h's, those of
@@ -125,46 +127,58 @@ NAMES = """
 REFUSED = re.compile(r'^(.+?):(\d+)(?::\d+)?: (?:fatal )?error: (.*)$', re.M)
 
 
-def headers(root, endings):
-    """Every header the program includes, by its path under inc/."""
+def headers(root, cpp):
+    """Every header the program includes, by its path under the headers'
+    folder: every one in C++, and in C those it takes."""
     found = []
-    for library in LIBRARIES:
+    for library in tree_rules.LIBRARIES:
         for folder, folders, files in os.walk(os.path.join(root, library)):
             folders.sort()
             for name in sorted(files):
-                path = os.path.join(folder, name).replace(os.sep, '/')
-                if (name.endswith(endings) and
-                        not any(part in path for part in LEFT_OUT)):
-                    found.append(os.path.relpath(path,
-                                                 root).replace(os.sep, '/'))
+                path = os.path.relpath(os.path.join(folder, name),
+                                       root).replace(os.sep, '/')
+                wanted = (tree_rules.is_header(tree_rules.HEADERS + '/' + path)
+                          if cpp else name.endswith('.h'))
+                if wanted and not any(part in '/' + path
+                                      for part in tree_rules.NOT_TOGETHER):
+                    found.append(path)
     return found
 
 
-def system_headers(compiler, level, root, source):
-    """The headers outside the tree that a header inside it includes, as it
-    spells them."""
+def looks_in(folders):
+    """The flags that have a compiler look in some folders."""
+    return [word for folder in folders for word in ('-I', folder)]
+
+
+def system_headers(compiler, level, folders, source):
+    """The headers of the system that a header in one of the folders, the
+    tree's and what it is built with, includes, as it spells them."""
     language = 'c++' if '++' in level else 'c'
-    result = subprocess.run([compiler, '-std=' + level, '-w', '-E', '-dI',
-                             '-I', root] + list(MACROS) +
+    result = subprocess.run([compiler, '-std=' + level, '-w', '-E', '-dI'] +
+                            looks_in(folders) + list(MACROS) +
                             ['-x', language, '-'], input=source,
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             universal_newlines=True)
-    root = os.path.abspath(root)
+    ours = tuple(os.path.abspath(folder) for folder in folders)
     found = []
-    inside = False  # whether the line is one of the tree's
+    inside = False  # whether the line is one of the folders'
     for path, name in re.findall(r'(?m)^# \d+ "([^"]*)"|^#include (<[^>]+>)',
                                  result.stdout):
         if path:
-            inside = os.path.abspath(path).startswith(root)
-        elif inside and name not in found:
+            inside = os.path.abspath(path).startswith(ours)
+        elif ( inside and
+               (name not in found) and
+               (not any(os.path.isfile(os.path.join(folder, name[1:-1]))
+                        for folder in ours)) ):
             found.append(name)
     return found
 
 
-def refusals(compiler, level, root, source, flags=()):
+def refusals(compiler, level, folders, source, flags=()):
     """What the compiler refuses at a level: (place, message), once each."""
     language = 'c++' if '++' in level else 'c'
-    command = [compiler, '-std=' + level, '-w', '-fsyntax-only', '-I', root]
+    command = ([compiler, '-std=' + level, '-w', '-fsyntax-only'] +
+               looks_in(folders))
     command += list(MACROS) + list(flags) + ['-x', language, '-']
     if 'clang' in os.path.basename(compiler):
         command.append('-ferror-limit=0')
@@ -172,7 +186,7 @@ def refusals(compiler, level, root, source, flags=()):
                             stderr=subprocess.PIPE, universal_newlines=True)
     seen = {}
     for path, line, message in REFUSED.findall(result.stderr):
-        place = os.path.relpath(path, root).replace(os.sep, '/')
+        place = os.path.relpath(path, folders[0]).replace(os.sep, '/')
         seen.setdefault((place, message), line)
     if result.returncode and not seen:
         seen[('the compiler', result.stderr.strip()[-400:])] = '0'
@@ -195,20 +209,23 @@ def main():
                         help="define what other systems' headers define")
     parser.add_argument('levels', nargs='*')
     options = parser.parse_args()
-    root = os.path.join(options.tree, 'inc')
+    root = os.path.join(options.tree, tree_rules.HEADERS)
+    # the tree's own headers first
+    folders = tree_rules.include_folders(options.tree)
     failed = 0
     for level in options.levels or LEVELS:
-        names = headers(root, ('.h', '.hpp') if '++' in level else ('.h',))
+        names = headers(root, '++' in level)
         source = ''.join('#include "%s"\n' % name for name in names)
         first = ''.join('#include <%s>\n' % name for name in options.first)
         try:
             if options.names:
-                outside = system_headers(options.cxx, level, root, source)
+                outside = system_headers(options.cxx, level, folders, source)
                 first += ''.join('#include %s\n' % name for name in outside)
                 first += re.sub(r'(?m)^#define (\w+)', r'#undef \1\n#define \1',
                                 NAMES)
             source = first + source
-            found = refusals(options.cxx, level, root, source, options.flag)
+            found = refusals(options.cxx, level, folders, source,
+                             options.flag)
         except OSError as error:
             print('check_one_program: %s: %s' % (options.cxx, error))
             return 2

@@ -7,16 +7,20 @@
 # is the check behind the first release gate (version portability): every
 # core unit compiles at every rung with GCC and Clang, and with MSVC at its
 # levels.
-#   A unit is a library file: each .h and .c of the C tree, and each .hpp and
+#   A unit is a library file, a header or a source, in one of the tree's
+# groups, which tree_rules.py beside this file names, with the folders a
+# compile looks in and what else is the tree's own: another tree has the same
+# ladder by a copy of this file.
+#   In djinterp's: c and cpp, each .h and .c of the C tree and each .hpp and
 # .cpp of the C++ tree, under inc/djinterp/ and src/djinterp/, a module's in
 # its c/ and cpp/ folders under modules/<module>/ (the generated tables under
 # c/util/macro/ excepted, and the wasm module's small C library under
 # modules/wasm/c/libc/, whose headers are a wasm32 build's system headers and
-# which check/libc.sh builds), as the upgrade audit counted them; and, in their
-# own groups, the headers of env/, config/ and inc/re_std/ (a module's env/ and
-# config/ among them), and the tools' units: each .h, .c, .hpp and .cpp under
-# inc/djinterp/tools/ and src/djinterp/tools/ (the CLI kit, dawk, the djinterp
-# program, bitwisedom, ui, vparse).
+# which check/libc.sh builds), as the upgrade audit counted them; the headers
+# of env, config and re_std (a module's env/ and config/ among them); and
+# tools, each .h, .c, .hpp and .cpp under inc/djinterp/tools/ and
+# src/djinterp/tools/ (the CLI kit, dawk, the djinterp program, bitwisedom,
+# ui, vparse).
 # A C header is compiled as C and, for its C++ face, as C++ as well. A header
 # is compiled through a one-line unit that includes it, so it must stand
 # alone, and with GCC and Clang into an object, which must define nothing a
@@ -28,11 +32,12 @@
 # its compound with D_INLINE was due (ruled 2026.12.13). A source is compiled
 # for syntax and meaning only, and nothing is linked.
 #   The rungs: C99, C11, C17 and C23 (GCC's -std=c2x where it has no -std=c23)
-# for C; ISO strict C++98 (with D_CFG_ENV_ISO_STRICT and RE_STD_CFG_ISO_STRICT
-# set to 1), C++98, C++11, 14, 17, 20, 23 and 26 (-std=c++2c where there is
-# no -std=c++26) for C++. A compiler that offers none of a rung's spellings
-# skips it, and the summary says so. Each rung runs plain and with
-# -DD_TESTING=1. GCC and Clang take the ladder's flags: -fsyntax-only
+# for C; ISO strict C++98 (with the tree's knobs for it, D_CFG_ENV_ISO_STRICT
+# and RE_STD_CFG_ISO_STRICT, set to 1), C++98, C++11, 14, 17, 20, 23 and 26
+# (-std=c++2c where there is no -std=c++26) for C++. A compiler that offers
+# none of a rung's spellings skips it, and the summary says so. Each rung runs
+# plain and, where the tree has a testing mode, with it (-DD_TESTING=1).
+# GCC and Clang take the ladder's flags: -fsyntax-only
 # -pedantic-errors -Werror=undef -Wall -Wextra -D_XOPEN_SOURCE=700; at C++98
 # without ISO strictness, -Wno-variadic-macros as well, because that is the
 # rung where the strict knob lets the framework use variadic macros, which
@@ -55,9 +60,10 @@
 #            --cxx LIST            C++ compilers (default g++,clang++; cl on
 #                                  Windows)
 #            --levels LIST         only these rungs (e.g. c99,c++98s,c++23)
-#            --modes LIST          plain,testing (default both)
-#            --groups LIST         c,cpp,env,config,re_std,tools (default
-#                                  all)
+#            --modes LIST          plain,testing (default those the tree
+#                                  has)
+#            --groups LIST         some of the tree's groups, c,cpp,env (and
+#                                  so on; default all)
 #            --changed REV         only the units changed since REV (and the
 #                                  new ones git does not track yet), with
 #                                  the units that include a changed header,
@@ -84,7 +90,7 @@
 # path:      /scripts/ci/ladder.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.27
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import collections
@@ -98,14 +104,18 @@ import sys
 import tempfile
 import threading
 
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_rules
+
 TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
     __file__))))
+
 
 # the rungs, with the spellings to try in order, and their extra defines
 C_RUNGS = [('c99', ['c99'], []), ('c11', ['c11'], []), ('c17', ['c17'], []),
            ('c23', ['c23', 'c2x'], [])]
-CXX_RUNGS = [('c++98s', ['c++98'],
-              ['-DD_CFG_ENV_ISO_STRICT=1', '-DRE_STD_CFG_ISO_STRICT=1']),
+CXX_RUNGS = [('c++98s', ['c++98'], tree_rules.STRICT),
              ('c++98', ['c++98'], []), ('c++11', ['c++11'], []),
              ('c++14', ['c++14'], []), ('c++17', ['c++17'], []),
              ('c++20', ['c++20'], []), ('c++23', ['c++23'], []),
@@ -120,11 +130,6 @@ GNU_FLAGS = ['-fsyntax-only', '-pedantic-errors', '-Werror=undef', '-Wall',
 MSVC_FLAGS = ['/nologo', '/Zs', '/permissive-', '/Zc:preprocessor',
               '/Zc:__cplusplus', '/utf-8', '/W4', '/we4668',
               '/external:anglebrackets', '/external:W0']
-GENERATED = re.compile(r'/c/util/macro/\w*\d+\.h$')
-# the wasm module's small C library: a wasm32 build's system headers and
-# their sources, compiled for wasm32 alone
-WASM_LIBC = ('inc/djinterp/modules/wasm/c/libc/',
-             'src/djinterp/modules/wasm/c/libc/')
 INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
 GNU_DIAG = re.compile(r'^(.*?):(\d+):(?:\d+:)? (warning|error|fatal error): '
                       r'(.*)$')
@@ -145,77 +150,25 @@ def rel(path):
 
 
 def walk(top, extensions):
-    """The files under a folder of the tree with one of the extensions."""
+    """The files under a folder of the tree with one of the extensions ('' for
+    a file with none), the ones no unit is made of left out."""
     found = []
     root = os.path.join(TREE, top)
 
     for directory, names, files in os.walk(root):
         names.sort()
         for name in sorted(files):
-            if name.endswith(extensions):
+            if os.path.splitext(name)[1] in extensions:
                 path = rel(os.path.join(directory, name))
-                if not (GENERATED.search('/' + path) or
-                        path.startswith(WASM_LIBC)):
+                if not tree_rules.NO_UNITS.search(path):
                     found.append(path)
 
     return found
 
 
-def module_files(root, kind, extensions):
-    """The files of every module's folder of one kind (c, cpp, env or
-    config) under a root (inc or src): modules/<module>/<kind>/, since the
-    module move of 2026.12.03."""
-    found = []
-    top = os.path.join(TREE, root, 'djinterp', 'modules')
-    if os.path.isdir(top):
-        for module in sorted(os.listdir(top)):
-            if os.path.isdir(os.path.join(top, module, kind)):
-                found += walk('%s/djinterp/modules/%s/%s' % (root, module,
-                                                             kind),
-                              extensions)
-    return found
-
-
 def all_units(groups):
     """Every unit, as (group, language, path); a C header comes twice."""
-    units = []
-
-    if 'c' in groups:
-        for path in (walk('inc/djinterp/c', ('.h',)) +
-                     walk('src/djinterp/c', ('.c', '.h')) +
-                     module_files('inc', 'c', ('.h',)) +
-                     module_files('src', 'c', ('.c', '.h'))):
-            units.append(('c', 'c', path))
-            if path.startswith('inc/') and path.endswith('.h'):
-                units.append(('c', 'cpp', path))
-    if 'cpp' in groups:
-        for path in (walk('inc/djinterp/cpp', ('.hpp',)) +
-                     walk('src/djinterp/cpp', ('.cpp', '.hpp')) +
-                     module_files('inc', 'cpp', ('.hpp',)) +
-                     module_files('src', 'cpp', ('.cpp', '.hpp'))):
-            units.append(('cpp', 'cpp', path))
-    if 'tools' in groups:
-        for path in (walk('inc/djinterp/tools', ('.h', '.hpp')) +
-                     walk('src/djinterp/tools', ('.c', '.h', '.cpp', '.hpp'))):
-            language = 'c' if path.endswith(('.c', '.h')) else 'cpp'
-            units.append(('tools', language, path))
-            if path.startswith('inc/') and path.endswith('.h'):
-                units.append(('tools', 'cpp', path))
-    for group, top in (('env', 'inc/djinterp/env'),
-                       ('config', 'inc/djinterp/config'),
-                       ('re_std', 'inc/re_std')):
-        if group in groups:
-            mine = (module_files('inc', group, ('.h', '.hpp'))
-                    if group != 're_std' else [])
-            for path in walk(top, ('.h',)) + [p for p in mine
-                                               if p.endswith('.h')]:
-                units.append((group, 'c', path))
-                units.append((group, 'cpp', path))
-            for path in walk(top, ('.hpp',)) + [p for p in mine
-                                                if p.endswith('.hpp')]:
-                units.append((group, 'cpp', path))
-
-    return units
+    return tree_rules.units(TREE, walk, groups)
 
 
 def includers(units):
@@ -299,6 +252,7 @@ class Compiler(object):
         self.language = language
         self.extra = extra
         self.msvc = os.path.basename(name).lower() in ('cl', 'cl.exe')
+        self.folders = tree_rules.include_folders(TREE)
         self.rungs = {}
         self.missing = []
 
@@ -345,14 +299,14 @@ class Compiler(object):
     def command(self, rung, mode, unit_file, is_header_c_as_cpp):
         """The command that compiles a unit at a rung, in a mode."""
         flags, defines = self.rungs[rung]
-        testing = ['-DD_TESTING=1'] if mode == 'testing' else []
-        include = os.path.join(TREE, 'inc')
+        testing = tree_rules.TESTING if mode == 'testing' else []
 
         if self.msvc:
             language = '/TC' if self.language == 'c' else '/TP'
             return ([self.name] + MSVC_FLAGS + flags + [language] +
                     [d.replace('-D', '/D', 1) for d in defines + testing] +
-                    ['/I' + include] + self.extra + [unit_file])
+                    ['/I' + folder for folder in self.folders] + self.extra +
+                    [unit_file])
 
         warnings = GNU_FLAGS
         if rung in EXTENSION_RUNGS:
@@ -362,13 +316,15 @@ class Compiler(object):
             command.append('-D_XOPEN_SOURCE=700')
         if is_header_c_as_cpp:
             command += ['-x', 'c++']
-        return command + ['-I', include] + self.extra + [unit_file]
+        for folder in self.folders:
+            command += ['-I', folder]
+        return command + self.extra + [unit_file]
 
 
 def wrap(scratch, path, language):
     """The file to compile for a unit: a source as it is, a header through a
     one-line unit that includes it."""
-    if not path.endswith(('.h', '.hpp')):
+    if not tree_rules.is_header(path):
         return os.path.join(TREE, path)
 
     name = path.replace('/', '_') + ('.c' if language == 'c' else '.cpp')
@@ -426,7 +382,7 @@ def compile_one(compiler, scratch, unit, rung, mode):
     objfile = None
     if ( (not compiler.msvc) and
          (NM is not None) and
-         (path.endswith(('.h', '.hpp'))) ):
+         tree_rules.is_header(path) ):
         handle, objfile = tempfile.mkstemp(suffix='.o', dir=scratch)
         os.close(handle)
         at = command.index('-fsyntax-only')
@@ -500,8 +456,8 @@ def parse_known(lines):
 
 def write_known(path, failures, first_error):
     """Writes a run's failures as the punch list, grouped by module."""
-    lines = ['# djinterp ladder punch list: unit<TAB>language<TAB>the '
-             'rung:mode pairs that fail<TAB>the first error',
+    lines = ['# %s ladder punch list: unit<TAB>language<TAB>the '
+             'rung:mode pairs that fail<TAB>the first error' % tree_rules.NAME,
              '# written by scripts/ci/ladder.py --write-known; a line goes '
              'when its unit passes everywhere']
     for key in sorted(failures):
@@ -531,32 +487,14 @@ def describe(pairs, offered):
     return ', '.join(words)
 
 
-def module_of(path):
-    """The module a unit belongs to, for the summary."""
-    parts = path.split('/')
-    if parts[0] == 'inc' and parts[1] == 're_std':
-        return 're_std'
-    if len(parts) > 4 and parts[2] == 'tools':
-        return 'tools/' + parts[3]
-    if len(parts) > 5 and parts[2] == 'modules':
-        return parts[4] + '/' + parts[3]
-    if len(parts) > 3 and parts[2] in ('c', 'cpp'):
-        if parts[3] == 'modules' and len(parts) > 5:
-            return parts[2] + '/' + parts[4]
-        if len(parts) > 4:
-            return parts[2] + '/' + parts[3]
-        return parts[2] + '/(root)'
-    return parts[2] if len(parts) > 3 else path
-
-
 def main():
     parser = argparse.ArgumentParser(add_help=True)
     parser.add_argument('--lang', default='both', choices=('c', 'cpp', 'both'))
     parser.add_argument('--cc')
     parser.add_argument('--cxx')
     parser.add_argument('--levels')
-    parser.add_argument('--modes', default='plain,testing')
-    parser.add_argument('--groups', default='c,cpp,env,config,re_std,tools')
+    parser.add_argument('--modes', default=','.join(tree_rules.MODES))
+    parser.add_argument('--groups', default=','.join(tree_rules.GROUPS))
     parser.add_argument('--changed')
     parser.add_argument('--shard')
     parser.add_argument('--known')
@@ -662,8 +600,8 @@ def main():
     shutil.rmtree(scratch, ignore_errors=True)
 
     # the totals, per compiler, rung and mode
-    print('djinterp ladder: %d units, %d compiles%s' % (
-        len(set(u[1:] for u in units)), len(jobs),
+    print('%s ladder: %d units, %d compiles%s' % (
+        tree_rules.NAME, len(set(u[1:] for u in units)), len(jobs),
         ', part %d of %d' % (part, parts) if parts > 1 else ''))
     for note in notes:
         print(note)
@@ -696,7 +634,8 @@ def main():
             first_error.setdefault(key, '%s %s: %s' % (
                 name, rung, value['errors'][0] if value['errors'] else ''))
 
-    by_module = collections.Counter(module_of(key[0]) for key in failures)
+    by_module = collections.Counter(tree_rules.module_of(key[0])
+                                    for key in failures)
     print('failing units: %d' % len(failures))
     for module, count in sorted(by_module.items()):
         print('  %-28s %d' % (module, count))
