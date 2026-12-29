@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_SERVER_TESTS_HPP
@@ -30,6 +30,9 @@ tests_server_requests();
 
 bool
 tests_server_refusals();
+
+bool
+tests_server_chunk_caps();
 
 bool
 tests_server_concurrency();

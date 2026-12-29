@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -422,11 +422,10 @@ d_tests_imap_capabilities(
     for (size_t i = 0u; i < count; ++i)
     {
         result = D_TESTS_NET_ASSERT(
-                     d_tests_imap_capabilities_row(
-                         &dj_internal_capability_lists[i]),
-                     "d_imap_capabilities_parse",
-                     dj_internal_capability_lists[i].what,
-                     _suite) && result;
+            d_tests_imap_capabilities_row(&dj_internal_capability_lists[i]),
+            "d_imap_capabilities_parse",
+            dj_internal_capability_lists[i].what,
+            _suite) && result;
     }
 
     (void)d_imap_capabilities_parse(d_pack_text_from_cstr("IMAP4rev1 MOVE"),

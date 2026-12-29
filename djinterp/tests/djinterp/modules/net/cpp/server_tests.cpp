@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./server_tests.hpp"  // corresponding header
 // std
@@ -82,9 +82,9 @@ NS_INTERNAL
             {
                 answer.status = 200;
                 answer.body   = _request.body;
-                answer.headers.push_back(net::DHeaderField(
-                                             "X-Method",
-                                             net::to_string(_request.method)));
+                answer.headers.push_back(
+                    net::DHeaderField("X-Method",
+                                      net::to_string(_request.method)));
             }
             else
             {
@@ -374,6 +374,60 @@ NS_INTERNAL
                                _text) == net::DIoError::none);
     }
 
+    /**
+     * @brief Sends a request over a connection of its own, and reads the
+     *        response.
+     *
+     * @param[in,out] _live  the running server.
+     * @param[in]     _text  the request's text.
+     * @return the reply; an empty one when nothing came.
+     */
+    static
+    DReply
+    exchange(
+        DRunning&          _live,
+        const std::string& _text
+    )
+    {
+        net::DOpenResult connection;
+        std::string      held;
+        const bool       asked = ( (_live.started)     &&
+                                   (dial(_live,
+                                         connection))  &&
+                                   (ask(*connection,
+                                        _text)) );
+
+        return (asked) ? receive(*connection,
+                                 held,
+                                 false)
+                       : DReply();
+    }
+
+    /**
+     * @brief A line repeated, for a part of a request that goes past its cap.
+     *
+     * @param[in] _line   the line, its CR LF with it.
+     * @param[in] _count  how many of it.
+     * @return the lines.
+     */
+    static
+    std::string
+    lines(
+        const std::string& _line,
+        std::size_t        _count
+    )
+    {
+        std::string all;
+
+        // each line
+        for (std::size_t at = 0u; at < _count; ++at)
+        {
+            all += _line;
+        }
+
+        return all;
+    }
+
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
     // DSecure
     //   struct: an https server with the test certificate, its thread, and
@@ -537,7 +591,7 @@ tests_server_requests()
         (closer) ? internal::receive(*closing,
                                      held,
                                      false) : internal::DReply();
-    const bool             ended  = ( (closer)                           &&
+    const bool             ended  = ( (closer) &&
                                       (internal::closed_after(*closing)) );
 
     held.clear();
@@ -552,47 +606,47 @@ tests_server_requests()
         (older) ? internal::receive(*old,
                                     held,
                                     false) : internal::DReply();
-    const bool             done  = ( (older)                        &&
+    const bool             done  = ( (older) &&
                                      (internal::closed_after(*old)) );
 
     internal::finish(live);
-    result = D_TESTS_NET_CHECK( (hello.complete)                            &&
-                                (hello.status == "HTTP/1.1 200 OK")         &&
-                                (hello.body == "hello")                     &&
-                                (internal::field(hello,
-                                                 "Content-Length") == "5")  &&
-                                (internal::field(hello,
-                                                 "Connection") ==
-                                 "keep-alive")                              &&
-                                (!internal::field(hello,
-                                                  "Server").empty()),
-                                "a GET is answered, the connection kept")   &&
+    result = D_TESTS_NET_CHECK(( (hello.complete)                            &&
+                                 (hello.status == "HTTP/1.1 200 OK")         &&
+                                 (hello.body == "hello")                     &&
+                                 (internal::field(hello,
+                                                  "Content-Length") == "5")  &&
+                                 (internal::field(hello,
+                                                  "Connection") ==
+                                  "keep-alive")                              &&
+                                 (!internal::field(hello,
+                                                   "Server").empty()) ),
+                               "a GET is answered, the connection kept")   &&
              result;
-    result = D_TESTS_NET_CHECK( (sized.complete)                         &&
-                                (sized.body == "abc")                    &&
-                                (internal::field(sized,
-                                                 "X-Method") == "POST")  &&
-                                (chunked.complete)                       &&
-                                (chunked.body == "abcde"),
-                                "bodies by length and chunked echo back")   &&
+    result = D_TESTS_NET_CHECK(( (sized.complete)                         &&
+                                 (sized.body == "abc")                    &&
+                                 (internal::field(sized,
+                                                  "X-Method") == "POST")  &&
+                                 (chunked.complete)                       &&
+                                 (chunked.body == "abcde") ),
+                               "bodies by length and chunked echo back")   &&
              result;
-    result = D_TESTS_NET_CHECK( (head.complete)                             &&
-                                (head.status == "HTTP/1.1 200 OK")          &&
-                                (internal::field(head,
-                                                 "Content-Length") == "5")  &&
-                                (missing.complete)                          &&
-                                (missing.status.find("404") !=
-                                 std::string::npos),
-                                "HEAD has no body; a missing path is 404")  &&
+    result = D_TESTS_NET_CHECK(( (head.complete)                             &&
+                                 (head.status == "HTTP/1.1 200 OK")          &&
+                                 (internal::field(head,
+                                                  "Content-Length") == "5")  &&
+                                 (missing.complete)                          &&
+                                 (missing.status.find("404") !=
+                                  std::string::npos) ),
+                               "HEAD has no body; a missing path is 404")  &&
              result;
-    result = D_TESTS_NET_CHECK( (last.complete)                             &&
-                                (internal::field(last,
-                                                 "Connection") == "close")  &&
-                                (ended)                                     &&
-                                (once.complete)                             &&
-                                (once.body == "hello")                      &&
-                                (done),
-                                "close, and HTTP/1.0, end the connection")  &&
+    result = D_TESTS_NET_CHECK(( (last.complete)                             &&
+                                 (internal::field(last,
+                                                  "Connection") == "close")  &&
+                                 (ended)                                     &&
+                                 (once.complete)                             &&
+                                 (once.body == "hello")                      &&
+                                 (done) ),
+                               "close, and HTTP/1.0, end the connection")  &&
              result;
     result = D_TESTS_NET_CHECK(live.outcome == net::DIoError::none,
                                "stop() ends run() cleanly") && result;
@@ -632,7 +686,7 @@ tests_server_refusals()
                                           held,
                                           false)
                       : internal::DReply();
-    const bool bad_closed = ( (sent_garble)                      &&
+    const bool bad_closed = ( (sent_garble) &&
                               (internal::closed_after(*garbled)) );
 
     held.clear();
@@ -705,27 +759,95 @@ tests_server_refusals()
     internal::finish(live);
 
     // a malformed request: a 400, then the connection closed
-    const bool refused_bad = ( bad.complete                                   &&
+    const bool refused_bad = ( (bad.complete)                                 &&
                                (bad.status.find("400") != std::string::npos)  &&
-                               bad_closed );
+                               (bad_closed) );
 
     result = D_TESTS_NET_CHECK(refused_bad,
                                "a malformed request is a 400, then closed") &&
              result;
-    result = D_TESTS_NET_CHECK( (long_head.complete)   &&
-                                (long_head.status.find("413") !=
-                                 std::string::npos)    &&
-                                (many_heads.complete)  &&
-                                (many_heads.status.find("413") !=
-                                 std::string::npos)    &&
-                                (long_body.complete)   &&
-                                (long_body.status.find("413") !=
-                                 std::string::npos),
-                                "past a cap is a 413") && result;
-    result = D_TESTS_NET_CHECK( (bad_chunks.complete) &&
-                                (bad_chunks.status.find("400") !=
-                                 std::string::npos),
-                                "a bad chunk size is a 400") && result;
+    result = D_TESTS_NET_CHECK(( (long_head.complete)   &&
+                                 (long_head.status.find("413") !=
+                                  std::string::npos)    &&
+                                 (many_heads.complete)  &&
+                                 (many_heads.status.find("413") !=
+                                  std::string::npos)    &&
+                                 (long_body.complete)   &&
+                                 (long_body.status.find("413") !=
+                                  std::string::npos) ),
+                               "past a cap is a 413") && result;
+    result = D_TESTS_NET_CHECK(( (bad_chunks.complete) &&
+                                 (bad_chunks.status.find("400") !=
+                                  std::string::npos) ),
+                               "a bad chunk size is a 400") && result;
+
+    return result;
+}
+
+/*
+tests_server_chunk_caps
+  Tests the following:
+  - a chunked body's trailers past the head's cap are a 413, one long or many
+    short
+  - its chunks' extensions past the cap are a 413, though each is short
+  - extensions and trailers within the cap are ignored, and the body echoes
+*/
+bool
+tests_server_chunk_caps()
+{
+    const std::string  head   = "POST /echo HTTP/1.1\r\n"
+                                "Transfer-Encoding: chunked\r\n\r\n";
+    internal::DRunning live;
+    bool               result = true;
+
+    (void)internal::start(live);
+
+    const internal::DReply one_long   = internal::exchange(live,
+                                                           head + "0\r\nX: " +
+                                                           std::string(2000u,
+                                                                       't') +
+                                                           "\r\n\r\n");
+    const internal::DReply many_short =
+        internal::exchange(live,
+                           head + "0\r\n" +
+                           internal::lines("a: bcd\r\n",
+                                           200u) +
+                           "\r\n");
+    const internal::DReply extended   =
+        internal::exchange(live,
+                           head +
+                           internal::lines("1;note=1\r\na\r\n",
+                                           200u) +
+                           "0\r\n\r\n");
+    const internal::DReply within     =
+        internal::exchange(live,
+                           head +
+                           internal::lines("1;note=1\r\na\r\n",
+                                           50u) +
+                           "0\r\n" +
+                           internal::lines("a: bcd\r\n",
+                                           50u) +
+                           "\r\n");
+
+    internal::finish(live);
+    result = D_TESTS_NET_CHECK(( (one_long.complete)    &&
+                                 (one_long.status.find("413") !=
+                                  std::string::npos)    &&
+                                 (many_short.complete)  &&
+                                 (many_short.status.find("413") !=
+                                  std::string::npos) ),
+                               "trailers past the head's cap are a 413") &&
+             result;
+    result = D_TESTS_NET_CHECK(( (extended.complete) &&
+                                 (extended.status.find("413") !=
+                                  std::string::npos) ),
+                               "extensions past the head's cap are a 413") &&
+             result;
+    result = D_TESTS_NET_CHECK(( (within.complete) &&
+                                 (within.body == std::string(50u,
+                                                             'a')) ),
+                               "extensions and trailers within it are "
+                               "ignored") && result;
 
     return result;
 }
@@ -765,16 +887,16 @@ tests_server_concurrency()
     busy.reset();
     internal::finish(live);
 
-    const bool ended = ( (parked)                        &&
+    const bool ended = ( (parked) &&
                          (internal::closed_after(*idle)) );
 
-    result = D_TESTS_NET_CHECK( (parked)           &&
-                                (served.complete)  &&
-                                (served.body == "hello"),
-                                "an idle connection holds up nobody") && result;
-    result = D_TESTS_NET_CHECK( (live.outcome == net::DIoError::none) &&
-                                (ended),
-                                "stop() ends an idle connection, and run()") &&
+    result = D_TESTS_NET_CHECK(( (parked)           &&
+                                 (served.complete)  &&
+                                 (served.body == "hello") ),
+                               "an idle connection holds up nobody") && result;
+    result = D_TESTS_NET_CHECK(( (live.outcome == net::DIoError::none) &&
+                                 (ended) ),
+                               "stop() ends an idle connection, and run()") &&
              result;
 
     return result;
@@ -854,11 +976,11 @@ tests_server_https()
 
     (void)std::remove(cert.c_str());
     (void)std::remove(key.c_str());
-    result = D_TESTS_NET_CHECK( (got.complete)                     &&
-                                (got.status == "HTTP/1.1 200 OK")  &&
-                                (got.body == "hello")              &&
-                                (live.outcome == net::DIoError::none),
-                                "https: a GET over TLS is served") && result;
+    result = D_TESTS_NET_CHECK(( (got.complete)                     &&
+                                 (got.status == "HTTP/1.1 200 OK")  &&
+                                 (got.body == "hello")              &&
+                                 (live.outcome == net::DIoError::none) ),
+                               "https: a GET over TLS is served") && result;
 
     return result;
 }
@@ -878,6 +1000,8 @@ tests_server_spec()
                     "requests"),
         D_TEST_CASE(tests_server_refusals,
                     "refusals"),
+        D_TEST_CASE(tests_server_chunk_caps,
+                    "chunk_caps"),
         D_TEST_CASE(tests_server_concurrency,
                     "concurrency"),
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
@@ -888,7 +1012,7 @@ tests_server_spec()
     static const struct dj_test_block_spec BLOCKS[] =
     {
         { "server",
-          "the HTTP server: requests, refusals, concurrency, HTTPS",
+          "the HTTP server: requests, refusals, caps, concurrency, HTTPS",
           ROWS,
           sizeof(ROWS) / sizeof(ROWS[0]) }
     };

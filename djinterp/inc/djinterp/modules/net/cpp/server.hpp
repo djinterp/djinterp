@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/net/cpp/server.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -473,36 +473,75 @@ NS_INTERNAL
     };
 
     /**
+     * @brief What is left of the head's cap once a line of it is read, the
+     *        line's CR LF counted with it.
+     *
+     * @param[in] _left  the bytes left before the line.
+     * @param[in] _line  the line, its CR LF removed.
+     * @return the bytes left after it; 0 for none.
+     */
+    D_NODISCARD inline
+    std::size_t
+    head_left(
+        std::size_t        _left,
+        const std::string& _line
+    )
+    {
+        const std::size_t taken = _line.size() + 2u;
+
+        return (_left > taken) ? (_left - taken) : 0u;
+    }
+
+    /**
      * @brief Reads a chunked body's trailers, which are ignored, up to the
      *        blank line that ends them.
      *
-     * @param[in,out] _reader  the request reader.
-     * @return DIoError::none, or the read's error.
+     * @param[in,out] _reader   the request reader.
+     * @param[in]     _options  the caps.
+     * @param[in]     _left     what the chunks' extensions left of the head's
+     *                          cap.
+     * @return DIoError::none at the blank line; message_too_large for trailers
+     *         past the cap; or the read's error.
      */
     D_NODISCARD inline
     net::DIoError::value
     skip_trailers(
-        DReader& _reader
+        DReader&              _reader,
+        const DServerOptions& _options,
+        std::size_t           _left
     )
     {
-        std::string          trailer;
-        net::DIoError::value got = net::DIoError::none;
+        std::string trailer;
+        std::size_t left = _left;
 
-        // each trailer, ignored
-        do
+        // each trailer, to the blank line
+        for (;;)
         {
-            got = _reader.read_line(trailer,
-                                    65536u);
+            // trailers that have used up the cap, when there is one
+            if ( (left == 0u) &&
+                 (_options.max_header_bytes != 0u) )
+            {
+                return net::DIoError::message_too_large;
+            }
 
-            // the trailers ended early
+            const net::DIoError::value got = _reader.read_line(trailer,
+                                                               left);
+
+            // the trailers ended early, or one is past the cap
             if (got != net::DIoError::none)
             {
                 return got;
             }
-        }
-        while (!trailer.empty());
 
-        return net::DIoError::none;
+            // the blank line ends the body
+            if (trailer.empty())
+            {
+                return net::DIoError::none;
+            }
+
+            left = head_left(left,
+                             trailer);
+        }
     }
 
     /**
@@ -557,22 +596,27 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Decodes a chunked body, skipping chunk extensions and trailers.
+     * @brief Decodes a chunked body, skipping chunk extensions and trailers,
+     *        which are held together to a cap of the head's size, as RFC 9112,
+     *        7.1.1, asks of a server.
      *
-     * @param[in,out] _reader  the request reader.
-     * @param[out]    _body    the body.
-     * @param[in]     _max     the largest body, 0 for no cap.
-     * @return DIoError::none; message_too_large past `_max`; unknown for a
-     *         malformed chunk header; or the read's error.
+     * @param[in,out] _reader   the request reader.
+     * @param[in]     _options  the caps.
+     * @param[out]    _body     the body.
+     * @return DIoError::none; message_too_large for a body past its cap, or for
+     *         extensions and trailers past theirs; unknown for a malformed
+     *         chunk header; or the read's error.
      */
     D_NODISCARD inline
     net::DIoError::value
     read_chunked(
-        DReader&     _reader,
-        std::string& _body,
-        std::size_t  _max
+        DReader&              _reader,
+        const DServerOptions& _options,
+        std::string&          _body
     )
     {
+        std::size_t left = _options.max_header_bytes;
+
         // each chunk, until the last
         for (;;)
         {
@@ -598,16 +642,32 @@ NS_INTERNAL
                 return net::DIoError::unknown;
             }
 
+            // an extension takes its share of the cap
+            if (semi != std::string::npos)
+            {
+                left = head_left(left,
+                                 line.substr(semi));
+
+                // extensions that have used it up, when there is one
+                if ( (left == 0u) &&
+                     (_options.max_header_bytes != 0u) )
+                {
+                    return net::DIoError::message_too_large;
+                }
+            }
+
             // the last chunk: trailers up to the blank line
             if (size == 0u)
             {
-                return skip_trailers(_reader);
+                return skip_trailers(_reader,
+                                     _options,
+                                     left);
             }
 
             got = read_chunk_data(_reader,
                                   _body,
                                   size,
-                                  _max);
+                                  _options.max_body_bytes);
 
             // a chunk too large, short, or badly ended
             if (got != net::DIoError::none)
@@ -661,26 +721,6 @@ NS_INTERNAL
     }
 
     /**
-     * @brief What is left of the head's cap once a line of it is read, the
-     *        line's CR LF counted with it.
-     *
-     * @param[in] _left  the bytes left before the line.
-     * @param[in] _line  the line, its CR LF removed.
-     * @return the bytes left after it; 0 for none.
-     */
-    D_NODISCARD inline
-    std::size_t
-    head_left(
-        std::size_t        _left,
-        const std::string& _line
-    )
-    {
-        const std::size_t taken = _line.size() + 2u;
-
-        return (_left > taken) ? (_left - taken) : 0u;
-    }
-
-    /**
      * @brief Reads each header line up to the blank one into `_out`'s headers;
      *        a line with no colon is skipped.
      *
@@ -713,9 +753,8 @@ NS_INTERNAL
                 return DRequestRead::too_large;
             }
 
-            const net::DIoError::value got =
-                _reader.read_line(line,
-                                  left);
+            const net::DIoError::value got = _reader.read_line(line,
+                                                               left);
 
             // a header past the cap
             if (got == net::DIoError::message_too_large)
@@ -746,9 +785,8 @@ NS_INTERNAL
                 const std::string name  =
                     ::djinterp::net::http_trim_whitespace(line.substr(0u,
                                                                       colon));
-                const std::string value =
-                    ::djinterp::net::http_trim_whitespace(
-                        line.substr(colon + 1u));
+                const std::string value = ::djinterp::net::http_trim_whitespace(
+                                              line.substr(colon + 1u));
 
                 _out.headers.push_back(DHeaderField(name,
                                                     value));
@@ -841,7 +879,8 @@ NS_INTERNAL
      * @param[in]     _options  the caps.
      * @param[in,out] _out      the request, its headers read; receives the
      *                          body.
-     * @return ok; too_large for a body past the cap; bad_request for a length
+     * @return ok; too_large for a body past the cap, or for a chunked one's
+     *         extensions and trailers past the head's; bad_request for a length
      *         that is no number, or a stream that ends first.
      */
     D_NODISCARD inline
@@ -858,10 +897,9 @@ NS_INTERNAL
                                    std::string()),
                       "chunked"))
         {
-            const net::DIoError::value got =
-                read_chunked(_reader,
-                             _out.body,
-                             _options.max_body_bytes);
+            const net::DIoError::value got = read_chunked(_reader,
+                                                          _options,
+                                                          _out.body);
 
             return (got == net::DIoError::none)
                        ? DRequestRead::ok
@@ -991,7 +1029,7 @@ NS_INTERNAL
         {
             out += std::string(http_field::content_length) + ": " +
                    decimal(static_cast<unsigned long>(
-                       _response.body.size())) + "\r\n";
+                               _response.body.size())) + "\r\n";
         }
 
         // the connection's fate, unless given
@@ -1401,7 +1439,7 @@ public:
             if (!m_sessions[i]->done)
             {
                 (void)m_sessions[i]->connection->shutdown(
-                    net::DShutdownMode::read);
+                          net::DShutdownMode::read);
             }
         }
 
