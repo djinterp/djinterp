@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/container/buffer/text_buffer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -406,15 +406,18 @@ d_text_buffer_find_char_from(
 
 // 1.2.12
 /**
- * @brief Finds a character or substring in a text buffer.
+ * @brief Finds where a string first occurs in a text, from a place in it on.
+ *
+ * @note The empty string is found where the search starts, which may be the
+ *       text's end, as std::string's find has it.
  *
  * @param[in]  _buffer  the text buffer to operate on; must not be NULL.
- * @param[in]  _string  the null-terminated string to use.
- * @param[in]  _start   the start index.
+ * @param[in]  _string  the null-terminated string to find; must not be NULL.
+ * @param[in]  _start   where the search starts, from the end if negative.
  * @param[out] _out     receives the position; must not be NULL.
  * @return D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not
- *         found; NULL_ARGUMENT if _buffer, _string or _out is NULL. On a
- *         failure or NO, *_out is 0.
+ *         found, or if _start is outside the text; NULL_ARGUMENT if _buffer,
+ *         _string or _out is NULL. On a failure or NO, *_out is 0.
  */
 dj_container_status_t
 d_text_buffer_find_string_from(
@@ -964,10 +967,13 @@ d_text_buffer_find_char(
 
 // 1.5.2
 /**
- * @brief Finds a character or substring in a text buffer.
+ * @brief Finds where a string first occurs in a text.
+ *
+ * @note The empty string is found at 0 in every text, a buffer without
+ *       storage among them.
  *
  * @param[in]  _buffer  the text buffer to operate on; must not be NULL.
- * @param[in]  _string  the null-terminated string to use.
+ * @param[in]  _string  the null-terminated string to find; must not be NULL.
  * @param[out] _out     receives the position; must not be NULL.
  * @return D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not
  *         found; NULL_ARGUMENT if _buffer, _string or _out is NULL. On a
@@ -1000,10 +1006,13 @@ d_text_buffer_find_last_char(
 
 // 1.5.4
 /**
- * @brief Finds a character or substring in a text buffer.
+ * @brief Finds where a string last occurs in a text.
+ *
+ * @note The empty string is found after the last character, at 0 in an empty
+ *       text, a buffer without storage among them.
  *
  * @param[in]  _buffer  the text buffer to operate on; must not be NULL.
- * @param[in]  _string  the null-terminated string to use.
+ * @param[in]  _string  the null-terminated string to find; must not be NULL.
  * @param[out] _out     receives the position; must not be NULL.
  * @return D_CONTAINER_STATUS_OK, with *_out the index of the match; NO if not
  *         found; NULL_ARGUMENT if _buffer, _string or _out is NULL. On a
@@ -1033,10 +1042,11 @@ d_text_buffer_contains_char(
 
 // 1.5.6
 /**
- * @brief Checks whether a text buffer contains a character or substring.
+ * @brief Checks whether a text contains a string; every text contains the
+ *        empty one.
  *
- * @param[in] _buffer  the text buffer to operate on.
- * @param[in] _string  the null-terminated string to use.
+ * @param[in] _buffer  the text buffer to operate on; must not be NULL.
+ * @param[in] _string  the null-terminated string to find; must not be NULL.
  * @return D_CONTAINER_STATUS_OK if the string is in the text; NO if not;
  *         NULL_ARGUMENT if a required pointer is NULL.
  */
@@ -1288,15 +1298,18 @@ d_text_buffer_copy_to_buffer(
 
 // 1.8.6
 /**
- * @brief Copies buffer contents into a destination character buffer.
+ * @brief Copies as much of a text as fits into a destination character
+ *        buffer, and terminates it.
  *
- * @param[in]     _source            the source text buffer to copy from; may be
- *                                   NULL.
- * @param[in,out] _destination       the destination buffer to write into.
- * @param[in]     _destination_size  the size of the destination buffer in
- *                                   bytes.
- * @param[in]     _max_chars         the maximum number of characters to copy.
- * @return The number of characters copied.
+ * @param[in]  _source            the source text buffer to copy from; NULL
+ *                                copies "", as an empty text does.
+ * @param[out] _destination       the destination buffer to write into; NULL
+ *                                copies nothing.
+ * @param[in]  _destination_size  the size of the destination buffer in bytes,
+ *                                the terminator's among them; 0 copies
+ *                                nothing.
+ * @param[in]  _max_chars         the maximum number of characters to copy.
+ * @return the number of characters copied, the terminator not counted.
  */
 size_t
 d_text_buffer_copy_to_buffer_n(

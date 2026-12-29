@@ -4,7 +4,8 @@
 *   Unit tests for `text_buffer.h` without storage: a text buffer made with a
 * capacity of 0 holds the empty text, and answers every call as an empty one
 * with room does. An index into the empty text is past its end; a range of no
-* characters is the empty text, "" to copy out and nothing to remove.
+* characters is the empty text, "" to copy out and nothing to remove; and the
+* empty string is found in it, at 0, as in every text.
 * Part of the text_buffer suite, on DTest's C face.
 *
 *
@@ -12,7 +13,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_storage.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -88,6 +89,97 @@ d_tests_text_buffer_storage_range(
     return status;
 }
 
+// dj_tests_text_buffer_search_fn
+//   type: a search of a text for a string, from its start or from its end.
+typedef dj_container_status_t (*dj_tests_text_buffer_search_fn)(
+    const struct dj_text_buffer* _buffer,
+    const char*                  _string,
+    size_t*                      _out
+);
+
+/**
+ * @brief Looks for a string in an empty text.
+ *
+ * @note Found or not, the position given must be 0: any other turns the
+ *       status into D_CONTAINER_STATUS_INVALID_ARGUMENT.
+ *
+ * @param[in] _buffer  the buffer, whose text is empty.
+ * @param[in] _search  the search.
+ * @param[in] _string  the string; may be NULL.
+ * @return the search's status, as above.
+ */
+static
+dj_container_status_t
+d_tests_text_buffer_storage_find(
+    const struct dj_text_buffer*   _buffer,
+    dj_tests_text_buffer_search_fn _search,
+    const char*                    _string
+)
+{
+    size_t                      at     = 1;
+    const dj_container_status_t status = _search(_buffer,
+                                                 _string,
+                                                 &at);
+
+    return (at == 0)
+           ? status
+           : d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+}
+
+/**
+ * @brief Looks for a string in an empty text from an index on.
+ *
+ * @note As d_tests_text_buffer_storage_find's: the position must be 0.
+ *
+ * @param[in] _buffer  the buffer, whose text is empty.
+ * @param[in] _string  the string; may be NULL.
+ * @param[in] _start   the index.
+ * @return the search's status, as above.
+ */
+static
+dj_container_status_t
+d_tests_text_buffer_storage_find_from(
+    const struct dj_text_buffer* _buffer,
+    const char*                  _string,
+    dj_index                     _start
+)
+{
+    size_t                      at     = 1;
+    const dj_container_status_t status = d_text_buffer_find_string_from(_buffer,
+                                                                        _string,
+                                                                        _start,
+                                                                        &at);
+
+    return (at == 0)
+           ? status
+           : d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
+}
+
+/**
+ * @brief Copies an empty text into a character buffer that holds another.
+ *
+ * @param[in] _buffer  the buffer, whose text is empty.
+ * @return D_CONTAINER_STATUS_OK where no character was copied and the other
+ *         text is "" after it; INVALID_ARGUMENT where not.
+ */
+static
+dj_container_status_t
+d_tests_text_buffer_storage_copy_n(
+    const struct dj_text_buffer* _buffer
+)
+{
+    char         text[4] = "old";
+    const size_t copied  = d_text_buffer_copy_to_buffer_n(_buffer,
+                                                          text,
+                                                          sizeof(text),
+                                                          sizeof(text));
+
+    return d_container_status_of(( (copied == 0) &&
+                                   (text[0] == '\0') )
+                                 ? D_CONTAINER_STATUS_OK
+                                 : D_CONTAINER_STATUS_INVALID_ARGUMENT);
+}
+
 /*
 d_tests_text_buffer_without_storage
   Tests that a text buffer made with a capacity of 0 answers the indexed and
@@ -137,6 +229,98 @@ d_tests_text_buffer_without_storage(
                              d_text_buffer_insert_string(b,
                                                          1,
                                                          "x"));
+    D_TESTS_TEXT_BUFFER_BOTH("copy_to_buffer_n",
+                             D_CONTAINER_STATUS_OK,
+                             d_tests_text_buffer_storage_copy_n(b));
+
+    return test_result;
+}
+
+/*
+d_tests_text_buffer_storage_searches
+  Tests that a text buffer made with a capacity of 0 answers the searches for a
+string as an empty one with room does.
+  Tests the following:
+  - the empty string is found, at 0, from the start, from the end and from an
+    index, and is contained
+  - no other string is
+  - the empty string is not found from an index past the end
+  - a NULL string is refused before the text is asked for
+*/
+bool
+d_tests_text_buffer_storage_searches(
+    struct dj_test_suite* _suite
+)
+{
+    bool test_result = true;
+
+    d_test_suite_test(_suite,
+                      "text_buffer_storage_searches");
+
+    D_TESTS_TEXT_BUFFER_BOTH(
+        "find_string_empty",
+        D_CONTAINER_STATUS_OK,
+        d_tests_text_buffer_storage_find(b,
+                                         d_text_buffer_find_string,
+                                         ""));
+    D_TESTS_TEXT_BUFFER_BOTH(
+        "find_string_other",
+        D_CONTAINER_STATUS_NO,
+        d_tests_text_buffer_storage_find(b,
+                                         d_text_buffer_find_string,
+                                         "x"));
+    D_TESTS_TEXT_BUFFER_BOTH(
+        "find_string_null",
+        D_CONTAINER_STATUS_NULL_ARGUMENT,
+        d_tests_text_buffer_storage_find(b,
+                                         d_text_buffer_find_string,
+                                         NULL));
+    D_TESTS_TEXT_BUFFER_BOTH(
+        "find_last_string_empty",
+        D_CONTAINER_STATUS_OK,
+        d_tests_text_buffer_storage_find(b,
+                                         d_text_buffer_find_last_string,
+                                         ""));
+    D_TESTS_TEXT_BUFFER_BOTH(
+        "find_last_string_other",
+        D_CONTAINER_STATUS_NO,
+        d_tests_text_buffer_storage_find(b,
+                                         d_text_buffer_find_last_string,
+                                         "x"));
+    D_TESTS_TEXT_BUFFER_BOTH(
+        "find_last_string_null",
+        D_CONTAINER_STATUS_NULL_ARGUMENT,
+        d_tests_text_buffer_storage_find(b,
+                                         d_text_buffer_find_last_string,
+                                         NULL));
+    D_TESTS_TEXT_BUFFER_BOTH("find_string_from_empty",
+                             D_CONTAINER_STATUS_OK,
+                             d_tests_text_buffer_storage_find_from(b,
+                                                                   "",
+                                                                   0));
+    D_TESTS_TEXT_BUFFER_BOTH("find_string_from_other",
+                             D_CONTAINER_STATUS_NO,
+                             d_tests_text_buffer_storage_find_from(b,
+                                                                   "x",
+                                                                   0));
+    D_TESTS_TEXT_BUFFER_BOTH("find_string_from_past_end",
+                             D_CONTAINER_STATUS_NO,
+                             d_tests_text_buffer_storage_find_from(b,
+                                                                   "",
+                                                                   1));
+    D_TESTS_TEXT_BUFFER_BOTH("find_string_from_null",
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             d_tests_text_buffer_storage_find_from(b,
+                                                                   NULL,
+                                                                   0));
+    D_TESTS_TEXT_BUFFER_BOTH("contains_string_empty",
+                             D_CONTAINER_STATUS_OK,
+                             d_text_buffer_contains_string(b,
+                                                           ""));
+    D_TESTS_TEXT_BUFFER_BOTH("contains_string_null",
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             d_text_buffer_contains_string(b,
+                                                           NULL));
 
     return test_result;
 }
@@ -150,5 +334,12 @@ d_tests_text_buffer_storage_all(
     struct dj_test_suite* _suite
 )
 {
-    return d_tests_text_buffer_without_storage(_suite);
+    bool result = true;
+
+    result = ( (d_tests_text_buffer_without_storage(_suite)) &&
+               (result) );
+    result = ( (d_tests_text_buffer_storage_searches(_suite)) &&
+               (result) );
+
+    return result;
 }

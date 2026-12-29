@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_search.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_find_char
@@ -52,32 +52,31 @@ d_tests_text_buffer_find_char(
         // test 2: not found
         result &= D_TEST_CHECK_MSG(_suite,
                                    "find_char_not_found",
-                                   d_container_code(
-                                       d_text_buffer_find_char(
-                                           buffer,
-                                           'z',
-                                           &at)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_text_buffer_find_char(
+                                       buffer,
+                                       'z',
+                                       &at)) == D_CONTAINER_STATUS_NO,
                                    "Missing char should return -1");
 
         // test 3: find first 'l'
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_char_first",
-                                   ( (d_container_yes(d_text_buffer_find_char(
-                                                          buffer,
-                                                          'l',
-                                                          &at))) &&
-                                     (at == 2) ),
-                                   "First 'l' should be at index 2");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_char_first",
+                      ( (d_container_yes(d_text_buffer_find_char(buffer,
+                                                                 'l',
+                                                                 &at))) &&
+                        (at == 2) ),
+                      "First 'l' should be at index 2");
 
         // test 4: find '!'
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_char_last_pos",
-                                   ( (d_container_yes(d_text_buffer_find_char(
-                                                          buffer,
-                                                          '!',
-                                                          &at))) &&
-                                     (at == 12) ),
-                                   "'!' should be at index 12");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_char_last_pos",
+                      ( (d_container_yes(d_text_buffer_find_char(buffer,
+                                                                 '!',
+                                                                 &at))) &&
+                        (at == 12) ),
+                      "'!' should be at index 12");
 
         d_text_buffer_free(buffer);
     }
@@ -106,15 +105,15 @@ d_tests_text_buffer_find_char_from(
     size_t at = 0;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "find_char_from_null",
-                               d_container_code(d_text_buffer_find_char_from(
-                                                    NULL,
-                                                    'a',
-                                                    0,
-                                                    &at)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return -1");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "find_char_from_null",
+                         d_container_code(d_text_buffer_find_char_from(NULL,
+                                                                       'a',
+                                                                       0,
+                                                                       &at)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return -1");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -124,26 +123,26 @@ d_tests_text_buffer_find_char_from(
     if (buffer)
     {
         // test 2: find 'a' from index 0
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_char_from_0",
-                                   ( (d_container_yes(
-                                          d_text_buffer_find_char_from(buffer,
-                                                                       'a',
-                                                                       0,
-                                                                       &at))) &&
-                                     (at == 0) ),
-                                   "First 'a' from 0 should be at 0");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_char_from_0",
+                      ( (d_container_yes(d_text_buffer_find_char_from(buffer,
+                                                                      'a',
+                                                                      0,
+                                                                      &at))) &&
+                        (at == 0) ),
+                      "First 'a' from 0 should be at 0");
 
         // test 3: find 'a' from index 1
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_char_from_1",
-                                   ( (d_container_yes(
-                                          d_text_buffer_find_char_from(buffer,
-                                                                       'a',
-                                                                       1,
-                                                                       &at))) &&
-                                     (at == 3) ),
-                                   "First 'a' from 1 should be at 3");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_char_from_1",
+                      ( (d_container_yes(d_text_buffer_find_char_from(buffer,
+                                                                      'a',
+                                                                      1,
+                                                                      &at))) &&
+                        (at == 3) ),
+                      "First 'a' from 1 should be at 3");
 
         // test 4: find 'a' from index 4
         result &= D_TEST_CHECK_MSG(_suite,
@@ -166,11 +165,10 @@ d_tests_text_buffer_find_char_from(
 d_tests_text_buffer_find_string
   Tests the d_text_buffer_find_string function.
   Tests the following:
-  - NULL buffer returns -1
-  - NULL search string returns -1
-  - substring not found returns -1
-  - finds first occurrence of substring
-  - empty search string returns 0
+  - a NULL buffer and a NULL string are refused
+  - a string that is not there is not found
+  - a string is found where it first occurs
+  - the empty string is found at 0
 */
 bool
 d_tests_text_buffer_find_string(
@@ -185,14 +183,14 @@ d_tests_text_buffer_find_string(
     size_t at = 0;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "find_str_null",
-                               d_container_code(d_text_buffer_find_string(
-                                                    NULL,
-                                                    "test",
-                                                    &at)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return -1");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "find_str_null",
+                         d_container_code(d_text_buffer_find_string(NULL,
+                                                                    "test",
+                                                                    &at)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "a NULL buffer should be refused");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -202,44 +200,53 @@ d_tests_text_buffer_find_string(
     if (buffer)
     {
         // test 2: NULL search string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_str_null_needle",
-                                   d_container_code(d_text_buffer_find_string(
-                                                        buffer,
-                                                        NULL,
-                                                        &at)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL needle should return -1");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "find_str_null_needle",
+                             d_container_code(d_text_buffer_find_string(buffer,
+                                                                        NULL,
+                                                                        &at)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "a NULL string should be refused");
 
         // test 3: not found
         result &= D_TEST_CHECK_MSG(_suite,
                                    "find_str_not_found",
-                                   d_container_code(
-                                       d_text_buffer_find_string(
-                                           buffer,
-                                           "xyz",
-                                           &at)) == D_CONTAINER_STATUS_NO,
-                                   "Missing substring should return -1");
+                                   d_container_code(d_text_buffer_find_string(
+                                       buffer,
+                                       "xyz",
+                                       &at)) == D_CONTAINER_STATUS_NO,
+                                   "a missing string should not be found");
 
         // test 4: find first "foo"
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_str_first",
-                                   ( (d_container_yes(d_text_buffer_find_string(
-                                                          buffer,
-                                                          "foo",
-                                                          &at))) &&
-                                     (at == 0) ),
-                                   "First 'foo' should be at index 0");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_str_first",
+                      ( (d_container_yes(d_text_buffer_find_string(buffer,
+                                                                   "foo",
+                                                                   &at))) &&
+                        (at == 0) ),
+                      "First 'foo' should be at index 0");
 
         // test 5: find "bar"
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_str_middle",
-                                   ( (d_container_yes(d_text_buffer_find_string(
-                                                          buffer,
-                                                          "bar",
-                                                          &at))) &&
-                                     (at == 4) ),
-                                   "'bar' should be at index 4");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_str_middle",
+                      ( (d_container_yes(d_text_buffer_find_string(buffer,
+                                                                   "bar",
+                                                                   &at))) &&
+                        (at == 4) ),
+                      "'bar' should be at index 4");
+
+        // test 6: find ""
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_str_empty",
+                      ( (d_container_yes(d_text_buffer_find_string(buffer,
+                                                                   "",
+                                                                   &at))) &&
+                        (at == 0) ),
+                      "the empty string should be at index 0");
 
         d_text_buffer_free(buffer);
     }
@@ -251,8 +258,10 @@ d_tests_text_buffer_find_string(
 d_tests_text_buffer_find_string_from
   Tests the d_text_buffer_find_string_from function.
   Tests the following:
-  - search from offset finds second occurrence
-  - search from past all occurrences returns -1
+  - a search from an index finds the next occurrence
+  - a search from past every occurrence finds nothing
+  - the empty string is found where the search starts, the text's end
+    included and an index counted from the end, and not past it
 */
 bool
 d_tests_text_buffer_find_string_from(
@@ -274,28 +283,26 @@ d_tests_text_buffer_find_string_from(
     if (buffer)
     {
         // test 1: find "abc" from index 1
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_str_from_skip",
-                                   ( (d_container_yes(
-                                          d_text_buffer_find_string_from(
-                                              buffer,
-                                              "abc",
-                                              1,
-                                              &at))) &&
-                                     (at == 4) ),
-                                   "'abc' from index 1 should be at 4");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "find_str_from_skip",
+            ( (d_container_yes(d_text_buffer_find_string_from(buffer,
+                                                              "abc",
+                                                              1,
+                                                              &at))) &&
+              (at == 4) ),
+            "'abc' from index 1 should be at 4");
 
         // test 2: find "abc" from index 5
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_str_from_skip2",
-                                   ( (d_container_yes(
-                                          d_text_buffer_find_string_from(
-                                              buffer,
-                                              "abc",
-                                              5,
-                                              &at))) &&
-                                     (at == 8) ),
-                                   "'abc' from index 5 should be at 8");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "find_str_from_skip2",
+            ( (d_container_yes(d_text_buffer_find_string_from(buffer,
+                                                              "abc",
+                                                              5,
+                                                              &at))) &&
+              (at == 8) ),
+            "'abc' from index 5 should be at 8");
 
         // test 3: find "abc" from index 9
         result &= D_TEST_CHECK_MSG(_suite,
@@ -306,7 +313,46 @@ d_tests_text_buffer_find_string_from(
                                            "abc",
                                            9,
                                            &at)) == D_CONTAINER_STATUS_NO,
-                                   "'abc' from index 9 should return -1");
+                                   "'abc' from index 9 should not be found");
+
+        // test 4: find "" from an index, from the end and from past it
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "find_str_from_empty",
+            ( (d_container_yes(d_text_buffer_find_string_from(buffer,
+                                                              "",
+                                                              3,
+                                                              &at))) &&
+              (at == 3) ),
+            "'' from index 3 should be at 3");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "find_str_from_empty_negative",
+            ( (d_container_yes(d_text_buffer_find_string_from(buffer,
+                                                              "",
+                                                              -3,
+                                                              &at))) &&
+              (at == 8) ),
+            "'' from index -3 should be at 8");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "find_str_from_empty_end",
+            ( (d_container_yes(d_text_buffer_find_string_from(buffer,
+                                                              "",
+                                                              11,
+                                                              &at))) &&
+              (at == 11) ),
+            "'' from the end should be at the end");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "find_str_from_empty_past",
+            ( (d_container_code(d_text_buffer_find_string_from(buffer,
+                                                               "",
+                                                               12,
+                                                               &at)) ==
+               D_CONTAINER_STATUS_NO) &&
+              (at == 0) ),
+            "'' from past the end should not be found");
 
         d_text_buffer_free(buffer);
     }
@@ -335,14 +381,14 @@ d_tests_text_buffer_find_last_char(
     size_t at = 0;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "find_last_char_null",
-                               d_container_code(d_text_buffer_find_last_char(
-                                                    NULL,
-                                                    'a',
-                                                    &at)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return -1");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "find_last_char_null",
+                         d_container_code(d_text_buffer_find_last_char(NULL,
+                                                                       'a',
+                                                                       &at)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return -1");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -352,14 +398,14 @@ d_tests_text_buffer_find_last_char(
     if (buffer)
     {
         // test 2: find last 'a'
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_last_char_found",
-                                   ( (d_container_yes(
-                                          d_text_buffer_find_last_char(buffer,
-                                                                       'a',
-                                                                       &at))) &&
-                                     (at == 3) ),
-                                   "Last 'a' should be at index 3");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_last_char_found",
+                      ( (d_container_yes(d_text_buffer_find_last_char(buffer,
+                                                                      'a',
+                                                                      &at))) &&
+                        (at == 3) ),
+                      "Last 'a' should be at index 3");
 
         // test 3: not found
         result &= D_TEST_CHECK_MSG(_suite,
@@ -372,14 +418,14 @@ d_tests_text_buffer_find_last_char(
                                    "Missing char should return -1");
 
         // test 4: single occurrence
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_last_char_single",
-                                   ( (d_container_yes(
-                                          d_text_buffer_find_last_char(buffer,
-                                                                       'a',
-                                                                       &at))) &&
-                                     (at == 3) ),
-                                   "Last 'a' should be at 3");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_last_char_single",
+                      ( (d_container_yes(d_text_buffer_find_last_char(buffer,
+                                                                      'a',
+                                                                      &at))) &&
+                        (at == 3) ),
+                      "Last 'a' should be at 3");
 
         d_text_buffer_free(buffer);
     }
@@ -391,9 +437,10 @@ d_tests_text_buffer_find_last_char(
 d_tests_text_buffer_find_last_string
   Tests the d_text_buffer_find_last_string function.
   Tests the following:
-  - NULL buffer returns -1
-  - substring not found returns -1
-  - finds last occurrence of substring
+  - a NULL buffer and a NULL string are refused
+  - a string that is not there is not found
+  - a string is found where it last occurs
+  - the empty string is found after the last character
 */
 bool
 d_tests_text_buffer_find_last_string(
@@ -408,14 +455,14 @@ d_tests_text_buffer_find_last_string(
     size_t at = 0;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "find_last_str_null",
-                               d_container_code(d_text_buffer_find_last_string(
-                                                    NULL,
-                                                    "test",
-                                                    &at)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return -1");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "find_last_str_null",
+                  d_container_code(d_text_buffer_find_last_string(NULL,
+                                                                  "test",
+                                                                  &at)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "a NULL buffer should be refused");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -425,15 +472,14 @@ d_tests_text_buffer_find_last_string(
     if (buffer)
     {
         // test 2: find last "foo"
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_last_str_found",
-                                   ( (d_container_yes(
-                                          d_text_buffer_find_last_string(
-                                              buffer,
-                                              "foo",
-                                              &at))) &&
-                                     (at == 12) ),
-                                   "Last 'foo' should be at index 12");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "find_last_str_found",
+            ( (d_container_yes(d_text_buffer_find_last_string(buffer,
+                                                              "foo",
+                                                              &at))) &&
+              (at == 12) ),
+            "Last 'foo' should be at index 12");
 
         // test 3: not found
         result &= D_TEST_CHECK_MSG(_suite,
@@ -443,7 +489,27 @@ d_tests_text_buffer_find_last_string(
                                            buffer,
                                            "xyz",
                                            &at)) == D_CONTAINER_STATUS_NO,
-                                   "Missing substring should return -1");
+                                   "a missing string should not be found");
+
+        // test 4: find last ""
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "find_last_str_empty",
+            ( (d_container_yes(d_text_buffer_find_last_string(buffer,
+                                                              "",
+                                                              &at))) &&
+              (at == 15) ),
+            "the empty string should be at the end");
+
+        // test 5: NULL search string
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_last_str_null_needle",
+                      d_container_code(d_text_buffer_find_last_string(buffer,
+                                                                      NULL,
+                                                                      &at)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "a NULL string should be refused");
 
         d_text_buffer_free(buffer);
     }
@@ -470,13 +536,13 @@ d_tests_text_buffer_contains_char(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "contains_char_null",
-                               d_container_code(d_text_buffer_contains_char(
-                                                    NULL,
-                                                    'a')) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "contains_char_null",
+                         d_container_code(d_text_buffer_contains_char(NULL,
+                                                                      'a')) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -486,20 +552,19 @@ d_tests_text_buffer_contains_char(
     if (buffer)
     {
         // test 2: present
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_char_present",
-                                   d_container_yes(d_text_buffer_contains_char(
-                                                       buffer,
-                                                       'e')),
-                                   "'e' should be found");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "contains_char_present",
+                             d_container_yes(d_text_buffer_contains_char(buffer,
+                                                                         'e')),
+                             "'e' should be found");
 
         // test 3: absent
         result &= D_TEST_CHECK_MSG(_suite,
                                    "contains_char_absent",
-                                   d_container_code(
-                                       d_text_buffer_contains_char(
-                                           buffer,
-                                           'z')) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_text_buffer_contains_char(
+                                       buffer,
+                                       'z')) == D_CONTAINER_STATUS_NO,
                                    "'z' should not be found");
 
         d_text_buffer_free(buffer);
@@ -529,13 +594,13 @@ d_tests_text_buffer_contains_string(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "contains_str_null",
-                               d_container_code(d_text_buffer_contains_string(
-                                                    NULL,
-                                                    "test")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "contains_str_null",
+                  d_container_code(d_text_buffer_contains_string(NULL,
+                                                                 "test")) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -545,12 +610,12 @@ d_tests_text_buffer_contains_string(
     if (buffer)
     {
         // test 2: present
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_str_present",
-                                   d_container_yes(
-                                       d_text_buffer_contains_string(buffer,
-                                                                     "World")),
-                                   "'World' should be found");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "contains_str_present",
+                      d_container_yes(d_text_buffer_contains_string(buffer,
+                                                                    "World")),
+                      "'World' should be found");
 
         // test 3: absent
         result &= D_TEST_CHECK_MSG(_suite,
@@ -562,12 +627,12 @@ d_tests_text_buffer_contains_string(
                                    "'xyz' should not be found");
 
         // test 4: empty substring
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_str_empty",
-                                   d_container_yes(
-                                       d_text_buffer_contains_string(buffer,
-                                                                     "")),
-                                   "Empty substring should be found");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "contains_str_empty",
+                      d_container_yes(d_text_buffer_contains_string(buffer,
+                                                                    "")),
+                      "Empty substring should be found");
 
         d_text_buffer_free(buffer);
     }
@@ -597,13 +662,13 @@ d_tests_text_buffer_starts_with(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "starts_with_null",
-                               d_container_code(d_text_buffer_starts_with(
-                                                    NULL,
-                                                    "He")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "starts_with_null",
+                         d_container_code(d_text_buffer_starts_with(NULL,
+                                                                    "He")) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -613,39 +678,38 @@ d_tests_text_buffer_starts_with(
     if (buffer)
     {
         // test 2: matching prefix
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "starts_with_match",
-                                   d_container_yes(d_text_buffer_starts_with(
-                                                       buffer,
-                                                       "Hello")),
-                                   "Should start with 'Hello'");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "starts_with_match",
+                      d_container_yes(d_text_buffer_starts_with(buffer,
+                                                                "Hello")),
+                      "Should start with 'Hello'");
 
         // test 3: non-matching
         result &= D_TEST_CHECK_MSG(_suite,
                                    "starts_with_no_match",
-                                   d_container_code(
-                                       d_text_buffer_starts_with(
-                                           buffer,
-                                           "World")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_text_buffer_starts_with(
+                                       buffer,
+                                       "World")) == D_CONTAINER_STATUS_NO,
                                    "Should not start with 'World'");
 
         // test 4: empty prefix
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "starts_with_empty",
-                                   d_container_yes(d_text_buffer_starts_with(
-                                                       buffer,
-                                                       "")),
-                                   "Should start with empty prefix");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "starts_with_empty",
+                             d_container_yes(d_text_buffer_starts_with(buffer,
+                                                                       "")),
+                             "Should start with empty prefix");
 
         // test 5: prefix longer than buffer
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "starts_with_too_long",
-                      d_container_code(d_text_buffer_starts_with(
-                                           buffer,
-                                           "Hello, World! And more text")) ==
-                      D_CONTAINER_STATUS_NO,
-                      "Prefix longer than buffer should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "starts_with_too_long",
+                             d_container_code(d_text_buffer_starts_with(
+                                 buffer,
+                                 "Hello, World! And more text")) ==
+                             D_CONTAINER_STATUS_NO,
+                             "Prefix longer than buffer should return false");
 
         d_text_buffer_free(buffer);
     }
@@ -689,29 +753,28 @@ d_tests_text_buffer_ends_with(
     if (buffer)
     {
         // test 2: matching suffix
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "ends_with_match",
-                                   d_container_yes(d_text_buffer_ends_with(
-                                                       buffer,
-                                                       "World!")),
-                                   "Should end with 'World!'");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "ends_with_match",
+                             d_container_yes(d_text_buffer_ends_with(buffer,
+                                                                     "World!")),
+                             "Should end with 'World!'");
 
         // test 3: non-matching
         result &= D_TEST_CHECK_MSG(_suite,
                                    "ends_with_no_match",
-                                   d_container_code(
-                                       d_text_buffer_ends_with(
-                                           buffer,
-                                           "Hello")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_text_buffer_ends_with(
+                                       buffer,
+                                       "Hello")) == D_CONTAINER_STATUS_NO,
                                    "Should not end with 'Hello'");
 
         // test 4: empty suffix
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "ends_with_empty",
-                                   d_container_yes(d_text_buffer_ends_with(
-                                                       buffer,
-                                                       "")),
-                                   "Should end with empty suffix");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "ends_with_empty",
+                             d_container_yes(d_text_buffer_ends_with(buffer,
+                                                                     "")),
+                             "Should end with empty suffix");
 
         d_text_buffer_free(buffer);
     }

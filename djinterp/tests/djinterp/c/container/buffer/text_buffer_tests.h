@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEXT_BUFFER_
@@ -554,6 +554,17 @@ d_tests_text_buffer_free(
 
 bool
 d_tests_text_buffer_memory_all(
+    struct dj_test_suite* _suite
+);
+
+// tests of a buffer without storage
+bool
+d_tests_text_buffer_without_storage(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_text_buffer_storage_searches(
     struct dj_test_suite* _suite
 );
 
