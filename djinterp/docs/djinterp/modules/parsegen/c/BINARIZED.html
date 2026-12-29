@@ -237,7 +237,8 @@ children once, and a node's families are sealed by key
 (<code>GENERAL.html</code>, "Choices, as ruled"). That cut the constant,
 not the exponent. This stage, a binarized forest after the BRNGLR algorithm
 of Scott, Johnstone and Economopoulos, cuts the exponent: the parse is
-cubic in the input on any grammar. It is to be built after v0.9.0.</p>
+cubic in the input on any grammar. It was built after v0.9.0, in the windows
+"What landed" tells of, below; what is left stands under "The plan".</p>
 
 <p>The owner ruled on 12-22, at 13:25: the forest's intermediate nodes are
 public and flagged (decision 59, A), and a reduce hook is served under the
@@ -283,7 +284,7 @@ work in the parser's own <code>steps</code> count:</p>
 
 <p>A binarized parse does each of the three in about 8 times the work per
 doubling. The fuzzer's slowest grammar, whose forty parses the rework took
-from 9 or 10 seconds to 3 or 4, is to be timed the same way.</p>
+from 9 or 10 seconds to 3 or 4, takes well under one ("What landed").</p>
 
 <h2>The algorithm</h2>
 
@@ -448,16 +449,16 @@ looking for flags.</p>
 <p>The parse's caps are sliders already: the stack nodes (default
 4,000,000), the forest's nodes and families (8,000,000), one symbol's empty
 values (64), and, new with the table, the pending partial reductions
-(<code>D_PARSEGEN_PARSE_DEFAULT_PARTIALS</code>, its default to be set from
-the corpus). Each accepts 1 to 4,294,967,295, in its knob, its row and its
+(<code>D_PARSEGEN_PARSE_DEFAULT_PARTIALS</code>, its default set from the
+corpus). Each accepts 1 to 4,294,967,295, in its knob, its row and its
 option. A value below a sixty-fourth of its stock value is likely to stop
 ordinary inputs at the cap, and one above sixty-four times it may exhaust
 memory before the cap stops anything; both are allowed, and both are warned
 of. The band is measured from the stock values
 (<code>D_PARSEGEN_PARSE_STOCK_*</code>), wherever a build has moved its
 defaults, and its width, 64, is itself a knob,
-<code>D_PARSEGEN_PARSE_EXTREME_FACTOR</code>, at least 2. For the caps there
-are now, this landed for 12-31, ahead of the rest (<code>glr_options.h</code>
+<code>D_PARSEGEN_PARSE_EXTREME_FACTOR</code>, at least 2. For the caps the
+parse had before, this landed ahead of the rest (<code>glr_options.h</code>
 2):</p>
 
 <ul>
@@ -586,18 +587,17 @@ parser.</li>
 <h2>The plan</h2>
 
 <ol>
-<li>12-31: this design, as ruled.</li>
-<li>The first windows of January: the partial-reduction table and
-intermediate nodes, with the slider and the knobs, and the comparison
-harness; then evaluation and <code>d_parsegen_forest_runs</code>; then the
-hook's keying; then the djin and the warning for the new cap. The warnings
-for the caps there are now landed on 12-31. The first window brought
-evaluation, <code>d_parsegen_forest_runs</code> and the new cap's warning
-forward with the table; the second window brought the hook's keying; the
-third, the ABNF reader's reading of a binarized forest; the fifth, the
-djin. <code>PATHS</code> follows desc's reader reading one too.</li>
-<li>Measured on desc's grammars and the corpus, a later default, if the
-owner wants one other than the one ruled.</li>
+<li>This design, as ruled, and the warnings for the caps the parse had
+before: landed, ahead of the rest.</li>
+<li>The partial-reduction table and intermediate nodes, with the slider,
+the knobs, evaluation, <code>d_parsegen_forest_runs</code> and the new cap's
+warning; the hook's keying; the ABNF reader's reading of a binarized forest;
+a cyclic reading's least derivation; the djin: landed, in the five windows
+below.</li>
+<li><code>PATHS</code>, once desc's reader reads a binarized forest as the
+ABNF reader does.</li>
+<li>Then, measured on desc's grammars and the corpus, a later default, put to
+the owner again as 58 says.</li>
 </ol>
 
 <h2>What landed</h2>
@@ -706,7 +706,7 @@ Where the forest is cyclic, on 275 grammars, the status, span, line and
 column are the same, and the tree differed on 5,140 inputs: in a cyclic
 forest the reader took each node's first family made before it, and the
 two forms make their nodes in different orders. The fourth window makes
-that choice a property of the derivations (65).</p>
+that choice a property of the derivations (decision 65, A).</p>
 
 <p>The fourth window:</p>
 
@@ -778,6 +778,9 @@ flagged.</li>
 present cost at worst.</li>
 <li><strong>64, a binarized forest's dead nodes</strong> (12-26, 09:25, A):
 kept as they are; no flag parses a failed input again whole.</li>
+<li><strong>65, a cyclic reading's tree</strong> (12-27, 17:12, A): the
+least derivation, at every setting, whole included: the cheapest, then the
+one of fewest nodes, then as k-best orders them.</li>
 </ol>
 
 <h2>Sources</h2>
