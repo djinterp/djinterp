@@ -6,18 +6,22 @@
 *     - d_string_shrink_to_fit
 *     - d_string_capacity
 *     - d_string_resize
+*     - lengths whose terminator does not fit: d_string_new_fill,
+*       d_string_resize, d_string_assign_char, d_string_replace_all_cstr
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/dstring_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
 #include <stdlib.h>  // getenv
 #include <string.h>  // strcmp, strstr
+// re_std
+#include "../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 // djinterp
 #include "dstring_tests.h"  // the suite's declarations
 
@@ -869,6 +873,103 @@ bool d_tests_dstring_resize(struct dj_test_suite* _suite)
 }
 
 /******************************************************************************
+* d_tests_dstring_length_past_end
+******************************************************************************/
+
+/*
+d_tests_dstring_length_past_end
+  Tests the functions that take a length of their own with (size_t)-1, which is
+what a search that found nothing gives once it is a size_t. One more for the
+terminator wrapped to 0, so they asked for no memory and then filled all there
+is.
+
+Test cases:
+  1. d_string_new_fill() gives NULL
+  2. d_string_resize() refuses, leaving the string as it was
+  3. d_string_assign_char() refuses, leaving the string as it was
+  4. Where a size_t has 32 bits, d_string_replace_all_cstr() refuses a result
+     of 4 GiB, whose length wrapped to 0
+
+Parameter(s):
+  _suite: the suite the checks are recorded in.
+Return:
+  true, once the checks are recorded.
+*/
+bool d_tests_dstring_length_past_end(struct dj_test_suite* _suite)
+{
+    struct dj_string* str;
+    size_t            capacity;
+
+    d_test_suite_test(_suite, "a length whose terminator does not fit");
+
+    // test 1: a new string of that length
+    str = d_string_new_fill((size_t)-1, 'x');
+    D_TEST_CHECK_MSG(_suite,
+                     "new_fill_refuses",
+                     (str == NULL),
+                     "d_string_new_fill((size_t)-1, ...) should give NULL");
+    d_string_free(str);
+
+    str = d_string_new_from_cstr("abc");
+
+    D_TEST_CHECK_MSG(_suite,
+                     "string_made",
+                     (str != NULL),
+                     "d_string_new_from_cstr(\"abc\") should succeed");
+
+    if (!str)
+    {
+        return true;
+    }
+
+    capacity = str->capacity;
+
+    // test 2: a string resized to it
+    D_TEST_CHECK_MSG(_suite,
+                     "resize_refuses",
+                     ( (!d_string_resize(str, (size_t)-1))  &&
+                       (str->size == 3)                     &&
+                       (str->capacity == capacity)          &&
+                       (strcmp(str->text, "abc") == 0) ),
+                     "the refused size should leave the string as it was");
+
+    // test 3: as many copies of a character
+    D_TEST_CHECK_MSG(_suite,
+                     "assign_char_refuses",
+                     ( (!d_string_assign_char(str, (size_t)-1, 'x'))  &&
+                       (str->size == 3)                               &&
+                       (str->capacity == capacity)                    &&
+                       (strcmp(str->text, "abc") == 0) ),
+                     "the refused count should leave the string as it was");
+    d_string_free(str);
+
+#if (SIZE_MAX <= 0xFFFFFFFFu)
+    // test 4: 2^16 matches, each replaced by 2^16 characters
+    {
+        struct dj_string* const with = d_string_new_fill(65536u, 'b');
+
+        str = d_string_new_fill(65536u, 'a');
+
+        D_TEST_CHECK_MSG(_suite,
+                         "replace_all_refuses",
+                         ( (str != NULL)                             &&
+                           (with != NULL)                            &&
+                           (!d_string_replace_all_cstr(str,
+                                                       "a",
+                                                       with->text))  &&
+                           (str->size == 65536u)                     &&
+                           (str->text[65535] == 'a') ),
+                         "a result of 4 GiB should be refused");
+
+        d_string_free(str);
+        d_string_free(with);
+    }
+#endif  // SIZE_MAX
+
+    return true;
+}
+
+/******************************************************************************
 * d_tests_dstring_capacity_all
 ******************************************************************************/
 
@@ -892,6 +993,7 @@ bool d_tests_dstring_capacity_all(struct dj_test_suite* _suite)
     d_tests_dstring_shrink_to_fit(_suite);
     d_tests_dstring_capacity(_suite);
     d_tests_dstring_resize(_suite);
+    d_tests_dstring_length_past_end(_suite);
 
     return true;
 }
