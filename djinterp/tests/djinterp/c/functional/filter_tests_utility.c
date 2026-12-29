@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/filter_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_validation
@@ -183,11 +183,11 @@ d_tests_filter_validation(
              0,
              sizeof(*op));
     op->type = D_FILTER_OP_NONE;
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "validate_op_none",
-                  d_filter_operation_is_valid(op) == true,
-                  "operation with type NONE should be valid (no-op)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "validate_op_none",
+                         d_filter_operation_is_valid(op) == true,
+                         "operation with type NONE should be valid (no-op)");
 
     // test 8: where with NULL predicate is invalid
     d_tests_filter_op_release(op);
@@ -210,11 +210,11 @@ d_tests_filter_validation(
              sizeof(*op));
     op->type             = D_FILTER_OP_DISTINCT;
     op->params.comparator = NULL;
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "validate_op_distinct_null_cmp",
-                  d_filter_operation_is_valid(op) == false,
-                  "distinct with NULL comparator should be invalid");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "validate_op_distinct_null_cmp",
+                         d_filter_operation_is_valid(op) == false,
+                         "distinct with NULL comparator should be invalid");
 
     // test 10: NULL operation pointer returns false
     result &= D_TEST_CHECK_MSG(_suite,
@@ -279,11 +279,11 @@ d_tests_filter_validation(
             d_filter_chain_add(chain,
                                op);
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "validate_chain_invalid_op",
-                          d_filter_chain_is_valid(chain) == false,
-                          "chain with an invalid op should be invalid");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "validate_chain_invalid_op",
+                                 d_filter_chain_is_valid(chain) == false,
+                                 "chain with an invalid op should be invalid");
         }
         else
         {
@@ -341,11 +341,11 @@ d_tests_filter_to_string(
 
     if (str)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "to_string_op_take_first_nonempty",
-                      strlen(str) > 0,
-                      "to_string(take_first) should return non-empty");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "to_string_op_take_first_nonempty",
+                             strlen(str) > 0,
+                             "to_string(take_first) should return non-empty");
 
         free(str);
     }
@@ -526,17 +526,17 @@ d_tests_filter_from_string(
 
         if (parsed_op)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "from_string_op_type_preserved",
-                          parsed_op->type == D_FILTER_OP_TAKE_FIRST,
-                          "round-trip should preserve operation type");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "from_string_op_type_preserved",
+                                 parsed_op->type == D_FILTER_OP_TAKE_FIRST,
+                                 "round-trip should preserve operation type");
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "from_string_op_count_preserved",
-                          parsed_op->params.count == 5,
-                          "round-trip should preserve count parameter");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "from_string_op_count_preserved",
+                                 parsed_op->params.count == 5,
+                                 "round-trip should preserve count parameter");
 
             d_filter_operation_free(parsed_op);
             free(parsed_op);
@@ -557,11 +557,11 @@ d_tests_filter_from_string(
         d_tests_filter_op_release(parsed_op);
         parsed_op = d_filter_operation_from_string(str);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "from_string_op_range_roundtrip",
-                      parsed_op != NULL,
-                      "from_string(to_string(range)) should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "from_string_op_range_roundtrip",
+                             parsed_op != NULL,
+                             "from_string(to_string(range)) should succeed");
 
         if (parsed_op)
         {
@@ -570,12 +570,12 @@ d_tests_filter_from_string(
                                        parsed_op->type == D_FILTER_OP_RANGE,
                                        "round-trip should preserve RANGE type");
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "from_string_op_range_params",
-                          ( (parsed_op->params.start == 2) &&
-                            (parsed_op->params.end == 8) ),
-                          "round-trip should preserve start=2, end=8");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "from_string_op_range_params",
+                                 ( (parsed_op->params.start == 2) &&
+                                   (parsed_op->params.end == 8) ),
+                                 "round-trip should preserve start=2, end=8");
 
             d_filter_operation_free(parsed_op);
             free(parsed_op);
@@ -606,12 +606,11 @@ d_tests_filter_from_string(
         {
             parsed_chain = d_filter_chain_from_string(str);
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "from_string_chain_roundtrip",
-                    parsed_chain != NULL,
-                    "from_string(to_string(chain)) should return a chain");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "from_string_chain_roundtrip",
+                parsed_chain != NULL,
+                "from_string(to_string(chain)) should return a chain");
 
             if (parsed_chain)
             {
@@ -633,20 +632,20 @@ d_tests_filter_from_string(
     // test 4: NULL string returns NULL for operation
     d_tests_filter_op_release(parsed_op);
     parsed_op = d_filter_operation_from_string(NULL);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "from_string_op_null",
-                  parsed_op == NULL,
-                  "from_string(NULL) for operation should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "from_string_op_null",
+                         parsed_op == NULL,
+                         "from_string(NULL) for operation should return NULL");
 
     // test 5: empty string returns NULL for operation
     d_tests_filter_op_release(parsed_op);
     parsed_op = d_filter_operation_from_string("");
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "from_string_op_empty",
-                  parsed_op == NULL,
-                  "from_string(\"\") for operation should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "from_string_op_empty",
+                         parsed_op == NULL,
+                         "from_string(\"\") for operation should return NULL");
 
     // test 6: garbage string returns NULL for operation
     d_tests_filter_op_release(parsed_op);
@@ -659,11 +658,11 @@ d_tests_filter_from_string(
 
     // test 7: NULL string returns NULL for chain
     parsed_chain = d_filter_chain_from_string(NULL);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "from_string_chain_null",
-                  parsed_chain == NULL,
-                  "from_string(NULL) for chain should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "from_string_chain_null",
+                         parsed_chain == NULL,
+                         "from_string(NULL) for chain should return NULL");
 
     // test 8: empty string returns empty chain (no parseable ops)
     parsed_chain = d_filter_chain_from_string("");
@@ -805,11 +804,11 @@ d_tests_filter_optimize(
                 }
             }
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "optimize_same_values",
-                          values_match == true,
-                          "optimized chain should produce same values");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "optimize_same_values",
+                                 values_match == true,
+                                 "optimized chain should produce same values");
         }
 
         d_filter_result_free(res_orig);
@@ -818,11 +817,11 @@ d_tests_filter_optimize(
         free(res_opt);
 
         // verify original chain not modified
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "optimize_original_unchanged",
-                      chain->count == 2,
-                      "original chain should still have 2 operations");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "optimize_original_unchanged",
+                             chain->count == 2,
+                             "original chain should still have 2 operations");
 
         d_filter_chain_free(optimized);
     }
@@ -855,16 +854,16 @@ d_tests_filter_optimize(
                                             6,
                                             sizeof(int));
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "optimize_merge_same_count",
-                          res_orig->count == res_opt->count,
-                          "merged chain should produce same count");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "optimize_merge_same_count",
+                                 res_orig->count == res_opt->count,
+                                 "merged chain should produce same count");
 
             d_filter_result_free(res_orig);
-        free(res_orig);
+            free(res_orig);
             d_filter_result_free(res_opt);
-        free(res_opt);
+            free(res_opt);
             d_filter_chain_free(optimized);
         }
 
@@ -878,19 +877,19 @@ d_tests_filter_optimize(
     {
         optimized = d_filter_chain_optimize(chain);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "optimize_empty_not_null",
-                      optimized != NULL,
-                      "optimize(empty chain) should return non-NULL");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "optimize_empty_not_null",
+                             optimized != NULL,
+                             "optimize(empty chain) should return non-NULL");
 
         if (optimized)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "optimize_empty_count",
-                          optimized->count == 0,
-                          "optimized empty chain should have 0 ops");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "optimize_empty_count",
+                                 optimized->count == 0,
+                                 "optimized empty chain should have 0 ops");
 
             d_filter_chain_free(optimized);
         }
@@ -908,11 +907,11 @@ d_tests_filter_optimize(
 
         optimized = d_filter_chain_optimize(chain);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "optimize_single_not_null",
-                      optimized != NULL,
-                      "optimize(single-op) should return non-NULL");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "optimize_single_not_null",
+                             optimized != NULL,
+                             "optimize(single-op) should return non-NULL");
 
         if (optimized)
         {
@@ -996,11 +995,11 @@ d_internal_tests_filter_estimate_part1(
         estimate = d_filter_estimate_result_size(chain,
                                                  10);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "estimate_skip_first",
-                      estimate == 7,
-                      "estimate for skip_first(3) on 10 should be 7");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "estimate_skip_first",
+                             estimate == 7,
+                             "estimate for skip_first(3) on 10 should be 7");
 
         d_filter_chain_free(chain);
     }

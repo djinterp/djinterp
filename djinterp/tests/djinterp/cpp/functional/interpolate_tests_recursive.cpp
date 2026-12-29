@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_recursive.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,18 +29,21 @@ NS_TESTING
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // a value with no placeholders passes straight through
-bool test_recursive_flat()
+bool
+test_recursive_flat()
 {
     const auto _rr = ::djinterp::recursive<char>(
-        ::djinterp::DMapResolver<char>{ {"a", "1"} });
+                         ::djinterp::DMapResolver<char>{ {"a", "1"} });
 
-    D_INTERP_CHECK(_rr(sv("a")).found() && _rr(sv("a")).value() == "1");
+    D_INTERP_CHECK( (_rr(sv("a")).found()) &&
+                    (_rr(sv("a")).value() == "1") );
 
     return true;
 }
 
 // a one-level nested value is expanded
-bool test_recursive_nested()
+bool
+test_recursive_nested()
 {
     const auto _rr = ::djinterp::recursive<char>(
         ::djinterp::DMapResolver<char>{ {"a", "{b}"}, {"b", "B"} });
@@ -51,10 +54,10 @@ bool test_recursive_nested()
 }
 
 // several levels expand fully
-bool test_recursive_deep()
+bool
+test_recursive_deep()
 {
-    const auto _rr = ::djinterp::recursive<char>(
-        ::djinterp::DMapResolver<char>{
+    const auto _rr = ::djinterp::recursive<char>(::djinterp::DMapResolver<char>{
             {"a", "{b}"}, {"b", "{c}"}, {"c", "C"} });
 
     D_INTERP_CHECK(_rr(sv("a")).value() == "C");
@@ -63,10 +66,12 @@ bool test_recursive_deep()
 }
 
 // a budget of 0 emits the value as-is (no expansion)
-bool test_recursive_depth_zero()
+bool
+test_recursive_depth_zero()
 {
     const auto _rr = ::djinterp::recursive<char>(
-        ::djinterp::DMapResolver<char>{ {"a", "{b}"}, {"b", "B"} }, 0);
+        ::djinterp::DMapResolver<char>{ {"a", "{b}"}, {"b", "B"} },
+        0);
 
     D_INTERP_CHECK(_rr(sv("a")).value() == "{b}");
 
@@ -74,11 +79,12 @@ bool test_recursive_depth_zero()
 }
 
 // a budget of 1 expands exactly one level
-bool test_recursive_depth_one()
+bool
+test_recursive_depth_one()
 {
-    const auto _rr = ::djinterp::recursive<char>(
-        ::djinterp::DMapResolver<char>{
-            {"a", "{b}"}, {"b", "{c}"}, {"c", "C"} }, 1);
+    const auto _rr = ::djinterp::recursive<char>(::djinterp::DMapResolver<char>{
+            {"a", "{b}"}, {"b", "{c}"}, {"c", "C"} },
+                                                 1);
 
     D_INTERP_CHECK(_rr(sv("a")).value() == "{c}");
 
@@ -86,10 +92,12 @@ bool test_recursive_depth_one()
 }
 
 // a self-referential binding terminates at the budget, leaving the placeholder
-bool test_recursive_self_ref()
+bool
+test_recursive_self_ref()
 {
     const auto _rr = ::djinterp::recursive<char>(
-        ::djinterp::DMapResolver<char>{ {"a", "{a}"} }, 2);
+                         ::djinterp::DMapResolver<char>{ {"a", "{a}"} },
+                         2);
 
     // never loops: the deepest still-unresolved placeholder is left intact
     D_INTERP_CHECK(_rr(sv("a")).value() == "{a}");
@@ -98,7 +106,8 @@ bool test_recursive_self_ref()
 }
 
 // nested keys resolve independently; an unbound nested key passes through
-bool test_recursive_partial()
+bool
+test_recursive_partial()
 {
     const auto _rr = ::djinterp::recursive<char>(
         ::djinterp::DMapResolver<char>{ {"a", "{b}{c}"}, {"b", "B"} });
@@ -109,10 +118,11 @@ bool test_recursive_partial()
 }
 
 // a miss of the inner resolver stays a miss
-bool test_recursive_miss()
+bool
+test_recursive_miss()
 {
     const auto _rr = ::djinterp::recursive<char>(
-        ::djinterp::DMapResolver<char>{ {"a", "1"} });
+                         ::djinterp::DMapResolver<char>{ {"a", "1"} });
 
     D_INTERP_CHECK(!_rr(sv("z")).found());
 
@@ -120,7 +130,8 @@ bool test_recursive_miss()
 }
 
 // a nested value is re-scanned with the chosen scanner (here, sigil)
-bool test_recursive_custom_scanner()
+bool
+test_recursive_custom_scanner()
 {
     const auto _rr =
         ::djinterp::recursive<char, ::djinterp::DSigilScanner<char>>(
@@ -132,7 +143,8 @@ bool test_recursive_custom_scanner()
 }
 
 // a recursive resolver drives the engine like any other
-bool test_recursive_via_engine()
+bool
+test_recursive_via_engine()
 {
     std::string _out;
     ::djinterp::DInterpStringSink<char> _sink(_out);
@@ -148,20 +160,21 @@ bool test_recursive_via_engine()
 }
 
 // the recursive frame owns a string value
-bool test_recursive_value_type()
+bool
+test_recursive_value_type()
 {
-    static_assert(
-        std::is_same<::djinterp::DRecursiveResolver<
+    static_assert(std::is_same<::djinterp::DRecursiveResolver<
                          char, ::djinterp::DMapResolver<char>>::value_type,
-                     std::string>::value,
-        "recursive_resolver owns a string value");
+                               std::string>::value,
+                  "recursive_resolver owns a string value");
 
     return true;
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec recursive_block()
+dt::DBlockSpec
+recursive_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

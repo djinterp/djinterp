@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_adapters_combining.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -30,31 +30,36 @@
 NS_DJINTERP
 NS_TESTING
 
-bool test_enumerate()
+bool
+test_enumerate()
 {
     bool verdict = true;
 
     std::vector<int> data = { 10, 20, 30 };
 
     using pair_t = std::pair<std::size_t, int>;
-    std::vector<pair_t> expected = { pair_t(0, 10),
-                                     pair_t(1, 20),
-                                     pair_t(2, 30) };
+    std::vector<pair_t> expected = { pair_t(0,
+                                            10),
+                                     pair_t(1,
+                                            20),
+                                     pair_t(2,
+                                            30) };
 
     record_assertion(verdict,
-        (data | djinterp::enumerate() | to_vector()) == expected,
-        "enumerate: pairs each element with its index");
+                     (data | djinterp::enumerate() | to_vector()) == expected,
+                     "enumerate: pairs each element with its index");
 
     // empty input -> empty
     std::vector<int> none;
     record_assertion(verdict,
-        (none | djinterp::enumerate() | count()) == 0u,
-        "enumerate: empty input yields nothing");
+                     (none | djinterp::enumerate() | count()) == 0u,
+                     "enumerate: empty input yields nothing");
 
     return verdict;
 }
 
-bool test_zip()
+bool
+test_zip()
 {
     bool verdict = true;
 
@@ -65,24 +70,27 @@ bool test_zip()
     DRefView<std::vector<char>> vb(b);
 
     using pair_t = std::pair<int, char>;
-    std::vector<pair_t> expected = { pair_t(1, 'x'), pair_t(2, 'y') };
+    std::vector<pair_t> expected = { pair_t(1,
+                                            'x'), pair_t(2,
+                                                         'y') };
 
     // stops at the shorter of the two
     record_assertion(verdict,
-        (va | djinterp::zip(vb) | to_vector()) == expected,
-        "zip: pairs in lockstep and stops at the shorter view");
+                     (va | djinterp::zip(vb) | to_vector()) == expected,
+                     "zip: pairs in lockstep and stops at the shorter view");
 
     // zipping against an empty view -> empty
     std::vector<char>           none;
     DRefView<std::vector<char>> vnone(none);
     record_assertion(verdict,
-        (va | djinterp::zip(vnone) | count()) == 0u,
-        "zip: an empty operand yields nothing");
+                     (va | djinterp::zip(vnone) | count()) == 0u,
+                     "zip: an empty operand yields nothing");
 
     return verdict;
 }
 
-bool test_concat()
+bool
+test_concat()
 {
     bool verdict = true;
 
@@ -92,7 +100,8 @@ bool test_concat()
     DRefView<std::vector<int>> va(a);
     DRefView<std::vector<int>> vb(b);
 
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         (va | djinterp::concat(vb) | to_vector())
             == std::vector<int>({ 1, 2, 3, 4, 5 }),
         "concat: yields all of the first view then all of the second");
@@ -101,34 +110,37 @@ bool test_concat()
     std::vector<int>           none;
     DRefView<std::vector<int>> vnone(none);
     record_assertion(verdict,
-        (va | djinterp::concat(vnone) | to_vector())
-            == std::vector<int>({ 1, 2 }),
-        "concat: appending an empty view changes nothing");
+                     (va | djinterp::concat(vnone) | to_vector())
+                         == std::vector<int>({ 1, 2 }),
+                     "concat: appending an empty view changes nothing");
 
     return verdict;
 }
 
-bool test_reverse()
+bool
+test_reverse()
 {
     bool verdict = true;
 
     std::vector<int> data = { 1, 2, 3, 4, 5 };
 
     record_assertion(verdict,
-        (data | djinterp::reverse() | to_vector())
-            == std::vector<int>({ 5, 4, 3, 2, 1 }),
-        "reverse: yields elements in reverse order");
+                     (data | djinterp::reverse() | to_vector())
+                         == std::vector<int>({ 5, 4, 3, 2, 1 }),
+                     "reverse: yields elements in reverse order");
 
     // single element reverses to itself
     std::vector<int> one = { 42 };
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         (one | djinterp::reverse() | to_vector()) == std::vector<int>({ 42 }),
         "reverse: a single element is its own reverse");
 
     return verdict;
 }
 
-bool test_chunk()
+bool
+test_chunk()
 {
     bool verdict = true;
 
@@ -141,19 +153,20 @@ bool test_chunk()
 
     // groups of 2; the final group is short
     record_assertion(verdict,
-        (data | djinterp::chunk(2) | to_vector()) == expected,
-        "chunk: groups into fixed-size vectors, last group short");
+                     (data | djinterp::chunk(2) | to_vector()) == expected,
+                     "chunk: groups into fixed-size vectors, last group short");
 
     // chunk size larger than input -> a single full-input group
     std::vector<chunk_t> one_group = { chunk_t({ 1, 2, 3, 4, 5 }) };
     record_assertion(verdict,
-        (data | djinterp::chunk(99) | to_vector()) == one_group,
-        "chunk: a size beyond the input yields one group");
+                     (data | djinterp::chunk(99) | to_vector()) == one_group,
+                     "chunk: a size beyond the input yields one group");
 
     return verdict;
 }
 
-bool test_stride()
+bool
+test_stride()
 {
     bool verdict = true;
 
@@ -161,15 +174,15 @@ bool test_stride()
 
     // every 2nd element, starting at the first
     record_assertion(verdict,
-        (data | djinterp::stride(2) | to_vector())
-            == std::vector<int>({ 1, 3, 5 }),
-        "stride: yields every n-th element from the first");
+                     (data | djinterp::stride(2) | to_vector())
+                         == std::vector<int>({ 1, 3, 5 }),
+                     "stride: yields every n-th element from the first");
 
     // stride of 1 -> unchanged
     record_assertion(verdict,
-        (data | djinterp::stride(1) | to_vector())
-            == std::vector<int>({ 1, 2, 3, 4, 5, 6 }),
-        "stride: a stride of 1 yields every element");
+                     (data | djinterp::stride(1) | to_vector())
+                         == std::vector<int>({ 1, 2, 3, 4, 5, 6 }),
+                     "stride: a stride of 1 yields every element");
 
     return verdict;
 }

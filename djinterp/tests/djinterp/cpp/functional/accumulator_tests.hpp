@@ -41,7 +41,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -115,7 +115,8 @@ NS_TESTING
 //   function: tolerant equality for floating-point results. Avoids <cmath>
 // to keep the test layer dependency-light and constexpr-friendly.
 inline
-bool approx_eq(
+bool
+approx_eq(
     double _a,
     double _b,
     double _epsilon = 1e-9
@@ -182,123 +183,247 @@ struct is_even
 
 // 1.  primitive
 //////////////////////////////////////////
-bool test_primitive_construct_and_state();
-bool test_primitive_step_chaining();
-bool test_primitive_finalize_is_pure();
-bool test_primitive_run_container();
-bool test_primitive_run_iterator_range();
-bool test_primitive_run_raw_array();
-bool test_primitive_run_empty_inputs();
-bool test_primitive_functor_accessors();
-bool test_primitive_make_accumulator();
-bool test_primitive_copy_independence();
+bool
+test_primitive_construct_and_state();
+
+bool
+test_primitive_step_chaining();
+
+bool
+test_primitive_finalize_is_pure();
+
+bool
+test_primitive_run_container();
+
+bool
+test_primitive_run_iterator_range();
+
+bool
+test_primitive_run_raw_array();
+
+bool
+test_primitive_run_empty_inputs();
+
+bool
+test_primitive_functor_accessors();
+
+bool
+test_primitive_make_accumulator();
+
+bool
+test_primitive_copy_independence();
 
 // 2.  reducers
 //////////////////////////////////////////
-bool test_reducers_sum();
-bool test_reducers_product();
-bool test_reducers_count();
-bool test_reducers_count_if();
-bool test_reducers_min();
-bool test_reducers_max();
-bool test_reducers_min_by();
-bool test_reducers_max_by();
-bool test_reducers_empty_edges();
+bool
+test_reducers_sum();
+
+bool
+test_reducers_product();
+
+bool
+test_reducers_count();
+
+bool
+test_reducers_count_if();
+
+bool
+test_reducers_min();
+
+bool
+test_reducers_max();
+
+bool
+test_reducers_min_by();
+
+bool
+test_reducers_max_by();
+
+bool
+test_reducers_empty_edges();
 
 // 3.  statistics
 //////////////////////////////////////////
-bool test_statistics_mean();
-bool test_statistics_variance();
-bool test_statistics_stddev();
-bool test_statistics_degenerate();
+bool
+test_statistics_mean();
+
+bool
+test_statistics_variance();
+
+bool
+test_statistics_stddev();
+
+bool
+test_statistics_degenerate();
 
 // 4.  positional
 //////////////////////////////////////////
-bool test_positional_first();
-bool test_positional_last();
-bool test_positional_nth();
-bool test_positional_empty_edges();
+bool
+test_positional_first();
+
+bool
+test_positional_last();
+
+bool
+test_positional_nth();
+
+bool
+test_positional_empty_edges();
 
 // 5.  collectors
 //////////////////////////////////////////
-bool test_collectors_joining();
-bool test_collectors_to_vector();
-bool test_collectors_histogram();
-bool test_collectors_to_map_by();
-bool test_collectors_group_by();
-bool test_collectors_top_k();
+bool
+test_collectors_joining();
+
+bool
+test_collectors_to_vector();
+
+bool
+test_collectors_histogram();
+
+bool
+test_collectors_to_map_by();
+
+bool
+test_collectors_group_by();
+
+bool
+test_collectors_top_k();
 
 // 6.  predicates
 //////////////////////////////////////////
-bool test_predicates_all_match();
-bool test_predicates_any_match();
-bool test_predicates_none_match();
-bool test_predicates_empty_edges();
+bool
+test_predicates_all_match();
+
+bool
+test_predicates_any_match();
+
+bool
+test_predicates_none_match();
+
+bool
+test_predicates_empty_edges();
 
 // 7.  combinators
 //////////////////////////////////////////
-bool test_combinators_contramap();
-bool test_combinators_map_output();
-bool test_combinators_filtered();
-bool test_combinators_take();
-bool test_combinators_composition();
+bool
+test_combinators_contramap();
+
+bool
+test_combinators_map_output();
+
+bool
+test_combinators_filtered();
+
+bool
+test_combinators_take();
+
+bool
+test_combinators_composition();
 
 // 8.  combine
 //////////////////////////////////////////
-bool test_combine_single();
-bool test_combine_pair();
-bool test_combine_heterogeneous();
-bool test_combine_run_iterator_range();
-bool test_combine_empty();
+bool
+test_combine_single();
+
+bool
+test_combine_pair();
+
+bool
+test_combine_heterogeneous();
+
+bool
+test_combine_run_iterator_range();
+
+bool
+test_combine_empty();
 
 // 9.  boxed
 //////////////////////////////////////////
-bool test_boxed_run_container();
-bool test_boxed_step_finalize();
-bool test_boxed_run_non_vector_container();
-bool test_boxed_factory_deduction();
+bool
+test_boxed_run_container();
+
+bool
+test_boxed_step_finalize();
+
+bool
+test_boxed_run_non_vector_container();
+
+bool
+test_boxed_factory_deduction();
 
 // 10. traits
 //////////////////////////////////////////
-bool test_traits_is_accumulator();
-bool test_traits_is_boxed_accumulator();
-bool test_traits_member_detection();
-bool test_traits_type_extraction();
-bool test_traits_value_aliases();
-bool test_traits_concepts();
+bool
+test_traits_is_accumulator();
+
+bool
+test_traits_is_boxed_accumulator();
+
+bool
+test_traits_member_detection();
+
+bool
+test_traits_type_extraction();
+
+bool
+test_traits_value_aliases();
+
+bool
+test_traits_concepts();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool run_primitive_tests();
-bool run_reducers_tests();
-bool run_statistics_tests();
-bool run_positional_tests();
-bool run_collectors_tests();
-bool run_predicates_tests();
-bool run_combinators_tests();
-bool run_combine_tests();
-bool run_boxed_tests();
-bool run_traits_tests();
+bool
+run_primitive_tests();
+
+bool
+run_reducers_tests();
+
+bool
+run_statistics_tests();
+
+bool
+run_positional_tests();
+
+bool
+run_collectors_tests();
+
+bool
+run_predicates_tests();
+
+bool
+run_combinators_tests();
+
+bool
+run_combine_tests();
+
+bool
+run_boxed_tests();
+
+bool
+run_traits_tests();
 
 // run_all_accumulator_tests
 //   function: drives every section runner. Returns true only when all
 // sections pass. Inlined here so the entry point is header-resident and the
 // .cpp files stay purely sectional.
 inline
-bool run_all_accumulator_tests()
+bool
+run_all_accumulator_tests()
 {
-    return ( run_primitive_tests()    &&
-             run_reducers_tests()     &&
-             run_statistics_tests()   &&
-             run_positional_tests()   &&
-             run_collectors_tests()   &&
-             run_predicates_tests()   &&
-             run_combinators_tests()  &&
-             run_combine_tests()      &&
-             run_boxed_tests()        &&
-             run_traits_tests() );
+    return ( (run_primitive_tests())    &&
+             (run_reducers_tests())     &&
+             (run_statistics_tests())   &&
+             (run_positional_tests())   &&
+             (run_collectors_tests())   &&
+             (run_predicates_tests())   &&
+             (run_combinators_tests())  &&
+             (run_combine_tests())      &&
+             (run_boxed_tests())        &&
+             (run_traits_tests()) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -318,7 +443,8 @@ bool run_all_accumulator_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::DModuleSpec accumulator_spec()
+dt::DModuleSpec
+accumulator_spec()
 {
     return dt::DModuleSpec{
         "accumulator.hpp",

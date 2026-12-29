@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -91,7 +91,8 @@ struct DNotAFunctor
 // close_enough
 //   function: tolerant floating-point equality for the double-valued checks.
 inline
-bool close_enough(
+bool
+close_enough(
     double _a,
     double _b,
     double _epsilon = 1e-9
@@ -129,16 +130,19 @@ struct DTestMaybe
 //   helpers: the two constructors of the test effect, named for readability.
 template<typename _Value>
 inline
-DTestMaybe<_Value> t_just(
+DTestMaybe<_Value>
+t_just(
     const _Value& _v
 )
 {
-    return DTestMaybe<_Value>(true, _v);
+    return DTestMaybe<_Value>(true,
+                              _v);
 }
 
 template<typename _Value>
 inline
-DTestMaybe<_Value> t_nothing()
+DTestMaybe<_Value>
+t_nothing()
 {
     return DTestMaybe<_Value>();
 }
@@ -159,12 +163,23 @@ using nat_f = DPolySum<DPolyUnit<_X>, DPolyVar<_X> >;
 
 // DPolyVar / DPolyUnit / DPolyConst / DPolySum / DPolyProduct: construction,
 // members, factories, and the shared-value_type contracts
-bool tests_poly_var();
-bool tests_poly_unit();
-bool tests_poly_const();
-bool tests_poly_sum();
-bool tests_poly_product();
-bool tests_value_level_value_types();
+bool
+tests_poly_var();
+
+bool
+tests_poly_unit();
+
+bool
+tests_poly_const();
+
+bool
+tests_poly_sum();
+
+bool
+tests_poly_product();
+
+bool
+tests_value_level_value_types();
 
 
 //==============================================================================
@@ -173,12 +188,23 @@ bool tests_value_level_value_types();
 
 // poly_constant_t / poly_recursion_t / poly_sum_t / poly_product_t /
 // poly_compose_t / poly_mu_t: member typedefs and the product arity
-bool tests_poly_constant_t();
-bool tests_poly_recursion_t();
-bool tests_poly_sum_t();
-bool tests_poly_product_t();
-bool tests_poly_compose_t();
-bool tests_poly_mu_t();
+bool
+tests_poly_constant_t();
+
+bool
+tests_poly_recursion_t();
+
+bool
+tests_poly_sum_t();
+
+bool
+tests_poly_product_t();
+
+bool
+tests_poly_compose_t();
+
+bool
+tests_poly_mu_t();
 
 
 //==============================================================================
@@ -187,18 +213,41 @@ bool tests_poly_mu_t();
 
 // functor_traits specialisations for every poly_* carrier, functor_map, the
 // functor laws, and the cata / ana integration those instances exist to serve
-bool tests_is_functor_poly();
-bool tests_is_functor_negative();
-bool tests_functor_value_type();
-bool tests_functor_rebind();
-bool tests_functor_map_poly_var();
-bool tests_functor_map_poly_unit();
-bool tests_functor_map_poly_const();
-bool tests_functor_map_poly_sum();
-bool tests_functor_map_poly_product();
-bool tests_functor_law_identity();
-bool tests_functor_law_composition();
-bool tests_functor_cata_integration();
+bool
+tests_is_functor_poly();
+
+bool
+tests_is_functor_negative();
+
+bool
+tests_functor_value_type();
+
+bool
+tests_functor_rebind();
+
+bool
+tests_functor_map_poly_var();
+
+bool
+tests_functor_map_poly_unit();
+
+bool
+tests_functor_map_poly_const();
+
+bool
+tests_functor_map_poly_sum();
+
+bool
+tests_functor_map_poly_product();
+
+bool
+tests_functor_law_identity();
+
+bool
+tests_functor_law_composition();
+
+bool
+tests_functor_cata_integration();
 
 
 //==============================================================================
@@ -207,14 +256,29 @@ bool tests_functor_cata_integration();
 
 // traversable_traits specialisations (only DPolyVar / DPolyUnit / DPolyConst -
 // DPolySum / DPolyProduct are Functor-only), traverse, and sequence
-bool tests_is_traversable_poly();
-bool tests_is_traversable_negative();
-bool tests_traversable_value_type();
-bool tests_traverse_poly_var();
-bool tests_traverse_poly_unit();
-bool tests_traverse_poly_const();
-bool tests_sequence_poly_var();
-bool tests_sequence_poly_unit_const();
+bool
+tests_is_traversable_poly();
+
+bool
+tests_is_traversable_negative();
+
+bool
+tests_traversable_value_type();
+
+bool
+tests_traverse_poly_var();
+
+bool
+tests_traverse_poly_unit();
+
+bool
+tests_traverse_poly_const();
+
+bool
+tests_sequence_poly_var();
+
+bool
+tests_sequence_poly_unit_const();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -403,7 +467,8 @@ struct monad_traits<testing::DTestMaybe<_Value> >
         const _Value& _value
     )
     {
-        return testing::DTestMaybe<_Value>(true, _value);
+        return testing::DTestMaybe<_Value>(true,
+                                           _value);
     }
 
     template<typename _Function>

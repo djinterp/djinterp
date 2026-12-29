@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -102,41 +102,77 @@ namespace dt = ::djinterp::test;
 
 struct dbl
 {
-    constexpr int operator()(int _x) const { return _x * 2; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x * 2;
+    }
 };
 
 struct DAdd1
 {
-    constexpr int operator()(int _x) const { return _x + 1; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x + 1;
+    }
 };
 
 // DDblThenAdd1: the composite (add1 . dbl), written directly, for the
 // composition law.
 struct DDblThenAdd1
 {
-    constexpr int operator()(int _x) const { return (_x * 2) + 1; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return (_x * 2) + 1;
+    }
 };
 
 struct DIdentFn
 {
-    constexpr int operator()(int _x) const { return _x; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x;
+    }
 };
 
 struct is_even
 {
-    constexpr bool operator()(int _x) const { return (_x % 2) == 0; }
+    constexpr bool operator()(
+        int _x
+    ) const
+    {
+        return (_x % 2) == 0;
+    }
 };
 
 struct DToStr
 {
-    std::string operator()(int _x) const { return std::string(_x, 'x'); }
+    std::string operator()(
+        int _x
+    ) const
+    {
+        return std::string(_x,
+                           'x');
+    }
 };
 
 // DWantsString: a function that CANNOT be applied to an int functor - the
 // finer-grained question is_fmappable answers.
 struct DWantsString
 {
-    std::string operator()(const std::string& _s) const { return _s; }
+    std::string operator()(
+        const std::string& _s
+    ) const
+    {
+        return _s;
+    }
 };
 
 // - MONAD fixture #1: tmaybe (specializes monad_traits ONLY) -------------
@@ -156,7 +192,8 @@ struct DTmaybe
 
 template<typename _Type>
 constexpr
-DTmaybe<_Type> just(
+DTmaybe<_Type>
+just(
     _Type _x
 )
 {
@@ -165,7 +202,8 @@ DTmaybe<_Type> just(
 
 template<typename _Type>
 constexpr
-DTmaybe<_Type> nothing()
+DTmaybe<_Type>
+nothing()
 {
     return DTmaybe<_Type>{ _Type{}, false };
 }
@@ -185,7 +223,8 @@ struct DTbox
 
 template<typename _Type>
 constexpr
-DTbox<_Type> boxed(
+DTbox<_Type>
+boxed(
     _Type _x
 )
 {
@@ -224,13 +263,17 @@ struct DLazyView
     _Src m_src;
     _Fn  m_fn;
 
-    constexpr auto get() const -> decltype(m_fn(m_src)) { return m_fn(m_src); }
+    constexpr auto get() const -> decltype(m_fn(m_src))
+    {
+        return m_fn(m_src);
+    }
 };
 
 template<typename _Src,
          typename _Fn>
 constexpr
-DLazyView<_Src, _Fn> make_view(
+DLazyView<_Src, _Fn>
+make_view(
     _Src _s,
     _Fn  _f
 )
@@ -307,12 +350,15 @@ using vt_helper = internal::DFunctorValueTypeHelper<void, _Functor>;
 template<typename _Functor,
          typename _Function>
 constexpr
-auto bump(
+auto
+bump(
     _Functor&& _fa,
     _Function  _fn
-) -> decltype(::djinterp::functor_map(std::forward<_Functor>(_fa), _fn))
+) -> decltype(::djinterp::functor_map(std::forward<_Functor>(_fa),
+                                      _fn))
 {
-    return ::djinterp::functor_map(std::forward<_Functor>(_fa), _fn);
+    return ::djinterp::functor_map(std::forward<_Functor>(_fa),
+                                   _fn);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -326,19 +372,45 @@ auto bump(
 // to a bool.
 template<typename _Type>
     requires Functor<_Type>
-constexpr int which_functor(_Type) { return 1; }
+constexpr int
+which_functor(
+    _Type
+)
+{
+    return 1;
+}
 
 template<typename _Type>
-constexpr int which_functor(_Type) { return 0; }
+constexpr int
+which_functor(
+    _Type
+)
+{
+    return 0;
+}
 
 template<typename _Function,
          typename _Type>
     requires fmappable_with<_Type, _Function>
-constexpr int which_fmappable(_Type, _Function) { return 1; }
+constexpr int
+which_fmappable(
+    _Type,
+    _Function
+)
+{
+    return 1;
+}
 
 template<typename _Function,
          typename _Type>
-constexpr int which_fmappable(_Type, _Function) { return 0; }
+constexpr int
+which_fmappable(
+    _Type,
+    _Function
+)
+{
+    return 0;
+}
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -347,59 +419,128 @@ constexpr int which_fmappable(_Type, _Function) { return 0; }
 ///             1.    FUNCTOR PROTOCOL                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_is_functor_positive();
-bool tests_is_functor_negative();
-bool tests_is_functor_decay();
-bool tests_is_functor_requires_marker();
-bool tests_functor_traits_primary_is_undefined();
-bool tests_functor_traits_surface();
-bool tests_is_functor_v_agrees();
-bool tests_rebind_is_not_core_protocol();
+bool
+tests_is_functor_positive();
+
+bool
+tests_is_functor_negative();
+
+bool
+tests_is_functor_decay();
+
+bool
+tests_is_functor_requires_marker();
+
+bool
+tests_functor_traits_primary_is_undefined();
+
+bool
+tests_functor_traits_surface();
+
+bool
+tests_is_functor_v_agrees();
+
+bool
+tests_rebind_is_not_core_protocol();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             1.2   THE MONAD BRIDGE                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_bridge_every_monad_is_a_functor();
-bool tests_bridge_is_keyed_on_is_monad();
-bool tests_bridge_derives_map_from_monad_map();
-bool tests_bridge_value_type_from_monad();
-bool tests_bridge_rebind_from_monad();
-bool tests_bridge_zero_wiring_for_a_new_monad();
-bool tests_bridge_does_not_overlap_explicit();
-bool tests_bridge_preserves_monad_context();
+bool
+tests_bridge_every_monad_is_a_functor();
+
+bool
+tests_bridge_is_keyed_on_is_monad();
+
+bool
+tests_bridge_derives_map_from_monad_map();
+
+bool
+tests_bridge_value_type_from_monad();
+
+bool
+tests_bridge_rebind_from_monad();
+
+bool
+tests_bridge_zero_wiring_for_a_new_monad();
+
+bool
+tests_bridge_does_not_overlap_explicit();
+
+bool
+tests_bridge_preserves_monad_context();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0'.   STRUCTURAL TRAITS & CONCEPTS                          ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_functor_value_type();
-bool tests_functor_value_type_t_alias();
-bool tests_functor_value_type_helper_sfinae();
-bool tests_is_fmappable_positive();
-bool tests_is_fmappable_negative();
-bool tests_is_fmappable_does_not_require_the_marker();
-bool tests_is_fmappable_v_agrees();
-bool tests_functor_concept();
-bool tests_fmappable_with_concept();
-bool tests_concepts_gating();
+bool
+tests_functor_value_type();
+
+bool
+tests_functor_value_type_t_alias();
+
+bool
+tests_functor_value_type_helper_sfinae();
+
+bool
+tests_is_fmappable_positive();
+
+bool
+tests_is_fmappable_negative();
+
+bool
+tests_is_fmappable_does_not_require_the_marker();
+
+bool
+tests_is_fmappable_v_agrees();
+
+bool
+tests_functor_concept();
+
+bool
+tests_fmappable_with_concept();
+
+bool
+tests_concepts_gating();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             2.    GENERIC OPERATIONS (functor_map)                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_functor_map_over_a_monad();
-bool tests_functor_map_preserves_context();
-bool tests_functor_map_over_a_view();
-bool tests_functor_map_changes_inner_type();
-bool tests_functor_map_law_identity();
-bool tests_functor_map_law_composition();
-bool tests_functor_map_result_type();
-bool tests_functor_map_forwarding();
-bool tests_functor_map_constexpr();
-bool tests_functor_map_generic_over_any_functor();
+bool
+tests_functor_map_over_a_monad();
 
-bool test_parity_c_kernel();
+bool
+tests_functor_map_preserves_context();
+
+bool
+tests_functor_map_over_a_view();
+
+bool
+tests_functor_map_changes_inner_type();
+
+bool
+tests_functor_map_law_identity();
+
+bool
+tests_functor_map_law_composition();
+
+bool
+tests_functor_map_result_type();
+
+bool
+tests_functor_map_forwarding();
+
+bool
+tests_functor_map_constexpr();
+
+bool
+tests_functor_map_generic_over_any_functor();
+
+bool
+test_parity_c_kernel();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -646,6 +787,7 @@ struct monad_traits<testing::DTmaybe<_Type> >
     {
         using result_t = decltype(_f(_m.m_value));
         using inner_t  = typename result_t::value_type;
+
         return _m.m_has ? _f(_m.m_value) : result_t{ inner_t{}, false };
     }
 };
@@ -699,8 +841,7 @@ struct functor_traits<testing::DLazyView<_Src, _Fn>, void>
              typename = decltype(std::declval<_Gn&>()(
                  std::declval<const _Fn&>()(std::declval<const _Src&>())))>
     static D_CONSTEXPR
-    testing::DLazyView<_Src, testing::composed<_Fn, _Gn> >
-    map(
+    testing::DLazyView<_Src, testing::composed<_Fn, _Gn> > map(
         const testing::DLazyView<_Src, _Fn>& _v,
         _Gn                                  _g
     )
@@ -718,7 +859,13 @@ struct functor_traits<testing::no_marker, void>
     using value_type = int;
 
     template<typename _Function>
-    static int map(const testing::no_marker&, _Function) { return 0; }
+    static int map(
+        const testing::no_marker&,
+        _Function
+    )
+    {
+        return 0;
+    }
 };
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 

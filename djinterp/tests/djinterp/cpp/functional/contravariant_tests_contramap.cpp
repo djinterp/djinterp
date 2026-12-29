@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_contramap.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <functional>   // std::function
@@ -31,7 +31,8 @@ tests_contramap_documented_usage_example
   - the adapted context answers for other inputs too
   - the original show_long is untouched and still renders longs
 */
-bool tests_contramap_documented_usage_example()
+bool
+tests_contramap_documented_usage_example()
 {
     // knows how to show a long
     to_string_of<long> show_long = make_show_long();
@@ -71,13 +72,19 @@ tests_contramap_result_type_is_rebound_context
   - the result type is a prvalue F<B>, not a reference to the source
   - the result is itself a contravariant context, so contramap composes
 */
-bool tests_contramap_result_type_is_rebound_context()
+bool
+tests_contramap_result_type_is_rebound_context()
 {
     to_string_of<long> show_long = make_show_long();
-    predicate_of<long> is_big{ [](const long& _value) { return _value > 10; } };
+    predicate_of<long> is_big{ [](const long& _value)
+                               {
+                                   return _value > 10;
+                               } };
 
-    auto shown  = contramap(&string_size, show_long);
-    auto tested = contramap(&string_size, is_big);
+    auto shown  = contramap(&string_size,
+                            show_long);
+    auto tested = contramap(&string_size,
+                            is_big);
 
     // exactly F<B>
     D_CV_CHECK((std::is_same<decltype(shown),
@@ -118,12 +125,17 @@ tests_contramap_adapts_predicate_domain
   - it is exact at the boundary itself
   - the original predicate keeps answering on its own domain
 */
-bool tests_contramap_adapts_predicate_domain()
+bool
+tests_contramap_adapts_predicate_domain()
 {
     predicate_of<long> longer_than_four{
-        [](const long& _value) { return _value > 4; } };
+        [](const long& _value)
+        {
+            return _value > 4;
+        } };
 
-    auto longer_word = contramap(&string_size, longer_than_four);
+    auto longer_word = contramap(&string_size,
+                                 longer_than_four);
 
     // above the boundary
     D_CV_CHECK(longer_word.run("abcde"));
@@ -158,7 +170,8 @@ tests_contramap_pre_composes_rather_than_post_composes
   - nothing runs at all until the adapted context is invoked
   - a second invocation repeats the same order
 */
-bool tests_contramap_pre_composes_rather_than_post_composes()
+bool
+tests_contramap_pre_composes_rather_than_post_composes()
 {
     long seen_by_body = 0;
 
@@ -173,14 +186,13 @@ bool tests_contramap_pre_composes_rather_than_post_composes()
 
     order_log().clear();
 
-    auto adapted = contramap(
-        [](const std::string& _text)
-        {
-            order_log() += "g";
+    auto adapted = contramap([](const std::string& _text)
+                             {
+                                 order_log() += "g";
 
-            return static_cast<long>(_text.size());
-        },
-        body);
+                                 return static_cast<long>(_text.size());
+                             },
+                             body);
 
     // building the adapted context runs neither step
     D_CV_CHECK(order_log().empty());
@@ -214,9 +226,13 @@ tests_contramap_forwards_value_categories
   - a temporary context arrives as an rvalue
   - the adapter's category is tracked independently of the context's
 */
-bool tests_contramap_forwards_value_categories()
+bool
+tests_contramap_forwards_value_categories()
 {
-    predicate_of<long> is_big{ [](const long& _value) { return _value > 4; } };
+    predicate_of<long> is_big{ [](const long& _value)
+                               {
+                                   return _value > 4;
+                               } };
     auto               size_of = [](const std::string& _text)
                                  {
                                      return static_cast<long>(_text.size());
@@ -224,7 +240,8 @@ bool tests_contramap_forwards_value_categories()
 
     // a non-const lvalue context
     reset_forward_log();
-    predicate_of<std::string> from_lvalue = contramap(size_of, is_big);
+    predicate_of<std::string> from_lvalue = contramap(size_of,
+                                                      is_big);
 
     D_CV_CHECK(forward_log().m_saw_call);
     D_CV_CHECK(forward_log().m_context_is_lvalue);
@@ -234,7 +251,8 @@ bool tests_contramap_forwards_value_categories()
     const predicate_of<long>& const_ref = is_big;
 
     reset_forward_log();
-    predicate_of<std::string> from_const = contramap(size_of, const_ref);
+    predicate_of<std::string> from_const = contramap(size_of,
+                                                     const_ref);
 
     D_CV_CHECK(forward_log().m_context_is_lvalue);
     D_CV_CHECK(forward_log().m_context_is_const);
@@ -243,7 +261,10 @@ bool tests_contramap_forwards_value_categories()
     reset_forward_log();
     predicate_of<std::string> from_rvalue = contramap(
         size_of,
-        predicate_of<long>{ [](const long& _value) { return _value > 4; } });
+        predicate_of<long>{ [](const long& _value)
+                            {
+                                return _value > 4;
+                            } });
 
     D_CV_CHECK(!forward_log().m_context_is_lvalue);
     D_CV_CHECK(!forward_log().m_context_is_const);
@@ -281,14 +302,18 @@ tests_contramap_dispatch_keyed_on_decayed_context
   - all three produce the same value
   - a const context is accepted without requiring a mutable one
 */
-bool tests_contramap_dispatch_keyed_on_decayed_context()
+bool
+tests_contramap_dispatch_keyed_on_decayed_context()
 {
     to_string_of<long>        show_long  = make_show_long();
     const to_string_of<long>& const_show = show_long;
 
-    auto from_lvalue = contramap(&string_size, show_long);
-    auto from_const  = contramap(&string_size, const_show);
-    auto from_rvalue = contramap(&string_size, make_show_long());
+    auto from_lvalue = contramap(&string_size,
+                                 show_long);
+    auto from_const  = contramap(&string_size,
+                                 const_show);
+    auto from_rvalue = contramap(&string_size,
+                                 make_show_long());
 
     // one specialization, one result type
     D_CV_CHECK((std::is_same<decltype(from_lvalue),
@@ -305,7 +330,8 @@ bool tests_contramap_dispatch_keyed_on_decayed_context()
 
     // an explicitly moved context dispatches the same way
     to_string_of<long> movable    = make_show_long();
-    auto               from_moved = contramap(&string_size, std::move(movable));
+    auto               from_moved = contramap(&string_size,
+                                              std::move(movable));
 
     D_CV_CHECK((std::is_same<decltype(from_moved),
                              to_string_of<std::string> >::value));
@@ -323,21 +349,28 @@ tests_contramap_chains_across_three_domains
   - each intermediate stage is still usable on its own domain
   - the chained result agrees with applying the adapters by hand
 */
-bool tests_contramap_chains_across_three_domains()
+bool
+tests_contramap_chains_across_three_domains()
 {
     // long -> bool, the innermost body
-    predicate_of<long> is_big{ [](const long& _value) { return _value > 10; } };
+    predicate_of<long> is_big{ [](const long& _value)
+                               {
+                                   return _value > 10;
+                               } };
 
     // std::string -> long
-    predicate_of<std::string> on_text = contramap(&string_size, is_big);
+    predicate_of<std::string> on_text = contramap(&string_size,
+                                                  is_big);
 
     // std::vector<int> -> std::string
     auto widen = [](const std::vector<int>& _items)
                  {
-                     return std::string(_items.size() * 4, 'x');
+                     return std::string(_items.size() * 4,
+                                        'x');
                  };
 
-    predicate_of< std::vector<int> > on_items = contramap(widen, on_text);
+    predicate_of< std::vector<int> > on_items = contramap(widen,
+                                                          on_text);
 
     // each stage has the expected type
     D_CV_CHECK((std::is_same<decltype(on_text),
@@ -346,8 +379,10 @@ bool tests_contramap_chains_across_three_domains()
                              predicate_of< std::vector<int> > >::value));
 
     // the whole chain in one call: 3 items -> 12 characters -> 12 > 10
-    std::vector<int> three(3, 0);
-    std::vector<int> two(2, 0);
+    std::vector<int> three(3,
+                           0);
+    std::vector<int> two(2,
+                         0);
 
     D_CV_CHECK(on_items.run(three));
     D_CV_CHECK(!on_items.run(two));
@@ -374,18 +409,21 @@ tests_contramap_leaves_source_context_usable
   - the two results are independent of one another
   - contramapping through a const reference to the source is enough
 */
-bool tests_contramap_leaves_source_context_usable()
+bool
+tests_contramap_leaves_source_context_usable()
 {
     to_string_of<long> show_long = make_show_long();
 
-    auto show_size = contramap(&string_size, show_long);
+    auto show_size = contramap(&string_size,
+                               show_long);
 
     // the source is intact
     D_CV_CHECK(show_long.run(7) == "7");
     D_CV_CHECK(show_long.run(-3) == "-3");
 
     // and can be adapted again, differently
-    auto show_scaled = contramap(DScaledAdapter{ 3 }, show_long);
+    auto show_scaled = contramap(DScaledAdapter{ 3 },
+                                 show_long);
 
     D_CV_CHECK((std::is_same<decltype(show_scaled),
                              to_string_of<long> >::value));
@@ -398,7 +436,8 @@ bool tests_contramap_leaves_source_context_usable()
 
     // a const reference to the source is a sufficient input
     const to_string_of<long>& locked = show_long;
-    auto                      from_locked = contramap(&string_size, locked);
+    auto                      from_locked = contramap(&string_size,
+                                                      locked);
 
     D_CV_CHECK(from_locked.run("abc") == "3");
     D_CV_CHECK(show_long.run(1) == "1");
@@ -415,15 +454,20 @@ tests_contramap_through_enable_hook_instance
   - the original sink still accepts values of its own domain
   - both write into the same caller-owned log, in call order
 */
-bool tests_contramap_through_enable_hook_instance()
+bool
+tests_contramap_through_enable_hook_instance()
 {
     std::vector<std::string> log;
 
     sink_of<long> raw{
         &log,
-        [](const long& _value) { return "<" + long_to_text(_value) + ">"; } };
+        [](const long& _value)
+        {
+            return "<" + long_to_text(_value) + ">";
+        } };
 
-    auto adapted = contramap(&string_size, raw);
+    auto adapted = contramap(&string_size,
+                             raw);
 
     // the hook instance rebinds like any other
     D_CV_CHECK((std::is_same<decltype(adapted), sink_of<std::string> >::value));
@@ -460,7 +504,8 @@ tests_contramap_accepts_any_unary_callable
   - a std::function works
   - all of them produce the same adapted answer for the same mapping
 */
-bool tests_contramap_accepts_any_unary_callable()
+bool
+tests_contramap_accepts_any_unary_callable()
 {
     to_string_of<long> show_long = make_show_long();
 
@@ -472,12 +517,15 @@ bool tests_contramap_accepts_any_unary_callable()
                                   show_long);
 
     // a function pointer, by address and by name
-    auto from_address = contramap(&string_size, show_long);
-    auto from_name    = contramap(string_size, show_long);
+    auto from_address = contramap(&string_size,
+                                  show_long);
+    auto from_name    = contramap(string_size,
+                                  show_long);
 
     // a std::function
     std::function<long(const std::string&)> erased = &string_size;
-    auto  from_erased = contramap(erased, show_long);
+    auto  from_erased = contramap(erased,
+                                  show_long);
 
     // every shape lands on the same context type and the same answer
     D_CV_CHECK((std::is_same<decltype(from_closure),
@@ -495,8 +543,10 @@ bool tests_contramap_accepts_any_unary_callable()
     D_CV_CHECK(from_erased.run("hello") == "5");
 
     // a stateful function object carries its state into the adapted context
-    auto times_two   = contramap(DScaledAdapter{ 2 }, show_long);
-    auto times_three = contramap(DScaledAdapter{ 3 }, show_long);
+    auto times_two   = contramap(DScaledAdapter{ 2 },
+                                 show_long);
+    auto times_three = contramap(DScaledAdapter{ 3 },
+                                 show_long);
 
     D_CV_CHECK(times_two.run(5) == "10");
     D_CV_CHECK(times_three.run(5) == "15");
@@ -515,7 +565,8 @@ tests_contramap_expression_sfinae_on_adapter
   - the detection probe itself is a well-formed bool trait, which is the
     evidence the failure was soft
 */
-bool tests_contramap_expression_sfinae_on_adapter()
+bool
+tests_contramap_expression_sfinae_on_adapter()
 {
     using unary_type  = long (*)(const std::string&);
     using binary_type = long (*)(const std::string&, int);
@@ -555,15 +606,19 @@ tests_contramap_is_usable_in_constant_expressions
   - the adapted type is the expected rebound literal type
   - the operation chains within a single constant expression
 */
-bool tests_contramap_is_usable_in_constant_expressions()
+bool
+tests_contramap_is_usable_in_constant_expressions()
 {
     constexpr DCtPredicate<long, ct_is_big> base{ ct_is_big() };
 
     // long -> bool becomes int -> bool, at compile time
-    constexpr auto adapted = contramap(DCtDoubled(), base);
+    constexpr auto adapted = contramap(DCtDoubled(),
+                                       base);
 
-    static_assert(adapted.run(6), "6 doubled is 12, which is big");
-    static_assert(!adapted.run(4), "4 doubled is 8, which is not big");
+    static_assert(adapted.run(6),
+                  "6 doubled is 12, which is big");
+    static_assert(!adapted.run(4),
+                  "4 doubled is 8, which is not big");
 
     // the rebound literal type
     D_CV_CHECK((std::is_same<
@@ -574,10 +629,13 @@ bool tests_contramap_is_usable_in_constant_expressions()
                              int>::value));
 
     // chaining stays constant
-    constexpr auto chained = contramap(DCtDoubled(), adapted);
+    constexpr auto chained = contramap(DCtDoubled(),
+                                       adapted);
 
-    static_assert(chained.run(3), "3 doubled twice is 12, which is big");
-    static_assert(!chained.run(2), "2 doubled twice is 8, which is not big");
+    static_assert(chained.run(3),
+                  "3 doubled twice is 12, which is big");
+    static_assert(!chained.run(2),
+                  "2 doubled twice is 8, which is not big");
 
     // and the same objects answer at run time
     D_CV_CHECK(base.run(11));

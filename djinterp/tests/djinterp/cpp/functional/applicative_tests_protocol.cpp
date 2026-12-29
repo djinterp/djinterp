@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -40,7 +40,8 @@ tests_is_applicative_box_bridge
     every monad an applicative with no per-type wiring.
 */
 static
-bool tests_is_applicative_box_bridge()
+bool
+tests_is_applicative_box_bridge()
 {
     return ( ::djinterp::is_applicative< box<int> >::value &&
              ::djinterp::is_applicative< box<std::string> >::value );
@@ -54,7 +55,8 @@ tests_is_applicative_ident_direct
     direct.
 */
 static
-bool tests_is_applicative_ident_direct()
+bool
+tests_is_applicative_ident_direct()
 {
     return ( ::djinterp::is_applicative< ident<int> >::value &&
              ::djinterp::is_applicative< ident<std::string> >::value );
@@ -67,7 +69,8 @@ tests_is_applicative_int_false
     monad, so the bridge does not apply).
 */
 static
-bool tests_is_applicative_int_false()
+bool
+tests_is_applicative_int_false()
 {
     return (!::djinterp::is_applicative<int>::value);
 }
@@ -78,7 +81,8 @@ tests_is_applicative_string_false
   - is_applicative is false for an unrelated standard type.
 */
 static
-bool tests_is_applicative_string_false()
+bool
+tests_is_applicative_string_false()
 {
     return (!::djinterp::is_applicative<std::string>::value);
 }
@@ -90,7 +94,8 @@ tests_is_applicative_cvref_decays
     a bridge applicative (box) and a direct one (ident).
 */
 static
-bool tests_is_applicative_cvref_decays()
+bool
+tests_is_applicative_cvref_decays()
 {
     const bool box_const_ref =
         ::djinterp::is_applicative< const box<int>& >::value;
@@ -100,10 +105,10 @@ bool tests_is_applicative_cvref_decays()
     const bool ident_cref    =
         ::djinterp::is_applicative< const ident<double>& >::value;
 
-    return ( box_const_ref   &&
-             box_rvalue      &&
-             ident_volatile  &&
-             ident_cref );
+    return ( (box_const_ref)   &&
+             (box_rvalue)      &&
+             (ident_volatile)  &&
+             (ident_cref) );
 }
 
 /*
@@ -114,7 +119,8 @@ tests_protocol_orthogonality
     monad; and a scalar is none of the three.
 */
 static
-bool tests_protocol_orthogonality()
+bool
+tests_protocol_orthogonality()
 {
     // true
     const bool box_monad = ::djinterp::is_monad< box<int> >::value;
@@ -134,9 +140,15 @@ bool tests_protocol_orthogonality()
     const bool int_func  = ::djinterp::is_functor< int >::value;      // false
     const bool int_appl  = ::djinterp::is_applicative< int >::value;  // false
 
-    return ( box_monad && box_func && box_appl  &&
-             (!id_monad) && id_func && id_appl  &&
-             (!int_monad) && (!int_func) && (!int_appl) );
+    return ( (box_monad)   &&
+             (box_func)    &&
+             (box_appl)    &&
+             (!id_monad)   &&
+             (id_func)     &&
+             (id_appl)     &&
+             (!int_monad)  &&
+             (!int_func)   &&
+             (!int_appl) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -150,7 +162,8 @@ tests_app_value_type_box
     box<T> for scalar and class element types.
 */
 static
-bool tests_app_value_type_box()
+bool
+tests_app_value_type_box()
 {
     const bool int_inner =
         std::is_same< ::djinterp::applicative_value_type_t< box<int> >,
@@ -160,7 +173,8 @@ bool tests_app_value_type_box()
         std::is_same< ::djinterp::applicative_value_type_t< box<std::string> >,
                       std::string >::value;
 
-    return (int_inner && str_inner);
+    return ( (int_inner) &&
+             (str_inner) );
 }
 
 /*
@@ -170,7 +184,8 @@ tests_app_value_type_ident
     ident<T>.
 */
 static
-bool tests_app_value_type_ident()
+bool
+tests_app_value_type_ident()
 {
     return std::is_same< ::djinterp::applicative_value_type_t< ident<int> >,
                          int >::value;
@@ -182,7 +197,8 @@ tests_app_value_type_decays
   - applicative_value_type_t decays its argument.
 */
 static
-bool tests_app_value_type_decays()
+bool
+tests_app_value_type_decays()
 {
     return std::is_same<
         ::djinterp::applicative_value_type_t< const box<double>& >,
@@ -197,16 +213,17 @@ tests_app_value_type_present_absent
     SFINAE-safe way (probing the undefined primary trait).
 */
 static
-bool tests_app_value_type_present_absent()
+bool
+tests_app_value_type_present_absent()
 {
     const bool present_box   = has_app_value_type< box<int> >::value;
     const bool present_ident = has_app_value_type< ident<int> >::value;
     const bool absent_int    = has_app_value_type< int >::value;
     const bool absent_string = has_app_value_type< std::string >::value;
 
-    return ( present_box    &&
-             present_ident  &&
-             (!absent_int)  &&
+    return ( (present_box)    &&
+             (present_ident)  &&
+             (!absent_int)    &&
              (!absent_string) );
 }
 
@@ -221,7 +238,8 @@ tests_bridge_traits_markers
     == the inner type, and rebind<U> == box<U> (carried through monad_rebind).
 */
 static
-bool tests_bridge_traits_markers()
+bool
+tests_bridge_traits_markers()
 {
     const bool specialized =
         ::djinterp::applicative_traits< box<int> >::is_specialized::value;
@@ -236,7 +254,9 @@ bool tests_bridge_traits_markers()
             ::djinterp::applicative_traits< box<int> >::rebind<char>,
             box<char> >::value;
 
-    return (specialized && value_is_int && rebinds);
+    return ( (specialized)   &&
+             (value_is_int)  &&
+             (rebinds) );
 }
 
 /*
@@ -246,7 +266,8 @@ tests_direct_traits_markers
     value_type == the inner type.
 */
 static
-bool tests_direct_traits_markers()
+bool
+tests_direct_traits_markers()
 {
     const bool specialized =
         ::djinterp::applicative_traits< ident<int> >::is_specialized::value;
@@ -256,7 +277,8 @@ bool tests_direct_traits_markers()
             ::djinterp::applicative_traits< ident<int> >::value_type,
             int >::value;
 
-    return (specialized && value_is_int);
+    return ( (specialized) &&
+             (value_is_int) );
 }
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -268,10 +290,11 @@ tests_is_applicative_v
     bridge applicative, a direct applicative, and a non-applicative.  (C++14+.)
 */
 static
-bool tests_is_applicative_v()
+bool
+tests_is_applicative_v()
 {
-    return ( ::djinterp::is_applicative_v< box<int> >    &&
-             ::djinterp::is_applicative_v< ident<int> >  &&
+    return ( (::djinterp::is_applicative_v< box<int> >)    &&
+             (::djinterp::is_applicative_v< ident<int> >)  &&
              (!::djinterp::is_applicative_v<int>) );
 }
 
@@ -286,13 +309,16 @@ tests_concept_applicative
     (C++20.)
 */
 static
-bool tests_concept_applicative()
+bool
+tests_concept_applicative()
 {
     const bool box_ok   = ::djinterp::Applicative< box<int> >;
     const bool ident_ok = ::djinterp::Applicative< ident<int> >;
     const bool int_no   = ::djinterp::Applicative< int >;
 
-    return ( box_ok && ident_ok && (!int_no) );
+    return ( (box_ok)    &&
+             (ident_ok)  &&
+             (!int_no) );
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -301,7 +327,8 @@ bool tests_concept_applicative()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec applicative_protocol_block()
+dt::DBlockSpec
+applicative_protocol_block()
 {
     dt::DBlockSpec block;
 

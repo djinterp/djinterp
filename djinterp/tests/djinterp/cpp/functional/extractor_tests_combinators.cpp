@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <tuple>  // std::tuple, std::get
@@ -24,11 +24,12 @@ test_combinators_then_extract
   Tests the following:
   - then_extract(get_age, times_two) yields 2 * age
 */
-bool test_combinators_then_extract()
+bool
+test_combinators_then_extract()
 {
     DPerson p = { 1, 21, 10 };
-    D_INTERNAL_EXT_CHECK(
-        djinterp::then_extract(get_age(), times_two())(p) == 42);
+    D_INTERNAL_EXT_CHECK(djinterp::then_extract(get_age(),
+                                                times_two())(p) == 42);
 
     return true;
 }
@@ -40,10 +41,12 @@ test_combinators_fanout2
   Tests the following:
   - fanout(get_age, get_dept) yields (age, dept) in order
 */
-bool test_combinators_fanout2()
+bool
+test_combinators_fanout2()
 {
     DPerson p = { 1, 30, 10 };
-    std::tuple<int, int> t = djinterp::fanout(get_age(), get_dept())(p);
+    std::tuple<int, int> t = djinterp::fanout(get_age(),
+                                              get_dept())(p);
 
     D_INTERNAL_EXT_CHECK(std::get<0>(t) == 30);
     D_INTERNAL_EXT_CHECK(std::get<1>(t) == 10);
@@ -57,11 +60,14 @@ test_combinators_fanout3
   Tests the following:
   - fanout(get_id, get_age, get_dept) yields (id, age, dept) in order
 */
-bool test_combinators_fanout3()
+bool
+test_combinators_fanout3()
 {
     DPerson p = { 7, 30, 10 };
     std::tuple<int, int, int> t =
-        djinterp::fanout(get_id(), get_age(), get_dept())(p);
+        djinterp::fanout(get_id(),
+                         get_age(),
+                         get_dept())(p);
 
     D_INTERNAL_EXT_CHECK(std::get<0>(t) == 7);
     D_INTERNAL_EXT_CHECK(std::get<1>(t) == 30);
@@ -77,10 +83,12 @@ test_combinators_mapped
   Tests the following:
   - mapped(get_age, times_two) yields 2 * age
 */
-bool test_combinators_mapped()
+bool
+test_combinators_mapped()
 {
     DPerson p = { 1, 16, 10 };
-    D_INTERNAL_EXT_CHECK(djinterp::mapped(get_age(), times_two())(p) == 32);
+    D_INTERNAL_EXT_CHECK(djinterp::mapped(get_age(),
+                                          times_two())(p) == 32);
 
     return true;
 }
@@ -93,10 +101,12 @@ test_combinators_filtered_pass
   - filtered(get_age, is_adult) on an adult yields a present maybe holding
     the age
 */
-bool test_combinators_filtered_pass()
+bool
+test_combinators_filtered_pass()
 {
     DPerson adult = { 1, 30, 10 };
-    DMaybe<int> m = djinterp::filtered(get_age(), is_adult())(adult);
+    DMaybe<int> m = djinterp::filtered(get_age(),
+                                       is_adult())(adult);
 
     D_INTERNAL_EXT_CHECK(m.has_value());
     D_INTERNAL_EXT_CHECK(m.value() == 30);
@@ -110,10 +120,12 @@ test_combinators_filtered_fail
   Tests the following:
   - filtered(get_age, is_adult) on a minor yields an empty maybe
 */
-bool test_combinators_filtered_fail()
+bool
+test_combinators_filtered_fail()
 {
     DPerson minor = { 2, 15, 20 };
-    DMaybe<int> m = djinterp::filtered(get_age(), is_adult())(minor);
+    DMaybe<int> m = djinterp::filtered(get_age(),
+                                       is_adult())(minor);
 
     D_INTERNAL_EXT_CHECK(m.is_nothing());
     D_INTERNAL_EXT_CHECK(m.value_or(-1) == -1);
@@ -129,16 +141,19 @@ test_combinators_guarded
   - guarded(get_age, dept_nonzero) yields the age when dept != 0
   - it yields nothing when dept == 0 (guard fails on the source)
 */
-bool test_combinators_guarded()
+bool
+test_combinators_guarded()
 {
     DPerson ok  = { 1, 30, 10 };   // dept != 0 -> guard passes
     DPerson bad = { 2, 40,  0 };   // dept == 0 -> guard fails
 
-    DMaybe<int> m_ok = djinterp::guarded(get_age(), dept_nonzero())(ok);
+    DMaybe<int> m_ok = djinterp::guarded(get_age(),
+                                         dept_nonzero())(ok);
     D_INTERNAL_EXT_CHECK(m_ok.has_value());
     D_INTERNAL_EXT_CHECK(m_ok.value() == 30);
 
-    DMaybe<int> m_bad = djinterp::guarded(get_age(), dept_nonzero())(bad);
+    DMaybe<int> m_bad = djinterp::guarded(get_age(),
+                                          dept_nonzero())(bad);
     D_INTERNAL_EXT_CHECK(m_bad.is_nothing());
 
     return true;
@@ -150,11 +165,13 @@ test_combinators_defaulted_present
   Tests the following:
   - defaulted(filtered(get_age, is_adult), -1) on an adult yields the age
 */
-bool test_combinators_defaulted_present()
+bool
+test_combinators_defaulted_present()
 {
     DPerson adult = { 1, 30, 10 };
-    int v = djinterp::defaulted(
-                djinterp::filtered(get_age(), is_adult()), -1)(adult);
+    int v = djinterp::defaulted(djinterp::filtered(get_age(),
+                                                   is_adult()),
+                                -1)(adult);
 
     D_INTERNAL_EXT_CHECK(v == 30);
 
@@ -168,11 +185,13 @@ test_combinators_defaulted_absent
   Tests the following:
   - defaulted(filtered(get_age, is_adult), -1) on a minor yields -1
 */
-bool test_combinators_defaulted_absent()
+bool
+test_combinators_defaulted_absent()
 {
     DPerson minor = { 2, 15, 20 };
-    int v = djinterp::defaulted(
-                djinterp::filtered(get_age(), is_adult()), -1)(minor);
+    int v = djinterp::defaulted(djinterp::filtered(get_age(),
+                                                   is_adult()),
+                                -1)(minor);
 
     D_INTERNAL_EXT_CHECK(v == -1);
 
@@ -185,7 +204,8 @@ test_combinators_try_extract_success
   Tests the following:
   - try_extract(checked_age) on a valid person yields the age
 */
-bool test_combinators_try_extract_success()
+bool
+test_combinators_try_extract_success()
 {
     DPerson p = { 1, 30, 10 };
     DMaybe<int> m = djinterp::try_extract(checked_age())(p);
@@ -203,7 +223,8 @@ test_combinators_try_extract_throws
   - try_extract(checked_age) on a person that triggers a throw yields an
     empty maybe rather than propagating the exception
 */
-bool test_combinators_try_extract_throws()
+bool
+test_combinators_try_extract_throws()
 {
     DPerson bad = { 1, -5, 10 };   // negative age -> checked_age throws
     DMaybe<int> m = djinterp::try_extract(checked_age())(bad);
@@ -220,19 +241,20 @@ run_combinators_tests
   - all then_extract / fanout / mapped / filtered / guarded / defaulted /
     try_extract tests pass
 */
-bool run_combinators_tests()
+bool
+run_combinators_tests()
 {
-    return ( test_combinators_then_extract()         &&
-             test_combinators_fanout2()              &&
-             test_combinators_fanout3()              &&
-             test_combinators_mapped()               &&
-             test_combinators_filtered_pass()        &&
-             test_combinators_filtered_fail()        &&
-             test_combinators_guarded()              &&
-             test_combinators_defaulted_present()    &&
-             test_combinators_defaulted_absent()     &&
-             test_combinators_try_extract_success()  &&
-             test_combinators_try_extract_throws() );
+    return ( (test_combinators_then_extract())         &&
+             (test_combinators_fanout2())              &&
+             (test_combinators_fanout3())              &&
+             (test_combinators_mapped())               &&
+             (test_combinators_filtered_pass())        &&
+             (test_combinators_filtered_fail())        &&
+             (test_combinators_guarded())              &&
+             (test_combinators_defaulted_present())    &&
+             (test_combinators_defaulted_absent())     &&
+             (test_combinators_try_extract_success())  &&
+             (test_combinators_try_extract_throws()) );
 }
 
 NS_END  // testing

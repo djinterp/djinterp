@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -196,7 +196,8 @@ struct times_two
 //   function: free-function key extractor, used to confirm from_function
 // accepts a plain function (pointer) as readily as a functor.
 inline
-int age_of(
+int
+age_of(
     const DPerson& _p
 )
 {
@@ -228,7 +229,8 @@ struct checked_age
 // Notes: ages include a duplicate (30) for extract_unique; depts form two
 // groups (10, 20) for group_by; ids are unique map keys.
 inline
-std::vector<DPerson> make_people()
+std::vector<DPerson>
+make_people()
 {
     std::vector<DPerson> people;
     DPerson a = { 1, 30, 10 };
@@ -239,6 +241,7 @@ std::vector<DPerson> make_people()
     people.push_back(b);
     people.push_back(c);
     people.push_back(d);
+
     return people;
 }
 
@@ -248,80 +251,160 @@ std::vector<DPerson> make_people()
 
 // 1.  primitive
 //////////////////////////////////////////
-bool test_primitive_identity();
-bool test_primitive_constant();
-bool test_primitive_from_function_functor();
-bool test_primitive_from_function_pointer();
-bool test_primitive_from_member();
-bool test_primitive_from_index();
-bool test_primitive_constexpr();
+bool
+test_primitive_identity();
+
+bool
+test_primitive_constant();
+
+bool
+test_primitive_from_function_functor();
+
+bool
+test_primitive_from_function_pointer();
+
+bool
+test_primitive_from_member();
+
+bool
+test_primitive_from_index();
+
+bool
+test_primitive_constexpr();
 
 // 2.  combinators
 //////////////////////////////////////////
-bool test_combinators_then_extract();
-bool test_combinators_fanout2();
-bool test_combinators_fanout3();
-bool test_combinators_mapped();
-bool test_combinators_filtered_pass();
-bool test_combinators_filtered_fail();
-bool test_combinators_guarded();
-bool test_combinators_defaulted_present();
-bool test_combinators_defaulted_absent();
-bool test_combinators_try_extract_success();
-bool test_combinators_try_extract_throws();
+bool
+test_combinators_then_extract();
+
+bool
+test_combinators_fanout2();
+
+bool
+test_combinators_fanout3();
+
+bool
+test_combinators_mapped();
+
+bool
+test_combinators_filtered_pass();
+
+bool
+test_combinators_filtered_fail();
+
+bool
+test_combinators_guarded();
+
+bool
+test_combinators_defaulted_present();
+
+bool
+test_combinators_defaulted_absent();
+
+bool
+test_combinators_try_extract_success();
+
+bool
+test_combinators_try_extract_throws();
 
 // 3.  pipeline
 //////////////////////////////////////////
-bool test_pipeline_then_extract_adapter();
-bool test_pipeline_mapped_adapter();
-bool test_pipeline_filtered_adapter();
-bool test_pipeline_chained();
-bool test_pipeline_equivalence();
+bool
+test_pipeline_then_extract_adapter();
+
+bool
+test_pipeline_mapped_adapter();
+
+bool
+test_pipeline_filtered_adapter();
+
+bool
+test_pipeline_chained();
+
+bool
+test_pipeline_equivalence();
 
 // 4.  drivers
 //////////////////////////////////////////
-bool test_drivers_extract_all();
-bool test_drivers_extract_all_empty();
-bool test_drivers_extract_first();
-bool test_drivers_extract_first_empty();
-bool test_drivers_extract_unique();
-bool test_drivers_extract_into_map();
-bool test_drivers_extract_into_map_overwrite();
-bool test_drivers_group_by_extractor();
+bool
+test_drivers_extract_all();
+
+bool
+test_drivers_extract_all_empty();
+
+bool
+test_drivers_extract_first();
+
+bool
+test_drivers_extract_first_empty();
+
+bool
+test_drivers_extract_unique();
+
+bool
+test_drivers_extract_into_map();
+
+bool
+test_drivers_extract_into_map_overwrite();
+
+bool
+test_drivers_group_by_extractor();
 
 // 5.  traits
 //////////////////////////////////////////
-bool test_traits_is_extractor();
-bool test_traits_result_type();
-bool test_traits_is_maybe();
-bool test_traits_is_maybe_extractor();
-bool test_traits_value_aliases();
-bool test_traits_concepts();
+bool
+test_traits_is_extractor();
+
+bool
+test_traits_result_type();
+
+bool
+test_traits_is_maybe();
+
+bool
+test_traits_is_maybe_extractor();
+
+bool
+test_traits_value_aliases();
+
+bool
+test_traits_concepts();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool run_primitive_tests();
-bool run_combinators_tests();
-bool run_pipeline_tests();
-bool run_drivers_tests();
-bool run_traits_tests();
+bool
+run_primitive_tests();
 
-bool test_parity_c_kernel();
+bool
+run_combinators_tests();
+
+bool
+run_pipeline_tests();
+
+bool
+run_drivers_tests();
+
+bool
+run_traits_tests();
+
+bool
+test_parity_c_kernel();
 
 // run_all_extractor_tests
 //   function: drives every section runner. Returns true only when all
 // sections pass. Inlined here so the entry point is header-resident and the
 // .cpp files stay purely sectional.
 inline
-bool run_all_extractor_tests()
+bool
+run_all_extractor_tests()
 {
-    return ( run_primitive_tests()    &&
-             run_combinators_tests()  &&
-             run_pipeline_tests()     &&
-             run_drivers_tests()      &&
-             run_traits_tests() );
+    return ( (run_primitive_tests())    &&
+             (run_combinators_tests())  &&
+             (run_pipeline_tests())     &&
+             (run_drivers_tests())      &&
+             (run_traits_tests()) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -341,7 +424,8 @@ bool run_all_extractor_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::DModuleSpec extractor_spec()
+dt::DModuleSpec
+extractor_spec()
 {
     return dt::DModuleSpec{
         "extractor.hpp",

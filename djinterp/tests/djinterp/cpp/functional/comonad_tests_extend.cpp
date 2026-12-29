@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests_extend.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -42,13 +42,16 @@ tests_extend_pair_recompute
     focus*2) == ("ctx", 20).
 */
 static
-bool tests_extend_pair_recompute()
+bool
+tests_extend_pair_recompute()
 {
     const std::pair<std::string, int> r =
-        ::djinterp::extend(std::pair<std::string, int>("ctx", 10),
+        ::djinterp::extend(std::pair<std::string, int>("ctx",
+                                                       10),
                            DCoFocusX2());
 
-    return (r == std::make_pair(std::string("ctx"), 20));
+    return (r == std::make_pair(std::string("ctx"),
+                                20));
 }
 
 /*
@@ -57,10 +60,12 @@ tests_extend_pair_preserves_env
   - the environment (first component) is preserved unchanged by extend.
 */
 static
-bool tests_extend_pair_preserves_env()
+bool
+tests_extend_pair_preserves_env()
 {
     const std::pair<std::string, int> r =
-        ::djinterp::extend(std::pair<std::string, int>("ctx", 10),
+        ::djinterp::extend(std::pair<std::string, int>("ctx",
+                                                       10),
                            DCoFocusX2());
 
     return (r.first == "ctx");
@@ -74,13 +79,16 @@ tests_extend_pair_sees_env
     ("ab", 12), since 10 + len("ab") == 12.
 */
 static
-bool tests_extend_pair_sees_env()
+bool
+tests_extend_pair_sees_env()
 {
     const std::pair<std::string, int> r =
-        ::djinterp::extend(std::pair<std::string, int>("ab", 10),
+        ::djinterp::extend(std::pair<std::string, int>("ab",
+                                                       10),
                            DPairEnvFocus());
 
-    return (r == std::make_pair(std::string("ab"), 12));
+    return (r == std::make_pair(std::string("ab"),
+                                12));
 }
 
 /*
@@ -90,13 +98,16 @@ tests_extend_pair_type_change
     int->string yields ("ctx", "10").
 */
 static
-bool tests_extend_pair_type_change()
+bool
+tests_extend_pair_type_change()
 {
     const std::pair<std::string, std::string> r =
-        ::djinterp::extend(std::pair<std::string, int>("ctx", 10),
+        ::djinterp::extend(std::pair<std::string, int>("ctx",
+                                                       10),
                            DCoFocusShow());
 
-    return (r == std::make_pair(std::string("ctx"), std::string("10")));
+    return (r == std::make_pair(std::string("ctx"),
+                                std::string("10")));
 }
 
 /*
@@ -107,10 +118,13 @@ tests_extend_kv_recompute
     level).
 */
 static
-bool tests_extend_kv_recompute()
+bool
+tests_extend_kv_recompute()
 {
     const ::djinterp::DKvPair<int, int> r =
-        ::djinterp::extend(::djinterp::DKvPair<int, int>(3, 10), DCoFocusX2());
+        ::djinterp::extend(::djinterp::DKvPair<int, int>(3,
+                                                         10),
+                           DCoFocusX2());
 
     return ( (r.key == 3) &&
              (r.value == 20) );
@@ -123,10 +137,13 @@ tests_extend_kv_sees_key
     kv(3,10) -> value 13, key 3.
 */
 static
-bool tests_extend_kv_sees_key()
+bool
+tests_extend_kv_sees_key()
 {
     const ::djinterp::DKvPair<int, int> r =
-        ::djinterp::extend(::djinterp::DKvPair<int, int>(3, 10), DKvKeyFocus());
+        ::djinterp::extend(::djinterp::DKvPair<int, int>(3,
+                                                         10),
+                           DKvKeyFocus());
 
     return ( (r.key == 3) &&
              (r.value == 13) );
@@ -139,10 +156,12 @@ tests_extend_kv_type_change
     has key 3, value "10".
 */
 static
-bool tests_extend_kv_type_change()
+bool
+tests_extend_kv_type_change()
 {
     const ::djinterp::DKvPair<int, std::string> r =
-        ::djinterp::extend(::djinterp::DKvPair<int, int>(3, 10),
+        ::djinterp::extend(::djinterp::DKvPair<int, int>(3,
+                                                         10),
                            DCoFocusShow());
 
     return ( (r.key == 3) &&
@@ -156,9 +175,11 @@ tests_extend_ident
     focus*2 == ident(10).
 */
 static
-bool tests_extend_ident()
+bool
+tests_extend_ident()
 {
-    const ident<int> r = ::djinterp::extend(ident<int>(5), DCoFocusX2());
+    const ident<int> r = ::djinterp::extend(ident<int>(5),
+                                            DCoFocusX2());
 
     return (r == ident<int>(10));
 }
@@ -174,21 +195,29 @@ tests_extend_left_identity
     (kv checked at the field level).
 */
 static
-bool tests_extend_left_identity()
+bool
+tests_extend_left_identity()
 {
-    const std::pair<std::string, int> wp("ctx", 10);
+    const std::pair<std::string, int> wp("ctx",
+                                         10);
     const ident<int>                  wi(7);
-    const ::djinterp::DKvPair<int, int> wk(3, 10);
+    const ::djinterp::DKvPair<int, int> wk(3,
+                                           10);
 
-    const bool pair_ok  = (::djinterp::extend(wp, DCoExtract()) == wp);
-    const bool ident_ok = (::djinterp::extend(wi, DCoExtract()) == wi);
+    const bool pair_ok  = (::djinterp::extend(wp,
+                                              DCoExtract()) == wp);
+    const bool ident_ok = (::djinterp::extend(wi,
+                                              DCoExtract()) == wi);
 
     const ::djinterp::DKvPair<int,
-                              int> rk = ::djinterp::extend(wk, DCoExtract());
+                              int> rk = ::djinterp::extend(wk,
+                                                           DCoExtract());
     const bool kv_ok = ( (rk.key == 3) &&
                          (rk.value == 10) );
 
-    return (pair_ok && ident_ok && kv_ok);
+    return ( (pair_ok)   &&
+             (ident_ok)  &&
+             (kv_ok) );
 }
 
 /*
@@ -198,12 +227,15 @@ tests_extend_right_identity
     is f applied to the whole original context.  focus*2 of ("ctx",10) is 20.
 */
 static
-bool tests_extend_right_identity()
+bool
+tests_extend_right_identity()
 {
-    const std::pair<std::string, int> w("ctx", 10);
+    const std::pair<std::string, int> w("ctx",
+                                        10);
 
     const int focus_after =
-        ::djinterp::extract(::djinterp::extend(w, DCoFocusX2()));
+        ::djinterp::extract(::djinterp::extend(w,
+                                               DCoFocusX2()));
     const int f_of_whole  = DCoFocusX2()(w);
 
     return ( (focus_after == f_of_whole) &&
@@ -218,24 +250,28 @@ tests_extend_associativity
     give ("c", 21).
 */
 static
-bool tests_extend_associativity()
+bool
+tests_extend_associativity()
 {
-    const std::pair<std::string, int> w("c", 10);
+    const std::pair<std::string, int> w("c",
+                                        10);
 
     const std::pair<std::string, int> lhs =
-        ::djinterp::extend(::djinterp::extend(w, DCoFocusX2()),
+        ::djinterp::extend(::djinterp::extend(w,
+                                              DCoFocusX2()),
                            DCoFocusPlus1());
 
-    const std::pair<std::string, int> rhs =
-        ::djinterp::extend(
-            w,
-            [](const std::pair<std::string, int>& _x) -> int
-            {
-                return DCoFocusPlus1()(::djinterp::extend(_x, DCoFocusX2()));
-            });
+    const std::pair<std::string, int> rhs = ::djinterp::extend(
+        w,
+        [](const std::pair<std::string, int>& _x) -> int
+        {
+            return DCoFocusPlus1()(::djinterp::extend(_x,
+                                                      DCoFocusX2()));
+        });
 
     return ( (lhs == rhs) &&
-             (lhs == std::make_pair(std::string("c"), 21)) );
+             (lhs == std::make_pair(std::string("c"),
+                                    21)) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -248,18 +284,24 @@ tests_extend_forwarding
   - extend accepts a named lvalue comonad and an rvalue (temporary) one.
 */
 static
-bool tests_extend_forwarding()
+bool
+tests_extend_forwarding()
 {
-    std::pair<std::string, int> w("ctx", 10);
+    std::pair<std::string, int> w("ctx",
+                                  10);
 
     const std::pair<std::string, int> r_lvalue =
-        ::djinterp::extend(w, DCoFocusX2());
+        ::djinterp::extend(w,
+                           DCoFocusX2());
     const std::pair<std::string, int> r_rvalue =
-        ::djinterp::extend(std::pair<std::string, int>("ctx", 10),
+        ::djinterp::extend(std::pair<std::string, int>("ctx",
+                                                       10),
                            DCoFocusX2());
 
-    return ( (r_lvalue == std::make_pair(std::string("ctx"), 20)) &&
-             (r_rvalue == std::make_pair(std::string("ctx"), 20)) );
+    return ( (r_lvalue == std::make_pair(std::string("ctx"),
+                                         20)) &&
+             (r_rvalue == std::make_pair(std::string("ctx"),
+                                         20)) );
 }
 
 /*
@@ -268,12 +310,13 @@ tests_extend_result_type_pair
   - the result type of extend over pair is pair<Env, mapped_focus>.
 */
 static
-bool tests_extend_result_type_pair()
+bool
+tests_extend_result_type_pair()
 {
     return std::is_same<
         decltype(::djinterp::extend(
-            std::declval< const std::pair<std::string, int>& >(),
-            std::declval< DCoFocusShow >())),
+                     std::declval< const std::pair<std::string, int>& >(),
+                     std::declval< DCoFocusShow >())),
         std::pair<std::string, std::string> >::value;
 }
 
@@ -283,12 +326,13 @@ tests_extend_result_type_kv
   - the result type of extend over kv is DKvPair<Key, mapped_focus>.
 */
 static
-bool tests_extend_result_type_kv()
+bool
+tests_extend_result_type_kv()
 {
     return std::is_same<
         decltype(::djinterp::extend(
-            std::declval< const ::djinterp::DKvPair<int, int>& >(),
-            std::declval< DCoFocusShow >())),
+                     std::declval< const ::djinterp::DKvPair<int, int>& >(),
+                     std::declval< DCoFocusShow >())),
         ::djinterp::DKvPair<int, std::string> >::value;
 }
 
@@ -296,7 +340,8 @@ bool tests_extend_result_type_kv()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec comonad_extend_block()
+dt::DBlockSpec
+comonad_extend_block()
 {
     dt::DBlockSpec block;
 

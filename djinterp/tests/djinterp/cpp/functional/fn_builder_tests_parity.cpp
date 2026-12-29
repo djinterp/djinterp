@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -33,7 +33,12 @@ NS_INTERNAL
 
     // the C kernel's callbacks: the same functions DFnBuilder runs below
 
-    bool c_double(const void* _in, void* _out, void* _context)
+    bool
+    c_double(
+        const void* _in,
+        void*       _out,
+        void*       _context
+    )
     {
         (void)_context;
         *static_cast<int*>(_out) = *static_cast<const int*>(_in) * 2;
@@ -41,7 +46,12 @@ NS_INTERNAL
         return true;
     }
 
-    bool c_add_ten(const void* _in, void* _out, void* _context)
+    bool
+    c_add_ten(
+        const void* _in,
+        void*       _out,
+        void*       _context
+    )
     {
         (void)_context;
         *static_cast<int*>(_out) = *static_cast<const int*>(_in) + 10;
@@ -49,7 +59,12 @@ NS_INTERNAL
         return true;
     }
 
-    bool c_negate(const void* _in, void* _out, void* _context)
+    bool
+    c_negate(
+        const void* _in,
+        void*       _out,
+        void*       _context
+    )
     {
         (void)_context;
         *static_cast<int*>(_out) = -*static_cast<const int*>(_in);
@@ -57,14 +72,22 @@ NS_INTERNAL
         return true;
     }
 
-    bool c_is_even(const void* _element, void* _context)
+    bool
+    c_is_even(
+        const void* _element,
+        void*       _context
+    )
     {
         (void)_context;
 
         return (*static_cast<const int*>(_element) % 2) == 0;
     }
 
-    bool c_over_five(const void* _element, void* _context)
+    bool
+    c_over_five(
+        const void* _element,
+        void*       _context
+    )
     {
         (void)_context;
 
@@ -74,7 +97,8 @@ NS_INTERNAL
     // run_c
     //   function: runs a C chain over _input; the elements it keeps, in
     // order, or an empty vector with *_ok false when the run failed.
-    std::vector<int> run_c(
+    std::vector<int>
+    run_c(
         const dj_fn_builder*    _builder,
         const std::vector<int>& _input,
         bool*                   _ok
@@ -96,16 +120,32 @@ NS_INTERNAL
 
 NS_END  // internal
 
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool verdict = true;
 
     const std::vector<int> input = { -9, -4, 0, 1, 2, 3, 4, 5, 6, 7 };
-    const auto double_it = [](int _x) { return _x * 2; };
-    const auto add_ten   = [](int _x) { return _x + 10; };
-    const auto negate    = [](int _x) { return -_x; };
-    const auto is_even   = [](int _x) { return (_x % 2) == 0; };
-    const auto over_five = [](int _x) { return _x > 5; };
+    const auto double_it = [](int _x)
+    {
+        return _x * 2;
+    };
+    const auto add_ten   = [](int _x)
+    {
+        return _x + 10;
+    };
+    const auto negate    = [](int _x)
+    {
+        return -_x;
+    };
+    const auto is_even   = [](int _x)
+    {
+        return (_x % 2) == 0;
+    };
+    const auto over_five = [](int _x)
+    {
+        return _x > 5;
+    };
 
     bool ok = false;
 
@@ -113,18 +153,23 @@ bool test_parity_c_kernel()
     {
         dj_fn_builder* c = d_fn_builder_new();
 
-        d_fn_builder_filter(d_fn_builder_map(c, internal::c_double),
+        d_fn_builder_filter(d_fn_builder_map(c,
+                                             internal::c_double),
                             internal::c_over_five);
 
-        const std::vector<int> from_c = internal::run_c(c, input, &ok);
+        const std::vector<int> from_c = internal::run_c(c,
+                                                        input,
+                                                        &ok);
         const std::vector<int> from_cpp = DFnBuilder<int>::create()
             .map(double_it)
             .filter(over_five)
             .execute(input);
 
         record_assertion(verdict,
-            ok && (from_c == from_cpp) && (from_c.size() == 5),
-            "parity: map -> filter (the filter sees the image)");
+                         ( (ok)                  &&
+                           (from_c == from_cpp)  &&
+                           (from_c.size() == 5) ),
+                         "parity: map -> filter (the filter sees the image)");
         d_fn_builder_free(c);
     }
 
@@ -132,18 +177,23 @@ bool test_parity_c_kernel()
     {
         dj_fn_builder* c = d_fn_builder_new();
 
-        d_fn_builder_map(d_fn_builder_filter(c, internal::c_over_five),
+        d_fn_builder_map(d_fn_builder_filter(c,
+                                             internal::c_over_five),
                          internal::c_double);
 
-        const std::vector<int> from_c = internal::run_c(c, input, &ok);
+        const std::vector<int> from_c = internal::run_c(c,
+                                                        input,
+                                                        &ok);
         const std::vector<int> from_cpp = DFnBuilder<int>::create()
             .filter(over_five)
             .map(double_it)
             .execute(input);
 
         record_assertion(verdict,
-            ok && (from_c == from_cpp) && (from_c.size() == 2),
-            "parity: filter -> map (the filter sees the input)");
+                         ( (ok)                  &&
+                           (from_c == from_cpp)  &&
+                           (from_c.size() == 2) ),
+                         "parity: filter -> map (the filter sees the input)");
         d_fn_builder_free(c);
     }
 
@@ -151,12 +201,18 @@ bool test_parity_c_kernel()
     {
         dj_fn_builder* c = d_fn_builder_new();
 
-        d_fn_builder_map(c, internal::c_add_ten);
-        d_fn_builder_where(c, internal::c_over_five);
-        d_fn_builder_and_then(c, internal::c_negate);
-        d_fn_builder_filter(c, internal::c_is_even);
+        d_fn_builder_map(c,
+                         internal::c_add_ten);
+        d_fn_builder_where(c,
+                           internal::c_over_five);
+        d_fn_builder_and_then(c,
+                              internal::c_negate);
+        d_fn_builder_filter(c,
+                            internal::c_is_even);
 
-        const std::vector<int> from_c = internal::run_c(c, input, &ok);
+        const std::vector<int> from_c = internal::run_c(c,
+                                                        input,
+                                                        &ok);
         const std::vector<int> from_cpp = DFnBuilder<int>::create()
             .map(add_ten)
             .where(over_five)
@@ -165,8 +221,10 @@ bool test_parity_c_kernel()
             .execute(input);
 
         record_assertion(verdict,
-            ok && (from_c == from_cpp) && (!from_c.empty()),
-            "parity: map -> where -> and_then -> filter");
+                         ( (ok)                  &&
+                           (from_c == from_cpp)  &&
+                           (!from_c.empty()) ),
+                         "parity: map -> where -> and_then -> filter");
         d_fn_builder_free(c);
     }
 
@@ -174,12 +232,18 @@ bool test_parity_c_kernel()
     {
         dj_fn_builder* c = d_fn_builder_new();
 
-        d_fn_builder_map(c, internal::c_double);
-        d_fn_builder_and_then(c, internal::c_add_ten);
-        d_fn_builder_and_then(c, internal::c_negate);
-        d_fn_builder_filter(c, internal::c_is_even);
+        d_fn_builder_map(c,
+                         internal::c_double);
+        d_fn_builder_and_then(c,
+                              internal::c_add_ten);
+        d_fn_builder_and_then(c,
+                              internal::c_negate);
+        d_fn_builder_filter(c,
+                            internal::c_is_even);
 
-        const std::vector<int> from_c = internal::run_c(c, input, &ok);
+        const std::vector<int> from_c = internal::run_c(c,
+                                                        input,
+                                                        &ok);
         const std::vector<int> from_cpp = DFnBuilder<int>::create()
             .map(double_it)
             .and_then(add_ten)
@@ -188,8 +252,10 @@ bool test_parity_c_kernel()
             .execute(input);
 
         record_assertion(verdict,
-            ok && (from_c == from_cpp) && (from_c.size() == input.size()),
-            "parity: three transformers, then a filter");
+                         ( (ok)                  &&
+                           (from_c == from_cpp)  &&
+                           (from_c.size() == input.size()) ),
+                         "parity: three transformers, then a filter");
         d_fn_builder_free(c);
     }
 
@@ -197,11 +263,15 @@ bool test_parity_c_kernel()
     {
         dj_fn_builder* c = d_fn_builder_new();
 
-        const std::vector<int> from_c = internal::run_c(c, input, &ok);
+        const std::vector<int> from_c = internal::run_c(c,
+                                                        input,
+                                                        &ok);
 
-        record_assertion(verdict,
-            ok && (from_c == DFnBuilder<int>::create().execute(input)) &&
-            (from_c == input),
+        record_assertion(
+            verdict,
+            ( (ok)                                                  &&
+              (from_c == DFnBuilder<int>::create().execute(input))  &&
+              (from_c == input) ),
             "parity: the empty chain copies every element");
         d_fn_builder_free(c);
     }

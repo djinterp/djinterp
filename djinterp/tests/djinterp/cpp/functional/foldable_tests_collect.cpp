@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_collect.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -40,7 +40,8 @@ tests_to_vector_basic
   - elements are collected in fold (left-to-right) order into a std::vector.
 */
 static
-bool tests_to_vector_basic()
+bool
+tests_to_vector_basic()
 {
     std::vector<int> xs;
     std::vector<int> out;
@@ -65,7 +66,8 @@ tests_to_vector_empty
   - an empty foldable collects to an empty vector.
 */
 static
-bool tests_to_vector_empty()
+bool
+tests_to_vector_empty()
 {
     std::vector<int> xs;
     std::vector<int> out;
@@ -81,7 +83,8 @@ tests_to_vector_single
   - a one-element foldable collects to a one-element vector.
 */
 static
-bool tests_to_vector_single()
+bool
+tests_to_vector_single()
 {
     std::vector<int> xs;
     std::vector<int> out;
@@ -101,7 +104,8 @@ tests_to_vector_preserves_duplicates_and_order
     unchanged.
 */
 static
-bool tests_to_vector_preserves_duplicates_and_order()
+bool
+tests_to_vector_preserves_duplicates_and_order()
 {
     std::vector<int> xs;
     std::vector<int> out;
@@ -128,7 +132,8 @@ tests_to_vector_class_elements
   - a non-scalar element type (std::string) is collected correctly.
 */
 static
-bool tests_to_vector_class_elements()
+bool
+tests_to_vector_class_elements()
 {
     std::vector<std::string> xs;
     std::vector<std::string> out;
@@ -149,7 +154,8 @@ tests_to_vector_over_seq
   - the non-std seq<T> fixture materializes to a std::vector in order.
 */
 static
-bool tests_to_vector_over_seq()
+bool
+tests_to_vector_over_seq()
 {
     seq<int>         s;
     std::vector<int> out;
@@ -178,7 +184,8 @@ tests_length_counts
   - the element count is 0 / 1 / 3 for empty / single / three-element foldables.
 */
 static
-bool tests_length_counts()
+bool
+tests_length_counts()
 {
     std::vector<int> empty;
     std::vector<int> one;
@@ -201,7 +208,8 @@ tests_length_large
   - the count is exact for a larger sequence (100 elements).
 */
 static
-bool tests_length_large()
+bool
+tests_length_large()
 {
     std::vector<int> xs;
     int              i;
@@ -221,7 +229,8 @@ tests_length_over_seq
     an empty seq<T>.
 */
 static
-bool tests_length_over_seq()
+bool
+tests_length_over_seq()
 {
     seq<int> s;
     seq<int> empty;
@@ -246,7 +255,8 @@ tests_is_empty_true_on_empty
   - fold_is_empty is true for a foldable with no elements.
 */
 static
-bool tests_is_empty_true_on_empty()
+bool
+tests_is_empty_true_on_empty()
 {
     std::vector<int> xs;
 
@@ -260,7 +270,8 @@ tests_is_empty_false_on_nonempty
     element flips the accumulator).
 */
 static
-bool tests_is_empty_false_on_nonempty()
+bool
+tests_is_empty_false_on_nonempty()
 {
     std::vector<int> one;
     std::vector<int> many;
@@ -281,7 +292,8 @@ tests_is_empty_over_seq
   - fold_is_empty is true for an empty seq<T> and false for a non-empty one.
 */
 static
-bool tests_is_empty_over_seq()
+bool
+tests_is_empty_over_seq()
 {
     seq<int> empty;
     seq<int> one;
@@ -304,7 +316,8 @@ tests_collect_invariants
     fold_is_empty(xs) == (fold_length(xs) == 0).
 */
 static
-bool tests_collect_invariants()
+bool
+tests_collect_invariants()
 {
     std::vector<int> empty;
     std::vector<int> one;
@@ -320,25 +333,25 @@ bool tests_collect_invariants()
 
     ok = true;
 
-    ok = ok  &&
-         (::djinterp::fold_length(empty) ==
-          ::djinterp::fold_to_vector(empty).size());
-    ok = ok  &&
-         (::djinterp::fold_length(one) ==
-          ::djinterp::fold_to_vector(one).size());
-    ok = ok  &&
-         (::djinterp::fold_length(many) ==
-          ::djinterp::fold_to_vector(many).size());
+    ok = ( (ok) &&
+           (::djinterp::fold_length(empty) ==
+            ::djinterp::fold_to_vector(empty).size()) );
+    ok = ( (ok) &&
+           (::djinterp::fold_length(one) ==
+            ::djinterp::fold_to_vector(one).size()) );
+    ok = ( (ok) &&
+           (::djinterp::fold_length(many) ==
+            ::djinterp::fold_to_vector(many).size()) );
 
-    ok = ok  &&
-         (::djinterp::fold_is_empty(empty) ==
-          (::djinterp::fold_length(empty) == static_cast<std::size_t>(0)));
-    ok = ok  &&
-         (::djinterp::fold_is_empty(one) ==
-          (::djinterp::fold_length(one) == static_cast<std::size_t>(0)));
-    ok = ok  &&
-         (::djinterp::fold_is_empty(many) ==
-          (::djinterp::fold_length(many) == static_cast<std::size_t>(0)));
+    ok = ( (ok) &&
+           (::djinterp::fold_is_empty(empty) ==
+            (::djinterp::fold_length(empty) == static_cast<std::size_t>(0))) );
+    ok = ( (ok) &&
+           (::djinterp::fold_is_empty(one) ==
+            (::djinterp::fold_length(one) == static_cast<std::size_t>(0))) );
+    ok = ( (ok) &&
+           (::djinterp::fold_is_empty(many) ==
+            (::djinterp::fold_length(many) == static_cast<std::size_t>(0))) );
 
     return ok;
 }
@@ -347,7 +360,8 @@ bool tests_collect_invariants()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec foldable_collect_block()
+dt::DBlockSpec
+foldable_collect_block()
 {
     dt::DBlockSpec block;
 

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/maybe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -115,7 +115,7 @@ struct nothing_t
     struct DConstructTag
     {};
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     nothing_t(
         DConstructTag
     )
@@ -508,7 +508,8 @@ public:
         Predicate _predicate
     ) const
     {
-        if (m_has_value && _predicate(*m_pointer()))
+        if ( (m_has_value) &&
+             (_predicate(*m_pointer())) )
         {
             return *this;
         }
@@ -561,7 +562,9 @@ private:
     {
         // empty-state placeholder so the union has an active trivial
         // member when m_has_value is false.
-        struct empty_t {} m_empty;
+        struct empty_t
+        {} m_empty;
+
         Type                 m_value;
 
         // trivial ctor leaves m_empty active; maybe constructs m_value
@@ -644,8 +647,7 @@ private:
     // undefined unless m_has_value is true.
     const Type* m_pointer() const noexcept
     {
-        return static_cast<const Type*>(
-            static_cast<const void*>(&m_storage));
+        return static_cast<const Type*>(static_cast<const void*>(&m_storage));
     }
 
     // pointer (mutable)
@@ -765,11 +767,10 @@ NS_INTERNAL
                  typename U>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
-                static_cast<bool>(
-                    std::declval<const P&>()(
+                static_cast<bool>(std::declval<const P&>()(
                         std::declval<const U&>())),
                 std::true_type{});
 
@@ -927,7 +928,7 @@ NS_INTERNAL
     {
     public:
         template<typename DFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DOrElseCombinator(
             DFwd&& _default
         )
@@ -954,7 +955,7 @@ NS_INTERNAL
     {
     public:
         template<typename PFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DFilterCombinator(
             PFwd&& _predicate
         )
@@ -1013,8 +1014,7 @@ or_else_with(
 )
 {
     return internal::DOrElseCombinator<
-        typename std::decay<Default>::type>(
-            std::forward<Default>(_default));
+        typename std::decay<Default>::type>(std::forward<Default>(_default));
 }
 
 // unwrap_or_with
@@ -1042,7 +1042,7 @@ filter_with(
 {
     return internal::DFilterCombinator<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // expect_with
@@ -1067,10 +1067,10 @@ template<typename Type,
              decltype(std::declval<const Combinator&>().apply(
                           std::declval<const DMaybe<Type>&>()))>
 D_CONSTEXPR
-auto operator|
-(
+auto
+operator|(
     const DMaybe<Type>& _m,
-    Combinator&&    _combinator
+    Combinator&&        _combinator
 )
 -> decltype(_combinator.apply(_m))
 {
@@ -1114,7 +1114,7 @@ struct monad_traits<DMaybe<Type>>
     static D_CONSTEXPR
     auto bind(
         const DMaybe<Type>& _m,
-        Function           _function
+        Function            _function
     )
     -> typename std::decay<
         decltype( _function(std::declval<const Type&>()))>::type
@@ -1152,7 +1152,8 @@ struct foldable_traits<
     {
         if (_m.has_value())
         {
-            return _function(std::move(_init), _m.value());
+            return _function(std::move(_init),
+                             _m.value());
         }
 
         return _init;
@@ -1187,9 +1188,11 @@ zip_with(
         _function(std::declval<const A&>(),
                   std::declval<const B&>()))>::type;
 
-    if (_ma.has_value() && _mb.has_value())
+    if ( (_ma.has_value()) &&
+         (_mb.has_value()) )
     {
-        return DMaybe<result_t>(_function(_ma.value(), _mb.value()));
+        return DMaybe<result_t>(_function(_ma.value(),
+                                          _mb.value()));
     }
 
     return DMaybe<result_t>{};
@@ -1287,12 +1290,10 @@ using DStepResult = DMaybe<DKvPair<Value, Next>>;
 // (engaged maybe); a runtime construct on the C++17 floor.
 template<typename Value,
          typename Next>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DStepResult<typename std::decay<Value>::type,
             typename std::decay<Next>::type>
-some
-(
+some(
     Value&& _value,
     Next&&  _next
 )

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/functional/functor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -142,9 +142,11 @@ struct functor_traits<
     auto map(
         const Functor& _fa,
         Function       _function
-    ) -> decltype(::djinterp::monad_map(_fa, _function))
+    ) -> decltype(::djinterp::monad_map(_fa,
+                                        _function))
     {
-        return ::djinterp::monad_map(_fa, _function);
+        return ::djinterp::monad_map(_fa,
+                                     _function);
     }
 };
 
@@ -161,7 +163,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename functor_traits<T>::is_specialized{},
@@ -288,8 +290,8 @@ functor_map(
         std::forward<Function>(_function)))
 {
     return functor_traits<typename std::decay<Functor>::type>::map(
-        std::forward<Functor>(_fa),
-        std::forward<Function>(_function));
+               std::forward<Functor>(_fa),
+               std::forward<Function>(_function));
 }
 
 NS_INTERNAL
@@ -299,8 +301,8 @@ NS_INTERNAL
     template<typename Functor,
              typename Function>
     struct is_fmappable_helper<
-        void_t<decltype(::djinterp::functor_map(
-            std::declval<Functor>(), std::declval<Function>()))>,
+        void_t<decltype(::djinterp::functor_map(std::declval<Functor>(),
+                                                std::declval<Function>()))>,
         Functor,
         Function> : std::true_type
     {};

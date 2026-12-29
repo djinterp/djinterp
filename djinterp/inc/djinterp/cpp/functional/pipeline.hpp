@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/functional/pipeline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -108,7 +108,7 @@ private:
     explicit
     DFunctionPipeline(
         std::vector<Type>&& _data,
-        bool                _has_error = false,
+        bool                _has_error  = false,
         int                 _error_code = 0
     )
         : m_data(std::move(_data)),
@@ -143,8 +143,8 @@ public:
         const Container& _input
     )
     {
-        return DFunctionPipeline(
-            std::vector<Type>(std::begin(_input), std::end(_input)));
+        return DFunctionPipeline(std::vector<Type>(std::begin(_input),
+                                                   std::end(_input)));
     }
 
     // from (move)
@@ -175,7 +175,8 @@ public:
         std::size_t _count
     )
     {
-        return DFunctionPipeline(std::vector<Type>(_data, _data + _count));
+        return DFunctionPipeline(std::vector<Type>(_data,
+                                                   _data + _count));
     }
 
     // of (variadic)
@@ -194,8 +195,7 @@ public:
         data.reserve(sizeof...(Args));
 
         // fold expression emulation for C++11
-        int dummy[] = { (data.push_back(
-            std::forward<Args>(_args)), 0)... };
+        int dummy[] = { (data.push_back(std::forward<Args>(_args)), 0)... };
         (void)dummy;
 
         return DFunctionPipeline(std::move(data));
@@ -208,7 +208,9 @@ public:
         int _code = -1
     )
     {
-        return DFunctionPipeline(std::vector<Type>(), true, _code);
+        return DFunctionPipeline(std::vector<Type>(),
+                                 true,
+                                 _code);
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -286,9 +288,9 @@ public:
     ) const
     {
         return filter([&_pred](const Type& _e)
-        {
-            return !_pred(_e);
-        });
+                      {
+                          return !_pred(_e);
+                      });
     }
 
     // fold
@@ -354,10 +356,10 @@ public:
 
         std::size_t actual = (_n < m_data.size()) ? _n : m_data.size();
 
-        return DFunctionPipeline(std::vector<Type>(
-            m_data.begin(),
-            m_data.begin() + static_cast<typename
-                std::vector<Type>::difference_type>(actual)));
+        return DFunctionPipeline(
+            std::vector<Type>(m_data.begin(),
+                              m_data.begin() + static_cast<typename
+                                  std::vector<Type>::difference_type>(actual)));
     }
 
     // take_last
@@ -379,8 +381,7 @@ public:
 
         return DFunctionPipeline(std::vector<Type>(
             m_data.begin() + static_cast<typename
-                std::vector<Type>::difference_type>(
-                    m_data.size() - _n),
+                std::vector<Type>::difference_type>(m_data.size() - _n),
             m_data.end()));
     }
 
@@ -432,10 +433,10 @@ public:
             return DFunctionPipeline(std::vector<Type>());
         }
 
-        return DFunctionPipeline(std::vector<Type>(
-            m_data.begin() + static_cast<typename
-                std::vector<Type>::difference_type>(_n),
-            m_data.end()));
+        return DFunctionPipeline(
+            std::vector<Type>(m_data.begin() + static_cast<typename
+                                  std::vector<Type>::difference_type>(_n),
+                              m_data.end()));
     }
 
     // skip_while
@@ -459,7 +460,8 @@ public:
 
         for (const auto& element : m_data)
         {
-            if (skipping && std::forward<Pred>(_pred)(element))
+            if ( (skipping) &&
+                 (std::forward<Pred>(_pred)(element)) )
             {
                 continue;
             }
@@ -480,7 +482,8 @@ public:
         std::size_t _step = 1
     ) const
     {
-        if (m_has_error || _step == 0)
+        if ( (m_has_error) ||
+             (_step == 0) )
         {
             return DFunctionPipeline::error(m_has_error ? m_error_code : -1);
         }
@@ -581,7 +584,8 @@ public:
             return DFunctionPipeline::error(m_error_code);
         }
 
-        std::vector<Type> result(m_data.rbegin(), m_data.rend());
+        std::vector<Type> result(m_data.rbegin(),
+                                 m_data.rend());
 
         return DFunctionPipeline(std::move(result));
     }
@@ -604,7 +608,8 @@ public:
 
         std::vector<Type> result(m_data);
 
-        std::sort(result.begin(), result.end(),
+        std::sort(result.begin(),
+                  result.end(),
                   std::forward<Compare>(_cmp));
 
         return DFunctionPipeline(std::move(result));
@@ -616,9 +621,9 @@ public:
     DFunctionPipeline sorted() const
     {
         return sorted([](const Type& _a, const Type& _b)
-        {
-            return _a < _b;
-        });
+                      {
+                          return _a < _b;
+                      });
     }
 
     // flat_map
@@ -627,7 +632,7 @@ public:
              typename InnerContainer = callable_result_t<Fn, const Type&>,
              typename ResultType = typename std::decay<
                  decltype(*std::begin(
-                     std::declval<const InnerContainer&>()))>::type,
+                               std::declval<const InnerContainer&>()))>::type,
              typename = typename std::enable_if<
                  is_callable<Fn, const Type&>::value
              >::type>
@@ -669,9 +674,8 @@ public:
     {
         if (m_has_error)
         {
-            return std::make_pair(
-                DFunctionPipeline::error(m_error_code),
-                DFunctionPipeline::error(m_error_code));
+            return std::make_pair(DFunctionPipeline::error(m_error_code),
+                                  DFunctionPipeline::error(m_error_code));
         }
 
         std::vector<Type> pass;
@@ -689,9 +693,8 @@ public:
             }
         }
 
-        return std::make_pair(
-            DFunctionPipeline(std::move(pass)),
-            DFunctionPipeline(std::move(fail)));
+        return std::make_pair(DFunctionPipeline(std::move(pass)),
+                              DFunctionPipeline(std::move(fail)));
     }
 
     // group_by
@@ -735,10 +738,11 @@ public:
         Fn&&                            _fn
     ) const
     {
-        if (m_has_error || _other.has_error())
+        if ( (m_has_error) ||
+             (_other.has_error()) )
         {
             return DFunctionPipeline<ResultType>::error(
-                m_has_error ? m_error_code : _other.error_code());
+                       m_has_error ? m_error_code : _other.error_code());
         }
 
         std::vector<ResultType> result;
@@ -815,7 +819,10 @@ public:
         Pred&& _pred
     ) const
     {
-        if (m_has_error) { return false; }
+        if (m_has_error)
+        {
+            return false;
+        }
 
         for (const auto& element : m_data)
         {
@@ -839,7 +846,10 @@ public:
         Pred&& _pred
     ) const
     {
-        if (m_has_error) { return false; }
+        if (m_has_error)
+        {
+            return false;
+        }
 
         for (const auto& element : m_data)
         {
@@ -877,7 +887,10 @@ public:
         Pred&& _pred
     ) const
     {
-        if (m_has_error) { return 0; }
+        if (m_has_error)
+        {
+            return 0;
+        }
 
         std::size_t n = 0;
 
@@ -929,14 +942,21 @@ public:
     D_NODISCARD D_CONSTEXPR
     const Type& operator[](
         std::size_t _idx
-    ) const { return m_data[_idx]; }
+    ) const
+    {
+        return m_data[_idx];
+    }
 
     // begin/end for range-for support
     typename std::vector<Type>::const_iterator begin() const
-    { return m_data.begin(); }
+    {
+        return m_data.begin();
+    }
 
     typename std::vector<Type>::const_iterator end() const
-    { return m_data.end(); }
+    {
+        return m_data.end();
+    }
 };
 
 
@@ -967,7 +987,8 @@ pipeline_from(
     std::size_t _count
 )
 {
-    return DFunctionPipeline<Type>::from(_data, _count);
+    return DFunctionPipeline<Type>::from(_data,
+                                         _count);
 }
 
 

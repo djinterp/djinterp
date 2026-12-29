@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -24,16 +24,17 @@ NS_TESTING
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // scanner_for accepts every shipped scanner and rejects a non-scanner
-bool test_concepts_scanner_for()
+bool
+test_concepts_scanner_for()
 {
     static_assert(::djinterp::scanner_for<::djinterp::DBraceScanner<char>>,
-        "brace_scanner models scanner_for");
+                  "brace_scanner models scanner_for");
     static_assert(::djinterp::scanner_for<::djinterp::DSigilScanner<char>>,
-        "sigil_scanner models scanner_for");
+                  "sigil_scanner models scanner_for");
     static_assert(::djinterp::scanner_for<::djinterp::DReplayScanner<char>>,
-        "replay_scanner models scanner_for");
+                  "replay_scanner models scanner_for");
     static_assert(!::djinterp::scanner_for<int>,
-        "int is not a scanner");
+                  "int is not a scanner");
 
     D_INTERP_CHECK(::djinterp::scanner_for<::djinterp::DBraceScanner<char>>);
     D_INTERP_CHECK(::djinterp::scanner_for<::djinterp::DSigilScanner<char>>);
@@ -44,17 +45,18 @@ bool test_concepts_scanner_for()
 }
 
 // resolver_for accepts the resolvers and rejects a non-resolver
-bool test_concepts_resolver_for()
+bool
+test_concepts_resolver_for()
 {
     static_assert(::djinterp::resolver_for<::djinterp::DMapResolver<char>>,
-        "map_resolver models resolver_for");
+                  "map_resolver models resolver_for");
     static_assert(::djinterp::resolver_for<::djinterp::DEmptyResolver<char>>,
-        "empty_resolver models resolver_for");
+                  "empty_resolver models resolver_for");
     static_assert(
         ::djinterp::resolver_for<::djinterp::DLookupResolver<char, DWrapFn>>,
         "lookup_resolver models resolver_for");
     static_assert(!::djinterp::resolver_for<int>,
-        "int is not a resolver");
+                  "int is not a resolver");
 
     D_INTERP_CHECK(::djinterp::resolver_for<::djinterp::DMapResolver<char>>);
     D_INTERP_CHECK(::djinterp::resolver_for<::djinterp::DEmptyResolver<char>>);
@@ -64,12 +66,13 @@ bool test_concepts_resolver_for()
 }
 
 // sink_for accepts the string sink and rejects a non-sink
-bool test_concepts_sink_for()
+bool
+test_concepts_sink_for()
 {
     static_assert(::djinterp::sink_for<::djinterp::DInterpStringSink<char>>,
-        "interp_string_sink models sink_for");
+                  "interp_string_sink models sink_for");
     static_assert(!::djinterp::sink_for<int>,
-        "int is not a sink");
+                  "int is not a sink");
 
     D_INTERP_CHECK(::djinterp::sink_for<::djinterp::DInterpStringSink<char>>);
     D_INTERP_CHECK(!::djinterp::sink_for<int>);
@@ -79,7 +82,8 @@ bool test_concepts_sink_for()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-dt::DBlockSpec concepts_block()
+dt::DBlockSpec
+concepts_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     return dt::DBlockSpec{

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -46,7 +46,7 @@ namespace
 
         *static_cast<int*>(_output) =
             *reinterpret_cast<const int*>(
-                static_cast<const unsigned char*>(_input) + off);
+                 static_cast<const unsigned char*>(_input) + off);
 
         return true;
     }
@@ -99,16 +99,20 @@ test_parity_c_kernel
   - d_contramap_test against the predicate applied after the projection
   - d_contramap_precedes against by_key, each pair in both orders
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     const DPerson people[] = { { 1, 30, 10 },
                                { 2, 17, 20 },
                                { 3, 18, 10 },
                                { 4, 30, 30 } };
     const std::size_t n         = sizeof(people) / sizeof(people[0]);
-    const std::size_t off_id    = offsetof(DPerson, m_id);
-    const std::size_t off_age   = offsetof(DPerson, m_age);
-    const std::size_t off_dept  = offsetof(DPerson, m_dept);
+    const std::size_t off_id    = offsetof(DPerson,
+                                           m_id);
+    const std::size_t off_age   = offsetof(DPerson,
+                                           m_age);
+    const std::size_t off_dept  = offsetof(DPerson,
+                                           m_dept);
 
     struct dj_extractor            c_id   = d_extractor_make(&c_field,
                                                              (void*)&off_id);
@@ -127,9 +131,15 @@ bool test_parity_c_kernel()
     auto cpp_age   = djinterp::from_member(&DPerson::m_age);
     auto cpp_dept  = djinterp::from_member(&DPerson::m_dept);
     auto cpp_twice = djinterp::then_extract(cpp_age,
-                                            [](int _a) { return _a * 2; });
+                                            [](int _a)
+                                            {
+                                                return _a * 2;
+                                            });
     auto cpp_adult = djinterp::then_extract(cpp_age,
-                                            [](int _a) { return _a >= 18; });
+                                            [](int _a)
+                                            {
+                                                return _a >= 18;
+                                            });
     auto cpp_younger = djinterp::by_key(cpp_age);
 
     D_INTERNAL_EXT_CHECK(d_extractor_is_valid(&c_age));
@@ -155,24 +165,35 @@ bool test_parity_c_kernel()
         const DPerson& p   = people[i];
         int            got = -1;
 
-        D_INTERNAL_EXT_CHECK(d_extract(&c_id, &p, &got));
+        D_INTERNAL_EXT_CHECK(d_extract(&c_id,
+                                       &p,
+                                       &got));
         D_INTERNAL_EXT_CHECK(got == cpp_id(p));
-        D_INTERNAL_EXT_CHECK(d_extract(&c_age, &p, &got));
+        D_INTERNAL_EXT_CHECK(d_extract(&c_age,
+                                       &p,
+                                       &got));
         D_INTERNAL_EXT_CHECK(got == cpp_age(p));
-        D_INTERNAL_EXT_CHECK(d_extract(&c_dept, &p, &got));
+        D_INTERNAL_EXT_CHECK(d_extract(&c_dept,
+                                       &p,
+                                       &got));
         D_INTERNAL_EXT_CHECK(got == cpp_dept(p));
 
         got = -1;
-        D_INTERNAL_EXT_CHECK(d_extractor_chain_apply(&p, &got, &chain));
+        D_INTERNAL_EXT_CHECK(d_extractor_chain_apply(&p,
+                                                     &got,
+                                                     &chain));
         D_INTERNAL_EXT_CHECK(got == cpp_twice(p));
 
-        D_INTERNAL_EXT_CHECK(d_contramap_test(&p, &adult) == cpp_adult(p));
+        D_INTERNAL_EXT_CHECK(d_contramap_test(&p,
+                                              &adult) == cpp_adult(p));
 
         for (std::size_t j = 0; j < n; ++j)
         {
-            D_INTERNAL_EXT_CHECK(
-                d_contramap_precedes(&p, &people[j], &younger) ==
-                cpp_younger(p, people[j]));
+            D_INTERNAL_EXT_CHECK(d_contramap_precedes(&p,
+                                                      &people[j],
+                                                      &younger) ==
+                                 cpp_younger(p,
+                                             people[j]));
         }
     }
 

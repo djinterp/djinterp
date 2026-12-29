@@ -58,7 +58,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -125,7 +125,13 @@ namespace dt = ::djinterp::test;
 struct count_all
 {
     template<typename _Element>
-    D_CONSTEXPR int operator()(int _acc, _Element) const { return _acc + 1; }
+    D_CONSTEXPR int operator()(
+        int _acc,
+        _Element
+    ) const
+    {
+        return _acc + 1;
+    }
 };
 
 // - one reducer body + three LEAVES (only the leaf differs) --------------
@@ -133,7 +139,12 @@ struct count_all
 // DRtLeaf:   a runtime value  -> itself.
 struct DRtLeaf
 {
-    D_CONSTEXPR int operator()(int _x) const { return _x; }
+    D_CONSTEXPR int operator()(
+        int _x
+    ) const
+    {
+        return _x;
+    }
 };
 
 // DValLeaf:  a val_t carrier  -> the value it carries.
@@ -235,7 +246,8 @@ struct DAppendVal
         val_t<_Value>
     ) const
     {
-        return append(_acc, val<_Value>);
+        return append(_acc,
+                      val<_Value>);
     }
 };
 
@@ -250,7 +262,8 @@ struct DPrependVal
         val_t<_Value>
     ) const
     {
-        return prepend(val<_Value>, _acc);
+        return prepend(val<_Value>,
+                       _acc);
     }
 };
 
@@ -258,7 +271,7 @@ struct DPrependVal
 // contributes its size to a growing DValueList.
 struct DSizesIntoList
 {
-    template<auto... _Acc,
+    template<auto...  _Acc,
              typename _Type>
     D_CONSTEXPR
     auto operator()(
@@ -266,7 +279,8 @@ struct DSizesIntoList
         type_t<_Type>
     ) const
     {
-        return append(_acc, val<sizeof(_Type)>);
+        return append(_acc,
+                      val<sizeof(_Type)>);
     }
 };
 
@@ -304,6 +318,7 @@ struct DCountingAny
     ) const
     {
         ++(*m_calls);
+
         return _acc + 1;
     }
 };
@@ -318,8 +333,18 @@ struct DCountIter
 {
     int m_n;
 
-    D_CONSTEXPR int          operator*() const { return m_n; }
-    D_CONSTEXPR DCountIter&  operator++()      { ++m_n; return *this; }
+    D_CONSTEXPR int operator*() const
+    {
+        return m_n;
+    }
+
+    D_CONSTEXPR DCountIter& operator++()
+    {
+        ++m_n;
+
+        return *this;
+    }
+
     D_CONSTEXPR
     bool operator!=(
         const DCountIter& _other
@@ -340,7 +365,8 @@ struct DAdlRange
 };
 
 D_CONSTEXPR
-const int* begin(
+const int*
+begin(
     const DAdlRange& _r
 )
 {
@@ -348,7 +374,8 @@ const int* begin(
 }
 
 D_CONSTEXPR
-const int* end(
+const int*
+end(
     const DAdlRange& _r
 )
 {
@@ -366,7 +393,12 @@ struct no_default
 {
     int m_v;
 
-    D_CONSTEXPR explicit no_default(int _x) : m_v(_x) {}
+    explicit D_CONSTEXPR
+    no_default(
+        int _x
+    )
+        : m_v(_x)
+    {}
 
     no_default() = delete;
 };
@@ -401,7 +433,8 @@ struct can_value_entry<
 
 // a free function reducer, to show the drivers accept any callable.
 D_CONSTEXPR
-int sum_fn(
+int
+sum_fn(
     int _acc,
     int _x
 )
@@ -422,13 +455,16 @@ template<typename _Rf>
     requires Reducer<_Rf, int, int>
 D_CONSTEXPR int
 reduce_rt_checked(
-    _Rf         _rf,
-    int         _acc,
-    const int*  _first,
-    const int*  _last
+    _Rf        _rf,
+    int        _acc,
+    const int* _first,
+    const int* _last
 )
 {
-    return ::djinterp::reduce_rt(_rf, _acc, _first, _last);
+    return ::djinterp::reduce_rt(_rf,
+                                 _acc,
+                                 _first,
+                                 _last);
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -440,59 +476,131 @@ reduce_rt_checked(
 ///             1.    reduce_rt  (the runtime driver)                       ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_rt_range_form();
-bool tests_rt_iterable_form();
-bool tests_rt_both_forms_agree();
-bool tests_rt_empty_returns_the_seed();
-bool tests_rt_is_a_left_fold();
-bool tests_rt_single_element();
-bool tests_rt_constexpr_over_a_constexpr_range();
-bool tests_rt_accumulator_type_is_fixed();
-bool tests_rt_pulls_a_lazy_generated_source();
-bool tests_rt_finds_begin_end_by_adl();
-bool tests_rt_visits_each_element_once();
-bool tests_rt_does_not_consume_its_source();
+bool
+tests_rt_range_form();
+
+bool
+tests_rt_iterable_form();
+
+bool
+tests_rt_both_forms_agree();
+
+bool
+tests_rt_empty_returns_the_seed();
+
+bool
+tests_rt_is_a_left_fold();
+
+bool
+tests_rt_single_element();
+
+bool
+tests_rt_constexpr_over_a_constexpr_range();
+
+bool
+tests_rt_accumulator_type_is_fixed();
+
+bool
+tests_rt_pulls_a_lazy_generated_source();
+
+bool
+tests_rt_finds_begin_end_by_adl();
+
+bool
+tests_rt_visits_each_element_once();
+
+bool
+tests_rt_does_not_consume_its_source();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             2.    reduce_ct  (the value domain)                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_ct_value_list_folds();
-bool tests_ct_value_list_empty_returns_the_seed();
-bool tests_ct_value_list_is_a_left_fold();
-bool tests_ct_value_list_delegates_to_fold();
-bool tests_ct_value_list_accumulator_may_evolve();
-bool tests_ct_value_list_heterogeneous();
-bool tests_ct_value_list_single_element();
-bool tests_ct_value_list_visits_each_element_once();
+bool
+tests_ct_value_list_folds();
+
+bool
+tests_ct_value_list_empty_returns_the_seed();
+
+bool
+tests_ct_value_list_is_a_left_fold();
+
+bool
+tests_ct_value_list_delegates_to_fold();
+
+bool
+tests_ct_value_list_accumulator_may_evolve();
+
+bool
+tests_ct_value_list_heterogeneous();
+
+bool
+tests_ct_value_list_single_element();
+
+bool
+tests_ct_value_list_visits_each_element_once();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             3.    reduce_ct  (the type domain)                          ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_ct_tuple_type_c_entry();
-bool tests_ct_tuple_value_entry();
-bool tests_ct_tuple_both_entries_agree();
-bool tests_ct_tuple_empty_returns_the_seed();
-bool tests_ct_tuple_is_a_left_fold();
-bool tests_ct_tuple_walks_types_not_values();
-bool tests_ct_tuple_feeds_each_type_as_a_carrier();
-bool tests_ct_tuple_duplicate_types();
-bool tests_ct_tuple_accumulator_may_evolve();
-bool tests_ct_tuple_single_element();
-bool tests_ct_tuple_heterogeneous_sizes();
-bool tests_ct_tuple_visits_each_element_once();
+bool
+tests_ct_tuple_type_c_entry();
+
+bool
+tests_ct_tuple_value_entry();
+
+bool
+tests_ct_tuple_both_entries_agree();
+
+bool
+tests_ct_tuple_empty_returns_the_seed();
+
+bool
+tests_ct_tuple_is_a_left_fold();
+
+bool
+tests_ct_tuple_walks_types_not_values();
+
+bool
+tests_ct_tuple_feeds_each_type_as_a_carrier();
+
+bool
+tests_ct_tuple_duplicate_types();
+
+bool
+tests_ct_tuple_accumulator_may_evolve();
+
+bool
+tests_ct_tuple_single_element();
+
+bool
+tests_ct_tuple_heterogeneous_sizes();
+
+bool
+tests_ct_tuple_visits_each_element_once();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             4.    THE STEP/DRIVER SPLIT                                 ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_one_reducer_body_three_domains();
-bool tests_only_the_driver_and_the_leaf_differ();
-bool tests_the_drivers_differ_on_the_accumulator();
-bool tests_the_drivers_agree_on_the_same_data();
-bool tests_the_drivers_are_unconstrained();
-bool tests_module_tier_gate();
+bool
+tests_one_reducer_body_three_domains();
+
+bool
+tests_only_the_driver_and_the_leaf_differ();
+
+bool
+tests_the_drivers_differ_on_the_accumulator();
+
+bool
+tests_the_drivers_agree_on_the_same_data();
+
+bool
+tests_the_drivers_are_unconstrained();
+
+bool
+tests_module_tier_gate();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

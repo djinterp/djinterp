@@ -26,7 +26,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/alternative/alternative_tests_runner.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -63,9 +63,8 @@ main()
     opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::whole_run);
     opts.set<dt::DTestOption::pack>(dt::DTestOutputPack::none);
 
-    return dt::run_module(
-        mod,
-        "djinterp alternative<> unit tests",
-        "protocol + aempty + alt + asum",
-        opts);
+    return dt::run_module(mod,
+                          "djinterp alternative<> unit tests",
+                          "protocol + aempty + alt + asum",
+                          opts);
 }

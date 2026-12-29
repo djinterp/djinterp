@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  recursion_tests_traits.cpp
 //   Sections 2-4 - recursive_traits / corecursive_traits, the detection
@@ -29,20 +29,21 @@ tests_recursive_traits_mu
   - is_specialized is true
   - base<A> is F<A> for the fixture functors
 */
-bool tests_recursive_traits_mu()
+bool
+tests_recursive_traits_mu()
 {
     static_assert(recursive_traits<DMu<nat_f> >::is_specialized::value,
                   "mu<nat_f> is recursive");
 
-    static_assert(
-        std::is_same<recursive_traits<DMu<nat_f> >::base<int>,
-                     nat_f<int> >::value, "nat base<int>");
-    static_assert(
-        std::is_same<recursive_traits<DMu<list_f> >::base<int>,
-                     list_f<int> >::value, "list base<int>");
-    static_assert(
-        std::is_same<recursive_traits<DMu<tree_f> >::base<double>,
-                     tree_f<double> >::value, "tree base<double>");
+    static_assert(std::is_same<recursive_traits<DMu<nat_f> >::base<int>,
+                               nat_f<int> >::value,
+                  "nat base<int>");
+    static_assert(std::is_same<recursive_traits<DMu<list_f> >::base<int>,
+                               list_f<int> >::value,
+                  "list base<int>");
+    static_assert(std::is_same<recursive_traits<DMu<tree_f> >::base<double>,
+                               tree_f<double> >::value,
+                  "tree base<double>");
 
     return true;
 }
@@ -54,19 +55,23 @@ tests_recursive_traits_project
   - project of a Zero reports the Zero arm
   - project of a Succ^3 reports Succ and a depth-2 child
 */
-bool tests_recursive_traits_project()
+bool
+tests_recursive_traits_project()
 {
     bool ok = true;
     using rec = recursive_traits<DMu<nat_f> >;
 
     DMu<nat_f> z = DMu<nat_f>::In(nat_zero<DMu<nat_f> >());
     nat_f<DMu<nat_f> > lz = rec::project(z);
-    ok = ok && (lz.m_is_zero == true);
+    ok = ( (ok) &&
+           (lz.m_is_zero == true) );
 
     DMu<nat_f> n = make_nat(3);
     nat_f<DMu<nat_f> > ln = rec::project(n);
-    ok = ok && (ln.m_is_zero == false);
-    ok = ok && (nat_to_unsigned(ln.m_succ) == 2);   // one layer peeled
+    ok = ( (ok) &&
+           (ln.m_is_zero == false) );
+    ok = ( (ok) &&
+           (nat_to_unsigned(ln.m_succ) == 2) );  // one layer peeled
 
     return ok;
 }
@@ -78,17 +83,18 @@ tests_corecursive_traits_mu
   - is_specialized is true
   - base<A> is F<A>
 */
-bool tests_corecursive_traits_mu()
+bool
+tests_corecursive_traits_mu()
 {
     static_assert(corecursive_traits<DMu<nat_f> >::is_specialized::value,
                   "mu<nat_f> is corecursive");
 
-    static_assert(
-        std::is_same<corecursive_traits<DMu<nat_f> >::base<int>,
-                     nat_f<int> >::value, "nat base<int>");
-    static_assert(
-        std::is_same<corecursive_traits<DMu<list_f> >::base<char>,
-                     list_f<char> >::value, "list base<char>");
+    static_assert(std::is_same<corecursive_traits<DMu<nat_f> >::base<int>,
+                               nat_f<int> >::value,
+                  "nat base<int>");
+    static_assert(std::is_same<corecursive_traits<DMu<list_f> >::base<char>,
+                               list_f<char> >::value,
+                  "list base<char>");
 
     return true;
 }
@@ -100,17 +106,21 @@ tests_corecursive_traits_embed
   - embed of a Zero layer yields a value whose out() is that Zero
   - embed of a Succ layer yields the expected depth
 */
-bool tests_corecursive_traits_embed()
+bool
+tests_corecursive_traits_embed()
 {
     bool ok = true;
     using corec = corecursive_traits<DMu<nat_f> >;
 
     DMu<nat_f> z = corec::embed(nat_zero<DMu<nat_f> >());
-    ok = ok && (z.empty() == false);
-    ok = ok && (z.out().m_is_zero == true);
+    ok = ( (ok) &&
+           (z.empty() == false) );
+    ok = ( (ok) &&
+           (z.out().m_is_zero == true) );
 
     DMu<nat_f> two = corec::embed(nat_succ<DMu<nat_f> >(make_nat(1)));
-    ok = ok && (nat_to_unsigned(two) == 2);
+    ok = ( (ok) &&
+           (nat_to_unsigned(two) == 2) );
 
     return ok;
 }
@@ -122,7 +132,8 @@ tests_traits_roundtrip
   - embed(project(m)) reproduces m (same depth)
   - project(embed(layer)) reproduces the layer
 */
-bool tests_traits_roundtrip()
+bool
+tests_traits_roundtrip()
 {
     bool ok = true;
     using rec   = recursive_traits<DMu<nat_f> >;
@@ -131,13 +142,16 @@ bool tests_traits_roundtrip()
     // embed . project == id (one layer).
     DMu<nat_f> m = make_nat(5);
     DMu<nat_f> back = corec::embed(rec::project(m));
-    ok = ok && (nat_to_unsigned(back) == 5);
+    ok = ( (ok) &&
+           (nat_to_unsigned(back) == 5) );
 
     // project . embed == id (one layer).
     nat_f<DMu<nat_f> > layer = nat_succ<DMu<nat_f> >(make_nat(2));
     nat_f<DMu<nat_f> > layer2 = rec::project(corec::embed(layer));
-    ok = ok && (layer2.m_is_zero == false);
-    ok = ok && (nat_to_unsigned(layer2.m_succ) == 2);
+    ok = ( (ok) &&
+           (layer2.m_is_zero == false) );
+    ok = ( (ok) &&
+           (nat_to_unsigned(layer2.m_succ) == 2) );
 
     return ok;
 }
@@ -151,27 +165,37 @@ tests_is_recursive
   - cv / ref are stripped before the test
   - is_recursive_v agrees (where available); the concept agrees (C++20)
 */
-bool tests_is_recursive()
+bool
+tests_is_recursive()
 {
     bool ok = true;
 
-    ok = ok && (is_recursive<DMu<nat_f> >::value);
-    ok = ok && (is_recursive<DMu<tree_f> >::value);
-    ok = ok && (!is_recursive<DNotRecursive>::value);
-    ok = ok && (!is_recursive<int>::value);
+    ok = ( (ok) &&
+           (is_recursive<DMu<nat_f> >::value) );
+    ok = ( (ok) &&
+           (is_recursive<DMu<tree_f> >::value) );
+    ok = ( (ok) &&
+           (!is_recursive<DNotRecursive>::value) );
+    ok = ( (ok) &&
+           (!is_recursive<int>::value) );
 
     // cv / ref decay.
-    ok = ok && (is_recursive<const DMu<nat_f>& >::value);
+    ok = ( (ok) &&
+           (is_recursive<const DMu<nat_f>& >::value) );
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     ok =
-        ok && (is_recursive_v<DMu<nat_f> > == is_recursive<DMu<nat_f> >::value);
-    ok = ok && (is_recursive_v<int> == false);
+        ( (ok) &&
+          (is_recursive_v<DMu<nat_f> > == is_recursive<DMu<nat_f> >::value) );
+    ok = ( (ok) &&
+           (is_recursive_v<int> == false) );
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Recursive<DMu<nat_f> >, "mu is Recursive");
-    static_assert(!Recursive<int>, "int is not Recursive");
+    static_assert(Recursive<DMu<nat_f> >,
+                  "mu is Recursive");
+    static_assert(!Recursive<int>,
+                  "int is not Recursive");
 #endif
 
     return ok;
@@ -186,27 +210,37 @@ tests_is_corecursive
   - cv / ref are stripped before the test
   - is_corecursive_v agrees (where available); the concept agrees (C++20)
 */
-bool tests_is_corecursive()
+bool
+tests_is_corecursive()
 {
     bool ok = true;
 
-    ok = ok && (is_corecursive<DMu<nat_f> >::value);
-    ok = ok && (is_corecursive<DMu<list_f> >::value);
-    ok = ok && (!is_corecursive<DNotRecursive>::value);
-    ok = ok && (!is_corecursive<int>::value);
+    ok = ( (ok) &&
+           (is_corecursive<DMu<nat_f> >::value) );
+    ok = ( (ok) &&
+           (is_corecursive<DMu<list_f> >::value) );
+    ok = ( (ok) &&
+           (!is_corecursive<DNotRecursive>::value) );
+    ok = ( (ok) &&
+           (!is_corecursive<int>::value) );
 
     // cv / ref decay.
-    ok = ok && (is_corecursive<DMu<nat_f>& >::value);
+    ok = ( (ok) &&
+           (is_corecursive<DMu<nat_f>& >::value) );
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    ok = ok && (is_corecursive_v<DMu<nat_f> > ==
-                is_corecursive<DMu<nat_f> >::value);
-    ok = ok && (is_corecursive_v<DNotRecursive> == false);
+    ok = ( (ok) &&
+           (is_corecursive_v<DMu<nat_f> > ==
+            is_corecursive<DMu<nat_f> >::value) );
+    ok = ( (ok) &&
+           (is_corecursive_v<DNotRecursive> == false) );
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Corecursive<DMu<nat_f> >, "mu is Corecursive");
-    static_assert(!Corecursive<int>, "int is not Corecursive");
+    static_assert(Corecursive<DMu<nat_f> >,
+                  "mu is Corecursive");
+    static_assert(!Corecursive<int>,
+                  "int is not Corecursive");
 #endif
 
     return ok;
@@ -221,16 +255,19 @@ tests_custom_carrier_registration
   - base<A> is the list functor
   - project exposes head / tail; embed reassembles them
 */
-bool tests_custom_carrier_registration()
+bool
+tests_custom_carrier_registration()
 {
     bool ok = true;
 
-    ok = ok && (is_recursive<std::vector<int> >::value);
-    ok = ok && (is_corecursive<std::vector<int> >::value);
+    ok = ( (ok) &&
+           (is_recursive<std::vector<int> >::value) );
+    ok = ( (ok) &&
+           (is_corecursive<std::vector<int> >::value) );
 
-    static_assert(
-        std::is_same<recursive_traits<std::vector<int> >::base<int>,
-                     list_f<int> >::value, "vector base is list_f");
+    static_assert(std::is_same<recursive_traits<std::vector<int> >::base<int>,
+                               list_f<int> >::value,
+                  "vector base is list_f");
 
     // project peels the front element as head, the rest as the tail hole.
     std::vector<int> v;
@@ -238,21 +275,29 @@ bool tests_custom_carrier_registration()
     v.push_back(20);
     list_f<std::vector<int> > layer =
         recursive_traits<std::vector<int> >::project(v);
-    ok = ok && (layer.m_is_nil == false);
-    ok = ok && (layer.m_head == 10);
-    ok = ok && (layer.m_tail.size() == 1);
-    ok = ok && (layer.m_tail[0] == 20);
+    ok = ( (ok) &&
+           (layer.m_is_nil == false) );
+    ok = ( (ok) &&
+           (layer.m_head == 10) );
+    ok = ( (ok) &&
+           (layer.m_tail.size() == 1) );
+    ok = ( (ok) &&
+           (layer.m_tail[0] == 20) );
 
     // project of the empty vector is Nil.
-    ok = ok && (recursive_traits<std::vector<int> >::project(
-                    std::vector<int>()).m_is_nil == true);
+    ok = ( (ok) &&
+           (recursive_traits<std::vector<int> >::project(
+                std::vector<int>()).m_is_nil == true) );
 
     // embed reassembles a layer back into a vector.
     std::vector<int> rebuilt =
         corecursive_traits<std::vector<int> >::embed(layer);
-    ok = ok && (rebuilt.size() == 2);
-    ok = ok && (rebuilt[0] == 10);
-    ok = ok && (rebuilt[1] == 20);
+    ok = ( (ok) &&
+           (rebuilt.size() == 2) );
+    ok = ( (ok) &&
+           (rebuilt[0] == 10) );
+    ok = ( (ok) &&
+           (rebuilt[1] == 20) );
 
     return ok;
 }

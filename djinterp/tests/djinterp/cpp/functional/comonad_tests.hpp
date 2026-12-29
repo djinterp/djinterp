@@ -49,7 +49,7 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -258,11 +258,20 @@ struct has_co_value_type<
 // 4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
 //==============================================================================
 
-::djinterp::test::DBlockSpec comonad_protocol_block();
-::djinterp::test::DBlockSpec comonad_extract_block();
-::djinterp::test::DBlockSpec comonad_extend_block();
-::djinterp::test::DBlockSpec comonad_duplicate_block();
-::djinterp::test::DBlockSpec comonad_instances_block();
+::djinterp::test::DBlockSpec
+comonad_protocol_block();
+
+::djinterp::test::DBlockSpec
+comonad_extract_block();
+
+::djinterp::test::DBlockSpec
+comonad_extend_block();
+
+::djinterp::test::DBlockSpec
+comonad_duplicate_block();
+
+::djinterp::test::DBlockSpec
+comonad_instances_block();
 
 NS_END  // testing
 NS_END  // djinterp
@@ -297,8 +306,7 @@ struct comonad_traits< ::djinterp::testing::ident<_A>, void >
     static
     ::djinterp::testing::ident<
         typename std::decay<decltype(std::declval<_Function&>()(
-            std::declval<const ::djinterp::testing::ident<_A>&>()))>::type>
-    extend(
+            std::declval<const ::djinterp::testing::ident<_A>&>()))>::type> extend(
         const ::djinterp::testing::ident<_A>& _w,
         _Function                             _function
     )

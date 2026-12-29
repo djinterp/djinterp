@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>       // std::string
@@ -26,7 +26,8 @@
 NS_DJINTERP
 NS_TESTING
 
-namespace {
+namespace
+{
 
     using maybe_int = DTestMaybe<int>;
     using DMaybeStr = DTestMaybe<std::string>;
@@ -136,22 +137,24 @@ monad_tests_traits
   assertion below is the runtime roll-up.  If this translation unit
   compiled, every compile-time property held.
 */
-bool monad_tests_traits()
+bool
+monad_tests_traits()
 {
     bool verdict = true;
 
     DUnitTestTally tally;
 
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "monad traits + concepts (compile-time suite)",
         [&]()
         {
             record_assertion(verdict,
-                true,
-                "Section 0 predicate traits and concepts compiled",
-                "all static_assert checks held",
-                nullptr);
+                             true,
+                             "Section 0 predicate traits and concepts compiled",
+                             "all static_assert checks held",
+                             nullptr);
         });
 
     return verdict;

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_map.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  functor_tests_map.cpp
 //   Section 2 - functor_map (fmap), the one operation, and the functor laws.
@@ -30,19 +30,27 @@ tests_functor_map_over_a_monad
   - the USAGE example (just(21) doubled) yields 42, still in its context
   - the same call serves the second monad
 */
-bool tests_functor_map_over_a_monad()
+bool
+tests_functor_map_over_a_monad()
 {
     bool ok = true;
 
     // the header's example.
     const DTmaybe<int> m = just(21);
-    const auto        n = functor_map(m, dbl());
-    ok = ok && (n.m_has);
-    ok = ok && (n.m_value == 42);
+    const auto        n = functor_map(m,
+                                      dbl());
+    ok = ( (ok) &&
+           (n.m_has) );
+    ok = ( (ok) &&
+           (n.m_value == 42) );
 
     // the same operation over a different monad.
-    ok = ok && (functor_map(boxed(21), dbl()).m_value == 42);
-    ok = ok && (functor_map(boxed(0), DAdd1()).m_value == 1);
+    ok = ( (ok) &&
+           (functor_map(boxed(21),
+                        dbl()).m_value == 42) );
+    ok = ( (ok) &&
+           (functor_map(boxed(0),
+                        DAdd1()).m_value == 1) );
 
     return ok;
 }
@@ -57,23 +65,34 @@ tests_functor_map_preserves_context
   - a present value stays present
   - the source functor is unchanged (map returns a new context)
 */
-bool tests_functor_map_preserves_context()
+bool
+tests_functor_map_preserves_context()
 {
     bool ok = true;
 
     // absent stays absent.
-    ok = ok && (!functor_map(nothing<int>(), dbl()).m_has);
-    ok = ok && (!functor_map(nothing<int>(), DAdd1()).m_has);
+    ok = ( (ok) &&
+           (!functor_map(nothing<int>(),
+                         dbl()).m_has) );
+    ok = ( (ok) &&
+           (!functor_map(nothing<int>(),
+                         DAdd1()).m_has) );
 
     // present stays present.
-    ok = ok && (functor_map(just(3), dbl()).m_has);
+    ok = ( (ok) &&
+           (functor_map(just(3),
+                        dbl()).m_has) );
 
     // the source is untouched.
     const DTmaybe<int> src = just(21);
-    const auto        out = functor_map(src, dbl());
-    ok = ok && (out.m_value == 42);
-    ok = ok && (src.m_value == 21);      // unchanged
-    ok = ok && (src.m_has);
+    const auto        out = functor_map(src,
+                                        dbl());
+    ok = ( (ok) &&
+           (out.m_value == 42) );
+    ok = ( (ok) &&
+           (src.m_value == 21) );  // unchanged
+    ok = ( (ok) &&
+           (src.m_has) );
 
     return ok;
 }
@@ -87,22 +106,30 @@ tests_functor_map_over_a_view
   - it stays lazy: the composed view computes only when asked
   - mapping twice composes twice, in order
 */
-bool tests_functor_map_over_a_view()
+bool
+tests_functor_map_over_a_view()
 {
     bool ok = true;
 
-    const auto v = make_view(5, dbl());          // 5 -> 10
-    ok = ok && (v.get() == 10);
+    const auto v = make_view(5,
+                             dbl());  // 5 -> 10
+    ok = ( (ok) &&
+           (v.get() == 10) );
 
-    const auto v2 = functor_map(v, DAdd1());      // (5 * 2) + 1
-    ok = ok && (v2.get() == 11);
+    const auto v2 = functor_map(v,
+                                DAdd1());  // (5 * 2) + 1
+    ok = ( (ok) &&
+           (v2.get() == 11) );
 
     // twice, in order: ((5 * 2) + 1) * 2
-    const auto v3 = functor_map(v2, dbl());
-    ok = ok && (v3.get() == 22);
+    const auto v3 = functor_map(v2,
+                                dbl());
+    ok = ( (ok) &&
+           (v3.get() == 22) );
 
     // the source view is untouched.
-    ok = ok && (v.get() == 10);
+    ok = ( (ok) &&
+           (v.get() == 10) );
 
     return ok;
 }
@@ -114,27 +141,36 @@ tests_functor_map_changes_inner_type
   - int -> bool and int -> string, through the monad bridge
   - int -> bool through the view, where the change shows in its value_type
 */
-bool tests_functor_map_changes_inner_type()
+bool
+tests_functor_map_changes_inner_type()
 {
     bool ok = true;
 
     // through the bridge: the context is rebound.
-    const auto b = functor_map(just(4), is_even());
+    const auto b = functor_map(just(4),
+                               is_even());
     static_assert(std::is_same<decltype(b), const DTmaybe<bool> >::value,
                   "tmaybe<int> -> tmaybe<bool>");
-    ok = ok && (b.m_has && b.m_value == true);
+    ok = ( (ok) &&
+           ( (b.m_has) &&
+             (b.m_value == true) ) );
 
-    const auto s = functor_map(boxed(3), DToStr());
+    const auto s = functor_map(boxed(3),
+                               DToStr());
     static_assert(std::is_same<decltype(s), const DTbox<std::string> >::value,
                   "tbox<int> -> tbox<string>");
-    ok = ok && (s.m_value == std::string("xxx"));
+    ok = ( (ok) &&
+           (s.m_value == std::string("xxx")) );
 
     // through the view: the inner type follows the composed function.
-    const auto vb = functor_map(make_view(5, dbl()), is_even());
+    const auto vb = functor_map(make_view(5,
+                                          dbl()),
+                                is_even());
     static_assert(std::is_same<
         functor_value_type_t<decltype(vb)>, bool>::value,
-        "the view's inner type is now bool");
-    ok = ok && (vb.get() == true);      // 10 is even
+                  "the view's inner type is now bool");
+    ok = ( (ok) &&
+           (vb.get() == true) );  // 10 is even
 
     return ok;
 }
@@ -145,28 +181,39 @@ tests_functor_map_law_identity
   Tests the following:
   - map(fa, id) == fa, on both roads and on an absent context
 */
-bool tests_functor_map_law_identity()
+bool
+tests_functor_map_law_identity()
 {
     bool ok = true;
 
     // bridged, present.
     const DTmaybe<int> m = just(21);
-    const auto        mi = functor_map(m, DIdentFn());
-    ok = ok && (mi.m_has == m.m_has);
-    ok = ok && (mi.m_value == m.m_value);
+    const auto        mi = functor_map(m,
+                                       DIdentFn());
+    ok = ( (ok) &&
+           (mi.m_has == m.m_has) );
+    ok = ( (ok) &&
+           (mi.m_value == m.m_value) );
     static_assert(std::is_same<decltype(mi), const DTmaybe<int> >::value,
                   "same context");
 
     // bridged, absent.
-    const auto ni = functor_map(nothing<int>(), DIdentFn());
-    ok = ok && (!ni.m_has);
+    const auto ni = functor_map(nothing<int>(),
+                                DIdentFn());
+    ok = ( (ok) &&
+           (!ni.m_has) );
 
     // the other monad.
-    ok = ok && (functor_map(boxed(7), DIdentFn()).m_value == 7);
+    ok = ( (ok) &&
+           (functor_map(boxed(7),
+                        DIdentFn()).m_value == 7) );
 
     // the view: composing the identity leaves the observable value alone.
-    const auto v = make_view(5, dbl());
-    ok = ok && (functor_map(v, DIdentFn()).get() == v.get());
+    const auto v = make_view(5,
+                             dbl());
+    ok = ( (ok) &&
+           (functor_map(v,
+                        DIdentFn()).get() == v.get()) );
 
     return ok;
 }
@@ -179,34 +226,54 @@ tests_functor_map_law_composition
   - the composite is applied in that order, which a non-commutative pair pins
   - the law also holds on an absent context (vacuously, but checkably)
 */
-bool tests_functor_map_law_composition()
+bool
+tests_functor_map_law_composition()
 {
     bool ok = true;
 
     // bridged: double, then add one.  (21 * 2) + 1 = 43.
     const DTmaybe<int> m = just(21);
-    const auto        twice = functor_map(functor_map(m, dbl()), DAdd1());
-    const auto        once  = functor_map(m, DDblThenAdd1());
-    ok = ok && (twice.m_value == once.m_value);
-    ok = ok && (twice.m_value == 43);
+    const auto        twice = functor_map(functor_map(m,
+                                                      dbl()),
+                                          DAdd1());
+    const auto        once  = functor_map(m,
+                                          DDblThenAdd1());
+    ok = ( (ok) &&
+           (twice.m_value == once.m_value) );
+    ok = ( (ok) &&
+           (twice.m_value == 43) );
     static_assert(std::is_same<decltype(twice), decltype(once)>::value,
                   "and the same type");
 
     // the order matters: add one, then double, is 44.
-    ok = ok && (functor_map(functor_map(m, DAdd1()), dbl()).m_value == 44);
+    ok = ( (ok) &&
+           (functor_map(functor_map(m,
+                                    DAdd1()),
+                        dbl()).m_value == 44) );
 
     // the other monad.
-    ok = ok && (functor_map(functor_map(boxed(21), dbl()), DAdd1()).m_value ==
-                functor_map(boxed(21), DDblThenAdd1()).m_value);
+    ok = ( (ok) &&
+           (functor_map(functor_map(boxed(21),
+                                    dbl()),
+                        DAdd1()).m_value ==
+            functor_map(boxed(21),
+                        DDblThenAdd1()).m_value) );
 
     // absent: the law holds vacuously, and the context is still absent.
-    ok = ok && (!functor_map(functor_map(nothing<int>(), dbl()),
-                             DAdd1()).m_has);
+    ok = ( (ok) &&
+           (!functor_map(functor_map(nothing<int>(),
+                                     dbl()),
+                         DAdd1()).m_has) );
 
     // the view.
-    const auto v = make_view(5, dbl());
-    ok = ok && (functor_map(functor_map(v, dbl()), DAdd1()).get() ==
-                functor_map(v, DDblThenAdd1()).get());
+    const auto v = make_view(5,
+                             dbl());
+    ok = ( (ok) &&
+           (functor_map(functor_map(v,
+                                    dbl()),
+                        DAdd1()).get() ==
+            functor_map(v,
+                        DDblThenAdd1()).get()) );
 
     return ok;
 }
@@ -221,32 +288,48 @@ tests_functor_map_result_type
   - a view yields a composed view over a new function type, NOT an F<U>
   - functor_map's type matches the traits' map exactly, on both roads
 */
-bool tests_functor_map_result_type()
+bool
+tests_functor_map_result_type()
 {
     bool ok = true;
 
     // a concrete context: F<T> -> F<U>.
-    static_assert(std::is_same<decltype(functor_map(just(1), is_even())),
-                               DTmaybe<bool> >::value, "tmaybe<bool>");
-    static_assert(std::is_same<decltype(functor_map(boxed(1), DToStr())),
-                               DTbox<std::string> >::value, "tbox<string>");
+    static_assert(std::is_same<decltype(functor_map(just(1),
+                                                    is_even())),
+                               DTmaybe<bool> >::value,
+                  "tmaybe<bool>");
+    static_assert(std::is_same<decltype(functor_map(boxed(1),
+                                                    DToStr())),
+                               DTbox<std::string> >::value,
+                  "tbox<string>");
 
     // a view: a composed view, whose type depends on the function supplied.
     static_assert(std::is_same<
-        decltype(functor_map(make_view(5, dbl()), DAdd1())),
-        DLazyView<int, composed<dbl, DAdd1> > >::value, "a composed view");
+        decltype(functor_map(make_view(5,
+                                       dbl()),
+                             DAdd1())),
+        DLazyView<int, composed<dbl, DAdd1> > >::value,
+                  "a composed view");
 
     // functor_map == the instance's map, in type.
     static_assert(std::is_same<
-        decltype(functor_map(just(1), dbl())),
-        decltype(functor_traits<DTmaybe<int> >::map(just(1), dbl()))>::value,
-        "delegates to the traits");
+        decltype(functor_map(just(1),
+                             dbl())),
+        decltype(functor_traits<DTmaybe<int> >::map(just(1),
+                                                    dbl()))>::value,
+                  "delegates to the traits");
     static_assert(std::is_same<
-        decltype(functor_map(make_view(5, dbl()), DAdd1())),
-        decltype(functor_traits<DLazyView<int, dbl> >::map(
-            make_view(5, dbl()), DAdd1()))>::value, "and for the view");
+        decltype(functor_map(make_view(5,
+                                       dbl()),
+                             DAdd1())),
+        decltype(functor_traits<DLazyView<int, dbl> >::map(make_view(5,
+                                                                     dbl()),
+                                                           DAdd1()))>::value,
+                  "and for the view");
 
-    ok = ok && (functor_map(just(1), is_even()).m_value == false);
+    ok = ( (ok) &&
+           (functor_map(just(1),
+                        is_even()).m_value == false) );
 
     return ok;
 }
@@ -260,32 +343,50 @@ tests_functor_map_forwarding
   - an lvalue and an rvalue function both map
   - a const functor maps (the traits' map takes it by const reference)
 */
-bool tests_functor_map_forwarding()
+bool
+tests_functor_map_forwarding()
 {
     bool ok = true;
 
     // rvalue functor.
-    ok = ok && (functor_map(just(21), dbl()).m_value == 42);
+    ok = ( (ok) &&
+           (functor_map(just(21),
+                        dbl()).m_value == 42) );
 
     // lvalue functor.
     DTmaybe<int> m = just(21);
-    ok = ok && (functor_map(m, dbl()).m_value == 42);
+    ok = ( (ok) &&
+           (functor_map(m,
+                        dbl()).m_value == 42) );
 
     // const lvalue functor.
     const DTmaybe<int> cm = just(21);
-    ok = ok && (functor_map(cm, dbl()).m_value == 42);
+    ok = ( (ok) &&
+           (functor_map(cm,
+                        dbl()).m_value == 42) );
 
     // xvalue functor.
-    ok = ok && (functor_map(std::move(m), dbl()).m_value == 42);
+    ok = ( (ok) &&
+           (functor_map(std::move(m),
+                        dbl()).m_value == 42) );
 
     // lvalue and const-lvalue function.
     dbl       f;
     const dbl cf{};
-    ok = ok && (functor_map(cm, f).m_value == 42);
-    ok = ok && (functor_map(cm, cf).m_value == 42);
+    ok = ( (ok) &&
+           (functor_map(cm,
+                        f).m_value == 42) );
+    ok = ( (ok) &&
+           (functor_map(cm,
+                        cf).m_value == 42) );
 
     // a lambda, by rvalue.
-    ok = ok && (functor_map(cm, [](int _x){ return _x + 1; }).m_value == 22);
+    ok = ( (ok) &&
+           (functor_map(cm,
+                        [](int _x)
+                        {
+                            return _x + 1;
+                        }).m_value == 22) );
 
     return ok;
 }
@@ -300,31 +401,47 @@ tests_functor_map_constexpr
   - the composition law holds inside a constant expression
   - the same operations run at runtime
 */
-bool tests_functor_map_constexpr()
+bool
+tests_functor_map_constexpr()
 {
     // compile time, through the bridge.
-    static_assert(functor_map(just(21), dbl()).m_value == 42, "bridged");
-    static_assert(!functor_map(nothing<int>(), dbl()).m_has, "absent, bridged");
-    static_assert(functor_map(boxed(21), dbl()).m_value == 42,
+    static_assert(functor_map(just(21),
+                              dbl()).m_value == 42,
+                  "bridged");
+    static_assert(!functor_map(nothing<int>(),
+                               dbl()).m_has,
+                  "absent, bridged");
+    static_assert(functor_map(boxed(21),
+                              dbl()).m_value == 42,
                   "the other monad");
-    static_assert(functor_map(just(4), is_even()).m_value == true,
+    static_assert(functor_map(just(4),
+                              is_even()).m_value == true,
                   "type change");
 
     // compile time, through the view.
-    static_assert(functor_map(make_view(5, dbl()), DAdd1()).get() == 11,
+    static_assert(functor_map(make_view(5,
+                                        dbl()),
+                              DAdd1()).get() == 11,
                   "view");
 
     // the composition law, as one constant expression.
-    static_assert(
-        functor_map(functor_map(just(21), dbl()), DAdd1()).m_value ==
-        functor_map(just(21), DDblThenAdd1()).m_value,
-        "composition, constexpr");
+    static_assert(functor_map(functor_map(just(21),
+                                          dbl()),
+                              DAdd1()).m_value ==
+                  functor_map(just(21),
+                              DDblThenAdd1()).m_value,
+                  "composition, constexpr");
 
     // runtime: the other half of the dual domain.
     bool ok = true;
     int  x  = 21;
-    ok = ok && (functor_map(just(x), dbl()).m_value == 42);
-    ok = ok && (functor_map(make_view(x, dbl()), DAdd1()).get() == 43);
+    ok = ( (ok) &&
+           (functor_map(just(x),
+                        dbl()).m_value == 42) );
+    ok = ( (ok) &&
+           (functor_map(make_view(x,
+                                  dbl()),
+                        DAdd1()).get() == 43) );
 
     return ok;
 }
@@ -338,25 +455,42 @@ tests_functor_map_generic_over_any_functor
   - the header's `bump` example maps all three contexts
   - it preserves each context's own shape and result type
 */
-bool tests_functor_map_generic_over_any_functor()
+bool
+tests_functor_map_generic_over_any_functor()
 {
     bool ok = true;
 
     // one call, three different functors.
-    ok = ok && (bump(just(21), dbl()).m_value == 42);
-    ok = ok && (bump(boxed(21), dbl()).m_value == 42);
-    ok = ok && (bump(make_view(21, DIdentFn()), dbl()).get() == 42);
+    ok = ( (ok) &&
+           (bump(just(21),
+                 dbl()).m_value == 42) );
+    ok = ( (ok) &&
+           (bump(boxed(21),
+                 dbl()).m_value == 42) );
+    ok = ( (ok) &&
+           (bump(make_view(21,
+                           DIdentFn()),
+                 dbl()).get() == 42) );
 
     // each keeps its own shape.
-    ok = ok && (!bump(nothing<int>(), dbl()).m_has);
-    static_assert(std::is_same<decltype(bump(just(1), is_even())),
-                               DTmaybe<bool> >::value, "rebound context");
+    ok = ( (ok) &&
+           (!bump(nothing<int>(),
+                  dbl()).m_has) );
+    static_assert(std::is_same<decltype(bump(just(1),
+                                             is_even())),
+                               DTmaybe<bool> >::value,
+                  "rebound context");
     static_assert(std::is_same<
-        decltype(bump(make_view(5, dbl()), DAdd1())),
-        DLazyView<int, composed<dbl, DAdd1> > >::value, "composed view");
+        decltype(bump(make_view(5,
+                                dbl()),
+                      DAdd1())),
+        DLazyView<int, composed<dbl, DAdd1> > >::value,
+                  "composed view");
 
     // and it folds at compile time, like the call it wraps.
-    static_assert(bump(just(21), dbl()).m_value == 42, "constexpr");
+    static_assert(bump(just(21),
+                       dbl()).m_value == 42,
+                  "constexpr");
 
     return ok;
 }

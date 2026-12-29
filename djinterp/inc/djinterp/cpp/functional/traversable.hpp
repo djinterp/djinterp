@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/functional/traversable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -135,7 +135,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename traversable_traits<T>::is_specialized{},
@@ -286,9 +286,9 @@ struct traversable_traits<std::vector<Type>, void>
              ++_it)
         {
             _accumulator = ::djinterp::lift_a2(
-                _accumulator,
-                _function(*_it),
-                internal::DTraversableAppendHelper<inner_t>());
+                               _accumulator,
+                               _function(*_it),
+                               internal::DTraversableAppendHelper<inner_t>());
         }
 
         return _accumulator;
@@ -334,8 +334,8 @@ traverse(
         _function))
 {
     return traversable_traits<typename std::decay<Traversable>::type>::traverse(
-        std::forward<Traversable>(_ta),
-        _function);
+               std::forward<Traversable>(_ta),
+               _function);
 }
 
 // traverse_sequence
@@ -353,9 +353,8 @@ traverse_sequence(
     ::djinterp::traverse(std::forward<Traversable>(_ta),
                          internal::traversable_identity_helper()))
 {
-    return ::djinterp::traverse(
-        std::forward<Traversable>(_ta),
-        internal::traversable_identity_helper());
+    return ::djinterp::traverse(std::forward<Traversable>(_ta),
+                                internal::traversable_identity_helper());
 }
 
 NS_END  // djinterp

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  traversable_tests_protocol.cpp
 //   Section 1 - traversable_traits (primary, undefined) and is_traversable.
@@ -30,16 +30,22 @@ tests_is_traversable_positive
   - std::vector, at several element types, is a traversable
   - the maybe structure is one too
 */
-bool tests_is_traversable_positive()
+bool
+tests_is_traversable_positive()
 {
     bool ok = true;
 
-    ok = ok && (is_traversable<std::vector<int> >::value);
-    ok = ok && (is_traversable<std::vector<std::string> >::value);
-    ok = ok && (is_traversable<std::vector<DTmaybe<int> > >::value);
+    ok = ( (ok) &&
+           (is_traversable<std::vector<int> >::value) );
+    ok = ( (ok) &&
+           (is_traversable<std::vector<std::string> >::value) );
+    ok = ( (ok) &&
+           (is_traversable<std::vector<DTmaybe<int> > >::value) );
 
-    ok = ok && (is_traversable<DTmaybe<int> >::value);
-    ok = ok && (is_traversable<DTmaybe<std::string> >::value);
+    ok = ( (ok) &&
+           (is_traversable<DTmaybe<int> >::value) );
+    ok = ( (ok) &&
+           (is_traversable<DTmaybe<std::string> >::value) );
 
     return ok;
 }
@@ -51,18 +57,27 @@ tests_is_traversable_negative
   Tests the following:
   - an unrelated struct, scalars, and a function object are not traversables
 */
-bool tests_is_traversable_negative()
+bool
+tests_is_traversable_negative()
 {
     bool ok = true;
 
-    ok = ok && (!is_traversable<not_traversable>::value);
-    ok = ok && (!is_traversable<int>::value);
-    ok = ok && (!is_traversable<std::string>::value);
+    ok = ( (ok) &&
+           (!is_traversable<not_traversable>::value) );
+    ok = ( (ok) &&
+           (!is_traversable<int>::value) );
+    ok = ( (ok) &&
+           (!is_traversable<std::string>::value) );
 
     // an effect-producing function is not a traversable.
-    ok = ok && (!is_traversable<to_box>::value);
-    auto lam = [](int _x){ return boxed(_x); };
-    ok = ok && (!is_traversable<decltype(lam)>::value);
+    ok = ( (ok) &&
+           (!is_traversable<to_box>::value) );
+    auto lam = [](int _x)
+    {
+        return boxed(_x);
+    };
+    ok = ( (ok) &&
+           (!is_traversable<decltype(lam)>::value) );
 
     return ok;
 }
@@ -79,20 +94,28 @@ tests_is_traversable_is_a_separate_obligation
   - tbox is NOT a traversable
   - tmaybe, which HAS the specialization, is all four
 */
-bool tests_is_traversable_is_a_separate_obligation()
+bool
+tests_is_traversable_is_a_separate_obligation()
 {
     bool ok = true;
 
     // tbox has everything except the one thing that matters here.
-    ok = ok && (is_monad<DTbox<int> >::value);
-    ok = ok && (is_functor<DTbox<int> >::value);
-    ok = ok && (is_applicative<DTbox<int> >::value);
-    ok = ok && (!is_traversable<DTbox<int> >::value);
+    ok = ( (ok) &&
+           (is_monad<DTbox<int> >::value) );
+    ok = ( (ok) &&
+           (is_functor<DTbox<int> >::value) );
+    ok = ( (ok) &&
+           (is_applicative<DTbox<int> >::value) );
+    ok = ( (ok) &&
+           (!is_traversable<DTbox<int> >::value) );
 
     // tmaybe carries the specialization, so it is all of them.
-    ok = ok && (is_functor<DTmaybe<int> >::value);
-    ok = ok && (is_applicative<DTmaybe<int> >::value);
-    ok = ok && (is_traversable<DTmaybe<int> >::value);
+    ok = ( (ok) &&
+           (is_functor<DTmaybe<int> >::value) );
+    ok = ( (ok) &&
+           (is_applicative<DTmaybe<int> >::value) );
+    ok = ( (ok) &&
+           (is_traversable<DTmaybe<int> >::value) );
 
     return ok;
 }
@@ -106,19 +129,27 @@ tests_is_traversable_decay
     traversable
   - a negative stays negative through the same decay
 */
-bool tests_is_traversable_decay()
+bool
+tests_is_traversable_decay()
 {
     bool ok = true;
 
-    ok = ok && (is_traversable<const std::vector<int> >::value);
-    ok = ok && (is_traversable<std::vector<int>& >::value);
-    ok = ok && (is_traversable<const std::vector<int>& >::value);
-    ok = ok && (is_traversable<std::vector<int>&& >::value);
-    ok = ok && (is_traversable<volatile std::vector<int> >::value);
+    ok = ( (ok) &&
+           (is_traversable<const std::vector<int> >::value) );
+    ok = ( (ok) &&
+           (is_traversable<std::vector<int>& >::value) );
+    ok = ( (ok) &&
+           (is_traversable<const std::vector<int>& >::value) );
+    ok = ( (ok) &&
+           (is_traversable<std::vector<int>&& >::value) );
+    ok = ( (ok) &&
+           (is_traversable<volatile std::vector<int> >::value) );
 
-    ok = ok && (is_traversable<const DTmaybe<int>& >::value);
+    ok = ( (ok) &&
+           (is_traversable<const DTmaybe<int>& >::value) );
 
-    ok = ok && (!is_traversable<const not_traversable&>::value);
+    ok = ( (ok) &&
+           (!is_traversable<const not_traversable&>::value) );
 
     return ok;
 }
@@ -132,20 +163,27 @@ tests_is_traversable_requires_marker
   - it really does have both a traits and a working traverse (only the marker is
     missing)
 */
-bool tests_is_traversable_requires_marker()
+bool
+tests_is_traversable_requires_marker()
 {
     bool ok = true;
 
-    ok = ok && (!is_traversable<no_marker>::value);
+    ok = ( (ok) &&
+           (!is_traversable<no_marker>::value) );
 
     // the traits exists, and its traverse runs.
-    ok = ok && (is_complete<traversable_traits<no_marker> >::value);
-    ok = ok && (traversable_traits<no_marker>::traverse(no_marker(), to_box())
-                == 0);
+    ok = ( (ok) &&
+           (is_complete<traversable_traits<no_marker> >::value) );
+    ok = ( (ok) &&
+           (traversable_traits<no_marker>::traverse(no_marker(),
+                                                    to_box())
+        == 0) );
 
     // the contrast.
-    ok = ok && (is_traversable<std::vector<int> >::value);
-    ok = ok && (is_traversable<DTmaybe<int> >::value);
+    ok = ( (ok) &&
+           (is_traversable<std::vector<int> >::value) );
+    ok = ( (ok) &&
+           (is_traversable<DTmaybe<int> >::value) );
 
     return ok;
 }
@@ -159,11 +197,13 @@ tests_traversable_traits_primary_is_undefined
   - traversable_traits<non-traversable> is incomplete, for a struct and a scalar
   - traversable_traits<traversable> is complete, for both instances
 */
-bool tests_traversable_traits_primary_is_undefined()
+bool
+tests_traversable_traits_primary_is_undefined()
 {
     bool ok = true;
 
-    static_assert(is_complete<int>::value, "the probe is sound");
+    static_assert(is_complete<int>::value,
+                  "the probe is sound");
 
     static_assert(!is_complete<traversable_traits<not_traversable> >::value,
                   "no specialization -> incomplete");
@@ -177,7 +217,8 @@ bool tests_traversable_traits_primary_is_undefined()
     static_assert(is_complete<traversable_traits<DTmaybe<int> > >::value,
                   "the maybe instance");
 
-    ok = ok && (!is_complete<traversable_traits<not_traversable> >::value);
+    ok = ( (ok) &&
+           (!is_complete<traversable_traits<not_traversable> >::value) );
 
     return ok;
 }
@@ -191,35 +232,44 @@ tests_traversable_traits_surface
   - value_type names the inner type A of T<A>
   - traverse is callable and produces F<T'<B>>
 */
-bool tests_traversable_traits_surface()
+bool
+tests_traversable_traits_surface()
 {
     bool ok = true;
 
     // the vector instance.
     static_assert(std::is_same<
         traversable_traits<std::vector<int> >::is_specialized,
-        std::true_type>::value, "vector marker");
+        std::true_type>::value,
+                  "vector marker");
     static_assert(std::is_same<
         traversable_traits<std::vector<int> >::value_type,
-        int>::value, "vector value_type");
+        int>::value,
+                  "vector value_type");
 
     // the maybe instance.
     static_assert(std::is_same<
         traversable_traits<DTmaybe<int> >::is_specialized,
-        std::true_type>::value, "maybe marker");
+        std::true_type>::value,
+                  "maybe marker");
     static_assert(std::is_same<
         traversable_traits<DTmaybe<std::string> >::value_type,
-        std::string>::value, "maybe value_type");
+        std::string>::value,
+                  "maybe value_type");
 
     // traverse, on both.
     const std::vector<int> xs{ 1, 2, 3 };
-    const auto             rv = traversable_traits<std::vector<int> >::traverse(
-        xs, to_box());
-    ok = ok && (rv.value.size() == 3u);
+    const auto             rv =
+        traversable_traits<std::vector<int> >::traverse(xs,
+                                                        to_box());
+    ok = ( (ok) &&
+           (rv.value.size() == 3u) );
 
     const auto rm = traversable_traits<DTmaybe<int> >::traverse(just(4),
-                                                               to_box());
-    ok = ok && (rm.value.has() && rm.value.get() == 40);
+                                                                to_box());
+    ok = ( (ok) &&
+           ( (rm.value.has()) &&
+             (rm.value.get() == 40) ) );
 
     return ok;
 }
@@ -230,21 +280,29 @@ tests_is_traversable_v_agrees
   Tests the following:
   - the two agree, positively and negatively and through decay
 */
-bool tests_is_traversable_v_agrees()
+bool
+tests_is_traversable_v_agrees()
 {
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    ok = ok && (is_traversable_v<std::vector<int> > ==
-                is_traversable<std::vector<int> >::value);
-    ok = ok && (is_traversable_v<not_traversable> ==
-                is_traversable<not_traversable>::value);
+    ok = ( (ok) &&
+           (is_traversable_v<std::vector<int> > ==
+            is_traversable<std::vector<int> >::value) );
+    ok = ( (ok) &&
+           (is_traversable_v<not_traversable> ==
+            is_traversable<not_traversable>::value) );
 
-    static_assert(is_traversable_v<std::vector<int> >, "the vector instance");
-    static_assert(is_traversable_v<DTmaybe<int> >, "the maybe instance");
-    static_assert(!is_traversable_v<DTbox<int> >, "an applicative is not one");
-    static_assert(!is_traversable_v<no_marker>, "no marker");
-    static_assert(is_traversable_v<const std::vector<int>&>, "decayed");
+    static_assert(is_traversable_v<std::vector<int> >,
+                  "the vector instance");
+    static_assert(is_traversable_v<DTmaybe<int> >,
+                  "the maybe instance");
+    static_assert(!is_traversable_v<DTbox<int> >,
+                  "an applicative is not one");
+    static_assert(!is_traversable_v<no_marker>,
+                  "no marker");
+    static_assert(is_traversable_v<const std::vector<int>&>,
+                  "decayed");
 #endif
 
     return ok;

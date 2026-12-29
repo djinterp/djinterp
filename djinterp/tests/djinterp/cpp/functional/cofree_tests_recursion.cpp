@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_recursion.cpp
 * link(s):   ch-recursion.tex
 * author(s): djinterp DTest suite                            created: 2026.07.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -57,7 +57,8 @@ tests_env_layer_is_functor
     layer at the result type while folding.
 */
 static
-bool tests_env_layer_is_functor()
+bool
+tests_env_layer_is_functor()
 {
     return ::djinterp::is_functor<
         ::djinterp::DEnvLayer< int, opt, int > >::value;
@@ -71,7 +72,8 @@ tests_env_layer_markers
     rebind<To> == DEnvLayer<B, F, To>.
 */
 static
-bool tests_env_layer_markers()
+bool
+tests_env_layer_markers()
 {
     typedef ::djinterp::DEnvLayer< int, opt, int > env_t;
 
@@ -88,7 +90,9 @@ bool tests_env_layer_markers()
             ::djinterp::functor_traits< env_t >::rebind<std::string>,
             ::djinterp::DEnvLayer< int, opt, std::string > >::value;
 
-    return (specialized && value_is_hole && rebinds);
+    return ( (specialized)    &&
+             (value_is_hole)  &&
+             (rebinds) );
 }
 
 /*
@@ -99,15 +103,17 @@ tests_env_layer_map_holes
     {ann 7, layer just(8)}.
 */
 static
-bool tests_env_layer_map_holes()
+bool
+tests_env_layer_map_holes()
 {
     const ::djinterp::DEnvLayer< int, opt, int > e = { 7, opt<int>(4) };
 
     const ::djinterp::DEnvLayer< int, opt, int > m =
-        ::djinterp::functor_map(e, dbl());
+        ::djinterp::functor_map(e,
+                                dbl());
 
-    return ( (m.m_ann == 7)   &&
-             m.m_layer.m_has  &&
+    return ( (m.m_ann == 7)     &&
+             (m.m_layer.m_has)  &&
              (m.m_layer.m_val == 8) );
 }
 
@@ -118,12 +124,14 @@ tests_env_layer_map_empty
     through (the leaf case cata hits at the bottom of every fold).
 */
 static
-bool tests_env_layer_map_empty()
+bool
+tests_env_layer_map_empty()
 {
     const ::djinterp::DEnvLayer< int, opt, int > e = { 7, opt<int>() };
 
     const ::djinterp::DEnvLayer< int, opt, int > m =
-        ::djinterp::functor_map(e, dbl());
+        ::djinterp::functor_map(e,
+                                dbl());
 
     return ( (m.m_ann == 7) &&
              (!m.m_layer.m_has) );
@@ -136,15 +144,17 @@ tests_env_layer_map_type_change
     int -> string over the holes yields DEnvLayer<int, opt, std::string>.
 */
 static
-bool tests_env_layer_map_type_change()
+bool
+tests_env_layer_map_type_change()
 {
     const ::djinterp::DEnvLayer< int, opt, int > e = { 7, opt<int>(4) };
 
     const ::djinterp::DEnvLayer< int, opt, std::string > m =
-        ::djinterp::functor_map(e, show());
+        ::djinterp::functor_map(e,
+                                show());
 
-    return ( (m.m_ann == 7)   &&
-             m.m_layer.m_has  &&
+    return ( (m.m_ann == 7)     &&
+             (m.m_layer.m_has)  &&
              (m.m_layer.m_val == "4") );
 }
 
@@ -154,7 +164,8 @@ tests_env_layer_map_result_type
   - the result type of mapping an DEnvLayer is DEnvLayer<B, F, mapped hole>.
 */
 static
-bool tests_env_layer_map_result_type()
+bool
+tests_env_layer_map_result_type()
 {
     return std::is_same<
         decltype(::djinterp::functor_map(
@@ -177,7 +188,8 @@ tests_is_recursive_cofree
     is ever moved back out to a companion header, this fails.
 */
 static
-bool tests_is_recursive_cofree()
+bool
+tests_is_recursive_cofree()
 {
     return ::djinterp::is_recursive< ::djinterp::DCofree< opt, int > >::value;
 }
@@ -188,7 +200,8 @@ tests_recursive_traits_markers
   - the cofree recursion instance publishes is_specialized == true_type.
 */
 static
-bool tests_recursive_traits_markers()
+bool
+tests_recursive_traits_markers()
 {
     return ::djinterp::recursive_traits<
         ::djinterp::DCofree< opt, int > >::is_specialized::value;
@@ -201,7 +214,8 @@ tests_recursive_base_is_env_layer
     layer, NOT the bare F<X> that mu's instance uses.
 */
 static
-bool tests_recursive_base_is_env_layer()
+bool
+tests_recursive_base_is_env_layer()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
@@ -215,7 +229,8 @@ bool tests_recursive_base_is_env_layer()
             ::djinterp::recursive_traits< cf_t >::base<int>,
             opt<int> >::value);
 
-    return (base_is_env && base_is_not_bare_layer);
+    return ( (base_is_env) &&
+             (base_is_not_bare_layer) );
 }
 
 /*
@@ -225,18 +240,20 @@ tests_project_reads_head_and_children
     3 and the layer holds the child whose own head is 2.
 */
 static
-bool tests_project_reads_head_and_children()
+bool
+tests_project_reads_head_and_children()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+    const cf_t chain = ::djinterp::unfold_cofree< opt >(3,
+                                                        DIdHead(),
+                                                        DDescend());
 
     const ::djinterp::DEnvLayer< int, opt, cf_t > peeled =
         ::djinterp::recursive_traits< cf_t >::project(chain);
 
-    return ( (peeled.m_ann == 3)   &&
-             peeled.m_layer.m_has  &&
+    return ( (peeled.m_ann == 3)     &&
+             (peeled.m_layer.m_has)  &&
              (peeled.m_layer.m_val.head() == 2) );
 }
 
@@ -247,13 +264,14 @@ tests_project_derefs_children
     are BARE cofree values - the positions cata folds.
 */
 static
-bool tests_project_derefs_children()
+bool
+tests_project_derefs_children()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
     return std::is_same<
         decltype(::djinterp::recursive_traits< cf_t >::project(
-            std::declval< const cf_t& >())),
+                     std::declval< const cf_t& >())),
         ::djinterp::DEnvLayer< int, opt, cf_t > >::value;
 }
 
@@ -264,11 +282,13 @@ tests_project_leaf
     every fold).
 */
 static
-bool tests_project_leaf()
+bool
+tests_project_leaf()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t leaf = cf_t::make(5, cf_t::layer_type());
+    const cf_t leaf = cf_t::make(5,
+                                 cf_t::layer_type());
 
     const ::djinterp::DEnvLayer< int, opt, cf_t > peeled =
         ::djinterp::recursive_traits< cf_t >::project(leaf);
@@ -288,12 +308,16 @@ tests_annotated_cata_sum
   - annotated_cata folds the whole tree: summing the heads of [3,2,1] gives 6.
 */
 static
-bool tests_annotated_cata_sum()
+bool
+tests_annotated_cata_sum()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
-    return (::djinterp::annotated_cata<int>(DSumAlg(), chain) == 6);
+    return (::djinterp::annotated_cata<int>(DSumAlg(),
+                                            chain) == 6);
 }
 
 /*
@@ -304,12 +328,16 @@ tests_annotated_cata_children_pre_folded
     children arrived unfolded this could not typecheck, let alone count.
 */
 static
-bool tests_annotated_cata_children_pre_folded()
+bool
+tests_annotated_cata_children_pre_folded()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(5, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(5,
+                                         DIdHead(),
+                                         DDescend());
 
-    return (::djinterp::annotated_cata<std::size_t>(DLenAlg(), chain) ==
+    return (::djinterp::annotated_cata<std::size_t>(DLenAlg(),
+                                                    chain) ==
             static_cast<std::size_t>(5));
 }
 
@@ -319,13 +347,16 @@ tests_annotated_cata_leaf
   - a leaf folds to its own annotation (the empty layer contributes nothing).
 */
 static
-bool tests_annotated_cata_leaf()
+bool
+tests_annotated_cata_leaf()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t leaf = cf_t::make(5, cf_t::layer_type());
+    const cf_t leaf = cf_t::make(5,
+                                 cf_t::layer_type());
 
-    return (::djinterp::annotated_cata<int>(DSumAlg(), leaf) == 5);
+    return (::djinterp::annotated_cata<int>(DSumAlg(),
+                                            leaf) == 5);
 }
 
 /*
@@ -335,12 +366,16 @@ tests_annotated_cata_result_type_change
     cofree<opt,int> with DJoinAlg yields the std::string "3,2,1".
 */
 static
-bool tests_annotated_cata_result_type_change()
+bool
+tests_annotated_cata_result_type_change()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
-    return (::djinterp::annotated_cata<std::string>(DJoinAlg(), chain) ==
+    return (::djinterp::annotated_cata<std::string>(DJoinAlg(),
+                                                    chain) ==
             "3,2,1");
 }
 
@@ -352,15 +387,20 @@ tests_annotated_cata_many_algebras
     the structural recursion written once.
 */
 static
-bool tests_annotated_cata_many_algebras()
+bool
+tests_annotated_cata_many_algebras()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
-    const int         total = ::djinterp::annotated_cata<int>(DSumAlg(), chain);
-    const std::size_t count =
-        ::djinterp::annotated_cata<std::size_t>(DLenAlg(), chain);
-    const int         top   = ::djinterp::annotated_cata<int>(DMaxAlg(), chain);
+    const int         total = ::djinterp::annotated_cata<int>(DSumAlg(),
+                                                              chain);
+    const std::size_t count = ::djinterp::annotated_cata<std::size_t>(DLenAlg(),
+                                                                      chain);
+    const int         top   = ::djinterp::annotated_cata<int>(DMaxAlg(),
+                                                              chain);
 
     return ( (total == 6)                            &&
              (count == static_cast<std::size_t>(3))  &&
@@ -374,24 +414,25 @@ tests_annotated_cata_matches_raw_cata
     agrees with folding the same tree through cata with an DEnvLayer algebra.
 */
 static
-bool tests_annotated_cata_matches_raw_cata()
+bool
+tests_annotated_cata_matches_raw_cata()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t chain =
-        ::djinterp::unfold_cofree< opt >(4, DIdHead(), DDescend());
+    const cf_t chain = ::djinterp::unfold_cofree< opt >(4,
+                                                        DIdHead(),
+                                                        DDescend());
 
-    const int via_annotated =
-        ::djinterp::annotated_cata<int>(DSumAlg(), chain);
+    const int via_annotated = ::djinterp::annotated_cata<int>(DSumAlg(),
+                                                              chain);
 
-    const int via_raw =
-        ::djinterp::cata<int>(
-            [](const ::djinterp::DEnvLayer< int, opt, int >& _env) -> int
-            {
-                return _env.m_ann +
-                       (_env.m_layer.m_has ? _env.m_layer.m_val : 0);
-            },
-            chain);
+    const int via_raw = ::djinterp::cata<int>(
+        [](const ::djinterp::DEnvLayer< int, opt, int >& _env) -> int
+        {
+            return _env.m_ann +
+                   (_env.m_layer.m_has ? _env.m_layer.m_val : 0);
+        },
+        chain);
 
     return (via_annotated == via_raw);
 }
@@ -402,12 +443,13 @@ tests_annotated_cata_result_type
   - the result type of annotated_cata is the explicitly supplied Result.
 */
 static
-bool tests_annotated_cata_result_type()
+bool
+tests_annotated_cata_result_type()
 {
     return std::is_same<
         decltype(::djinterp::annotated_cata<std::string>(
-            std::declval< DJoinAlg >(),
-            std::declval< const ::djinterp::DCofree< opt, int >& >())),
+                     std::declval< DJoinAlg >(),
+                     std::declval< const ::djinterp::DCofree< opt, int >& >())),
         std::string >::value;
 }
 
@@ -419,7 +461,8 @@ tests_is_recursive_v_cofree
   - the _v shorthand agrees with the trait for cofree.  (C++14+.)
 */
 static
-bool tests_is_recursive_v_cofree()
+bool
+tests_is_recursive_v_cofree()
 {
     return ::djinterp::is_recursive_v< ::djinterp::DCofree< opt, int > >;
 }
@@ -434,13 +477,15 @@ tests_recursive_concept_cofree
   - cofree satisfies the Recursive concept and a scalar does not.  (C++20.)
 */
 static
-bool tests_recursive_concept_cofree()
+bool
+tests_recursive_concept_cofree()
 {
     const bool cof_recursive =
         ::djinterp::Recursive< ::djinterp::DCofree< opt, int > >;
     const bool int_recursive = ::djinterp::Recursive< int >;
 
-    return (cof_recursive && (!int_recursive));
+    return ( (cof_recursive) &&
+             (!int_recursive) );
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -449,7 +494,8 @@ bool tests_recursive_concept_cofree()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec cofree_recursion_block()
+dt::DBlockSpec
+cofree_recursion_block()
 {
     dt::DBlockSpec block;
 

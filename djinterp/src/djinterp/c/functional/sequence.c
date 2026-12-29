@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/functional/sequence.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/sequence.h"  // corresponding header
 // std
@@ -319,7 +319,7 @@ d_reverse(
 )
 {
     // an unusable request reverses nothing
-    if ( (_element_size == 0)             ||
+    if ( (_element_size == 0) ||
          ( (!_elements) &&
            (_count > 0) ) )
     {

@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/structural_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -135,12 +135,9 @@ NS_INTERNAL
         Result,
         void_t<decltype(
             static_cast<bool>(
-                std::declval<const Type&>().find(
-                    std::declval<const Input&>(),
-                    std::declval<std::size_t&>(),
-                    std::declval<Result&>()
-                )
-            )
+                std::declval<const Type&>().find(std::declval<const Input&>(),
+                                                 std::declval<std::size_t&>(),
+                                                 std::declval<Result&>()))
         )>
     > : std::true_type
     {};
@@ -384,7 +381,7 @@ NS_INTERNAL
         State,
         void_t<
             decltype(static_cast<bool>(
-                std::declval<Step&>()(std::declval<State>()))),
+                         std::declval<Step&>()(std::declval<State>()))),
             decltype(*std::declval<Step&>()(std::declval<State>()))
         >
     > : std::true_type

@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -98,7 +98,8 @@ struct DSgString
 };
 
 inline
-bool operator==(
+bool
+operator==(
     const DSgString& _a,
     const DSgString& _b
 )
@@ -115,7 +116,8 @@ struct DSgSum
 };
 
 constexpr
-bool operator==(
+bool
+operator==(
     const DSgSum& _a,
     const DSgSum& _b
 )
@@ -132,7 +134,8 @@ struct DSgMax
 };
 
 constexpr
-bool operator==(
+bool
+operator==(
     const DSgMax& _a,
     const DSgMax& _b
 )
@@ -149,7 +152,8 @@ struct DSgFirst
 };
 
 constexpr
-bool operator==(
+bool
+operator==(
     const DSgFirst& _a,
     const DSgFirst& _b
 )
@@ -176,7 +180,8 @@ struct DZ5
 };
 
 constexpr
-bool operator==(
+bool
+operator==(
     const z3& _a,
     const z3& _b
 )
@@ -185,7 +190,8 @@ bool operator==(
 }
 
 constexpr
-bool operator==(
+bool
+operator==(
     const DZ5& _a,
     const DZ5& _b
 )
@@ -226,25 +232,32 @@ struct DSgNoMarker
 // the Semigroup protocol so it works for any instance.
 template<typename _Semigroup>
 inline
-_Semigroup thrice(
+_Semigroup
+thrice(
     const _Semigroup& _x
 )
 {
-    return mappend(_x, mappend(_x, _x));
+    return mappend(_x,
+                   mappend(_x,
+                           _x));
 }
 
 // can_mappend
 //   trait: detects whether mappend(A, B) is well-formed - used to confirm the
 // operation requires both operands to be the SAME semigroup type.
-template<typename _A, typename _B, typename = void>
+template<typename _A,
+         typename _B,
+         typename = void>
 struct can_mappend : std::false_type
 {
 };
 
-template<typename _A, typename _B>
+template<typename _A,
+         typename _B>
 struct can_mappend<
     _A, _B,
-    decltype((void)mappend(std::declval<_A>(), std::declval<_B>()))>
+    decltype((void)mappend(std::declval<_A>(),
+                           std::declval<_B>()))>
     : std::true_type
 {
 };
@@ -255,32 +268,67 @@ struct can_mappend<
 // 1.  PROTOCOL + DETECTION
 //==============================================================================
 
-bool tests_is_semigroup_positive();
-bool tests_is_semigroup_negative();
-bool tests_is_semigroup_cvref();
-bool tests_is_semigroup_family_sfinae();
-bool tests_is_semigroup_requires_marker();
-bool tests_semigroup_traits_members();
-bool tests_semigroup_concept();
+bool
+tests_is_semigroup_positive();
+
+bool
+tests_is_semigroup_negative();
+
+bool
+tests_is_semigroup_cvref();
+
+bool
+tests_is_semigroup_family_sfinae();
+
+bool
+tests_is_semigroup_requires_marker();
+
+bool
+tests_semigroup_traits_members();
+
+bool
+tests_semigroup_concept();
 
 
 //==============================================================================
 // 2.  MAPPEND
 //==============================================================================
 
-bool tests_mappend_dispatch();
-bool tests_mappend_associativity();
-bool tests_mappend_order_preserved();
-bool tests_mappend_idempotent_max();
-bool tests_mappend_constexpr();
-bool tests_mappend_family_modular();
-bool tests_mappend_generic_thrice();
-bool tests_mappend_cvref_args();
-bool tests_mappend_return_type();
-bool tests_mappend_requires_same_type();
-bool tests_mappend_runtime_domain();
+bool
+tests_mappend_dispatch();
 
-bool test_parity_c_kernel();
+bool
+tests_mappend_associativity();
+
+bool
+tests_mappend_order_preserved();
+
+bool
+tests_mappend_idempotent_max();
+
+bool
+tests_mappend_constexpr();
+
+bool
+tests_mappend_family_modular();
+
+bool
+tests_mappend_generic_thrice();
+
+bool
+tests_mappend_cvref_args();
+
+bool
+tests_mappend_return_type();
+
+bool
+tests_mappend_requires_same_type();
+
+bool
+tests_mappend_runtime_domain();
+
+bool
+test_parity_c_kernel();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -457,9 +505,8 @@ struct semigroup_traits<testing::DSgFirst, void>
 {
     using is_specialized = std::true_type;
 
-    static
-    constexpr testing::DSgFirst
-    combine(
+    static constexpr
+    testing::DSgFirst combine(
         const testing::DSgFirst& _a,
         const testing::DSgFirst& /*_b*/
     )
@@ -494,8 +541,7 @@ template<>
 struct semigroup_traits<testing::DSgNoMarker, void>
 {
     static
-    testing::DSgNoMarker
-    combine(
+    testing::DSgNoMarker combine(
         const testing::DSgNoMarker& _a,
         const testing::DSgNoMarker& /*_b*/
     )

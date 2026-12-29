@@ -28,7 +28,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/cofree/cofree_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -38,7 +38,8 @@
 //   bare include resolves through the INCLUDES the CMakeLists adds.
 #include "cofree_tests.hpp"  // the suite's declarations
 
-int main()
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

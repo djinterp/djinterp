@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/cpp/functional/cofree.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -137,7 +137,7 @@ NS_DJINTERP
 // default-constructible; the self-reference is carried by shared_ptr, so the
 // tree lives on the heap.
 template<template<typename> class F,
-         typename A>
+         typename                 A>
 class DCofree
 {
 public:
@@ -149,8 +149,8 @@ public:
     // duplicate yields cofree<F, cofree<F, A>>, whose head member is itself a
     // cofree and must be default-constructible from outside its own class.
     DCofree()
-        : m_head()
-        , m_layer()
+        : m_head(),
+          m_layer()
     {}
 
     // make
@@ -202,8 +202,8 @@ private:
 // - 1. forward declarations ------------------------------------------------
 
 template<template<typename> class F,
-         typename A,
-         typename Function>
+         typename                 A,
+         typename                 Function>
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<Function&>()(
                             std::declval<const A&>()))>::type>
@@ -213,8 +213,8 @@ cofree_map(
 );
 
 template<template<typename> class F,
-         typename A,
-         typename Function>
+         typename                 A,
+         typename                 Function>
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<Function&>()(
                             std::declval<const DCofree<F, A>&>()))>::type>
@@ -224,9 +224,9 @@ cofree_extend(
 );
 
 template<template<typename> class F,
-         typename Seed,
-         typename HeadFn,
-         typename LayerFn>
+         typename                 Seed,
+         typename                 HeadFn,
+         typename                 LayerFn>
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<HeadFn&>()(
                             std::declval<const Seed&>()))>::type>
@@ -243,9 +243,9 @@ NS_INTERNAL
     // DCofreeMapStep
     //   helper: per-child step of cofree_map - recurse and re-wrap.
     template<template<typename> class F,
-             typename A,
-             typename B,
-             typename Function>
+             typename                 A,
+             typename                 B,
+             typename                 Function>
     struct DCofreeMapStep
     {
         Function m_function;
@@ -255,7 +255,8 @@ NS_INTERNAL
         ) const
         {
             return std::make_shared<DCofree<F, B> >(
-                ::djinterp::cofree_map(*_child, m_function));
+                       ::djinterp::cofree_map(*_child,
+                                              m_function));
         }
     };
 
@@ -263,9 +264,9 @@ NS_INTERNAL
     //   helper: per-child step of cofree_extend - recurse with the whole-node
     // function.
     template<template<typename> class F,
-             typename A,
-             typename B,
-             typename Function>
+             typename                 A,
+             typename                 B,
+             typename                 Function>
     struct DCofreeExtendStep
     {
         Function m_function;
@@ -275,7 +276,8 @@ NS_INTERNAL
         ) const
         {
             return std::make_shared<DCofree<F, B> >(
-                ::djinterp::cofree_extend(*_child, m_function));
+                       ::djinterp::cofree_extend(*_child,
+                                                 m_function));
         }
     };
 
@@ -283,10 +285,10 @@ NS_INTERNAL
     //   helper: per-seed step of unfold_cofree - grow a child node from a
     // seed. Holds both builder functions.
     template<template<typename> class F,
-             typename Seed,
-             typename A,
-             typename HeadFn,
-             typename LayerFn>
+             typename                 Seed,
+             typename                 A,
+             typename                 HeadFn,
+             typename                 LayerFn>
     struct DCofreeUnfoldStep
     {
         HeadFn   m_head_fn;
@@ -297,7 +299,9 @@ NS_INTERNAL
         ) const
         {
             return std::make_shared<DCofree<F, A> >(
-                ::djinterp::unfold_cofree<F>(_seed, m_head_fn, m_layer_fn));
+                       ::djinterp::unfold_cofree<F>(_seed,
+                                                    m_head_fn,
+                                                    m_layer_fn));
         }
     };
 
@@ -309,15 +313,14 @@ NS_END  // internal
 //   function: functorial map - (A -> B) applied to the head of every node,
 // the F-layers preserved. cofree<F, B> from cofree<F, A>.
 template<template<typename> class F,
-         typename A,
-         typename Function>
+         typename                 A,
+         typename                 Function>
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<Function&>()(
                             std::declval<const A&>()))>::type>
-cofree_map
-(
+cofree_map(
     const DCofree<F, A>& _node,
-    Function              _function
+    Function             _function
 )
 {
     using mapped_t = typename std::decay<decltype(
@@ -335,25 +338,24 @@ cofree_map
 // node's whole sub-tree (f : cofree<F, A> -> B). cofree<F, B> from
 // cofree<F, A>. The head becomes f(node); each child is extended in turn.
 template<template<typename> class F,
-         typename A,
-         typename Function>
+         typename                 A,
+         typename                 Function>
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<Function&>()(
                             std::declval<const DCofree<F, A>&>()))>::type>
-cofree_extend
-(
+cofree_extend(
     const DCofree<F, A>& _node,
-    Function              _function
+    Function             _function
 )
 {
     using mapped_t = typename std::decay<decltype(
         std::declval<Function&>()(std::declval<const DCofree<F, A>&>()))>::type;
 
     return DCofree<F, mapped_t>::make(
-        _function(_node),
-        ::djinterp::functor_map(
-            _node.unwrap(),
-            internal::DCofreeExtendStep<F, A, mapped_t, Function>{
+               _function(_node),
+               ::djinterp::functor_map(
+                   _node.unwrap(),
+                   internal::DCofreeExtendStep<F, A, mapped_t, Function>{
                 _function}));
 }
 
@@ -363,17 +365,16 @@ cofree_extend
 // children. The dual of fold_free. Terminates iff _layer_fn eventually yields
 // an empty F-layer (e.g. nothing, for F = maybe).
 template<template<typename> class F,
-         typename Seed,
-         typename HeadFn,
-         typename LayerFn>
+         typename                 Seed,
+         typename                 HeadFn,
+         typename                 LayerFn>
 D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<HeadFn&>()(
                             std::declval<const Seed&>()))>::type>
-unfold_cofree
-(
+unfold_cofree(
     const Seed& _seed,
-    HeadFn       _head_fn,
-    LayerFn      _layer_fn
+    HeadFn      _head_fn,
+    LayerFn     _layer_fn
 )
 {
     using head_t = typename std::decay<decltype(
@@ -399,7 +400,7 @@ unfold_cofree
 
 // functor_traits<cofree<F, A>>
 template<template<typename> class F,
-         typename A>
+         typename                 A>
 struct functor_traits<DCofree<F, A>, void>
 {
     using is_specialized = std::true_type;
@@ -414,15 +415,17 @@ struct functor_traits<DCofree<F, A>, void>
     auto map(
         Cofree&& _node,
         Function _function
-    ) -> decltype(::djinterp::cofree_map(_node, _function))
+    ) -> decltype(::djinterp::cofree_map(_node,
+                                         _function))
     {
-        return ::djinterp::cofree_map(_node, _function);
+        return ::djinterp::cofree_map(_node,
+                                      _function);
     }
 };
 
 // comonad_traits<cofree<F, A>>
 template<template<typename> class F,
-         typename A>
+         typename                 A>
 struct comonad_traits<DCofree<F, A>, void>
 {
     using is_specialized = std::true_type;
@@ -442,9 +445,11 @@ struct comonad_traits<DCofree<F, A>, void>
     auto extend(
         Cofree&& _node,
         Function _function
-    ) -> decltype(::djinterp::cofree_extend(_node, _function))
+    ) -> decltype(::djinterp::cofree_extend(_node,
+                                            _function))
     {
-        return ::djinterp::cofree_extend(_node, _function);
+        return ::djinterp::cofree_extend(_node,
+                                         _function);
     }
 };
 
@@ -502,7 +507,8 @@ struct functor_traits<DEnvLayer<B, F, X>, void>
 
         return DEnvLayer<B, F, to_type>{
             _env.m_ann,
-            ::djinterp::functor_map(_env.m_layer, _function) };
+            ::djinterp::functor_map(_env.m_layer,
+                                    _function) };
     }
 };
 
@@ -575,7 +581,8 @@ annotated_cata(
         [_algebra](const DEnvLayer<B, F, Result>& _env) -> Result
         {
             // _env.m_layer is F<Result> - the children already folded to R
-            return _algebra(_env.m_ann, _env.m_layer);
+            return _algebra(_env.m_ann,
+                            _env.m_layer);
         },
         _value);
 }

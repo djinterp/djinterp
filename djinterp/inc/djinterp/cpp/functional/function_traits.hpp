@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/functional/function_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -164,7 +164,7 @@ struct function_traits<Return(Args...)>
     struct arg
     {
         static_assert(N < sizeof...(Args),
-            "function_traits::arg: index out of range");
+                      "function_traits::arg: index out of range");
 
         using type = typename std::tuple_element<
             N, std::tuple<Args...>>::type;
@@ -320,7 +320,7 @@ NS_INTERNAL
         template<typename F>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename function_traits<F>::return_type{},
@@ -383,7 +383,7 @@ NS_INTERNAL
         template<typename F>
         static
         auto m_test(
-            int
+            int _n
         ) -> decltype( std::declval<const F&>()(std::declval<Args>()...));
 
         template<typename>
@@ -444,15 +444,15 @@ struct is_invocable_r_with
 
 // is_invocable_with_v
 //   constant: shorthand for is_invocable_with<Fn, Args...>::value.
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 static constexpr bool is_invocable_with_v =
     is_invocable_with<Fn, Args...>::value;
 
 // is_invocable_r_with_v
 //   constant: shorthand for is_invocable_r_with<Return, Fn, Args...>.
-template<typename Return,
-         typename Fn,
+template<typename    Return,
+         typename    Fn,
          typename... Args>
 static constexpr bool is_invocable_r_with_v =
     is_invocable_r_with<Return, Fn, Args...>::value;

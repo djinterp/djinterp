@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_resolvers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -27,7 +27,8 @@ NS_TESTING
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // the empty resolver misses on every key (the identity source)
-bool test_empty_resolver()
+bool
+test_empty_resolver()
 {
     ::djinterp::DEmptyResolver<char> _e;
 
@@ -38,18 +39,22 @@ bool test_empty_resolver()
 }
 
 // DMapResolver hits a bound key with its value
-bool test_map_hit()
+bool
+test_map_hit()
 {
     ::djinterp::DMapResolver<char> _m{ {"a", "1"}, {"b", "2"} };
 
-    D_INTERP_CHECK(_m(sv("a")).found() && _m(sv("a")).value() == "1");
-    D_INTERP_CHECK(_m(sv("b")).found() && _m(sv("b")).value() == "2");
+    D_INTERP_CHECK( (_m(sv("a")).found()) &&
+                    (_m(sv("a")).value() == "1") );
+    D_INTERP_CHECK( (_m(sv("b")).found()) &&
+                    (_m(sv("b")).value() == "2") );
 
     return true;
 }
 
 // an unbound key is a MISS (not an empty hit)
-bool test_map_miss()
+bool
+test_map_miss()
 {
     ::djinterp::DMapResolver<char> _m{ {"a", "1"} };
 
@@ -59,7 +64,8 @@ bool test_map_miss()
 }
 
 // on duplicate keys, the first binding wins (linear scan order)
-bool test_map_first_wins()
+bool
+test_map_first_wins()
 {
     ::djinterp::DMapResolver<char> _m{ {"a", "1"}, {"a", "2"} };
 
@@ -69,7 +75,8 @@ bool test_map_first_wins()
 }
 
 // an empty binding list misses on everything
-bool test_map_empty()
+bool
+test_map_empty()
 {
     ::djinterp::DMapResolver<char> _m({});
 
@@ -79,18 +86,21 @@ bool test_map_empty()
 }
 
 // the bindings() factory builds an equivalent DMapResolver
-bool test_bindings_factory()
+bool
+test_bindings_factory()
 {
     const auto _m = ::djinterp::bindings<char>({ {"k", "v"} });
 
-    D_INTERP_CHECK(_m(sv("k")).found() && _m(sv("k")).value() == "v");
+    D_INTERP_CHECK( (_m(sv("k")).found()) &&
+                    (_m(sv("k")).value() == "v") );
     D_INTERP_CHECK(!_m(sv("nope")).found());
 
     return true;
 }
 
 // DLookupResolver ALWAYS hits (a missing key still resolves), via its callable
-bool test_lookup_always_hit()
+bool
+test_lookup_always_hit()
 {
     ::djinterp::DLookupResolver<char, DWrapFn> _lr{ DWrapFn{} };
 
@@ -104,36 +114,40 @@ bool test_lookup_always_hit()
 }
 
 // the lookup() factory builds an equivalent DLookupResolver
-bool test_lookup_factory()
+bool
+test_lookup_factory()
 {
     const auto _lr = ::djinterp::lookup<char>(DWrapFn{});
 
-    D_INTERP_CHECK(_lr(sv("y")).found() && _lr(sv("y")).value() == "[y]");
+    D_INTERP_CHECK( (_lr(sv("y")).found()) &&
+                    (_lr(sv("y")).value() == "[y]") );
 
     return true;
 }
 
 // the resolvers advertise their value types (view for map/empty, owning
 // string for lookup)
-bool test_resolver_value_types()
+bool
+test_resolver_value_types()
 {
     static_assert(std::is_same<::djinterp::DMapResolver<char>::value_type,
                                sv>::value,
-        "map_resolver yields views");
+                  "map_resolver yields views");
     static_assert(
         std::is_same<::djinterp::DLookupResolver<char, DWrapFn>::value_type,
                      std::string>::value,
         "lookup_resolver owns a string value");
     static_assert(std::is_same<::djinterp::DEmptyResolver<char>::view_type,
                                sv>::value,
-        "empty_resolver view_type is the view");
+                  "empty_resolver view_type is the view");
 
     return true;
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec resolvers_block()
+dt::DBlockSpec
+resolvers_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

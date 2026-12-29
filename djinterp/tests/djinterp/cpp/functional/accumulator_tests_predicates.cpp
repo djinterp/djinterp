@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_predicates.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -24,7 +24,8 @@ test_predicates_all_match
   - all-satisfying input yields true
   - one violation flips the result to false
 */
-bool test_predicates_all_match()
+bool
+test_predicates_all_match()
 {
     std::vector<int> evens;
     evens.push_back(2);
@@ -50,7 +51,8 @@ test_predicates_any_match
   - at least one match yields true
   - zero matches yields false
 */
-bool test_predicates_any_match()
+bool
+test_predicates_any_match()
 {
     std::vector<int> has_even;
     has_even.push_back(1);
@@ -76,7 +78,8 @@ test_predicates_none_match
   - zero matches yields true
   - one match flips the result to false
 */
-bool test_predicates_none_match()
+bool
+test_predicates_none_match()
 {
     std::vector<int> all_odd;
     all_odd.push_back(1);
@@ -103,7 +106,8 @@ test_predicates_empty_edges
   - any_match over no elements is false
   - none_match over no elements is true (vacuously)
 */
-bool test_predicates_empty_edges()
+bool
+test_predicates_empty_edges()
 {
     std::vector<int> empty_vec;
 
@@ -120,12 +124,13 @@ run_predicates_tests
   Tests the following:
   - all all_match/any_match/none_match tests pass
 */
-bool run_predicates_tests()
+bool
+run_predicates_tests()
 {
-    return ( test_predicates_all_match()   &&
-             test_predicates_any_match()   &&
-             test_predicates_none_match()  &&
-             test_predicates_empty_edges() );
+    return ( (test_predicates_all_match())   &&
+             (test_predicates_any_match())   &&
+             (test_predicates_none_match())  &&
+             (test_predicates_empty_edges()) );
 }
 
 NS_END  // testing

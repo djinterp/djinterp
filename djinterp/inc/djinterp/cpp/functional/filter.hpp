@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/functional/filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -137,6 +137,7 @@ using DFilterOpFn = std::function<
 //==============================================================================
 
 NS_INTERNAL
+
     // make_take_first_op
     //   helper: keeps the first _n elements.
     template<typename Type>
@@ -418,7 +419,8 @@ NS_INTERNAL
 
                 for (auto j : seen)
                 {
-                    if (_eq(_input[i], _input[j]))
+                    if (_eq(_input[i],
+                            _input[j]))
                     {
                         is_dup = true;
                         break;
@@ -505,7 +507,7 @@ public:
         std::string         _msg = ""
     )
         : m_status(_status),
-        m_error_message(std::move(_msg))
+          m_error_message(std::move(_msg))
     {}
 
     D_NODISCARD
@@ -584,19 +586,19 @@ public:
     DFilterChain() = default;
 
     DFilterChain(
-        const DFilterChain&
+        const DFilterChain& _other
     ) = default;
 
     DFilterChain& operator=(
-        const DFilterChain&
+        const DFilterChain& _other
     ) = default;
 
     DFilterChain(
-        DFilterChain&&
+        DFilterChain&& _other
     ) = default;
 
     DFilterChain& operator=(
-        DFilterChain&&
+        DFilterChain&& _other
     ) = default;
 
     // add
@@ -667,7 +669,7 @@ public:
         }
 
         return DFilterResult<Type>(std::move(result_elements),
-                                    std::move(current_indices));
+                                   std::move(current_indices));
     }
 
     // length
@@ -707,7 +709,8 @@ filter_union(
     const std::vector<Type>&               _input
 )
 {
-    std::vector<bool> included(_input.size(), false);
+    std::vector<bool> included(_input.size(),
+                               false);
 
     for (const auto& chain : _chains)
     {
@@ -732,7 +735,7 @@ filter_union(
     }
 
     return DFilterResult<Type>(std::move(elements),
-                                std::move(indices));
+                               std::move(indices));
 }
 
 // filter_intersection
@@ -746,7 +749,8 @@ filter_intersection(
     const std::vector<Type>&               _input
 )
 {
-    std::vector<std::size_t> hit_count(_input.size(), 0);
+    std::vector<std::size_t> hit_count(_input.size(),
+                                       0);
 
     for (const auto& chain : _chains)
     {
@@ -772,7 +776,7 @@ filter_intersection(
     }
 
     return DFilterResult<Type>(std::move(elements),
-                                std::move(indices));
+                               std::move(indices));
 }
 
 // filter_difference
@@ -790,7 +794,8 @@ filter_difference(
     auto included = _include.apply(_input);
     auto excluded = _exclude.apply(_input);
 
-    std::vector<bool> excluded_set(_input.size(), false);
+    std::vector<bool> excluded_set(_input.size(),
+                                   false);
 
     for (auto idx : excluded.indices())
     {
@@ -810,7 +815,7 @@ filter_difference(
     }
 
     return DFilterResult<Type>(std::move(elements),
-                                std::move(indices));
+                               std::move(indices));
 }
 
 
@@ -833,8 +838,8 @@ public:
         const std::vector<Type>&  _input,
         const DFilterChain<Type>& _chain
     )
-        : m_input(&_input)
-        , m_pos(0)
+        : m_input(&_input),
+          m_pos(0)
     {
         auto result = _chain.apply(_input);
 
@@ -971,7 +976,8 @@ public:
         std::size_t _end
     )
     {
-        m_chain.add(internal::make_range_op<Type>(_start, _end));
+        m_chain.add(internal::make_range_op<Type>(_start,
+                                                  _end));
 
         return *this;
     }
@@ -983,8 +989,9 @@ public:
         std::size_t _step
     )
     {
-        m_chain.add(
-            internal::make_slice_op<Type>(_start, _end, _step));
+        m_chain.add(internal::make_slice_op<Type>(_start,
+                                                  _end,
+                                                  _step));
 
         return *this;
     }
@@ -999,8 +1006,7 @@ public:
     )
     {
         m_chain.add(internal::make_where_op<Type>(
-            std::function<bool(const Type&)>(
-                std::move(_pred))));
+                        std::function<bool(const Type&)>(std::move(_pred))));
 
         return *this;
     }
@@ -1015,8 +1021,7 @@ public:
     )
     {
         m_chain.add(internal::make_where_not_op<Type>(
-            std::function<bool(const Type&)>(
-                std::move(_pred))));
+                        std::function<bool(const Type&)>(std::move(_pred))));
 
         return *this;
     }
@@ -1026,8 +1031,8 @@ public:
         std::size_t _index
     )
     {
-        m_chain.add(internal::make_indices_op<Type>(
-            std::vector<std::size_t>{_index}));
+        m_chain.add(
+            internal::make_indices_op<Type>(std::vector<std::size_t>{_index}));
 
         return *this;
     }
@@ -1037,8 +1042,7 @@ public:
         std::vector<std::size_t> _indices
     )
     {
-        m_chain.add(internal::make_indices_op<Type>(
-            std::move(_indices)));
+        m_chain.add(internal::make_indices_op<Type>(std::move(_indices)));
 
         return *this;
     }
@@ -1053,8 +1057,7 @@ public:
     )
     {
         m_chain.add(internal::make_distinct_op<Type>(
-            std::function<bool(const Type&, const Type&)>(
-                std::move(_eq))));
+            std::function<bool(const Type&, const Type&)>(std::move(_eq))));
 
         return *this;
     }
@@ -1062,11 +1065,10 @@ public:
     // distinct (default operator==)
     DFilterBuilder& distinct()
     {
-        return distinct(
-            [](const Type& _a, const Type& _b)
-            {
-                return _a == _b;
-            });
+        return distinct([](const Type& _a, const Type& _b)
+                        {
+                            return _a == _b;
+                        });
     }
 
     // reverse
@@ -1100,7 +1102,7 @@ public:
     ) const
     {
         std::vector<Type> vec(std::begin(_input),
-                               std::end(_input));
+                              std::end(_input));
 
         return m_chain.apply(vec);
     }
@@ -1130,7 +1132,8 @@ public:
         const std::vector<Type>& _input
     ) const
     {
-        return DFilterIterator<Type>(_input, m_chain);
+        return DFilterIterator<Type>(_input,
+                                     m_chain);
     }
 
     // any_match
@@ -1220,7 +1223,9 @@ NS_INTERNAL
             const Prev& _prev,
             const Pred& _pred
         )
-            : m_prev(_prev), m_pred(_pred) {}
+            : m_prev(_prev),
+              m_pred(_pred)
+        {}
 
         std::vector<std::size_t> operator()(
             const std::vector<Type>& _in
@@ -1231,7 +1236,10 @@ NS_INTERNAL
 
             for (std::size_t idx : prev)
             {
-                if (m_pred(_in[idx])) { result.push_back(idx); }
+                if (m_pred(_in[idx]))
+                {
+                    result.push_back(idx);
+                }
             }
 
             return result;
@@ -1252,7 +1260,9 @@ NS_INTERNAL
             const Prev& _prev,
             std::size_t _n
         )
-            : m_prev(_prev), m_n(_n) {}
+            : m_prev(_prev),
+              m_n(_n)
+        {}
 
         std::vector<std::size_t> operator()(
             const std::vector<Type>& _in
@@ -1260,7 +1270,10 @@ NS_INTERNAL
         {
             std::vector<std::size_t> prev = m_prev(_in);
 
-            if (m_n < prev.size()) { prev.resize(m_n); }
+            if (m_n < prev.size())
+            {
+                prev.resize(m_n);
+            }
 
             return prev;
         }
@@ -1280,7 +1293,9 @@ NS_INTERNAL
             const Prev& _prev,
             std::size_t _n
         )
-            : m_prev(_prev), m_n(_n) {}
+            : m_prev(_prev),
+              m_n(_n)
+        {}
 
         std::vector<std::size_t> operator()(
             const std::vector<Type>& _in
@@ -1288,9 +1303,13 @@ NS_INTERNAL
         {
             std::vector<std::size_t> prev = m_prev(_in);
 
-            if (m_n >= prev.size()) { return std::vector<std::size_t>(); }
+            if (m_n >= prev.size())
+            {
+                return std::vector<std::size_t>();
+            }
 
-            return std::vector<std::size_t>(prev.begin() +
+            return std::vector<std::size_t>(
+                prev.begin() +
                 static_cast<std::vector<std::size_t>::difference_type>(m_n),
                 prev.end());
         }
@@ -1325,7 +1344,7 @@ public:
     DTypedFilter<Type, internal::DTypedIdentity<Type> > create()
     {
         return DTypedFilter<Type, internal::DTypedIdentity<Type> >(
-            internal::DTypedIdentity<Type>());
+                   internal::DTypedIdentity<Type>());
     }
 
     // where
@@ -1339,7 +1358,8 @@ public:
     {
         typedef internal::DTypedWhere<Type, Chain, Pred> new_chain;
 
-        return DTypedFilter<Type, new_chain>(new_chain(m_chain, _pred));
+        return DTypedFilter<Type, new_chain>(new_chain(m_chain,
+                                                       _pred));
     }
 
     // take_first
@@ -1350,7 +1370,8 @@ public:
     {
         typedef internal::DTypedTake<Type, Chain> new_chain;
 
-        return DTypedFilter<Type, new_chain>(new_chain(m_chain, _n));
+        return DTypedFilter<Type, new_chain>(new_chain(m_chain,
+                                                       _n));
     }
 
     // skip_first
@@ -1361,7 +1382,8 @@ public:
     {
         typedef internal::DTypedSkip<Type, Chain> new_chain;
 
-        return DTypedFilter<Type, new_chain>(new_chain(m_chain, _n));
+        return DTypedFilter<Type, new_chain>(new_chain(m_chain,
+                                                       _n));
     }
 
     // apply: run the chain, returning a DFilterResult.
@@ -1381,7 +1403,7 @@ public:
         }
 
         return DFilterResult<Type>(std::move(elements),
-                                    std::move(indices));
+                                   std::move(indices));
     }
 
     // to_chain
@@ -1396,12 +1418,11 @@ public:
         Chain chain = m_chain;
         DFilterChain<Type> result;
 
-        result.add(DFilterOpFn<Type>(
-            [chain](const std::vector<Type>& _in)
-                -> std::vector<std::size_t>
-            {
-                return chain(_in);
-            }));
+        result.add(DFilterOpFn<Type>([chain](const std::vector<Type>& _in)
+                                         -> std::vector<std::size_t>
+                                     {
+                                         return chain(_in);
+                                     }));
 
         return result;
     }
@@ -1412,7 +1433,8 @@ public:
         return m_chain;
     }
 
-    template<typename T, typename C>
+    template<typename T,
+             typename C>
     friend class DTypedFilter;
 
 private:
@@ -1485,17 +1507,15 @@ NS_INTERNAL
     // push_back_expression
     //   trait: expression alias for push_back() detection.
     template<typename Type>
-    using push_back_expression =
-        decltype(std::declval<Type&>().push_back(
-                     std::declval<typename Type::value_type>()));
+    using push_back_expression = decltype(std::declval<Type&>().push_back(
+        std::declval<typename Type::value_type>()));
 
     // insert_expression
     //   trait: expression alias for insert(iterator, value) detection.
     template<typename Type>
-    using insert_expression =
-        decltype(std::declval<Type&>().insert(
-                     std::declval<Type&>().end(),
-                     std::declval<typename Type::value_type>()));
+    using insert_expression = decltype(std::declval<Type&>().insert(
+        std::declval<Type&>().end(),
+        std::declval<typename Type::value_type>()));
 
     // filter_method_expr
     //   trait: expression alias detecting a .filter() member that accepts a
@@ -1579,9 +1599,8 @@ NS_INTERNAL
     //   trait: expression alias for Type.apply(const vector<Elem>&).
     template<typename Type,
              typename Elem>
-    using filter_apply_expr =
-        decltype(std::declval<const Type&>().apply(
-                     std::declval<const std::vector<Elem>&>()));
+    using filter_apply_expr = decltype(std::declval<const Type&>().apply(
+        std::declval<const std::vector<Elem>&>()));
 
     // result_ok_expr / result_indices_expr / result_elements_expr
     //   traits: expression aliases for the DFilterResult inspection surface.

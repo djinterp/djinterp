@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/foldable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -124,7 +124,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename foldable_traits<T>::is_specialized{},
@@ -238,7 +238,8 @@ struct foldable_traits<std::vector<Type>, void>
              _it != _xs.end();
              ++_it)
         {
-            _init = _function(std::move(_init), *_it);
+            _init = _function(std::move(_init),
+                              *_it);
         }
 
         return _init;
@@ -279,9 +280,9 @@ fold_left(
         std::forward<Function>(_function)))
 {
     return foldable_traits<typename std::decay<Foldable>::type>::fold_left(
-        std::forward<Foldable>(_fa),
-        std::move(_init),
-        std::forward<Function>(_function));
+               std::forward<Foldable>(_fa),
+               std::move(_init),
+               std::forward<Function>(_function));
 }
 
 NS_INTERNAL
@@ -313,9 +314,8 @@ NS_INTERNAL
     struct DFoldableCountHelper
     {
         D_CONSTEXPR
-        std::size_t
-        operator()(
-            std::size_t   _acc,
+        std::size_t operator()(
+            std::size_t  _acc,
             const Value& /*_element*/
         ) const
         {
@@ -330,9 +330,8 @@ NS_INTERNAL
     struct DFoldableEmptinessHelper
     {
         D_CONSTEXPR
-        bool
-        operator()(
-            bool          /*_acc*/,
+        bool operator()(
+            bool         /*_acc*/,
             const Value& /*_element*/
         ) const
         {
@@ -363,10 +362,9 @@ fold_right(
     using acc_t   = typename std::decay<Acc>::type;
 
     std::vector<value_t> buffer =
-        ::djinterp::fold_left(
-            _fa,
-            std::vector<value_t>(),
-            internal::DFoldablePushHelper<value_t>());
+        ::djinterp::fold_left(_fa,
+                              std::vector<value_t>(),
+                              internal::DFoldablePushHelper<value_t>());
 
     acc_t accumulator = std::forward<Acc>(_init);
 
@@ -375,7 +373,8 @@ fold_right(
          it != buffer.rend();
          ++it)
     {
-        accumulator = _function(*it, std::move(accumulator));
+        accumulator = _function(*it,
+                                std::move(accumulator));
     }
 
     return accumulator;
@@ -406,7 +405,8 @@ fold_map(
         std::move(_empty),
         [_function, _combine](Monoid _acc, const value_t& _element) -> Monoid
         {
-            return _combine(std::move(_acc), _function(_element));
+            return _combine(std::move(_acc),
+                            _function(_element));
         });
 }
 
@@ -424,10 +424,9 @@ fold_to_vector(
 {
     using value_t = foldable_value_type_t<Foldable>;
 
-    return ::djinterp::fold_left(
-        _fa,
-        std::vector<value_t>(),
-        internal::DFoldablePushHelper<value_t>());
+    return ::djinterp::fold_left(_fa,
+                                 std::vector<value_t>(),
+                                 internal::DFoldablePushHelper<value_t>());
 }
 
 // fold_length
@@ -443,10 +442,9 @@ fold_length(
 {
     using value_t = foldable_value_type_t<Foldable>;
 
-    return ::djinterp::fold_left(
-        _fa,
-        std::size_t(0),
-        internal::DFoldableCountHelper<value_t>());
+    return ::djinterp::fold_left(_fa,
+                                 std::size_t(0),
+                                 internal::DFoldableCountHelper<value_t>());
 }
 
 // fold_is_empty
@@ -461,10 +459,9 @@ fold_is_empty(
 {
     using value_t = foldable_value_type_t<Foldable>;
 
-    return ::djinterp::fold_left(
-        _fa,
-        true,
-        internal::DFoldableEmptinessHelper<value_t>());
+    return ::djinterp::fold_left(_fa,
+                                 true,
+                                 internal::DFoldableEmptinessHelper<value_t>());
 }
 
 // fold_any
@@ -482,12 +479,13 @@ fold_any(
     using value_t = foldable_value_type_t<Foldable>;
 
     return ::djinterp::fold_left(
-        _fa,
-        false,
-        [_predicate](bool _acc, const value_t& _element) -> bool
-        {
-            return _acc || static_cast<bool>(_predicate(_element));
-        });
+               _fa,
+               false,
+               [_predicate](bool _acc, const value_t& _element) -> bool
+               {
+                   return ( (_acc) ||
+                            (static_cast<bool>(_predicate(_element))) );
+               });
 }
 
 // fold_all
@@ -505,12 +503,13 @@ fold_all(
     using value_t = foldable_value_type_t<Foldable>;
 
     return ::djinterp::fold_left(
-        _fa,
-        true,
-        [_predicate](bool _acc, const value_t& _element) -> bool
-        {
-            return _acc && static_cast<bool>(_predicate(_element));
-        });
+               _fa,
+               true,
+               [_predicate](bool _acc, const value_t& _element) -> bool
+               {
+                   return ( (_acc) &&
+                            (static_cast<bool>(_predicate(_element))) );
+               });
 }
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS

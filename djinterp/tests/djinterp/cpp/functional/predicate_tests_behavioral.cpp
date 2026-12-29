@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_behavioral.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -61,14 +61,17 @@ static_assert(!is_predicate<less_than, int>::value,
               "binary functor is not a predicate over a single int");
 
 // ---- negative: a non-callable scalar type ----
-static_assert(!is_predicate<int, int>::value, "int is not a predicate");
+static_assert(!is_predicate<int, int>::value,
+              "int is not a predicate");
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 // ---- _v alias agrees with ::value ----
-static_assert(is_predicate_v<is_positive, int>,  "is_predicate_v positive");
+static_assert(is_predicate_v<is_positive, int>,
+              "is_predicate_v positive");
 static_assert(!is_predicate_v<DNotAPredicate, int>,
               "is_predicate_v negative");
-static_assert(is_predicate_v<less_than, int, int>, "is_predicate_v binary");
+static_assert(is_predicate_v<less_than, int, int>,
+              "is_predicate_v binary");
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -80,17 +83,20 @@ static_assert(!Predicate<DNotAPredicate, int>,
 static_assert(!Predicate<DReturnsVoidPredicate, int>,
               "predicate concept: void result rejected");
 
-static_assert(
-    PredicateCombinator<
+static_assert(PredicateCombinator<
         internal::predicate_and_combinator<is_positive, is_even> >,
-    "predicate_combinator concept: and accepted");
+              "predicate_combinator concept: and accepted");
 static_assert(!PredicateCombinator<is_positive>,
               "predicate_combinator concept: bare functor rejected");
 
 // concept usable as a constraint in an abbreviated function template
 template<typename _P>
     requires Predicate<_P, int>
-D_CONSTEXPR bool invoke_pred(const _P& _p, int _v)
+D_CONSTEXPR bool
+invoke_pred(
+    const _P& _p,
+    int       _v
+)
 {
     return _p(_v);
 }
@@ -111,7 +117,8 @@ test_predicate_behavioral
   - the predicate / predicate_combinator concepts mirror the traits and are
     usable as constraints (C++20+)
 */
-bool test_predicate_behavioral()
+bool
+test_predicate_behavioral()
 {
     bool verdict = true;
 
@@ -133,8 +140,10 @@ bool test_predicate_behavioral()
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // concept-constrained call compiles and runs
-    D_PREDICATE_CHECK(invoke_pred(is_positive(), 5)  == true);
-    D_PREDICATE_CHECK(invoke_pred(is_positive(), -5) == false);
+    D_PREDICATE_CHECK(invoke_pred(is_positive(),
+                                  5)  == true);
+    D_PREDICATE_CHECK(invoke_pred(is_positive(),
+                                  -5) == false);
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 #else
     #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

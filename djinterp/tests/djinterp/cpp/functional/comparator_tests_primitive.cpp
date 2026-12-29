@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests_primitive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "comparator_tests.hpp"  // the suite's declarations
@@ -23,7 +23,8 @@ test_primitive_natural_orders
   - b < a reports false
   - the comparator works on a second built-in type (double)
 */
-bool test_primitive_natural_orders()
+bool
+test_primitive_natural_orders()
 {
     D_INTERNAL_CMP_CHECK(djinterp::natural<int>()(1, 2) == true);
     D_INTERNAL_CMP_CHECK(djinterp::natural<int>()(2, 1) == false);
@@ -40,7 +41,8 @@ test_primitive_natural_strictness
   Tests the following:
   - natural(x, x) is false for equal operands
 */
-bool test_primitive_natural_strictness()
+bool
+test_primitive_natural_strictness()
 {
     D_INTERNAL_CMP_CHECK(djinterp::natural<int>()(7, 7) == false);
     D_INTERNAL_CMP_CHECK(djinterp::natural<int>()(0, 0) == false);
@@ -55,7 +57,8 @@ test_primitive_by_key_functor
   - records order by their extracted rank
   - equal ranks compare as not-less in both directions
 */
-bool test_primitive_by_key_functor()
+bool
+test_primitive_by_key_functor()
 {
     record lo = { 1, 0 };
     record hi = { 2, 0 };
@@ -77,7 +80,8 @@ test_primitive_by_key_function_pointer
   Tests the following:
   - a function-pointer key produces the same ordering as the functor key
 */
-bool test_primitive_by_key_function_pointer()
+bool
+test_primitive_by_key_function_pointer()
 {
     record lo = { 3, 0 };
     record hi = { 8, 0 };
@@ -95,7 +99,8 @@ test_primitive_by_member_primary
   - records order by the pointed-to member (rank)
   - reversed operands reverse the result
 */
-bool test_primitive_by_member_primary()
+bool
+test_primitive_by_member_primary()
 {
     record lo = { 1, 5 };
     record hi = { 4, 5 };
@@ -113,7 +118,8 @@ test_primitive_by_member_secondary
   Tests the following:
   - ordering follows id when rank would disagree
 */
-bool test_primitive_by_member_secondary()
+bool
+test_primitive_by_member_secondary()
 {
     record a = { 9, 1 };   // higher rank, lower id
     record b = { 0, 2 };   // lower rank, higher id
@@ -130,7 +136,8 @@ test_primitive_by_function
   Tests the following:
   - a descending raw functor, wrapped, orders larger-before-smaller
 */
-bool test_primitive_by_function()
+bool
+test_primitive_by_function()
 {
     D_INTERNAL_CMP_CHECK(djinterp::by_function(desc_int())(2, 1) == true);
     D_INTERNAL_CMP_CHECK(djinterp::by_function(desc_int())(1, 2) == false);
@@ -147,13 +154,17 @@ test_primitive_by_function_equiv
   - wrapped(asc_int) agrees with asc_int across ordered, reversed, and equal
     operand pairs
 */
-bool test_primitive_by_function_equiv()
+bool
+test_primitive_by_function_equiv()
 {
     asc_int raw;
 
-    D_INTERNAL_CMP_CHECK(djinterp::by_function(asc_int())(1, 2) == raw(1, 2));
-    D_INTERNAL_CMP_CHECK(djinterp::by_function(asc_int())(2, 1) == raw(2, 1));
-    D_INTERNAL_CMP_CHECK(djinterp::by_function(asc_int())(5, 5) == raw(5, 5));
+    D_INTERNAL_CMP_CHECK(djinterp::by_function(asc_int())(1, 2) == raw(1,
+                                                                       2));
+    D_INTERNAL_CMP_CHECK(djinterp::by_function(asc_int())(2, 1) == raw(2,
+                                                                       1));
+    D_INTERNAL_CMP_CHECK(djinterp::by_function(asc_int())(5, 5) == raw(5,
+                                                                       5));
 
     return true;
 }
@@ -164,16 +175,17 @@ run_primitive_tests
   Tests the following:
   - all natural / by_key / by_member / by_function tests pass
 */
-bool run_primitive_tests()
+bool
+run_primitive_tests()
 {
-    return ( test_primitive_natural_orders()           &&
-             test_primitive_natural_strictness()       &&
-             test_primitive_by_key_functor()           &&
-             test_primitive_by_key_function_pointer()  &&
-             test_primitive_by_member_primary()        &&
-             test_primitive_by_member_secondary()      &&
-             test_primitive_by_function()              &&
-             test_primitive_by_function_equiv() );
+    return ( (test_primitive_natural_orders())           &&
+             (test_primitive_natural_strictness())       &&
+             (test_primitive_by_key_functor())           &&
+             (test_primitive_by_key_function_pointer())  &&
+             (test_primitive_by_member_primary())        &&
+             (test_primitive_by_member_secondary())      &&
+             (test_primitive_by_function())              &&
+             (test_primitive_by_function_equiv()) );
 }
 
 NS_END  // testing

@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -111,7 +111,8 @@ public:
     {}
 
     // some-constructing.
-    explicit DTestMaybe(
+    explicit
+    DTestMaybe(
         _Type _value
     )
         : m_has(true),
@@ -148,8 +149,9 @@ public:
         const DTestMaybe& _other
     ) const
     {
-        return (m_has == _other.m_has) &&
-               ( !m_has || (m_value == _other.m_value) );
+        return ( (m_has == _other.m_has) &&
+                 ( (!m_has) ||
+                   (m_value == _other.m_value) ) );
     }
 
     bool operator!=(
@@ -167,12 +169,13 @@ private:
 // some
 //   factory: constructs a some-valued DTestMaybe<T> (deduces T).
 template<typename _Type>
-DTestMaybe<typename std::decay<_Type>::type> some(
+DTestMaybe<typename std::decay<_Type>::type>
+some(
     _Type&& _value
 )
 {
     return DTestMaybe<typename std::decay<_Type>::type>(
-        std::forward<_Type>(_value));
+               std::forward<_Type>(_value));
 }
 
 NS_TESTING
@@ -182,7 +185,8 @@ NS_TESTING
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -190,7 +194,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -201,7 +206,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -233,7 +239,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -248,7 +255,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -456,11 +464,20 @@ namespace dt = ::djinterp::test;
 //   One section function per like-group semantic section of monad.hpp, each
 // returning its verdict.
 
-bool monad_tests_traits();
-bool monad_tests_protocol();
-bool monad_tests_operations();
-bool monad_tests_composition();
-bool monad_tests_pipeline();
+bool
+monad_tests_traits();
+
+bool
+monad_tests_protocol();
+
+bool
+monad_tests_operations();
+
+bool
+monad_tests_composition();
+
+bool
+monad_tests_pipeline();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

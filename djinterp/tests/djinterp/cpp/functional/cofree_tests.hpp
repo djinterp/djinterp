@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,7 +113,8 @@ struct opt
 // so on) into a std::vector<A> of its head values, root first.  Lets map /
 // extend / unfold results be compared by contents.
 template<typename _A>
-std::vector<_A> chain_to_vector(
+std::vector<_A>
+chain_to_vector(
     const ::djinterp::DCofree< ::djinterp::testing::opt, _A >& _node
 )
 {
@@ -312,7 +313,8 @@ struct DMaxAlg
         const opt<int>& _folded
     ) const
     {
-        return (_folded.m_has && (_folded.m_val > _ann)) ? _folded.m_val : _ann;
+        return ( (_folded.m_has) &&
+                 (_folded.m_val > _ann) ) ? _folded.m_val : _ann;
     }
 };
 
@@ -336,12 +338,23 @@ struct DJoinAlg
 // 4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
 //==============================================================================
 
-::djinterp::test::DBlockSpec cofree_type_block();
-::djinterp::test::DBlockSpec cofree_map_block();
-::djinterp::test::DBlockSpec cofree_extend_block();
-::djinterp::test::DBlockSpec cofree_unfold_block();
-::djinterp::test::DBlockSpec cofree_protocol_block();
-::djinterp::test::DBlockSpec cofree_recursion_block();
+::djinterp::test::DBlockSpec
+cofree_type_block();
+
+::djinterp::test::DBlockSpec
+cofree_map_block();
+
+::djinterp::test::DBlockSpec
+cofree_extend_block();
+
+::djinterp::test::DBlockSpec
+cofree_unfold_block();
+
+::djinterp::test::DBlockSpec
+cofree_protocol_block();
+
+::djinterp::test::DBlockSpec
+cofree_recursion_block();
 
 NS_END  // testing
 NS_END  // djinterp

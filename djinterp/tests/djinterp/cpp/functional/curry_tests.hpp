@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -66,7 +66,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -74,7 +75,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -85,7 +87,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -117,7 +120,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -132,7 +136,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -329,20 +334,32 @@ struct DReturnsPointer
 // adorn these declarations per the project style guide; see the matching
 // definition in each section's .cpp for the per-function scope description.
 
-bool test_internal_machinery();
+bool
+test_internal_machinery();
 
-bool test_predicate_traits();
+bool
+test_predicate_traits();
 
-bool test_curry_factory();
-bool test_curry_n_factory();
+bool
+test_curry_factory();
 
-bool test_uncurry();
+bool
+test_curry_n_factory();
 
-bool test_flip();
+bool
+test_uncurry();
 
-bool test_identity();
-bool test_always_constant();
-bool test_never();
+bool
+test_flip();
+
+bool
+test_identity();
+
+bool
+test_always_constant();
+
+bool
+test_never();
 
 
 //==============================================================================

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_adapters_basic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,7 +28,8 @@
 NS_DJINTERP
 NS_TESTING
 
-bool test_transform()
+bool
+test_transform()
 {
     bool verdict = true;
 
@@ -36,26 +37,27 @@ bool test_transform()
 
     // value-preserving-type map
     record_assertion(verdict,
-        (data | djinterp::transform(DFnDouble{}) | to_vector())
-            == std::vector<int>({ 2, 4, 6 }),
-        "transform: applies the function to each element");
+                     (data | djinterp::transform(DFnDouble{}) | to_vector())
+                         == std::vector<int>({ 2, 4, 6 }),
+                     "transform: applies the function to each element");
 
     // type-changing map (int -> double)
     record_assertion(verdict,
-        (data | djinterp::transform(DFnToDouble{}) | to_vector())
-            == std::vector<double>({ 1.5, 2.5, 3.5 }),
-        "transform: can change the element type");
+                     (data | djinterp::transform(DFnToDouble{}) | to_vector())
+                         == std::vector<double>({ 1.5, 2.5, 3.5 }),
+                     "transform: can change the element type");
 
     // over an empty input -> empty
     std::vector<int> none;
     record_assertion(verdict,
-        (none | djinterp::transform(DFnDouble{}) | count()) == 0u,
-        "transform: empty input yields empty output");
+                     (none | djinterp::transform(DFnDouble{}) | count()) == 0u,
+                     "transform: empty input yields empty output");
 
     return verdict;
 }
 
-bool test_filter()
+bool
+test_filter()
 {
     bool verdict = true;
 
@@ -63,27 +65,28 @@ bool test_filter()
 
     // keeps matching elements
     record_assertion(verdict,
-        (data | djinterp::filter(fn_is_even{}) | to_vector())
-            == std::vector<int>({ 2, 4, 6 }),
-        "filter: keeps only elements satisfying the predicate");
+                     (data | djinterp::filter(fn_is_even{}) | to_vector())
+                         == std::vector<int>({ 2, 4, 6 }),
+                     "filter: keeps only elements satisfying the predicate");
 
     // none match -> empty
     std::vector<int> odds = { 1, 3, 5 };
     record_assertion(verdict,
-        (odds | djinterp::filter(fn_is_even{}) | count()) == 0u,
-        "filter: yields nothing when no element matches");
+                     (odds | djinterp::filter(fn_is_even{}) | count()) == 0u,
+                     "filter: yields nothing when no element matches");
 
     // all match -> all retained
     std::vector<int> evens = { 2, 4 };
     record_assertion(verdict,
-        (evens | djinterp::filter(fn_is_even{}) | to_vector())
-            == std::vector<int>({ 2, 4 }),
-        "filter: retains everything when all match");
+                     (evens | djinterp::filter(fn_is_even{}) | to_vector())
+                         == std::vector<int>({ 2, 4 }),
+                     "filter: retains everything when all match");
 
     return verdict;
 }
 
-bool test_take()
+bool
+test_take()
 {
     bool verdict = true;
 
@@ -91,24 +94,26 @@ bool test_take()
 
     // take fewer than size
     record_assertion(verdict,
-        (data | djinterp::take(3) | to_vector())
-            == std::vector<int>({ 1, 2, 3 }),
-        "take: yields the first n elements");
+                     (data | djinterp::take(3) | to_vector())
+                         == std::vector<int>({ 1, 2, 3 }),
+                     "take: yields the first n elements");
 
     // take(0) -> empty
-    record_assertion(verdict, (data | djinterp::take(0) | count()) == 0u,
-        "take: take(0) yields nothing");
+    record_assertion(verdict,
+                     (data | djinterp::take(0) | count()) == 0u,
+                     "take: take(0) yields nothing");
 
     // take more than size -> all
     record_assertion(verdict,
-        (data | djinterp::take(99) | to_vector())
-            == std::vector<int>({ 1, 2, 3, 4, 5 }),
-        "take: n beyond size yields the whole input");
+                     (data | djinterp::take(99) | to_vector())
+                         == std::vector<int>({ 1, 2, 3, 4, 5 }),
+                     "take: n beyond size yields the whole input");
 
     return verdict;
 }
 
-bool test_drop()
+bool
+test_drop()
 {
     bool verdict = true;
 
@@ -116,42 +121,47 @@ bool test_drop()
 
     // drop some
     record_assertion(verdict,
-        (data | djinterp::drop(2) | to_vector())
-            == std::vector<int>({ 3, 4, 5 }),
-        "drop: skips the first n elements");
+                     (data | djinterp::drop(2) | to_vector())
+                         == std::vector<int>({ 3, 4, 5 }),
+                     "drop: skips the first n elements");
 
     // drop(0) -> all
     record_assertion(verdict,
-        (data | djinterp::drop(0) | to_vector())
-            == std::vector<int>({ 1, 2, 3, 4, 5 }),
-        "drop: drop(0) keeps everything");
+                     (data | djinterp::drop(0) | to_vector())
+                         == std::vector<int>({ 1, 2, 3, 4, 5 }),
+                     "drop: drop(0) keeps everything");
 
     // drop more than size -> empty
-    record_assertion(verdict, (data | djinterp::drop(99) | count()) == 0u,
-        "drop: n beyond size yields nothing");
+    record_assertion(verdict,
+                     (data | djinterp::drop(99) | count()) == 0u,
+                     "drop: n beyond size yields nothing");
 
     return verdict;
 }
 
-bool test_take_while()
+bool
+test_take_while()
 {
     bool verdict = true;
 
     std::vector<int> data = { 1, 2, 3, 7, 4 };
 
     // stops at the first element failing the predicate (7)
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         (data | djinterp::take_while(DFnLessThan5{}) | to_vector())
             == std::vector<int>({ 1, 2, 3 }),
         "take_while: yields the leading run satisfying the predicate");
 
     // first element fails -> empty
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         (data | djinterp::take_while(DFnAlwaysFalse{}) | count()) == 0u,
         "take_while: empty when the first element fails");
 
     // all satisfy -> all
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         (data | djinterp::take_while(DFnAlwaysTrue{}) | to_vector())
             == std::vector<int>({ 1, 2, 3, 7, 4 }),
         "take_while: yields everything when all satisfy");
@@ -159,7 +169,8 @@ bool test_take_while()
     return verdict;
 }
 
-bool test_drop_while()
+bool
+test_drop_while()
 {
     bool verdict = true;
 
@@ -167,17 +178,19 @@ bool test_drop_while()
 
     // drops the leading run < 5, keeps from the first failure (7) onward
     record_assertion(verdict,
-        (data | djinterp::drop_while(DFnLessThan5{}) | to_vector())
-            == std::vector<int>({ 7, 4 }),
-        "drop_while: drops the leading satisfying run");
+                     (data | djinterp::drop_while(DFnLessThan5{}) | to_vector())
+                         == std::vector<int>({ 7, 4 }),
+                     "drop_while: drops the leading satisfying run");
 
     // all satisfy -> empty
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         (data | djinterp::drop_while(DFnAlwaysTrue{}) | count()) == 0u,
         "drop_while: empty when every element satisfies");
 
     // first fails -> nothing dropped
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         (data | djinterp::drop_while(DFnAlwaysFalse{}) | to_vector())
             == std::vector<int>({ 1, 2, 3, 7, 4 }),
         "drop_while: keeps everything when the first element fails");

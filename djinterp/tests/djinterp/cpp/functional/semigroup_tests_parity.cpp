@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -57,13 +57,16 @@ namespace
     intmax_t
     c_combine(
         const struct dj_monoid& _monoid,
-        intmax_t           _left,
-        intmax_t           _right
+        intmax_t                _left,
+        intmax_t                _right
     )
     {
         intmax_t out = 0;
 
-        (void)d_mappend(&_monoid.semigroup, &out, &_left, &_right);
+        (void)d_mappend(&_monoid.semigroup,
+                        &out,
+                        &_left,
+                        &_right);
 
         return out;
     }
@@ -75,9 +78,13 @@ namespace
         bool                    _right
     )
     {
-        bool out = !(_left && _right);
+        bool out = !( (_left) &&
+                      (_right) );
 
-        (void)d_mappend(&_monoid.semigroup, &out, &_left, &_right);
+        (void)d_mappend(&_monoid.semigroup,
+                        &out,
+                        &_left,
+                        &_right);
 
         return out;
     }
@@ -94,7 +101,8 @@ test_parity_c_kernel
   - all and any agree on every pair of booleans
   - each C combine reports success
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool ok = true;
 
@@ -109,28 +117,46 @@ bool test_parity_c_kernel()
     {
         const intmax_t l = k_semigroup_pairs[i].m_left;
         const intmax_t r = k_semigroup_pairs[i].m_right;
-        const bool          small = (l > -1000) && (l < 1000) &&
-                                    (r > -1000) && (r < 1000);
+        const bool          small = ( (l > -1000)  &&
+                                      (l < 1000)   &&
+                                      (r > -1000)  &&
+                                      (r < 1000) );
         intmax_t       out = 0;
 
-        ok = ok && d_mappend(&c_sum.semigroup, &out, &l, &r);
+        ok = ( (ok) &&
+               (d_mappend(&c_sum.semigroup,
+                          &out,
+                          &l,
+                          &r)) );
 
         if (small)
         {
-            ok = ok && (c_combine(c_sum, l, r) ==
-                        mappend(DSum<intmax_t>(l),
-                                DSum<intmax_t>(r)).m_value);
-            ok = ok && (c_combine(c_product, l, r) ==
-                        mappend(DProduct<intmax_t>(l),
-                                DProduct<intmax_t>(r)).m_value);
+            ok = ( (ok) &&
+                   (c_combine(c_sum,
+                              l,
+                              r) ==
+                    mappend(DSum<intmax_t>(l),
+                            DSum<intmax_t>(r)).m_value) );
+            ok = ( (ok) &&
+                   (c_combine(c_product,
+                              l,
+                              r) ==
+                    mappend(DProduct<intmax_t>(l),
+                            DProduct<intmax_t>(r)).m_value) );
         }
 
-        ok = ok && (c_combine(c_min, l, r) ==
-                    mappend(DMin<intmax_t>(l),
-                            DMin<intmax_t>(r)).m_value);
-        ok = ok && (c_combine(c_max, l, r) ==
-                    mappend(DMax<intmax_t>(l),
-                            DMax<intmax_t>(r)).m_value);
+        ok = ( (ok) &&
+               (c_combine(c_min,
+                          l,
+                          r) ==
+                mappend(DMin<intmax_t>(l),
+                        DMin<intmax_t>(r)).m_value) );
+        ok = ( (ok) &&
+               (c_combine(c_max,
+                          l,
+                          r) ==
+                mappend(DMax<intmax_t>(l),
+                        DMax<intmax_t>(r)).m_value) );
     }
 
     for (int a = 0; a < 2; ++a)
@@ -140,10 +166,18 @@ bool test_parity_c_kernel()
             const bool l = (a != 0);
             const bool r = (b != 0);
 
-            ok = ok && (c_combine_bool(c_all, l, r) ==
-                        mappend(DAll(l), DAll(r)).m_value);
-            ok = ok && (c_combine_bool(c_any, l, r) ==
-                        mappend(DAny(l), DAny(r)).m_value);
+            ok = ( (ok) &&
+                   (c_combine_bool(c_all,
+                                   l,
+                                   r) ==
+                    mappend(DAll(l),
+                            DAll(r)).m_value) );
+            ok = ( (ok) &&
+                   (c_combine_bool(c_any,
+                                   l,
+                                   r) ==
+                    mappend(DAny(l),
+                            DAny(r)).m_value) );
         }
     }
 

@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/functional/contravariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,7 +121,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename contravariant_traits<T>::is_specialized{},
@@ -234,8 +234,8 @@ contramap(
 {
     return contravariant_traits<
         typename std::decay<Contravariant>::type>::contramap(
-            std::forward<Function>(_g),
-            std::forward<Contravariant>(_fa));
+               std::forward<Function>(_g),
+               std::forward<Contravariant>(_fa));
 }
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS

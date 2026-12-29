@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -124,7 +124,8 @@ struct opt
     )
     {
         return ( (_a.m_engaged == _b.m_engaged) &&
-                 ( (!_a.m_engaged) || (_a.m_value == _b.m_value) ) );
+                 ( (!_a.m_engaged) ||
+                   (_a.m_value == _b.m_value) ) );
     }
 
     // operator!=
@@ -209,10 +210,17 @@ struct has_alt_value_type<
 // 4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
 //==============================================================================
 
-::djinterp::test::DBlockSpec alternative_protocol_block();
-::djinterp::test::DBlockSpec alternative_aempty_block();
-::djinterp::test::DBlockSpec alternative_alt_block();
-::djinterp::test::DBlockSpec alternative_asum_block();
+::djinterp::test::DBlockSpec
+alternative_protocol_block();
+
+::djinterp::test::DBlockSpec
+alternative_aempty_block();
+
+::djinterp::test::DBlockSpec
+alternative_alt_block();
+
+::djinterp::test::DBlockSpec
+alternative_asum_block();
 
 NS_END  // testing
 NS_END  // djinterp
@@ -282,7 +290,8 @@ struct foldable_traits< ::djinterp::testing::bag<_Type>, void >
 
         for (; _it != _xs.m_data.end(); ++_it)
         {
-            _init = _function(std::move(_init), *_it);
+            _init = _function(std::move(_init),
+                              *_it);
         }
 
         return _init;

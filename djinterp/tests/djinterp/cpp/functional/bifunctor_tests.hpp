@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -240,10 +240,17 @@ struct has_bi_types<
 // 4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
 //==============================================================================
 
-::djinterp::test::DBlockSpec bifunctor_protocol_block();
-::djinterp::test::DBlockSpec bifunctor_bimap_block();
-::djinterp::test::DBlockSpec bifunctor_onesided_block();
-::djinterp::test::DBlockSpec bifunctor_instances_block();
+::djinterp::test::DBlockSpec
+bifunctor_protocol_block();
+
+::djinterp::test::DBlockSpec
+bifunctor_bimap_block();
+
+::djinterp::test::DBlockSpec
+bifunctor_onesided_block();
+
+::djinterp::test::DBlockSpec
+bifunctor_instances_block();
 
 NS_END  // testing
 NS_END  // djinterp
@@ -275,8 +282,7 @@ struct bifunctor_traits< ::djinterp::testing::two<_A, _B>, void >
         typename std::decay<decltype(std::declval<_First&>()(
             std::declval<const _A&>()))>::type,
         typename std::decay<decltype(std::declval<_Second&>()(
-            std::declval<const _B&>()))>::type>
-    bimap(
+            std::declval<const _B&>()))>::type> bimap(
         const ::djinterp::testing::two<_A, _B>& _t,
         _First                                  _f,
         _Second                                 _g
@@ -288,7 +294,8 @@ struct bifunctor_traits< ::djinterp::testing::two<_A, _B>, void >
             std::declval<_Second&>()(std::declval<const _B&>()))>::type;
 
         return ::djinterp::testing::two<mapped_first_t, mapped_second_t>(
-            _f(_t.m_a), _g(_t.m_b));
+                   _f(_t.m_a),
+                   _g(_t.m_b));
     }
 };
 

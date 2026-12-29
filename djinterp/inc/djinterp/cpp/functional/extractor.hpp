@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/functional/extractor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -325,7 +325,8 @@ NS_INTERNAL
             typename std::decay<
                 decltype(std::declval<const Extractor2&>()(_value))>::type>
         {
-            return std::make_tuple(m_e1(_value), m_e2(_value));
+            return std::make_tuple(m_e1(_value),
+                                   m_e2(_value));
         }
 
     private:
@@ -621,7 +622,8 @@ NS_INTERNAL
         {
             return DComposedHelper<
                 typename std::decay<Inner>::type, Outer>(
-                    std::forward<Inner>(_inner), m_outer);
+                       std::forward<Inner>(_inner),
+                       m_outer);
         }
 
     private:
@@ -650,7 +652,8 @@ NS_INTERNAL
         {
             return DMappedHelper<
                 typename std::decay<Extractor>::type, MapFn>(
-                    std::forward<Extractor>(_e), m_fn);
+                       std::forward<Extractor>(_e),
+                       m_fn);
         }
 
     private:
@@ -680,7 +683,8 @@ NS_INTERNAL
         {
             return DFilteredHelper<
                 typename std::decay<Extractor>::type, Predicate>(
-                    std::forward<Extractor>(_e), m_pred);
+                       std::forward<Extractor>(_e),
+                       m_pred);
         }
 
     private:
@@ -719,7 +723,7 @@ constant(
 )
 {
     return internal::DConstantHelper<typename std::decay<Target>::type>(
-        std::forward<Target>(_value));
+               std::forward<Target>(_value));
 }
 
 // from_function
@@ -735,7 +739,7 @@ from_function(
 )
 {
     return internal::DFunctionHelper<typename std::decay<Fn>::type>(
-                                         std::forward<Fn>(_fn));
+               std::forward<Fn>(_fn));
 }
 
 // from_member
@@ -786,9 +790,8 @@ then_extract(
 {
     return internal::DComposedHelper<
         typename std::decay<Inner>::type,
-        typename std::decay<Outer>::type>(
-            std::forward<Inner>(_inner),
-            std::forward<Outer>(_outer));
+        typename std::decay<Outer>::type>(std::forward<Inner>(_inner),
+                                          std::forward<Outer>(_outer));
 }
 
 // then_extract (single-arg, adapter form)
@@ -803,8 +806,7 @@ then_extract(
 )
 {
     return internal::DThenExtractAdapter<
-        typename std::decay<Outer>::type>(
-            std::forward<Outer>(_outer));
+        typename std::decay<Outer>::type>(std::forward<Outer>(_outer));
 }
 
 // fanout (binary)
@@ -821,9 +823,8 @@ fanout(
 {
     return internal::DFanout2Helper<
         typename std::decay<E1>::type,
-        typename std::decay<E2>::type>(
-            std::forward<E1>(_e1),
-            std::forward<E2>(_e2));
+        typename std::decay<E2>::type>(std::forward<E1>(_e1),
+                                       std::forward<E2>(_e2));
 }
 
 // fanout (ternary)
@@ -845,10 +846,9 @@ fanout(
     return internal::DFanout3Helper<
         typename std::decay<E1>::type,
         typename std::decay<E2>::type,
-        typename std::decay<E3>::type>(
-            std::forward<E1>(_e1),
-            std::forward<E2>(_e2),
-            std::forward<E3>(_e3));
+        typename std::decay<E3>::type>(std::forward<E1>(_e1),
+                                       std::forward<E2>(_e2),
+                                       std::forward<E3>(_e3));
 }
 
 // mapped
@@ -869,9 +869,8 @@ mapped(
 {
     return internal::DMappedHelper<
         typename std::decay<Extractor>::type,
-        typename std::decay<Fn>::type>(
-            std::forward<Extractor>(_e),
-            std::forward<Fn>(_fn));
+        typename std::decay<Fn>::type>(std::forward<Extractor>(_e),
+                                       std::forward<Fn>(_fn));
 }
 
 // mapped (single-arg, adapter form)
@@ -884,8 +883,7 @@ mapped(
 )
 {
     return internal::DMappedAdapter<
-        typename std::decay<Fn>::type>(
-            std::forward<Fn>(_fn));
+        typename std::decay<Fn>::type>(std::forward<Fn>(_fn));
 }
 
 // filtered
@@ -905,9 +903,8 @@ filtered(
 {
     return internal::DFilteredHelper<
         typename std::decay<Extractor>::type,
-        typename std::decay<Predicate>::type>(
-            std::forward<Extractor>(_e),
-            std::forward<Predicate>(_pred));
+        typename std::decay<Predicate>::type>(std::forward<Extractor>(_e),
+                                              std::forward<Predicate>(_pred));
 }
 
 // filtered (single-arg, adapter form)
@@ -920,8 +917,7 @@ filtered(
 )
 {
     return internal::DFilteredAdapter<
-        typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_pred));
+        typename std::decay<Predicate>::type>(std::forward<Predicate>(_pred));
 }
 
 // guarded
@@ -941,9 +937,8 @@ guarded(
 {
     return internal::DGuardedHelper<
         typename std::decay<Extractor>::type,
-        typename std::decay<Guard>::type>(
-            std::forward<Extractor>(_e),
-            std::forward<Guard>(_guard));
+        typename std::decay<Guard>::type>(std::forward<Extractor>(_e),
+                                          std::forward<Guard>(_guard));
 }
 
 // defaulted
@@ -962,9 +957,8 @@ defaulted(
 {
     return internal::DDefaultedHelper<
         typename std::decay<Extractor>::type,
-        typename std::decay<Default>::type>(
-            std::forward<Extractor>(_e),
-            std::forward<Default>(_default));
+        typename std::decay<Default>::type>(std::forward<Extractor>(_e),
+                                            std::forward<Default>(_default));
 }
 
 // try_extract
@@ -980,8 +974,7 @@ try_extract(
 )
 {
     return internal::DTryHelper<
-        typename std::decay<Extractor>::type>(
-            std::forward<Extractor>(_e));
+        typename std::decay<Extractor>::type>(std::forward<Extractor>(_e));
 }
 
 
@@ -1245,7 +1238,7 @@ NS_INTERNAL
         template<typename F>
         static
         auto m_test(
-            int
+            int _n
         ) -> decltype( std::declval<const F&>()(std::declval<const Source&>()));
 
         template<typename>
@@ -1350,11 +1343,11 @@ static D_CONSTEXPR bool is_maybe_extractor_v =
 template<typename Fn,
          typename Source>
 concept extractor_c =
-    requires(const Fn& _fn, const Source& _src)
-    {
-        _fn(_src);
-    }
-    && ( !std::is_void<extractor_result_t<Fn, Source> >::value );
+    ( requires(const Fn& _fn, const Source& _src)
+      {
+          _fn(_src);
+      } &&
+      ( !std::is_void<extractor_result_t<Fn, Source> >::value ) );
 
 // maybe_extractor_c
 //   concept: satisfied when Fn is an extractor over Source whose result is
@@ -1362,8 +1355,8 @@ concept extractor_c =
 template<typename Fn,
          typename Source>
 concept maybe_extractor_c =
-    extractor_c<Fn, Source>
-    && is_maybe<extractor_result_t<Fn, Source> >::value;
+    ( extractor_c<Fn, Source> &&
+      is_maybe<extractor_result_t<Fn, Source> >::value );
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 

@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/functional/applicative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -117,7 +117,7 @@ NS_INTERNAL
                      !std::is_same<
                          typename std::decay<FaFwd>::type,
                          DApplicativeApBinder>::value>::type>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DApplicativeApBinder(
             FaFwd&& _fa
         )
@@ -130,12 +130,11 @@ NS_INTERNAL
             const Function& _function
         ) const
         -> decltype(
-            ::djinterp:: monad_map(
-            std::declval<const FunctorA&>(),
-            _function
-        ) )
+            ::djinterp::monad_map(std::declval<const FunctorA&>(),
+                                  _function) )
         {
-            return ::djinterp::monad_map(m_fa, _function);
+            return ::djinterp::monad_map(m_fa,
+                                         _function);
         }
 
     private:
@@ -190,8 +189,7 @@ struct applicative_traits<
     -> decltype(
         ::djinterp::monad_unit<Applicative>( std::forward<Value>(_value)))
     {
-        return ::djinterp::monad_unit<Applicative>(
-            std::forward<Value>(_value));
+        return ::djinterp::monad_unit<Applicative>(std::forward<Value>(_value));
     }
 
     // ap
@@ -208,17 +206,15 @@ struct applicative_traits<
         FunctorA&&  _fa
     )
     -> decltype(
-        ::djinterp::monad_bind(
-            std::forward<WrappedFn>(_ff),
-            internal::DApplicativeApBinder<
+        ::djinterp::monad_bind(std::forward<WrappedFn>(_ff),
+                               internal::DApplicativeApBinder<
                 typename std::decay<FunctorA>::type>(
-                    std::forward<FunctorA>(_fa))))
+                                   std::forward<FunctorA>(_fa))))
     {
-        return ::djinterp::monad_bind(
-            std::forward<WrappedFn>(_ff),
-            internal::DApplicativeApBinder<
+        return ::djinterp::monad_bind(std::forward<WrappedFn>(_ff),
+                                      internal::DApplicativeApBinder<
                 typename std::decay<FunctorA>::type>(
-                    std::forward<FunctorA>(_fa)));
+                                          std::forward<FunctorA>(_fa)));
     }
 };
 
@@ -235,7 +231,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename applicative_traits<T>::is_specialized{},
@@ -362,8 +358,8 @@ NS_INTERNAL
             FnFwd&&    _function,
             FirstFwd&& _first
         )
-            : m_function(std::forward<FnFwd>(_function))
-            , m_first(std::forward<FirstFwd>(_first))
+            : m_function(std::forward<FnFwd>(_function)),
+              m_first(std::forward<FirstFwd>(_first))
         {}
 
         template<typename Second>
@@ -375,7 +371,8 @@ NS_INTERNAL
             std::declval<const Function&>()(std::declval<const First&>(),
                                             _second))
         {
-            return m_function(m_first, _second);
+            return m_function(m_first,
+                              _second);
         }
 
     private:
@@ -400,7 +397,7 @@ NS_INTERNAL
                      !std::is_same<
                          typename std::decay<FnFwd>::type,
                          DApplicativeA2Curry>::value>::type>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DApplicativeA2Curry(
             FnFwd&& _function
         )
@@ -415,8 +412,8 @@ NS_INTERNAL
         ) const
         {
             return DApplicativeA2Binder<
-                Function, typename std::decay<First>::type>(
-                    m_function, _first);
+                Function, typename std::decay<First>::type>(m_function,
+                                                            _first);
         }
 
     private:
@@ -440,8 +437,7 @@ pure(
 )
 -> decltype(applicative_traits<Applicative>::pure( std::forward<Value>(_value)))
 {
-    return applicative_traits<Applicative>::pure(
-        std::forward<Value>(_value));
+    return applicative_traits<Applicative>::pure(std::forward<Value>(_value));
 }
 
 // ap
@@ -464,8 +460,8 @@ ap(
         std::forward<FunctorA>(_fa)))
 {
     return applicative_traits<typename std::decay<WrappedFn>::type>::ap(
-        std::forward<WrappedFn>(_ff),
-        std::forward<FunctorA>(_fa));
+               std::forward<WrappedFn>(_ff),
+               std::forward<FunctorA>(_fa));
 }
 
 NS_INTERNAL
@@ -475,8 +471,8 @@ NS_INTERNAL
     template<typename WrappedFn,
              typename FunctorA>
     struct is_applicable_helper<
-        void_t<decltype(::djinterp::ap(
-            std::declval<WrappedFn>(), std::declval<FunctorA>()))>,
+        void_t<decltype(::djinterp::ap(std::declval<WrappedFn>(),
+                                       std::declval<FunctorA>()))>,
         WrappedFn,
         FunctorA> : std::true_type
     {};
@@ -523,21 +519,17 @@ lift_a2(
     Function&& _function
 )
 -> decltype(
-    ::djinterp::ap(
-        ::djinterp::functor_map(
-            std::declval<FunctorA>(),
-            std::declval<
+    ::djinterp::ap(::djinterp::functor_map(std::declval<FunctorA>(),
+                                           std::declval<
                 internal::DApplicativeA2Curry<
                     typename std::decay<Function>::type> >()),
-        std::declval<FunctorB>()))
+                   std::declval<FunctorB>()))
 {
-    return ::djinterp::ap(
-        ::djinterp::functor_map(
-            std::forward<FunctorA>(_fa),
-            internal::DApplicativeA2Curry<
+    return ::djinterp::ap(::djinterp::functor_map(std::forward<FunctorA>(_fa),
+                                                  internal::DApplicativeA2Curry<
                 typename std::decay<Function>::type>(
                     std::forward<Function>(_function))),
-        std::forward<FunctorB>(_fb));
+                          std::forward<FunctorB>(_fb));
 }
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_drivers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -26,7 +26,8 @@ test_drivers_transduce
   Tests the following:
   - transduce(filter(is_even), sum-reducer, 0, {1,2,3,4}) accumulates 2+4 = 6
 */
-bool test_drivers_transduce()
+bool
+test_drivers_transduce()
 {
     auto sum_reducer = [](DReducingState<int>& _st, const int& _v)
     {
@@ -35,7 +36,9 @@ bool test_drivers_transduce()
 
     std::vector<int> in = { 1, 2, 3, 4 };
     int result = transduce(djinterp::filter(is_even()),
-                           sum_reducer, 0, in);
+                           sum_reducer,
+                           0,
+                           in);
 
     D_INTERNAL_TRD_CHECK(result == 6);
 
@@ -49,11 +52,13 @@ test_drivers_into_vector
   - map(square) | filter(is_even) over {1,2,3,4} -> squares {1,4,9,16},
     evens {4,16}
 */
-bool test_drivers_into_vector()
+bool
+test_drivers_into_vector()
 {
     std::vector<int> in = { 1, 2, 3, 4 };
     auto xform = djinterp::map(square()) | djinterp::filter(is_even());
-    std::vector<int> out = transduce_into_vector<int>(xform, in);
+    std::vector<int> out = transduce_into_vector<int>(xform,
+                                                      in);
 
     D_INTERNAL_TRD_CHECK(out.size() == 2);
     D_INTERNAL_TRD_CHECK(out[0] == 4);
@@ -68,11 +73,13 @@ test_drivers_into_vector_empty
   Tests the following:
   - any transducer over {} yields {}
 */
-bool test_drivers_into_vector_empty()
+bool
+test_drivers_into_vector_empty()
 {
     std::vector<int> in;
     auto xform = djinterp::map(square());
-    std::vector<int> out = transduce_into_vector<int>(xform, in);
+    std::vector<int> out = transduce_into_vector<int>(xform,
+                                                      in);
 
     D_INTERNAL_TRD_CHECK(out.empty());
 
@@ -87,11 +94,13 @@ test_drivers_into_accumulator
   - filter(is_even) over {1,2,3,4,5,6} into a summing accumulator finalizes
     2+4+6 = 12
 */
-bool test_drivers_into_accumulator()
+bool
+test_drivers_into_accumulator()
 {
     std::vector<int> in = { 1, 2, 3, 4, 5, 6 };
-    int total = transduce_into_accumulator(
-        djinterp::filter(is_even()), DIntSumAcc(), in);
+    int total = transduce_into_accumulator(djinterp::filter(is_even()),
+                                           DIntSumAcc(),
+                                           in);
 
     D_INTERNAL_TRD_CHECK(total == 12);
 
@@ -106,7 +115,8 @@ test_drivers_producer_to_consumer
   - a DRangeProducer(5) yields 0..4; map(plus_one) shifts to 1..5; the
     consumer collects {1,2,3,4,5}
 */
-bool test_drivers_producer_to_consumer()
+bool
+test_drivers_producer_to_consumer()
 {
     DRangeProducer prod(5);
     std::vector<int> collected;
@@ -116,7 +126,9 @@ bool test_drivers_producer_to_consumer()
     };
 
     auto xform = djinterp::map(plus_one());
-    transduce_producer_to_consumer(xform, prod, consumer);
+    transduce_producer_to_consumer(xform,
+                                   prod,
+                                   consumer);
 
     D_INTERNAL_TRD_CHECK(collected.size() == 5);
     D_INTERNAL_TRD_CHECK(collected[0] == 1);
@@ -134,7 +146,8 @@ test_drivers_short_circuit_stops_source
   - the producer's read position advances only as far as needed to satisfy
     take plus the one final pull that observes done (i.e. far short of 100)
 */
-bool test_drivers_short_circuit_stops_source()
+bool
+test_drivers_short_circuit_stops_source()
 {
     DRangeProducer prod(100);
     std::vector<int> collected;
@@ -144,7 +157,9 @@ bool test_drivers_short_circuit_stops_source()
     };
 
     auto xform = djinterp::take_transducer(3);
-    transduce_producer_to_consumer(xform, prod, consumer);
+    transduce_producer_to_consumer(xform,
+                                   prod,
+                                   consumer);
 
     D_INTERNAL_TRD_CHECK(collected.size() == 3);
     D_INTERNAL_TRD_CHECK(collected[0] == 0);
@@ -163,19 +178,21 @@ run_drivers_tests
   Aggregates the transduce / into_vector / into_accumulator /
   producer_to_consumer / short-circuit tests.
 */
-bool run_drivers_tests()
+bool
+run_drivers_tests()
 {
-    return ( test_drivers_transduce()             &&
-             test_drivers_into_vector()           &&
-             test_drivers_into_vector_empty()     &&
-             test_drivers_into_accumulator()      &&
-             test_drivers_producer_to_consumer()  &&
-             test_drivers_short_circuit_stops_source() );
+    return ( (test_drivers_transduce())             &&
+             (test_drivers_into_vector())           &&
+             (test_drivers_into_vector_empty())     &&
+             (test_drivers_into_accumulator())      &&
+             (test_drivers_producer_to_consumer())  &&
+             (test_drivers_short_circuit_stops_source()) );
 }
 
 #else  // !DJINTERP_TEST_TRANSDUCER_ENABLED
 
-bool run_drivers_tests()
+bool
+run_drivers_tests()
 {
     return true;
 }

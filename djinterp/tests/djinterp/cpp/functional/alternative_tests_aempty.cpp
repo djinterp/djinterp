@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_aempty.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -33,7 +33,8 @@ tests_aempty_opt_int_empty
   - aempty<opt<int>>() yields the disengaged (failure) value.
 */
 static
-bool tests_aempty_opt_int_empty()
+bool
+tests_aempty_opt_int_empty()
 {
     const opt<int> e = ::djinterp::aempty< opt<int> >();
 
@@ -46,7 +47,8 @@ tests_aempty_opt_string_empty
   - aempty yields the disengaged value at a different element type.
 */
 static
-bool tests_aempty_opt_string_empty()
+bool
+tests_aempty_opt_string_empty()
 {
     const opt<std::string> e = ::djinterp::aempty< opt<std::string> >();
 
@@ -59,7 +61,8 @@ tests_aempty_matches_trait_empty
   - aempty<F>() delegates to the instance's empty(): the two are equal.
 */
 static
-bool tests_aempty_matches_trait_empty()
+bool
+tests_aempty_matches_trait_empty()
 {
     const opt<int> viaFree  = ::djinterp::aempty< opt<int> >();
     const opt<int> viaTrait =
@@ -74,7 +77,8 @@ tests_aempty_type_identity
   - the result type of aempty<opt<T>>() is exactly opt<T>.
 */
 static
-bool tests_aempty_type_identity()
+bool
+tests_aempty_type_identity()
 {
     return std::is_same<
         decltype(::djinterp::aempty< opt<int> >()),
@@ -88,7 +92,8 @@ tests_aempty_distinct_types
     their own disengaged value.
 */
 static
-bool tests_aempty_distinct_types()
+bool
+tests_aempty_distinct_types()
 {
     const opt<int>    ei = ::djinterp::aempty< opt<int> >();
     const opt<double> ed = ::djinterp::aempty< opt<double> >();
@@ -101,7 +106,8 @@ bool tests_aempty_distinct_types()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec alternative_aempty_block()
+dt::DBlockSpec
+alternative_aempty_block()
 {
     dt::DBlockSpec block;
 

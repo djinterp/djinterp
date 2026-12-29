@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_drivers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <map>     // std::map
@@ -25,10 +25,12 @@ test_drivers_extract_all
   Tests the following:
   - extract_all(get_age, people) yields the ages in order
 */
-bool test_drivers_extract_all()
+bool
+test_drivers_extract_all()
 {
     std::vector<DPerson> people = make_people();
-    std::vector<int> ages = extract_all(get_age(), people);
+    std::vector<int> ages = extract_all(get_age(),
+                                        people);
 
     D_INTERNAL_EXT_CHECK(ages.size() == 4);
     D_INTERNAL_EXT_CHECK(ages[0] == 30);
@@ -46,10 +48,12 @@ test_drivers_extract_all_empty
   Tests the following:
   - extract_all(get_age, {}) yields an empty vector
 */
-bool test_drivers_extract_all_empty()
+bool
+test_drivers_extract_all_empty()
 {
     std::vector<DPerson> empty;
-    std::vector<int> ages = extract_all(get_age(), empty);
+    std::vector<int> ages = extract_all(get_age(),
+                                        empty);
 
     D_INTERNAL_EXT_CHECK(ages.empty());
 
@@ -64,10 +68,12 @@ test_drivers_extract_first
   - extract_first(get_age, people) yields a present maybe holding the first
     age
 */
-bool test_drivers_extract_first()
+bool
+test_drivers_extract_first()
 {
     std::vector<DPerson> people = make_people();
-    DMaybe<int> m = extract_first(get_age(), people);
+    DMaybe<int> m = extract_first(get_age(),
+                                  people);
 
     D_INTERNAL_EXT_CHECK(m.has_value());
     D_INTERNAL_EXT_CHECK(m.value() == 30);
@@ -81,10 +87,12 @@ test_drivers_extract_first_empty
   Tests the following:
   - extract_first(get_age, {}) yields an empty maybe
 */
-bool test_drivers_extract_first_empty()
+bool
+test_drivers_extract_first_empty()
 {
     std::vector<DPerson> empty;
-    DMaybe<int> m = extract_first(get_age(), empty);
+    DMaybe<int> m = extract_first(get_age(),
+                                  empty);
 
     D_INTERNAL_EXT_CHECK(m.is_nothing());
 
@@ -100,17 +108,20 @@ test_drivers_extract_unique
     second 30 dropped)
   - depts {10, 20, 10, 20} dedupe to {10, 20}
 */
-bool test_drivers_extract_unique()
+bool
+test_drivers_extract_unique()
 {
     std::vector<DPerson> people = make_people();
 
-    std::vector<int> ages = extract_unique(get_age(), people);
+    std::vector<int> ages = extract_unique(get_age(),
+                                           people);
     D_INTERNAL_EXT_CHECK(ages.size() == 3);
     D_INTERNAL_EXT_CHECK(ages[0] == 30);
     D_INTERNAL_EXT_CHECK(ages[1] == 15);
     D_INTERNAL_EXT_CHECK(ages[2] == 40);
 
-    std::vector<int> depts = extract_unique(get_dept(), people);
+    std::vector<int> depts = extract_unique(get_dept(),
+                                            people);
     D_INTERNAL_EXT_CHECK(depts.size() == 2);
     D_INTERNAL_EXT_CHECK(depts[0] == 10);
     D_INTERNAL_EXT_CHECK(depts[1] == 20);
@@ -125,10 +136,13 @@ test_drivers_extract_into_map
   Tests the following:
   - keying by unique id maps each id to its age, with all four entries present
 */
-bool test_drivers_extract_into_map()
+bool
+test_drivers_extract_into_map()
 {
     std::vector<DPerson> people = make_people();
-    std::map<int, int> by_id = extract_into_map(get_id(), get_age(), people);
+    std::map<int, int> by_id = extract_into_map(get_id(),
+                                                get_age(),
+                                                people);
 
     D_INTERNAL_EXT_CHECK(by_id.size() == 4);
     D_INTERNAL_EXT_CHECK(by_id[1] == 30);
@@ -147,11 +161,13 @@ test_drivers_extract_into_map_overwrite
   - keying by dept collapses to two entries; each holds the age of the LAST
     person seen in that dept (dept 10 -> id 3 age 30; dept 20 -> id 4 age 40)
 */
-bool test_drivers_extract_into_map_overwrite()
+bool
+test_drivers_extract_into_map_overwrite()
 {
     std::vector<DPerson> people = make_people();
-    std::map<int, int> by_dept =
-        extract_into_map(get_dept(), get_age(), people);
+    std::map<int, int> by_dept = extract_into_map(get_dept(),
+                                                  get_age(),
+                                                  people);
 
     D_INTERNAL_EXT_CHECK(by_dept.size() == 2);
     // dept 10: persons id1(age30) then id3(age30) -> last age 30
@@ -170,11 +186,12 @@ test_drivers_group_by_extractor
   - grouping by dept yields two buckets
   - bucket 10 holds persons id 1 then 3; bucket 20 holds id 2 then 4
 */
-bool test_drivers_group_by_extractor()
+bool
+test_drivers_group_by_extractor()
 {
     std::vector<DPerson> people = make_people();
-    std::map<int, std::vector<DPerson> > groups =
-        group_by_extractor(get_dept(), people);
+    std::map<int, std::vector<DPerson> > groups = group_by_extractor(get_dept(),
+                                                                     people);
 
     D_INTERNAL_EXT_CHECK(groups.size() == 2);
 
@@ -199,16 +216,17 @@ run_drivers_tests
     group_by_extractor tests pass, including the empty-container edges and
     the last-write-wins map behaviour
 */
-bool run_drivers_tests()
+bool
+run_drivers_tests()
 {
-    return ( test_drivers_extract_all()                 &&
-             test_drivers_extract_all_empty()           &&
-             test_drivers_extract_first()               &&
-             test_drivers_extract_first_empty()         &&
-             test_drivers_extract_unique()              &&
-             test_drivers_extract_into_map()            &&
-             test_drivers_extract_into_map_overwrite()  &&
-             test_drivers_group_by_extractor() );
+    return ( (test_drivers_extract_all())                 &&
+             (test_drivers_extract_all_empty())           &&
+             (test_drivers_extract_first())               &&
+             (test_drivers_extract_first_empty())         &&
+             (test_drivers_extract_unique())              &&
+             (test_drivers_extract_into_map())            &&
+             (test_drivers_extract_into_map_overwrite())  &&
+             (test_drivers_group_by_extractor()) );
 }
 
 NS_END  // testing

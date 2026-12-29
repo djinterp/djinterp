@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_replay.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,22 +28,27 @@ NS_TESTING
 using replay_t = ::djinterp::DReplayScanner<char>;
 
 // replaying a cache reproduces the exact scanned sequence
-bool test_replay_from_scan()
+bool
+test_replay_from_scan()
 {
     const auto _cache = scan_all(::djinterp::DBraceScanner<char>("a{b}c"));
     const auto _v = scan_all(replay_t(_cache));
 
     D_INTERP_CHECK(_v.size() == _cache.size());
     D_INTERP_CHECK(_v.size() == 3);
-    D_INTERP_CHECK(!_v[0].is_key() && _v[0].m_span == "a");
-    D_INTERP_CHECK(_v[1].is_key()  && _v[1].m_key == "b");
-    D_INTERP_CHECK(!_v[2].is_key() && _v[2].m_span == "c");
+    D_INTERP_CHECK( (!_v[0].is_key()) &&
+                    (_v[0].m_span == "a") );
+    D_INTERP_CHECK( (_v[1].is_key()) &&
+                    (_v[1].m_key == "b") );
+    D_INTERP_CHECK( (!_v[2].is_key()) &&
+                    (_v[2].m_span == "c") );
 
     return true;
 }
 
 // a single-key cache round-trips name and raw
-bool test_replay_key_fidelity()
+bool
+test_replay_key_fidelity()
 {
     const auto _cache = scan_all(::djinterp::DBraceScanner<char>("{ name }"));
     const auto _v = scan_all(replay_t(_cache));
@@ -57,7 +62,8 @@ bool test_replay_key_fidelity()
 }
 
 // an empty cache yields no pieces
-bool test_replay_empty()
+bool
+test_replay_empty()
 {
     const std::vector<::djinterp::DPiece<char>> _empty;
     const auto _v = scan_all(replay_t(_empty));
@@ -68,19 +74,22 @@ bool test_replay_empty()
 }
 
 // the scanner exposes the framework scanner typedefs
-bool test_replay_typedefs()
+bool
+test_replay_typedefs()
 {
     static_assert(std::is_same<replay_t::input_type, char>::value,
                   "input_type");
     static_assert(std::is_same<replay_t::result_type,
-                               ::djinterp::DPiece<char>>::value, "result_type");
+                               ::djinterp::DPiece<char>>::value,
+                  "result_type");
 
     return true;
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec replay_block()
+dt::DBlockSpec
+replay_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

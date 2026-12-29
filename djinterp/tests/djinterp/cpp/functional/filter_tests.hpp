@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -204,6 +204,7 @@ struct DRawOp
         {
             out.push_back(i);
         }
+
         return out;
     }
 };
@@ -222,12 +223,14 @@ struct DNotAFilter
 // use brace-init directly; this is provided for the few that build from an
 // array.
 inline
-std::vector<int> ints(
+std::vector<int>
+ints(
     const int*  _data,
     std::size_t _n
 )
 {
-    return std::vector<int>(_data, _data + _n);
+    return std::vector<int>(_data,
+                            _data + _n);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -236,106 +239,211 @@ std::vector<int> ints(
 
 // 3.  result
 //////////////////////////////////////////
-bool test_result_success();
-bool test_result_empty_status();
-bool test_result_error_ctor();
-bool test_result_take_elements();
-bool test_result_iteration();
+bool
+test_result_success();
+
+bool
+test_result_empty_status();
+
+bool
+test_result_error_ctor();
+
+bool
+test_result_take_elements();
+
+bool
+test_result_iteration();
 
 // 1/2/4. chain + op factories
 //////////////////////////////////////////
-bool test_chain_empty_passthrough();
-bool test_chain_single_op();
-bool test_chain_sequential_ops();
-bool test_chain_length_and_clear();
-bool test_chain_op_factories_positional();
-bool test_chain_op_factories_edges();
-bool test_chain_op_where_and_indices();
-bool test_chain_op_distinct_reverse();
+bool
+test_chain_empty_passthrough();
+
+bool
+test_chain_single_op();
+
+bool
+test_chain_sequential_ops();
+
+bool
+test_chain_length_and_clear();
+
+bool
+test_chain_op_factories_positional();
+
+bool
+test_chain_op_factories_edges();
+
+bool
+test_chain_op_where_and_indices();
+
+bool
+test_chain_op_distinct_reverse();
 
 // 5.  combinators
 //////////////////////////////////////////
-bool test_combinators_union();
-bool test_combinators_union_empty_list();
-bool test_combinators_intersection();
-bool test_combinators_intersection_zero_chains();
-bool test_combinators_difference();
+bool
+test_combinators_union();
+
+bool
+test_combinators_union_empty_list();
+
+bool
+test_combinators_intersection();
+
+bool
+test_combinators_intersection_zero_chains();
+
+bool
+test_combinators_difference();
 
 // 6.  iterator
 //////////////////////////////////////////
-bool test_iterator_traversal();
-bool test_iterator_reset();
-bool test_iterator_empty();
+bool
+test_iterator_traversal();
+
+bool
+test_iterator_reset();
+
+bool
+test_iterator_empty();
 
 // 7.  builder
 //////////////////////////////////////////
-bool test_builder_take_skip();
-bool test_builder_aliases();
-bool test_builder_nth_range_slice();
-bool test_builder_where_variants();
-bool test_builder_at_variants();
-bool test_builder_distinct_reverse();
-bool test_builder_chained();
-bool test_builder_apply_container();
-bool test_builder_match_queries();
-bool test_builder_build_chain();
-bool test_builder_empty_input();
+bool
+test_builder_take_skip();
+
+bool
+test_builder_aliases();
+
+bool
+test_builder_nth_range_slice();
+
+bool
+test_builder_where_variants();
+
+bool
+test_builder_at_variants();
+
+bool
+test_builder_distinct_reverse();
+
+bool
+test_builder_chained();
+
+bool
+test_builder_apply_container();
+
+bool
+test_builder_match_queries();
+
+bool
+test_builder_build_chain();
+
+bool
+test_builder_empty_input();
 
 // 8.  typed fast-path
 //////////////////////////////////////////
-bool test_typed_identity();
-bool test_typed_where();
-bool test_typed_take_skip();
-bool test_typed_composed();
-bool test_typed_to_chain();
+bool
+test_typed_identity();
+
+bool
+test_typed_where();
+
+bool
+test_typed_take_skip();
+
+bool
+test_typed_composed();
+
+bool
+test_typed_to_chain();
 
 // 9.  filterable container traits
 //////////////////////////////////////////
-bool test_filterable_member_detection();
-bool test_filterable_iterable();
-bool test_filterable_output_capable();
-bool test_filterable_composite();
-bool test_filterable_native_method();
-bool test_filterable_value_type();
+bool
+test_filterable_member_detection();
+
+bool
+test_filterable_iterable();
+
+bool
+test_filterable_output_capable();
+
+bool
+test_filterable_composite();
+
+bool
+test_filterable_native_method();
+
+bool
+test_filterable_value_type();
 
 // 10. filter structural traits & concepts
 //////////////////////////////////////////
-bool test_traits_is_filter_operation();
-bool test_traits_is_filter_applicable();
-bool test_traits_is_filter_result();
-bool test_traits_value_aliases();
-bool test_traits_concepts();
+bool
+test_traits_is_filter_operation();
+
+bool
+test_traits_is_filter_applicable();
+
+bool
+test_traits_is_filter_result();
+
+bool
+test_traits_value_aliases();
+
+bool
+test_traits_concepts();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool run_result_tests();
-bool run_chain_tests();
-bool run_combinators_tests();
-bool run_iterator_tests();
-bool run_builder_tests();
-bool run_typed_tests();
-bool run_filterable_tests();
-bool run_traits_tests();
+bool
+run_result_tests();
 
-bool test_parity_c_kernel();
+bool
+run_chain_tests();
+
+bool
+run_combinators_tests();
+
+bool
+run_iterator_tests();
+
+bool
+run_builder_tests();
+
+bool
+run_typed_tests();
+
+bool
+run_filterable_tests();
+
+bool
+run_traits_tests();
+
+bool
+test_parity_c_kernel();
 
 // run_all_filter_tests
 //   function: drives every section runner. Returns true only when all
 // sections pass. Inlined here so the entry point is header-resident and the
 // .cpp files stay purely sectional.
 inline
-bool run_all_filter_tests()
+bool
+run_all_filter_tests()
 {
-    return ( run_result_tests()       &&
-             run_chain_tests()        &&
-             run_combinators_tests()  &&
-             run_iterator_tests()     &&
-             run_builder_tests()      &&
-             run_typed_tests()        &&
-             run_filterable_tests()   &&
-             run_traits_tests() );
+    return ( (run_result_tests())       &&
+             (run_chain_tests())        &&
+             (run_combinators_tests())  &&
+             (run_iterator_tests())     &&
+             (run_builder_tests())      &&
+             (run_typed_tests())        &&
+             (run_filterable_tests())   &&
+             (run_traits_tests()) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -355,7 +463,8 @@ bool run_all_filter_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::DModuleSpec filter_spec()
+dt::DModuleSpec
+filter_spec()
 {
     return dt::DModuleSpec{
         "filter.hpp",

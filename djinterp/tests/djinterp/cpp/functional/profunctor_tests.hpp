@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -88,29 +88,54 @@ namespace dt = ::djinterp::test;
 // doubler / add_one / add_ten: int -> int, constexpr.
 struct doubler
 {
-    constexpr int operator()(int _x) const { return _x * 2; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x * 2;
+    }
 };
 
 struct add_one
 {
-    constexpr int operator()(int _x) const { return _x + 1; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x + 1;
+    }
 };
 
 struct add_ten
 {
-    constexpr int operator()(int _x) const { return _x + 10; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x + 10;
+    }
 };
 
 // DEvenP: int -> bool, constexpr - a covariant (output) type change.
 struct DEvenP
 {
-    constexpr bool operator()(int _x) const { return (_x % 2) == 0; }
+    constexpr bool operator()(
+        int _x
+    ) const
+    {
+        return (_x % 2) == 0;
+    }
 };
 
 // b2i: bool -> int, constexpr - a contravariant (input) type change.
 struct DB2i
 {
-    constexpr int operator()(bool _b) const { return _b ? 10 : 0; }
+    constexpr int operator()(
+        bool _b
+    ) const
+    {
+        return _b ? 10 : 0;
+    }
 };
 
 // - negatives ------------------------------------------------------------
@@ -149,7 +174,8 @@ struct DPfArrow
 
 template<typename _Fn>
 D_CONSTEXPR
-DPfArrow<typename std::decay<_Fn>::type> make_pf_arrow(
+DPfArrow<typename std::decay<_Fn>::type>
+make_pf_arrow(
     _Fn&& _f
 )
 {
@@ -196,9 +222,26 @@ struct is_profn_type<DProfn<_Fn> > : std::true_type
 // profn's perfect-forwarding of the argument can be observed.
 struct DFwdProbe
 {
-    int operator()(int& ) const       { return 1; }   // lvalue
-    int operator()(int&&) const       { return 2; }   // rvalue
-    int operator()(const int&) const  { return 3; }   // const lvalue
+    int operator()(
+        int&
+    ) const
+    {
+        return 1;
+    }   // lvalue
+
+    int operator()(
+        int &&
+    ) const
+    {
+        return 2;
+    }   // rvalue
+
+    int operator()(
+        const int&
+    ) const
+    {
+        return 3;
+    }   // const lvalue
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
@@ -207,53 +250,107 @@ struct DFwdProbe
 // 1.  ARROW WRAPPER
 //==============================================================================
 
-bool tests_profn_construct();
-bool tests_profn_call();
-bool tests_make_profn_decay();
-bool tests_profn_forwarding();
-bool tests_profn_constexpr();
-bool tests_profn_return_type();
+bool
+tests_profn_construct();
+
+bool
+tests_profn_call();
+
+bool
+tests_make_profn_decay();
+
+bool
+tests_profn_forwarding();
+
+bool
+tests_profn_constexpr();
+
+bool
+tests_profn_return_type();
 
 
 //==============================================================================
 // 2.  PROTOCOL + DETECTION
 //==============================================================================
 
-bool tests_is_profunctor_positive();
-bool tests_is_profunctor_negative();
-bool tests_is_profunctor_cvref();
-bool tests_is_profunctor_requires_marker();
-bool tests_profunctor_traits_members();
-bool tests_profunctor_concept();
-bool tests_internal_helpers();
+bool
+tests_is_profunctor_positive();
+
+bool
+tests_is_profunctor_negative();
+
+bool
+tests_is_profunctor_cvref();
+
+bool
+tests_is_profunctor_requires_marker();
+
+bool
+tests_profunctor_traits_members();
+
+bool
+tests_profunctor_concept();
+
+bool
+tests_internal_helpers();
 
 
 //==============================================================================
 // 3.  OPERATIONS (dimap / lmap / rmap)
 //==============================================================================
 
-bool tests_dimap_both_ends();
-bool tests_dimap_type_change();
-bool tests_lmap_input_only();
-bool tests_rmap_output_only();
-bool tests_law_identity();
-bool tests_law_composition();
-bool tests_rmap_covariant_composition();
-bool tests_lmap_contravariant_composition();
-bool tests_dimap_equals_lmap_rmap();
-bool tests_operations_constexpr();
+bool
+tests_dimap_both_ends();
+
+bool
+tests_dimap_type_change();
+
+bool
+tests_lmap_input_only();
+
+bool
+tests_rmap_output_only();
+
+bool
+tests_law_identity();
+
+bool
+tests_law_composition();
+
+bool
+tests_rmap_covariant_composition();
+
+bool
+tests_lmap_contravariant_composition();
+
+bool
+tests_dimap_equals_lmap_rmap();
+
+bool
+tests_operations_constexpr();
 
 
 //==============================================================================
 // 4.  INSTANCE (profn<F>)
 //==============================================================================
 
-bool tests_instance_composition_order();
-bool tests_instance_returns_profn();
-bool tests_instance_composable();
-bool tests_instance_preserves_original();
-bool tests_instance_is_specialized();
-bool tests_instance_generic_dispatch();
+bool
+tests_instance_composition_order();
+
+bool
+tests_instance_returns_profn();
+
+bool
+tests_instance_composable();
+
+bool
+tests_instance_preserves_original();
+
+bool
+tests_instance_is_specialized();
+
+bool
+tests_instance_generic_dispatch();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

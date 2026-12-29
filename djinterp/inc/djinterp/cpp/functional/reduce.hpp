@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/reduce.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,7 +113,8 @@ reduce_rt(
     // pull each element through the reducer until the range is exhausted
     for (; _first != _last; ++_first)
     {
-        _acc = _rf(_acc, *_first);
+        _acc = _rf(_acc,
+                   *_first);
     }
 
     return _acc;
@@ -139,7 +140,8 @@ reduce_rt(
     // pull each element through the reducer until the range is exhausted
     for (auto _it = begin(_iterable); _it != end(_iterable); ++_it)
     {
-        _acc = _rf(_acc, *_it);
+        _acc = _rf(_acc,
+                   *_it);
     }
 
     return _acc;
@@ -167,7 +169,9 @@ reduce_ct(
     DValueList<Values...> _list
 )
 {
-    return fold(_list, _acc, _rf);
+    return fold(_list,
+                _acc,
+                _rf);
 }
 
 // --- type domain (std::tuple) ---------------------------------------------
@@ -216,9 +220,12 @@ NS_INTERNAL
         {
             return reduce_ct_tuple_impl<
                        Rf,
-                       decltype(_rf(_acc, type_c<T0>)),
+                       decltype(_rf(_acc,
+                                    type_c<T0>)),
                        std::tuple<Ts...>
-                   >::apply(_rf, _rf(_acc, type_c<T0>));
+                   >::apply(_rf,
+                            _rf(_acc,
+                                type_c<T0>));
         }
     };
 
@@ -241,7 +248,8 @@ reduce_ct(
 )
 {
     return internal::reduce_ct_tuple_impl<Rf, Acc,
-                                          std::tuple<Ts...>>::apply(_rf, _acc);
+                                          std::tuple<Ts...>>::apply(_rf,
+                                                                    _acc);
 }
 
 // reduce_ct
@@ -260,7 +268,8 @@ reduce_ct(
 )
 {
     return internal::reduce_ct_tuple_impl<Rf, Acc,
-                                          std::tuple<Ts...>>::apply(_rf, _acc);
+                                          std::tuple<Ts...>>::apply(_rf,
+                                                                    _acc);
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

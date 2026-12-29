@@ -48,7 +48,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/extractor/extractor_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -70,12 +70,10 @@ main()
     // configure the report through the option set: PDF, to a named file.
     dt::DTestOptionSet opts = dt::default_test_options();
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
-    opts.set<dt::DTestOption::output_file>(
-        std::string("extractor_tests.pdf"));
+    opts.set<dt::DTestOption::output_file>(std::string("extractor_tests.pdf"));
 
-    return dt::run_module(
-        ::djinterp::testing::extractor_spec(),
-        "extractor.hpp unit tests",
-        "enriched: six-kind vocabulary, per-node metadata",
-        opts);
+    return dt::run_module(::djinterp::testing::extractor_spec(),
+                          "extractor.hpp unit tests",
+                          "enriched: six-kind vocabulary, per-node metadata",
+                          opts);
 }

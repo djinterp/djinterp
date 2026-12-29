@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -44,98 +44,135 @@ tests_parity_c_kernel
     not callable through a pointer to const
   - the ready-made callbacks are of their typedefs exactly
 */
-bool tests_parity_c_kernel()
+bool
+tests_parity_c_kernel()
 {
     typedef const void* in_t;
     typedef void*       out_t;
     bool                ok = true;
 
     // predicates
-    ok = ok && (is_predicate<fn_predicate, in_t, out_t>::value);
-    ok = ok && (is_predicate<fn_binary_predicate, in_t, in_t, out_t>::value);
-    ok = ok && (!is_callable<fn_predicate, in_t>::value);
-    ok = ok && (!is_callable<fn_binary_predicate, in_t, in_t>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_predicate, in_t, out_t>,
-                             bool>::value);
+    ok = ( (ok) &&
+           (is_predicate<fn_predicate, in_t, out_t>::value) );
+    ok = ( (ok) &&
+           (is_predicate<fn_binary_predicate, in_t, in_t, out_t>::value) );
+    ok = ( (ok) &&
+           (!is_callable<fn_predicate, in_t>::value) );
+    ok = ( (ok) &&
+           (!is_callable<fn_binary_predicate, in_t, in_t>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_predicate, in_t, out_t>,
+                     bool>::value) );
 
     // success flags
-    ok = ok && (std::is_same<callable_result_t<fn_transformer,
-                                               in_t,
-                                               out_t,
-                                               out_t>,
-                             bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_producer, out_t, out_t>,
-                             bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_accumulator,
-                                               out_t,
-                                               in_t,
-                                               out_t>,
-                             bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_reducer,
-                                               in_t,
-                                               in_t,
-                                               out_t,
-                                               out_t>,
-                             bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_unary_operation,
-                                               in_t,
-                                               out_t,
-                                               out_t>,
-                             bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_binary_operation,
-                                               in_t,
-                                               in_t,
-                                               out_t,
-                                               out_t>,
-                             bool>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_copy, out_t, in_t, out_t>,
-                             bool>::value);
-    ok = ok && (std::is_same<dj_mapper, fn_transformer>::value);
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_transformer,
+                                       in_t,
+                                       out_t,
+                                       out_t>,
+                     bool>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_producer, out_t, out_t>,
+                     bool>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_accumulator,
+                                       out_t,
+                                       in_t,
+                                       out_t>,
+                     bool>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_reducer,
+                                       in_t,
+                                       in_t,
+                                       out_t,
+                                       out_t>,
+                     bool>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_unary_operation,
+                                       in_t,
+                                       out_t,
+                                       out_t>,
+                     bool>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_binary_operation,
+                                       in_t,
+                                       in_t,
+                                       out_t,
+                                       out_t>,
+                     bool>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_copy, out_t, in_t, out_t>,
+                     bool>::value) );
+    ok = ( (ok) &&
+           (std::is_same<dj_mapper, fn_transformer>::value) );
 
     // the other results
-    ok = ok && (std::is_same<callable_result_t<fn_comparator_context,
-                                               in_t, in_t, out_t>,
-                             int>::value);
-    ok = ok && (is_predicate_contextual<fn_comparator_context,
-                                        in_t, in_t, out_t>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_hasher, in_t, out_t>,
-                             std::size_t>::value);
-    ok = ok && (std::is_same<callable_result_t<fn_consumer, out_t, out_t>,
-                             void>::value);
-    ok = ok && (is_callable<fn_consumer, out_t, out_t>::value);
-    ok = ok && (!is_predicate<fn_consumer, out_t, out_t>::value);
-    ok = ok && (!is_predicate_contextual<fn_consumer, out_t, out_t>::value);
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_comparator_context,
+                                       in_t, in_t, out_t>,
+                     int>::value) );
+    ok = ( (ok) &&
+           (is_predicate_contextual<fn_comparator_context,
+                                in_t, in_t, out_t>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_hasher, in_t, out_t>,
+                     std::size_t>::value) );
+    ok = ( (ok) &&
+           (std::is_same<callable_result_t<fn_consumer, out_t, out_t>,
+                     void>::value) );
+    ok = ( (ok) &&
+           (is_callable<fn_consumer, out_t, out_t>::value) );
+    ok = ( (ok) &&
+           (!is_predicate<fn_consumer, out_t, out_t>::value) );
+    ok = ( (ok) &&
+           (!is_predicate_contextual<fn_consumer, out_t, out_t>::value) );
 
     // where the kernel writes, a pointer to const will not do
-    ok = ok && (!is_callable<fn_transformer, in_t, in_t, out_t>::value);
-    ok = ok && (!is_callable<fn_consumer, in_t, out_t>::value);
-    ok = ok && (is_callable<fn_consumer_const, in_t, out_t>::value);
-    ok = ok && (!is_callable<fn_accumulator, in_t, in_t, out_t>::value);
-    ok = ok && (!is_callable<fn_copy, in_t, in_t, out_t>::value);
+    ok = ( (ok) &&
+           (!is_callable<fn_transformer, in_t, in_t, out_t>::value) );
+    ok = ( (ok) &&
+           (!is_callable<fn_consumer, in_t, out_t>::value) );
+    ok = ( (ok) &&
+           (is_callable<fn_consumer_const, in_t, out_t>::value) );
+    ok = ( (ok) &&
+           (!is_callable<fn_accumulator, in_t, in_t, out_t>::value) );
+    ok = ( (ok) &&
+           (!is_callable<fn_copy, in_t, in_t, out_t>::value) );
 
     // the ready-made callbacks
-    ok = ok && (std::is_same<decltype(&d_functional_identity_transformer),
-                             fn_transformer>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_identity_predicate),
-                             fn_predicate>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_constant_true),
-                             fn_predicate>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_constant_false),
-                             fn_predicate>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_is_null),
-                             fn_predicate>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_is_not_null),
-                             fn_predicate>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_compare_int),
-                             fn_comparator_context>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_compare_size_t),
-                             fn_comparator_context>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_compare_double),
-                             fn_comparator_context>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_equal_int),
-                             fn_binary_predicate>::value);
-    ok = ok && (std::is_same<decltype(&d_functional_equal_size_t),
-                             fn_binary_predicate>::value);
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_identity_transformer),
+                     fn_transformer>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_identity_predicate),
+                     fn_predicate>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_constant_true),
+                     fn_predicate>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_constant_false),
+                     fn_predicate>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_is_null),
+                     fn_predicate>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_is_not_null),
+                     fn_predicate>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_compare_int),
+                     fn_comparator_context>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_compare_size_t),
+                     fn_comparator_context>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_compare_double),
+                     fn_comparator_context>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_equal_int),
+                     fn_binary_predicate>::value) );
+    ok = ( (ok) &&
+           (std::is_same<decltype(&d_functional_equal_size_t),
+                     fn_binary_predicate>::value) );
 
     return ok;
 }

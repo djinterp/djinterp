@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/functional/predicate_tests_constructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./predicate_tests.h"  // d_tests_predicate_and_new
@@ -74,11 +74,11 @@ d_tests_predicate_and_new(
                                 &context_val,
                                 pred_is_even,
                                 NULL);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "and_new_success_with_context",
-                  combo != NULL,
-                  "d_predicate_and_new should succeed with context");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "and_new_success_with_context",
+                         combo != NULL,
+                         "d_predicate_and_new should succeed with context");
 
     if (combo)
     {
@@ -107,11 +107,11 @@ d_tests_predicate_and_new(
                                  NULL,
                                  NULL,
                                  NULL);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "and_new_null_predicates",
-                  combo == NULL,
-                  "d_predicate_and_new should refuse NULL predicates");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "and_new_null_predicates",
+                         combo == NULL,
+                         "d_predicate_and_new should refuse NULL predicates");
 
     if (combo)
     {
@@ -172,11 +172,11 @@ d_tests_predicate_or_new(
                                &threshold,
                                pred_always_true,
                                NULL);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "or_new_success_with_context",
-                  combo != NULL,
-                  "d_predicate_or_new should succeed with context");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "or_new_success_with_context",
+                         combo != NULL,
+                         "d_predicate_or_new should succeed with context");
 
     if (combo)
     {
@@ -321,11 +321,11 @@ d_tests_predicate_not_new(
     // test 2: successful creation with context
     combo  = d_predicate_not_new(pred_greater_than_threshold,
                                  &context_val);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "not_new_success_with_context",
-                  combo != NULL,
-                  "d_predicate_not_new should succeed with context");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "not_new_success_with_context",
+                         combo != NULL,
+                         "d_predicate_not_new should succeed with context");
 
     if (combo)
     {

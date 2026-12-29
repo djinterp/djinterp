@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_fold.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./functional_common_tests.h"  // d_tests_functional_fold_left
@@ -238,12 +238,12 @@ d_tests_functional_fold_left(
                                          test_helper_digit_concat,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "fold_left: digit concat {1,2,3} => 123",
-                      ( (result == true) &&
-                        (accumulator == 123) ),
-                      "expected 123 for left-to-right digit concatenation");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "fold_left: digit concat {1,2,3} => 123",
+                         ( (result == true) &&
+                           (accumulator == 123) ),
+                         "expected 123 for left-to-right digit concatenation");
 
     // --- test: NULL input returns false ---
     accumulator = 0;
@@ -281,11 +281,11 @@ d_tests_functional_fold_left(
                                          NULL,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "fold_left: NULL combine returns false",
-                      result == false,
-                      "expected false when combine function is NULL");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "fold_left: NULL combine returns false",
+                         result == false,
+                         "expected false when combine function is NULL");
 
     // --- test: zero count leaves the accumulator ---
     accumulator = 0;
@@ -325,11 +325,11 @@ d_tests_functional_fold_left(
                                          test_helper_failing_accumulator,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "fold_left: failing accumulator returns false",
-                      result == false,
-                      "expected false when accumulator function fails");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "fold_left: failing accumulator returns false",
+                         result == false,
+                         "expected false when accumulator function fails");
 
     return all_passed;
 }
@@ -402,12 +402,12 @@ d_tests_functional_fold_right(
                                           test_helper_digit_concat,
                                           NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "fold_right: digit concat {1,2,3} => 321",
-                      ( (result == true) &&
-                        (accumulator == 321) ),
-                      "expected 321 for right-to-left digit concatenation");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "fold_right: digit concat {1,2,3} => 321",
+                         ( (result == true) &&
+                           (accumulator == 321) ),
+                         "expected 321 for right-to-left digit concatenation");
 
     // --- test: single element ---
     input[0]    = 42;
@@ -461,11 +461,11 @@ d_tests_functional_fold_right(
                                           NULL,
                                           NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "fold_right: NULL combine returns false",
-                      result == false,
-                      "expected false when combine function is NULL");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "fold_right: NULL combine returns false",
+                         result == false,
+                         "expected false when combine function is NULL");
 
     // --- test: zero count leaves the accumulator ---
     accumulator = 0;
@@ -491,11 +491,11 @@ d_tests_functional_fold_right(
                                           test_helper_sum_int,
                                           NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "fold_right: zero element_size returns false",
-                      result == false,
-                      "expected false when element_size is 0");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "fold_right: zero element_size returns false",
+                         result == false,
+                         "expected false when element_size is 0");
 
     return all_passed;
 }

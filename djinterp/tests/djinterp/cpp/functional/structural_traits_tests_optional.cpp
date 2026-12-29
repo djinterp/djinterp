@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_optional.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_optional.cpp
 //   Section 3 - DProducesOptionalLike and is_unfold_step: the pull-based
@@ -35,18 +35,26 @@ tests_produces_optional_like_positive
   - a stateful maybe-source, a const one, and a pointer-yielding one
   - std::optional, where the standard provides it
 */
-bool tests_produces_optional_like_positive()
+bool
+tests_produces_optional_like_positive()
 {
     bool ok = true;
 
-    ok = ok && (DProducesOptionalLike<DSrcPull>::value);   // DMaybe<>, stateful
-    ok = ok && (DProducesOptionalLike<DSrcConst>::value);  // DMaybe<>, const
-    ok = ok && (DProducesOptionalLike<src_ptr>::value);    // T*
+    ok = ( (ok) &&
+           (DProducesOptionalLike<DSrcPull>::value) );  // DMaybe<>, stateful
+    ok = ( (ok) &&
+           (DProducesOptionalLike<DSrcConst>::value) );  // DMaybe<>, const
+    ok = ( (ok) &&
+           (DProducesOptionalLike<src_ptr>::value) );  // T*
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std::optional is bool-testable (explicitly) and dereferenceable.
-    auto opt_src = [](){ return std::optional<int>(42); };
-    ok = ok && (DProducesOptionalLike<decltype(opt_src)>::value);
+    auto opt_src = []()
+    {
+        return std::optional<int>(42);
+    };
+    ok = ( (ok) &&
+           (DProducesOptionalLike<decltype(opt_src)>::value) );
 #endif
 
     return ok;
@@ -60,16 +68,20 @@ tests_produces_optional_like_requires_bool
   - a source yielding a dereferenceable-only type is rejected
   - that type really is dereferenceable (so only the bool half is missing)
 */
-bool tests_produces_optional_like_requires_bool()
+bool
+tests_produces_optional_like_requires_bool()
 {
     bool ok = true;
 
-    ok = ok && (!DProducesOptionalLike<DSrcDeref>::value);
+    ok = ( (ok) &&
+           (!DProducesOptionalLike<DSrcDeref>::value) );
 
     // it IS a nullary callable, and its result IS dereferenceable.
-    ok = ok && (is_nullary_callable<DSrcDeref>::value);
+    ok = ( (ok) &&
+           (is_nullary_callable<DSrcDeref>::value) );
     DSrcDeref s;
-    ok = ok && (*s() == 1);
+    ok = ( (ok) &&
+           (*s() == 1) );
 
     return ok;
 }
@@ -83,16 +95,20 @@ tests_produces_optional_like_requires_deref
   - a source yielding int is rejected
   - it is nullary, and its result is bool-testable (so only deref is missing)
 */
-bool tests_produces_optional_like_requires_deref()
+bool
+tests_produces_optional_like_requires_deref()
 {
     bool ok = true;
 
-    ok = ok && (!DProducesOptionalLike<DSrcInt>::value);
+    ok = ( (ok) &&
+           (!DProducesOptionalLike<DSrcInt>::value) );
 
-    ok = ok && (is_nullary_callable<DSrcInt>::value);
+    ok = ( (ok) &&
+           (is_nullary_callable<DSrcInt>::value) );
     DSrcInt    s;
     const bool testable = static_cast<bool>(s());
-    ok = ok && (testable);
+    ok = ( (ok) &&
+           (testable) );
 
     return ok;
 }
@@ -106,14 +122,19 @@ tests_produces_optional_like_requires_nullary
   - a void-yielding nullary is not one either
   - a non-callable is rejected
 */
-bool tests_produces_optional_like_requires_nullary()
+bool
+tests_produces_optional_like_requires_nullary()
 {
     bool ok = true;
 
-    ok = ok && (!DProducesOptionalLike<step_count>::value);   // unary
-    ok = ok && (!DProducesOptionalLike<DSrcVoid>::value);     // void
-    ok = ok && (!DProducesOptionalLike<not_callable>::value);
-    ok = ok && (!DProducesOptionalLike<int>::value);
+    ok = ( (ok) &&
+           (!DProducesOptionalLike<step_count>::value) );  // unary
+    ok = ( (ok) &&
+           (!DProducesOptionalLike<DSrcVoid>::value) );  // void
+    ok = ( (ok) &&
+           (!DProducesOptionalLike<not_callable>::value) );
+    ok = ( (ok) &&
+           (!DProducesOptionalLike<int>::value) );
 
     return ok;
 }
@@ -126,7 +147,8 @@ tests_produces_optional_like_pull_protocol
   - three values are pulled, in order, then the source reports empty
   - the source is stateful, hence its non-const operator()
 */
-bool tests_produces_optional_like_pull_protocol()
+bool
+tests_produces_optional_like_pull_protocol()
 {
     bool ok = true;
 
@@ -137,18 +159,27 @@ bool tests_produces_optional_like_pull_protocol()
     for (int guard = 0; guard < 8; ++guard)
     {
         maybe<int> m = source();
-        if (!static_cast<bool>(m)) { break; }
+        if (!static_cast<bool>(m))
+        {
+            break;
+        }
+
         got[n] = *m;
         ++n;
     }
 
-    ok = ok && (n == 3);
-    ok = ok && (got[0] == 0);
-    ok = ok && (got[1] == 10);
-    ok = ok && (got[2] == 20);
+    ok = ( (ok) &&
+           (n == 3) );
+    ok = ( (ok) &&
+           (got[0] == 0) );
+    ok = ( (ok) &&
+           (got[1] == 10) );
+    ok = ( (ok) &&
+           (got[2] == 20) );
 
     // exhausted: it keeps reporting empty.
-    ok = ok && (!static_cast<bool>(source()));
+    ok = ( (ok) &&
+           (!static_cast<bool>(source())) );
 
     return ok;
 }
@@ -161,15 +192,24 @@ tests_is_unfold_step_positive
   - a const step and a stateful (non-const) step over int state
   - a lambda step
 */
-bool tests_is_unfold_step_positive()
+bool
+tests_is_unfold_step_positive()
 {
     bool ok = true;
 
-    ok = ok && (is_unfold_step<step_count, int>::value);
-    ok = ok && (is_unfold_step<DStepMut, int>::value);
+    ok = ( (ok) &&
+           (is_unfold_step<step_count, int>::value) );
+    ok = ( (ok) &&
+           (is_unfold_step<DStepMut, int>::value) );
 
-    auto lam = [](int _s){ maybe<int> m = { _s + 1, _s < 2 }; return m; };
-    ok = ok && (is_unfold_step<decltype(lam), int>::value);
+    auto lam = [](int _s)
+    {
+        maybe<int> m = { _s + 1, _s < 2 };
+
+        return m;
+    };
+    ok = ( (ok) &&
+           (is_unfold_step<decltype(lam), int>::value) );
 
     return ok;
 }
@@ -181,18 +221,24 @@ tests_is_unfold_step_negative
   - the state type must be one the step accepts
   - a non-callable is rejected
 */
-bool tests_is_unfold_step_negative()
+bool
+tests_is_unfold_step_negative()
 {
     bool ok = true;
 
     // not optional-like
-    ok = ok && (!is_unfold_step<DStepPlain, int>::value);
-    ok = ok && (!is_unfold_step<step_count, std::string>::value); // wrong state
-    ok = ok && (!is_unfold_step<not_callable, int>::value);
-    ok = ok && (!is_unfold_step<int, int>::value);
+    ok = ( (ok) &&
+           (!is_unfold_step<DStepPlain, int>::value) );
+    ok = ( (ok) &&
+           (!is_unfold_step<step_count, std::string>::value) );  // wrong state
+    ok = ( (ok) &&
+           (!is_unfold_step<not_callable, int>::value) );
+    ok = ( (ok) &&
+           (!is_unfold_step<int, int>::value) );
 
     // DStepPlain IS a unary callable - it fails only the optional-like half.
-    ok = ok && (is_unary_callable<DStepPlain, int>::value);
+    ok = ( (ok) &&
+           (is_unary_callable<DStepPlain, int>::value) );
 
     return ok;
 }
@@ -204,16 +250,21 @@ tests_is_unfold_step_requires_both
   - bool-testable but not dereferenceable (a plain int) is rejected
   - dereferenceable but not bool-testable is rejected
 */
-bool tests_is_unfold_step_requires_both()
+bool
+tests_is_unfold_step_requires_both()
 {
     bool ok = true;
 
-    ok = ok && (!is_unfold_step<DStepPlain, int>::value);   // no deref
-    ok = ok && (!is_unfold_step<DStepDeref, int>::value);   // no bool
+    ok = ( (ok) &&
+           (!is_unfold_step<DStepPlain, int>::value) );  // no deref
+    ok = ( (ok) &&
+           (!is_unfold_step<DStepDeref, int>::value) );  // no bool
 
     // both are unary callables; each fails exactly one half.
-    ok = ok && (is_unary_callable<DStepPlain, int>::value);
-    ok = ok && (is_unary_callable<DStepDeref, int>::value);
+    ok = ( (ok) &&
+           (is_unary_callable<DStepPlain, int>::value) );
+    ok = ( (ok) &&
+           (is_unary_callable<DStepDeref, int>::value) );
 
     return ok;
 }
@@ -225,7 +276,8 @@ tests_is_unfold_step_unfold_protocol
   Tests the following:
   - the state advances 0 -> 1 -> 2 -> 3 and then terminates
 */
-bool tests_is_unfold_step_unfold_protocol()
+bool
+tests_is_unfold_step_unfold_protocol()
 {
     bool ok = true;
 
@@ -236,14 +288,21 @@ bool tests_is_unfold_step_unfold_protocol()
     for (int guard = 0; guard < 8; ++guard)
     {
         maybe<int> m = step(state);
-        if (!static_cast<bool>(m)) { break; }
+        if (!static_cast<bool>(m))
+        {
+            break;
+        }
+
         state = *m;
         ++n;
     }
 
-    ok = ok && (n == 3);
-    ok = ok && (state == 3);
-    ok = ok && (!static_cast<bool>(step(state)));   // terminated
+    ok = ( (ok) &&
+           (n == 3) );
+    ok = ( (ok) &&
+           (state == 3) );
+    ok = ( (ok) &&
+           (!static_cast<bool>(step(state))) );  // terminated
 
     return ok;
 }
@@ -257,25 +316,34 @@ tests_optional_like_nullary_vs_unary
   - each fixture is recognised by exactly one of the two
   - int, int&, and const int& all give the same answer for the state
 */
-bool tests_optional_like_nullary_vs_unary()
+bool
+tests_optional_like_nullary_vs_unary()
 {
     bool ok = true;
 
     // a nullary source is not an unfold step (it takes no state).
-    ok = ok && (DProducesOptionalLike<DSrcPull>::value);
-    ok = ok && (!is_unfold_step<DSrcPull, int>::value);
+    ok = ( (ok) &&
+           (DProducesOptionalLike<DSrcPull>::value) );
+    ok = ( (ok) &&
+           (!is_unfold_step<DSrcPull, int>::value) );
 
     // an unfold step is not a nullary source.
-    ok = ok && (is_unfold_step<step_count, int>::value);
-    ok = ok && (!DProducesOptionalLike<step_count>::value);
+    ok = ( (ok) &&
+           (is_unfold_step<step_count, int>::value) );
+    ok = ( (ok) &&
+           (!DProducesOptionalLike<step_count>::value) );
 
     // the state decays, like every other argument in this header.
-    ok = ok && (is_unfold_step<step_count, int&>::value);
-    ok = ok && (is_unfold_step<step_count, const int&>::value);
+    ok = ( (ok) &&
+           (is_unfold_step<step_count, int&>::value) );
+    ok = ( (ok) &&
+           (is_unfold_step<step_count, const int&>::value) );
 
     // and the step type itself decays.
-    ok = ok && (is_unfold_step<const step_count&, int>::value);
-    ok = ok && (DProducesOptionalLike<const DSrcPull&>::value);
+    ok = ( (ok) &&
+           (is_unfold_step<const step_count&, int>::value) );
+    ok = ( (ok) &&
+           (DProducesOptionalLike<const DSrcPull&>::value) );
 
     return ok;
 }

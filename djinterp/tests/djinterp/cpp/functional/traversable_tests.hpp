@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -106,13 +106,21 @@ struct DTmaybe
 
     std::optional<_Type> m_slot;
 
-    D_CONSTEXPR bool         has() const { return m_slot.has_value(); }
-    D_CONSTEXPR const _Type& get() const { return *m_slot; }
+    D_CONSTEXPR bool has() const
+    {
+        return m_slot.has_value();
+    }
+
+    D_CONSTEXPR const _Type& get() const
+    {
+        return *m_slot;
+    }
 };
 
 template<typename _Type>
 D_CONSTEXPR
-DTmaybe<_Type> just(
+DTmaybe<_Type>
+just(
     _Type _x
 )
 {
@@ -121,7 +129,8 @@ DTmaybe<_Type> just(
 
 template<typename _Type>
 D_CONSTEXPR
-DTmaybe<_Type> nothing()
+DTmaybe<_Type>
+nothing()
 {
     return DTmaybe<_Type>{ std::optional<_Type>() };
 }
@@ -143,7 +152,8 @@ struct DTbox
 
 template<typename _Type>
 D_CONSTEXPR
-DTbox<_Type> boxed(
+DTbox<_Type>
+boxed(
     _Type _x
 )
 {
@@ -167,7 +177,12 @@ struct pos_or_nothing
 // to_box : int -> tbox<int>             (never fails)
 struct to_box
 {
-    D_CONSTEXPR DTbox<int> operator()(int _x) const { return boxed(_x * 10); }
+    D_CONSTEXPR DTbox<int> operator()(
+        int _x
+    ) const
+    {
+        return boxed(_x * 10);
+    }
 };
 
 // to_box_str : int -> tbox<std::string>  (a type change, B != A)
@@ -177,7 +192,8 @@ struct to_box_str
         int _x
     ) const
     {
-        return boxed(std::string(static_cast<std::size_t>(_x), 'x'));
+        return boxed(std::string(static_cast<std::size_t>(_x),
+                                 'x'));
     }
 };
 
@@ -188,7 +204,8 @@ struct to_maybe_str
         int _x
     ) const
     {
-        return just(std::string(static_cast<std::size_t>(_x), 'y'));
+        return just(std::string(static_cast<std::size_t>(_x),
+                                'y'));
     }
 };
 
@@ -205,6 +222,7 @@ struct logging_fn
     ) const
     {
         m_log->push_back(_x);
+
         return boxed(_x);
     }
 };
@@ -266,10 +284,22 @@ using vt_helper = internal::DTraversableValueTypeHelper<void, _Traversable>;
 // proving the concept GATES resolution rather than merely evaluating to a bool.
 template<typename _Type>
     requires Traversable<_Type>
-int which_traversable(const _Type&) { return 1; }
+int
+which_traversable(
+    const _Type&
+)
+{
+    return 1;
+}
 
 template<typename _Type>
-int which_traversable(const _Type&) { return 0; }
+int
+which_traversable(
+    const _Type&
+)
+{
+    return 0;
+}
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -278,61 +308,135 @@ int which_traversable(const _Type&) { return 0; }
 // 1.  TRAVERSABLE PROTOCOL
 //==============================================================================
 
-bool tests_is_traversable_positive();
-bool tests_is_traversable_negative();
-bool tests_is_traversable_is_a_separate_obligation();
-bool tests_is_traversable_decay();
-bool tests_is_traversable_requires_marker();
-bool tests_traversable_traits_primary_is_undefined();
-bool tests_traversable_traits_surface();
-bool tests_is_traversable_v_agrees();
+bool
+tests_is_traversable_positive();
+
+bool
+tests_is_traversable_negative();
+
+bool
+tests_is_traversable_is_a_separate_obligation();
+
+bool
+tests_is_traversable_decay();
+
+bool
+tests_is_traversable_requires_marker();
+
+bool
+tests_traversable_traits_primary_is_undefined();
+
+bool
+tests_traversable_traits_surface();
+
+bool
+tests_is_traversable_v_agrees();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0'.   STRUCTURAL TRAITS & CONCEPTS                          ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_traversable_value_type();
-bool tests_traversable_value_type_t_alias();
-bool tests_traversable_value_type_helper_sfinae();
-bool tests_traversable_value_type_mirrors_siblings();
-bool tests_identity_helper();
-bool tests_append_helper();
-bool tests_append_helper_threads_by_value();
-bool tests_traversable_concept();
-bool tests_traversable_concept_gating();
+bool
+tests_traversable_value_type();
+
+bool
+tests_traversable_value_type_t_alias();
+
+bool
+tests_traversable_value_type_helper_sfinae();
+
+bool
+tests_traversable_value_type_mirrors_siblings();
+
+bool
+tests_identity_helper();
+
+bool
+tests_append_helper();
+
+bool
+tests_append_helper_threads_by_value();
+
+bool
+tests_traversable_concept();
+
+bool
+tests_traversable_concept_gating();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             THE std::vector INSTANCE                                    ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_vector_traverse_all_succeed();
-bool tests_vector_traverse_one_failure_sinks_it();
-bool tests_vector_traverse_empty_uses_pure();
-bool tests_vector_traverse_is_left_to_right();
-bool tests_vector_traverse_single_element();
-bool tests_vector_traverse_changes_inner_type();
-bool tests_vector_traverse_result_type();
-bool tests_vector_traverse_second_effect();
-bool tests_vector_traverse_source_untouched();
-bool tests_vector_is_the_foldable_companion();
+bool
+tests_vector_traverse_all_succeed();
+
+bool
+tests_vector_traverse_one_failure_sinks_it();
+
+bool
+tests_vector_traverse_empty_uses_pure();
+
+bool
+tests_vector_traverse_is_left_to_right();
+
+bool
+tests_vector_traverse_single_element();
+
+bool
+tests_vector_traverse_changes_inner_type();
+
+bool
+tests_vector_traverse_result_type();
+
+bool
+tests_vector_traverse_second_effect();
+
+bool
+tests_vector_traverse_source_untouched();
+
+bool
+tests_vector_is_the_foldable_companion();
 
 
 //==============================================================================
 // 2.  GENERIC OPERATIONS
 //==============================================================================
 
-bool tests_traverse_delegates_to_the_instance();
-bool tests_traverse_over_the_maybe_structure();
-bool tests_traverse_empty_recovers_the_effect_from_the_type();
-bool tests_traverse_hoists_the_effect();
-bool tests_traverse_result_type_is_deduced();
-bool tests_traverse_forwarding();
-bool tests_traverse_constexpr();
-bool tests_sequence_is_traverse_with_identity();
-bool tests_sequence_inverts_the_nesting();
-bool tests_sequence_is_all_or_nothing();
-bool tests_sequence_empty();
-bool tests_law_traverse_is_sequence_after_map();
+bool
+tests_traverse_delegates_to_the_instance();
+
+bool
+tests_traverse_over_the_maybe_structure();
+
+bool
+tests_traverse_empty_recovers_the_effect_from_the_type();
+
+bool
+tests_traverse_hoists_the_effect();
+
+bool
+tests_traverse_result_type_is_deduced();
+
+bool
+tests_traverse_forwarding();
+
+bool
+tests_traverse_constexpr();
+
+bool
+tests_sequence_is_traverse_with_identity();
+
+bool
+tests_sequence_inverts_the_nesting();
+
+bool
+tests_sequence_is_all_or_nothing();
+
+bool
+tests_sequence_empty();
+
+bool
+tests_law_traverse_is_sequence_after_map();
 
 NS_END  // testing
 
@@ -419,10 +523,9 @@ struct traversable_traits<testing::DTmaybe<_Type>, void>
     typename monad_rebind<
         decltype(std::declval<_Function&>()(std::declval<const _Type&>())),
         testing::DTmaybe<applicative_value_type_t<decltype(
-            std::declval<_Function&>()(std::declval<const _Type&>()))> > >::type
-    traverse(
+            std::declval<_Function&>()(std::declval<const _Type&>()))> > >::type traverse(
         const testing::DTmaybe<_Type>& _ta,
-        _Function                     _function
+        _Function                      _function
     )
     {
         using effect_t = decltype(
@@ -437,9 +540,11 @@ struct traversable_traits<testing::DTmaybe<_Type>, void>
             return ::djinterp::pure<result_t>(testing::nothing<inner_t>());
         }
 
-        return ::djinterp::functor_map(
-            _function(_ta.get()),
-            [](inner_t _b){ return testing::just(_b); });
+        return ::djinterp::functor_map(_function(_ta.get()),
+                                       [](inner_t _b)
+                                       {
+                                           return testing::just(_b);
+                                       });
     }
 };
 
@@ -451,7 +556,13 @@ struct traversable_traits<testing::no_marker, void>
     using value_type = int;
 
     template<typename _Function>
-    static int traverse(const testing::no_marker&, _Function) { return 0; }
+    static int traverse(
+        const testing::no_marker&,
+        _Function
+    )
+    {
+        return 0;
+    }
 };
 
 NS_END  // djinterp

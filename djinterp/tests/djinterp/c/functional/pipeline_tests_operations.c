@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/pipeline_tests_operations.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./pipeline_tests.h"  // d_tests_pipeline_map, d_tests_pipeline_filter
@@ -384,12 +384,12 @@ d_tests_pipeline_map(
                                    "values should be 2,4,6,8,10");
 
     // original data unchanged
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "map: original data unchanged",
-                      ( (data[0] == 1) &&
-                        (data[4] == 5) ),
-                      "begin (non-owning) data should not be modified");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "map: original data unchanged",
+                         ( (data[0] == 1) &&
+                           (data[4] == 5) ),
+                         "begin (non-owning) data should not be modified");
 
     d_functional_pipeline_free(&mapped);
 
@@ -425,11 +425,11 @@ d_tests_pipeline_map(
                                        NULL,
                                        NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "map: NULL transformer returns error",
-                      mapped.error_code == EINVAL,
-                      "error_code should be EINVAL for NULL transformer");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "map: NULL transformer returns error",
+                         mapped.error_code == EINVAL,
+                         "error_code should be EINVAL for NULL transformer");
 
     // ---- propagate prior error ----
     {
@@ -445,12 +445,11 @@ d_tests_pipeline_map(
                                            test_helper_double_int,
                                            NULL);
 
-        all_passed &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "map: propagates prior error unchanged",
-                mapped.error_code == -1,
-                "error should pass through without calling transformer");
+        all_passed &= D_TEST_CHECK_MSG(
+            _suite,
+            "map: propagates prior error unchanged",
+            mapped.error_code == -1,
+            "error should pass through without calling transformer");
     }
 
     // ---- transformer failure mid-stream ----
@@ -464,11 +463,11 @@ d_tests_pipeline_map(
                                            test_helper_fail_on_third,
                                            &call_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "map: transformer failure mid-stream returns error",
-                      mapped.error_code == EINVAL,
-                      "error_code should be EINVAL when transformer fails");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "map: transformer failure mid-stream returns error",
+                         mapped.error_code == EINVAL,
+                         "error_code should be EINVAL when transformer fails");
 
     // ---- map on owned data (begin_copy): old buffer freed ----
     {
@@ -479,24 +478,23 @@ d_tests_pipeline_map(
                                              3,
                                              sizeof(int));
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "map: begin_copy pipeline owns data before map",
-                          copy_pipe.owns_data == true,
-                          "precondition: copy pipeline should own data");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "map: begin_copy pipeline owns data before map",
+                             copy_pipe.owns_data == true,
+                             "precondition: copy pipeline should own data");
 
         struct dj_functional_pipeline mapped2 =
             d_functional_pipeline_map(copy_pipe,
                                       test_helper_double_int,
                                       NULL);
 
-        all_passed &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "map: mapping a copy pipeline succeeds and owns new data",
-                ( (mapped2.error_code == 0) &&
-                  (mapped2.owns_data == true) ),
-                "old buffer freed, new buffer owned");
+        all_passed &= D_TEST_CHECK_MSG(
+            _suite,
+            "map: mapping a copy pipeline succeeds and owns new data",
+            ( (mapped2.error_code == 0) &&
+              (mapped2.owns_data == true) ),
+            "old buffer freed, new buffer owned");
 
         result = (int*)mapped2.data;
 
@@ -549,11 +547,11 @@ d_tests_pipeline_filter(
                                      test_helper_is_even,
                                      NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "filter: valid predicate produces error_code 0",
-                      filtered.error_code == 0,
-                      "filtering should succeed");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "filter: valid predicate produces error_code 0",
+                         filtered.error_code == 0,
+                         "filtering should succeed");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "filter: count is 3 (evens from 1..6)",
@@ -667,11 +665,11 @@ d_tests_pipeline_filter(
                                                 test_helper_is_even,
                                                 NULL);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter: propagates prior error unchanged",
-                          filtered.error_code == -1,
-                          "error should pass through");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "filter: propagates prior error unchanged",
+                             filtered.error_code == -1,
+                             "error should pass through");
     }
 
     // ---- filter on owned data (begin_copy) ----
@@ -686,22 +684,22 @@ d_tests_pipeline_filter(
                                                  test_helper_is_even,
                                                  NULL);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter: on copy pipeline succeeds (10,20,30)",
-                          ( (filtered.error_code == 0) &&
-                            (filtered.count == 3) ),
-                          "old buffer freed, new buffer owned");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "filter: on copy pipeline succeeds (10,20,30)",
+                             ( (filtered.error_code == 0) &&
+                               (filtered.count == 3) ),
+                             "old buffer freed, new buffer owned");
 
         result = (int*)filtered.data;
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter: copy-then-filter values correct",
-                          ( (result[0] == 10)  &&
-                            (result[1] == 20)  &&
-                            (result[2] == 30) ),
-                          "values should be 10, 20, 30");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "filter: copy-then-filter values correct",
+                             ( (result[0] == 10)  &&
+                               (result[1] == 20)  &&
+                               (result[2] == 30) ),
+                             "values should be 10, 20, 30");
 
         d_functional_pipeline_free(&filtered);
     }
@@ -736,10 +734,9 @@ d_tests_pipeline_fold_int(
 {
 
     struct dj_functional_pipeline folded =
-        d_functional_pipeline_fold(d_functional_pipeline_begin(
-                                       _data,
-                                       _count,
-                                       sizeof(int)),
+        d_functional_pipeline_fold(d_functional_pipeline_begin(_data,
+                                                               _count,
+                                                               sizeof(int)),
                                    _init,
                                    sizeof(int),
                                    _combine,
@@ -860,8 +857,8 @@ d_tests_pipeline_fold(
                                    NULL);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "fold: owned input replaced, sum 60",
-                                   (folded.error_code == 0) &&
-                                   (*(int*)folded.data == 60),
+                                   ( (folded.error_code == 0) &&
+                                     (*(int*)folded.data == 60) ),
                                    "10+20+30 = 60");
     d_functional_pipeline_free(&folded);
 
@@ -923,8 +920,8 @@ d_tests_pipeline_fold_errors(
                                         NULL);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "fold: accumulator failure returns error",
-                                   (folded.error_code == EINVAL) &&
-                                   (!folded.owns_data),
+                                   ( (folded.error_code == EINVAL) &&
+                                     (!folded.owns_data) ),
                                    "EINVAL, the view kept");
 
     // ---- a prior error passes through ----
@@ -936,8 +933,8 @@ d_tests_pipeline_fold_errors(
                                                  NULL);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "fold: propagates prior error unchanged",
-                                   (folded.error_code == ENOMEM) &&
-                                   (init == 0),
+                                   ( (folded.error_code == ENOMEM) &&
+                                     (init == 0) ),
                                    "the first error stays; nothing folded");
 
     return all_passed;
@@ -979,29 +976,29 @@ d_tests_pipeline_for_each(
                                        test_helper_count_consumer,
                                        &visit_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each: valid consumer produces error_code 0",
-                      result.error_code == 0,
-                      "for_each should succeed");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each: valid consumer produces error_code 0",
+                         result.error_code == 0,
+                         "for_each should succeed");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "for_each: consumer called 5 times",
                                    visit_count == 5,
                                    "each of the 5 elements should be visited");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each: pipeline passed through unchanged",
-                      ( (result.data == data) &&
-                        (result.count == 5) ),
-                      "data pointer and count should be same as input");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each: pipeline passed through unchanged",
+                         ( (result.data == data) &&
+                           (result.count == 5) ),
+                         "data pointer and count should be same as input");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each: ownership unchanged",
-                      result.owns_data == false,
-                      "for_each does not allocate or transfer ownership");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each: ownership unchanged",
+                         result.owns_data == false,
+                         "for_each does not allocate or transfer ownership");
 
     // ---- sum via consumer context ----
     pipe        = d_functional_pipeline_begin(data,
@@ -1076,11 +1073,11 @@ d_tests_pipeline_for_each(
                                        result.error_code == -1,
                                        "error should pass through");
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "for_each: consumer not called on prior error",
-                          visit_count == 0,
-                          "consumer should never fire if pipe has error");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "for_each: consumer not called on prior error",
+                             visit_count == 0,
+                             "consumer should never fire if pipe has error");
     }
 
     // ---- single element ----
@@ -1095,11 +1092,11 @@ d_tests_pipeline_for_each(
                                                 test_helper_count_consumer,
                                                 &visit_count);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "for_each: single element visited once",
-                          visit_count == 1,
-                          "consumer should be called exactly once");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "for_each: single element visited once",
+                             visit_count == 1,
+                             "consumer should be called exactly once");
     }
 
     return all_passed;
@@ -1313,11 +1310,11 @@ d_tests_pipeline_skip(
     skipped = d_functional_pipeline_skip(pipe,
                                          100);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "skip(100): skipping past all produces count 0",
-                      skipped.count == 0,
-                      "no elements should remain");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "skip(100): skipping past all produces count 0",
+                         skipped.count == 0,
+                         "no elements should remain");
 
     // ---- skip 1 ----
     pipe    = d_functional_pipeline_begin(data,
@@ -1406,12 +1403,12 @@ d_tests_pipeline_chaining(
                                         test_helper_is_even,
                                         NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "chain: map(double) -> filter(even) keeps all 8",
-                      ( (pipe.error_code == 0) &&
-                        (pipe.count == 8) ),
-                      "doubling always gives evens");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "chain: map(double) -> filter(even) keeps all 8",
+                         ( (pipe.error_code == 0) &&
+                           (pipe.count == 8) ),
+                         "doubling always gives evens");
 
     size_t out_count = 0;
 
@@ -1447,9 +1444,9 @@ d_tests_pipeline_chaining(
     // stays 0
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "chain: filter(even) -> fold(sum) = 20",
-                                   (pipe.error_code == 0)    &&
-                                   (*(int*)pipe.data == 20)  &&
-                                   (sum == 0),
+                                   ( (pipe.error_code == 0)    &&
+                                     (*(int*)pipe.data == 20)  &&
+                                     (sum == 0) ),
                                    "2+4+6+8 = 20");
 
     d_functional_pipeline_free(&pipe);
@@ -1464,12 +1461,12 @@ d_tests_pipeline_chaining(
                                      test_helper_double_int,
                                      NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "chain: take(3) -> map(double) has 3 elements",
-                      ( (pipe.error_code == 0) &&
-                        (pipe.count == 3) ),
-                      "only first 3 should be processed");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "chain: take(3) -> map(double) has 3 elements",
+                         ( (pipe.error_code == 0) &&
+                           (pipe.count == 3) ),
+                         "only first 3 should be processed");
 
     result = (int*)pipe.data;
 
@@ -1527,8 +1524,8 @@ d_tests_pipeline_chaining(
         // sum of 2+4+6+8+10+12+14+16+18+20 = 110
         all_passed &= D_TEST_CHECK_MSG(_suite,
                                        "chain: copy -> map -> filter -> fold",
-                                       (pipe.error_code == 0) &&
-                                       (*(int*)pipe.data == 110),
+                                       ( (pipe.error_code == 0) &&
+                                         (*(int*)pipe.data == 110) ),
                                        "sum of doubled 1..10 = 110");
 
         d_functional_pipeline_free(&pipe);
@@ -1545,11 +1542,11 @@ d_tests_pipeline_chaining(
                                         test_helper_is_even,
                                         NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "chain: error propagates through map and filter",
-                      pipe.error_code == EINVAL,
-                      "begin's EINVAL should survive the chain");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "chain: error propagates through map and filter",
+                         pipe.error_code == EINVAL,
+                         "begin's EINVAL should survive the chain");
 
     // ---- D_FUNCTIONAL_PIPELINE macro ----
     {
@@ -1558,12 +1555,12 @@ d_tests_pipeline_chaining(
                                   8,
                                   sizeof(int));
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "D_FUNCTIONAL_PIPELINE macro works",
-                          ( (macro_pipe.error_code == 0) &&
-                            (macro_pipe.count == 8) ),
-                          "macro should produce same result as begin()");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "D_FUNCTIONAL_PIPELINE macro works",
+                             ( (macro_pipe.error_code == 0) &&
+                               (macro_pipe.count == 8) ),
+                             "macro should produce same result as begin()");
     }
 
     // ---- map then for_each ----
@@ -1581,12 +1578,12 @@ d_tests_pipeline_chaining(
                                               test_helper_count_consumer,
                                               &visit_count);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "chain: map -> for_each visits all 8 elements",
-                          ( (pipe.error_code == 0) &&
-                            (visit_count == 8) ),
-                          "for_each should see all mapped elements");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "chain: map -> for_each visits all 8 elements",
+                             ( (pipe.error_code == 0) &&
+                               (visit_count == 8) ),
+                             "for_each should see all mapped elements");
 
         d_functional_pipeline_free(&pipe);
     }

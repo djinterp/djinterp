@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests_ap.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -40,9 +40,11 @@ tests_ap_box_apply
     just(times2) <*> just(21) == just(42).
 */
 static
-bool tests_ap_box_apply()
+bool
+tests_ap_box_apply()
 {
-    const box<int> r = ::djinterp::ap(box<DTimes2>(DTimes2()), box<int>(21));
+    const box<int> r = ::djinterp::ap(box<DTimes2>(DTimes2()),
+                                      box<int>(21));
 
     return (r == box<int>(42));
 }
@@ -53,9 +55,11 @@ tests_ap_box_nothing_fn
   - short-circuit on the function side: nothing <*> just(21) == nothing.
 */
 static
-bool tests_ap_box_nothing_fn()
+bool
+tests_ap_box_nothing_fn()
 {
-    const box<int> r = ::djinterp::ap(box<DTimes2>(), box<int>(21));
+    const box<int> r = ::djinterp::ap(box<DTimes2>(),
+                                      box<int>(21));
 
     return (r == box<int>());
 }
@@ -66,9 +70,11 @@ tests_ap_box_nothing_arg
   - short-circuit on the argument side: just(times2) <*> nothing == nothing.
 */
 static
-bool tests_ap_box_nothing_arg()
+bool
+tests_ap_box_nothing_arg()
 {
-    const box<int> r = ::djinterp::ap(box<DTimes2>(DTimes2()), box<int>());
+    const box<int> r = ::djinterp::ap(box<DTimes2>(DTimes2()),
+                                      box<int>());
 
     return (r == box<int>());
 }
@@ -79,9 +85,11 @@ tests_ap_box_both_nothing
   - short-circuit with both sides empty: nothing <*> nothing == nothing.
 */
 static
-bool tests_ap_box_both_nothing()
+bool
+tests_ap_box_both_nothing()
 {
-    const box<int> r = ::djinterp::ap(box<DTimes2>(), box<int>());
+    const box<int> r = ::djinterp::ap(box<DTimes2>(),
+                                      box<int>());
 
     return (r == box<int>());
 }
@@ -93,10 +101,11 @@ tests_ap_box_type_changing
     yields a box<std::string> holding "7".
 */
 static
-bool tests_ap_box_type_changing()
+bool
+tests_ap_box_type_changing()
 {
-    const box<std::string> r =
-        ::djinterp::ap(box<to_text>(to_text()), box<int>(7));
+    const box<std::string> r = ::djinterp::ap(box<to_text>(to_text()),
+                                              box<int>(7));
 
     return (r == box<std::string>("7"));
 }
@@ -107,9 +116,11 @@ tests_ap_box_second_fn
   - a different wrapped function: just(square) <*> just(4) == just(16).
 */
 static
-bool tests_ap_box_second_fn()
+bool
+tests_ap_box_second_fn()
 {
-    const box<int> r = ::djinterp::ap(box<square>(square()), box<int>(4));
+    const box<int> r = ::djinterp::ap(box<square>(square()),
+                                      box<int>(4));
 
     return (r == box<int>(16));
 }
@@ -120,12 +131,14 @@ tests_ap_box_forwarding
   - ap accepts both named lvalue operands and rvalue (temporary) operands.
 */
 static
-bool tests_ap_box_forwarding()
+bool
+tests_ap_box_forwarding()
 {
     box<DTimes2> ff = box<DTimes2>(DTimes2());
     box<int>    fa = box<int>(21);
 
-    const box<int> r_lvalue = ::djinterp::ap(ff, fa);
+    const box<int> r_lvalue = ::djinterp::ap(ff,
+                                             fa);
     const box<int> r_rvalue = ::djinterp::ap(box<DTimes2>(DTimes2()),
                                              box<int>(21));
 
@@ -139,10 +152,12 @@ tests_ap_box_result_type
   - the result type of ap over box is exactly box<U>.
 */
 static
-bool tests_ap_box_result_type()
+bool
+tests_ap_box_result_type()
 {
     return std::is_same<
-        decltype(::djinterp::ap(box<DTimes2>(DTimes2()), box<int>(1))),
+        decltype(::djinterp::ap(box<DTimes2>(DTimes2()),
+                                box<int>(1))),
         box<int> >::value;
 }
 
@@ -157,10 +172,11 @@ tests_ap_ident_apply
     ident(times2) <*> ident(5) == ident(10).
 */
 static
-bool tests_ap_ident_apply()
+bool
+tests_ap_ident_apply()
 {
-    const ident<int> r =
-        ::djinterp::ap(ident<DTimes2>(DTimes2()), ident<int>(5));
+    const ident<int> r = ::djinterp::ap(ident<DTimes2>(DTimes2()),
+                                        ident<int>(5));
 
     return (r == ident<int>(10));
 }
@@ -172,10 +188,11 @@ tests_ap_ident_type_changing
     ident(to_text) <*> ident(9) == ident("9").
 */
 static
-bool tests_ap_ident_type_changing()
+bool
+tests_ap_ident_type_changing()
 {
-    const ident<std::string> r =
-        ::djinterp::ap(ident<to_text>(to_text()), ident<int>(9));
+    const ident<std::string> r = ::djinterp::ap(ident<to_text>(to_text()),
+                                                ident<int>(9));
 
     return (r == ident<std::string>("9"));
 }
@@ -184,7 +201,8 @@ bool tests_ap_ident_type_changing()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec applicative_ap_block()
+dt::DBlockSpec
+applicative_ap_block()
 {
     dt::DBlockSpec block;
 

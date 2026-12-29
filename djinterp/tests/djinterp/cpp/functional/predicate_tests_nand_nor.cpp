@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_nand_nor.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -33,7 +33,8 @@ test_predicate_nand_nor
   - the factories decay their arguments
   - short-circuit behavior of the underlying && / || is preserved
 */
-bool test_predicate_nand_nor()
+bool
+test_predicate_nand_nor()
 {
     bool verdict = true;
 
@@ -43,7 +44,8 @@ bool test_predicate_nand_nor()
         is_even     even;
 
         internal::predicate_nand_combinator<is_positive, is_even>
-            n(pos, even);
+            n(pos,
+              even);
 
         D_PREDICATE_CHECK(n(4)  == false);  // !(T&&T)
         D_PREDICATE_CHECK(n(3)  == true);   // !(T&&F)
@@ -57,7 +59,8 @@ bool test_predicate_nand_nor()
         is_even     even;
 
         internal::predicate_nor_combinator<is_positive, is_even>
-            n(pos, even);
+            n(pos,
+              even);
 
         D_PREDICATE_CHECK(n(4)  == false);  // !(T||T)
         D_PREDICATE_CHECK(n(3)  == false);  // !(T||F)
@@ -70,10 +73,14 @@ bool test_predicate_nand_nor()
         is_positive pos;
         is_even     even;
 
-        D_PREDICATE_CHECK(predicate_nand(pos, even)(4)  == false);
-        D_PREDICATE_CHECK(predicate_nand(pos, even)(3)  == true);
-        D_PREDICATE_CHECK(predicate_nor(pos, even)(-3)  == true);
-        D_PREDICATE_CHECK(predicate_nor(pos, even)(4)   == false);
+        D_PREDICATE_CHECK(predicate_nand(pos,
+                                         even)(4)  == false);
+        D_PREDICATE_CHECK(predicate_nand(pos,
+                                         even)(3)  == true);
+        D_PREDICATE_CHECK(predicate_nor(pos,
+                                        even)(-3)  == true);
+        D_PREDICATE_CHECK(predicate_nor(pos,
+                                        even)(4)   == false);
     }
 
     // ---- arity-2 overloads ----
@@ -81,14 +88,20 @@ bool test_predicate_nand_nor()
         less_than lt;
 
         internal::predicate_nand_combinator<less_than, less_than>
-            nand2(lt, lt);
-        D_PREDICATE_CHECK(nand2(1, 2) == false);  // !(T&&T)
-        D_PREDICATE_CHECK(nand2(2, 1) == true);   // !(F&&F)
+            nand2(lt,
+                  lt);
+        D_PREDICATE_CHECK(nand2(1,
+                                2) == false);     // !(T&&T)
+        D_PREDICATE_CHECK(nand2(2,
+                                1) == true);      // !(F&&F)
 
         internal::predicate_nor_combinator<less_than, less_than>
-            nor2(lt, lt);
-        D_PREDICATE_CHECK(nor2(1, 2) == false);   // !(T||T)
-        D_PREDICATE_CHECK(nor2(2, 1) == true);    // !(F||F)
+            nor2(lt,
+                 lt);
+        D_PREDICATE_CHECK(nor2(1,
+                               2) == false);      // !(T||T)
+        D_PREDICATE_CHECK(nor2(2,
+                               1) == true);       // !(F||F)
     }
 
     // ---- De Morgan: nand(p,q) == not(and(p,q)) over a sweep ----
@@ -98,8 +111,10 @@ bool test_predicate_nand_nor()
 
         for (int v = -4; v <= 4; ++v)
         {
-            bool nand_result = predicate_nand(pos, even)(v);
-            bool not_and     = predicate_not(predicate_and(pos, even))(v);
+            bool nand_result = predicate_nand(pos,
+                                              even)(v);
+            bool not_and     = predicate_not(predicate_and(pos,
+                                                           even))(v);
 
             D_PREDICATE_CHECK(nand_result == not_and);
         }
@@ -112,8 +127,10 @@ bool test_predicate_nand_nor()
 
         for (int v = -4; v <= 4; ++v)
         {
-            bool nor_result = predicate_nor(pos, even)(v);
-            bool not_or     = predicate_not(predicate_or(pos, even))(v);
+            bool nor_result = predicate_nor(pos,
+                                            even)(v);
+            bool not_or     = predicate_not(predicate_or(pos,
+                                                         even))(v);
 
             D_PREDICATE_CHECK(nor_result == not_or);
         }
@@ -126,9 +143,11 @@ bool test_predicate_nand_nor()
 
         for (int v = -4; v <= 4; ++v)
         {
-            bool nor_result = predicate_nor(pos, even)(v);
+            bool nor_result = predicate_nor(pos,
+                                            even)(v);
             bool and_nots   =
-                predicate_and(predicate_not(pos), predicate_not(even))(v);
+                predicate_and(predicate_not(pos),
+                              predicate_not(even))(v);
 
             D_PREDICATE_CHECK(nor_result == and_nots);
         }
@@ -140,11 +159,14 @@ bool test_predicate_nand_nor()
         int left_calls  = 0;
         int right_calls = 0;
 
-        counting_predicate left(&left_calls, false);
-        counting_predicate right(&right_calls, true);
+        counting_predicate left(&left_calls,
+                                false);
+        counting_predicate right(&right_calls,
+                                 true);
 
         internal::predicate_nand_combinator<counting_predicate,
-                                            counting_predicate> n(left, right);
+                                            counting_predicate> n(left,
+                                                                  right);
 
         bool result = n(0);
 
@@ -158,11 +180,14 @@ bool test_predicate_nand_nor()
         int left_calls  = 0;
         int right_calls = 0;
 
-        counting_predicate left(&left_calls, true);
-        counting_predicate right(&right_calls, false);
+        counting_predicate left(&left_calls,
+                                true);
+        counting_predicate right(&right_calls,
+                                 false);
 
         internal::predicate_nor_combinator<counting_predicate,
-                                           counting_predicate> n(left, right);
+                                           counting_predicate> n(left,
+                                                                 right);
 
         bool result = n(0);
 

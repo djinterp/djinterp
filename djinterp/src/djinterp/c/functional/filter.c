@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/functional/filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/filter.h"  // corresponding header
 // djinterp
@@ -523,7 +523,7 @@ d_filter_at_indices(
     op->params.indices      = NULL;
     op->params.indices_count = _count;
 
-    if ( (_indices)  &&
+    if ( (_indices) &&
          (_count > 0) )
     {
         size_t bytes = 0;
@@ -1557,9 +1557,9 @@ d_internal_filter_indices(
                                        _out_count);
     }
 
-    char* out_bytes = (char*)d_internal_filter_alloc_n(
-                          _op->params.indices_count,
-                          _element_size);
+    char* out_bytes =
+        (char*)d_internal_filter_alloc_n(_op->params.indices_count,
+                                         _element_size);
 
     if (!out_bytes)
     {
@@ -2136,8 +2136,8 @@ d_filter_apply_in_place(
 
     //   a list of indices may name an element more than once, and so ask for
     // more than the array holds: that fails, and leaves the array as it was
-    if ( (result->status != D_FILTER_RESULT_SUCCESS &&
-          result->status != D_FILTER_RESULT_EMPTY)  ||
+    if ( ( (result->status != D_FILTER_RESULT_SUCCESS) &&
+           (result->status != D_FILTER_RESULT_EMPTY) )  ||
          (result->count > _count) )
     {
         d_filter_result_free(result);
@@ -2887,8 +2887,8 @@ d_filter_apply_intersection(
         free(current_data);
 
         if ( (!sub_result) ||
-             (sub_result->status != D_FILTER_RESULT_SUCCESS &&
-              sub_result->status != D_FILTER_RESULT_EMPTY) )
+             ( (sub_result->status != D_FILTER_RESULT_SUCCESS) &&
+               (sub_result->status != D_FILTER_RESULT_EMPTY) ) )
         {
             d_filter_result_free(sub_result);
             free(sub_result);
@@ -3150,8 +3150,8 @@ d_internal_filter_find_indices(
                                                            _element_size);
 
     if ( (!result) ||
-         (result->status != D_FILTER_RESULT_SUCCESS &&
-          result->status != D_FILTER_RESULT_EMPTY) )
+         ( (result->status != D_FILTER_RESULT_SUCCESS) &&
+           (result->status != D_FILTER_RESULT_EMPTY) ) )
     {
         d_filter_result_free(result);
         free(result);
@@ -3284,8 +3284,8 @@ d_filter_operation_is_valid(
     }
 
     // validate predicate ops have a test function
-    if ( (_op->type == D_FILTER_OP_WHERE     ||
-          _op->type == D_FILTER_OP_WHERE_NOT) &&
+    if ( ( (_op->type == D_FILTER_OP_WHERE) ||
+           (_op->type == D_FILTER_OP_WHERE_NOT) ) &&
          (!_op->params.test) )
     {
         return false;

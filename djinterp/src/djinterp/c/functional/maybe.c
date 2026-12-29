@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/functional/maybe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/maybe.h"  // corresponding header
 
@@ -168,7 +168,7 @@ d_maybe_value_or(
     }
 
     // a missing fallback leaves the destination untouched
-    if ( (!_fallback)                ||
+    if ( (!_fallback) ||
          (!d_maybe_is_valid(_maybe)) )
     {
         return false;

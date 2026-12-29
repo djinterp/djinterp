@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/functional/functional_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -267,7 +267,7 @@ struct is_binary_predicate : is_predicate<Pred, First, Second>
 
 // is_callable_v
 //   constant: shorthand for is_callable<Fn, Args...>::value.
-template<typename Fn,
+template<typename    Fn,
          typename... Args>
 static D_CONSTEXPR bool is_callable_v = is_callable<Fn, Args...>::value;
 

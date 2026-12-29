@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_piece.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -25,7 +25,8 @@ NS_TESTING
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // a default-constructed piece is an empty literal
-bool test_piece_defaults()
+bool
+test_piece_defaults()
 {
     ::djinterp::DPiece<char> _p;
 
@@ -39,7 +40,8 @@ bool test_piece_defaults()
 }
 
 // a literal piece reports not-a-key and carries its span
-bool test_piece_literal()
+bool
+test_piece_literal()
 {
     ::djinterp::DPiece<char> _p;
     _p.m_kind = ::djinterp::DPieceKind::literal;
@@ -53,7 +55,8 @@ bool test_piece_literal()
 
 // a key piece reports is_key and carries both the trimmed name and the raw
 // slice
-bool test_piece_key()
+bool
+test_piece_key()
 {
     ::djinterp::DPiece<char> _p;
     _p.m_kind = ::djinterp::DPieceKind::key;
@@ -68,19 +71,20 @@ bool test_piece_key()
 }
 
 // the piece exposes the framework token typedefs
-bool test_piece_typedefs()
+bool
+test_piece_typedefs()
 {
     using piece_t = ::djinterp::DPiece<char>;
 
     static_assert(std::is_same<piece_t::char_type, char>::value,
-        "piece char_type is the element type");
+                  "piece char_type is the element type");
     static_assert(std::is_same<piece_t::value_type, sv>::value,
-        "piece value_type is the view");
+                  "piece value_type is the view");
     static_assert(std::is_same<piece_t::kind_type,
                                ::djinterp::DPieceKind>::value,
-        "piece kind_type is piece_kind");
+                  "piece kind_type is piece_kind");
     static_assert(std::is_same<piece_t::view_type, sv>::value,
-        "piece view_type is the view");
+                  "piece view_type is the view");
 
     // the two kinds are distinct
     D_INTERP_CHECK(::djinterp::DPieceKind::literal !=
@@ -90,7 +94,8 @@ bool test_piece_typedefs()
 }
 
 // is_key() is a constant expression (the token is usable at compile time)
-bool test_piece_constexpr()
+bool
+test_piece_constexpr()
 {
     constexpr ::djinterp::DPiece<char> _lit {};
     static_assert(!_lit.is_key(),
@@ -101,7 +106,8 @@ bool test_piece_constexpr()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec piece_block()
+dt::DBlockSpec
+piece_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

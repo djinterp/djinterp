@@ -37,7 +37,7 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -98,7 +98,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -106,7 +107,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -117,7 +119,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -149,7 +152,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -164,7 +168,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -245,7 +250,10 @@ struct DConstantSource
         : m_value(0)
     {}
 
-    explicit DConstantSource(int _value)
+    explicit
+    DConstantSource(
+        int _value
+    )
         : m_value(_value)
     {}
 
@@ -299,7 +307,10 @@ struct DPushConsumer
         : m_sink(0)
     {}
 
-    explicit DPushConsumer(std::vector<int>* _sink)
+    explicit
+    DPushConsumer(
+        std::vector<int>* _sink
+    )
         : m_sink(_sink)
     {}
 
@@ -333,7 +344,8 @@ struct DUnfoldCountdown
         }
 
         // value = current state; next state = state - 1
-        return make_step(std::make_pair(_state, _state - 1));
+        return make_step(std::make_pair(_state,
+                                        _state - 1));
     }
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -348,22 +360,28 @@ struct DUnfoldCountdown
 // module.
 
 // DProducerStep<T>, make_step, no_step
-bool test_producer_step();
+bool
+test_producer_step();
 
 // iterate / unfold / range / iota / repeat / repeat_n / cycle /
 // generate / empty / single / from_container
-bool test_producer_generators();
+bool
+test_producer_generators();
 
 // take_n / drop_n / concat / interleave / transform / filter + collect()
-bool test_producer_adapters();
+bool
+test_producer_adapters();
 
 // free collect / for_each / fold
-bool test_producer_terminals();
+bool
+test_producer_terminals();
 
 // is_producer_step / is_producer / producer_value_type + concepts
-bool test_producer_traits();
+bool
+test_producer_traits();
 
-bool test_parity_c_kernel();
+bool
+test_parity_c_kernel();
 
 // producer_module_info / producer_module_run_all
 //   The run_session wiring: module_info carries the module identity and

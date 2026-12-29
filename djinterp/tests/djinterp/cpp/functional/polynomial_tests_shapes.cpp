@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_shapes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_shapes.cpp
 //   Section 2 - type-level shapes (poly_*_t, documentation-only builders).
@@ -28,7 +28,8 @@ tests_poly_constant_t
   Tests the following:
   - the constant_type alias echoes C, for several C
 */
-bool tests_poly_constant_t()
+bool
+tests_poly_constant_t()
 {
     static_assert(std::is_same<poly_constant_t<char>::constant_type,
                                char>::value,
@@ -50,7 +51,8 @@ tests_poly_recursion_t
   Tests the following:
   - it is a complete, empty, default-constructible class type
 */
-bool tests_poly_recursion_t()
+bool
+tests_poly_recursion_t()
 {
     static_assert(std::is_class<poly_recursion_t>::value,
                   "poly_recursion_t is a class");
@@ -71,7 +73,8 @@ tests_poly_sum_t
   Tests the following:
   - the left and right aliases echo the arms
 */
-bool tests_poly_sum_t()
+bool
+tests_poly_sum_t()
 {
     typedef poly_sum_t<DPolyVar<int>, DPolyUnit<int> > s;
 
@@ -91,14 +94,14 @@ tests_poly_product_t
   - arity equals the pack size for 0, 1, 2, and 3 variants
   - arity is a compile-time constant
 */
-bool tests_poly_product_t()
+bool
+tests_poly_product_t()
 {
     // children is the variant tuple.
-    static_assert(
-        std::is_same<
+    static_assert(std::is_same<
             poly_product_t<DPolyVar<int>, DPolyUnit<int> >::children,
             std::tuple<DPolyVar<int>, DPolyUnit<int> > >::value,
-        "poly_product_t children");
+                  "poly_product_t children");
 
     // arity mirrors the pack size (and is a constant expression).
     static_assert(poly_product_t<>::arity == 0u,
@@ -107,16 +110,16 @@ bool tests_poly_product_t()
                   "arity 1");
     static_assert(poly_product_t<DPolyVar<int>, DPolyUnit<int> >::arity == 2u,
                   "arity 2");
-    static_assert(
-        poly_product_t<DPolyVar<int>, DPolyUnit<int>,
-                       DPolyConst<char, int> >::arity == 3u,
-        "arity 3");
+    static_assert(poly_product_t<DPolyVar<int>, DPolyUnit<int>,
+                                 DPolyConst<char, int> >::arity == 3u,
+                  "arity 3");
 
     // usable as a constant expression at runtime too.
     bool ok = true;
     const std::size_t n =
         poly_product_t<DPolyVar<int>, DPolyUnit<int> >::arity;
-    ok = ok && (n == 2u);
+    ok = ( (ok) &&
+           (n == 2u) );
 
     return ok;
 }
@@ -127,7 +130,8 @@ tests_poly_compose_t
   Tests the following:
   - the outer and inner aliases echo the operands
 */
-bool tests_poly_compose_t()
+bool
+tests_poly_compose_t()
 {
     typedef poly_compose_t<DPolyVar<int>, DPolyUnit<int> > c;
 
@@ -145,12 +149,12 @@ tests_poly_mu_t
   Tests the following:
   - the functor alias echoes F
 */
-bool tests_poly_mu_t()
+bool
+tests_poly_mu_t()
 {
-    static_assert(
-        std::is_same<poly_mu_t<DPolyVar<int> >::functor,
-                     DPolyVar<int> >::value,
-        "poly_mu_t functor");
+    static_assert(std::is_same<poly_mu_t<DPolyVar<int> >::functor,
+                               DPolyVar<int> >::value,
+                  "poly_mu_t functor");
 
     return true;
 }

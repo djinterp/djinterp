@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -27,8 +27,11 @@
 #include "../../../../inc/djinterp/c/functional/result.h"  // D_RESULT_DECLARE
 
 
-D_MAYBE_DECLARE(dj_parity_functor_maybe_int, int);
-D_RESULT_DECLARE(dj_parity_functor_result_int, int, int);
+D_MAYBE_DECLARE(dj_parity_functor_maybe_int,
+                int);
+D_RESULT_DECLARE(dj_parity_functor_result_int,
+                 int,
+                 int);
 
 NS_DJINTERP
 NS_TESTING
@@ -68,7 +71,8 @@ test_parity_c_kernel
     untouched, on both
   - each C map reports success
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool      ok     = true;
     const int vals[] = { 5, -2, 0 };
@@ -91,20 +95,28 @@ bool test_parity_c_kernel()
 
             if (held)
             {
-                (void)d_maybe_just(&in_view, &vals[i]);
+                (void)d_maybe_just(&in_view,
+                                   &vals[i]);
             }
             else
             {
                 (void)d_maybe_nothing(&in_view);
             }
 
-            mapped = functor_map(m, &cpp_triple_plus_one);
+            mapped = functor_map(m,
+                                 &cpp_triple_plus_one);
 
-            ok = ok && d_functor_map(&fm, &in_view, &out_view,
-                                     &c_triple_plus_one, NULL);
-            ok = ok && (out.has_value == mapped.has_value());
-            ok =
-                ok && ( (!out.has_value) || (out.value == mapped.value_or(0)) );
+            ok = ( (ok) &&
+                   (d_functor_map(&fm,
+                                  &in_view,
+                                  &out_view,
+                                  &c_triple_plus_one,
+                                  NULL)) );
+            ok = ( (ok) &&
+                   (out.has_value == mapped.has_value()) );
+            ok = ( (ok) &&
+                   ( (!out.has_value) ||
+                     (out.value == mapped.value_or(0)) ) );
         }
 
         // result: success, then error
@@ -116,22 +128,31 @@ bool test_parity_c_kernel()
             struct dj_result                    out_view = D_RESULT_VIEW(out);
             DResult<int, int> r = success ? ::djinterp::ok<int, int>(vals[i])
                                           : ::djinterp::err<int, int>(vals[i]);
-            DResult<int, int> mapped = functor_map(r, &cpp_triple_plus_one);
+            DResult<int, int> mapped = functor_map(r,
+                                                   &cpp_triple_plus_one);
 
             if (success)
             {
-                (void)d_result_ok(&in_view, &vals[i]);
+                (void)d_result_ok(&in_view,
+                                  &vals[i]);
             }
             else
             {
-                (void)d_result_err(&in_view, &vals[i]);
+                (void)d_result_err(&in_view,
+                                   &vals[i]);
             }
 
-            ok = ok && d_functor_map(&fr, &in_view, &out_view,
-                                     &c_triple_plus_one, NULL);
-            ok = ok && (out.is_ok == mapped.is_ok());
-            ok = ok && (out.is_ok ? (out.payload.value == mapped.value_or(0))
-                                  : (out.payload.error == mapped.error()));
+            ok = ( (ok) &&
+                   (d_functor_map(&fr,
+                                  &in_view,
+                                  &out_view,
+                                  &c_triple_plus_one,
+                                  NULL)) );
+            ok = ( (ok) &&
+                   (out.is_ok == mapped.is_ok()) );
+            ok = ( (ok) &&
+                   (out.is_ok ? (out.payload.value == mapped.value_or(0))
+                          : (out.payload.error == mapped.error())) );
         }
     }
 

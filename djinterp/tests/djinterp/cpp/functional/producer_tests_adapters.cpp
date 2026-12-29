@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_adapters.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -46,14 +46,17 @@ test_producer_adapters
   - filter that matches nothing yields an empty result
   - collect() on a non-adapter producer (range) works via the CRTP base
 */
-bool test_producer_adapters()
+bool
+test_producer_adapters()
 {
     bool verdict = true;
 
     // ---- take_n bounds an infinite producer ----
     {
-        std::vector<int> got = take_n(repeat(1), 4).collect();
-        std::vector<int> want(4, 1);
+        std::vector<int> got = take_n(repeat(1),
+                                      4).collect();
+        std::vector<int> want(4,
+                              1);
 
         D_PRODUCER_CHECK(got == want);
     }
@@ -61,7 +64,9 @@ bool test_producer_adapters()
     // ---- take_n with n > inner length stops at inner exhaustion ----
     {
         // range(0,3) yields 0,1,2 (length 3); ask for 10
-        std::vector<int> got = take_n(range(0, 3), 10).collect();
+        std::vector<int> got = take_n(range(0,
+                                            3),
+                                      10).collect();
         std::vector<int> want;
         want.push_back(0); want.push_back(1); want.push_back(2);
 
@@ -70,7 +75,8 @@ bool test_producer_adapters()
 
     // ---- take_n(p, 0) yields nothing ----
     {
-        std::vector<int> got = take_n(repeat(5), 0).collect();
+        std::vector<int> got = take_n(repeat(5),
+                                      0).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
@@ -78,7 +84,9 @@ bool test_producer_adapters()
     // ---- drop_n skips the first n ----
     {
         // range 0..6 -> 0,1,2,3,4,5 ; drop 2 -> 2,3,4,5
-        std::vector<int> got = drop_n(range(0, 6), 2).collect();
+        std::vector<int> got = drop_n(range(0,
+                                            6),
+                                      2).collect();
         std::vector<int> want;
         want.push_back(2); want.push_back(3);
         want.push_back(4); want.push_back(5);
@@ -88,22 +96,30 @@ bool test_producer_adapters()
 
     // ---- drop_n past the inner length yields nothing ----
     {
-        std::vector<int> got = drop_n(range(0, 3), 10).collect();
+        std::vector<int> got = drop_n(range(0,
+                                            3),
+                                      10).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
 
     // ---- drop_n(p, 0) forwards everything ----
     {
-        std::vector<int> got  = drop_n(range(0, 4), 0).collect();
-        std::vector<int> want = range(0, 4).collect();
+        std::vector<int> got  = drop_n(range(0,
+                                             4),
+                                       0).collect();
+        std::vector<int> want = range(0,
+                                      4).collect();
 
         D_PRODUCER_CHECK(got == want);
     }
 
     // ---- concat: 1,2 then 100,101 ----
     {
-        std::vector<int> got = concat(range(1, 3), range(100, 102)).collect();
+        std::vector<int> got = concat(range(1,
+                                            3),
+                                      range(100,
+                                            102)).collect();
         std::vector<int> want;
         want.push_back(1); want.push_back(2);
         want.push_back(100); want.push_back(101);
@@ -113,16 +129,22 @@ bool test_producer_adapters()
 
     // ---- concat with empty first behaves as identity ----
     {
-        std::vector<int> got  = concat(empty<int>(), range(1, 4)).collect();
-        std::vector<int> want = range(1, 4).collect();
+        std::vector<int> got  = concat(empty<int>(),
+                                       range(1,
+                                             4)).collect();
+        std::vector<int> want = range(1,
+                                      4).collect();
 
         D_PRODUCER_CHECK(got == want);
     }
 
     // ---- concat with empty second behaves as identity ----
     {
-        std::vector<int> got  = concat(range(1, 4), empty<int>()).collect();
-        std::vector<int> want = range(1, 4).collect();
+        std::vector<int> got  = concat(range(1,
+                                             4),
+                                       empty<int>()).collect();
+        std::vector<int> want = range(1,
+                                      4).collect();
 
         D_PRODUCER_CHECK(got == want);
     }
@@ -131,7 +153,11 @@ bool test_producer_adapters()
     {
         // first: 1,2,3 ; second: 10,20,30 -> 1,10,2,20,3,30
         std::vector<int> got =
-            interleave(range(1, 4), range(10, 40, 10)).collect();
+            interleave(range(1,
+                             4),
+                       range(10,
+                             40,
+                             10)).collect();
         std::vector<int> want;
         want.push_back(1); want.push_back(10);
         want.push_back(2); want.push_back(20);
@@ -146,7 +172,10 @@ bool test_producer_adapters()
         // collect stops at the first empty step; the leading side empties
         // on the third pull (turn back to first), so output is 1,10
         std::vector<int> got =
-            interleave(single(1), range(10, 30, 10)).collect();
+            interleave(single(1),
+                       range(10,
+                             30,
+                             10)).collect();
         std::vector<int> want;
         want.push_back(1); want.push_back(10);
 
@@ -155,7 +184,9 @@ bool test_producer_adapters()
 
     // ---- transform doubles each value ----
     {
-        std::vector<int> got = transform(range(1, 4), times_two()).collect();
+        std::vector<int> got = transform(range(1,
+                                               4),
+                                         times_two()).collect();
         std::vector<int> want;
         want.push_back(2); want.push_back(4); want.push_back(6);
 
@@ -166,16 +197,20 @@ bool test_producer_adapters()
     {
         struct to_string_map
         {
-            std::string
-            operator()(int _v) const
+            std::string operator()(
+                int _v
+            ) const
             {
                 // simple deterministic mapping without <sstream>
-                return std::string(static_cast<std::size_t>(_v), 'a');
+                return std::string(static_cast<std::size_t>(_v),
+                                   'a');
             }
         };
 
         std::vector<std::string> got =
-            transform(range(1, 4), to_string_map()).collect();
+            transform(range(1,
+                            4),
+                      to_string_map()).collect();
 
         D_PRODUCER_CHECK(got.size() == 3);
         if (got.size() == 3)
@@ -188,7 +223,8 @@ bool test_producer_adapters()
 
     // ---- transform propagates exhaustion (empty in -> empty out) ----
     {
-        std::vector<int> got = transform(empty<int>(), times_two()).collect();
+        std::vector<int> got = transform(empty<int>(),
+                                         times_two()).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
@@ -196,7 +232,9 @@ bool test_producer_adapters()
     // ---- filter keeps only even values ----
     {
         // range 0..6 -> 0,1,2,3,4,5 ; even -> 0,2,4
-        std::vector<int> got = filter(range(0, 6), is_even_pred()).collect();
+        std::vector<int> got = filter(range(0,
+                                            6),
+                                      is_even_pred()).collect();
         std::vector<int> want;
         want.push_back(0); want.push_back(2); want.push_back(4);
 
@@ -207,10 +245,17 @@ bool test_producer_adapters()
     {
         struct never
         {
-            bool operator()(int) const { return false; }
+            bool operator()(
+                int
+            ) const
+            {
+                return false;
+            }
         };
 
-        std::vector<int> got = filter(range(0, 5), never()).collect();
+        std::vector<int> got = filter(range(0,
+                                            5),
+                                      never()).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
@@ -218,7 +263,9 @@ bool test_producer_adapters()
     // ---- composed pipeline: range -> filter even -> transform x2 ----
     {
         // 0..10 -> evens 0,2,4,6,8 -> doubled 0,4,8,12,16
-        std::vector<int> got = transform(filter(range(0, 10), is_even_pred()),
+        std::vector<int> got = transform(filter(range(0,
+                                                      10),
+                                                is_even_pred()),
                                          times_two()).collect();
         std::vector<int> want;
         want.push_back(0);  want.push_back(4);  want.push_back(8);
@@ -229,7 +276,8 @@ bool test_producer_adapters()
 
     // ---- CRTP collect() on a plain (non-adapter) producer ----
     {
-        std::vector<int> got = range(1, 4).collect();
+        std::vector<int> got = range(1,
+                                     4).collect();
         std::vector<int> want;
         want.push_back(1); want.push_back(2); want.push_back(3);
 

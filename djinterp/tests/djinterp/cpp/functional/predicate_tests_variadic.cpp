@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_variadic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -36,7 +36,8 @@ test_predicate_variadic
     confirmed via the structural traits
   - mixed predicate types in one pack (functors of distinct types)
 */
-bool test_predicate_variadic()
+bool
+test_predicate_variadic()
 {
     bool verdict = true;
 
@@ -57,7 +58,8 @@ bool test_predicate_variadic()
         for (int v = -4; v <= 4; ++v)
         {
             D_PREDICATE_CHECK(all_of(pos,
-                                     even)(v) == predicate_and(pos, even)(v));
+                                     even)(v) == predicate_and(pos,
+                                                               even)(v));
         }
     }
 
@@ -69,7 +71,8 @@ bool test_predicate_variadic()
         for (int v = -4; v <= 4; ++v)
         {
             D_PREDICATE_CHECK(any_of(pos,
-                                     even)(v) == predicate_or(pos, even)(v));
+                                     even)(v) == predicate_or(pos,
+                                                              even)(v));
         }
     }
 
@@ -79,7 +82,9 @@ bool test_predicate_variadic()
         is_even     even;
 
         // not_neg is true for v >= 0
-        auto combo = all_of(pos, even, predicate_not(is_negative()));
+        auto combo = all_of(pos,
+                            even,
+                            predicate_not(is_negative()));
 
         D_PREDICATE_CHECK(combo(4)  == true);   // pos, even, !neg
         D_PREDICATE_CHECK(combo(2)  == true);
@@ -89,8 +94,10 @@ bool test_predicate_variadic()
 
     // ---- four-arity all_of (exercises deeper fold recursion) ----
     {
-        auto combo = all_of(always_true(), always_true(),
-                            always_true(), is_positive());
+        auto combo = all_of(always_true(),
+                            always_true(),
+                            always_true(),
+                            is_positive());
 
         D_PREDICATE_CHECK(combo(5)  == true);
         D_PREDICATE_CHECK(combo(-5) == false);  // last fails
@@ -101,7 +108,9 @@ bool test_predicate_variadic()
         is_even     even;
         is_negative neg;
 
-        auto combo = any_of(neg, even, always_false());
+        auto combo = any_of(neg,
+                            even,
+                            always_false());
 
         D_PREDICATE_CHECK(combo(-3) == true);   // neg
         D_PREDICATE_CHECK(combo(2)  == true);   // even
@@ -114,10 +123,14 @@ bool test_predicate_variadic()
         is_even     even;
 
         // none_of(pos, even) true only when neither holds
-        D_PREDICATE_CHECK(none_of(pos, even)(-3) == true);   // !pos,!even
-        D_PREDICATE_CHECK(none_of(pos, even)(4)  == false);  // both
-        D_PREDICATE_CHECK(none_of(pos, even)(3)  == false);  // pos
-        D_PREDICATE_CHECK(none_of(pos, even)(-2) == false);  // even
+        D_PREDICATE_CHECK(none_of(pos,
+                                  even)(-3) == true);        // !pos,!even
+        D_PREDICATE_CHECK(none_of(pos,
+                                  even)(4)  == false);       // both
+        D_PREDICATE_CHECK(none_of(pos,
+                                  even)(3)  == false);       // pos
+        D_PREDICATE_CHECK(none_of(pos,
+                                  even)(-2) == false);       // even
     }
 
     // ---- none_of(p...) == not(any_of(p...)) over a sweep ----
@@ -128,8 +141,12 @@ bool test_predicate_variadic()
 
         for (int v = -4; v <= 4; ++v)
         {
-            bool none = none_of(pos, even, neg)(v);
-            bool not_any = predicate_not(any_of(pos, even, neg))(v);
+            bool none = none_of(pos,
+                                even,
+                                neg)(v);
+            bool not_any = predicate_not(any_of(pos,
+                                                even,
+                                                neg))(v);
 
             D_PREDICATE_CHECK(none == not_any);
         }
@@ -141,11 +158,16 @@ bool test_predicate_variadic()
         int c2 = 0;
         int c3 = 0;
 
-        counting_predicate p1(&c1, true);
-        counting_predicate p2(&c2, false);  // stops the chain here
-        counting_predicate p3(&c3, true);
+        counting_predicate p1(&c1,
+                              true);
+        counting_predicate p2(&c2,
+                              false);  // stops the chain here
+        counting_predicate p3(&c3,
+                              true);
 
-        bool result = all_of(p1, p2, p3)(0);
+        bool result = all_of(p1,
+                             p2,
+                             p3)(0);
 
         D_PREDICATE_CHECK(result == false);
         D_PREDICATE_CHECK(c1 == 1);
@@ -159,11 +181,16 @@ bool test_predicate_variadic()
         int c2 = 0;
         int c3 = 0;
 
-        counting_predicate p1(&c1, false);
-        counting_predicate p2(&c2, true);   // satisfies the chain here
-        counting_predicate p3(&c3, false);
+        counting_predicate p1(&c1,
+                              false);
+        counting_predicate p2(&c2,
+                              true);  // satisfies the chain here
+        counting_predicate p3(&c3,
+                              false);
 
-        bool result = any_of(p1, p2, p3)(0);
+        bool result = any_of(p1,
+                             p2,
+                             p3)(0);
 
         D_PREDICATE_CHECK(result == true);
         D_PREDICATE_CHECK(c1 == 1);
@@ -176,8 +203,10 @@ bool test_predicate_variadic()
         is_positive pos;
         is_even     even;
 
-        typedef decltype(all_of(pos, even)) all2_type;
-        typedef decltype(any_of(pos, even)) any2_type;
+        typedef decltype(all_of(pos,
+                                even)) all2_type;
+        typedef decltype(any_of(pos,
+                                even)) any2_type;
 
         D_PREDICATE_CHECK(is_predicate_and<all2_type>::value);
         D_PREDICATE_CHECK(is_predicate_or<any2_type>::value);

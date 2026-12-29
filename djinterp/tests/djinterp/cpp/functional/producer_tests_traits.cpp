@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,10 @@ NS_TESTING
 // nested value_type member -> not a producer.
 struct step_returning_no_value_type
 {
-    DProducerStep<int> operator()() const { return no_step<int>(); }
+    DProducerStep<int> operator()() const
+    {
+        return no_step<int>();
+    }
 };
 
 // DWrongReturnProducer
@@ -44,7 +47,11 @@ struct step_returning_no_value_type
 struct DWrongReturnProducer
 {
     typedef int value_type;
-    int operator()() const { return 0; }
+
+    int operator()() const
+    {
+        return 0;
+    }
 };
 
 // DNeedsArgumentProducer
@@ -53,7 +60,13 @@ struct DWrongReturnProducer
 struct DNeedsArgumentProducer
 {
     typedef int value_type;
-    DProducerStep<int> operator()(int) const { return no_step<int>(); }
+
+    DProducerStep<int> operator()(
+        int
+    ) const
+    {
+        return no_step<int>();
+    }
 };
 
 // DNonConstCallProducer
@@ -63,18 +76,26 @@ struct DNeedsArgumentProducer
 struct DNonConstCallProducer
 {
     typedef int value_type;
-    DProducerStep<int> operator()() { return no_step<int>(); }
+
+    DProducerStep<int> operator()()
+    {
+        return no_step<int>();
+    }
 };
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // Concrete real producer types.
-typedef decltype(range(1, 4))                            range_t;
+typedef decltype(range(1,
+                       4))                            range_t;
 typedef decltype(single(0))                              single_t;
 typedef decltype(repeat(0))                              repeat_t;
 typedef decltype(empty<int>())                           empty_t;
-typedef decltype(take_n(repeat(0), 1))                   take_n_t;
-typedef decltype(transform(range(1, 2), times_two()))    transform_t;
+typedef decltype(take_n(repeat(0),
+                        1))                   take_n_t;
+typedef decltype(transform(range(1,
+                                 2),
+                           times_two()))    transform_t;
 
 // ---- is_producer_step ----
 static_assert(is_producer_step<DProducerStep<int> >::value,
@@ -83,22 +104,30 @@ static_assert(is_producer_step<DProducerStep<std::vector<int> > >::value,
               "producer_step of a vector is a step");
 static_assert(is_producer_step<const DProducerStep<int>& >::value,
               "cv/ref forms decay to the same answer");
-static_assert(!is_producer_step<int>::value, "int is not a step");
+static_assert(!is_producer_step<int>::value,
+              "int is not a step");
 static_assert(!is_producer_step<range_t>::value,
               "a producer is not itself a step");
 
 // ---- is_producer (positive) ----
-static_assert(is_producer<range_t>::value,     "range is a producer");
-static_assert(is_producer<single_t>::value,    "single is a producer");
-static_assert(is_producer<repeat_t>::value,    "repeat is a producer");
-static_assert(is_producer<empty_t>::value,     "empty is a producer");
-static_assert(is_producer<take_n_t>::value,    "take_n is a producer");
-static_assert(is_producer<transform_t>::value, "transform is a producer");
+static_assert(is_producer<range_t>::value,
+              "range is a producer");
+static_assert(is_producer<single_t>::value,
+              "single is a producer");
+static_assert(is_producer<repeat_t>::value,
+              "repeat is a producer");
+static_assert(is_producer<empty_t>::value,
+              "empty is a producer");
+static_assert(is_producer<take_n_t>::value,
+              "take_n is a producer");
+static_assert(is_producer<transform_t>::value,
+              "transform is a producer");
 static_assert(is_producer<const range_t&>::value,
               "cv/ref forms decay to the same answer");
 
 // ---- is_producer (negative) ----
-static_assert(!is_producer<int>::value, "int is not a producer");
+static_assert(!is_producer<int>::value,
+              "int is not a producer");
 static_assert(!is_producer<DProducerStep<int> >::value,
               "a step is not a producer");
 static_assert(!is_producer<step_returning_no_value_type>::value,
@@ -113,21 +142,26 @@ static_assert(!is_producer<DNonConstCallProducer>::value,
 // ---- producer_value_type ----
 static_assert(std::is_same<producer_value_type<range_t>::type, int>::value,
               "range emits int");
-static_assert(
-    std::is_same<producer_value_type<transform_t>::type, int>::value,
-    "transform of times_two over int emits int");
+static_assert(std::is_same<producer_value_type<transform_t>::type, int>::value,
+              "transform of times_two over int emits int");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-static_assert(is_producer_v<range_t>,                 "is_producer_v range");
-static_assert(!is_producer_v<int>,                    "is_producer_v int");
-static_assert(is_producer_step_v<DProducerStep<int> >, "is_producer_step_v");
-static_assert(!is_producer_step_v<range_t>,           "is_producer_step_v neg");
+static_assert(is_producer_v<range_t>,
+              "is_producer_v range");
+static_assert(!is_producer_v<int>,
+              "is_producer_v int");
+static_assert(is_producer_step_v<DProducerStep<int> >,
+              "is_producer_step_v");
+static_assert(!is_producer_step_v<range_t>,
+              "is_producer_step_v neg");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 // ---- C++20 concepts mirror the traits ----
-static_assert(producer<range_t>,            "producer concept: range");
-static_assert(!producer<int>,               "producer concept: int rejected");
+static_assert(producer<range_t>,
+              "producer concept: range");
+static_assert(!producer<int>,
+              "producer concept: int rejected");
 static_assert(!producer<DProducerStep<int> >,
               "producer concept: a step is not a producer");
 static_assert(producer_step_type<DProducerStep<int> >,
@@ -137,7 +171,8 @@ static_assert(!producer_step_type<range_t>,
 
 // concept usable as a constraint
 template<producer _P>
-std::size_t length_of(
+std::size_t
+length_of(
     _P _p
 )
 {
@@ -170,7 +205,8 @@ test_producer_traits
   - the producer / producer_step_type concepts mirror the traits and are
     usable as constraints (C++20+)
 */
-bool test_producer_traits()
+bool
+test_producer_traits()
 {
     bool verdict = true;
 
@@ -204,7 +240,8 @@ bool test_producer_traits()
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // concept-constrained call compiles and runs
     {
-        auto r = range(0, 5);
+        auto r = range(0,
+                       5);
         D_PRODUCER_CHECK(length_of(r) == 5);
     }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER

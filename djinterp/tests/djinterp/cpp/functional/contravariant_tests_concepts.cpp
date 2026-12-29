@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -30,7 +30,8 @@ tests_contravariant_concept_accepts_instances
   - cv-qualified and reference spellings satisfy it, since the concept keys on
     the same is_contravariant that decays its argument
 */
-bool tests_contravariant_concept_accepts_instances()
+bool
+tests_contravariant_concept_accepts_instances()
 {
     // the named instances
     D_CV_CHECK(Contravariant< to_string_of<long> >);
@@ -65,7 +66,8 @@ tests_contravariant_concept_rejects_non_instances
   - a value_type-without-marker registration does not satisfy it
   - a pointer to an instance does not satisfy it
 */
-bool tests_contravariant_concept_rejects_non_instances()
+bool
+tests_contravariant_concept_rejects_non_instances()
 {
     D_CV_CHECK(!Contravariant<int>);
     D_CV_CHECK(!Contravariant<double>);
@@ -96,7 +98,8 @@ tests_contravariant_concept_agrees_with_trait
   - the agreement holds through cv-ref spellings
   - the agreement holds on the marker edge cases
 */
-bool tests_contravariant_concept_agrees_with_trait()
+bool
+tests_contravariant_concept_agrees_with_trait()
 {
     D_CV_CHECK(Contravariant< to_string_of<long> > ==
                is_contravariant< to_string_of<long> >::value);
@@ -137,14 +140,21 @@ tests_contravariant_concept_constrains_overload_resolution
   - the unconstrained overload is chosen for a non-instance
   - a nested context still selects the constrained overload
 */
-bool tests_contravariant_concept_constrains_overload_resolution()
+bool
+tests_contravariant_concept_constrains_overload_resolution()
 {
     to_string_of<long>        show_long = make_show_long();
-    predicate_of<int>         is_pos{ [](const int& _value) { return _value > 0; } };
+    predicate_of<int>         is_pos{ [](const int& _value)
+                                      {
+                                          return _value > 0;
+                                      } };
     std::vector<std::string>  log;
     sink_of<int>              raw{
         &log,
-        [](const int& _value) { return long_to_text(_value); } };
+        [](const int& _value)
+        {
+            return long_to_text(_value);
+        } };
 
     // instances pick the constrained overload
     D_CV_CHECK(std::string(overload_taken(show_long)) == "contravariant");
@@ -179,7 +189,8 @@ tests_contravariant_concept_composes_in_requires_clause
     so the contramap expression is never formed on it
   - the composed concept still agrees with a hand-written conjunction
 */
-bool tests_contravariant_concept_composes_in_requires_clause()
+bool
+tests_contravariant_concept_composes_in_requires_clause()
 {
     using unary_type  = long (*)(const std::string&);
     using binary_type = long (*)(const std::string&, int);

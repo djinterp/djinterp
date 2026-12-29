@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -119,7 +119,8 @@ test_traits_is_filter_operation
   - a non-callable struct and a scalar are rejected
   - cv/ref qualifiers are stripped on the callable
 */
-bool test_traits_is_filter_operation()
+bool
+test_traits_is_filter_operation()
 {
     D_INTERNAL_FLT_CHECK((is_filter_operation<op_fn_t, int>::value));
     D_INTERNAL_FLT_CHECK((is_filter_operation<DRawOp, int>::value));
@@ -141,7 +142,8 @@ test_traits_is_filter_applicable
   - DFilterChain, DFilterBuilder, and DTypedFilter are accepted over int
   - a non-applicable struct and DFilterResult are rejected
 */
-bool test_traits_is_filter_applicable()
+bool
+test_traits_is_filter_applicable()
 {
     D_INTERNAL_FLT_CHECK((is_filter_applicable<chain_t, int>::value));
     D_INTERNAL_FLT_CHECK((is_filter_applicable<builder_t, int>::value));
@@ -159,7 +161,8 @@ test_traits_is_filter_result
   - DFilterResult is accepted
   - a plain struct and a DFilterChain are rejected
 */
-bool test_traits_is_filter_result()
+bool
+test_traits_is_filter_result()
 {
     D_INTERNAL_FLT_CHECK((is_filter_result<result_t>::value));
     D_INTERNAL_FLT_CHECK((!is_filter_result<DNotAFilter>::value));
@@ -175,7 +178,8 @@ test_traits_value_aliases
   - each _v alias agrees with its ::value counterpart
   Absent before C++14, so the body is a no-op that still reports success.
 */
-bool test_traits_value_aliases()
+bool
+test_traits_value_aliases()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     D_INTERNAL_FLT_CHECK((is_filter_operation_v<op_fn_t, int>));
@@ -197,7 +201,8 @@ test_traits_concepts
     accept and reject in line with their traits
   Absent before C++20, so the body is a no-op that still reports success.
 */
-bool test_traits_concepts()
+bool
+test_traits_concepts()
 {
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     D_INTERNAL_FLT_CHECK((filter_operation_c<op_fn_t, int>));
@@ -220,13 +225,14 @@ run_traits_tests
   - all is_filter_operation / is_filter_applicable / is_filter_result /
     value-alias / concept tests pass
 */
-bool run_traits_tests()
+bool
+run_traits_tests()
 {
-    return ( test_traits_is_filter_operation()   &&
-             test_traits_is_filter_applicable()  &&
-             test_traits_is_filter_result()      &&
-             test_traits_value_aliases()         &&
-             test_traits_concepts() );
+    return ( (test_traits_is_filter_operation())   &&
+             (test_traits_is_filter_applicable())  &&
+             (test_traits_is_filter_result())      &&
+             (test_traits_value_aliases())         &&
+             (test_traits_concepts()) );
 }
 
 NS_END  // testing

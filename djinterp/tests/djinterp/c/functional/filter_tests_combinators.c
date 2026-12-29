@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/filter_tests_combinators.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_union
@@ -136,11 +136,11 @@ d_internal_tests_filter_union_part1(
                                    u->capacity == 2,
                                    "new union should have capacity=2");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "union_new_filters_allocated",
-                      u->filters != NULL,
-                      "new union should have filters array allocated");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "union_new_filters_allocated",
+                             u->filters != NULL,
+                             "new union should have filters array allocated");
 
         d_filter_union_free(u);
     }
@@ -154,11 +154,11 @@ d_internal_tests_filter_union_part1(
 
     if (u)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "union_new_zero_null_filters",
-                      u->filters == NULL,
-                      "union with capacity=0 should have NULL filters");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "union_new_zero_null_filters",
+                             u->filters == NULL,
+                             "union with capacity=0 should have NULL filters");
 
         d_filter_union_free(u);
     }
@@ -501,11 +501,11 @@ d_tests_filter_difference(
     // test 2: creation with NULL chains (allowed — caller's choice)
     diff   = d_filter_difference_new(NULL,
                                      NULL);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "difference_new_null_chains",
-                  diff != NULL,
-                  "difference_new with NULL chains should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "difference_new_null_chains",
+                         diff != NULL,
+                         "difference_new with NULL chains should succeed");
 
     if (diff)
     {

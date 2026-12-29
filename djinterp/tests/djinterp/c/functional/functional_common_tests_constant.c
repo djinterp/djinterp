@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_constant.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./functional_common_tests.h"  // d_tests_functional_constant_true
@@ -45,11 +45,11 @@ d_tests_functional_constant_true(
     bool result = d_functional_constant_true(&value,
                                              NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "constant_true: non-NULL element, NULL context",
-                      result == true,
-                      "expected true regardless of arguments");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "constant_true: non-NULL element, NULL context",
+                         result == true,
+                         "expected true regardless of arguments");
 
     // --- test: NULL element, NULL context ---
     result = d_functional_constant_true(NULL,
@@ -64,21 +64,21 @@ d_tests_functional_constant_true(
     result = d_functional_constant_true(&value,
                                         &dummy_context);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "constant_true: non-NULL element, non-NULL context",
-                      result == true,
-                      "expected true regardless of context");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "constant_true: non-NULL element, non-NULL context",
+                         result == true,
+                         "expected true regardless of context");
 
     // --- test: NULL element, non-NULL context ---
     result = d_functional_constant_true(NULL,
                                         &dummy_context);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "constant_true: NULL element, non-NULL context",
-                      result == true,
-                      "expected true regardless of all arguments");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "constant_true: NULL element, non-NULL context",
+                         result == true,
+                         "expected true regardless of all arguments");
 
     return all_passed;
 }
@@ -115,11 +115,11 @@ d_tests_functional_constant_false(
     bool result = d_functional_constant_false(&value,
                                               NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "constant_false: non-NULL element, NULL context",
-                      result == false,
-                      "expected false regardless of arguments");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "constant_false: non-NULL element, NULL context",
+                         result == false,
+                         "expected false regardless of arguments");
 
     // --- test: NULL element, NULL context ---
     result = d_functional_constant_false(NULL,
@@ -134,21 +134,21 @@ d_tests_functional_constant_false(
     result = d_functional_constant_false(&value,
                                          &dummy_context);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "constant_false: non-NULL element, non-NULL context",
-                      result == false,
-                      "expected false regardless of context");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "constant_false: non-NULL element, non-NULL context",
+                         result == false,
+                         "expected false regardless of context");
 
     // --- test: NULL element, non-NULL context ---
     result = d_functional_constant_false(NULL,
                                          &dummy_context);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "constant_false: NULL element, non-NULL context",
-                      result == false,
-                      "expected false regardless of all arguments");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "constant_false: NULL element, non-NULL context",
+                         result == false,
+                         "expected false regardless of all arguments");
 
     return all_passed;
 }

@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -116,7 +116,8 @@ struct box
     box(
         const _Type& _v
     )
-        : m_slot(1, _v)
+        : m_slot(1,
+                 _v)
     {
     }
 
@@ -147,7 +148,8 @@ struct box
             return false;
         }
 
-        return ( (!_a.has()) || (_a.get() == _b.get()) );
+        return ( (!_a.has()) ||
+                 (_a.get() == _b.get()) );
     }
 
     // operator!=
@@ -290,11 +292,20 @@ struct has_app_value_type<
 // 5.  SECTION BLOCK-PROVIDERS  (the runner's surface)
 //==============================================================================
 
-::djinterp::test::DBlockSpec applicative_protocol_block();
-::djinterp::test::DBlockSpec applicative_applicable_block();
-::djinterp::test::DBlockSpec applicative_pure_block();
-::djinterp::test::DBlockSpec applicative_ap_block();
-::djinterp::test::DBlockSpec applicative_lift_a2_block();
+::djinterp::test::DBlockSpec
+applicative_protocol_block();
+
+::djinterp::test::DBlockSpec
+applicative_applicable_block();
+
+::djinterp::test::DBlockSpec
+applicative_pure_block();
+
+::djinterp::test::DBlockSpec
+applicative_ap_block();
+
+::djinterp::test::DBlockSpec
+applicative_lift_a2_block();
 
 NS_END  // testing
 NS_END  // djinterp

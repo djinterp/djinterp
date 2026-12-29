@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/functional/transducer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/transducer.h"  // corresponding header
 
@@ -677,7 +677,7 @@ d_transducer_init(
 )
 {
     // a chain needs somewhere to live and stages if it claims to have any
-    if ( (!_transducer)                ||
+    if ( (!_transducer) ||
          ( (!_stages) &&
            (_count > 0) ) )
     {
@@ -704,7 +704,7 @@ d_transducer_reset(
 )
 {
     // a NULL or stageless chain has no run state to clear
-    if ( (!_transducer)         ||
+    if ( (!_transducer) ||
          (!_transducer->stages) )
     {
         return;
@@ -731,7 +731,7 @@ d_transducer_is_valid(
 )
 {
     // a NULL chain, or one without a sink, is not drivable
-    if ( (!_transducer)                       ||
+    if ( (!_transducer) ||
          (!d_reducer_is_valid(&_transducer->sink)) )
     {
         return false;

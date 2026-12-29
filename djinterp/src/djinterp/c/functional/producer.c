@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/functional/producer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/producer.h"  // corresponding header
 
@@ -359,7 +359,7 @@ d_internal_producer_next_drop(
         (struct dj_producer_drop_state*)_state;
 
     // a missing inner producer ends the sequence
-    if ( (!state->inner)       ||
+    if ( (!state->inner) ||
          (!state->inner->next) )
     {
         return false;
@@ -413,7 +413,7 @@ d_internal_producer_next_concat(
     // drain the first producer before touching the second
     if (!state->first_done)
     {
-        if ( (state->first)       &&
+        if ( (state->first) &&
              (state->first->next) )
         {
             if (state->first->next(state->first->state,
@@ -427,7 +427,7 @@ d_internal_producer_next_concat(
     }
 
     // a missing second producer ends the concatenation
-    if ( (!state->second)       ||
+    if ( (!state->second) ||
          (!state->second->next) )
     {
         return false;
@@ -743,7 +743,7 @@ d_producer_generate(
 )
 {
     // an unusable request degrades to the empty producer
-    if ( (!_state)    ||
+    if ( (!_state) ||
          (!_generate) )
     {
         return d_producer_empty(_value_size);
@@ -804,7 +804,7 @@ d_producer_take_n(
 )
 {
     // an unusable request degrades to the empty producer
-    if ( (!_state)                     ||
+    if ( (!_state) ||
          (!d_producer_is_valid(_inner)) )
     {
         return d_producer_empty((_inner) ? _inner->value_size : 0);
@@ -830,7 +830,7 @@ d_producer_drop_n(
 )
 {
     // an unusable request degrades to the empty producer
-    if ( (!_state)                     ||
+    if ( (!_state) ||
          (!d_producer_is_valid(_inner)) )
     {
         return d_producer_empty((_inner) ? _inner->value_size : 0);
@@ -1104,7 +1104,7 @@ d_producer_fold(
 )
 {
     // an unusable request folds nothing
-    if ( (!_step)        ||
+    if ( (!_step) ||
          (!_accumulator) )
     {
         return 0;

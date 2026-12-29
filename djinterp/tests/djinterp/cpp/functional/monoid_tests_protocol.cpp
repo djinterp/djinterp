@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  monoid_tests_protocol.cpp
 //   Section 2 - MONOID PROTOCOL (is_monoid / is_monoid_v / Monoid).
@@ -30,21 +30,33 @@ tests_is_monoid_positive
   - all / any
   - min / max
 */
-bool tests_is_monoid_positive()
+bool
+tests_is_monoid_positive()
 {
     bool ok = true;
 
-    ok = ok && (is_monoid<std::string>::value);
-    ok = ok && (is_monoid<std::vector<int> >::value);
-    ok = ok && (is_monoid<std::vector<std::string> >::value);
-    ok = ok && (is_monoid<DSum<int> >::value);
-    ok = ok && (is_monoid<DSum<double> >::value);
-    ok = ok && (is_monoid<DProduct<int> >::value);
-    ok = ok && (is_monoid<DProduct<double> >::value);
-    ok = ok && (is_monoid<DAll>::value);
-    ok = ok && (is_monoid<DAny>::value);
-    ok = ok && (is_monoid<DMin<int> >::value);
-    ok = ok && (is_monoid<DMax<int> >::value);
+    ok = ( (ok) &&
+           (is_monoid<std::string>::value) );
+    ok = ( (ok) &&
+           (is_monoid<std::vector<int> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<std::vector<std::string> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<DSum<int> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<DSum<double> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<DProduct<int> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<DProduct<double> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<DAll>::value) );
+    ok = ( (ok) &&
+           (is_monoid<DAny>::value) );
+    ok = ( (ok) &&
+           (is_monoid<DMin<int> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<DMax<int> >::value) );
 
     return ok;
 }
@@ -59,19 +71,27 @@ tests_is_monoid_negative
   - an unrelated user struct (DNotAMonoid)
   - pointers, including a pointer to a monoid type
 */
-bool tests_is_monoid_negative()
+bool
+tests_is_monoid_negative()
 {
     bool ok = true;
 
-    ok = ok && (!is_monoid<int>::value);
-    ok = ok && (!is_monoid<double>::value);
-    ok = ok && (!is_monoid<char>::value);
-    ok = ok && (!is_monoid<bool>::value);
-    ok = ok && (!is_monoid<DNotAMonoid>::value);
-    ok = ok && (!is_monoid<void*>::value);
+    ok = ( (ok) &&
+           (!is_monoid<int>::value) );
+    ok = ( (ok) &&
+           (!is_monoid<double>::value) );
+    ok = ( (ok) &&
+           (!is_monoid<char>::value) );
+    ok = ( (ok) &&
+           (!is_monoid<bool>::value) );
+    ok = ( (ok) &&
+           (!is_monoid<DNotAMonoid>::value) );
+    ok = ( (ok) &&
+           (!is_monoid<void*>::value) );
 
     // a pointer to a monoid type is itself not a monoid.
-    ok = ok && (!is_monoid<DSum<int>*>::value);
+    ok = ( (ok) &&
+           (!is_monoid<DSum<int>*>::value) );
 
     return ok;
 }
@@ -84,18 +104,25 @@ tests_is_monoid_decay
     true
   - a cv/ref qualified non-monoid resolves false
 */
-bool tests_is_monoid_decay()
+bool
+tests_is_monoid_decay()
 {
     bool ok = true;
 
-    ok = ok && (is_monoid<DSum<int> >::value);
-    ok = ok && (is_monoid<const DSum<int> >::value);
-    ok = ok && (is_monoid<DSum<int>&>::value);
-    ok = ok && (is_monoid<const DSum<int>&>::value);
-    ok = ok && (is_monoid<volatile DSum<int> >::value);
+    ok = ( (ok) &&
+           (is_monoid<DSum<int> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<const DSum<int> >::value) );
+    ok = ( (ok) &&
+           (is_monoid<DSum<int>&>::value) );
+    ok = ( (ok) &&
+           (is_monoid<const DSum<int>&>::value) );
+    ok = ( (ok) &&
+           (is_monoid<volatile DSum<int> >::value) );
 
     // decay of a non-monoid stays non-monoid.
-    ok = ok && (!is_monoid<const int&>::value);
+    ok = ( (ok) &&
+           (!is_monoid<const int&>::value) );
 
     return ok;
 }
@@ -108,20 +135,27 @@ tests_is_monoid_v
   - is_monoid_v<T> == is_monoid<T>::value for positive and negative T
   - the concrete true / false values
 */
-bool tests_is_monoid_v()
+bool
+tests_is_monoid_v()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     bool ok = true;
 
     // agreement with the trait.
-    ok = ok && (is_monoid_v<DSum<int> >    == is_monoid<DSum<int> >::value);
-    ok = ok && (is_monoid_v<std::string>  == is_monoid<std::string>::value);
-    ok = ok && (is_monoid_v<int>          == is_monoid<int>::value);
-    ok = ok && (is_monoid_v<DNotAMonoid> == is_monoid<DNotAMonoid>::value);
+    ok = ( (ok) &&
+           (is_monoid_v<DSum<int> >    == is_monoid<DSum<int> >::value) );
+    ok = ( (ok) &&
+           (is_monoid_v<std::string>  == is_monoid<std::string>::value) );
+    ok = ( (ok) &&
+           (is_monoid_v<int>          == is_monoid<int>::value) );
+    ok = ( (ok) &&
+           (is_monoid_v<DNotAMonoid> == is_monoid<DNotAMonoid>::value) );
 
     // concrete values.
-    ok = ok && (is_monoid_v<DSum<int> > == true);
-    ok = ok && (is_monoid_v<int>       == false);
+    ok = ( (ok) &&
+           (is_monoid_v<DSum<int> > == true) );
+    ok = ( (ok) &&
+           (is_monoid_v<int>       == false) );
 
     return ok;
 #else
@@ -138,17 +172,25 @@ tests_monoid_concept
   - instances satisfy Monoid
   - scalars and unrelated structs do not
 */
-bool tests_monoid_concept()
+bool
+tests_monoid_concept()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Monoid<DSum<int> >,         "sum models Monoid");
-    static_assert(Monoid<std::string>,       "string models Monoid");
-    static_assert(Monoid<std::vector<int> >, "vector models Monoid");
-    static_assert(Monoid<DAll>,               "all models Monoid");
-    static_assert(Monoid<DMin<int> >,         "min models Monoid");
+    static_assert(Monoid<DSum<int> >,
+                  "sum models Monoid");
+    static_assert(Monoid<std::string>,
+                  "string models Monoid");
+    static_assert(Monoid<std::vector<int> >,
+                  "vector models Monoid");
+    static_assert(Monoid<DAll>,
+                  "all models Monoid");
+    static_assert(Monoid<DMin<int> >,
+                  "min models Monoid");
 
-    static_assert(!Monoid<int>,              "int does not model Monoid");
-    static_assert(!Monoid<DNotAMonoid>,     "plain struct is not a Monoid");
+    static_assert(!Monoid<int>,
+                  "int does not model Monoid");
+    static_assert(!Monoid<DNotAMonoid>,
+                  "plain struct is not a Monoid");
 #endif
 
     return true;
@@ -161,26 +203,35 @@ tests_monoid_implies_semigroup
   Tests the following:
   - for each standard instance, is_monoid AND is_semigroup are both true
 */
-bool tests_monoid_implies_semigroup()
+bool
+tests_monoid_implies_semigroup()
 {
     bool ok = true;
 
-    ok = ok && ( is_monoid<std::string>::value &&
-                 is_semigroup<std::string>::value );
-    ok = ok && ( is_monoid<std::vector<int> >::value &&
-                 is_semigroup<std::vector<int> >::value );
-    ok = ok && ( is_monoid<DSum<int> >::value &&
-                 is_semigroup<DSum<int> >::value );
-    ok = ok && ( is_monoid<DProduct<int> >::value &&
-                 is_semigroup<DProduct<int> >::value );
-    ok = ok && ( is_monoid<DAll>::value &&
-                 is_semigroup<DAll>::value );
-    ok = ok && ( is_monoid<DAny>::value &&
-                 is_semigroup<DAny>::value );
-    ok = ok && ( is_monoid<DMin<int> >::value &&
-                 is_semigroup<DMin<int> >::value );
-    ok = ok && ( is_monoid<DMax<int> >::value &&
-                 is_semigroup<DMax<int> >::value );
+    ok = ( (ok) &&
+           ( is_monoid<std::string>::value &&
+             is_semigroup<std::string>::value ) );
+    ok = ( (ok) &&
+           ( is_monoid<std::vector<int> >::value &&
+             is_semigroup<std::vector<int> >::value ) );
+    ok = ( (ok) &&
+           ( is_monoid<DSum<int> >::value &&
+             is_semigroup<DSum<int> >::value ) );
+    ok = ( (ok) &&
+           ( is_monoid<DProduct<int> >::value &&
+             is_semigroup<DProduct<int> >::value ) );
+    ok = ( (ok) &&
+           ( is_monoid<DAll>::value &&
+             is_semigroup<DAll>::value ) );
+    ok = ( (ok) &&
+           ( is_monoid<DAny>::value &&
+             is_semigroup<DAny>::value ) );
+    ok = ( (ok) &&
+           ( is_monoid<DMin<int> >::value &&
+             is_semigroup<DMin<int> >::value ) );
+    ok = ( (ok) &&
+           ( is_monoid<DMax<int> >::value &&
+             is_semigroup<DMax<int> >::value ) );
 
     return ok;
 }

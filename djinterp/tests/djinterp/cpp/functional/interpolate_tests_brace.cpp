@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_brace.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,7 +28,8 @@ NS_TESTING
 using brace_t = ::djinterp::DBraceScanner<char>;
 
 // a format with no placeholders is a single literal run
-bool test_brace_plain_literal()
+bool
+test_brace_plain_literal()
 {
     const auto _v = scan_all(brace_t("hello world"));
 
@@ -40,7 +41,8 @@ bool test_brace_plain_literal()
 }
 
 // a lone placeholder yields one key with name and raw slice
-bool test_brace_single_key()
+bool
+test_brace_single_key()
 {
     const auto _v = scan_all(brace_t("{name}"));
 
@@ -53,7 +55,8 @@ bool test_brace_single_key()
 }
 
 // interior whitespace is trimmed off the key name (raw keeps it)
-bool test_brace_trimmed_key()
+bool
+test_brace_trimmed_key()
 {
     const auto _v = scan_all(brace_t("{ \t name \n }"));
 
@@ -66,58 +69,74 @@ bool test_brace_trimmed_key()
 }
 
 // literal / key / literal alternation, in order
-bool test_brace_interleaved()
+bool
+test_brace_interleaved()
 {
     const auto _v = scan_all(brace_t("a{k}b"));
 
     D_INTERP_CHECK(_v.size() == 3);
-    D_INTERP_CHECK(!_v[0].is_key() && _v[0].m_span == "a");
-    D_INTERP_CHECK(_v[1].is_key()  && _v[1].m_key == "k");
-    D_INTERP_CHECK(!_v[2].is_key() && _v[2].m_span == "b");
+    D_INTERP_CHECK( (!_v[0].is_key()) &&
+                    (_v[0].m_span == "a") );
+    D_INTERP_CHECK( (_v[1].is_key()) &&
+                    (_v[1].m_key == "k") );
+    D_INTERP_CHECK( (!_v[2].is_key()) &&
+                    (_v[2].m_span == "b") );
 
     return true;
 }
 
 // adjacent placeholders produce two keys with no literal between
-bool test_brace_adjacent_keys()
+bool
+test_brace_adjacent_keys()
 {
     const auto _v = scan_all(brace_t("{a}{b}"));
 
     D_INTERP_CHECK(_v.size() == 2);
-    D_INTERP_CHECK(_v[0].is_key() && _v[0].m_key == "a");
-    D_INTERP_CHECK(_v[1].is_key() && _v[1].m_key == "b");
+    D_INTERP_CHECK( (_v[0].is_key()) &&
+                    (_v[0].m_key == "a") );
+    D_INTERP_CHECK( (_v[1].is_key()) &&
+                    (_v[1].m_key == "b") );
 
     return true;
 }
 
 // "{{" is an escaped literal '{' (a one-char literal), flushing around it
-bool test_brace_escaped_open()
+bool
+test_brace_escaped_open()
 {
     const auto _v = scan_all(brace_t("a{{b"));
 
     D_INTERP_CHECK(_v.size() == 3);
-    D_INTERP_CHECK(!_v[0].is_key() && _v[0].m_span == "a");
-    D_INTERP_CHECK(!_v[1].is_key() && _v[1].m_span == "{");
-    D_INTERP_CHECK(!_v[2].is_key() && _v[2].m_span == "b");
+    D_INTERP_CHECK( (!_v[0].is_key()) &&
+                    (_v[0].m_span == "a") );
+    D_INTERP_CHECK( (!_v[1].is_key()) &&
+                    (_v[1].m_span == "{") );
+    D_INTERP_CHECK( (!_v[2].is_key()) &&
+                    (_v[2].m_span == "b") );
 
     return true;
 }
 
 // "}}" is an escaped literal '}'
-bool test_brace_escaped_close()
+bool
+test_brace_escaped_close()
 {
     const auto _v = scan_all(brace_t("a}}b"));
 
     D_INTERP_CHECK(_v.size() == 3);
-    D_INTERP_CHECK(!_v[0].is_key() && _v[0].m_span == "a");
-    D_INTERP_CHECK(!_v[1].is_key() && _v[1].m_span == "}");
-    D_INTERP_CHECK(!_v[2].is_key() && _v[2].m_span == "b");
+    D_INTERP_CHECK( (!_v[0].is_key()) &&
+                    (_v[0].m_span == "a") );
+    D_INTERP_CHECK( (!_v[1].is_key()) &&
+                    (_v[1].m_span == "}") );
+    D_INTERP_CHECK( (!_v[2].is_key()) &&
+                    (_v[2].m_span == "b") );
 
     return true;
 }
 
 // an unmatched '{' (no closing brace) is kept literally
-bool test_brace_unmatched_open()
+bool
+test_brace_unmatched_open()
 {
     const auto _v = scan_all(brace_t("{unclosed"));
 
@@ -129,7 +148,8 @@ bool test_brace_unmatched_open()
 }
 
 // a lone '}' (not doubled) stays literal
-bool test_brace_lone_close()
+bool
+test_brace_lone_close()
 {
     const auto _v = scan_all(brace_t("a}b"));
 
@@ -141,7 +161,8 @@ bool test_brace_lone_close()
 }
 
 // "{}" is a key with an empty name (the first '}' closes)
-bool test_brace_empty_key()
+bool
+test_brace_empty_key()
 {
     const auto _v = scan_all(brace_t("{}"));
 
@@ -154,7 +175,8 @@ bool test_brace_empty_key()
 }
 
 // an all-whitespace key trims to the empty name
-bool test_brace_whitespace_key()
+bool
+test_brace_whitespace_key()
 {
     const auto _v = scan_all(brace_t("{   }"));
 
@@ -166,7 +188,8 @@ bool test_brace_whitespace_key()
 }
 
 // an empty source yields no pieces at all
-bool test_brace_empty_source()
+bool
+test_brace_empty_source()
 {
     const auto _v = scan_all(brace_t(""));
 
@@ -176,38 +199,44 @@ bool test_brace_empty_source()
 }
 
 // keys at the very start and end bracket an interior literal
-bool test_brace_start_and_end()
+bool
+test_brace_start_and_end()
 {
     const auto _v = scan_all(brace_t("{a}mid{b}"));
 
     D_INTERP_CHECK(_v.size() == 3);
-    D_INTERP_CHECK(_v[0].is_key()  && _v[0].m_key == "a");
-    D_INTERP_CHECK(!_v[1].is_key() && _v[1].m_span == "mid");
-    D_INTERP_CHECK(_v[2].is_key()  && _v[2].m_key == "b");
+    D_INTERP_CHECK( (_v[0].is_key()) &&
+                    (_v[0].m_key == "a") );
+    D_INTERP_CHECK( (!_v[1].is_key()) &&
+                    (_v[1].m_span == "mid") );
+    D_INTERP_CHECK( (_v[2].is_key()) &&
+                    (_v[2].m_key == "b") );
 
     return true;
 }
 
 // the scanner exposes the framework scanner typedefs
-bool test_brace_typedefs()
+bool
+test_brace_typedefs()
 {
     static_assert(std::is_same<brace_t::input_type, char>::value,
-        "input_type is the element type");
+                  "input_type is the element type");
     static_assert(std::is_same<brace_t::item_type,
                                ::djinterp::DPiece<char>>::value,
-        "item_type is a piece");
+                  "item_type is a piece");
     static_assert(std::is_same<brace_t::result_type,
                                ::djinterp::DPiece<char>>::value,
-        "result_type is a piece");
+                  "result_type is a piece");
     static_assert(std::is_same<brace_t::piece_type,
                                ::djinterp::DPiece<char>>::value,
-        "piece_type is a piece");
+                  "piece_type is a piece");
 
     return true;
 }
 
 // the scan is a constant expression
-bool test_brace_constexpr()
+bool
+test_brace_constexpr()
 {
     // evaluated at compile time; the runtime call re-confirms it
     constexpr auto _scan = []() -> bool
@@ -215,15 +244,22 @@ bool test_brace_constexpr()
         brace_t                 _s("a{k}");
         ::djinterp::DPiece<char> _p;
 
-        bool _ok = _s.next(_p) && !_p.is_key() && (_p.m_span == "a");
-        _ok = _ok && _s.next(_p) && _p.is_key() && (_p.m_key == "k") &&
-              (_p.m_raw == "{k}");
-        _ok = _ok && !_s.next(_p);
+        bool _ok = ( (_s.next(_p))   &&
+                     (!_p.is_key())  &&
+                     (_p.m_span == "a") );
+        _ok = ( (_ok)              &&
+                (_s.next(_p))      &&
+                (_p.is_key())      &&
+                (_p.m_key == "k")  &&
+                (_p.m_raw == "{k}") );
+        _ok = ( (_ok) &&
+                (!_s.next(_p)) );
 
         return _ok;
     };
 
-    static_assert(_scan(), "brace_scanner scans at compile time");
+    static_assert(_scan(),
+                  "brace_scanner scans at compile time");
     D_INTERP_CHECK(_scan());
 
     return true;
@@ -231,7 +267,8 @@ bool test_brace_constexpr()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec brace_block()
+dt::DBlockSpec
+brace_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

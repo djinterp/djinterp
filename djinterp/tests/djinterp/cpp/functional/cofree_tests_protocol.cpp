@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -36,7 +36,8 @@ tests_is_functor_cofree
   - cofree is registered as a functor.
 */
 static
-bool tests_is_functor_cofree()
+bool
+tests_is_functor_cofree()
 {
     return ::djinterp::is_functor< ::djinterp::DCofree< opt, int > >::value;
 }
@@ -48,7 +49,8 @@ tests_is_comonad_cofree
     this exercises the explicit comonad_traits registration).
 */
 static
-bool tests_is_comonad_cofree()
+bool
+tests_is_comonad_cofree()
 {
     return ::djinterp::is_comonad< ::djinterp::DCofree< opt, int > >::value;
 }
@@ -59,7 +61,8 @@ tests_functor_value_type_cofree
   - functor_value_type_t of a cofree is its head type A.
 */
 static
-bool tests_functor_value_type_cofree()
+bool
+tests_functor_value_type_cofree()
 {
     return std::is_same<
         ::djinterp::functor_value_type_t< ::djinterp::DCofree< opt, int > >,
@@ -72,7 +75,8 @@ tests_comonad_value_type_cofree
   - comonad_value_type_t of a cofree is its head type A.
 */
 static
-bool tests_comonad_value_type_cofree()
+bool
+tests_comonad_value_type_cofree()
 {
     return std::is_same<
         ::djinterp::comonad_value_type_t< ::djinterp::DCofree< opt, int > >,
@@ -86,7 +90,8 @@ tests_value_types_decay
     head type).
 */
 static
-bool tests_value_types_decay()
+bool
+tests_value_types_decay()
 {
     const bool functor_ok =
         std::is_same<
@@ -100,7 +105,8 @@ bool tests_value_types_decay()
                 const ::djinterp::DCofree< opt, int >& >,
             int >::value;
 
-    return (functor_ok && comonad_ok);
+    return ( (functor_ok) &&
+             (comonad_ok) );
 }
 
 /*
@@ -110,7 +116,8 @@ tests_functor_traits_markers
     value_type == A, and rebind<To> == cofree<F, To>.
 */
 static
-bool tests_functor_traits_markers()
+bool
+tests_functor_traits_markers()
 {
     const bool specialized =
         ::djinterp::functor_traits<
@@ -128,7 +135,9 @@ bool tests_functor_traits_markers()
                 ::djinterp::DCofree< opt, int > >::rebind<std::string>,
             ::djinterp::DCofree< opt, std::string > >::value;
 
-    return (specialized && value_is_int && rebinds);
+    return ( (specialized)   &&
+             (value_is_int)  &&
+             (rebinds) );
 }
 
 /*
@@ -138,7 +147,8 @@ tests_comonad_traits_markers
     value_type == A.
 */
 static
-bool tests_comonad_traits_markers()
+bool
+tests_comonad_traits_markers()
 {
     const bool specialized =
         ::djinterp::comonad_traits<
@@ -150,7 +160,8 @@ bool tests_comonad_traits_markers()
                 ::djinterp::DCofree< opt, int > >::value_type,
             int >::value;
 
-    return (specialized && value_is_int);
+    return ( (specialized) &&
+             (value_is_int) );
 }
 
 /*
@@ -160,7 +171,8 @@ tests_protocol_layering
     comonad; cofree is both; a scalar is neither.
 */
 static
-bool tests_protocol_layering()
+bool
+tests_protocol_layering()
 {
     // true
     const bool opt_functor = ::djinterp::is_functor< opt<int> >::value;
@@ -177,9 +189,12 @@ bool tests_protocol_layering()
     const bool int_functor = ::djinterp::is_functor< int >::value;  // false
     const bool int_comonad = ::djinterp::is_comonad< int >::value;  // false
 
-    return ( opt_functor && (!opt_comonad)  &&
-             cof_functor && cof_comonad     &&
-             (!int_functor) && (!int_comonad) );
+    return ( (opt_functor)   &&
+             (!opt_comonad)  &&
+             (cof_functor)   &&
+             (cof_comonad)   &&
+             (!int_functor)  &&
+             (!int_comonad) );
 }
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -190,7 +205,8 @@ tests_is_functor_comonad_v
   - the _v shorthands agree with the traits for cofree.  (C++14+.)
 */
 static
-bool tests_is_functor_comonad_v()
+bool
+tests_is_functor_comonad_v()
 {
     return ( ::djinterp::is_functor_v< ::djinterp::DCofree< opt, int > > &&
              ::djinterp::is_comonad_v< ::djinterp::DCofree< opt, int > > );
@@ -207,7 +223,8 @@ tests_cofree_concepts
     satisfies neither.  (C++20.)
 */
 static
-bool tests_cofree_concepts()
+bool
+tests_cofree_concepts()
 {
     const bool cof_functor = ::djinterp::Functor< ::djinterp::DCofree< opt,
                                                                        int > >;
@@ -216,8 +233,10 @@ bool tests_cofree_concepts()
     const bool int_functor = ::djinterp::Functor< int >;
     const bool int_comonad = ::djinterp::Comonad< int >;
 
-    return ( cof_functor && cof_comonad &&
-             (!int_functor) && (!int_comonad) );
+    return ( (cof_functor)   &&
+             (cof_comonad)   &&
+             (!int_functor)  &&
+             (!int_comonad) );
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -226,7 +245,8 @@ bool tests_cofree_concepts()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec cofree_protocol_block()
+dt::DBlockSpec
+cofree_protocol_block()
 {
     dt::DBlockSpec block;
 

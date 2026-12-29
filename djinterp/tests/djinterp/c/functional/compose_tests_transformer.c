@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/compose_tests_transformer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./compose_tests.h"  // d_tests_compose_new, d_tests_compose_apply
@@ -105,11 +105,11 @@ d_tests_compose_new(
                                    composed->first == transform_double,
                                    "first transformer should be set correctly");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compose_new_second_set",
-                      composed->second == transform_add_10,
-                      "second transformer should be set correctly");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "compose_new_second_set",
+                             composed->second == transform_add_10,
+                             "second transformer should be set correctly");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "compose_new_contexts_null",
@@ -150,17 +150,17 @@ d_tests_compose_new(
                                    transform_multiply_by_context,
                                    "first transformer should be set correctly");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compose_new_context1_set",
-                      composed->context1 == &context1,
-                      "context1 should point to context1 variable");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "compose_new_context1_set",
+                             composed->context1 == &context1,
+                             "context1 should point to context1 variable");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compose_new_context2_set",
-                      composed->context2 == &context2,
-                      "context2 should point to context2 variable");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "compose_new_context2_set",
+                             composed->context2 == &context2,
+                             "context2 should point to context2 variable");
 
         d_functional_compose_free(composed);
     }
@@ -171,12 +171,11 @@ d_tests_compose_new(
                                         transform_add_10,
                                         NULL,
                                         1024);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "compose_new_large_temp_size",
-            composed != NULL,
-            "d_functional_compose_new with large temp_size should succeed");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "compose_new_large_temp_size",
+        composed != NULL,
+        "d_functional_compose_new with large temp_size should succeed");
 
     if (composed)
     {
@@ -185,11 +184,11 @@ d_tests_compose_new(
                                    composed->temp_size == 1024,
                                    "temp_size should be 1024");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compose_new_large_temp_buf_allocated",
-                      composed->temp_buf != NULL,
-                      "temp_buf should be allocated for large size");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "compose_new_large_temp_buf_allocated",
+                             composed->temp_buf != NULL,
+                             "temp_buf should be allocated for large size");
 
         d_functional_compose_free(composed);
     }
@@ -200,12 +199,11 @@ d_tests_compose_new(
                                         transform_add_context,
                                         &context2,
                                         sizeof(int));
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "compose_new_mixed_context",
-            composed != NULL,
-            "d_functional_compose_new with mixed contexts should succeed");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "compose_new_mixed_context",
+        composed != NULL,
+        "d_functional_compose_new with mixed contexts should succeed");
 
     if (composed)
     {
@@ -501,13 +499,13 @@ d_tests_compose_apply(
     {
         input  = 2;
         output = 0;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compose_apply_both_contexts_success",
-                      d_functional_compose_apply(composed,
-                                                 &input,
-                                                 &output) == true,
-                      "Composition with both contexts should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "compose_apply_both_contexts_success",
+                             d_functional_compose_apply(composed,
+                                                        &input,
+                                                        &output) == true,
+                             "Composition with both contexts should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "compose_apply_both_contexts_result",
@@ -528,13 +526,13 @@ d_tests_compose_apply(
     {
         input  = 5;
         output = 999;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compose_apply_first_fails",
-                      d_functional_compose_apply(composed,
-                                                 &input,
-                                                 &output) == false,
-                      "First transformer failure should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "compose_apply_first_fails",
+                             d_functional_compose_apply(composed,
+                                                        &input,
+                                                        &output) == false,
+                             "First transformer failure should return false");
 
         d_functional_compose_free(composed);
     }
@@ -550,13 +548,13 @@ d_tests_compose_apply(
     {
         input  = 5;
         output = 999;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compose_apply_second_fails",
-                      d_functional_compose_apply(composed,
-                                                 &input,
-                                                 &output) == false,
-                      "Second transformer failure should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "compose_apply_second_fails",
+                             d_functional_compose_apply(composed,
+                                                        &input,
+                                                        &output) == false,
+                             "Second transformer failure should return false");
 
         d_functional_compose_free(composed);
     }
@@ -715,20 +713,19 @@ d_tests_compose_apply(
             // verify inner works: 3 -> 9 -> 18
             input  = 3;
             output = 0;
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "compose_apply_nested_inner_success",
-                    d_functional_compose_apply(inner,
-                                               &input,
-                                               &output) == true,
-                    "Inner composition (square then double) should succeed");
-
             result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "compose_apply_nested_inner_result",
-                          output == 18,
-                          "3 squared then doubled should equal 18");
+                _suite,
+                "compose_apply_nested_inner_success",
+                d_functional_compose_apply(inner,
+                                           &input,
+                                           &output) == true,
+                "Inner composition (square then double) should succeed");
+
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "compose_apply_nested_inner_result",
+                                 output == 18,
+                                 "3 squared then doubled should equal 18");
 
             d_functional_compose_free(inner);
         }
@@ -831,11 +828,11 @@ d_tests_compose_free(
                                        &input,
                                        &output);
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "compose_free_after_use_result",
-                          output == 19,
-                          "(4 * 3) + 7 should equal 19 before free");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "compose_free_after_use_result",
+                                 output == 19,
+                                 "(4 * 3) + 7 should equal 19 before free");
 
             d_functional_compose_free(composed);
 

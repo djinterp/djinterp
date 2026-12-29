@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>      // std::nullptr_t
@@ -30,7 +30,8 @@ tests_contravariant_traits_registration_members
   - the trait's second parameter defaults to void, so the one-argument
     spelling names the same specialization as the two-argument one
 */
-bool tests_contravariant_traits_registration_members()
+bool
+tests_contravariant_traits_registration_members()
 {
     using show_traits = contravariant_traits< to_string_of<long> >;
     using pred_traits = contravariant_traits< predicate_of<int> >;
@@ -75,7 +76,8 @@ tests_contravariant_traits_rebind_shape
   - rebind is genuinely optional: the SFINAE-hook instance omits it and is
     still a fully registered contravariant functor
 */
-bool tests_contravariant_traits_rebind_shape()
+bool
+tests_contravariant_traits_rebind_shape()
 {
     using show_traits = contravariant_traits< to_string_of<long> >;
     using pred_traits = contravariant_traits< predicate_of<long> >;
@@ -116,7 +118,8 @@ tests_contravariant_detects_registered_instances
   - detection holds for a context nested over another context
   - detection holds for the trait-shape-only registrations that carry a marker
 */
-bool tests_contravariant_detects_registered_instances()
+bool
+tests_contravariant_detects_registered_instances()
 {
     // the serializer, over several element types
     D_CV_CHECK(is_contravariant< to_string_of<long> >::value);
@@ -155,7 +158,8 @@ tests_contravariant_rejects_unregistered_types
   - the trait template's own instantiations are not contexts
   - a value_type-only registration (no marker) is not detected
 */
-bool tests_contravariant_rejects_unregistered_types()
+bool
+tests_contravariant_rejects_unregistered_types()
 {
     // fundamentals and void
     D_CV_CHECK(!is_contravariant<int>::value);
@@ -194,7 +198,8 @@ tests_contravariant_detection_decays_cv_ref
   - the same holds in the negative direction, so decay is not smuggling a
     positive answer in
 */
-bool tests_contravariant_detection_decays_cv_ref()
+bool
+tests_contravariant_detection_decays_cv_ref()
 {
     using show_type = to_string_of<long>;
 
@@ -232,7 +237,8 @@ tests_contravariant_detection_decays_arrays_and_functions
   - a function type decays to a function pointer, which is not an instance
   - the bare instance remains detected, so the loss is decay's doing
 */
-bool tests_contravariant_detection_decays_arrays_and_functions()
+bool
+tests_contravariant_detection_decays_arrays_and_functions()
 {
     using show_type = to_string_of<long>;
 
@@ -265,7 +271,8 @@ tests_contravariant_detection_bool_trait_shape
   - value is a constant expression usable in static_assert
   - the implicit conversion and (C++14+) operator() agree with value
 */
-bool tests_contravariant_detection_bool_trait_shape()
+bool
+tests_contravariant_detection_bool_trait_shape()
 {
     using yes_trait = is_contravariant< to_string_of<long> >;
     using no_trait  = is_contravariant<plain_probe>;
@@ -281,8 +288,10 @@ bool tests_contravariant_detection_bool_trait_shape()
     D_CV_CHECK(std::is_same<no_trait::type, std::false_type>::value);
 
     // value is a constant expression
-    static_assert(yes_trait::value, "registered instance must be detected");
-    static_assert(!no_trait::value, "unregistered type must not be detected");
+    static_assert(yes_trait::value,
+                  "registered instance must be detected");
+    static_assert(!no_trait::value,
+                  "unregistered type must not be detected");
 
     // the conversion operator agrees with value
     D_CV_CHECK(static_cast<bool>(yes_trait()) == yes_trait::value);
@@ -307,7 +316,8 @@ tests_contravariant_enable_hook_specialization
     rejects stays undetected
   - the hook specialization and a named one coexist without ambiguity
 */
-bool tests_contravariant_enable_hook_specialization()
+bool
+tests_contravariant_enable_hook_specialization()
 {
     // the family predicate itself
     D_CV_CHECK(is_sink_context< sink_of<int> >::value);
@@ -346,7 +356,8 @@ tests_contravariant_marker_presence_not_truth
   - a marker-only registration (no value_type at all) is likewise detected,
     since the marker is the whole obligation the detector checks
 */
-bool tests_contravariant_marker_presence_not_truth()
+bool
+tests_contravariant_marker_presence_not_truth()
 {
     // the marker says false ...
     D_CV_CHECK((std::is_same<contravariant_traits<DFalseMarked>::is_specialized,
@@ -375,7 +386,8 @@ tests_contravariant_marker_must_be_value_initializable
     is the detector's doing and not a missing registration
   - a value-initializable marker on the same shape of registration is detected
 */
-bool tests_contravariant_marker_must_be_value_initializable()
+bool
+tests_contravariant_marker_must_be_value_initializable()
 {
     // the marker type cannot be value-initialized
     D_CV_CHECK(!std::is_default_constructible<no_default>::value);
@@ -411,7 +423,8 @@ tests_contravariant_variable_template_agreement
   - it agrees through cv-ref spellings
   - it is itself a constant expression
 */
-bool tests_contravariant_variable_template_agreement()
+bool
+tests_contravariant_variable_template_agreement()
 {
     // positive terms
     D_CV_CHECK(is_contravariant_v< to_string_of<long> > ==

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./functional_common_tests.h"  // d_tests_fc_identity_functions
@@ -108,12 +108,12 @@ d_tests_fc_constant_functions(
     int  value  = 42;
 
     // test 1: constant_true with non-NULL element
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "constant_true_non_null",
-                  d_functional_constant_true(&value,
-                                             NULL) == true,
-                  "constant_true should return true with non-NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "constant_true_non_null",
+                         d_functional_constant_true(&value,
+                                                    NULL) == true,
+                         "constant_true should return true with non-NULL");
 
     // test 2: constant_true with NULL element
     result &= D_TEST_CHECK_MSG(_suite,
@@ -123,12 +123,12 @@ d_tests_fc_constant_functions(
                                "constant_true should return true with NULL");
 
     // test 3: constant_false with non-NULL element
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "constant_false_non_null",
-                  d_functional_constant_false(&value,
-                                              NULL) == false,
-                  "constant_false should return false with non-NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "constant_false_non_null",
+                         d_functional_constant_false(&value,
+                                                     NULL) == false,
+                         "constant_false should return false with non-NULL");
 
     // test 4: constant_false with NULL element
     result &= D_TEST_CHECK_MSG(_suite,

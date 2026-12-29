@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/filter_tests_iterator.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_iterator_create
@@ -160,11 +160,11 @@ d_tests_filter_iterator_create(
                                    iter->indices_pos == 0,
                                    "iterator should start at position 0");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "iter_create_not_exhausted",
-                      iter->exhausted == false,
-                      "iterator should not be exhausted initially");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "iter_create_not_exhausted",
+                             iter->exhausted == false,
+                             "iterator should not be exhausted initially");
 
         d_filter_iterator_free(iter);
     }
@@ -177,11 +177,11 @@ d_tests_filter_iterator_create(
                                  6,
                                  sizeof(int));
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "iter_create_null_chain",
-                  iter != NULL,
-                  "NULL chain should return an iterator (exhausted)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "iter_create_null_chain",
+                         iter != NULL,
+                         "NULL chain should return an iterator (exhausted)");
 
     if (iter)
     {
@@ -190,11 +190,11 @@ d_tests_filter_iterator_create(
                                    iter->exhausted == true,
                                    "NULL chain iterator should be exhausted");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "iter_create_null_chain_no_next",
-                      d_filter_iterator_has_next(iter) == false,
-                      "NULL chain iterator has_next should be false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "iter_create_null_chain_no_next",
+                             d_filter_iterator_has_next(iter) == false,
+                             "NULL chain iterator has_next should be false");
 
         d_filter_iterator_free(iter);
     }
@@ -220,11 +220,11 @@ d_tests_filter_iterator_create(
 
         if (iter)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "iter_create_null_input_exhausted",
-                          iter->exhausted == true,
-                          "NULL input iterator should be exhausted");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "iter_create_null_input_exhausted",
+                                 iter->exhausted == true,
+                                 "NULL input iterator should be exhausted");
 
             d_filter_iterator_free(iter);
         }
@@ -259,11 +259,11 @@ d_tests_filter_iterator_create(
         }
         else
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "iter_create_zero_count_null",
-                          true,
-                          "zero count returning NULL is acceptable");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "iter_create_zero_count_null",
+                                 true,
+                                 "zero count returning NULL is acceptable");
         }
 
         d_filter_chain_free(chain);
@@ -369,11 +369,11 @@ d_internal_tests_filter_iterator_traverse_part1(
     }
 
     // test 1: has_next is true initially
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "iter_traverse_has_next_initial",
-                  d_filter_iterator_has_next(iter) == true,
-                  "has_next should be true initially (3 even elements)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "iter_traverse_has_next_initial",
+                         d_filter_iterator_has_next(iter) == true,
+                         "has_next should be true initially (3 even elements)");
 
     // test 2: collect all elements via next
     size_t     collected_count = 0;
@@ -466,18 +466,18 @@ d_internal_tests_filter_iterator_traverse_part2(
 
         if (iter)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "iter_traverse_no_match",
-                          d_filter_iterator_has_next(iter) == false,
-                          "has_next should be false for no-match input");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "iter_traverse_no_match",
+                                 d_filter_iterator_has_next(iter) == false,
+                                 "has_next should be false for no-match input");
 
             const int* elem = (const int*)d_filter_iterator_next(iter);
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "iter_traverse_no_match_next",
-                          elem == NULL,
-                          "next should return NULL for no-match input");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "iter_traverse_no_match_next",
+                                 elem == NULL,
+                                 "next should return NULL for no-match input");
 
             d_filter_iterator_free(iter);
         }
@@ -820,11 +820,11 @@ d_tests_filter_iterator_edge(
                 count++;
             }
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "iter_edge_multi_op",
-                          count == 4,
-                          "skip(1)->where(even) on {10..50} yields 4");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "iter_edge_multi_op",
+                                 count == 4,
+                                 "skip(1)->where(even) on {10..50} yields 4");
 
             d_filter_iterator_free(iter);
         }
@@ -863,11 +863,11 @@ d_tests_filter_iterator_edge(
                                          (*elem == 4) ),
                                        "single matching element should be 4");
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "iter_edge_single_match_exhausted",
-                          d_filter_iterator_has_next(iter) == false,
-                          "should be exhausted after single element");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "iter_edge_single_match_exhausted",
+                                 d_filter_iterator_has_next(iter) == false,
+                                 "should be exhausted after single element");
 
             d_filter_iterator_free(iter);
         }

@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/functional/semigroup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -110,7 +110,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename semigroup_traits<T>::is_specialized{},
@@ -177,10 +177,11 @@ mappend(
     const Semigroup& _b
 )
 -> decltype(
-    semigroup_traits<typename std::decay<Semigroup>::type>::combine( _a, _b))
+    semigroup_traits<typename std::decay<Semigroup>::type>::combine(_a,
+                                                                    _b))
 {
-    return semigroup_traits<typename std::decay<Semigroup>::type>::combine(
-        _a, _b);
+    return semigroup_traits<typename std::decay<Semigroup>::type>::combine(_a,
+                                                                           _b);
 }
 
 NS_END  // djinterp

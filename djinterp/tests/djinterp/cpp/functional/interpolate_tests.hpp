@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_INTERPOLATE_
@@ -101,7 +101,8 @@ using sv = std::basic_string_view<char>;
 // source, which must outlive the vector.
 template<typename _Scanner>
 inline
-std::vector<::djinterp::DPiece<char>> scan_all(
+std::vector<::djinterp::DPiece<char>>
+scan_all(
     _Scanner _scanner
 )
 {
@@ -153,7 +154,8 @@ struct pred_is_a
         sv _key
     ) const
     {
-        return (!_key.empty()) && (_key[0] == 'a');
+        return ( (!_key.empty()) &&
+                 (_key[0] == 'a') );
     }
 };
 
@@ -203,7 +205,8 @@ struct DRecordingSink
     {
         if (m_literals != nullptr)
         {
-            m_literals->append(_run.data(), _run.size());
+            m_literals->append(_run.data(),
+                               _run.size());
             m_literals->push_back('|');
         }
 
@@ -218,7 +221,8 @@ struct DRecordingSink
         if (m_values != nullptr)
         {
             const sv _view(_value);
-            m_values->append(_view.data(), _view.size());
+            m_values->append(_view.data(),
+                             _view.size());
             m_values->push_back('|');
         }
 
@@ -233,20 +237,47 @@ struct DRecordingSink
 //   below the tier a section needs)
 // ---------------------------------------------------------------------------
 
-dt::DBlockSpec piece_block();        // 1.    scan-event vocabulary
-dt::DBlockSpec brace_block();        // 2.1  DBraceScanner
-dt::DBlockSpec sigil_block();        // 2.2 DSigilScanner
-dt::DBlockSpec replay_block();       // 2.3 DReplayScanner
-dt::DBlockSpec resolution_block();   // 3.1 resolution + or_else + factories
-dt::DBlockSpec resolvers_block();    // 3.  empty / map / lookup resolvers
-dt::DBlockSpec composition_block();  // 3.  chain / when composition
-dt::DBlockSpec sink_block();         // 4.   DInterpStringSink
-dt::DBlockSpec engine_block();       // 5.    interpolate_into
-dt::DBlockSpec recursive_block();    // 6.   recursive expansion
-dt::DBlockSpec builder_block();      // 7.  the lazy interpolation functor
-dt::DBlockSpec prepared_block();     // 8. DPreparedInterpolation
-dt::DBlockSpec concepts_block();     // 9.   concepts (C++20)
-dt::DBlockSpec parity_block();       // 10.    parity with the C kernel
+dt::DBlockSpec
+piece_block();        // 1.    scan-event vocabulary
+
+dt::DBlockSpec
+brace_block();        // 2.1  DBraceScanner
+
+dt::DBlockSpec
+sigil_block();        // 2.2 DSigilScanner
+
+dt::DBlockSpec
+replay_block();       // 2.3 DReplayScanner
+
+dt::DBlockSpec
+resolution_block();   // 3.1 resolution + or_else + factories
+
+dt::DBlockSpec
+resolvers_block();    // 3.  empty / map / lookup resolvers
+
+dt::DBlockSpec
+composition_block();  // 3.  chain / when composition
+
+dt::DBlockSpec
+sink_block();         // 4.   DInterpStringSink
+
+dt::DBlockSpec
+engine_block();       // 5.    interpolate_into
+
+dt::DBlockSpec
+recursive_block();    // 6.   recursive expansion
+
+dt::DBlockSpec
+builder_block();      // 7.  the lazy interpolation functor
+
+dt::DBlockSpec
+prepared_block();     // 8. DPreparedInterpolation
+
+dt::DBlockSpec
+concepts_block();     // 9.   concepts (C++20)
+
+dt::DBlockSpec
+parity_block();       // 10.    parity with the C kernel
 
 NS_END  // testing
 NS_END  // djinterp

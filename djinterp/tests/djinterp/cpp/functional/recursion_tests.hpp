@@ -39,7 +39,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,22 +121,26 @@ struct nat_f
 
 template<typename _X>
 inline
-nat_f<_X> nat_zero()
+nat_f<_X>
+nat_zero()
 {
     nat_f<_X> _n;
     _n.m_is_zero = true;
+
     return _n;
 }
 
 template<typename _X>
 inline
-nat_f<_X> nat_succ(
+nat_f<_X>
+nat_succ(
     const _X& _x
 )
 {
     nat_f<_X> _n;
     _n.m_is_zero = false;
     _n.m_succ    = _x;
+
     return _n;
 }
 
@@ -163,16 +167,19 @@ struct list_f
 
 template<typename _X>
 inline
-list_f<_X> list_nil()
+list_f<_X>
+list_nil()
 {
     list_f<_X> _l;
     _l.m_is_nil = true;
+
     return _l;
 }
 
 template<typename _X>
 inline
-list_f<_X> list_cons(
+list_f<_X>
+list_cons(
     int       _head,
     const _X& _tail
 )
@@ -181,6 +188,7 @@ list_f<_X> list_cons(
     _l.m_is_nil = false;
     _l.m_head   = _head;
     _l.m_tail   = _tail;
+
     return _l;
 }
 
@@ -210,19 +218,22 @@ struct tree_f
 
 template<typename _X>
 inline
-tree_f<_X> tree_leaf(
+tree_f<_X>
+tree_leaf(
     int _value
 )
 {
     tree_f<_X> _t;
     _t.m_is_leaf = true;
     _t.m_value   = _value;
+
     return _t;
 }
 
 template<typename _X>
 inline
-tree_f<_X> tree_branch(
+tree_f<_X>
+tree_branch(
     const _X& _left,
     const _X& _right
 )
@@ -231,6 +242,7 @@ tree_f<_X> tree_branch(
     _t.m_is_leaf = false;
     _t.m_left    = _left;
     _t.m_right   = _right;
+
     return _t;
 }
 
@@ -240,7 +252,8 @@ tree_f<_X> tree_branch(
 
 // nat_depth_fn / DNatDepthAlg: the Peano depth algebra phi : nat_f<int> -> int
 inline
-int nat_depth_fn(
+int
+nat_depth_fn(
     const nat_f<int>& _layer
 )
 {
@@ -259,7 +272,8 @@ struct DNatDepthAlg
 
 // nat_succ_fn / DNatSuccCo: the coalgebra psi : int -> nat_f<int> for Succ^n
 inline
-nat_f<int> nat_succ_fn(
+nat_f<int>
+nat_succ_fn(
     int _n
 )
 {
@@ -280,7 +294,8 @@ struct DNatSuccCo
 
 // make_nat: Succ^n Zero.
 inline
-DMu<nat_f> make_nat(
+DMu<nat_f>
+make_nat(
     unsigned _n
 )
 {
@@ -289,26 +304,31 @@ DMu<nat_f> make_nat(
     {
         _acc = DMu<nat_f>::In(nat_succ<DMu<nat_f> >(_acc));
     }
+
     return _acc;
 }
 
 // make_list: Cons over the elements, left to right (front = outermost Cons).
 inline
-DMu<list_f> make_list(
+DMu<list_f>
+make_list(
     const std::vector<int>& _xs
 )
 {
     DMu<list_f> _acc = DMu<list_f>::In(list_nil<DMu<list_f> >());
     for (std::size_t _i = _xs.size(); _i > 0; --_i)
     {
-        _acc = DMu<list_f>::In(list_cons<DMu<list_f> >(_xs[_i - 1], _acc));
+        _acc = DMu<list_f>::In(list_cons<DMu<list_f> >(_xs[_i - 1],
+                                                       _acc));
     }
+
     return _acc;
 }
 
 // make_leaf / make_branch: tree constructors.
 inline
-DMu<tree_f> make_leaf(
+DMu<tree_f>
+make_leaf(
     int _value
 )
 {
@@ -316,18 +336,21 @@ DMu<tree_f> make_leaf(
 }
 
 inline
-DMu<tree_f> make_branch(
+DMu<tree_f>
+make_branch(
     const DMu<tree_f>& _left,
     const DMu<tree_f>& _right
 )
 {
-    return DMu<tree_f>::In(tree_branch<DMu<tree_f> >(_left, _right));
+    return DMu<tree_f>::In(tree_branch<DMu<tree_f> >(_left,
+                                                     _right));
 }
 
 // make_balanced_tree: a full binary tree of the given depth, every leaf = 1
 // (depth 0 is a single leaf; 2^depth leaves).
 inline
-DMu<tree_f> make_balanced_tree(
+DMu<tree_f>
+make_balanced_tree(
     unsigned _depth
 )
 {
@@ -335,15 +358,19 @@ DMu<tree_f> make_balanced_tree(
     {
         return make_leaf(1);
     }
+
     DMu<tree_f> _sub = make_balanced_tree(_depth - 1);
-    return make_branch(_sub, _sub);
+
+    return make_branch(_sub,
+                       _sub);
 }
 
 // - manual verifiers (walk out() directly; no recursion scheme) ----------
 
 // nat_to_unsigned: the depth of a Peano value.
 inline
-unsigned nat_to_unsigned(
+unsigned
+nat_to_unsigned(
     const DMu<nat_f>& _m
 )
 {
@@ -354,12 +381,14 @@ unsigned nat_to_unsigned(
         ++_d;
         _cur = &_cur->out().m_succ;
     }
+
     return _d;
 }
 
 // list_to_vector: the elements of a list value, in order.
 inline
-std::vector<int> list_to_vector(
+std::vector<int>
+list_to_vector(
     const DMu<list_f>& _m
 )
 {
@@ -370,12 +399,14 @@ std::vector<int> list_to_vector(
         _r.push_back(_cur->out().m_head);
         _cur = &_cur->out().m_tail;
     }
+
     return _r;
 }
 
 // tree_leaf_sum_manual: sum of the leaf values.
 inline
-int tree_leaf_sum_manual(
+int
+tree_leaf_sum_manual(
     const DMu<tree_f>& _m
 )
 {
@@ -384,13 +415,15 @@ int tree_leaf_sum_manual(
     {
         return _layer.m_value;
     }
+
     return tree_leaf_sum_manual(_layer.m_left)
          + tree_leaf_sum_manual(_layer.m_right);
 }
 
 // tree_height_manual: edges on the longest root-to-leaf path (leaf = 0).
 inline
-int tree_height_manual(
+int
+tree_height_manual(
     const DMu<tree_f>& _m
 )
 {
@@ -399,8 +432,10 @@ int tree_height_manual(
     {
         return 0;
     }
+
     const int _lh = tree_height_manual(_layer.m_left);
     const int _rh = tree_height_manual(_layer.m_right);
+
     return 1 + ((_lh > _rh) ? _lh : _rh);
 }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -410,68 +445,139 @@ int tree_height_manual(
 // 1.  MU
 //==============================================================================
 
-bool tests_mu_default_empty();
-bool tests_mu_in_nonempty();
-bool tests_mu_out_returns_layer();
-bool tests_mu_layer_type();
-bool tests_mu_sharing();
-bool tests_mu_nested_navigation();
+bool
+tests_mu_default_empty();
+
+bool
+tests_mu_in_nonempty();
+
+bool
+tests_mu_out_returns_layer();
+
+bool
+tests_mu_layer_type();
+
+bool
+tests_mu_sharing();
+
+bool
+tests_mu_nested_navigation();
 
 
 //==============================================================================
 // 2.  TRAITS + DETECTION
 //==============================================================================
 
-bool tests_recursive_traits_mu();
-bool tests_recursive_traits_project();
-bool tests_corecursive_traits_mu();
-bool tests_corecursive_traits_embed();
-bool tests_traits_roundtrip();
-bool tests_is_recursive();
-bool tests_is_corecursive();
-bool tests_custom_carrier_registration();
+bool
+tests_recursive_traits_mu();
+
+bool
+tests_recursive_traits_project();
+
+bool
+tests_corecursive_traits_mu();
+
+bool
+tests_corecursive_traits_embed();
+
+bool
+tests_traits_roundtrip();
+
+bool
+tests_is_recursive();
+
+bool
+tests_is_corecursive();
+
+bool
+tests_custom_carrier_registration();
 
 
 //==============================================================================
 // 3.  CATA
 //==============================================================================
 
-bool tests_cata_nat_depth();
-bool tests_cata_list_sum();
-bool tests_cata_list_length();
-bool tests_cata_list_to_string();
-bool tests_cata_tree_leaf_sum();
-bool tests_cata_tree_height();
-bool tests_cata_native_vector();
-bool tests_cata_base_case();
-bool tests_cata_reflection_law();
-bool tests_cata_algebra_forms();
+bool
+tests_cata_nat_depth();
+
+bool
+tests_cata_list_sum();
+
+bool
+tests_cata_list_length();
+
+bool
+tests_cata_list_to_string();
+
+bool
+tests_cata_tree_leaf_sum();
+
+bool
+tests_cata_tree_height();
+
+bool
+tests_cata_native_vector();
+
+bool
+tests_cata_base_case();
+
+bool
+tests_cata_reflection_law();
+
+bool
+tests_cata_algebra_forms();
 
 
 //==============================================================================
 // 4.  ANA
 //==============================================================================
 
-bool tests_ana_nat();
-bool tests_ana_list_range();
-bool tests_ana_tree_balanced();
-bool tests_ana_native_vector();
-bool tests_ana_base_case();
-bool tests_ana_produces_structure();
-bool tests_ana_coalgebra_forms();
+bool
+tests_ana_nat();
+
+bool
+tests_ana_list_range();
+
+bool
+tests_ana_tree_balanced();
+
+bool
+tests_ana_native_vector();
+
+bool
+tests_ana_base_case();
+
+bool
+tests_ana_produces_structure();
+
+bool
+tests_ana_coalgebra_forms();
 
 
 //==============================================================================
 // 5.  HYLO
 //==============================================================================
 
-bool tests_hylo_nat_depth();
-bool tests_hylo_list_sum();
-bool tests_hylo_factorial();
-bool tests_hylo_tree();
-bool tests_hylo_equals_cata_ana();
-bool tests_hylo_base_case();
-bool tests_hylo_forms();
+bool
+tests_hylo_nat_depth();
+
+bool
+tests_hylo_list_sum();
+
+bool
+tests_hylo_factorial();
+
+bool
+tests_hylo_tree();
+
+bool
+tests_hylo_equals_cata_ana();
+
+bool
+tests_hylo_base_case();
+
+bool
+tests_hylo_forms();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -703,6 +809,7 @@ struct functor_traits<testing::nat_f<_X>, void>
             _r.m_is_zero = false;
             _r.m_succ    = _f(_fa.m_succ);
         }
+
         return _r;
     }
 };
@@ -738,6 +845,7 @@ struct functor_traits<testing::list_f<_X>, void>
             _r.m_head   = _fa.m_head;
             _r.m_tail   = _f(_fa.m_tail);
         }
+
         return _r;
     }
 };
@@ -774,6 +882,7 @@ struct functor_traits<testing::tree_f<_X>, void>
             _r.m_left    = _f(_fa.m_left);
             _r.m_right   = _f(_fa.m_right);
         }
+
         return _r;
     }
 };
@@ -798,9 +907,11 @@ struct recursive_traits<std::vector<int>, void>
         {
             return testing::list_nil<std::vector<int> >();
         }
+
         return testing::list_cons<std::vector<int> >(
-            _v.front(),
-            std::vector<int>(_v.begin() + 1, _v.end()));
+                   _v.front(),
+                   std::vector<int>(_v.begin() + 1,
+                                    _v.end()));
     }
 };
 
@@ -823,9 +934,13 @@ struct corecursive_traits<std::vector<int>, void>
         {
             return std::vector<int>();
         }
+
         std::vector<int> _r;
         _r.push_back(_layer.m_head);
-        _r.insert(_r.end(), _layer.m_tail.begin(), _layer.m_tail.end());
+        _r.insert(_r.end(),
+                  _layer.m_tail.begin(),
+                  _layer.m_tail.end());
+
         return _r;
     }
 };

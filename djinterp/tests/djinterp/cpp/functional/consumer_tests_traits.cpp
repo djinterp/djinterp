@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -27,7 +27,8 @@
 NS_DJINTERP
 NS_TESTING
 
-namespace {
+namespace
+{
 
     // concrete consumer types produced by the factories, named here so
     // the trait macros can pass them as single template arguments.
@@ -143,22 +144,24 @@ consumer_tests_traits
   assertion below is the runtime roll-up.  If this translation unit
   compiled, every compile-time property held.
 */
-bool consumer_tests_traits()
+bool
+consumer_tests_traits()
 {
     bool verdict = true;
 
     DUnitTestTally tally;
 
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "consumer traits + concepts (compile-time suite)",
         [&]()
         {
             record_assertion(verdict,
-                true,
-                "Section 0 predicate traits and concepts compiled",
-                "all static_assert checks held",
-                nullptr);
+                             true,
+                             "Section 0 predicate traits and concepts compiled",
+                             "all static_assert checks held",
+                             nullptr);
         });
 
     return verdict;

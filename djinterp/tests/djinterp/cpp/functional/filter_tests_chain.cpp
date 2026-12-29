@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_chain.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>     // std::size_t
@@ -27,7 +27,8 @@ test_chain_empty_passthrough
   - an empty chain over a non-empty input yields all elements, in order,
     with a success status
 */
-bool test_chain_empty_passthrough()
+bool
+test_chain_empty_passthrough()
 {
     DFilterChain<int>  chain;
     std::vector<int>   in = { 1, 2, 3 };
@@ -49,7 +50,8 @@ test_chain_single_op
   Tests the following:
   - a take_first(2) op keeps the first two elements with original indices 0,1
 */
-bool test_chain_single_op()
+bool
+test_chain_single_op()
 {
     DFilterChain<int> chain;
     chain.add(internal::make_take_first_op<int>(2));
@@ -74,7 +76,8 @@ test_chain_sequential_ops
   - skip_first(1) then take_first(2) over {10,20,30,40} yields {20,30} at
     original indices 1,2
 */
-bool test_chain_sequential_ops()
+bool
+test_chain_sequential_ops()
 {
     DFilterChain<int> chain;
     chain.add(internal::make_skip_first_op<int>(1));
@@ -99,7 +102,8 @@ test_chain_length_and_clear
   - length grows as ops are added; is_empty reflects emptiness
   - clear empties the chain
 */
-bool test_chain_length_and_clear()
+bool
+test_chain_length_and_clear()
 {
     DFilterChain<int> chain;
     D_INTERNAL_FLT_CHECK(chain.length() == 0);
@@ -125,7 +129,8 @@ test_chain_op_factories_positional
   - take_last(2) keeps the final two; skip_last(2) keeps the leading rest
   - take_nth(2) keeps indices 0,2,4
 */
-bool test_chain_op_factories_positional()
+bool
+test_chain_op_factories_positional()
 {
     std::vector<int> in = { 0, 1, 2, 3, 4 };
 
@@ -162,36 +167,47 @@ test_chain_op_factories_edges
   - range with start past end yields empty; range end past size clamps
   - a slice with the greatest step keeps its first element alone
 */
-bool test_chain_op_factories_edges()
+bool
+test_chain_op_factories_edges()
 {
     std::vector<int> in = { 1, 2, 3, 4 };
 
-    DFilterChain<int> tf0;  tf0.add(internal::make_take_first_op<int>(0));
+    DFilterChain<int> tf0;
+    tf0.add(internal::make_take_first_op<int>(0));
     D_INTERNAL_FLT_CHECK(tf0.apply(in).count() == 0);
 
-    DFilterChain<int> nth0; nth0.add(internal::make_take_nth_op<int>(0));
+    DFilterChain<int> nth0;
+    nth0.add(internal::make_take_nth_op<int>(0));
     D_INTERNAL_FLT_CHECK(nth0.apply(in).count() == 0);
 
-    DFilterChain<int> sl0;  sl0.add(internal::make_slice_op<int>(0, 4, 0));
+    DFilterChain<int> sl0;
+    sl0.add(internal::make_slice_op<int>(0,
+                                         4,
+                                         0));
     D_INTERNAL_FLT_CHECK(sl0.apply(in).count() == 0);
 
-    DFilterChain<int> tfBig; tfBig.add(internal::make_take_first_op<int>(100));
+    DFilterChain<int> tfBig;
+    tfBig.add(internal::make_take_first_op<int>(100));
     D_INTERNAL_FLT_CHECK(tfBig.apply(in).count() == 4);
 
-    DFilterChain<int> sfBig; sfBig.add(internal::make_skip_first_op<int>(100));
+    DFilterChain<int> sfBig;
+    sfBig.add(internal::make_skip_first_op<int>(100));
     D_INTERNAL_FLT_CHECK(sfBig.apply(in).count() == 0);
 
-    DFilterChain<int> badRange; badRange.add(internal::make_range_op<int>(3,
-                                                                          1));
+    DFilterChain<int> badRange;
+    badRange.add(internal::make_range_op<int>(3,
+                                              1));
     D_INTERNAL_FLT_CHECK(badRange.apply(in).count() == 0);
 
-    DFilterChain<int> bigRange; bigRange.add(internal::make_range_op<int>(1,
-                                                                          100));
+    DFilterChain<int> bigRange;
+    bigRange.add(internal::make_range_op<int>(1,
+                                              100));
     D_INTERNAL_FLT_CHECK(bigRange.apply(in).count() == 3);
 
-    DFilterChain<int> sliceStep; sliceStep.add(internal::make_slice_op<int>(0,
-                                                                            4,
-                                                                            2));
+    DFilterChain<int> sliceStep;
+    sliceStep.add(internal::make_slice_op<int>(0,
+                                               4,
+                                               2));
     DFilterResult<int> r_slice = sliceStep.apply(in);
     D_INTERNAL_FLT_CHECK(r_slice.count() == 2);
     D_INTERNAL_FLT_CHECK(r_slice.indices()[0] == 0);
@@ -214,13 +230,14 @@ test_chain_op_where_and_indices
   - make_where_op keeps satisfying elements; make_where_not_op keeps the rest
   - make_indices_op keeps the requested in-range indices and drops out-of-range
 */
-bool test_chain_op_where_and_indices()
+bool
+test_chain_op_where_and_indices()
 {
     std::vector<int> in = { 1, 2, 3, 4, 5 };
 
     DFilterChain<int> evens;
     evens.add(internal::make_where_op<int>(
-        std::function<bool(const int&)>(is_even())));
+                  std::function<bool(const int&)>(is_even())));
     DFilterResult<int> r_even = evens.apply(in);
     D_INTERNAL_FLT_CHECK(r_even.count() == 2);
     D_INTERNAL_FLT_CHECK(r_even.elements()[0] == 2);
@@ -228,7 +245,7 @@ bool test_chain_op_where_and_indices()
 
     DFilterChain<int> odds;
     odds.add(internal::make_where_not_op<int>(
-        std::function<bool(const int&)>(is_even())));
+                 std::function<bool(const int&)>(is_even())));
     DFilterResult<int> r_odd = odds.apply(in);
     D_INTERNAL_FLT_CHECK(r_odd.count() == 3);
     D_INTERNAL_FLT_CHECK(r_odd.elements()[0] == 1);
@@ -252,13 +269,14 @@ test_chain_op_distinct_reverse
   - make_reverse_op reverses order
   - reverse over an empty input yields empty
 */
-bool test_chain_op_distinct_reverse()
+bool
+test_chain_op_distinct_reverse()
 {
     std::vector<int> dup = { 1, 1, 2, 3, 3, 2 };
 
     DFilterChain<int> dis;
     dis.add(internal::make_distinct_op<int>(
-        std::function<bool(const int&, const int&)>(DIntEq())));
+                std::function<bool(const int&, const int&)>(DIntEq())));
     DFilterResult<int> r_dis = dis.apply(dup);
     D_INTERNAL_FLT_CHECK(r_dis.count() == 3);
     D_INTERNAL_FLT_CHECK(r_dis.elements()[0] == 1);
@@ -287,16 +305,17 @@ run_chain_tests
   - all empty-passthrough / single / sequential / bookkeeping / op-factory
     tests pass
 */
-bool run_chain_tests()
+bool
+run_chain_tests()
 {
-    return ( test_chain_empty_passthrough()        &&
-             test_chain_single_op()                &&
-             test_chain_sequential_ops()           &&
-             test_chain_length_and_clear()         &&
-             test_chain_op_factories_positional()  &&
-             test_chain_op_factories_edges()       &&
-             test_chain_op_where_and_indices()     &&
-             test_chain_op_distinct_reverse() );
+    return ( (test_chain_empty_passthrough())        &&
+             (test_chain_single_op())                &&
+             (test_chain_sequential_ops())           &&
+             (test_chain_length_and_clear())         &&
+             (test_chain_op_factories_positional())  &&
+             (test_chain_op_factories_edges())       &&
+             (test_chain_op_where_and_indices())     &&
+             (test_chain_op_distinct_reverse()) );
 }
 
 NS_END  // testing

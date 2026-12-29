@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.10
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -88,7 +88,8 @@ struct DNotAMonoid
 // Return:
 //   true iff |_a - _b| <= _epsilon.
 inline
-bool close_enough(
+bool
+close_enough(
     double _a,
     double _b,
     double _epsilon = 1e-9
@@ -105,14 +106,29 @@ bool close_enough(
 
 // newtype construction, defaults, explicitness, and constexpr behaviour
 // (namespace monoids: sum / product / all / any / min / max)
-bool tests_sum_newtype();
-bool tests_product_newtype();
-bool tests_all_newtype();
-bool tests_any_newtype();
-bool tests_min_newtype();
-bool tests_max_newtype();
-bool tests_newtype_default_constructibility();
-bool tests_newtype_constexpr_construction();
+bool
+tests_sum_newtype();
+
+bool
+tests_product_newtype();
+
+bool
+tests_all_newtype();
+
+bool
+tests_any_newtype();
+
+bool
+tests_min_newtype();
+
+bool
+tests_max_newtype();
+
+bool
+tests_newtype_default_constructibility();
+
+bool
+tests_newtype_constexpr_construction();
 
 
 //==============================================================================
@@ -121,12 +137,23 @@ bool tests_newtype_constexpr_construction();
 
 // monoid_traits detection: is_monoid / is_monoid_v / Monoid, and the
 // monoid-implies-semigroup invariant
-bool tests_is_monoid_positive();
-bool tests_is_monoid_negative();
-bool tests_is_monoid_decay();
-bool tests_is_monoid_v();
-bool tests_monoid_concept();
-bool tests_monoid_implies_semigroup();
+bool
+tests_is_monoid_positive();
+
+bool
+tests_is_monoid_negative();
+
+bool
+tests_is_monoid_decay();
+
+bool
+tests_is_monoid_v();
+
+bool
+tests_monoid_concept();
+
+bool
+tests_monoid_implies_semigroup();
 
 
 //==============================================================================
@@ -135,15 +162,32 @@ bool tests_monoid_implies_semigroup();
 
 // per-instance combine, identity, and the monoid laws (left/right identity,
 // associativity), plus the is_specialized markers
-bool tests_string_instance();
-bool tests_vector_instance();
-bool tests_sum_instance();
-bool tests_product_instance();
-bool tests_all_instance();
-bool tests_any_instance();
-bool tests_min_instance();
-bool tests_max_instance();
-bool tests_instance_is_specialized();
+bool
+tests_string_instance();
+
+bool
+tests_vector_instance();
+
+bool
+tests_sum_instance();
+
+bool
+tests_product_instance();
+
+bool
+tests_all_instance();
+
+bool
+tests_any_instance();
+
+bool
+tests_min_instance();
+
+bool
+tests_max_instance();
+
+bool
+tests_instance_is_specialized();
 
 
 //==============================================================================
@@ -152,18 +196,38 @@ bool tests_instance_is_specialized();
 
 // mempty / mconcat / fold_monoid, including the empty-foldable identity path
 // and monoid-type deduction
-bool tests_mempty();
-bool tests_mconcat_multi();
-bool tests_mconcat_single();
-bool tests_mconcat_empty();
-bool tests_mconcat_nested_vector();
-bool tests_mconcat_return_type();
-bool tests_fold_monoid_multi();
-bool tests_fold_monoid_empty();
-bool tests_fold_monoid_type_deduction();
-bool tests_fold_monoid_string_concat();
+bool
+tests_mempty();
 
-bool test_parity_c_kernel();
+bool
+tests_mconcat_multi();
+
+bool
+tests_mconcat_single();
+
+bool
+tests_mconcat_empty();
+
+bool
+tests_mconcat_nested_vector();
+
+bool
+tests_mconcat_return_type();
+
+bool
+tests_fold_monoid_multi();
+
+bool
+tests_fold_monoid_empty();
+
+bool
+tests_fold_monoid_type_deduction();
+
+bool
+tests_fold_monoid_string_concat();
+
+bool
+test_parity_c_kernel();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -25,11 +25,14 @@ test_combinators_contramap
   - the adapted accumulator accepts the new input type (std::string)
   - each input is mapped (to its length) and folded by the inner sum
 */
-bool test_combinators_contramap()
+bool
+test_combinators_contramap()
 {
-    auto acc = contramap<std::string>(
-        accumulate_sum<int>(),
-        [](const std::string& _s) { return static_cast<int>(_s.size()); });
+    auto acc = contramap<std::string>(accumulate_sum<int>(),
+                                      [](const std::string& _s)
+                                      {
+                                          return static_cast<int>(_s.size());
+                                      });
 
     std::vector<std::string> words;
     words.push_back("a");
@@ -48,7 +51,8 @@ test_combinators_map_output
   - a same-type transform rescales the result
   - a type-changing transform (int -> bool) is honoured both ways
 */
-bool test_combinators_map_output()
+bool
+test_combinators_map_output()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -56,11 +60,18 @@ bool test_combinators_map_output()
     values.push_back(3);
 
     auto doubled = map_output(accumulate_sum<int>(),
-                              [](int _x) { return _x * 2; });
+                              [](int _x)
+                              {
+                                  return _x * 2;
+                              });
 
     D_INTERNAL_ACC_CHECK(doubled.run(values) == 12);
 
-    auto big = map_output(accumulate_sum<int>(), [](int _x) { return _x > 5; });
+    auto big = map_output(accumulate_sum<int>(),
+                          [](int _x)
+                          {
+                              return _x > 5;
+                          });
 
     D_INTERNAL_ACC_CHECK(big.run(values) == true);
 
@@ -69,7 +80,10 @@ bool test_combinators_map_output()
     small.push_back(1);
 
     auto big2 = map_output(accumulate_sum<int>(),
-                           [](int _x) { return _x > 5; });
+                           [](int _x)
+                           {
+                               return _x > 5;
+                           });
 
     D_INTERNAL_ACC_CHECK(big2.run(small) == false);
 
@@ -83,7 +97,8 @@ test_combinators_filtered
   - only matching elements reach the inner step
   - non-matching elements are dropped (sum of evens here)
 */
-bool test_combinators_filtered()
+bool
+test_combinators_filtered()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -105,16 +120,20 @@ test_combinators_take
   - take(0) folds nothing (initial state finalised)
   - take(n >= size) folds the entire input
 */
-bool test_combinators_take()
+bool
+test_combinators_take()
 {
     std::vector<int> values;
     values.push_back(10);
     values.push_back(20);
     values.push_back(30);
 
-    D_INTERNAL_ACC_CHECK(take(accumulate_sum<int>(), 2).run(values) == 30);
-    D_INTERNAL_ACC_CHECK(take(accumulate_sum<int>(), 0).run(values) == 0);
-    D_INTERNAL_ACC_CHECK(take(accumulate_sum<int>(), 10).run(values) == 60);
+    D_INTERNAL_ACC_CHECK(take(accumulate_sum<int>(),
+                              2).run(values) == 30);
+    D_INTERNAL_ACC_CHECK(take(accumulate_sum<int>(),
+                              0).run(values) == 0);
+    D_INTERNAL_ACC_CHECK(take(accumulate_sum<int>(),
+                              10).run(values) == 60);
 
     return true;
 }
@@ -126,7 +145,8 @@ test_combinators_composition
   - filtered feeds an inner sum, then map_output post-transforms it
   - the composed pipeline yields the expected scalar
 */
-bool test_combinators_composition()
+bool
+test_combinators_composition()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -135,8 +155,12 @@ bool test_combinators_composition()
     values.push_back(4);
 
     // sum the evens (2 + 4 = 6), then add one -> 7
-    auto pipeline = map_output(filtered(accumulate_sum<int>(), is_even()),
-                               [](int _x) { return _x + 1; });
+    auto pipeline = map_output(filtered(accumulate_sum<int>(),
+                                        is_even()),
+                               [](int _x)
+                               {
+                                   return _x + 1;
+                               });
 
     D_INTERNAL_ACC_CHECK(pipeline.run(values) == 7);
 
@@ -149,13 +173,14 @@ run_combinators_tests
   Tests the following:
   - all contramap/map_output/filtered/take and composition tests pass
 */
-bool run_combinators_tests()
+bool
+run_combinators_tests()
 {
-    return ( test_combinators_contramap()   &&
-             test_combinators_map_output()  &&
-             test_combinators_filtered()    &&
-             test_combinators_take()        &&
-             test_combinators_composition() );
+    return ( (test_combinators_contramap())   &&
+             (test_combinators_map_output())  &&
+             (test_combinators_filtered())    &&
+             (test_combinators_take())        &&
+             (test_combinators_composition()) );
 }
 
 NS_END  // testing

@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -83,7 +83,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -91,7 +92,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -102,7 +104,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -134,7 +137,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -149,7 +153,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -361,24 +366,31 @@ struct DReturnsVoidPredicate
 // module.
 
 // and / or / xor combinators + factories
-bool test_predicate_binary();
+bool
+test_predicate_binary();
 
 // not combinator + factory
-bool test_predicate_not();
+bool
+test_predicate_not();
 
 // nand / nor combinators + factories
-bool test_predicate_nand_nor();
+bool
+test_predicate_nand_nor();
 
 // all_of / any_of / none_of variadic folds (C++11+)
-bool test_predicate_variadic();
+bool
+test_predicate_variadic();
 
 // structural is_predicate_* / is_predicate_combinator traits (C++11+)
-bool test_predicate_traits();
+bool
+test_predicate_traits();
 
 // behavioral is_predicate trait + C++20 concepts (C++11+)
-bool test_predicate_behavioral();
+bool
+test_predicate_behavioral();
 
-bool test_parity_c_kernel();
+bool
+test_parity_c_kernel();
 
 // predicate_module_info / predicate_module_run_all
 //   The run_session wiring: module_info carries the module identity and

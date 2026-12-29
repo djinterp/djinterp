@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/functional/free.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -123,7 +123,7 @@ public:
     )
     {
         return DFree(std::in_place_index<0>,
-                    _value);
+                     _value);
     }
 
     // roll
@@ -134,7 +134,7 @@ public:
     )
     {
         return DFree(std::in_place_index<1>,
-                    _layer);
+                     _layer);
     }
 
     // is_pure
@@ -204,8 +204,8 @@ typename std::decay<decltype(
     std::declval<const OnPure&>()(std::declval<const A&>()))>::type
 fold_free(
     const DFree<F, A>& _free,
-    const OnPure&     _on_pure,
-    const OnRoll&     _on_roll
+    const OnPure&      _on_pure,
+    const OnRoll&      _on_roll
 )
 {
     using child_t = std::shared_ptr<DFree<F, A> >;
@@ -216,14 +216,14 @@ fold_free(
         return _on_pure(_free.pure_value());
     }
 
-    return _on_roll(::djinterp::functor_map(
-        _free.layer(),
-        [&_on_pure, &_on_roll](const child_t& _child)
-        {
-            return fold_free(*_child,
-                             _on_pure,
-                             _on_roll);
-        }));
+    return _on_roll(
+        ::djinterp::functor_map(_free.layer(),
+                                [&_on_pure, &_on_roll](const child_t& _child)
+                                {
+                                    return fold_free(*_child,
+                                                     _on_pure,
+                                                     _on_roll);
+                                }));
 }
 
 // 2.2    Construction
@@ -241,7 +241,7 @@ typename std::decay<decltype(
     std::declval<const Continue&>()(std::declval<const A&>()))>::type
 free_bind(
     const DFree<F, A>& _free,
-    const Continue&   _continue
+    const Continue&    _continue
 )
 {
     using result_t = typename std::decay<decltype(
@@ -259,7 +259,7 @@ free_bind(
         [&_continue](const child_t& _child)
         {
             return std::make_shared<result_t>(free_bind(*_child,
-                                                         _continue));
+                                                        _continue));
         }));
 }
 
@@ -275,7 +275,7 @@ DFree<F, typename std::decay<decltype(
     std::declval<const Function&>()(std::declval<const A&>()))>::type>
 free_map(
     const DFree<F, A>& _free,
-    const Function&   _function
+    const Function&    _function
 )
 {
     using mapped_t = typename std::decay<decltype(
@@ -349,7 +349,8 @@ struct monad_traits<DFree<F, A> >
     auto bind(
         Free&&   _free,
         Continue _continue
-    ) -> decltype(free_bind(_free, _continue))
+    ) -> decltype(free_bind(_free,
+                            _continue))
     {
         return free_bind(_free,
                          _continue);

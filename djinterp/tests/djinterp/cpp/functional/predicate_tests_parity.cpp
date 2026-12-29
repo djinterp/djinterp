@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -91,7 +91,8 @@ test_parity_c_kernel
   - the C combinators' contexts are each predicate's own: the bound 4 is
     seen by the threshold and by nothing else
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool verdict = true;
     int  bound   = 4;
@@ -105,13 +106,25 @@ bool test_parity_c_kernel()
     const struct dj_predicate_not c_not =
         { &c_is_even, NULL };
 
-    auto is_even     = [](int _v) { return (_v % 2) == 0; };
-    auto is_negative = [](int _v) { return _v < 0; };
-    auto greater     = [bound](int _v) { return _v > bound; };
+    auto is_even     = [](int _v)
+    {
+        return (_v % 2) == 0;
+    };
+    auto is_negative = [](int _v)
+    {
+        return _v < 0;
+    };
+    auto greater     = [bound](int _v)
+    {
+        return _v > bound;
+    };
 
-    auto cpp_and = predicate_and(is_even, greater);
-    auto cpp_or  = predicate_or(is_even, is_negative);
-    auto cpp_xor = predicate_xor(is_even, greater);
+    auto cpp_and = predicate_and(is_even,
+                                 greater);
+    auto cpp_or  = predicate_or(is_even,
+                                is_negative);
+    auto cpp_xor = predicate_xor(is_even,
+                                 greater);
     auto cpp_not = predicate_not(is_even);
 
     for (std::size_t i = 0; i < k_predicate_element_count; ++i)
@@ -119,16 +132,20 @@ bool test_parity_c_kernel()
         const int v = k_predicate_elements[i];
 
         record_assertion(verdict,
-                         d_predicate_and_eval(&c_and, &v) == cpp_and(v),
+                         d_predicate_and_eval(&c_and,
+                                              &v) == cpp_and(v),
                          "and: the same answer on both faces");
         record_assertion(verdict,
-                         d_predicate_or_eval(&c_or, &v) == cpp_or(v),
+                         d_predicate_or_eval(&c_or,
+                                             &v) == cpp_or(v),
                          "or: the same answer on both faces");
         record_assertion(verdict,
-                         d_predicate_xor_eval(&c_xor, &v) == cpp_xor(v),
+                         d_predicate_xor_eval(&c_xor,
+                                              &v) == cpp_xor(v),
                          "xor: the same answer on both faces");
         record_assertion(verdict,
-                         d_predicate_not_eval(&c_not, &v) == cpp_not(v),
+                         d_predicate_not_eval(&c_not,
+                                              &v) == cpp_not(v),
                          "not: the same answer on both faces");
     }
 

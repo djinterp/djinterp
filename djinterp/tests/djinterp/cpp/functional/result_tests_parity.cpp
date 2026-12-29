@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -24,7 +24,9 @@
 
 
 // the C kernel's cell for a result of int, its error an int
-D_RESULT_DECLARE(dj_parity_result_int, int, int);
+D_RESULT_DECLARE(dj_parity_result_int,
+                 int,
+                 int);
 
 NS_DJINTERP
 NS_TESTING
@@ -104,13 +106,15 @@ namespace
         {
             int half = v / 2;
 
-            (void)d_result_ok(out, &half);
+            (void)d_result_ok(out,
+                              &half);
         }
         else
         {
             int code = 100 + v;
 
-            (void)d_result_err(out, &code);
+            (void)d_result_err(out,
+                               &code);
         }
 
         return;
@@ -126,11 +130,13 @@ namespace
 
         if (_case.m_ok)
         {
-            (void)d_result_ok(&view, &_case.m_payload);
+            (void)d_result_ok(&view,
+                              &_case.m_payload);
         }
         else
         {
-            (void)d_result_err(&view, &_case.m_payload);
+            (void)d_result_err(&view,
+                               &_case.m_payload);
         }
 
         return;
@@ -181,7 +187,8 @@ test_parity_c_kernel
   - bind: an even value halves and an odd one becomes an error alike; an
     error passes through untouched in both
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool verdict = true;
 
@@ -197,32 +204,52 @@ bool test_parity_c_kernel()
         int                         fallback = -99;
         int                         got      = 0;
 
-        c_cell(c, cell);
+        c_cell(c,
+               cell);
         in_view  = D_RESULT_VIEW(cell);
         out_view = D_RESULT_VIEW(out);
 
         // ok and err
-        D_RESULT_CHECK(same(cell, r));
+        D_RESULT_CHECK(same(cell,
+                            r));
         D_RESULT_CHECK(d_result_is_ok(&in_view) == r.is_ok());
         D_RESULT_CHECK(d_result_is_err(&in_view) == r.is_err());
 
         // value_or
-        D_RESULT_CHECK(d_result_value_or(&in_view, &got, &fallback) ==
+        D_RESULT_CHECK(d_result_value_or(&in_view,
+                                         &got,
+                                         &fallback) ==
                        r.is_ok());
         D_RESULT_CHECK(got == r.value_or(fallback));
 
         // error
         got = 0;
-        D_RESULT_CHECK(d_result_error(&in_view, &got) == r.is_err());
-        D_RESULT_CHECK( (!r.is_err()) || (got == r.error()) );
+        D_RESULT_CHECK(d_result_error(&in_view,
+                                      &got) == r.is_err());
+        D_RESULT_CHECK( (!r.is_err()) ||
+                        (got == r.error()) );
 
         // map
-        D_RESULT_CHECK(d_result_map(&in_view, &out_view, &c_double, NULL));
-        D_RESULT_CHECK(same(out, r.map([](const int& _v) { return _v * 2; })));
+        D_RESULT_CHECK(d_result_map(&in_view,
+                                    &out_view,
+                                    &c_double,
+                                    NULL));
+        D_RESULT_CHECK(same(out,
+                            r.map([](const int& _v)
+                                  {
+                                      return _v * 2;
+                                  })));
 
         // map_err
-        D_RESULT_CHECK(d_result_map_err(&in_view, &out_view, &c_negate, NULL));
-        D_RESULT_CHECK(same(out, r.map_err([](const int& _e) { return -_e; })));
+        D_RESULT_CHECK(d_result_map_err(&in_view,
+                                        &out_view,
+                                        &c_negate,
+                                        NULL));
+        D_RESULT_CHECK(same(out,
+                            r.map_err([](const int& _e)
+                                      {
+                                          return -_e;
+                                      })));
 
         // bind
         D_RESULT_CHECK(d_result_bind(&in_view,
@@ -231,11 +258,11 @@ bool test_parity_c_kernel()
                                      NULL));
         D_RESULT_CHECK(same(out,
                             r.and_then([](const int& _v)
-                            {
-                                return ((_v % 2) == 0)
-                                           ? ok<int, int>(_v / 2)
-                                           : err<int, int>(100 + _v);
-                            })));
+                                       {
+                                           return ((_v % 2) == 0)
+                                                      ? ok<int, int>(_v / 2)
+                                                      : err<int, int>(100 + _v);
+                                       })));
     }
 
     return verdict;

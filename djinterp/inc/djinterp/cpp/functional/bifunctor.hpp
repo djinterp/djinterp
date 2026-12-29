@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/functional/bifunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,7 +121,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename bifunctor_traits<T>::is_specialized{},
@@ -274,9 +274,9 @@ bimap(
         _g))
 {
     return bifunctor_traits<typename std::decay<Bifunctor>::type>::bimap(
-        std::forward<Bifunctor>(_fab),
-        _f,
-        _g);
+               std::forward<Bifunctor>(_fab),
+               _f,
+               _g);
 }
 
 // map_first
@@ -295,10 +295,9 @@ map_first(
                       _f,
                       internal::DBifunctorIdentityHelper()))
 {
-    return ::djinterp::bimap(
-        std::forward<Bifunctor>(_fab),
-        _f,
-        internal::DBifunctorIdentityHelper());
+    return ::djinterp::bimap(std::forward<Bifunctor>(_fab),
+                             _f,
+                             internal::DBifunctorIdentityHelper());
 }
 
 // map_second
@@ -317,10 +316,9 @@ map_second(
                       internal::DBifunctorIdentityHelper(),
                       _g))
 {
-    return ::djinterp::bimap(
-        std::forward<Bifunctor>(_fab),
-        internal::DBifunctorIdentityHelper(),
-        _g);
+    return ::djinterp::bimap(std::forward<Bifunctor>(_fab),
+                             internal::DBifunctorIdentityHelper(),
+                             _g);
 }
 
 
@@ -355,7 +353,8 @@ struct bifunctor_traits<std::pair<A, B>, void>
         Second                 _g
     )
     {
-        return std::make_pair(_f(_p.first), _g(_p.second));
+        return std::make_pair(_f(_p.first),
+                              _g(_p.second));
     }
 };
 
@@ -390,8 +389,8 @@ struct bifunctor_traits<DKvPair<Key, Value>, void>
         using mapped_value_t = typename std::decay<decltype(
             std::declval<Second&>()(std::declval<const Value&>()))>::type;
 
-        return DKvPair<mapped_key_t, mapped_value_t>(
-            _f(_kv.key), _g(_kv.value));
+        return DKvPair<mapped_key_t, mapped_value_t>(_f(_kv.key),
+                                                     _g(_kv.value));
     }
 };
 

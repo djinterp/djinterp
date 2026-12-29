@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/compose_tests_macro.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./compose_tests.h"  // d_tests_compose_macro_compose_fn
@@ -122,21 +122,21 @@ D_FUNCTIONAL_MAKE_PREDICATE_FROM(plain_is_even,
 // generate a composed function via D_FUNCTIONAL_COMPOSE_FN
 // double then add 10: f(g(x)) = (x * 2) + 10
 D_FUNCTIONAL_COMPOSE_FN(composed_double_then_add10,
-                         d_plain_double_wrapper,
-                         d_plain_add_10_wrapper,
-                         int)
+                        d_plain_double_wrapper,
+                        d_plain_add_10_wrapper,
+                        int)
 
 // add 10 then double: f(g(x)) = (x + 10) * 2
 D_FUNCTIONAL_COMPOSE_FN(composed_add10_then_double,
-                         d_plain_add_10_wrapper,
-                         d_plain_double_wrapper,
-                         int)
+                        d_plain_add_10_wrapper,
+                        d_plain_double_wrapper,
+                        int)
 
 // double then negate: f(g(x)) = -(x * 2)
 D_FUNCTIONAL_COMPOSE_FN(composed_double_then_negate,
-                         d_plain_double_wrapper,
-                         d_plain_negate_wrapper,
-                         int)
+                        d_plain_double_wrapper,
+                        d_plain_negate_wrapper,
+                        int)
 
 /*
 d_tests_compose_macro_compose_fn
@@ -203,12 +203,11 @@ d_tests_compose_macro_compose_fn(
                                    &output2,
                                    NULL);
 
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "macro_compose_fn_order_matters",
-                output != output2,
-                "double_then_add and add_then_double should differ for 3");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "macro_compose_fn_order_matters",
+            output != output2,
+            "double_then_add and add_then_double should differ for 3");
 
         // (3*2)+10 = 16, (3+10)*2 = 26
         result &= D_TEST_CHECK_MSG(_suite,
@@ -510,14 +509,14 @@ d_tests_compose_macro_map_then_filter(
                                "add 10 then keep evens succeeds");
     result &= D_TEST_CHECK_MSG(_suite,
                                "macro_map_then_filter_values",
-                               (out_count == 2u)  &&
-                               (output[0] == 12)  &&
-                               (output[1] == 14),
+                               ( (out_count == 2u)  &&
+                                 (output[0] == 12)  &&
+                                 (output[1] == 14) ),
                                "2 kept: [12, 14]");
     result &= D_TEST_CHECK_MSG(_suite,
                                "macro_map_then_filter_input_kept",
-                               (data[0] == 1) &&
-                               (data[4] == 5),
+                               ( (data[0] == 1) &&
+                                 (data[4] == 5) ),
                                "the input is unchanged");
 
     // test 2: a failing transform stops before the filter
@@ -531,8 +530,8 @@ d_tests_compose_macro_map_then_filter(
                                              &out_count);
     result &= D_TEST_CHECK_MSG(_suite,
                                "macro_map_then_filter_map_fails",
-                               (!ran) &&
-                               (out_count == 99u),
+                               ( (!ran) &&
+                                 (out_count == 99u) ),
                                "a failed map is false, count kept");
 
     // test 3: nothing to map or filter
@@ -545,8 +544,8 @@ d_tests_compose_macro_map_then_filter(
                                           &out_count);
     result &= D_TEST_CHECK_MSG(_suite,
                                "macro_map_then_filter_empty",
-                               ran &&
-                               (out_count == 0u),
+                               ( (ran) &&
+                                 (out_count == 0u) ),
                                "an empty input keeps 0");
 
     return result;

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_right.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -36,7 +36,8 @@ tests_fold_right_sum
     fold, as it must for (+)).
 */
 static
-bool tests_fold_right_sum()
+bool
+tests_fold_right_sum()
 {
     std::vector<int> xs;
     int              result;
@@ -46,13 +47,12 @@ bool tests_fold_right_sum()
     xs.push_back(3);
     xs.push_back(4);
 
-    result = ::djinterp::fold_right(
-        xs,
-        0,
-        [](int _x, int _acc) -> int
-        {
-            return _x + _acc;
-        });
+    result = ::djinterp::fold_right(xs,
+                                    0,
+                                    [](int _x, int _acc) -> int
+                                    {
+                                        return _x + _acc;
+                                    });
 
     return (result == 10);
 }
@@ -64,18 +64,18 @@ tests_fold_right_empty
     materialize, no reduction steps).
 */
 static
-bool tests_fold_right_empty()
+bool
+tests_fold_right_empty()
 {
     std::vector<int> xs;
     int              result;
 
-    result = ::djinterp::fold_right(
-        xs,
-        42,
-        [](int _x, int _acc) -> int
-        {
-            return _x + _acc;
-        });
+    result = ::djinterp::fold_right(xs,
+                                    42,
+                                    [](int _x, int _acc) -> int
+                                    {
+                                        return _x + _acc;
+                                    });
 
     return (result == 42);
 }
@@ -86,20 +86,20 @@ tests_fold_right_single
   - a one-element foldable applies the reducer once, as f(x, init).
 */
 static
-bool tests_fold_right_single()
+bool
+tests_fold_right_single()
 {
     std::vector<int> xs;
     int              result;
 
     xs.push_back(7);
 
-    result = ::djinterp::fold_right(
-        xs,
-        0,
-        [](int _x, int _acc) -> int
-        {
-            return _x + _acc;
-        });
+    result = ::djinterp::fold_right(xs,
+                                    0,
+                                    [](int _x, int _acc) -> int
+                                    {
+                                        return _x + _acc;
+                                    });
 
     return (result == 7);
 }
@@ -111,7 +111,8 @@ tests_fold_right_right_associative
     1-(2-(3-0)) == 2, distinct from the left fold's -6.
 */
 static
-bool tests_fold_right_right_associative()
+bool
+tests_fold_right_right_associative()
 {
     std::vector<int> xs;
     int              result;
@@ -120,13 +121,12 @@ bool tests_fold_right_right_associative()
     xs.push_back(2);
     xs.push_back(3);
 
-    result = ::djinterp::fold_right(
-        xs,
-        0,
-        [](int _x, int _acc) -> int
-        {
-            return _x - _acc;
-        });
+    result = ::djinterp::fold_right(xs,
+                                    0,
+                                    [](int _x, int _acc) -> int
+                                    {
+                                        return _x - _acc;
+                                    });
 
     return (result == 2);
 }
@@ -138,7 +138,8 @@ tests_fold_right_prepend_preserves_order
     the accumulator reconstructs the original order: [1,2,3] yields "123".
 */
 static
-bool tests_fold_right_prepend_preserves_order()
+bool
+tests_fold_right_prepend_preserves_order()
 {
     std::vector<int> xs;
     std::string      result;
@@ -148,12 +149,13 @@ bool tests_fold_right_prepend_preserves_order()
     xs.push_back(3);
 
     result = ::djinterp::fold_right(
-        xs,
-        std::string(),
-        [](int _x, std::string _acc) -> std::string
-        {
-            return std::string(1, static_cast<char>('0' + _x)) + _acc;
-        });
+                 xs,
+                 std::string(),
+                 [](int _x, std::string _acc) -> std::string
+                 {
+                     return std::string(1,
+                                        static_cast<char>('0' + _x)) + _acc;
+                 });
 
     return (result == "123");
 }
@@ -165,7 +167,8 @@ tests_fold_right_append_reverses_order
     the reversed string "321", exhibiting the right-to-left visitation directly.
 */
 static
-bool tests_fold_right_append_reverses_order()
+bool
+tests_fold_right_append_reverses_order()
 {
     std::vector<int> xs;
     std::string      result;
@@ -175,12 +178,13 @@ bool tests_fold_right_append_reverses_order()
     xs.push_back(3);
 
     result = ::djinterp::fold_right(
-        xs,
-        std::string(),
-        [](int _x, std::string _acc) -> std::string
-        {
-            return _acc + std::string(1, static_cast<char>('0' + _x));
-        });
+                 xs,
+                 std::string(),
+                 [](int _x, std::string _acc) -> std::string
+                 {
+                     return _acc + std::string(1,
+                                               static_cast<char>('0' + _x));
+                 });
 
     return (result == "321");
 }
@@ -192,7 +196,8 @@ tests_fold_right_acc_type_differs
     a std::vector<int> during the reversed walk rebuilds [1,2,3] in order.
 */
 static
-bool tests_fold_right_acc_type_differs()
+bool
+tests_fold_right_acc_type_differs()
 {
     std::vector<int> xs;
     std::vector<int> out;
@@ -202,14 +207,15 @@ bool tests_fold_right_acc_type_differs()
     xs.push_back(3);
 
     out = ::djinterp::fold_right(
-        xs,
-        std::vector<int>(),
-        [](int _x, std::vector<int> _acc) -> std::vector<int>
-        {
-            _acc.insert(_acc.begin(), _x);
+              xs,
+              std::vector<int>(),
+              [](int _x, std::vector<int> _acc) -> std::vector<int>
+              {
+                  _acc.insert(_acc.begin(),
+                              _x);
 
-            return _acc;
-        });
+                  return _acc;
+              });
 
     return ( (out.size() == 3)  &&
              (out[0] == 1)      &&
@@ -224,7 +230,8 @@ tests_fold_right_rvalue_init
     temporary "!" seed yields "123!".
 */
 static
-bool tests_fold_right_rvalue_init()
+bool
+tests_fold_right_rvalue_init()
 {
     std::vector<int> xs;
     std::string      result;
@@ -234,12 +241,13 @@ bool tests_fold_right_rvalue_init()
     xs.push_back(3);
 
     result = ::djinterp::fold_right(
-        xs,
-        std::string("!"),
-        [](int _x, std::string _acc) -> std::string
-        {
-            return std::string(1, static_cast<char>('0' + _x)) + _acc;
-        });
+                 xs,
+                 std::string("!"),
+                 [](int _x, std::string _acc) -> std::string
+                 {
+                     return std::string(1,
+                                        static_cast<char>('0' + _x)) + _acc;
+                 });
 
     return (result == "123!");
 }
@@ -251,7 +259,8 @@ tests_fold_right_over_seq
     sums to 12.
 */
 static
-bool tests_fold_right_over_seq()
+bool
+tests_fold_right_over_seq()
 {
     seq<int> s;
     int      result;
@@ -260,13 +269,12 @@ bool tests_fold_right_over_seq()
     s.m_data.push_back(4);
     s.m_data.push_back(6);
 
-    result = ::djinterp::fold_right(
-        s,
-        0,
-        [](int _x, int _acc) -> int
-        {
-            return _x + _acc;
-        });
+    result = ::djinterp::fold_right(s,
+                                    0,
+                                    [](int _x, int _acc) -> int
+                                    {
+                                        return _x + _acc;
+                                    });
 
     return (result == 12);
 }
@@ -277,18 +285,18 @@ tests_fold_right_over_seq_empty
   - an empty seq<T> yields the initial accumulator.
 */
 static
-bool tests_fold_right_over_seq_empty()
+bool
+tests_fold_right_over_seq_empty()
 {
     seq<int> s;
     int      result;
 
-    result = ::djinterp::fold_right(
-        s,
-        5,
-        [](int _x, int _acc) -> int
-        {
-            return _x + _acc;
-        });
+    result = ::djinterp::fold_right(s,
+                                    5,
+                                    [](int _x, int _acc) -> int
+                                    {
+                                        return _x + _acc;
+                                    });
 
     return (result == 5);
 }
@@ -300,7 +308,8 @@ tests_fold_right_matches_left_commutative
     fold_right of (+) over [5,5,5] are both 15.
 */
 static
-bool tests_fold_right_matches_left_commutative()
+bool
+tests_fold_right_matches_left_commutative()
 {
     std::vector<int> xs;
     int              right;
@@ -310,21 +319,19 @@ bool tests_fold_right_matches_left_commutative()
     xs.push_back(5);
     xs.push_back(5);
 
-    right = ::djinterp::fold_right(
-        xs,
-        0,
-        [](int _x, int _acc) -> int
-        {
-            return _x + _acc;
-        });
+    right = ::djinterp::fold_right(xs,
+                                   0,
+                                   [](int _x, int _acc) -> int
+                                   {
+                                       return _x + _acc;
+                                   });
 
-    left = ::djinterp::fold_left(
-        xs,
-        0,
-        [](int _acc, int _x) -> int
-        {
-            return _acc + _x;
-        });
+    left = ::djinterp::fold_left(xs,
+                                 0,
+                                 [](int _acc, int _x) -> int
+                                 {
+                                     return _acc + _x;
+                                 });
 
     return ( (right == 15)  &&
              (left == 15)   &&
@@ -335,7 +342,8 @@ bool tests_fold_right_matches_left_commutative()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec foldable_fold_right_block()
+dt::DBlockSpec
+foldable_fold_right_block()
 {
     dt::DBlockSpec block;
 

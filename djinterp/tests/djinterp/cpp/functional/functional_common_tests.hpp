@@ -36,7 +36,7 @@
 *                functional_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -92,21 +92,36 @@ namespace dt = ::djinterp::test;
 // lvalue.
 struct const_fn
 {
-    int operator()(int _x) const { return _x * 2; }
+    int operator()(
+        int _x
+    ) const
+    {
+        return _x * 2;
+    }
 };
 
 // nonconst_fn: operator() is NOT const, so a const-lvalue call is ill-formed -
 // the trait must reject it.
 struct nonconst_fn
 {
-    int operator()(int _x) { return _x * 2; }
+    int operator()(
+        int _x
+    )
+    {
+        return _x * 2;
+    }
 };
 
 // rvalue_fn: an &&-qualified operator(), callable only on an rvalue - also
 // rejected by a const-lvalue probe.
 struct rvalue_fn
 {
-    int operator()(int _x) const && { return _x; }
+    int operator()(
+        int _x
+    ) const &&
+    {
+        return _x;
+    }
 };
 
 // generic_fn: a TEMPLATED operator() - the generic-lambda shape the header
@@ -114,44 +129,83 @@ struct rvalue_fn
 struct generic_fn
 {
     template<typename _Type>
-    _Type operator()(_Type _x) const { return _x; }
+    _Type operator()(
+        _Type _x
+    ) const
+    {
+        return _x;
+    }
 };
 
 // DOverloadedFn: an overload set - the trait must resolve per _Args.
 struct DOverloadedFn
 {
-    int         operator()(int) const                 { return 1; }
-    std::string operator()(const std::string& _s) const { return _s; }
+    int operator()(
+        int
+    ) const
+    {
+        return 1;
+    }
+
+    std::string operator()(
+        const std::string& _s
+    ) const
+    {
+        return _s;
+    }
 };
 
 // void_fn: callable, but yields void (so callable, never a predicate).
 struct void_fn
 {
-    void operator()(int) const {}
+    void operator()(
+        int
+    ) const
+    {}
 };
 
 // ref_fn: takes and returns a reference - pins argument-category exactness and
 // reference preservation in the result type.
 struct ref_fn
 {
-    int& operator()(int& _r) const { return _r; }
+    int& operator()(
+        int& _r
+    ) const
+    {
+        return _r;
+    }
 };
 
 // DNiladicFn / DTwoArgFn / DThreeArgFn: the arity spread.
 struct DNiladicFn
 {
-    int operator()() const { return 7; }
+    int operator()() const
+    {
+        return 7;
+    }
 };
 
 struct DTwoArgFn
 {
-    int operator()(int _a,
-                   double _b) const { return _a + static_cast<int>(_b); }
+    int operator()(
+        int    _a,
+        double _b
+    ) const
+    {
+        return _a + static_cast<int>(_b);
+    }
 };
 
 struct DThreeArgFn
 {
-    int operator()(int _a, int _b, int _c) const { return _a + _b + _c; }
+    int operator()(
+        int _a,
+        int _b,
+        int _c
+    ) const
+    {
+        return _a + _b + _c;
+    }
 };
 
 // not_callable: no operator() at all.
@@ -161,22 +215,41 @@ struct not_callable
 };
 
 // free functions (function pointers / references are callables too).
-inline int  free_fn(int _x)   { return _x + 1; }
-inline bool free_pred(int _x) { return _x > 0; }
+inline int
+free_fn(
+    int _x
+)
+{
+    return _x + 1;
+}
+
+inline bool
+free_pred(
+    int _x
+)
+{
+    return _x > 0;
+}
 
 // - bool-conversion probes (the predicate edge) --------------------------
 
 // DImplicitBool: implicitly convertible to bool.
 struct DImplicitBool
 {
-    operator bool() const { return true; }
+    operator bool() const
+    {
+        return true;
+    }
 };
 
 // DExplicitBool: EXPLICITLY convertible only - NOT implicitly convertible, so
 // a function returning it is not a predicate.
 struct DExplicitBool
 {
-    explicit operator bool() const { return true; }
+    explicit operator bool() const
+    {
+        return true;
+    }
 };
 
 // - predicates -----------------------------------------------------------
@@ -184,47 +257,87 @@ struct DExplicitBool
 // pred_bool / pred_int / DPredPtr: results that are bool or convert to it.
 struct pred_bool
 {
-    bool operator()(const int& _x) const { return _x > 0; }
+    bool operator()(
+        const int& _x
+    ) const
+    {
+        return _x > 0;
+    }
 };
 
 struct pred_int
 {
-    int operator()(int _x) const { return _x; }
+    int operator()(
+        int _x
+    ) const
+    {
+        return _x;
+    }
 };
 
 struct DPredPtr
 {
-    const char* operator()(int _x) const { return _x > 0 ? "y" : 0; }
+    const char* operator()(
+        int _x
+    ) const
+    {
+        return _x > 0 ? "y" : 0;
+    }
 };
 
 // DPredImplicit / pred_explicit: the convertibility edge.
 struct DPredImplicit
 {
-    DImplicitBool operator()(int) const { return DImplicitBool(); }
+    DImplicitBool operator()(
+        int
+    ) const
+    {
+        return DImplicitBool();
+    }
 };
 
 struct pred_explicit
 {
-    DExplicitBool operator()(int) const { return DExplicitBool(); }
+    DExplicitBool operator()(
+        int
+    ) const
+    {
+        return DExplicitBool();
+    }
 };
 
 // pred_str: callable, but the result does not convert to bool.
 struct pred_str
 {
-    std::string operator()(int) const { return "no"; }
+    std::string operator()(
+        int
+    ) const
+    {
+        return "no";
+    }
 };
 
 // generic_pred: a TEMPLATED predicate - a predicate for many _Arg at once.
 struct generic_pred
 {
     template<typename _Type>
-    bool operator()(const _Type& _x) const { return static_cast<bool>(_x); }
+    bool operator()(
+        const _Type& _x
+    ) const
+    {
+        return static_cast<bool>(_x);
+    }
 };
 
 // DStrPred: a predicate over std::string, not over int.
 struct DStrPred
 {
-    bool operator()(const std::string& _s) const { return !_s.empty(); }
+    bool operator()(
+        const std::string& _s
+    ) const
+    {
+        return !_s.empty();
+    }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -240,7 +353,8 @@ struct DStrPred
 // keep_if: the USAGE example - Predicate<const int&> as a constrained template
 // parameter (the concept partially applied to its second argument).
 template<Predicate<const int&> _Pred>
-int keep_if(
+int
+keep_if(
     const std::vector<int>& _v,
     _Pred                   _p
 )
@@ -248,8 +362,12 @@ int keep_if(
     int n = 0;
     for (std::vector<int>::const_iterator it = _v.begin(); it != _v.end(); ++it)
     {
-        if (_p(*it)) { ++n; }
+        if (_p(*it))
+        {
+            ++n;
+        }
     }
+
     return n;
 }
 
@@ -257,7 +375,8 @@ int keep_if(
 template<typename _Fn,
          typename _Type>
     requires Callable<_Fn, const _Type&>
-auto apply_to(
+auto
+apply_to(
     const _Type& _t,
     _Fn          _f
 )
@@ -271,17 +390,41 @@ auto apply_to(
 // otherwise.
 template<typename _Pred>
     requires Predicate<_Pred, int>
-int which_pred(_Pred) { return 1; }
+int
+which_pred(
+    _Pred
+)
+{
+    return 1;
+}
 
 template<typename _Type>
-int which_pred(_Type) { return 0; }
+int
+which_pred(
+    _Type
+)
+{
+    return 0;
+}
 
 template<typename _Fn>
     requires Callable<_Fn, int>
-int which_callable(_Fn) { return 1; }
+int
+which_callable(
+    _Fn
+)
+{
+    return 1;
+}
 
 template<typename _Type>
-int which_callable(_Type) { return 0; }
+int
+which_callable(
+    _Type
+)
+{
+    return 0;
+}
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -290,59 +433,128 @@ int which_callable(_Type) { return 0; }
 ///             1.    CALL TRAITS                                           ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_is_callable_positive();
-bool tests_is_callable_negative();
-bool tests_is_callable_const_lvalue();
-bool tests_is_callable_templated_operator();
-bool tests_is_callable_overload_set();
-bool tests_is_callable_arg_categories();
-bool tests_is_callable_arity_spread();
-bool tests_is_callable_integral_constant();
-bool tests_is_callable_reuses_invocable_with();
-bool tests_callable_result_basic();
-bool tests_callable_result_absent();
-bool tests_callable_result_preserves_reference();
-bool tests_callable_result_agrees();
-bool tests_reexports_function_traits();
+bool
+tests_is_callable_positive();
+
+bool
+tests_is_callable_negative();
+
+bool
+tests_is_callable_const_lvalue();
+
+bool
+tests_is_callable_templated_operator();
+
+bool
+tests_is_callable_overload_set();
+
+bool
+tests_is_callable_arg_categories();
+
+bool
+tests_is_callable_arity_spread();
+
+bool
+tests_is_callable_integral_constant();
+
+bool
+tests_is_callable_reuses_invocable_with();
+
+bool
+tests_callable_result_basic();
+
+bool
+tests_callable_result_absent();
+
+bool
+tests_callable_result_preserves_reference();
+
+bool
+tests_callable_result_agrees();
+
+bool
+tests_reexports_function_traits();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             2.    PREDICATE TRAIT                                       ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_is_predicate_positive();
-bool tests_is_predicate_negative();
-bool tests_is_predicate_convertible_results();
-bool tests_is_predicate_explicit_operator_bool();
-bool tests_is_predicate_const_lvalue();
-bool tests_is_predicate_arg_type();
-bool tests_is_predicate_templated_operator();
-bool tests_is_predicate_single_argument();
-bool tests_is_predicate_reuses_invocable_r_with();
-bool tests_is_predicate_integral_constant();
+bool
+tests_is_predicate_positive();
+
+bool
+tests_is_predicate_negative();
+
+bool
+tests_is_predicate_convertible_results();
+
+bool
+tests_is_predicate_explicit_operator_bool();
+
+bool
+tests_is_predicate_const_lvalue();
+
+bool
+tests_is_predicate_arg_type();
+
+bool
+tests_is_predicate_templated_operator();
+
+bool
+tests_is_predicate_single_argument();
+
+bool
+tests_is_predicate_reuses_invocable_r_with();
+
+bool
+tests_is_predicate_integral_constant();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             3.    CONVENIENCE ALIASES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_is_callable_v_agrees();
-bool tests_is_predicate_v_agrees();
-bool tests_aliases_are_constant_expressions();
-bool tests_is_callable_v_variadic();
-bool tests_aliases_gating();
+bool
+tests_is_callable_v_agrees();
+
+bool
+tests_is_predicate_v_agrees();
+
+bool
+tests_aliases_are_constant_expressions();
+
+bool
+tests_is_callable_v_variadic();
+
+bool
+tests_aliases_gating();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             4.    CONCEPT FACES                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool tests_concept_callable_mirrors_trait();
-bool tests_concept_predicate_mirrors_trait();
-bool tests_concept_constrained_parameter();
-bool tests_concept_requires_clause();
-bool tests_concept_overload_gating();
-bool tests_concept_callable_but_not_predicate();
-bool tests_concepts_gating();
+bool
+tests_concept_callable_mirrors_trait();
 
-bool tests_parity_c_kernel();
+bool
+tests_concept_predicate_mirrors_trait();
+
+bool
+tests_concept_constrained_parameter();
+
+bool
+tests_concept_requires_clause();
+
+bool
+tests_concept_overload_gating();
+
+bool
+tests_concept_callable_but_not_predicate();
+
+bool
+tests_concepts_gating();
+
+bool
+tests_parity_c_kernel();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

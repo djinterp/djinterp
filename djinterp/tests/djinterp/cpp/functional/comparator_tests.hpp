@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -151,7 +151,8 @@ struct get_id
 //   function: free-function key extractor, used to confirm by_key accepts a
 // plain function (pointer) as readily as a functor.
 inline
-int rank_of(
+int
+rank_of(
     const record& _r
 )
 {
@@ -194,73 +195,142 @@ struct desc_int
 
 // 1.  primitive
 //////////////////////////////////////////
-bool test_primitive_natural_orders();
-bool test_primitive_natural_strictness();
-bool test_primitive_by_key_functor();
-bool test_primitive_by_key_function_pointer();
-bool test_primitive_by_member_primary();
-bool test_primitive_by_member_secondary();
-bool test_primitive_by_function();
-bool test_primitive_by_function_equiv();
+bool
+test_primitive_natural_orders();
+
+bool
+test_primitive_natural_strictness();
+
+bool
+test_primitive_by_key_functor();
+
+bool
+test_primitive_by_key_function_pointer();
+
+bool
+test_primitive_by_member_primary();
+
+bool
+test_primitive_by_member_secondary();
+
+bool
+test_primitive_by_function();
+
+bool
+test_primitive_by_function_equiv();
 
 // 2.  combinators
 //////////////////////////////////////////
-bool test_combinators_reversed();
-bool test_combinators_reversed_strictness();
-bool test_combinators_then_tiebreak();
-bool test_combinators_then_primary_wins();
-bool test_combinators_then_nested();
-bool test_combinators_lifted();
-bool test_combinators_lifted_reversed();
+bool
+test_combinators_reversed();
+
+bool
+test_combinators_reversed_strictness();
+
+bool
+test_combinators_then_tiebreak();
+
+bool
+test_combinators_then_primary_wins();
+
+bool
+test_combinators_then_nested();
+
+bool
+test_combinators_lifted();
+
+bool
+test_combinators_lifted_reversed();
 
 // 3.  pipeline
 //////////////////////////////////////////
-bool test_pipeline_then_adapter();
-bool test_pipeline_reversed_adapter();
-bool test_pipeline_reversed_adapter_equiv();
-bool test_pipeline_combined_adapters();
-bool test_pipeline_raw_callable_lhs();
+bool
+test_pipeline_then_adapter();
+
+bool
+test_pipeline_reversed_adapter();
+
+bool
+test_pipeline_reversed_adapter_equiv();
+
+bool
+test_pipeline_combined_adapters();
+
+bool
+test_pipeline_raw_callable_lhs();
 
 // 4.  predicates
 //////////////////////////////////////////
-bool test_predicates_equal_under();
-bool test_predicates_equal_under_by_key();
-bool test_predicates_less_than();
-bool test_predicates_greater_than();
-bool test_predicates_boundary();
-bool test_predicates_with_reversed();
+bool
+test_predicates_equal_under();
+
+bool
+test_predicates_equal_under_by_key();
+
+bool
+test_predicates_less_than();
+
+bool
+test_predicates_greater_than();
+
+bool
+test_predicates_boundary();
+
+bool
+test_predicates_with_reversed();
 
 // 5.  traits
 //////////////////////////////////////////
-bool test_traits_is_comparator();
-bool test_traits_is_binary_predicate();
-bool test_traits_is_unary_predicate();
-bool test_traits_has_result_type();
-bool test_traits_value_aliases();
-bool test_traits_concepts();
+bool
+test_traits_is_comparator();
+
+bool
+test_traits_is_binary_predicate();
+
+bool
+test_traits_is_unary_predicate();
+
+bool
+test_traits_has_result_type();
+
+bool
+test_traits_value_aliases();
+
+bool
+test_traits_concepts();
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool run_primitive_tests();
-bool run_combinators_tests();
-bool run_pipeline_tests();
-bool run_predicates_tests();
-bool run_traits_tests();
+bool
+run_primitive_tests();
+
+bool
+run_combinators_tests();
+
+bool
+run_pipeline_tests();
+
+bool
+run_predicates_tests();
+
+bool
+run_traits_tests();
 
 // run_all_comparator_tests
 //   function: drives every section runner. Returns true only when all
 // sections pass. Inlined here so the entry point is header-resident and the
 // .cpp files stay purely sectional.
 inline
-bool run_all_comparator_tests()
+bool
+run_all_comparator_tests()
 {
-    return ( run_primitive_tests()    &&
-             run_combinators_tests()  &&
-             run_pipeline_tests()     &&
-             run_predicates_tests()   &&
-             run_traits_tests() );
+    return ( (run_primitive_tests())    &&
+             (run_combinators_tests())  &&
+             (run_pipeline_tests())     &&
+             (run_predicates_tests())   &&
+             (run_traits_tests()) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -281,7 +351,8 @@ bool run_all_comparator_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::DModuleSpec comparator_spec()
+dt::DModuleSpec
+comparator_spec()
 {
     return dt::DModuleSpec{
         "comparator.hpp",

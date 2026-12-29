@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_composition.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -25,35 +25,40 @@ NS_TESTING
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // chain: the first frame's hit wins
-bool test_chain_first_hit()
+bool
+test_chain_first_hit()
 {
-    const auto _c = ::djinterp::chain(
-        ::djinterp::DMapResolver<char>{ {"a", "1"} },
-        ::djinterp::DMapResolver<char>{ {"b", "2"} });
+    const auto _c =
+        ::djinterp::chain(::djinterp::DMapResolver<char>{ {"a", "1"} },
+                          ::djinterp::DMapResolver<char>{ {"b", "2"} });
 
-    D_INTERP_CHECK(_c(sv("a")).found() && _c(sv("a")).value() == "1");
+    D_INTERP_CHECK( (_c(sv("a")).found()) &&
+                    (_c(sv("a")).value() == "1") );
 
     return true;
 }
 
 // chain: a first-frame miss falls through to the second
-bool test_chain_second_hit()
+bool
+test_chain_second_hit()
 {
-    const auto _c = ::djinterp::chain(
-        ::djinterp::DMapResolver<char>{ {"a", "1"} },
-        ::djinterp::DMapResolver<char>{ {"b", "2"} });
+    const auto _c =
+        ::djinterp::chain(::djinterp::DMapResolver<char>{ {"a", "1"} },
+                          ::djinterp::DMapResolver<char>{ {"b", "2"} });
 
-    D_INTERP_CHECK(_c(sv("b")).found() && _c(sv("b")).value() == "2");
+    D_INTERP_CHECK( (_c(sv("b")).found()) &&
+                    (_c(sv("b")).value() == "2") );
 
     return true;
 }
 
 // chain: both frames missing yields a miss
-bool test_chain_both_miss()
+bool
+test_chain_both_miss()
 {
-    const auto _c = ::djinterp::chain(
-        ::djinterp::DMapResolver<char>{ {"a", "1"} },
-        ::djinterp::DMapResolver<char>{ {"b", "2"} });
+    const auto _c =
+        ::djinterp::chain(::djinterp::DMapResolver<char>{ {"a", "1"} },
+                          ::djinterp::DMapResolver<char>{ {"b", "2"} });
 
     D_INTERP_CHECK(!_c(sv("c")).found());
 
@@ -61,11 +66,12 @@ bool test_chain_both_miss()
 }
 
 // chain: when both frames bind a key, the first frame's value is used
-bool test_chain_first_frame_priority()
+bool
+test_chain_first_frame_priority()
 {
-    const auto _c = ::djinterp::chain(
-        ::djinterp::DMapResolver<char>{ {"a", "first"} },
-        ::djinterp::DMapResolver<char>{ {"a", "second"} });
+    const auto _c =
+        ::djinterp::chain(::djinterp::DMapResolver<char>{ {"a", "first"} },
+                          ::djinterp::DMapResolver<char>{ {"a", "second"} });
 
     D_INTERP_CHECK(_c(sv("a")).value() == "first");
 
@@ -73,14 +79,15 @@ bool test_chain_first_frame_priority()
 }
 
 // chain is LAZY: the second frame is consulted only when the first misses
-bool test_chain_lazy()
+bool
+test_chain_lazy()
 {
     int _calls = 0;
 
     // first frame hits 'a'; the counting frame trails it
-    const auto _c = ::djinterp::chain(
-        ::djinterp::DMapResolver<char>{ {"a", "1"} },
-        DCountingResolver{ &_calls, false, sv() });
+    const auto _c =
+        ::djinterp::chain(::djinterp::DMapResolver<char>{ {"a", "1"} },
+                          DCountingResolver{ &_calls, false, sv() });
 
     // 'a' hits in the first frame -> the counting frame must NOT run
     (void)_c(sv("a"));
@@ -94,14 +101,19 @@ bool test_chain_lazy()
 }
 
 // chain composition is associative
-bool test_chain_associative()
+bool
+test_chain_associative()
 {
     const auto _a = ::djinterp::DMapResolver<char>{ {"x", "A"} };
     const auto _b = ::djinterp::DMapResolver<char>{ {"y", "B"} };
     const auto _d = ::djinterp::DMapResolver<char>{ {"z", "C"} };
 
-    const auto _left  = ::djinterp::chain(::djinterp::chain(_a, _b), _d);
-    const auto _right = ::djinterp::chain(_a, ::djinterp::chain(_b, _d));
+    const auto _left  = ::djinterp::chain(::djinterp::chain(_a,
+                                                            _b),
+                                          _d);
+    const auto _right = ::djinterp::chain(_a,
+                                          ::djinterp::chain(_b,
+                                                            _d));
 
     const sv _keys[] = { sv("x"), sv("y"), sv("z"), sv("w") };
     for (const sv _k : _keys)
@@ -117,11 +129,12 @@ bool test_chain_associative()
 }
 
 // the chain() factory composes two resolvers
-bool test_chain_factory()
+bool
+test_chain_factory()
 {
-    const auto _c = ::djinterp::chain(
-        ::djinterp::DMapResolver<char>{ {"a", "1"} },
-        ::djinterp::DEmptyResolver<char>{});
+    const auto _c =
+        ::djinterp::chain(::djinterp::DMapResolver<char>{ {"a", "1"} },
+                          ::djinterp::DEmptyResolver<char>{});
 
     D_INTERP_CHECK(_c(sv("a")).value() == "1");
     D_INTERP_CHECK(!_c(sv("b")).found());
@@ -130,24 +143,28 @@ bool test_chain_factory()
 }
 
 // when: a key passing the predicate is resolved by the inner resolver
-bool test_when_gate_open()
+bool
+test_when_gate_open()
 {
     const auto _w = ::djinterp::when(
         pred_is_a{},
         ::djinterp::DMapResolver<char>{ {"a", "1"}, {"apple", "2"} });
 
-    D_INTERP_CHECK(_w(sv("a")).found()     && _w(sv("a")).value() == "1");
-    D_INTERP_CHECK(_w(sv("apple")).found() && _w(sv("apple")).value() == "2");
+    D_INTERP_CHECK( (_w(sv("a")).found()) &&
+                    (_w(sv("a")).value() == "1") );
+    D_INTERP_CHECK( (_w(sv("apple")).found()) &&
+                    (_w(sv("apple")).value() == "2") );
 
     return true;
 }
 
 // when: a key failing the predicate is a miss (gate closed)
-bool test_when_gate_closed()
+bool
+test_when_gate_closed()
 {
-    const auto _w = ::djinterp::when(
-        pred_is_a{},
-        ::djinterp::DMapResolver<char>{ {"b", "1"} });
+    const auto _w =
+        ::djinterp::when(pred_is_a{},
+                         ::djinterp::DMapResolver<char>{ {"b", "1"} });
 
     D_INTERP_CHECK(!_w(sv("b")).found());
 
@@ -155,11 +172,12 @@ bool test_when_gate_closed()
 }
 
 // when: an open gate over an inner miss is still a miss
-bool test_when_open_inner_miss()
+bool
+test_when_open_inner_miss()
 {
-    const auto _w = ::djinterp::when(
-        DPredTrue{},
-        ::djinterp::DMapResolver<char>{ {"a", "1"} });
+    const auto _w =
+        ::djinterp::when(DPredTrue{},
+                         ::djinterp::DMapResolver<char>{ {"a", "1"} });
 
     D_INTERP_CHECK(!_w(sv("z")).found());   // gate open, inner misses
 
@@ -167,11 +185,12 @@ bool test_when_open_inner_miss()
 }
 
 // the when() factory gates a resolver on a predicate
-bool test_when_factory()
+bool
+test_when_factory()
 {
-    const auto _w = ::djinterp::when(
-        pred_is_a{},
-        ::djinterp::DMapResolver<char>{ {"a", "1"} });
+    const auto _w =
+        ::djinterp::when(pred_is_a{},
+                         ::djinterp::DMapResolver<char>{ {"a", "1"} });
 
     D_INTERP_CHECK(_w(sv("a")).value() == "1");
     D_INTERP_CHECK(!_w(sv("nope")).found());
@@ -181,7 +200,8 @@ bool test_when_factory()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec composition_block()
+dt::DBlockSpec
+composition_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

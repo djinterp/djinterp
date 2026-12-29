@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -74,24 +74,41 @@ test_parity_c_kernel
     blind to order
   - each step keeps its own context
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool verdict = true;
     int  three   = 3;
 
     struct dj_composed_transformer* double_then_add =
-        d_functional_compose_new(&c_double, NULL, &c_add, &three, sizeof(int));
+        d_functional_compose_new(&c_double,
+                                 NULL,
+                                 &c_add,
+                                 &three,
+                                 sizeof(int));
     struct dj_composed_transformer* add_then_double =
-        d_functional_compose_new(&c_add, &three, &c_double, NULL, sizeof(int));
+        d_functional_compose_new(&c_add,
+                                 &three,
+                                 &c_double,
+                                 NULL,
+                                 sizeof(int));
 
-    auto twice = [](int _v) { return _v * 2; };
-    auto add3  = [](int _v) { return _v + 3; };
+    auto twice = [](int _v)
+    {
+        return _v * 2;
+    };
+    auto add3  = [](int _v)
+    {
+        return _v + 3;
+    };
 
     record_assertion(verdict,
-                     (double_then_add != NULL) && (add_then_double != NULL),
+                     ( (double_then_add != NULL) &&
+                       (add_then_double != NULL) ),
                      "the C compositions are made");
 
-    if (double_then_add && add_then_double)
+    if ( (double_then_add) &&
+         (add_then_double) )
     {
         for (std::size_t i = 0;
              i < sizeof(k_compose_inputs) / sizeof(k_compose_inputs[0]);
@@ -102,21 +119,35 @@ bool test_parity_c_kernel()
             int       c2 = 0;
 
             record_assertion(verdict,
-                d_functional_compose_apply(double_then_add, &x, &c1),
-                "the C composition applies");
+                             d_functional_compose_apply(double_then_add,
+                                                        &x,
+                                                        &c1),
+                             "the C composition applies");
             record_assertion(verdict,
-                d_functional_compose_apply(add_then_double, &x, &c2),
-                "the C composition applies, reversed");
+                             d_functional_compose_apply(add_then_double,
+                                                        &x,
+                                                        &c2),
+                             "the C composition applies, reversed");
 
-            record_assertion(verdict, c1 == pipe(twice, add3)(x),
+            record_assertion(verdict,
+                             c1 == pipe(twice,
+                                        add3)(x),
                              "double then add: pipe alike");
-            record_assertion(verdict, c1 == ::djinterp::compose(add3, twice)(x),
+            record_assertion(verdict,
+                             c1 == ::djinterp::compose(add3,
+                                                       twice)(x),
                              "double then add: compose alike");
-            record_assertion(verdict, c1 == compose_transformer(twice, add3)(x),
+            record_assertion(verdict,
+                             c1 == compose_transformer(twice,
+                                                       add3)(x),
                              "double then add: compose_transformer alike");
-            record_assertion(verdict, c2 == pipe(add3, twice)(x),
+            record_assertion(verdict,
+                             c2 == pipe(add3,
+                                        twice)(x),
                              "add then double: pipe alike");
-            record_assertion(verdict, c1 != c2 || x == -3,
+            record_assertion(verdict,
+                             ( (c1 != c2) ||
+                               (x == -3) ),
                              "the two orders differ, as they should");
         }
     }

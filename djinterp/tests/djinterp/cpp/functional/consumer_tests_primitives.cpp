@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,7 +41,8 @@ consumer_tests_primitives
   - count_into: increments the external counter once per input
   - count_into starts from the counter's existing value (no reset)
 */
-bool consumer_tests_primitives()
+bool
+consumer_tests_primitives()
 {
     bool verdict = true;
 
@@ -49,92 +50,98 @@ bool consumer_tests_primitives()
 
     // print_to with explicit separator
     run_unit_test(verdict,
-        tally,
-        "print_to writes each value followed by the separator",
-        [&]()
-        {
-            std::ostringstream os;
-            auto p = djinterp::print_to(os, ',');
+                  tally,
+                  "print_to writes each value followed by the separator",
+                  [&]()
+                  {
+                      std::ostringstream os;
+                      auto p = djinterp::print_to(os,
+                                                  ',');
 
-            p(1);
-            p(2);
-            p(3);
+                      p(1);
+                      p(2);
+                      p(3);
 
-            record_assertion(verdict,
-                (os.str() == "1,2,3,"),
-                "print_to(os, ',') yields \"1,2,3,\"");
-        });
+                      record_assertion(verdict,
+                                       (os.str() == "1,2,3,"),
+                                       "print_to(os, ',') yields \"1,2,3,\"");
+                  });
 
     // print_to with default separator
     run_unit_test(verdict,
-        tally,
-        "print_to defaults its separator to newline",
-        [&]()
-        {
-            std::ostringstream os;
-            auto p = djinterp::print_to(os);
+                  tally,
+                  "print_to defaults its separator to newline",
+                  [&]()
+                  {
+                      std::ostringstream os;
+                      auto p = djinterp::print_to(os);
 
-            p(7);
+                      p(7);
 
-            record_assertion(verdict,
-                (os.str() == "7\n"),
-                "print_to(os) yields \"7\\n\"");
-        });
+                      record_assertion(verdict,
+                                       (os.str() == "7\n"),
+                                       "print_to(os) yields \"7\\n\"");
+                  });
 
     // print_to with a string separator
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "print_to accepts a string separator",
         [&]()
         {
             std::ostringstream os;
-            auto p = djinterp::print_to(os, std::string(", "));
+            auto p = djinterp::print_to(os,
+                                        std::string(", "));
 
             p(10);
             p(20);
 
             record_assertion(verdict,
-                (os.str() == "10, 20, "),
-                "print_to(os, \", \") yields \"10, 20, \"");
+                             (os.str() == "10, 20, "),
+                             "print_to(os, \", \") yields \"10, 20, \"");
         });
 
     // print_to with no inputs leaves the stream empty
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "print_to writes nothing when never called",
         [&]()
         {
             std::ostringstream os;
-            auto p = djinterp::print_to(os, ',');
+            auto p = djinterp::print_to(os,
+                                        ',');
             (void)p;
 
             record_assertion(verdict,
-                (os.str().empty()),
-                "uninvoked print_to leaves the stream empty");
+                             (os.str().empty()),
+                             "uninvoked print_to leaves the stream empty");
         });
 
     // write_to appends in order
     run_unit_test(verdict,
-        tally,
-        "write_to appends each input to the container",
-        [&]()
-        {
-            std::vector<int> v;
-            auto w = djinterp::write_to(v);
+                  tally,
+                  "write_to appends each input to the container",
+                  [&]()
+                  {
+                      std::vector<int> v;
+                      auto w = djinterp::write_to(v);
 
-            w(1);
-            w(2);
-            w(3);
+                      w(1);
+                      w(2);
+                      w(3);
 
-            const std::vector<int> expected = { 1, 2, 3 };
+                      const std::vector<int> expected = { 1, 2, 3 };
 
-            record_assertion(verdict,
-                (v == expected),
-                "write_to appended {1, 2, 3} in order");
-        });
+                      record_assertion(verdict,
+                                       (v == expected),
+                                       "write_to appended {1, 2, 3} in order");
+                  });
 
     // write_to with a single element
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "write_to handles a single element",
         [&]()
@@ -145,12 +152,14 @@ bool consumer_tests_primitives()
             w(42);
 
             record_assertion(verdict,
-                (v.size() == 1 && v.front() == 42),
-                "write_to appended the single element 42");
+                             ( (v.size() == 1) &&
+                               (v.front() == 42) ),
+                             "write_to appended the single element 42");
         });
 
     // discard is a no-op
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "discard accepts input and does nothing observable",
         [&]()
@@ -164,12 +173,13 @@ bool consumer_tests_primitives()
             d(3);
 
             record_assertion(verdict,
-                true,
-                "discard invoked three times without effect");
+                             true,
+                             "discard invoked three times without effect");
         });
 
     // count_into increments per input
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "count_into increments the counter once per input",
         [&]()
@@ -183,12 +193,13 @@ bool consumer_tests_primitives()
             c(0);
 
             record_assertion(verdict,
-                (n == 4),
-                "count_into reached 4 after four inputs");
+                             (n == 4),
+                             "count_into reached 4 after four inputs");
         });
 
     // count_into does not reset an existing counter
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "count_into accumulates onto the counter's existing value",
         [&]()
@@ -200,8 +211,8 @@ bool consumer_tests_primitives()
             c(2);
 
             record_assertion(verdict,
-                (n == 12),
-                "count_into advanced 10 -> 12 (no reset)");
+                             (n == 12),
+                             "count_into advanced 10 -> 12 (no reset)");
         });
 
     return verdict;

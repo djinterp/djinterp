@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_type.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  reduce_tests_type.cpp
 //   3.  reduce_ct over a std::tuple - the TYPE domain. The recursion walks the
@@ -30,21 +30,31 @@ tests_ct_tuple_type_c_entry
   - a sum over the element sizes, and a count of the elements
   - the seed participates as the leftmost accumulator
 */
-bool tests_ct_tuple_type_c_entry()
+bool
+tests_ct_tuple_type_c_entry()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using tup = std::tuple<char, int, double>;      // sizeof 1, 4, 8
 
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0, type_c<tup>) == 13,
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
+                            type_c<tup>) == 13,
                   "1 + 4 + 8");
-    static_assert(reduce_ct(count_all(), 0, type_c<tup>) == 3,
+    static_assert(reduce_ct(count_all(),
+                            0,
+                            type_c<tup>) == 3,
                   "three elements");
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 100, type_c<tup>) == 113,
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            100,
+                            type_c<tup>) == 113,
                   "the seed counts");
 
-    ok = ok && (reduce_ct(count_all(), 0, type_c<tup>) == 3);
+    ok = ( (ok) &&
+           (reduce_ct(count_all(),
+                      0,
+                      type_c<tup>) == 3) );
 #endif
 
     return ok;
@@ -57,22 +67,37 @@ tests_ct_tuple_value_entry
   Tests the following:
   - the same folds work through the value form
 */
-bool tests_ct_tuple_value_entry()
+bool
+tests_ct_tuple_value_entry()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using tup = std::tuple<char, int, double>;
 
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0, tup{}) == 13,
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
+                            tup{}) == 13,
                   "1 + 4 + 8");
-    static_assert(reduce_ct(count_all(), 0, tup{}) == 3, "three elements");
-    static_assert(reduce_ct(digits_type(), 0, tup{}) == 148, "left fold");
+    static_assert(reduce_ct(count_all(),
+                            0,
+                            tup{}) == 3,
+                  "three elements");
+    static_assert(reduce_ct(digits_type(),
+                            0,
+                            tup{}) == 148,
+                  "left fold");
 
     // a populated tuple value folds identically - only its TYPE is consulted.
     const tup populated{ 'a', 7, 2.5 };
-    ok = ok && (reduce_ct(count_all(), 0, populated) == 3);
-    ok = ok && (reduce_ct(DSumWith<DTypeLeaf>(), 0, populated) == 13);
+    ok = ( (ok) &&
+           (reduce_ct(count_all(),
+                      0,
+                      populated) == 3) );
+    ok = ( (ok) &&
+           (reduce_ct(DSumWith<DTypeLeaf>(),
+                      0,
+                      populated) == 13) );
 #endif
 
     return ok;
@@ -85,27 +110,53 @@ tests_ct_tuple_both_entries_agree
   - the two give the same value and the same result TYPE, for several reducers
   - they agree on the empty tuple too
 */
-bool tests_ct_tuple_both_entries_agree()
+bool
+tests_ct_tuple_both_entries_agree()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using tup = std::tuple<char, int, double>;
 
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0, type_c<tup>) ==
-                  reduce_ct(DSumWith<DTypeLeaf>(), 0, tup{}), "sum");
-    static_assert(reduce_ct(digits_type(), 0, type_c<tup>) ==
-                  reduce_ct(digits_type(), 0, tup{}), "left fold");
-    static_assert(reduce_ct(count_all(), 0, type_c<std::tuple<> >) ==
-                  reduce_ct(count_all(), 0, std::tuple<>{}), "empty");
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
+                            type_c<tup>) ==
+                  reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
+                            tup{}),
+                  "sum");
+    static_assert(reduce_ct(digits_type(),
+                            0,
+                            type_c<tup>) ==
+                  reduce_ct(digits_type(),
+                            0,
+                            tup{}),
+                  "left fold");
+    static_assert(reduce_ct(count_all(),
+                            0,
+                            type_c<std::tuple<> >) ==
+                  reduce_ct(count_all(),
+                            0,
+                            std::tuple<>{}),
+                  "empty");
 
     static_assert(std::is_same<
-        decltype(reduce_ct(DSizesIntoList(), DValueList<>{}, type_c<tup>)),
-        decltype(reduce_ct(DSizesIntoList(), DValueList<>{}, tup{}))
-        >::value, "the same result type");
+        decltype(reduce_ct(DSizesIntoList(),
+                           DValueList<>{},
+                           type_c<tup>)),
+        decltype(reduce_ct(DSizesIntoList(),
+                           DValueList<>{},
+                           tup{}))
+        >::value,
+                  "the same result type");
 
-    ok = ok && (reduce_ct(count_all(), 0, type_c<tup>) ==
-                reduce_ct(count_all(), 0, tup{}));
+    ok = ( (ok) &&
+           (reduce_ct(count_all(),
+                      0,
+                      type_c<tup>) ==
+            reduce_ct(count_all(),
+                      0,
+                      tup{})) );
 #endif
 
     return ok;
@@ -119,30 +170,43 @@ tests_ct_tuple_empty_returns_the_seed
   - the seed comes back, by value and by type, through both entries
   - the reducer is not called
 */
-bool tests_ct_tuple_empty_returns_the_seed()
+bool
+tests_ct_tuple_empty_returns_the_seed()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 42,
-                            type_c<std::tuple<> >) == 42, "the seed");
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 42, std::tuple<>{}) == 42,
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            42,
+                            type_c<std::tuple<> >) == 42,
+                  "the seed");
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            42,
+                            std::tuple<>{}) == 42,
                   "through the value form too");
     static_assert(std::is_same<
-        decltype(reduce_ct(DSumWith<DTypeLeaf>(), 42, type_c<std::tuple<> >)),
-        int>::value, "and its type");
+        decltype(reduce_ct(DSumWith<DTypeLeaf>(),
+                           42,
+                           type_c<std::tuple<> >)),
+        int>::value,
+                  "and its type");
 
     // a list-shaped accumulator comes back untouched.
     static_assert(std::is_same<
-        decltype(reduce_ct(DSizesIntoList(), DValueList<>{},
+        decltype(reduce_ct(DSizesIntoList(),
+                           DValueList<>{},
                            type_c<std::tuple<> >)),
-        DValueList<> >::value, "list seed");
+        DValueList<> >::value,
+                  "list seed");
 
     // and the reducer is never called.
     int          calls = 0;
     DCountingAny counter{ &calls };
-    reduce_ct(counter, 0, type_c<std::tuple<> >);
-    ok = ok && (calls == 0);
+    reduce_ct(counter,
+              0,
+              type_c<std::tuple<> >);
+    ok = ( (ok) &&
+           (calls == 0) );
 #endif
 
     return ok;
@@ -157,24 +221,34 @@ tests_ct_tuple_is_a_left_fold
   - the digits reducer yields 148, and not the reverse
   - reordering the tuple's elements reorders the fold
 */
-bool tests_ct_tuple_is_a_left_fold()
+bool
+tests_ct_tuple_is_a_left_fold()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using tup = std::tuple<char, int, double>;      // 1, 4, 8
 
-    static_assert(reduce_ct(digits_type(), 0, type_c<tup>) == 148,
+    static_assert(reduce_ct(digits_type(),
+                            0,
+                            type_c<tup>) == 148,
                   "((0*10 + 1)*10 + 4)*10 + 8");
-    static_assert(reduce_ct(digits_type(), 0, type_c<tup>) != 841,
+    static_assert(reduce_ct(digits_type(),
+                            0,
+                            type_c<tup>) != 841,
                   "not a right fold");
 
     // reversing the tuple reverses the fold.
     using rev = std::tuple<double, int, char>;      // 8, 4, 1
-    static_assert(reduce_ct(digits_type(), 0, type_c<rev>) == 841,
+    static_assert(reduce_ct(digits_type(),
+                            0,
+                            type_c<rev>) == 841,
                   "the other order");
 
-    ok = ok && (reduce_ct(digits_type(), 0, type_c<tup>) == 148);
+    ok = ( (ok) &&
+           (reduce_ct(digits_type(),
+                      0,
+                      type_c<tup>) == 148) );
 #endif
 
     return ok;
@@ -192,7 +266,8 @@ tests_ct_tuple_walks_types_not_values
   - that same tuple is genuinely not default-constructible
   - the VALUE entry is not callable for it, while it is for an ordinary tuple
 */
-bool tests_ct_tuple_walks_types_not_values()
+bool
+tests_ct_tuple_walks_types_not_values()
 {
     bool ok = true;
 
@@ -206,9 +281,13 @@ bool tests_ct_tuple_walks_types_not_values()
                   "so neither can the tuple");
 
     // ...and the type_c entry folds it anyway.
-    static_assert(reduce_ct(count_all(), 0, type_c<hard>) == 2,
+    static_assert(reduce_ct(count_all(),
+                            0,
+                            type_c<hard>) == 2,
                   "two element TYPES walked");
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0, type_c<hard>) ==
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
+                            type_c<hard>) ==
                   static_cast<int>(sizeof(no_default) + sizeof(int)),
                   "and their sizes summed");
 
@@ -220,7 +299,10 @@ bool tests_ct_tuple_walks_types_not_values()
                                   std::tuple<int, char> >::value,
                   "which an ordinary tuple has");
 
-    ok = ok && (reduce_ct(count_all(), 0, type_c<hard>) == 2);
+    ok = ( (ok) &&
+           (reduce_ct(count_all(),
+                      0,
+                      type_c<hard>) == 2) );
 #endif
 
     return ok;
@@ -234,7 +316,8 @@ tests_ct_tuple_feeds_each_type_as_a_carrier
   - the reducer receives a type_t<T> for each element
   - the carried type is recoverable, and is the tuple's element type
 */
-bool tests_ct_tuple_feeds_each_type_as_a_carrier()
+bool
+tests_ct_tuple_feeds_each_type_as_a_carrier()
 {
     bool ok = true;
 
@@ -245,20 +328,24 @@ bool tests_ct_tuple_feeds_each_type_as_a_carrier()
         "the leaf reads the carrier");
 
     // the carrier round-trips the type.
-    static_assert(std::is_same<type_t<int>::type, int>::value, "carried type");
+    static_assert(std::is_same<type_t<int>::type, int>::value,
+                  "carried type");
     static_assert(std::is_same<decltype(type_c<std::tuple<int> >),
                                const type_t<std::tuple<int> > >::value,
                   "type_c is a type_t carrier");
 
     // and the fold sees each element type in turn.
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0,
-                            type_c<std::tuple<char> >) == 1, "char");
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
+                            type_c<std::tuple<char> >) == 1,
+                  "char");
     static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
                             0,
                             type_c<std::tuple<char, char> >) == 2,
                   "char, char");
 
-    ok = ok && (DTypeLeaf()(type_c<char>) == 1);
+    ok = ( (ok) &&
+           (DTypeLeaf()(type_c<char>) == 1) );
 #endif
 
     return ok;
@@ -272,23 +359,29 @@ tests_ct_tuple_duplicate_types
   - a tuple of three identical types has three elements folded
   - mixed duplicates are all counted
 */
-bool tests_ct_tuple_duplicate_types()
+bool
+tests_ct_tuple_duplicate_types()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(reduce_ct(count_all(), 0,
+    static_assert(reduce_ct(count_all(),
+                            0,
                             type_c<std::tuple<int, int, int> >) == 3,
                   "three positions, one type");
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0,
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
                             type_c<std::tuple<char, char, char> >) == 3,
                   "each contributes its size");
-    static_assert(reduce_ct(count_all(), 0,
+    static_assert(reduce_ct(count_all(),
+                            0,
                             type_c<std::tuple<int, char, int, char> >) == 4,
                   "mixed duplicates");
 
-    ok = ok && (reduce_ct(count_all(), 0,
-                          type_c<std::tuple<int, int, int> >) == 3);
+    ok = ( (ok) &&
+           (reduce_ct(count_all(),
+                      0,
+                      type_c<std::tuple<int, int, int> >) == 3) );
 #endif
 
     return ok;
@@ -304,7 +397,8 @@ tests_ct_tuple_accumulator_may_evolve
     type at each step, ending as the list of sizes
   - the empty tuple still yields the seed's type
 */
-bool tests_ct_tuple_accumulator_may_evolve()
+bool
+tests_ct_tuple_accumulator_may_evolve()
 {
     bool ok = true;
 
@@ -312,24 +406,32 @@ bool tests_ct_tuple_accumulator_may_evolve()
     using tup = std::tuple<char, int, double>;      // 1, 4, 8
 
     static_assert(std::is_same<
-        decltype(reduce_ct(DSizesIntoList(), DValueList<>{}, type_c<tup>)),
+        decltype(reduce_ct(DSizesIntoList(),
+                           DValueList<>{},
+                           type_c<tup>)),
         DValueList<sizeof(char), sizeof(int), sizeof(double)> >::value,
-        "the accumulator TYPE grew, element by element");
+                  "the accumulator TYPE grew, element by element");
 
     // the same through the value entry.
     static_assert(std::is_same<
-        decltype(reduce_ct(DSizesIntoList(), DValueList<>{}, tup{})),
+        decltype(reduce_ct(DSizesIntoList(),
+                           DValueList<>{},
+                           tup{})),
         DValueList<sizeof(char), sizeof(int), sizeof(double)> >::value,
-        "and through the value form");
+                  "and through the value form");
 
     // an empty tuple leaves the seed's type alone.
     static_assert(std::is_same<
-        decltype(reduce_ct(DSizesIntoList(), DValueList<>{},
+        decltype(reduce_ct(DSizesIntoList(),
+                           DValueList<>{},
                            type_c<std::tuple<> >)),
-        DValueList<> >::value, "empty");
+        DValueList<> >::value,
+                  "empty");
 
-    ok = ok && (decltype(reduce_ct(DSizesIntoList(), DValueList<>{},
-                                   type_c<tup>))::size() == 3u);
+    ok = ( (ok) &&
+           (decltype(reduce_ct(DSizesIntoList(),
+                               DValueList<>{},
+                               type_c<tup>))::size() == 3u) );
 #endif
 
     return ok;
@@ -341,22 +443,34 @@ tests_ct_tuple_single_element
   Tests the following:
   - the reducer is applied once, through both entries
 */
-bool tests_ct_tuple_single_element()
+bool
+tests_ct_tuple_single_element()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(reduce_ct(count_all(), 0, type_c<std::tuple<int> >) == 1,
+    static_assert(reduce_ct(count_all(),
+                            0,
+                            type_c<std::tuple<int> >) == 1,
                   "one element");
-    static_assert(reduce_ct(count_all(), 0, std::tuple<int>{}) == 1,
+    static_assert(reduce_ct(count_all(),
+                            0,
+                            std::tuple<int>{}) == 1,
                   "through the value form");
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0,
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
                             type_c<std::tuple<double> >) ==
-                  static_cast<int>(sizeof(double)), "its size");
-    static_assert(reduce_ct(digits_type(), 0, type_c<std::tuple<char> >) == 1,
+                  static_cast<int>(sizeof(double)),
+                  "its size");
+    static_assert(reduce_ct(digits_type(),
+                            0,
+                            type_c<std::tuple<char> >) == 1,
                   "one step of the left fold");
 
-    ok = ok && (reduce_ct(count_all(), 0, type_c<std::tuple<int> >) == 1);
+    ok = ( (ok) &&
+           (reduce_ct(count_all(),
+                      0,
+                      type_c<std::tuple<int> >) == 1) );
 #endif
 
     return ok;
@@ -370,28 +484,31 @@ tests_ct_tuple_heterogeneous_sizes
   - the sizes of several unrelated element types are summed correctly
   - a nested tuple is a single element, not flattened
 */
-bool tests_ct_tuple_heterogeneous_sizes()
+bool
+tests_ct_tuple_heterogeneous_sizes()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // unrelated types.
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(), 0,
+    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
+                            0,
                             type_c<std::tuple<char, short, int> >) ==
                   static_cast<int>(sizeof(char) + sizeof(short) + sizeof(int)),
                   "three unrelated types");
 
     // a nested tuple counts as ONE element - the recursion does not flatten.
-    static_assert(reduce_ct(
-                      count_all(),
-                      0,
-                      type_c<std::tuple<int, std::tuple<int, int> > >) == 2,
-                  "two elements, one of them a tuple");
+    static_assert(
+        reduce_ct(count_all(),
+                  0,
+                  type_c<std::tuple<int, std::tuple<int, int> > >) == 2,
+        "two elements, one of them a tuple");
 
     ok =
-        ok && (reduce_ct(count_all(),
-                         0,
-                         type_c<std::tuple<int, std::tuple<int, int> > >) == 2);
+        ( (ok) &&
+          (reduce_ct(count_all(),
+                     0,
+                     type_c<std::tuple<int, std::tuple<int, int> > >) == 2) );
 #endif
 
     return ok;
@@ -406,7 +523,8 @@ tests_ct_tuple_visits_each_element_once
   - the reducer is called once per element, for several tuple lengths
   - an empty tuple calls it not at all
 */
-bool tests_ct_tuple_visits_each_element_once()
+bool
+tests_ct_tuple_visits_each_element_once()
 {
     bool ok = true;
 
@@ -414,21 +532,33 @@ bool tests_ct_tuple_visits_each_element_once()
     int          calls = 0;
     DCountingAny counter{ &calls };
 
-    reduce_ct(counter, 0, type_c<std::tuple<char, int, double> >);
-    ok = ok && (calls == 3);
+    reduce_ct(counter,
+              0,
+              type_c<std::tuple<char, int, double> >);
+    ok = ( (ok) &&
+           (calls == 3) );
 
     calls = 0;
-    reduce_ct(counter, 0, type_c<std::tuple<int, int, int, int, int> >);
-    ok = ok && (calls == 5);
+    reduce_ct(counter,
+              0,
+              type_c<std::tuple<int, int, int, int, int> >);
+    ok = ( (ok) &&
+           (calls == 5) );
 
     calls = 0;
-    reduce_ct(counter, 0, type_c<std::tuple<> >);
-    ok = ok && (calls == 0);
+    reduce_ct(counter,
+              0,
+              type_c<std::tuple<> >);
+    ok = ( (ok) &&
+           (calls == 0) );
 
     // the value entry visits the same elements.
     calls = 0;
-    reduce_ct(counter, 0, std::tuple<char, int>{});
-    ok = ok && (calls == 2);
+    reduce_ct(counter,
+              0,
+              std::tuple<char, int>{});
+    ok = ( (ok) &&
+           (calls == 2) );
 #endif
 
     return ok;

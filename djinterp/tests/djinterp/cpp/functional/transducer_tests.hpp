@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 //   The module compiles only on C++14+ (generic lambdas + deduced returns).
 // Mirror that gate here so the suite degrades to trivially-passing stubs
 // under C++11 rather than failing to compile against an absent module.
-#if ( D_ENV_CPP_FEATURE_LANG_GENERIC_LAMBDAS  &&                              \
+#if ( D_ENV_CPP_FEATURE_LANG_GENERIC_LAMBDAS &&                               \
       D_ENV_CPP_FEATURE_LANG_DECLTYPE_AUTO )
     #define DJINTERP_TEST_TRANSDUCER_ENABLED 1
 #else
@@ -157,7 +157,8 @@ struct under
 {
     int m_bound;
 
-    explicit under(
+    explicit
+    under(
         int _b
     )
         : m_bound(_b)
@@ -178,7 +179,8 @@ struct counter
 {
     int* m_hits;
 
-    explicit counter(
+    explicit
+    counter(
         int* _hits
     )
         : m_hits(_hits)
@@ -189,6 +191,8 @@ struct counter
     ) const
     {
         ++(*m_hits);
+
+        return;
     }
 };
 
@@ -204,6 +208,7 @@ struct expand
         std::vector<int> out;
         out.push_back(_n);
         out.push_back(_n);
+
         return out;
     }
 };
@@ -227,6 +232,8 @@ struct DIntSumAcc
     )
     {
         m_total += _v;
+
+        return;
     }
 
     int finalize() const
@@ -252,11 +259,12 @@ struct DRangeProducer
     int m_count;
     int m_pos;
 
-    explicit DRangeProducer(
+    explicit
+    DRangeProducer(
         int _count
     )
-        : m_count(_count)
-        , m_pos(0)
+        : m_count(_count),
+          m_pos(0)
     {}
 
     step_type operator()()
@@ -290,6 +298,8 @@ struct DIntReducer
     ) const
     {
         _state.accumulator() += _value;
+
+        return;
     }
 };
 
@@ -307,60 +317,132 @@ struct DNotAReducer
 
 // 1.  reduced + DReducingState
 //////////////////////////////////////////
-bool test_state_reducing_basic();
-bool test_state_mark_done();
-bool test_state_reduced_wrapper();
-bool test_state_reduced_move();
+bool
+test_state_reducing_basic();
+
+bool
+test_state_mark_done();
+
+bool
+test_state_reduced_wrapper();
+
+bool
+test_state_reduced_move();
 
 // 2.  core transducers (map / filter / filter_not / take / drop)
 //////////////////////////////////////////
-bool test_core_map();
-bool test_core_filter();
-bool test_core_filter_not();
-bool test_core_take();
-bool test_core_take_zero();
-bool test_core_take_more_than_size();
-bool test_core_drop();
-bool test_core_drop_all();
+bool
+test_core_map();
+
+bool
+test_core_filter();
+
+bool
+test_core_filter_not();
+
+bool
+test_core_take();
+
+bool
+test_core_take_zero();
+
+bool
+test_core_take_more_than_size();
+
+bool
+test_core_drop();
+
+bool
+test_core_drop_all();
 
 // 2.  core transducers (take_while / drop_while / distinct / tap / flat_map)
 //////////////////////////////////////////
-bool test_core2_take_while();
-bool test_core2_take_while_none();
-bool test_core2_drop_while();
-bool test_core2_drop_while_all();
-bool test_core2_distinct();
-bool test_core2_tap();
-bool test_core2_flat_map();
-bool test_core2_flat_map_short_circuit();
+bool
+test_core2_take_while();
+
+bool
+test_core2_take_while_none();
+
+bool
+test_core2_drop_while();
+
+bool
+test_core2_drop_while_all();
+
+bool
+test_core2_distinct();
+
+bool
+test_core2_tap();
+
+bool
+test_core2_flat_map();
+
+bool
+test_core2_flat_map_short_circuit();
 
 // 3.  composition
 //////////////////////////////////////////
-bool test_composition_compose2();
-bool test_composition_compose_variadic();
-bool test_composition_pipe_operator();
-bool test_composition_pipe_lvalue();
-bool test_composition_order();
-bool test_composition_into_reducer();
+bool
+test_composition_compose2();
+
+bool
+test_composition_compose_variadic();
+
+bool
+test_composition_pipe_operator();
+
+bool
+test_composition_pipe_lvalue();
+
+bool
+test_composition_order();
+
+bool
+test_composition_into_reducer();
 
 // 4.  drivers
 //////////////////////////////////////////
-bool test_drivers_transduce();
-bool test_drivers_into_vector();
-bool test_drivers_into_vector_empty();
-bool test_drivers_into_accumulator();
-bool test_drivers_producer_to_consumer();
-bool test_drivers_short_circuit_stops_source();
+bool
+test_drivers_transduce();
+
+bool
+test_drivers_into_vector();
+
+bool
+test_drivers_into_vector_empty();
+
+bool
+test_drivers_into_accumulator();
+
+bool
+test_drivers_producer_to_consumer();
+
+bool
+test_drivers_short_circuit_stops_source();
 
 // 5.  traits & concepts
 //////////////////////////////////////////
-bool test_traits_is_reducing_state();
-bool test_traits_is_reducer();
-bool test_traits_is_transducer();
-bool test_traits_transduces_reducer();
-bool test_traits_result_type();
-bool test_traits_value_aliases();
-bool test_traits_concepts();
+bool
+test_traits_is_reducing_state();
+
+bool
+test_traits_is_reducer();
+
+bool
+test_traits_is_transducer();
+
+bool
+test_traits_transduces_reducer();
+
+bool
+test_traits_result_type();
+
+bool
+test_traits_value_aliases();
+
+bool
+test_traits_concepts();
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
 
@@ -368,28 +450,41 @@ bool test_traits_concepts();
 ///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
 
-bool run_state_tests();
-bool run_core_tests();
-bool run_core2_tests();
-bool run_composition_tests();
-bool run_drivers_tests();
-bool run_traits_tests();
+bool
+run_state_tests();
 
-bool test_parity_c_kernel();
+bool
+run_core_tests();
+
+bool
+run_core2_tests();
+
+bool
+run_composition_tests();
+
+bool
+run_drivers_tests();
+
+bool
+run_traits_tests();
+
+bool
+test_parity_c_kernel();
 
 // run_all_transducer_tests
 //   function: drives every section runner. Returns true only when all
 // sections pass. Under C++11 each runner is a trivially-passing stub (the
 // module is absent), so this still returns true.
 inline
-bool run_all_transducer_tests()
+bool
+run_all_transducer_tests()
 {
-    return ( run_state_tests()        &&
-             run_core_tests()         &&
-             run_core2_tests()        &&
-             run_composition_tests()  &&
-             run_drivers_tests()      &&
-             run_traits_tests() );
+    return ( (run_state_tests())        &&
+             (run_core_tests())         &&
+             (run_core2_tests())        &&
+             (run_composition_tests())  &&
+             (run_drivers_tests())      &&
+             (run_traits_tests()) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -411,7 +506,8 @@ bool run_all_transducer_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::DModuleSpec transducer_spec()
+dt::DModuleSpec
+transducer_spec()
 {
     return dt::DModuleSpec{
         "transducer.hpp",

@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -140,13 +140,26 @@ struct has_traits_value_type<
 // 3.  SECTION BLOCK-PROVIDERS  (the runner's surface)
 //==============================================================================
 
-::djinterp::test::DBlockSpec foldable_protocol_block();
-::djinterp::test::DBlockSpec foldable_fold_left_block();
-::djinterp::test::DBlockSpec foldable_fold_right_block();
-::djinterp::test::DBlockSpec foldable_fold_map_block();
-::djinterp::test::DBlockSpec foldable_collect_block();
-::djinterp::test::DBlockSpec foldable_predicate_block();
-::djinterp::test::DBlockSpec foldable_parity_block();
+::djinterp::test::DBlockSpec
+foldable_protocol_block();
+
+::djinterp::test::DBlockSpec
+foldable_fold_left_block();
+
+::djinterp::test::DBlockSpec
+foldable_fold_right_block();
+
+::djinterp::test::DBlockSpec
+foldable_fold_map_block();
+
+::djinterp::test::DBlockSpec
+foldable_collect_block();
+
+::djinterp::test::DBlockSpec
+foldable_predicate_block();
+
+::djinterp::test::DBlockSpec
+foldable_parity_block();
 
 NS_END  // testing
 NS_END  // djinterp
@@ -186,7 +199,8 @@ struct foldable_traits< ::djinterp::testing::seq<_Type>, void >
 
         for (; _it != _xs.m_data.end(); ++_it)
         {
-            _init = _function(std::move(_init), *_it);
+            _init = _function(std::move(_init),
+                              *_it);
         }
 
         return _init;

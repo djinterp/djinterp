@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_members.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_members.cpp
 //   Section 1 - has_match_result_type and has_find_method: the pattern
@@ -30,16 +30,21 @@ tests_has_match_result_type_positive
   - a nested match_result_type is found, whatever it names
   - a full pattern (find + the nested type) carries both faces
 */
-bool tests_has_match_result_type_positive()
+bool
+tests_has_match_result_type_positive()
 {
     bool ok = true;
 
-    ok = ok && (has_match_result_type<DMrtOnly>::value);
-    ok = ok && (has_match_result_type<DPatScan>::value);
+    ok = ( (ok) &&
+           (has_match_result_type<DMrtOnly>::value) );
+    ok = ( (ok) &&
+           (has_match_result_type<DPatScan>::value) );
 
     // the full pattern protocol: the scan face AND the extraction face.
-    ok = ok && (has_find_method<DPatScan, std::string, int>::value);
-    ok = ok && (has_match_result_type<DPatScan>::value);
+    ok = ( (ok) &&
+           (has_find_method<DPatScan, std::string, int>::value) );
+    ok = ( (ok) &&
+           (has_match_result_type<DPatScan>::value) );
 
     return ok;
 }
@@ -53,14 +58,19 @@ tests_has_match_result_type_negative
   - a DATA member named match_result_type does not satisfy it
   - a scalar is rejected (and does not hard-error)
 */
-bool tests_has_match_result_type_negative()
+bool
+tests_has_match_result_type_negative()
 {
     bool ok = true;
 
-    ok = ok && (!has_match_result_type<DPatNone>::value);
-    ok = ok && (!has_match_result_type<DMrtData>::value);
-    ok = ok && (!has_match_result_type<int>::value);
-    ok = ok && (!has_match_result_type<std::string>::value);
+    ok = ( (ok) &&
+           (!has_match_result_type<DPatNone>::value) );
+    ok = ( (ok) &&
+           (!has_match_result_type<DMrtData>::value) );
+    ok = ( (ok) &&
+           (!has_match_result_type<int>::value) );
+    ok = ( (ok) &&
+           (!has_match_result_type<std::string>::value) );
 
     return ok;
 }
@@ -71,16 +81,22 @@ tests_has_match_result_type_cvref
   Tests the following:
   - const / reference / rvalue forms all resolve to the underlying type
 */
-bool tests_has_match_result_type_cvref()
+bool
+tests_has_match_result_type_cvref()
 {
     bool ok = true;
 
-    ok = ok && (has_match_result_type<const DMrtOnly>::value);
-    ok = ok && (has_match_result_type<DMrtOnly&>::value);
-    ok = ok && (has_match_result_type<const DMrtOnly&>::value);
-    ok = ok && (has_match_result_type<DMrtOnly&&>::value);
+    ok = ( (ok) &&
+           (has_match_result_type<const DMrtOnly>::value) );
+    ok = ( (ok) &&
+           (has_match_result_type<DMrtOnly&>::value) );
+    ok = ( (ok) &&
+           (has_match_result_type<const DMrtOnly&>::value) );
+    ok = ( (ok) &&
+           (has_match_result_type<DMrtOnly&&>::value) );
 
-    ok = ok && (!has_match_result_type<const DPatNone&>::value);
+    ok = ( (ok) &&
+           (!has_match_result_type<const DPatNone&>::value) );
 
     return ok;
 }
@@ -94,15 +110,19 @@ tests_has_find_method_positive
   - the canonical pattern is detected
   - detection is per (Input, Result) pair, not a property of the type alone
 */
-bool tests_has_find_method_positive()
+bool
+tests_has_find_method_positive()
 {
     bool ok = true;
 
-    ok = ok && (has_find_method<DPatScan, std::string, int>::value);
+    ok = ( (ok) &&
+           (has_find_method<DPatScan, std::string, int>::value) );
 
     // the trait is indexed by the input and result types it is asked about.
-    ok = ok && (!has_find_method<DPatScan, int, int>::value);
-    ok = ok && (!has_find_method<DPatScan, std::string, std::string>::value);
+    ok = ( (ok) &&
+           (!has_find_method<DPatScan, int, int>::value) );
+    ok = ( (ok) &&
+           (!has_find_method<DPatScan, std::string, std::string>::value) );
 
     return ok;
 }
@@ -116,7 +136,8 @@ tests_has_find_method_scan_protocol
   - repeated calls walk every match in order
   - the terminating call returns false and the loop ends
 */
-bool tests_has_find_method_scan_protocol()
+bool
+tests_has_find_method_scan_protocol()
 {
     bool ok = true;
 
@@ -129,19 +150,29 @@ bool tests_has_find_method_scan_protocol()
     int         found[8];
     int         n     = 0;
 
-    while (n < 8 && pattern.find(input, pos, match))
+    while ( (n < 8) &&
+            (pattern.find(input,
+                          pos,
+                          match)) )
     {
         found[n] = match;
         ++n;
     }
 
-    ok = ok && (n == 3);
-    ok = ok && (found[0] == 1);
-    ok = ok && (found[1] == 3);
-    ok = ok && (found[2] == 4);
+    ok = ( (ok) &&
+           (n == 3) );
+    ok = ( (ok) &&
+           (found[0] == 1) );
+    ok = ( (ok) &&
+           (found[1] == 3) );
+    ok = ( (ok) &&
+           (found[2] == 4) );
 
     // and it is exhausted: another call yields nothing.
-    ok = ok && (!pattern.find(input, pos, match));
+    ok = ( (ok) &&
+           (!pattern.find(input,
+                          pos,
+                          match)) );
 
     return ok;
 }
@@ -154,15 +185,21 @@ tests_has_find_method_negative
   - a `find` that is a DATA member rather than a member function
   - a scalar
 */
-bool tests_has_find_method_negative()
+bool
+tests_has_find_method_negative()
 {
     bool ok = true;
 
-    ok = ok && (!has_find_method<DPatNone, std::string, int>::value);
-    ok = ok && (!has_find_method<DPatArity, std::string, int>::value);
-    ok = ok && (!has_find_method<DPatWrongIn, std::string, int>::value);
-    ok = ok && (!has_find_method<DPatData, std::string, int>::value);
-    ok = ok && (!has_find_method<int, std::string, int>::value);
+    ok = ( (ok) &&
+           (!has_find_method<DPatNone, std::string, int>::value) );
+    ok = ( (ok) &&
+           (!has_find_method<DPatArity, std::string, int>::value) );
+    ok = ( (ok) &&
+           (!has_find_method<DPatWrongIn, std::string, int>::value) );
+    ok = ( (ok) &&
+           (!has_find_method<DPatData, std::string, int>::value) );
+    ok = ( (ok) &&
+           (!has_find_method<int, std::string, int>::value) );
 
     return ok;
 }
@@ -178,20 +215,26 @@ tests_has_find_method_return_conversion
   - an EXPLICITLY bool-convertible result is accepted
   - void and a non-convertible class are rejected
 */
-bool tests_has_find_method_return_conversion()
+bool
+tests_has_find_method_return_conversion()
 {
     bool ok = true;
 
-    ok = ok && (has_find_method<DPatScan, std::string, int>::value);   // bool
-    ok = ok && (has_find_method<DPatInt, std::string, int>::value);    // int
+    ok = ( (ok) &&
+           (has_find_method<DPatScan, std::string, int>::value) );  // bool
+    ok = ( (ok) &&
+           (has_find_method<DPatInt, std::string, int>::value) );  // int
 
     // static_cast reaches an explicit operator bool.
-    ok = ok && (has_find_method<DPatExplicit, std::string, int>::value);
+    ok = ( (ok) &&
+           (has_find_method<DPatExplicit, std::string, int>::value) );
     static_assert(!std::is_convertible<DExplicitBool, bool>::value,
                   "explicit_bool is not IMPLICITLY convertible");
 
-    ok = ok && (!has_find_method<DPatVoid, std::string, int>::value);
-    ok = ok && (!has_find_method<DPatString, std::string, int>::value);
+    ok = ( (ok) &&
+           (!has_find_method<DPatVoid, std::string, int>::value) );
+    ok = ( (ok) &&
+           (!has_find_method<DPatString, std::string, int>::value) );
 
     return ok;
 }
@@ -206,22 +249,29 @@ tests_has_find_method_const_lvalue
   - the const counterpart is accepted (the contrast)
   - the rejected pattern really does have a working find, just a non-const one
 */
-bool tests_has_find_method_const_lvalue()
+bool
+tests_has_find_method_const_lvalue()
 {
     bool ok = true;
 
-    ok = ok && (!has_find_method<DPatNonconst, std::string, int>::value);
-    ok = ok && (has_find_method<DPatScan, std::string, int>::value);
+    ok = ( (ok) &&
+           (!has_find_method<DPatNonconst, std::string, int>::value) );
+    ok = ( (ok) &&
+           (has_find_method<DPatScan, std::string, int>::value) );
 
     // it is callable - only not on a const lvalue.
     DPatNonconst p;
     std::size_t  pos = 0;
     int          res = 0;
-    ok = ok && (p.find(std::string("x"), pos, res));
+    ok = ( (ok) &&
+           (p.find(std::string("x"),
+                   pos,
+                   res)) );
 
     // the same header's arity traits take the OPPOSITE view of constness: a
     // non-const operator() is accepted there.
-    ok = ok && (is_unary_callable<DMutStep, int>::value);
+    ok = ( (ok) &&
+           (is_unary_callable<DMutStep, int>::value) );
 
     return ok;
 }
@@ -234,12 +284,15 @@ tests_has_find_method_parameter_binding
   - a find taking size_t by value and the result by const ref still binds
   - the canonical by-reference shape binds
 */
-bool tests_has_find_method_parameter_binding()
+bool
+tests_has_find_method_parameter_binding()
 {
     bool ok = true;
 
-    ok = ok && (has_find_method<DPatByvalue, std::string, int>::value);
-    ok = ok && (has_find_method<DPatScan, std::string, int>::value);
+    ok = ( (ok) &&
+           (has_find_method<DPatByvalue, std::string, int>::value) );
+    ok = ( (ok) &&
+           (has_find_method<DPatScan, std::string, int>::value) );
 
     return ok;
 }
@@ -251,20 +304,27 @@ tests_has_find_method_cvref
   Tests the following:
   - reference and const forms of each of the three agree with the plain form
 */
-bool tests_has_find_method_cvref()
+bool
+tests_has_find_method_cvref()
 {
     bool ok = true;
 
-    ok = ok && (has_find_method<DPatScan&, std::string, int>::value);
-    ok = ok && (has_find_method<const DPatScan&, std::string, int>::value);
-    ok = ok && (has_find_method<DPatScan, const std::string&, int>::value);
-    ok = ok && (has_find_method<DPatScan, std::string, int&>::value);
-    ok = ok && (has_find_method<const DPatScan&, const std::string&,
-                                int&>::value);
+    ok = ( (ok) &&
+           (has_find_method<DPatScan&, std::string, int>::value) );
+    ok = ( (ok) &&
+           (has_find_method<const DPatScan&, std::string, int>::value) );
+    ok = ( (ok) &&
+           (has_find_method<DPatScan, const std::string&, int>::value) );
+    ok = ( (ok) &&
+           (has_find_method<DPatScan, std::string, int&>::value) );
+    ok = ( (ok) &&
+           (has_find_method<const DPatScan&, const std::string&,
+                        int&>::value) );
 
     // a negative stays negative through the same decay.
-    ok = ok && (!has_find_method<const DPatNone&, const std::string&,
-                                 int&>::value);
+    ok = ( (ok) &&
+           (!has_find_method<const DPatNone&, const std::string&,
+                         int&>::value) );
 
     return ok;
 }

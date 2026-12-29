@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/compose/compose_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -33,12 +33,11 @@ main()
     dt::DTestOptionSet opts = dt::default_test_options();
 
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
-    opts.set<dt::DTestOption::output_file>(
-        std::string("compose_tests.pdf"));
+    opts.set<dt::DTestOption::output_file>(std::string("compose_tests.pdf"));
 
     return dt::run_module(
-        tt::compose_spec(),
-        "compose.hpp unit tests",
-        "template function composition and partial application (C++)",
-        opts);
+               tt::compose_spec(),
+               "compose.hpp unit tests",
+               "template function composition and partial application (C++)",
+               opts);
 }

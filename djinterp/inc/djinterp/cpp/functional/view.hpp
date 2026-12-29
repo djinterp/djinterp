@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/functional/view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -133,6 +133,7 @@ struct DViewBase
 {};
 
 NS_INTERNAL
+
     // is_view_helper
     //   helper: detects if Type publicly inherits DViewBase<Type>.
     // SFINAE-based: the test() overload taking DViewBase<Type>* is
@@ -145,7 +146,7 @@ NS_INTERNAL
         template<typename U>
         static
         std::true_type m_test(
-            const DViewBase<U>*
+            const DViewBase<U>* _view
         );
 
         static
@@ -174,6 +175,7 @@ struct is_view
 #endif
 
 NS_INTERNAL
+
     // has_begin_end_helper
     //   helper: SFINAE-detects whether Type has std::begin/std::end.
     // Used to identify "container-like" types for implicit lifting to
@@ -185,7 +187,7 @@ NS_INTERNAL
         template<typename U>
         static
         auto m_test(
-            int
+            int _n
         ) -> decltype(
             std::begin(std::declval<U&>()),
             std::end(std::declval<U&>()),
@@ -338,6 +340,7 @@ private:
 //==============================================================================
 
 NS_INTERNAL
+
     // DIotaIterator
     //   helper: forward iterator over a half-open numeric range, or
     // an infinite ascending sequence when no end sentinel is given.
@@ -394,7 +397,8 @@ NS_INTERNAL
         {
             ++m_value;
 
-            if (m_has_end && !(m_value < m_end))
+            if ( (m_has_end) &&
+                 (!(m_value < m_end)) )
             {
                 m_is_end = true;
             }
@@ -418,7 +422,8 @@ NS_INTERNAL
         ) const
         {
             return ( (m_is_end == _other.m_is_end) &&
-                     ( m_is_end || (m_value == _other.m_value) ) );
+                     ( (m_is_end) ||
+                       (m_value == _other.m_value) ) );
         }
 
         D_CONSTEXPR
@@ -457,9 +462,9 @@ public:
         Int _start,
         Int _end
     )
-        : m_start(_start)
-        , m_end(_end)
-        , m_has_end(true)
+        : m_start(_start),
+          m_end(_end),
+          m_has_end(true)
     {}
 
     // constructor (infinite)
@@ -467,9 +472,9 @@ public:
     DIotaView(
         Int _start
     )
-        : m_start(_start)
-        , m_end(Int())
-        , m_has_end(false)
+        : m_start(_start),
+          m_end(Int()),
+          m_has_end(false)
     {}
 
     D_NODISCARD
@@ -477,10 +482,13 @@ public:
     {
         if (m_has_end)
         {
-            return iterator(m_start, m_end, !(m_start < m_end));
+            return iterator(m_start,
+                            m_end,
+                            !(m_start < m_end));
         }
 
-        return iterator(m_start, false);
+        return iterator(m_start,
+                        false);
     }
 
     D_NODISCARD
@@ -488,10 +496,13 @@ public:
     {
         if (m_has_end)
         {
-            return iterator(m_end, m_end, true);
+            return iterator(m_end,
+                            m_end,
+                            true);
         }
 
-        return iterator(Int(), true);
+        return iterator(Int(),
+                        true);
     }
 
 private:
@@ -501,6 +512,7 @@ private:
 };
 
 NS_INTERNAL
+
     // DRepeatIterator
     //   helper: iterator that emits the same stored value forever (or
     // until a count is reached). For the unbounded variant the end
@@ -525,7 +537,7 @@ NS_INTERNAL
 
         D_CONSTEXPR
         DRepeatIterator(
-            Type           _value,
+            Type        _value,
             std::size_t _remaining,
             bool        _has_bound,
             bool        _is_end
@@ -633,16 +645,25 @@ public:
     {
         if (m_has_bound)
         {
-            return iterator(m_value, m_n, true, (m_n == 0));
+            return iterator(m_value,
+                            m_n,
+                            true,
+                            (m_n == 0));
         }
 
-        return iterator(m_value, 0, false, false);
+        return iterator(m_value,
+                        0,
+                        false,
+                        false);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(m_value, 0, m_has_bound, true);
+        return iterator(m_value,
+                        0,
+                        m_has_bound,
+                        true);
     }
 
 private:
@@ -652,6 +673,7 @@ private:
 };
 
 NS_INTERNAL
+
     // DGenerateIterator
     //   helper: iterator that invokes a nullary function on each
     // dereference (well, on each advance) and caches the result.
@@ -670,9 +692,9 @@ NS_INTERNAL
         // end-sentinel constructor
         D_CONSTEXPR
         DGenerateIterator()
-            : m_fn_ptr(nullptr)
-            , m_cached()
-            , m_is_end(true)
+            : m_fn_ptr(nullptr),
+              m_cached(),
+              m_is_end(true)
         {}
 
         // live constructor
@@ -680,9 +702,9 @@ NS_INTERNAL
         DGenerateIterator(
             F& _fn
         )
-            : m_fn_ptr(&_fn)
-            , m_cached(_fn())
-            , m_is_end(false)
+            : m_fn_ptr(&_fn),
+              m_cached(_fn()),
+              m_is_end(false)
         {}
 
         const value_type& operator*() const
@@ -862,7 +884,7 @@ public:
               m_is_end(true)
         {}
 
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         iterator(
             const Type* _ptr
         )
@@ -972,7 +994,7 @@ public:
 
         D_CONSTEXPR
         iterator(
-            inner_iterator   _iterator,
+            inner_iterator  _iterator,
             const Function* _fn
         )
             : m_it(_iterator),
@@ -1041,13 +1063,15 @@ public:
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(m_view.begin(), &m_function);
+        return iterator(m_view.begin(),
+                        &m_function);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(m_view.end(), &m_function);
+        return iterator(m_view.end(),
+                        &m_function);
     }
 
 private:
@@ -1079,8 +1103,8 @@ public:
             inner_iterator>::reference;
 
         iterator(
-            inner_iterator    _iterator,
-            inner_iterator    _end,
+            inner_iterator   _iterator,
+            inner_iterator   _end,
             const Predicate* _predicate
         )
             : m_it(_iterator),
@@ -1138,7 +1162,7 @@ public:
         void m_advance_to_match()
         {
             while ( (m_it != m_end) &&
-                    !(*m_predicate)(*m_it) )
+                    (!(*m_predicate)(*m_it)) )
             {
                 ++m_it;
             }
@@ -1169,13 +1193,17 @@ public:
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(m_view.begin(), m_view.end(), &m_predicate);
+        return iterator(m_view.begin(),
+                        m_view.end(),
+                        &m_predicate);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(m_view.end(), m_view.end(), &m_predicate);
+        return iterator(m_view.end(),
+                        m_view.end(),
+                        &m_predicate);
     }
 
 private:
@@ -1248,10 +1276,11 @@ public:
             const iterator& _other
         ) const
         {
-            return ( ( (m_remaining == 0) || (m_it == m_end) )
-                  ?  ( (_other.m_remaining == 0)  ||
-                          (_other.m_it == _other.m_end) )
-                  :   ( (m_it == _other.m_it)     &&
+            return ( ( (m_remaining == 0) ||
+                       (m_it == m_end) )
+                  ?  ( (_other.m_remaining == 0) ||
+                       (_other.m_it == _other.m_end) )
+                  :   ( (m_it == _other.m_it) &&
                         (m_remaining == _other.m_remaining) ) );
         }
 
@@ -1286,13 +1315,17 @@ public:
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(m_view.begin(), m_view.end(), m_n);
+        return iterator(m_view.begin(),
+                        m_view.end(),
+                        m_n);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(m_view.end(), m_view.end(), 0);
+        return iterator(m_view.end(),
+                        m_view.end(),
+                        0);
     }
 
 private:
@@ -1331,7 +1364,8 @@ public:
         iterator e  = m_view.end();
         std::size_t i = 0;
 
-        while ((i < m_n) && (it != e))
+        while ( (i < m_n) &&
+                (it != e) )
         {
             ++it;
             ++i;
@@ -1375,10 +1409,10 @@ public:
             inner_iterator>::reference;
 
         iterator(
-            inner_iterator    _iterator,
-            inner_iterator    _end,
+            inner_iterator   _iterator,
+            inner_iterator   _end,
             const Predicate* _predicate,
-            bool              _is_end
+            bool             _is_end
         )
             : m_it(_iterator),
               m_end(_end),
@@ -1418,7 +1452,8 @@ public:
         ) const
         {
             return ( (m_is_end == _other.m_is_end) &&
-                     ( m_is_end || (m_it == _other.m_it) ) );
+                     ( (m_is_end) ||
+                       (m_it == _other.m_it) ) );
         }
 
         D_CONSTEXPR
@@ -1479,21 +1514,19 @@ public:
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(
-            m_view.begin(),
-            m_view.end(),
-            &m_predicate,
-            false);
+        return iterator(m_view.begin(),
+                        m_view.end(),
+                        &m_predicate,
+                        false);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(
-            m_view.end(),
-            m_view.end(),
-            &m_predicate,
-            true);
+        return iterator(m_view.end(),
+                        m_view.end(),
+                        &m_predicate,
+                        true);
     }
 
 private:
@@ -1533,7 +1566,8 @@ public:
         iterator it = m_view.begin();
         iterator e  = m_view.end();
 
-        while ((it != e) && m_predicate(*it))
+        while ( (it != e) &&
+                (m_predicate(*it)) )
         {
             ++it;
         }
@@ -1580,14 +1614,15 @@ public:
             inner_iterator _iterator,
             std::size_t    _index
         )
-            : m_it(_iterator)
-            , m_index(_index)
+            : m_it(_iterator),
+              m_index(_index)
         {}
 
         D_NODISCARD
         value_type operator*() const
         {
-            return value_type(m_index, *m_it);
+            return value_type(m_index,
+                              *m_it);
         }
 
         iterator& operator++()
@@ -1644,13 +1679,15 @@ public:
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(m_view.begin(), 0);
+        return iterator(m_view.begin(),
+                        0);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(m_view.end(), 0);
+        return iterator(m_view.end(),
+                        0);
     }
 
 private:
@@ -1697,7 +1734,8 @@ public:
         D_NODISCARD
         value_type operator*() const
         {
-            return value_type(*m_it1, *m_it2);
+            return value_type(*m_it1,
+                              *m_it2);
         }
 
         iterator& operator++()
@@ -1726,7 +1764,8 @@ public:
             const iterator& _other
         ) const
         {
-            return ( ( (m_it1 == m_end1) || (m_it2 == m_end2) ) &&
+            return ( ( (m_it1 == m_end1) ||
+                       (m_it2 == m_end2) ) &&
                      ( (_other.m_it1 == _other.m_end1) ||
                        (_other.m_it2 == _other.m_end2) ) );
         }
@@ -1764,17 +1803,19 @@ public:
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(
-            m_v1.begin(), m_v1.end(),
-            m_v2.begin(), m_v2.end());
+        return iterator(m_v1.begin(),
+                        m_v1.end(),
+                        m_v2.begin(),
+                        m_v2.end());
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(
-            m_v1.end(), m_v1.end(),
-            m_v2.end(), m_v2.end());
+        return iterator(m_v1.end(),
+                        m_v1.end(),
+                        m_v2.end(),
+                        m_v2.end());
     }
 
 private:
@@ -1867,16 +1908,19 @@ public:
         ) const
         {
             // both exhausted iff (in second and at end of second)
-            const bool a_done = m_in_second && (m_it2 == m_end2);
-            const bool b_done = _other.m_in_second
-                                && (_other.m_it2 == _other.m_end2);
+            const bool a_done = ( (m_in_second) &&
+                                  (m_it2 == m_end2) );
+            const bool b_done = ( (_other.m_in_second) &&
+                                  (_other.m_it2 == _other.m_end2) );
 
-            if (a_done && b_done)
+            if ( (a_done) &&
+                 (b_done) )
             {
                 return true;
             }
 
-            if (a_done || b_done)
+            if ( (a_done) ||
+                 (b_done) )
             {
                 return false;
             }
@@ -1921,19 +1965,21 @@ public:
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(
-            m_v1.begin(), m_v1.end(),
-            m_v2.begin(), m_v2.end(),
-            false);
+        return iterator(m_v1.begin(),
+                        m_v1.end(),
+                        m_v2.begin(),
+                        m_v2.end(),
+                        false);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(
-            m_v1.end(), m_v1.end(),
-            m_v2.end(), m_v2.end(),
-            true);
+        return iterator(m_v1.end(),
+                        m_v1.end(),
+                        m_v2.end(),
+                        m_v2.end(),
+                        true);
     }
 
 private:
@@ -1971,8 +2017,8 @@ public:
             bool           _is_end
         )
             : m_it(_iterator),
-             m_begin(_begin),
-             m_is_end(_is_end)
+              m_begin(_begin),
+              m_is_end(_is_end)
         {}
 
         D_NODISCARD
@@ -2043,14 +2089,17 @@ public:
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(m_view.end(), m_view.begin(),
+        return iterator(m_view.end(),
+                        m_view.begin(),
                         m_view.begin() == m_view.end());
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(m_view.begin(), m_view.begin(), true);
+        return iterator(m_view.begin(),
+                        m_view.begin(),
+                        true);
     }
 
 private:
@@ -2083,10 +2132,10 @@ public:
             inner_iterator _end,
             std::size_t    _chunk_size
         )
-            : m_it(_iterator)
-            , m_end(_end)
-            , m_chunk_size(_chunk_size < 1 ? 1 : _chunk_size)
-            , m_current()
+            : m_it(_iterator),
+              m_end(_end),
+              m_chunk_size(_chunk_size < 1 ? 1 : _chunk_size),
+              m_current()
         {
             m_load();
         }
@@ -2119,7 +2168,8 @@ public:
             const iterator& _other
         ) const
         {
-            return ( m_current.empty() && _other.m_current.empty() &&
+            return ( (m_current.empty())         &&
+                     (_other.m_current.empty())  &&
                      (m_it == _other.m_it) );
         }
 
@@ -2141,7 +2191,8 @@ public:
             m_current.clear();
 
             for (std::size_t i = 0;
-                 (i < m_chunk_size) && (m_it != m_end);
+                 ( (i < m_chunk_size) &&
+                   (m_it != m_end) );
                  ++i)
             {
                 m_current.push_back(*m_it);
@@ -2164,23 +2215,27 @@ public:
     template<typename VFwd>
     D_CONSTEXPR
     DChunkView(
-        VFwd&&     _view,
+        VFwd&&      _view,
         std::size_t _chunk_size
     )
-        : m_view(std::forward<VFwd>(_view))
-        , m_chunk_size(_chunk_size)
+        : m_view(std::forward<VFwd>(_view)),
+          m_chunk_size(_chunk_size)
     {}
 
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(m_view.begin(), m_view.end(), m_chunk_size);
+        return iterator(m_view.begin(),
+                        m_view.end(),
+                        m_chunk_size);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(m_view.end(), m_view.end(), m_chunk_size);
+        return iterator(m_view.end(),
+                        m_view.end(),
+                        m_chunk_size);
     }
 
 private:
@@ -2215,9 +2270,9 @@ public:
             inner_iterator _end,
             std::size_t    _stride
         )
-            : m_it(_iterator)
-            , m_end(_end)
-            , m_stride(_stride < 1 ? 1 : _stride)
+            : m_it(_iterator),
+              m_end(_end),
+              m_stride(_stride < 1 ? 1 : _stride)
         {}
 
         D_NODISCARD
@@ -2229,7 +2284,8 @@ public:
         iterator& operator++()
         {
             for (std::size_t i = 0;
-                 (i < m_stride) && (m_it != m_end);
+                 ( (i < m_stride) &&
+                   (m_it != m_end) );
                  ++i)
             {
                 ++m_it;
@@ -2277,23 +2333,27 @@ public:
     template<typename VFwd>
     D_CONSTEXPR
     DStrideView(
-        VFwd&&     _view,
+        VFwd&&      _view,
         std::size_t _stride
     )
-        : m_view(std::forward<VFwd>(_view))
-        , m_stride(_stride)
+        : m_view(std::forward<VFwd>(_view)),
+          m_stride(_stride)
     {}
 
     D_NODISCARD
     iterator begin() const
     {
-        return iterator(m_view.begin(), m_view.end(), m_stride);
+        return iterator(m_view.begin(),
+                        m_view.end(),
+                        m_stride);
     }
 
     D_NODISCARD
     iterator end() const
     {
-        return iterator(m_view.end(), m_view.end(), m_stride);
+        return iterator(m_view.end(),
+                        m_view.end(),
+                        m_stride);
     }
 
 private:
@@ -2307,6 +2367,7 @@ private:
 //==============================================================================
 
 NS_INTERNAL
+
     // Adapter factories return lightweight "adapter" objects that hold
     // the parameters of a future view but not the input view itself.
     // When piped with a view via operator|, the adapter constructs
@@ -2320,7 +2381,7 @@ NS_INTERNAL
     {
     public:
         template<typename FFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DTransformAdapter(
             FFwd&& _function
         )
@@ -2337,7 +2398,8 @@ NS_INTERNAL
         {
             return DTransformView<
                 typename std::decay<View>::type, Function>(
-                    std::forward<View>(_view), m_function);
+                       std::forward<View>(_view),
+                       m_function);
         }
 
     private:
@@ -2351,7 +2413,7 @@ NS_INTERNAL
     {
     public:
         template<typename PFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DFilterAdapter(
             PFwd&& _predicate
         )
@@ -2366,7 +2428,8 @@ NS_INTERNAL
         {
             return DFilterView<
                 typename std::decay<View>::type, Predicate>(
-                    std::forward<View>(_view), m_predicate);
+                       std::forward<View>(_view),
+                       m_predicate);
         }
 
     private:
@@ -2392,7 +2455,8 @@ NS_INTERNAL
         ) const
         {
             return DTakeView<typename std::decay<View>::type>(
-                std::forward<View>(_view), m_n);
+                       std::forward<View>(_view),
+                       m_n);
         }
 
     private:
@@ -2419,7 +2483,8 @@ NS_INTERNAL
         ) const
         {
             return DDropView<typename std::decay<View>::type>(
-                std::forward<View>(_view), m_n);
+                       std::forward<View>(_view),
+                       m_n);
         }
 
     private:
@@ -2433,7 +2498,7 @@ NS_INTERNAL
     {
     public:
         template<typename PFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DTakeWhileAdapter(
             PFwd&& _predicate
         )
@@ -2448,7 +2513,8 @@ NS_INTERNAL
         {
             return DTakeWhileView<
                 typename std::decay<View>::type, Predicate>(
-                    std::forward<View>(_view), m_predicate);
+                       std::forward<View>(_view),
+                       m_predicate);
         }
 
     private:
@@ -2461,7 +2527,7 @@ NS_INTERNAL
     {
     public:
         template<typename PFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DDropWhileAdapter(
             PFwd&& _predicate
         )
@@ -2476,7 +2542,8 @@ NS_INTERNAL
         {
             return DDropWhileView<
                 typename std::decay<View>::type, Predicate>(
-                    std::forward<View>(_view), m_predicate);
+                       std::forward<View>(_view),
+                       m_predicate);
         }
 
     private:
@@ -2493,7 +2560,7 @@ NS_INTERNAL
         ) const
         {
             return DEnumerateView<typename std::decay<View>::type>(
-                std::forward<View>(_view));
+                       std::forward<View>(_view));
         }
     };
 
@@ -2503,7 +2570,7 @@ NS_INTERNAL
     {
     public:
         template<typename OFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DZipAdapter(
             OFwd&& _other
         )
@@ -2518,7 +2585,8 @@ NS_INTERNAL
         {
             return DZipView<
                 typename std::decay<View>::type, Other>(
-                    std::forward<View>(_view), m_other);
+                       std::forward<View>(_view),
+                       m_other);
         }
 
     private:
@@ -2531,7 +2599,7 @@ NS_INTERNAL
     {
     public:
         template<typename OFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DConcatAdapter(
             OFwd&& _other
         )
@@ -2546,7 +2614,8 @@ NS_INTERNAL
         {
             return DConcatView<
                 typename std::decay<View>::type, Other>(
-                    std::forward<View>(_view), m_other);
+                       std::forward<View>(_view),
+                       m_other);
         }
 
     private:
@@ -2563,7 +2632,7 @@ NS_INTERNAL
         ) const
         {
             return DReverseView<typename std::decay<View>::type>(
-                std::forward<View>(_view));
+                       std::forward<View>(_view));
         }
     };
 
@@ -2586,7 +2655,8 @@ NS_INTERNAL
         ) const
         {
             return DChunkView<typename std::decay<View>::type>(
-                std::forward<View>(_view), m_n);
+                       std::forward<View>(_view),
+                       m_n);
         }
 
     private:
@@ -2613,7 +2683,8 @@ NS_INTERNAL
         ) const
         {
             return DStrideView<typename std::decay<View>::type>(
-                std::forward<View>(_view), m_n);
+                       std::forward<View>(_view),
+                       m_n);
         }
 
     private:
@@ -2631,10 +2702,9 @@ NS_INTERNAL
         template<typename U>
         static
         auto m_test(
-            int
+            int _n
         ) -> decltype(
-            std::declval<const U&>().apply(
-                std::declval<DSingleView<int>>()),
+            std::declval<const U&>().apply(std::declval<DSingleView<int>>()),
             std::true_type{});
 
         template<typename>
@@ -2657,6 +2727,7 @@ NS_END  // internal
 // so that `view | to_vector()` is not ambiguous between the adapter
 // and terminal operator| overloads. (fixed 2026-05-30)
 NS_INTERNAL
+
     template<typename Type>
     struct apply_result_is_view_helper
     {
@@ -2664,7 +2735,7 @@ NS_INTERNAL
         template<typename U>
         static
         auto m_test(
-            int
+            int _n
         )
         -> typename std::enable_if<
             is_view<
@@ -2682,6 +2753,7 @@ NS_INTERNAL
     public:
         using type = decltype(m_test<Type>(0));
     };
+
 NS_END  // internal
 
 template<typename Type>
@@ -2702,8 +2774,7 @@ transform(
 )
 {
     return internal::DTransformAdapter<
-        typename std::decay<Function>::type>(
-            std::forward<Function>(_function));
+        typename std::decay<Function>::type>(std::forward<Function>(_function));
 }
 
 // filter
@@ -2718,7 +2789,7 @@ filter(
 {
     return internal::DFilterAdapter<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // take
@@ -2756,7 +2827,7 @@ take_while(
 {
     return internal::DTakeWhileAdapter<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // drop_while
@@ -2770,7 +2841,7 @@ drop_while(
 {
     return internal::DDropWhileAdapter<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // enumerate
@@ -2794,8 +2865,7 @@ zip(
 )
 {
     return internal::DZipAdapter<
-        typename std::decay<Other>::type>(
-            std::forward<Other>(_other));
+        typename std::decay<Other>::type>(std::forward<Other>(_other));
 }
 
 // concat
@@ -2809,8 +2879,7 @@ concat(
 )
 {
     return internal::DConcatAdapter<
-        typename std::decay<Other>::type>(
-            std::forward<Other>(_other));
+        typename std::decay<Other>::type>(std::forward<Other>(_other));
 }
 
 // reverse
@@ -2857,7 +2926,8 @@ iota(
     Int _end
 )
 {
-    return DIotaView<Int>(_start, _end);
+    return DIotaView<Int>(_start,
+                          _end);
 }
 
 // iota (unbounded)
@@ -2883,7 +2953,7 @@ repeat(
 )
 {
     return DRepeatView<typename std::decay<Type>::type>(
-        std::forward<Type>(_value));
+               std::forward<Type>(_value));
 }
 
 // repeat_n
@@ -2897,7 +2967,8 @@ repeat_n(
 )
 {
     return DRepeatView<typename std::decay<Type>::type>(
-        std::forward<Type>(_value), _n);
+               std::forward<Type>(_value),
+               _n);
 }
 
 // generate
@@ -2911,8 +2982,7 @@ generate(
     F&& _fn
 )
 {
-    return DGenerateView<typename std::decay<F>::type>(
-        std::forward<F>(_fn));
+    return DGenerateView<typename std::decay<F>::type>(std::forward<F>(_fn));
 }
 
 // empty
@@ -2935,7 +3005,7 @@ single(
 )
 {
     return DSingleView<typename std::decay<Type>::type>(
-        std::forward<Type>(_value));
+               std::forward<Type>(_value));
 }
 
 
@@ -2951,7 +3021,8 @@ single(
 template<typename View,
          typename Adapter,
          typename std::enable_if<
-             is_view<View>::value && is_adapter<Adapter>::value,
+             ( is_view<View>::value &&
+               is_adapter<Adapter>::value ),
              int>::type = 0>
 D_CONSTEXPR
 auto
@@ -2980,10 +3051,10 @@ operator|(
     const Container& _container,
     Adapter&&        _adapter
 ) -> decltype(_adapter.apply(
-       DRefView<typename std::decay<Container>::type>(_container)))
+                  DRefView<typename std::decay<Container>::type>(_container)))
 {
     return _adapter.apply(
-        DRefView<typename std::decay<Container>::type>(_container));
+               DRefView<typename std::decay<Container>::type>(_container));
 }
 
 
@@ -2992,6 +3063,7 @@ operator|(
 //==============================================================================
 
 NS_INTERNAL
+
     // DToVectorTerminal
     //   helper: drains a view by iteration into a std::vector.
     struct DToVectorTerminal
@@ -3082,7 +3154,8 @@ NS_INTERNAL
 
             for (auto it = _view.begin(); it != _view.end(); ++it)
             {
-                acc = m_step(acc, *it);
+                acc = m_step(acc,
+                             *it);
             }
 
             return acc;
@@ -3100,7 +3173,7 @@ NS_INTERNAL
     {
     public:
         template<typename CFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DForEachTerminal(
             CFwd&& _consumer
         )
@@ -3131,7 +3204,7 @@ NS_INTERNAL
     {
     public:
         template<typename PFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DAnyOfTerminal(
             PFwd&& _predicate
         )
@@ -3163,7 +3236,7 @@ NS_INTERNAL
     {
     public:
         template<typename PFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DAllOfTerminal(
             PFwd&& _predicate
         )
@@ -3195,7 +3268,7 @@ NS_INTERNAL
     {
     public:
         template<typename PFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DNoneOfTerminal(
             PFwd&& _predicate
         )
@@ -3232,10 +3305,9 @@ NS_INTERNAL
         template<typename U>
         static
         auto m_test(
-            int
+            int _n
         ) -> decltype(
-            std::declval<const U&>().apply(
-                std::declval<DSingleView<int>>()),
+            std::declval<const U&>().apply(std::declval<DSingleView<int>>()),
             std::true_type{});
 
         template<typename>
@@ -3259,9 +3331,9 @@ NS_END  // internal
 template<typename Type>
 struct is_terminal
     : std::integral_constant<bool,
-          internal::is_terminal_helper<
-              typename std::decay<Type>::type>::type::value
-          && !is_adapter<Type>::value>
+          ( internal::is_terminal_helper<
+              typename std::decay<Type>::type>::type::value &&
+            !is_adapter<Type>::value )>
 {};
 
 // operator| (view | terminal)  and  (container | terminal)
@@ -3275,7 +3347,8 @@ struct is_terminal
 template<typename View,
          typename Terminal,
          typename std::enable_if<
-             is_view<View>::value && is_terminal<Terminal>::value,
+             ( is_view<View>::value &&
+               is_terminal<Terminal>::value ),
              int>::type = 0>
 D_CONSTEXPR
 auto
@@ -3300,10 +3373,10 @@ operator|(
     const Container& _container,
     Terminal&&       _terminal
 ) -> decltype(_terminal.apply(
-       DRefView<typename std::decay<Container>::type>(_container)))
+                  DRefView<typename std::decay<Container>::type>(_container)))
 {
     return _terminal.apply(
-        DRefView<typename std::decay<Container>::type>(_container));
+               DRefView<typename std::decay<Container>::type>(_container));
 }
 
 // to_vector
@@ -3357,9 +3430,8 @@ fold(
 {
     return internal::DFoldTerminal<
         typename std::decay<Init>::type,
-        typename std::decay<Step>::type>(
-            std::forward<Init>(_init),
-            std::forward<Step>(_step));
+        typename std::decay<Step>::type>(std::forward<Init>(_init),
+                                         std::forward<Step>(_step));
 }
 
 // for_each
@@ -3373,8 +3445,7 @@ for_each(
 )
 {
     return internal::DForEachTerminal<
-        typename std::decay<Consumer>::type>(
-            std::forward<Consumer>(_consumer));
+        typename std::decay<Consumer>::type>(std::forward<Consumer>(_consumer));
 }
 
 // any_of (terminal)
@@ -3389,7 +3460,7 @@ any_of(
 {
     return internal::DAnyOfTerminal<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // all_of (terminal)
@@ -3404,7 +3475,7 @@ all_of(
 {
     return internal::DAllOfTerminal<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // none_of (terminal)
@@ -3419,7 +3490,7 @@ none_of(
 {
     return internal::DNoneOfTerminal<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 
@@ -3434,6 +3505,7 @@ none_of(
 // view_value_type yields a `::type`.  The concepts close the section.
 
 NS_INTERNAL
+
     // DViewValueTypeHelper
     //   helper: primary has no members (soft failure for non-views); the
     // void_t-guarded specialization exposes View::value_type when present.
@@ -3478,7 +3550,8 @@ using view_value_type_t = typename view_value_type<View>::type;
 template<typename Type>
 struct is_pipeable_to_view
     : std::integral_constant<bool,
-          is_view<Type>::value || has_begin_end<Type>::value>
+          ( is_view<Type>::value ||
+            has_begin_end<Type>::value )>
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -3562,8 +3635,8 @@ struct functor_traits<
         return DTransformView<
             typename std::decay<ViewArg>::type,
             typename std::decay<Function>::type>(
-                std::forward<ViewArg>(_view),
-                std::forward<Function>(_function));
+                   std::forward<ViewArg>(_view),
+                   std::forward<Function>(_function));
     }
 };
 
@@ -3603,7 +3676,8 @@ struct foldable_traits<
     {
         for (auto _it = _view.begin(); _it != _view.end(); ++_it)
         {
-            _init = _function(std::move(_init), *_it);
+            _init = _function(std::move(_init),
+                              *_it);
         }
 
         return _init;

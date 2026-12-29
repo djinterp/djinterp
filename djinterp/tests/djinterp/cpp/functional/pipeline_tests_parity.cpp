@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -103,15 +103,17 @@ namespace
     //   helper: a C pipeline over the input, borrowed or copied.
     struct dj_functional_pipeline
     c_begin(
-        bool              _copy,
-        int*              _data,
-        std::size_t       _count
+        bool        _copy,
+        int*        _data,
+        std::size_t _count
     )
     {
         return _copy ? d_functional_pipeline_begin_copy(_data,
                                                         _count,
                                                         sizeof(int))
-                     : d_functional_pipeline_begin(_data, _count, sizeof(int));
+                     : d_functional_pipeline_begin(_data,
+                                                   _count,
+                                                   sizeof(int));
     }
 
     // c_end
@@ -133,11 +135,13 @@ namespace
             _ok = false;
         }
 
-        data = static_cast<int*>(d_functional_pipeline_end(_pipe, &count));
+        data = static_cast<int*>(d_functional_pipeline_end(_pipe,
+                                                           &count));
 
         if (data)
         {
-            out.assign(data, data + count);
+            out.assign(data,
+                       data + count);
             std::free(data);
         }
 
@@ -157,7 +161,8 @@ test_parity_c_kernel
   - fold of the odd elements' triples from zero
   - for_each visits the elements in order
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     typedef DFunctionPipeline<int> P;
 
@@ -167,12 +172,23 @@ bool test_parity_c_kernel()
     bool             verdict = true;
     bool             ok      = true;
 
-    auto odd   = [](int _v) { return (_v % 2) != 0; };
-    auto three = [](int _v) { return _v * 3; };
-    auto plus1 = [](int _v) { return _v + 1; };
+    auto odd   = [](int _v)
+    {
+        return (_v % 2) != 0;
+    };
+    auto three = [](int _v)
+    {
+        return _v * 3;
+    };
+    auto plus1 = [](int _v)
+    {
+        return _v + 1;
+    };
 
-    inputs[0].assign(a1, a1 + 9);
-    inputs[1].assign(a2, a2 + 1);
+    inputs[0].assign(a1,
+                     a1 + 9);
+    inputs[1].assign(a2,
+                     a2 + 1);
 
     for (std::size_t i = 0; i < 3; ++i)
     {
@@ -184,61 +200,92 @@ bool test_parity_c_kernel()
 
         for (bool copy : { false, true })
         {
-            D_PIPELINE_CHECK(
-                c_end(d_functional_pipeline_take(
-                          d_functional_pipeline_map(
-                              d_functional_pipeline_filter(c_begin(copy,
-                                                                   data,
-                                                                   n),
-                                                           &c_is_odd, NULL),
-                              &c_times_three, NULL),
-                          3), ok) ==
-                cpp.filter(odd).map(three).take(3).to_vector());
-            D_PIPELINE_CHECK(
-                c_end(d_functional_pipeline_map(
-                          d_functional_pipeline_filter(
-                              d_functional_pipeline_skip(c_begin(copy, data, n),
-                                                         2),
-                              &c_is_odd, NULL),
-                          &c_plus_one, NULL), ok) ==
-                cpp.skip(2).filter(odd).map(plus1).to_vector());
-            D_PIPELINE_CHECK(
-                c_end(d_functional_pipeline_take(c_begin(copy, data, n), 20),
-                      ok) ==
-                cpp.take(20).to_vector());
-            D_PIPELINE_CHECK(
-                c_end(d_functional_pipeline_skip(c_begin(copy, data, n), 20),
-                      ok) ==
-                cpp.skip(20).to_vector());
-            D_PIPELINE_CHECK(
-                c_end(d_functional_pipeline_skip(
-                          d_functional_pipeline_map(c_begin(copy, data, n),
-                                                    &c_times_three, NULL),
-                          3), ok) ==
-                cpp.map(three).skip(3).to_vector());
-            D_PIPELINE_CHECK(
-                c_end(d_functional_pipeline_fold(
-                          d_functional_pipeline_map(
-                              d_functional_pipeline_filter(c_begin(copy,
-                                                                   data,
-                                                                   n),
-                                                           &c_is_odd, NULL),
-                              &c_times_three, NULL),
-                          NULL, sizeof(int), &c_add, NULL), ok) ==
-                std::vector<int>(1, cpp.filter(odd).map(three).fold(
-                    0, [](int _a, int _b) { return _a + _b; })));
+            D_PIPELINE_CHECK(c_end(d_functional_pipeline_take(
+                                       d_functional_pipeline_map(
+                                           d_functional_pipeline_filter(
+                                               c_begin(copy,
+                                                       data,
+                                                       n),
+                                               &c_is_odd,
+                                               NULL),
+                                           &c_times_three,
+                                           NULL),
+                                       3),
+                                   ok) ==
+                             cpp.filter(odd).map(three).take(3).to_vector());
+            D_PIPELINE_CHECK(c_end(d_functional_pipeline_map(
+                                       d_functional_pipeline_filter(
+                                           d_functional_pipeline_skip(
+                                               c_begin(copy,
+                                                       data,
+                                                       n),
+                                               2),
+                                           &c_is_odd,
+                                           NULL),
+                                       &c_plus_one,
+                                       NULL),
+                                   ok) ==
+                             cpp.skip(2).filter(odd).map(plus1).to_vector());
+            D_PIPELINE_CHECK(c_end(d_functional_pipeline_take(c_begin(copy,
+                                                                      data,
+                                                                      n),
+                                                              20),
+                                   ok) ==
+                             cpp.take(20).to_vector());
+            D_PIPELINE_CHECK(c_end(d_functional_pipeline_skip(c_begin(copy,
+                                                                      data,
+                                                                      n),
+                                                              20),
+                                   ok) ==
+                             cpp.skip(20).to_vector());
+            D_PIPELINE_CHECK(c_end(d_functional_pipeline_skip(
+                                       d_functional_pipeline_map(c_begin(copy,
+                                                                         data,
+                                                                         n),
+                                                                 &c_times_three,
+                                                                 NULL),
+                                       3),
+                                   ok) ==
+                             cpp.map(three).skip(3).to_vector());
+            D_PIPELINE_CHECK(c_end(d_functional_pipeline_fold(
+                                       d_functional_pipeline_map(
+                                           d_functional_pipeline_filter(
+                                               c_begin(copy,
+                                                       data,
+                                                       n),
+                                               &c_is_odd,
+                                               NULL),
+                                           &c_times_three,
+                                           NULL),
+                                       NULL,
+                                       sizeof(int),
+                                       &c_add,
+                                       NULL),
+                                   ok) ==
+                             std::vector<int>(1,
+                                              cpp.filter(odd).map(three).fold(
+                                                  0,
+                                                  [](int _a, int _b)
+                                                  {
+                                                      return _a + _b;
+                                                  })));
 
             {
                 std::vector<int>              c_seen;
                 std::vector<int>              cpp_seen;
                 struct dj_functional_pipeline pipe;
 
-                pipe = d_functional_pipeline_for_each(c_begin(copy, data, n),
+                pipe = d_functional_pipeline_for_each(c_begin(copy,
+                                                              data,
+                                                              n),
                                                       &c_record,
                                                       &c_seen);
-                (void)c_end(pipe, ok);
-                (void)cpp.for_each(
-                              [&cpp_seen](int _v) { cpp_seen.push_back(_v); });
+                (void)c_end(pipe,
+                            ok);
+                (void)cpp.for_each([&cpp_seen](int _v)
+                                   {
+                                       cpp_seen.push_back(_v);
+                                   });
 
                 D_PIPELINE_CHECK(c_seen == cpp_seen);
             }

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_structural.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>       // std::string
@@ -27,7 +27,8 @@ tests_contravariant_value_type_of_instances
   - it agrees with reading contravariant_traits<F>::value_type directly
   - it works for every registration style in the zoo
 */
-bool tests_contravariant_value_type_of_instances()
+bool
+tests_contravariant_value_type_of_instances()
 {
     // the serializer
     D_CV_CHECK((std::is_same<
@@ -67,7 +68,8 @@ tests_contravariant_value_type_alias_agreement
   - the agreement holds for every instance in the zoo
   - it holds through a cv-ref spelling of the context as well
 */
-bool tests_contravariant_value_type_alias_agreement()
+bool
+tests_contravariant_value_type_alias_agreement()
 {
     D_CV_CHECK((std::is_same<contravariant_value_type_t< to_string_of<long> >,
                              contravariant_value_type<
@@ -84,8 +86,7 @@ bool tests_contravariant_value_type_alias_agreement()
                 >::value));
 
     // through a qualified context spelling
-    D_CV_CHECK(
-        (std::is_same<
+    D_CV_CHECK((std::is_same<
              contravariant_value_type_t< const to_string_of<long>& >,
              contravariant_value_type<to_string_of<long> >::type>::value));
 
@@ -105,7 +106,8 @@ tests_contravariant_value_type_decays_context
   - the decay applies equally to the hook-registered family
   - decaying the context does not decay the reported inner type
 */
-bool tests_contravariant_value_type_decays_context()
+bool
+tests_contravariant_value_type_decays_context()
 {
     using show_type = to_string_of<long>;
 
@@ -149,7 +151,8 @@ tests_contravariant_value_type_preserves_qualifiers
   - an unqualified instance is unaffected, so the difference is the
     declaration's and not the trait's
 */
-bool tests_contravariant_value_type_preserves_qualifiers()
+bool
+tests_contravariant_value_type_preserves_qualifiers()
 {
     using reported_type = contravariant_value_type<DRefConsumer>::type;
 
@@ -183,7 +186,8 @@ tests_contravariant_value_type_helper_soft_failure
   - the failure is a substitution failure (the probe compiles) rather than a
     hard error
 */
-bool tests_contravariant_value_type_helper_soft_failure()
+bool
+tests_contravariant_value_type_helper_soft_failure()
 {
     // resolves for the registered instances
     D_CV_CHECK(has_inner_value_type< to_string_of<long> >::value);
@@ -222,7 +226,8 @@ tests_contravariant_value_type_orthogonal_to_marker
   - a complete registration answers yes to both
   - an unregistered type answers no to both
 */
-bool tests_contravariant_value_type_orthogonal_to_marker()
+bool
+tests_contravariant_value_type_orthogonal_to_marker()
 {
     // marker present, value_type absent
     D_CV_CHECK(is_contravariant<DMarkerOnly>::value);
@@ -255,7 +260,8 @@ tests_contravariant_value_type_nested_and_distinct
     itself contravariant
   - the nesting can be read back one level at a time
 */
-bool tests_contravariant_value_type_nested_and_distinct()
+bool
+tests_contravariant_value_type_nested_and_distinct()
 {
     // distinct instantiations, distinct inner types
     D_CV_CHECK(!(std::is_same<contravariant_value_type_t< to_string_of<long> >,
@@ -293,7 +299,8 @@ tests_contravariant_value_type_of_hook_instance
   - the enable_if hook's own computation (element_type) is what is reported
   - a nested sink over a context reports that context
 */
-bool tests_contravariant_value_type_of_hook_instance()
+bool
+tests_contravariant_value_type_of_hook_instance()
 {
     // the family, at several element types
     D_CV_CHECK((std::is_same<contravariant_value_type_t< sink_of<int> >,

@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/functional/comonad.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,7 +121,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename comonad_traits<T>::is_specialized{},
@@ -244,7 +244,7 @@ extract(
         std::forward<Comonad>(_w)))
 {
     return comonad_traits<typename std::decay<Comonad>::type>::extract(
-        std::forward<Comonad>(_w));
+               std::forward<Comonad>(_w));
 }
 
 // extend
@@ -264,8 +264,8 @@ extend(
         _function))
 {
     return comonad_traits<typename std::decay<Comonad>::type>::extend(
-        std::forward<Comonad>(_w),
-        _function);
+               std::forward<Comonad>(_w),
+               _function);
 }
 
 // duplicate
@@ -281,9 +281,8 @@ duplicate(
     ::djinterp::extend(std::forward<Comonad>(_w),
                        internal::DComonadIdentityHelper()))
 {
-    return ::djinterp::extend(
-        std::forward<Comonad>(_w),
-        internal::DComonadIdentityHelper());
+    return ::djinterp::extend(std::forward<Comonad>(_w),
+                              internal::DComonadIdentityHelper());
 }
 
 
@@ -320,7 +319,8 @@ struct comonad_traits<std::pair<Env, Focus>, void>
         Function                     _function
     )
     {
-        return std::make_pair(_w.first, _function(_w));
+        return std::make_pair(_w.first,
+                              _function(_w));
     }
 };
 
@@ -354,7 +354,8 @@ struct comonad_traits<DKvPair<Key, Value>, void>
             std::declval<Function&>()(
                 std::declval<const DKvPair<Key, Value>&>()))>::type;
 
-        return DKvPair<Key, mapped_t>(_w.key, _function(_w));
+        return DKvPair<Key, mapped_t>(_w.key,
+                                      _function(_w));
     }
 };
 

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,7 +28,8 @@
 NS_DJINTERP
 NS_TESTING
 
-namespace {
+namespace
+{
 
     // ---- is_invocable -----------------------------------------------------
     // positive: each helper callable accepts its intended argument.
@@ -91,9 +92,12 @@ namespace {
     // ---- is_composed_transformer (structural) ----------------------------
     // the three factories all yield the same composed_transformer_helper
     // surface, so all three are detected; raw callables are not.
-    using compose_t   = decltype(compose(add_one(), doubler()));
-    using pipe_t      = decltype(pipe(add_one(), doubler()));
-    using transform_t = decltype(compose_transformer(add_one(), doubler()));
+    using compose_t   = decltype(compose(add_one(),
+                                         doubler()));
+    using pipe_t      = decltype(pipe(add_one(),
+                                      doubler()));
+    using transform_t = decltype(compose_transformer(add_one(),
+                                                     doubler()));
 
     D_TEST_STATIC(is_composed_transformer< compose_t >::value);
     D_TEST_STATIC(is_composed_transformer< pipe_t >::value);
@@ -168,7 +172,8 @@ compose_tests_traits
   appears as a row in the report.  If this translation unit compiled,
   every compile-time property held.
 */
-bool compose_tests_traits()
+bool
+compose_tests_traits()
 {
     bool verdict = true;
 
@@ -177,16 +182,17 @@ bool compose_tests_traits()
     // every static_assert above is part of THIS translation unit; if it
     // compiled, the compile-time suite passed in full.  Record a single
     // green roll-up so the report shows a row for it.
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "compose traits + concepts (compile-time suite)",
         [&]()
         {
             record_assertion(verdict,
-                true,
-                "Section 0 predicate traits and concepts compiled",
-                "all static_assert checks held",
-                nullptr);
+                             true,
+                             "Section 0 predicate traits and concepts compiled",
+                             "all static_assert checks held",
+                             nullptr);
         });
 
     return verdict;

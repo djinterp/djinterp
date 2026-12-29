@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_sigil.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,18 +29,21 @@ NS_TESTING
 using sigil_t = ::djinterp::DSigilScanner<char>;
 
 // a format with no sigils is a single literal run
-bool test_sigil_plain()
+bool
+test_sigil_plain()
 {
     const auto _v = scan_all(sigil_t("hello"));
 
     D_INTERP_CHECK(_v.size() == 1);
-    D_INTERP_CHECK(!_v[0].is_key() && _v[0].m_span == "hello");
+    D_INTERP_CHECK( (!_v[0].is_key()) &&
+                    (_v[0].m_span == "hello") );
 
     return true;
 }
 
 // a lone $name yields one key; raw includes the sigil
-bool test_sigil_single()
+bool
+test_sigil_single()
 {
     const auto _v = scan_all(sigil_t("$name"));
 
@@ -53,33 +56,42 @@ bool test_sigil_single()
 }
 
 // a mid-string placeholder splits literal / key / literal
-bool test_sigil_mid()
+bool
+test_sigil_mid()
 {
     const auto _v = scan_all(sigil_t("a$b c"));
 
     D_INTERP_CHECK(_v.size() == 3);
-    D_INTERP_CHECK(!_v[0].is_key() && _v[0].m_span == "a");
-    D_INTERP_CHECK(_v[1].is_key()  && _v[1].m_key == "b");
-    D_INTERP_CHECK(!_v[2].is_key() && _v[2].m_span == " c");
+    D_INTERP_CHECK( (!_v[0].is_key()) &&
+                    (_v[0].m_span == "a") );
+    D_INTERP_CHECK( (_v[1].is_key()) &&
+                    (_v[1].m_key == "b") );
+    D_INTERP_CHECK( (!_v[2].is_key()) &&
+                    (_v[2].m_span == " c") );
 
     return true;
 }
 
 // "$$" is an escaped literal sigil
-bool test_sigil_escaped()
+bool
+test_sigil_escaped()
 {
     const auto _v = scan_all(sigil_t("a$$b"));
 
     D_INTERP_CHECK(_v.size() == 3);
-    D_INTERP_CHECK(!_v[0].is_key() && _v[0].m_span == "a");
-    D_INTERP_CHECK(!_v[1].is_key() && _v[1].m_span == "$");
-    D_INTERP_CHECK(!_v[2].is_key() && _v[2].m_span == "b");
+    D_INTERP_CHECK( (!_v[0].is_key()) &&
+                    (_v[0].m_span == "a") );
+    D_INTERP_CHECK( (!_v[1].is_key()) &&
+                    (_v[1].m_span == "$") );
+    D_INTERP_CHECK( (!_v[2].is_key()) &&
+                    (_v[2].m_span == "b") );
 
     return true;
 }
 
 // a bare sigil (no name follows) is kept literally
-bool test_sigil_bare()
+bool
+test_sigil_bare()
 {
     const auto _v = scan_all(sigil_t("$ x"));
 
@@ -91,7 +103,8 @@ bool test_sigil_bare()
 }
 
 // a sigil at end-of-source (no name) is kept literally
-bool test_sigil_at_end()
+bool
+test_sigil_at_end()
 {
     const auto _v = scan_all(sigil_t("x$"));
 
@@ -103,74 +116,92 @@ bool test_sigil_at_end()
 }
 
 // the sigil character is configurable
-bool test_sigil_custom()
+bool
+test_sigil_custom()
 {
-    const auto _v = scan_all(sigil_t("%name", '%'));
+    const auto _v = scan_all(sigil_t("%name",
+                                     '%'));
 
     D_INTERP_CHECK(_v.size() == 1);
-    D_INTERP_CHECK(_v[0].is_key() && _v[0].m_key == "name");
+    D_INTERP_CHECK( (_v[0].is_key()) &&
+                    (_v[0].m_key == "name") );
 
     return true;
 }
 
 // adjacent placeholders yield two keys, no literal between
-bool test_sigil_adjacent()
+bool
+test_sigil_adjacent()
 {
     const auto _v = scan_all(sigil_t("$a$b"));
 
     D_INTERP_CHECK(_v.size() == 2);
-    D_INTERP_CHECK(_v[0].is_key() && _v[0].m_key == "a");
-    D_INTERP_CHECK(_v[1].is_key() && _v[1].m_key == "b");
+    D_INTERP_CHECK( (_v[0].is_key()) &&
+                    (_v[0].m_key == "a") );
+    D_INTERP_CHECK( (_v[1].is_key()) &&
+                    (_v[1].m_key == "b") );
 
     return true;
 }
 
 // a name is a maximal run of alnum + underscore
-bool test_sigil_name_chars()
+bool
+test_sigil_name_chars()
 {
     const auto _v = scan_all(sigil_t("$a_1B"));
 
     D_INTERP_CHECK(_v.size() == 1);
-    D_INTERP_CHECK(_v[0].is_key() && _v[0].m_key == "a_1B");
+    D_INTERP_CHECK( (_v[0].is_key()) &&
+                    (_v[0].m_key == "a_1B") );
 
     return true;
 }
 
 // the name stops at the first non-name character; the rest is literal
-bool test_sigil_name_boundary()
+bool
+test_sigil_name_boundary()
 {
     const auto _v = scan_all(sigil_t("$name!"));
 
     D_INTERP_CHECK(_v.size() == 2);
-    D_INTERP_CHECK(_v[0].is_key()  && _v[0].m_key == "name");
-    D_INTERP_CHECK(!_v[1].is_key() && _v[1].m_span == "!");
+    D_INTERP_CHECK( (_v[0].is_key()) &&
+                    (_v[0].m_key == "name") );
+    D_INTERP_CHECK( (!_v[1].is_key()) &&
+                    (_v[1].m_span == "!") );
 
     return true;
 }
 
 // the scanner exposes the framework scanner typedefs
-bool test_sigil_typedefs()
+bool
+test_sigil_typedefs()
 {
-    static_assert(std::is_same<sigil_t::input_type, char>::value, "input_type");
+    static_assert(std::is_same<sigil_t::input_type, char>::value,
+                  "input_type");
     static_assert(std::is_same<sigil_t::result_type,
-                               ::djinterp::DPiece<char>>::value, "result_type");
+                               ::djinterp::DPiece<char>>::value,
+                  "result_type");
 
     return true;
 }
 
 // the scan is a constant expression
-bool test_sigil_constexpr()
+bool
+test_sigil_constexpr()
 {
     constexpr auto _scan = []() -> bool
     {
         sigil_t                 _s("$name");
         ::djinterp::DPiece<char> _p;
 
-        return _s.next(_p) && _p.is_key() && (_p.m_key == "name") &&
-               !_s.next(_p);
+        return ( (_s.next(_p))         &&
+                 (_p.is_key())         &&
+                 (_p.m_key == "name")  &&
+                 (!_s.next(_p)) );
     };
 
-    static_assert(_scan(), "sigil_scanner scans at compile time");
+    static_assert(_scan(),
+                  "sigil_scanner scans at compile time");
     D_INTERP_CHECK(_scan());
 
     return true;
@@ -178,7 +209,8 @@ bool test_sigil_constexpr()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec sigil_block()
+dt::DBlockSpec
+sigil_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

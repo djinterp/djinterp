@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_onesided.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -42,12 +42,15 @@ tests_map_first_pair
     identity helper): map_first((3,4), +1) == (4, 4).
 */
 static
-bool tests_map_first_pair()
+bool
+tests_map_first_pair()
 {
-    const std::pair<int, int> r =
-        ::djinterp::map_first(std::pair<int, int>(3, 4), DIncInt());
+    const std::pair<int, int> r = ::djinterp::map_first(std::pair<int, int>(3,
+                                                                            4),
+                                                        DIncInt());
 
-    return (r == std::make_pair(4, 4));
+    return (r == std::make_pair(4,
+                                4));
 }
 
 /*
@@ -57,13 +60,16 @@ tests_map_first_pair_type_change
     map_first((2,"x"), int->string) == ("2", "x").
 */
 static
-bool tests_map_first_pair_type_change()
+bool
+tests_map_first_pair_type_change()
 {
     const std::pair<std::string, std::string> r =
-        ::djinterp::map_first(
-            std::pair<int, std::string>(2, std::string("x")), DShowInt());
+        ::djinterp::map_first(std::pair<int, std::string>(2,
+                                                          std::string("x")),
+                              DShowInt());
 
-    return (r == std::make_pair(std::string("2"), std::string("x")));
+    return (r == std::make_pair(std::string("2"),
+                                std::string("x")));
 }
 
 /*
@@ -72,12 +78,15 @@ tests_map_first_identity
   - map_first with identity leaves the bifunctor unchanged.
 */
 static
-bool tests_map_first_identity()
+bool
+tests_map_first_identity()
 {
-    const std::pair<int, int> r =
-        ::djinterp::map_first(std::pair<int, int>(3, 4), idf());
+    const std::pair<int, int> r = ::djinterp::map_first(std::pair<int, int>(3,
+                                                                            4),
+                                                        idf());
 
-    return (r == std::make_pair(3, 4));
+    return (r == std::make_pair(3,
+                                4));
 }
 
 /*
@@ -86,10 +95,13 @@ tests_map_first_kv
   - map_first maps only the key; the value is preserved (field-level check).
 */
 static
-bool tests_map_first_kv()
+bool
+tests_map_first_kv()
 {
     const ::djinterp::DKvPair<int, int> r =
-        ::djinterp::map_first(::djinterp::DKvPair<int, int>(3, 4), DDblInt());
+        ::djinterp::map_first(::djinterp::DKvPair<int, int>(3,
+                                                            4),
+                              DDblInt());
 
     return ( (r.key == 6) &&
              (r.value == 4) );
@@ -101,12 +113,15 @@ tests_map_first_custom
   - map_first maps only the first component of the custom bifunctor.
 */
 static
-bool tests_map_first_custom()
+bool
+tests_map_first_custom()
 {
-    const two<int, int> r =
-        ::djinterp::map_first(two<int, int>(3, 4), DIncInt());
+    const two<int, int> r = ::djinterp::map_first(two<int, int>(3,
+                                                                4),
+                                                  DIncInt());
 
-    return (r == two<int, int>(4, 4));
+    return (r == two<int, int>(4,
+                               4));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -120,12 +135,15 @@ tests_map_second_pair
     map_second((3,4), +1) == (3, 5).
 */
 static
-bool tests_map_second_pair()
+bool
+tests_map_second_pair()
 {
-    const std::pair<int, int> r =
-        ::djinterp::map_second(std::pair<int, int>(3, 4), DIncInt());
+    const std::pair<int, int> r = ::djinterp::map_second(std::pair<int, int>(3,
+                                                                             4),
+                                                         DIncInt());
 
-    return (r == std::make_pair(3, 5));
+    return (r == std::make_pair(3,
+                                5));
 }
 
 /*
@@ -135,11 +153,13 @@ tests_map_second_pair_type_change
     map_second(("x",5), int->double) == ("x", 5.0).
 */
 static
-bool tests_map_second_pair_type_change()
+bool
+tests_map_second_pair_type_change()
 {
     const std::pair<std::string, double> r =
-        ::djinterp::map_second(
-            std::pair<std::string, int>(std::string("x"), 5), DRealInt());
+        ::djinterp::map_second(std::pair<std::string, int>(std::string("x"),
+                                                           5),
+                               DRealInt());
 
     return ( (r.first == "x") &&
              (r.second == 5.0) );
@@ -151,12 +171,15 @@ tests_map_second_identity
   - map_second with identity leaves the bifunctor unchanged.
 */
 static
-bool tests_map_second_identity()
+bool
+tests_map_second_identity()
 {
-    const std::pair<int, int> r =
-        ::djinterp::map_second(std::pair<int, int>(3, 4), idf());
+    const std::pair<int, int> r = ::djinterp::map_second(std::pair<int, int>(3,
+                                                                             4),
+                                                         idf());
 
-    return (r == std::make_pair(3, 4));
+    return (r == std::make_pair(3,
+                                4));
 }
 
 /*
@@ -165,10 +188,13 @@ tests_map_second_kv
   - map_second maps only the value; the key is preserved (field-level check).
 */
 static
-bool tests_map_second_kv()
+bool
+tests_map_second_kv()
 {
     const ::djinterp::DKvPair<int, int> r =
-        ::djinterp::map_second(::djinterp::DKvPair<int, int>(3, 4), DIncInt());
+        ::djinterp::map_second(::djinterp::DKvPair<int, int>(3,
+                                                             4),
+                               DIncInt());
 
     return ( (r.key == 3) &&
              (r.value == 5) );
@@ -180,12 +206,15 @@ tests_map_second_custom
   - map_second maps only the second component of the custom bifunctor.
 */
 static
-bool tests_map_second_custom()
+bool
+tests_map_second_custom()
 {
-    const two<int, int> r =
-        ::djinterp::map_second(two<int, int>(3, 4), DDblInt());
+    const two<int, int> r = ::djinterp::map_second(two<int, int>(3,
+                                                                 4),
+                                                   DDblInt());
 
-    return (r == two<int, int>(3, 8));
+    return (r == two<int, int>(3,
+                               8));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -199,16 +228,21 @@ tests_onesided_compose_equals_bimap
     bimap(x, f, g), including under type changes on both sides.
 */
 static
-bool tests_onesided_compose_equals_bimap()
+bool
+tests_onesided_compose_equals_bimap()
 {
-    const std::pair<int, int> base(2, 3);
+    const std::pair<int, int> base(2,
+                                   3);
 
     const std::pair<std::string, double> composed =
-        ::djinterp::map_second(
-            ::djinterp::map_first(base, DShowInt()), DRealInt());
+        ::djinterp::map_second(::djinterp::map_first(base,
+                                                     DShowInt()),
+                               DRealInt());
 
     const std::pair<std::string, double> at_once =
-        ::djinterp::bimap(base, DShowInt(), DRealInt());
+        ::djinterp::bimap(base,
+                          DShowInt(),
+                          DRealInt());
 
     return (composed == at_once);
 }
@@ -220,28 +254,33 @@ tests_onesided_result_types
     map_second yields pair<int, D> (first type preserved).
 */
 static
-bool tests_onesided_result_types()
+bool
+tests_onesided_result_types()
 {
     const bool first_type =
         std::is_same<
-            decltype(::djinterp::map_first(std::pair<int, int>(1, 2),
+            decltype(::djinterp::map_first(std::pair<int, int>(1,
+                                                               2),
                                            DShowInt())),
             std::pair<std::string, int> >::value;
 
     const bool second_type =
         std::is_same<
-            decltype(::djinterp::map_second(std::pair<int, int>(1, 2),
+            decltype(::djinterp::map_second(std::pair<int, int>(1,
+                                                                2),
                                             DRealInt())),
             std::pair<int, double> >::value;
 
-    return (first_type && second_type);
+    return ( (first_type) &&
+             (second_type) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec bifunctor_onesided_block()
+dt::DBlockSpec
+bifunctor_onesided_block()
 {
     dt::DBlockSpec block;
 

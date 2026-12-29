@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_structural.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp [test]  traversable_tests_structural.cpp
 //   Section 0 - traversable_value_type, the internal helpers (identity and
@@ -31,19 +31,22 @@ tests_traversable_value_type
   - the inner type of the maybe structure
   - std::decay is applied to the traversable first
 */
-bool tests_traversable_value_type()
+bool
+tests_traversable_value_type()
 {
     bool ok = true;
 
     static_assert(std::is_same<
         traversable_value_type<std::vector<int> >::type, int>::value,
-        "vector<int>");
+                  "vector<int>");
     static_assert(std::is_same<
         traversable_value_type<std::vector<std::string> >::type,
-        std::string>::value, "vector<string>");
+        std::string>::value,
+                  "vector<string>");
     static_assert(std::is_same<
         traversable_value_type<std::vector<DTmaybe<int> > >::type,
-        DTmaybe<int> >::value, "vector of effects");
+        DTmaybe<int> >::value,
+                  "vector of effects");
 
     static_assert(std::is_same<traversable_value_type<DTmaybe<int> >::type,
                                int>::value,
@@ -52,10 +55,11 @@ bool tests_traversable_value_type()
     // decayed.
     static_assert(std::is_same<
         traversable_value_type<const std::vector<int>&>::type, int>::value,
-        "decay applied");
+                  "decay applied");
 
-    ok = ok && (std::is_same<traversable_value_type<DTmaybe<int> >::type,
-                             int>::value);
+    ok = ( (ok) &&
+           (std::is_same<traversable_value_type<DTmaybe<int> >::type,
+                     int>::value) );
 
     return ok;
 }
@@ -66,22 +70,27 @@ tests_traversable_value_type_t_alias
   Tests the following:
   - the two agree on both instances
 */
-bool tests_traversable_value_type_t_alias()
+bool
+tests_traversable_value_type_t_alias()
 {
     bool ok = true;
 
     static_assert(std::is_same<
         traversable_value_type_t<std::vector<int> >,
-        traversable_value_type<std::vector<int> >::type>::value, "vector");
+        traversable_value_type<std::vector<int> >::type>::value,
+                  "vector");
     static_assert(std::is_same<
         traversable_value_type_t<DTmaybe<std::string> >,
-        traversable_value_type<DTmaybe<std::string> >::type>::value, "maybe");
+        traversable_value_type<DTmaybe<std::string> >::type>::value,
+                  "maybe");
 
     static_assert(std::is_same<traversable_value_type_t<std::vector<int> >,
-                               int>::value, "and it is the element type");
+                               int>::value,
+                  "and it is the element type");
 
-    ok = ok && (std::is_same<traversable_value_type_t<DTmaybe<int> >,
-                             int>::value);
+    ok = ( (ok) &&
+           (std::is_same<traversable_value_type_t<DTmaybe<int> >,
+                     int>::value) );
 
     return ok;
 }
@@ -101,18 +110,22 @@ tests_traversable_value_type_helper_sfinae
   absence (the same shape as functor_value_type and monad_value_type). Only the
   helper's soft failure is testable here.
 */
-bool tests_traversable_value_type_helper_sfinae()
+bool
+tests_traversable_value_type_helper_sfinae()
 {
     bool ok = true;
 
     // present for both instances.
-    static_assert(has_type<vt_helper<std::vector<int> > >::value, "vector");
-    static_assert(has_type<vt_helper<DTmaybe<int> > >::value, "maybe");
+    static_assert(has_type<vt_helper<std::vector<int> > >::value,
+                  "vector");
+    static_assert(has_type<vt_helper<DTmaybe<int> > >::value,
+                  "maybe");
 
     // absent for a non-traversable - softly.
     static_assert(!has_type<vt_helper<not_traversable> >::value,
                   "no ::type for a non-traversable");
-    static_assert(!has_type<vt_helper<int> >::value, "nor for a scalar");
+    static_assert(!has_type<vt_helper<int> >::value,
+                  "nor for a scalar");
     static_assert(!has_type<vt_helper<DTbox<int> > >::value,
                   "nor for a mere applicative");
 
@@ -126,7 +139,8 @@ bool tests_traversable_value_type_helper_sfinae()
                      traversable_value_type_t<std::vector<int> > >::value,
         "the same answer");
 
-    ok = ok && (!has_type<vt_helper<not_traversable> >::value);
+    ok = ( (ok) &&
+           (!has_type<vt_helper<not_traversable> >::value) );
 
     return ok;
 }
@@ -139,7 +153,8 @@ tests_traversable_value_type_mirrors_siblings
   - for the maybe structure, the traversable and functor inner types agree
   - the vector's traversable inner type is its element type
 */
-bool tests_traversable_value_type_mirrors_siblings()
+bool
+tests_traversable_value_type_mirrors_siblings()
 {
     bool ok = true;
 
@@ -150,15 +165,17 @@ bool tests_traversable_value_type_mirrors_siblings()
                   "traversable A == functor A");
     static_assert(std::is_same<
         traversable_value_type_t<DTmaybe<std::string> >,
-        functor_value_type_t<DTmaybe<std::string> > >::value, "and for string");
+        functor_value_type_t<DTmaybe<std::string> > >::value,
+                  "and for string");
 
     // the vector's A is its element type.
     static_assert(std::is_same<traversable_value_type_t<std::vector<int> >,
                                std::vector<int>::value_type>::value,
                   "vector A == element type");
 
-    ok = ok && (std::is_same<traversable_value_type_t<DTmaybe<int> >,
-                             functor_value_type_t<DTmaybe<int> > >::value);
+    ok = ( (ok) &&
+           (std::is_same<traversable_value_type_t<DTmaybe<int> >,
+                     functor_value_type_t<DTmaybe<int> > >::value) );
 
     return ok;
 }
@@ -174,28 +191,35 @@ tests_identity_helper
   - applied to an effect, it hands back that very effect (which is exactly how
     sequence turns T<F<A>> into F<T<A>>)
 */
-bool tests_identity_helper()
+bool
+tests_identity_helper()
 {
     bool ok = true;
 
     internal::traversable_identity_helper id;
 
-    ok = ok && (id(42) == 42);
-    ok = ok && (id(std::string("hi")) == std::string("hi"));
-    ok = ok && (id(true) == true);
+    ok = ( (ok) &&
+           (id(42) == 42) );
+    ok = ( (ok) &&
+           (id(std::string("hi")) == std::string("hi")) );
+    ok = ( (ok) &&
+           (id(true) == true) );
 
     static_assert(internal::traversable_identity_helper{}(7) == 7,
                   "constexpr");
 
     // applied to an effect, it is the effect - the key to sequence.
     const DTbox<int> b = id(boxed(9));
-    ok = ok && (b.value == 9);
+    ok = ( (ok) &&
+           (b.value == 9) );
     static_assert(std::is_same<
         decltype(internal::traversable_identity_helper{}(boxed(1))),
-        DTbox<int> >::value, "F<A> in, F<A> out");
+        DTbox<int> >::value,
+                  "F<A> in, F<A> out");
 
     const DTmaybe<int> m = id(nothing<int>());
-    ok = ok && (!m.has());
+    ok = ( (ok) &&
+           (!m.has()) );
 
     return ok;
 }
@@ -210,32 +234,49 @@ tests_append_helper
   - appending to an empty vector yields a singleton
   - repeated application builds the vector left-to-right
 */
-bool tests_append_helper()
+bool
+tests_append_helper()
 {
     bool ok = true;
 
     const internal::DTraversableAppendHelper<int> append;
 
     // appends at the end.
-    const std::vector<int> one = append(std::vector<int>(), 1);
-    ok = ok && (one.size() == 1u && one[0] == 1);
+    const std::vector<int> one = append(std::vector<int>(),
+                                        1);
+    ok = ( (ok) &&
+           ( (one.size() == 1u) &&
+             (one[0] == 1) ) );
 
-    const std::vector<int> two = append(one, 2);
-    ok = ok && (two.size() == 2u && two[0] == 1 && two[1] == 2);
+    const std::vector<int> two = append(one,
+                                        2);
+    ok = ( (ok) &&
+           ( (two.size() == 2u)  &&
+             (two[0] == 1)       &&
+             (two[1] == 2) ) );
 
     // repeated application builds left-to-right.
     std::vector<int> acc;
-    acc = append(acc, 10);
-    acc = append(acc, 20);
-    acc = append(acc, 30);
-    ok = ok && (acc.size() == 3u);
-    ok = ok && (acc[0] == 10 && acc[1] == 20 && acc[2] == 30);
+    acc = append(acc,
+                 10);
+    acc = append(acc,
+                 20);
+    acc = append(acc,
+                 30);
+    ok = ( (ok) &&
+           (acc.size() == 3u) );
+    ok = ( (ok) &&
+           ( (acc[0] == 10)  &&
+             (acc[1] == 20)  &&
+             (acc[2] == 30) ) );
 
     // it works over other element types.
     const internal::DTraversableAppendHelper<std::string> append_s;
     const std::vector<std::string> ss = append_s(std::vector<std::string>(),
                                                  std::string("a"));
-    ok = ok && (ss.size() == 1u && ss[0] == std::string("a"));
+    ok = ( (ok) &&
+           ( (ss.size() == 1u) &&
+             (ss[0] == std::string("a")) ) );
 
     return ok;
 }
@@ -249,7 +290,8 @@ tests_append_helper_threads_by_value
   - the source vector is unchanged after an append
   - the returned vector is a distinct object carrying the new element
 */
-bool tests_append_helper_threads_by_value()
+bool
+tests_append_helper_threads_by_value()
 {
     bool ok = true;
 
@@ -259,20 +301,28 @@ bool tests_append_helper_threads_by_value()
     source.push_back(1);
     source.push_back(2);
 
-    const std::vector<int> grown = append(source, 3);
+    const std::vector<int> grown = append(source,
+                                          3);
 
     // the new vector has the element...
-    ok = ok && (grown.size() == 3u);
-    ok = ok && (grown[2] == 3);
+    ok = ( (ok) &&
+           (grown.size() == 3u) );
+    ok = ( (ok) &&
+           (grown[2] == 3) );
 
     // ...and the source is untouched.
-    ok = ok && (source.size() == 2u);
-    ok = ok && (source[0] == 1 && source[1] == 2);
+    ok = ( (ok) &&
+           (source.size() == 2u) );
+    ok = ( (ok) &&
+           ( (source[0] == 1) &&
+             (source[1] == 2) ) );
 
     // the parameter really is by value, not by reference.
     static_assert(std::is_same<
-        decltype(append(std::declval<std::vector<int> >(), 0)),
-        std::vector<int> >::value, "returns a vector by value");
+        decltype(append(std::declval<std::vector<int> >(),
+                        0)),
+        std::vector<int> >::value,
+                  "returns a vector by value");
 
     return ok;
 }
@@ -286,29 +336,41 @@ tests_traversable_concept
   - a constrained overload wins for a traversable and is excluded otherwise -
     including for the mere applicative and for the marker-less near-miss
 */
-bool tests_traversable_concept()
+bool
+tests_traversable_concept()
 {
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     static_assert(Traversable<std::vector<int> > ==
-                  is_traversable<std::vector<int> >::value, "mirrors");
+                  is_traversable<std::vector<int> >::value,
+                  "mirrors");
     static_assert(Traversable<not_traversable> ==
-                  is_traversable<not_traversable>::value, "mirrors, negative");
+                  is_traversable<not_traversable>::value,
+                  "mirrors, negative");
 
-    static_assert(Traversable<std::vector<int> >, "the vector instance");
-    static_assert(Traversable<DTmaybe<int> >, "the maybe instance");
+    static_assert(Traversable<std::vector<int> >,
+                  "the vector instance");
+    static_assert(Traversable<DTmaybe<int> >,
+                  "the maybe instance");
     static_assert(!Traversable<DTbox<int> >,
                   "a Functor + Applicative is still not a Traversable");
-    static_assert(!Traversable<no_marker>, "no marker");
-    static_assert(!Traversable<int>, "a scalar");
+    static_assert(!Traversable<no_marker>,
+                  "no marker");
+    static_assert(!Traversable<int>,
+                  "a scalar");
 
     // and it gates.
-    ok = ok && (which_traversable(std::vector<int>()) == 1);
-    ok = ok && (which_traversable(just(1)) == 1);
-    ok = ok && (which_traversable(boxed(1)) == 0);       // applicative only
-    ok = ok && (which_traversable(no_marker()) == 0);
-    ok = ok && (which_traversable(42) == 0);
+    ok = ( (ok) &&
+           (which_traversable(std::vector<int>()) == 1) );
+    ok = ( (ok) &&
+           (which_traversable(just(1)) == 1) );
+    ok = ( (ok) &&
+           (which_traversable(boxed(1)) == 0) );  // applicative only
+    ok = ( (ok) &&
+           (which_traversable(no_marker()) == 0) );
+    ok = ( (ok) &&
+           (which_traversable(42) == 0) );
 #endif
 
     return ok;
@@ -322,15 +384,18 @@ tests_traversable_concept_gating
   - the gate agrees with the language level
   - the trait answers identically whether or not the gate is open
 */
-bool tests_traversable_concept_gating()
+bool
+tests_traversable_concept_gating()
 {
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    ok = ok && (Traversable<std::vector<int> > ==
-                is_traversable<std::vector<int> >::value);
-    ok = ok && (Traversable<DTmaybe<int> > ==
-                is_traversable<DTmaybe<int> >::value);
+    ok = ( (ok) &&
+           (Traversable<std::vector<int> > ==
+            is_traversable<std::vector<int> >::value) );
+    ok = ( (ok) &&
+           (Traversable<DTmaybe<int> > ==
+            is_traversable<DTmaybe<int> >::value) );
     #if !D_ENV_LANG_IS_CPP20_OR_HIGHER
         // the face is present on a standard that lacks concepts
         ok = false;
@@ -343,8 +408,10 @@ bool tests_traversable_concept_gating()
 #endif
 
     // the trait is the floor.
-    ok = ok && (is_traversable<std::vector<int> >::value);
-    ok = ok && (!is_traversable<DTbox<int> >::value);
+    ok = ( (ok) &&
+           (is_traversable<std::vector<int> >::value) );
+    ok = ( (ok) &&
+           (!is_traversable<DTbox<int> >::value) );
 
     return ok;
 }

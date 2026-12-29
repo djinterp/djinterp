@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/predicate/predicate_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -33,12 +33,10 @@ main()
     dt::DTestOptionSet opts = dt::default_test_options();
 
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
-    opts.set<dt::DTestOption::output_file>(
-        std::string("predicate_tests.pdf"));
+    opts.set<dt::DTestOption::output_file>(std::string("predicate_tests.pdf"));
 
-    return dt::run_module(
-        tt::predicate_spec(),
-        "predicate.hpp unit tests",
-        "predicate.hpp",
-        opts);
+    return dt::run_module(tt::predicate_spec(),
+                          "predicate.hpp unit tests",
+                          "predicate.hpp",
+                          opts);
 }

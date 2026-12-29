@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_instances.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,13 +41,18 @@ tests_pair_direct_bimap
     components.
 */
 static
-bool tests_pair_direct_bimap()
+bool
+tests_pair_direct_bimap()
 {
     const std::pair<int, int> r =
         ::djinterp::bifunctor_traits< std::pair<int, int> >::bimap(
-            std::pair<int, int>(3, 4), DDblInt(), DIncInt());
+            std::pair<int, int>(3,
+                                4),
+            DDblInt(),
+            DIncInt());
 
-    return (r == std::make_pair(6, 5));
+    return (r == std::make_pair(6,
+                                5));
 }
 
 /*
@@ -56,11 +61,15 @@ tests_pair_direct_result_type
   - the std::pair instance builds a std::pair over the mapped (decayed) types.
 */
 static
-bool tests_pair_direct_result_type()
+bool
+tests_pair_direct_result_type()
 {
     return std::is_same<
         decltype(::djinterp::bifunctor_traits< std::pair<int, int> >::bimap(
-            std::pair<int, int>(1, 2), DShowInt(), DRealInt())),
+                     std::pair<int, int>(1,
+                                         2),
+                     DShowInt(),
+                     DRealInt())),
         std::pair<std::string, double> >::value;
 }
 
@@ -71,7 +80,8 @@ tests_pair_markers
     parameter types.
 */
 static
-bool tests_pair_markers()
+bool
+tests_pair_markers()
 {
     const bool specialized =
         ::djinterp::bifunctor_traits< std::pair<int,
@@ -87,7 +97,9 @@ bool tests_pair_markers()
             ::djinterp::bifunctor_traits< std::pair<int, char> >::second_type,
             char >::value;
 
-    return (specialized && first_ok && second_ok);
+    return ( (specialized)  &&
+             (first_ok)     &&
+             (second_ok) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -101,11 +113,15 @@ tests_kv_direct_bimap
     and value (field-level check).
 */
 static
-bool tests_kv_direct_bimap()
+bool
+tests_kv_direct_bimap()
 {
     const ::djinterp::DKvPair<int, int> r =
         ::djinterp::bifunctor_traits< ::djinterp::DKvPair<int, int> >::bimap(
-            ::djinterp::DKvPair<int, int>(3, 4), DDblInt(), DIncInt());
+            ::djinterp::DKvPair<int, int>(3,
+                                          4),
+            DDblInt(),
+            DIncInt());
 
     return ( (r.key == 6) &&
              (r.value == 5) );
@@ -117,11 +133,15 @@ tests_kv_direct_result_type
   - the DKvPair instance rebuilds a DKvPair over the mapped (decayed) types.
 */
 static
-bool tests_kv_direct_result_type()
+bool
+tests_kv_direct_result_type()
 {
     return std::is_same<
         decltype(::djinterp::bifunctor_traits< ::djinterp::DKvPair<int, int> >::bimap(
-            ::djinterp::DKvPair<int, int>(1, 2), DShowInt(), DRealInt())),
+                     ::djinterp::DKvPair<int, int>(1,
+                                                   2),
+                     DShowInt(),
+                     DRealInt())),
         ::djinterp::DKvPair<std::string, double> >::value;
 }
 
@@ -132,7 +152,8 @@ tests_kv_markers
     parameter types.
 */
 static
-bool tests_kv_markers()
+bool
+tests_kv_markers()
 {
     const bool specialized =
         ::djinterp::bifunctor_traits<
@@ -150,7 +171,9 @@ bool tests_kv_markers()
                 ::djinterp::DKvPair<int, double> >::second_type,
             double >::value;
 
-    return (specialized && first_ok && second_ok);
+    return ( (specialized)  &&
+             (first_ok)     &&
+             (second_ok) );
 }
 
 /*
@@ -161,14 +184,20 @@ tests_kv_value_map_keeps_key
     key and value (verified at the field level).
 */
 static
-bool tests_kv_value_map_keeps_key()
+bool
+tests_kv_value_map_keeps_key()
 {
-    const ::djinterp::DKvPair<int, int> base(5, 1);
+    const ::djinterp::DKvPair<int, int> base(5,
+                                             1);
 
     const ::djinterp::DKvPair<int, int> mapped =
-        ::djinterp::map_second(base, [](int _v) -> int { return _v + 999; });
+        ::djinterp::map_second(base,
+                               [](int _v) -> int
+                               {
+                                   return _v + 999;
+                               });
 
-    return ( mapped.key_eq(base)     &&   // key unchanged
+    return ( (mapped.key_eq(base))   &&   // key unchanged
              (mapped != base)        &&   // value changed: not equal
              (base.value == 1)       &&
              (mapped.value == 1000)  &&
@@ -182,24 +211,28 @@ tests_kv_key_map_changes_key
     neither key_eq nor == to the original.
 */
 static
-bool tests_kv_key_map_changes_key()
+bool
+tests_kv_key_map_changes_key()
 {
-    const ::djinterp::DKvPair<int, int> base(5, 1);
+    const ::djinterp::DKvPair<int, int> base(5,
+                                             1);
 
     const ::djinterp::DKvPair<int, int> mapped =
-        ::djinterp::map_first(base, DIncInt());
+        ::djinterp::map_first(base,
+                              DIncInt());
 
-    return ( !mapped.key_eq(base)  &&   // key changed
-             (mapped != base)      &&
-             (mapped.key == 6)     &&
-             (mapped.value == 1) );     // value untouched
+    return ( (!mapped.key_eq(base))  &&  // key changed
+             (mapped != base)        &&
+             (mapped.key == 6)       &&
+             (mapped.value == 1) );      // value untouched
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec bifunctor_instances_block()
+dt::DBlockSpec
+bifunctor_instances_block()
 {
     dt::DBlockSpec block;
 

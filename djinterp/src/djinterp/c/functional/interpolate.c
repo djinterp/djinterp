@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/functional/interpolate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/interpolate.h"  // corresponding header
 
@@ -125,7 +125,7 @@ d_internal_interp_next_brace(
 
     // a doubled delimiter is one literal delimiter
     if ( ((state->cursor + 1) < state->end)      &&
-         ( (*(state->cursor) == state->open)  ||
+         ( (*(state->cursor) == state->open) ||
            (*(state->cursor) == state->close) )  &&
          (state->cursor[1] == *(state->cursor))            )
     {
@@ -161,7 +161,7 @@ d_internal_interp_next_brace(
                 name = name + 1;
             }
 
-            while ( (name_end > name)                             &&
+            while ( (name_end > name) &&
                     (d_internal_interp_is_space(*(name_end - 1))) )
             {
                 name_end = name_end - 1;
@@ -238,7 +238,7 @@ d_internal_interp_next_sigil(
     if (*(state->cursor) == state->sigil)
     {
         // a doubled sigil is one literal sigil
-        if ( ((state->cursor + 1) < state->end)    &&
+        if ( ((state->cursor + 1) < state->end) &&
              (state->cursor[1] == state->sigil)     )
         {
             d_internal_interp_literal(piece,
@@ -382,7 +382,7 @@ d_interp_chain_init(
 )
 {
     // a chain claiming frames must have them
-    if ( (!_chain)                       ||
+    if ( (!_chain) ||
          ( (!_frames) &&
            (_count > 0) )  )
     {
@@ -452,7 +452,7 @@ d_interp_sink_init(
 )
 {
     // an unusable request leaves the sink untouched
-    if ( (!_sink)                         ||
+    if ( (!_sink) ||
          ( (!_buffer) &&
            (_capacity > 0) ) )
     {
@@ -480,7 +480,7 @@ d_interp_sink_append(
 )
 {
     // an unusable request appends nothing
-    if ( (!_sink)  ||
+    if ( (!_sink) ||
          (!_bytes) )
     {
         return false;

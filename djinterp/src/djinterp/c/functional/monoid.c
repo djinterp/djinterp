@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/functional/monoid.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/monoid.h"  // corresponding header
 
@@ -523,11 +523,11 @@ Return:
 struct dj_monoid
 d_monoid_product_intmax(void)
 {
-    return d_monoid_make(d_semigroup_make(
-                             &d_internal_monoid_mappend_product_intmax,
-                             NULL,
-                             sizeof(intmax_t)),
-                         &d_internal_monoid_mempty_product_intmax);
+    return d_monoid_make(
+               d_semigroup_make(&d_internal_monoid_mappend_product_intmax,
+                                NULL,
+                                sizeof(intmax_t)),
+               &d_internal_monoid_mempty_product_intmax);
 }
 
 /*
@@ -600,11 +600,11 @@ Return:
 struct dj_monoid
 d_monoid_product_double(void)
 {
-    return d_monoid_make(d_semigroup_make(
-                             &d_internal_monoid_mappend_product_double,
-                             NULL,
-                             sizeof(double)),
-                         &d_internal_monoid_mempty_product_double);
+    return d_monoid_make(
+               d_semigroup_make(&d_internal_monoid_mappend_product_double,
+                                NULL,
+                                sizeof(double)),
+               &d_internal_monoid_mempty_product_double);
 }
 
 /*

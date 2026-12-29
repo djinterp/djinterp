@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_sink.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -26,7 +26,8 @@ NS_TESTING
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // literal() appends the run
-bool test_sink_literal()
+bool
+test_sink_literal()
 {
     std::string _out;
     ::djinterp::DInterpStringSink<char> _s(_out);
@@ -39,7 +40,8 @@ bool test_sink_literal()
 }
 
 // value() appends, accepting both an owning string and a view
-bool test_sink_value()
+bool
+test_sink_value()
 {
     std::string _out;
     ::djinterp::DInterpStringSink<char> _s(_out);
@@ -53,7 +55,8 @@ bool test_sink_value()
 }
 
 // mixed literal / value calls accumulate in order
-bool test_sink_multiple()
+bool
+test_sink_multiple()
 {
     std::string _out;
     ::djinterp::DInterpStringSink<char> _s(_out);
@@ -68,7 +71,8 @@ bool test_sink_multiple()
 }
 
 // the caller's buffer is appended to, not overwritten
-bool test_sink_reuse()
+bool
+test_sink_reuse()
 {
     std::string _out = "X";
     ::djinterp::DInterpStringSink<char> _s(_out);
@@ -81,7 +85,8 @@ bool test_sink_reuse()
 }
 
 // an empty run appends nothing
-bool test_sink_empty()
+bool
+test_sink_empty()
 {
     std::string _out;
     ::djinterp::DInterpStringSink<char> _s(_out);
@@ -96,7 +101,8 @@ bool test_sink_empty()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec sink_block()
+dt::DBlockSpec
+sink_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

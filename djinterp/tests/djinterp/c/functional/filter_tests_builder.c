@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/filter_tests_builder.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_builder_create
@@ -167,11 +167,11 @@ d_internal_tests_filter_builder_create_part1(
                                    builder->error_code == 0,
                                    "new builder should have error_code=0");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "builder_new_no_error_msg",
-                      builder->error_message == NULL,
-                      "new builder should have NULL error_message");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "builder_new_no_error_msg",
+                             builder->error_message == NULL,
+                             "new builder should have NULL error_message");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "builder_new_has_error_false",
@@ -198,17 +198,17 @@ d_internal_tests_filter_builder_create_part1(
 
         if (builder)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "builder_from_chain_ref",
-                          builder->chain == chain,
-                          "builder should reference the provided chain");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "builder_from_chain_ref",
+                                 builder->chain == chain,
+                                 "builder should reference the provided chain");
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "builder_from_chain_no_error",
-                          d_filter_builder_has_error(builder) == false,
-                          "from_chain builder should have no error");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "builder_from_chain_no_error",
+                                 d_filter_builder_has_error(builder) == false,
+                                 "from_chain builder should have no error");
 
             // free builder but not the chain it wraps
             // (implementation-dependent ownership)
@@ -223,19 +223,19 @@ d_internal_tests_filter_builder_create_part1(
     // test 3: from_chain with NULL
     builder = d_filter_builder_from_chain(NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "builder_from_chain_null",
-                  builder != NULL,
-                  "from_chain(NULL) should still create a builder");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "builder_from_chain_null",
+                         builder != NULL,
+                         "from_chain(NULL) should still create a builder");
 
     if (builder)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "builder_from_chain_null_chain",
-                      builder->chain == NULL,
-                      "builder from NULL chain should have NULL chain");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "builder_from_chain_null_chain",
+                             builder->chain == NULL,
+                             "builder from NULL chain should have NULL chain");
 
         d_filter_builder_free(builder);
     }
@@ -602,7 +602,7 @@ d_tests_filter_builder_finalize(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_builder_free(builder);
     }
 
@@ -613,11 +613,11 @@ d_tests_filter_builder_finalize(
     {
         chain = d_filter_builder_build(builder);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "builder_build_empty",
-                      chain != NULL,
-                      "build on empty builder should return chain");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "builder_build_empty",
+                             chain != NULL,
+                             "build on empty builder should return chain");
 
         if (chain)
         {
@@ -643,14 +643,14 @@ d_tests_filter_builder_finalize(
                                      6,
                                      sizeof(int));
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "builder_apply_empty_count",
-                      res->count == 6,
-                      "apply on empty builder should return all 6");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "builder_apply_empty_count",
+                             res->count == 6,
+                             "apply on empty builder should return all 6");
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_builder_free(builder);
     }
 
@@ -721,11 +721,11 @@ d_internal_tests_filter_builder_errors_part1(
                                d_filter_builder_get_error_code(builder) == 0,
                                "fresh builder error_code should be 0");
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "builder_error_fresh_msg",
-                               d_filter_builder_get_error_message(
-                                   builder) == NULL,
-                               "fresh builder error_message should be NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "builder_error_fresh_msg",
+                         d_filter_builder_get_error_message(builder) == NULL,
+                         "fresh builder error_message should be NULL");
 
     // test 2: fill to max chain length to trigger error
     // D_FILTER_MAX_CHAIN_LENGTH is 32; adding more should trigger error
@@ -757,11 +757,11 @@ d_internal_tests_filter_builder_errors_part1(
     // or the count should not have changed
     if (d_filter_builder_has_error(builder))
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "builder_error_overflow_code",
-                                   d_filter_builder_get_error_code(
-                                       builder) != 0,
-                                   "overflow should set non-zero error code");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "builder_error_overflow_code",
+                             d_filter_builder_get_error_code(builder) != 0,
+                             "overflow should set non-zero error code");
 
         // test 3: operations after error are no-ops
         d_filter_builder_reverse(builder);
@@ -775,11 +775,11 @@ d_internal_tests_filter_builder_errors_part1(
     else
     {
         // some implementations may allow dynamic growth
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "builder_error_no_overflow",
-                      count_after >= count_before,
-                      "builder may allow dynamic growth beyond max");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "builder_error_no_overflow",
+                             count_after >= count_before,
+                             "builder may allow dynamic growth beyond max");
     }
 
     d_filter_builder_free(builder);
