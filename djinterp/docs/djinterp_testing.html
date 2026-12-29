@@ -3102,7 +3102,8 @@ one that differs fails;</li>
 <code>NAME.new</code>, and the check fails, showing the difference, for
 <code>scripts/dtest/dtest_snapshots.py</code> to show each diff and accept
 or drop it (<code>--list</code>, <code>--diff</code>,
-<code>--accept-all</code>, <code>--drop-all</code>);</li>
+<code>--accept-all</code>, <code>--drop-all</code>), a transcript's
+<code>NAME.t.new</code> (12.37) among them;</li>
 <li><code>rewrite</code>: the snapshot is written in place and the check
 fails as updated, as <code>--update</code> rewrites an expected text file;
 <code>--update</code> makes a <code>check</code> run a rewrite.</li>
@@ -4600,6 +4601,113 @@ later, <code>matches_patterns(patterns)</code> and
 are matchers for 12.21's <code>D_TEST_EXPECT_MATCH</code>, a failure's
 description saying the fault.</p>
 <hr />
+<h3 id="1237-transcripts">12.37 Transcripts</h3>
+<p>A program's command line can be tested as a user runs it, by a
+transcript: a file of commands and the output each should print, as
+cram's and lit's tests are (<code>modules/test/c/test_transcript.h</code>,
+in <code>djinterp_c_test_text</code>, which a program that runs them
+links). DTest runs each transcript as a test in a directory of its own,
+so it is listed, filtered, sharded, retried, run in jobs, remembered and
+reported like any test, with no C written for it.</p>
+<pre><code>The tool says how it is used, and fails on a file that is not there.
+
+  $ tool --help
+  usage: tool [-v] FILE
+  $ tool missing.txt
+  tool: missing.txt: * (glob)
+  [2]
+  $ tool -v "$TESTDIR/sample.txt"
+  sample.txt: [0-9]+ lines (re)</code></pre>
+<pre><code>D_TEST_TRANSCRIPT(cli, usage, "cli/usage.t")
+D_TEST_TRANSCRIPTS(cli, each, "cli")</code></pre>
+<p><strong>The format.</strong> A line of two spaces and <code>$ </code>
+is a command; a line of two spaces and <code>&gt; </code> (or
+<code>&gt;</code> alone) right after it goes on with it, as a here
+document's lines do. The lines of two spaces after a command are what it
+should print, its standard output and standard error together, in the
+order they reach the pipe, each a line as it stands unless its last word
+says otherwise: <code>(re)</code>, a POSIX extended regular expression
+(<code>c/util/dregex.h</code>) the whole line matches; <code>(glob)</code>,
+in which <code>*</code> is any run of characters, <code>?</code> any one
+and <code>\</code> the next itself; and <code>(esc)</code>, a line with
+escapes as Python's string-escape reads them (<code>\\</code>,
+<code>\t</code>, <code>\r</code>, <code>\n</code>, <code>\xHH</code>,
+octal and the rest). <code>(no-eol)</code>, before or after another mark,
+says no newline ended the last line. A command whose status is not 0
+prints <code>[N]</code> after its output, which matches as any line does.
+An empty line printed is two spaces alone; where an editor would trim
+that, it can be written escaped, three spaces and <code>(esc)</code>.
+Every other line is prose, kept as it is; a line of
+output with no command before it makes the transcript not well
+formed.</p>
+<p><strong>Running.</strong> One shell runs the commands in turn, so what
+one sets, a variable or a directory, holds for the next. Each transcript
+starts in an empty directory of the test's own (12.9's), its standard
+input the null device, with <code>TESTDIR</code> (the transcript's
+directory, absolute) and <code>TESTFILE</code> (its name) in the
+environment, and <code>LC_ALL</code>, <code>LANG</code> and
+<code>LANGUAGE</code> C, <code>TZ</code> GMT, <code>COLUMNS</code> 80 and
+<code>CDPATH</code> unset; a check's options add variables of its own,
+each exported as written, nothing in it expanded. The shell is the run's,
+the options' <code>transcript_shell</code>
+(<code>--transcript-shell=SHELL</code>, the djin's row of the same name,
+<code>D_CFG_TEST_TRANSCRIPT_SHELL</code>): empty, the default, is sh where
+the system has one (always on POSIX; on Windows, a <code>sh.exe</code> on
+the <code>PATH</code>, as Git's, MSYS2's and Cygwin's are), else cmd. A
+shell whose program is <code>cmd</code> is given a batch file, any other a
+script for sh. A program whose transcripts are written for sh can ask for
+a probe of its own (12.25) by the tagged forms, as DTest's own tests do
+(<code>requires:dtest_sh</code>), so a run whose shell is cmd skips them
+as unsupported. A build without process pipes skips every transcript,
+saying so.</p>
+<p><strong>Failures.</strong> Each command is a check, made at its line in
+the transcript. It holds when its lines match what it printed, line for
+line; one that differs fails as a text check does (12.6), its first
+differing line shown, what it printed beside what is written, the lines
+that still matched counted as written. A command the shell ended in (an
+<code>exit</code>) has the shell's status; the commands after it fail, not
+run. A transcript that cannot be read, holds no command, or is not well
+formed (a stray line of output, an escape or a regex that does not read)
+fails one check, saying why at its line, and runs nothing; so does a
+variable given that is not <code>NAME=VALUE</code>, a shell that never
+began the script (its status and the first of what it printed said), and
+a shell that printed past 64 MiB, the rest dropped.</p>
+<p><strong>Updating.</strong> A transcript that differs is settled as a
+snapshot is, by the run's mode (12.20): <code>--update</code>, or
+<code>--snapshot=rewrite</code>, writes into the file what each command
+that differs printed and counts each such check as updated;
+<code>pending</code> writes the transcript so changed beside itself as
+<code>NAME.t.new</code>, for <code>scripts/dtest/dtest_snapshots.py</code>
+to show and accept or drop; <code>new</code> writes what a command printed
+where it has no line written, and passes it, failing one that differs. A
+line that still matched is written back as it was, its marks with it; a
+line printed is written as it stands, or escaped with <code>(esc)</code>
+where it could not be read back plainly (a control byte or a tab, a byte
+of no UTF-8, a start that reads as a command, an end that reads as a
+mark); the file's lines end as its first did. Prose and commands are kept;
+a command that did not run keeps its lines.</p>
+<p><strong>Checks and forms.</strong>
+<code>D_TEST_TRANSCRIPT(block, name, path)</code> registers a test of one
+transcript, and <code>D_TEST_TRANSCRIPTS(block, name, folder)</code> a
+test run for each <code>.t</code> file in a folder, in the order of their
+names, each a case of 12.19's kind named for its file
+(<code>each[usage]</code>; files whose names begin with a dot left out; a
+folder that cannot be read is one case, <code>none</code>, which fails
+saying why); a relative path is read from the source's directory, and
+each has a <code>_TAGGED</code> form. In a test,
+<code>D_TEST_EXPECT_TRANSCRIPT(path)</code>,
+<code>D_TEST_REQUIRE_TRANSCRIPT</code> and
+<code>D_TEST_CHECK_TRANSCRIPT(suite, path)</code>, each with a
+<code>_WITH</code> form taking a <code>dj_test_transcript_options</code>
+(<code>test_transcript_options.h</code>): the check's own shell, and the
+variables it exports, <code>NAME=VALUE</code> texts with a
+<code>NULL</code> after the last. <code>d_test_transcript_shell</code>
+says which shell a check would run, and
+<code>d_test_transcript_dialect</code> which script it would be given. The
+C++ face's runner gives a transcript checked with no suite the run's
+shell and update mode, as it does a snapshot; a C++ test calls the same
+forms.</p>
+<hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
 <p>From 2026-11-06 every lane writes its suites against what this
@@ -5103,7 +5211,31 @@ directives and outcomes; <code>d_test_pattern_match</code>,
 form; the knobs <code>D_CFG_TEST_PATTERN_PREFIX</code>,
 <code>_STRICT</code>, <code>_WHOLE_LINES</code> and
 <code>_VARIABLES</code>; and the library
-<code>djinterp_c_test_text</code>.</p>
+<code>djinterp_c_test_text</code>.
+Added 2027-01-01 (12.37), by the same ruling:
+<code>test_transcript.h</code>'s <code>dj_test_transcripts</code> and the
+<code>D_TEST_TRANSCRIPT_DIALECT_*</code> constants;
+<code>d_test_transcript_check</code>, <code>d_test_transcript_shell</code>,
+<code>d_test_transcript_dialect</code>,
+<code>d_test_transcripts_count</code>, <code>_at</code>,
+<code>_name</code> and <code>_check</code>;
+<code>D_TEST_CHECK_TRANSCRIPT</code>, <code>D_TEST_EXPECT_TRANSCRIPT</code>
+and <code>D_TEST_REQUIRE_TRANSCRIPT</code>, each with its
+<code>_WITH</code> form, and <code>D_TEST_TRANSCRIPT</code> and
+<code>D_TEST_TRANSCRIPTS</code>, each with its <code>_TAGGED</code> form;
+<code>test_transcript_options.h</code>'s
+<code>dj_test_transcript_options</code>,
+<code>D_TEST_TRANSCRIPT_OPTIONS_INIT</code> and
+<code>d_test_transcript_options_init</code>; <code>test_suite.h</code>'s
+<code>d_test_suite_transcript_shell</code> and
+<code>d_test_suite_set_transcript_shell_default</code>;
+<code>test_snapshot.h</code>'s <code>d_test_suite_snapshot_mode</code>;
+the options' <code>transcript_shell</code>, the djin's row of the same
+name, <code>--transcript-shell</code> and
+<code>D_CFG_TEST_TRANSCRIPT_SHELL</code>; the transcript's format, its
+script's setting and its rewritten lines as 12.37 gives them; and
+<code>scripts/dtest/dtest_snapshots.py</code>'s default suffixes,
+<code>.snap</code> and <code>.t</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -5253,7 +5385,11 @@ it writes, <code>NAME_mocks.hpp</code>, and CMake's
 <code>dtest_mocks</code>.
 Added 2027-01-01 (12.36), by the same ruling:
 <code>cpp/test_pattern.hpp</code>'s <code>DTestPatterns</code>,
-<code>matches_patterns</code> and <code>matches_patterns_in</code>.</p>
+<code>matches_patterns</code> and <code>matches_patterns_in</code>.
+Added 2027-01-01 (12.37), by the same ruling: the option
+<code>transcript_shell</code> and <code>run_transcript_shell</code>; and a
+run's shell and update mode given to the transcripts it checks with no
+suite.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values

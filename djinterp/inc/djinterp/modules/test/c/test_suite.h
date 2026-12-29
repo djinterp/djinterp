@@ -1726,6 +1726,39 @@ d_test_suite_set_update_default(
 );
 
 /**
+ * @brief The shell a transcript checked against a suite runs in
+ *        (test_transcript.h): the suite's option transcript_shell, or, with
+ *        no suite, the default d_test_suite_set_transcript_shell_default
+ *        sets.
+ *
+ * @param[in] _suite  the suite; `NULL` is the suite a spec run is in, or the
+ *                    check sink installed.
+ * @return the shell; `NULL` or "" for sh where the system has one, else
+ *         cmd.
+ */
+const char*
+d_test_suite_transcript_shell(
+    const struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Sets the shell for transcripts checked with no suite, as the C++
+ *        face's runs check them through a check sink.
+ *
+ * @param[in] _shell  the shell, or `NULL` or "" for sh where the system has
+ *                    one, else cmd; it starts as D_CFG_TEST_TRANSCRIPT_SHELL,
+ *                    and must outlive its use.
+ * @return the shell it replaced, for the caller to give back.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
+ */
+const char*
+d_test_suite_set_transcript_shell_default(
+    const char* _shell
+);
+
+/**
  * @brief Sets how many differences an arrays-equal check made with no suite
  *        lists, as the C++ face's runs make them through a check sink.
  *
@@ -1856,10 +1889,10 @@ d_test_suite_take_stop(void);
     // assume, deny, unknown_probe_fails, list_probes, jobs, jobs_mode,
     // jobs_report, jobs_order, progress, durations, focus_fails, watch,
     // watch_paths, watch_run, watch_interval, shard, shard_by, shard_env,
-    // list_format, type_names, clock_step, clock_rate, clock_scope and
-    // child. A time limit's mode the build has not got is an unbuilt value:
-    // binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  64u
+    // list_format, type_names, clock_step, clock_rate, clock_scope, child,
+    // mock_calls and transcript_shell. A time limit's mode the build has not
+    // got is an unbuilt value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  65u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

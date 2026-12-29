@@ -791,6 +791,13 @@ static D_INTERNAL_TEST_SUITE_PER_THREAD const struct dj_test_check_sink*
 // (d_test_suite_set_update_default), as the C++ face's runs make them.
 static bool dj_internal_test_suite_update = (D_INTERNAL_TEST_SUITE_UPDATE != 0);
 
+// dj_internal_test_suite_transcript_shell
+//   variable: the shell for transcripts checked with no suite
+// (d_test_suite_set_transcript_shell_default), as the C++ face's runs check
+// them; the knob's until one is set.
+static const char* dj_internal_test_suite_transcript_shell =
+    D_CFG_TEST_TRANSCRIPT_SHELL;
+
 // dj_internal_test_suite_updated
 //   variable: how many expected texts checks made with no suite rewrote
 // (d_test_suite_updated_count).
@@ -4364,6 +4371,46 @@ d_test_suite_free(
     return;
 }
 
+/**
+ * @brief Gives the options' last members their knobs' values: a shard's
+ *        and a list's, the typed cases' names, a test's clock, its child,
+ *        its mocks' uninteresting calls and a transcript's shell.
+ *
+ * @param[out] _options  the options.
+ */
+static
+void
+d_internal_test_suite_options_init_last(
+    struct dj_test_suite_options* _options
+)
+{
+    // a shard of a split run, and a list's format (test_suite.h, 3.18)
+    _options->shard       = D_CFG_TEST_SHARD;
+    _options->shard_by    = D_INTERNAL_TEST_SUITE_SHARD_BY;
+    _options->shard_env   = (D_INTERNAL_TEST_SUITE_SHARD_ENV != 0);
+    _options->list_format = D_INTERNAL_TEST_SUITE_LIST_FORMAT;
+
+    // a typed test's cases' names (test_each.h)
+    _options->type_names = (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0);
+
+    // a test's clock (test_clock.h)
+    _options->clock_step_us =
+        (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_STEP_US;
+    _options->clock_rate    = (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_RATE;
+    _options->clock_scope   = D_INTERNAL_TEST_SUITE_CLOCK_SCOPE;
+
+    // how a test's child starts (test_child.h)
+    _options->child = D_INTERNAL_TEST_SUITE_CHILD;
+
+    // what an uninteresting call to a mock does (test_mock.h)
+    _options->mock_calls = D_INTERNAL_TEST_SUITE_MOCK_CALLS;
+
+    // the shell a transcript's commands run in (test_transcript.h)
+    _options->transcript_shell = D_CFG_TEST_TRANSCRIPT_SHELL;
+
+    return;
+}
+
 /*
 d_test_suite_options_init
   Each option is its knob (cfg_test_suite.h). The table is on by default
@@ -4453,26 +4500,7 @@ d_test_suite_options_init(
     _options->watch_interval_ms =
         (unsigned long)D_INTERNAL_TEST_SUITE_WATCH_INTERVAL;
 
-    // a shard of a split run, and a list's format (test_suite.h, 3.18)
-    _options->shard       = D_CFG_TEST_SHARD;
-    _options->shard_by    = D_INTERNAL_TEST_SUITE_SHARD_BY;
-    _options->shard_env   = (D_INTERNAL_TEST_SUITE_SHARD_ENV != 0);
-    _options->list_format = D_INTERNAL_TEST_SUITE_LIST_FORMAT;
-
-    // a typed test's cases' names (test_each.h)
-    _options->type_names = (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0);
-
-    // a test's clock (test_clock.h)
-    _options->clock_step_us =
-        (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_STEP_US;
-    _options->clock_rate    = (unsigned long)D_INTERNAL_TEST_SUITE_CLOCK_RATE;
-    _options->clock_scope   = D_INTERNAL_TEST_SUITE_CLOCK_SCOPE;
-
-    // how a test's child starts (test_child.h)
-    _options->child = D_INTERNAL_TEST_SUITE_CHILD;
-
-    // what an uninteresting call to a mock does (test_mock.h)
-    _options->mock_calls = D_INTERNAL_TEST_SUITE_MOCK_CALLS;
+    d_internal_test_suite_options_init_last(_options);
 
     return;
 }
@@ -4516,7 +4544,8 @@ d_internal_test_suite_synopsis(
         "          [--shard=K/N] [--shard-by=HOW] [--no-shard-env]\n"
         "          [--list=FORMAT] [--no-type-names] [--clock-step=US]\n"
         "          [--clock-rate=R] [--clock-scope=WHO] [--child=HOW]\n"
-        "          [--mock-calls=HOW] [--help]\n",
+        "          [--mock-calls=HOW] [--transcript-shell=SHELL]\n"
+        "          [--help]\n",
         (_program) ? _program : "tests");
 
     return;
@@ -4607,7 +4636,11 @@ d_internal_test_suite_usage_loop(
         "                      or the program run again for the test\n"
         "  --mock-calls=HOW    note (the default), allow or fail: what a\n"
         "                      call to a mock with no expectation of it\n"
-        "                      does\n");
+        "                      does\n"
+        "  --transcript-shell=SHELL\n"
+        "                      the shell a transcript's commands run in:\n"
+        "                      sh where the system has one, else cmd (the\n"
+        "                      default), or the one named\n");
 
     return;
 }
@@ -5299,6 +5332,52 @@ d_internal_test_suite_parse_rate(
 }
 
 /**
+ * @brief Reads one of the last settings: what an uninteresting call to a
+ *        mock does (test_mock.h) and the shell a transcript's commands run
+ *        in (test_transcript.h).
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad value, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_last(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // what an uninteresting call to a mock does (test_mock.h)
+    if (strncmp(_arg,
+                "--mock-calls=",
+                13) == 0)
+    {
+        const char* const how = _arg + 13;
+
+        _options->mock_calls =
+            (strcmp(how, "note") == 0)  ? D_TEST_MOCK_CALLS_NOTE
+          : (strcmp(how, "allow") == 0) ? D_TEST_MOCK_CALLS_ALLOW
+          : (strcmp(how, "fail") == 0)  ? D_TEST_MOCK_CALLS_FAIL
+                                        : -1;
+
+        return (_options->mock_calls >= 0) ? 1 : 0;
+    }
+
+    // the shell a transcript's commands run in; empty, sh or cmd
+    if (strncmp(_arg,
+                "--transcript-shell=",
+                19) == 0)
+    {
+        _options->transcript_shell = _arg + 19;
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads one of the settings a test's clock is made with
  *        (test_clock.h): its step, its rate and its scope.
  *
@@ -5395,23 +5474,9 @@ d_internal_test_suite_parse_clock(
         return 1;
     }
 
-    // what an uninteresting call to a mock does (test_mock.h)
-    if (strncmp(_arg,
-                "--mock-calls=",
-                13) == 0)
-    {
-        const char* const how = _arg + 13;
-
-        _options->mock_calls =
-            (strcmp(how, "note") == 0)  ? D_TEST_MOCK_CALLS_NOTE
-          : (strcmp(how, "allow") == 0) ? D_TEST_MOCK_CALLS_ALLOW
-          : (strcmp(how, "fail") == 0)  ? D_TEST_MOCK_CALLS_FAIL
-                                        : -1;
-
-        return (_options->mock_calls >= 0) ? 1 : 0;
-    }
-
-    return -1;
+    // a mock's uninteresting calls, a transcript's shell
+    return d_internal_test_suite_parse_last(_options,
+                                            _arg);
 }
 
 /**
@@ -16137,6 +16202,47 @@ d_test_suite_set_update_default(
 }
 
 /*
+d_test_suite_transcript_shell
+  As d_test_suite_updating finds its suite.
+*/
+const char*
+d_test_suite_transcript_shell(
+    const struct dj_test_suite* _suite
+)
+{
+    const struct dj_test_suite* const suite =
+        (_suite)                      ? _suite
+      : (dj_internal_test_suite_sink) ? NULL
+      : dj_internal_test_suite_current;
+
+    return (suite) ? suite->options.transcript_shell
+                   : dj_internal_test_suite_transcript_shell;
+}
+
+/*
+d_test_suite_set_transcript_shell_default
+  Borrowed, as the C++ face's runner keeps its options for the run; the
+shell it replaces is given back.
+*/
+const char*
+d_test_suite_set_transcript_shell_default(
+    const char* _shell
+)
+{
+    const char* const was = dj_internal_test_suite_transcript_shell;
+
+    // the process's: refused to a worker thread's test beside others
+    if (d_test_jobs_refuses("it sets a default of checks made with no suite"))
+    {
+        return was;
+    }
+
+    dj_internal_test_suite_transcript_shell = _shell;
+
+    return was;
+}
+
+/*
 d_test_suite_set_array_diffs_default
   Read by an arrays-equal check made with no suite; 0 is 1, and above 64 is
 64, as the option's range says.
@@ -17111,7 +17217,12 @@ d_test_suite_take_stop(void)
                                  D_CFG_TEST_MOCK_CALLS,
                                  "what a call to a mock with no "
                                  "expectation of it does: note, allow or "
-                                 "fail")
+                                 "fail"),
+        D_OPTION_ENV_TEXT_KNOB("transcript_shell",
+                               D_CFG_TEST_TRANSCRIPT_SHELL,
+                               "the shell a transcript's commands run in; "
+                               "empty for sh where the system has one, "
+                               "else cmd")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -17350,8 +17461,10 @@ d_test_suite_take_stop(void)
 
     /**
      * @brief Reads a shard's settings and a list's format (3.18), how a
-     *        typed test's cases are named (test_each.h) and a test's clock's
-     *        settings (test_clock.h), from a frame.
+     *        typed test's cases are named (test_each.h), a test's clock's
+     *        settings (test_clock.h), its child's start (test_child.h), its
+     *        mocks' uninteresting calls (test_mock.h) and a transcript's
+     *        shell (test_transcript.h), from a frame.
      *
      * @param[in]     _env    the frame.
      * @param[in]     _scope  the scope.
@@ -17413,6 +17526,11 @@ d_test_suite_take_stop(void)
                                   _scope,
                                   "mock_calls",
                                   (int64_t)_out->mock_calls);
+        _out->transcript_shell = d_internal_test_suite_env_text_or(
+                                     _env,
+                                     _scope,
+                                     "transcript_shell",
+                                     _out->transcript_shell);
 
         return;
     }
@@ -25692,6 +25810,24 @@ d_test_suite_set_snapshot_default(
     dj_internal_test_snapshot_rules    = _rules;
 
     return;
+}
+
+/*
+d_test_suite_snapshot_mode
+  As d_test_suite_check_snapshot finds its suite, the update mode left to
+d_test_suite_updating.
+*/
+int
+d_test_suite_snapshot_mode(
+    const struct dj_test_suite* _suite
+)
+{
+    const struct dj_test_suite* const suite =
+        (_suite)                      ? _suite
+      : (dj_internal_test_suite_sink) ? NULL
+      : dj_internal_test_suite_current;
+
+    return (suite) ? suite->options.snapshot : dj_internal_test_snapshot_mode;
 }
 
 /*

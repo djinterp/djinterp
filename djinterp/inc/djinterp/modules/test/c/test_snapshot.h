@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/modules/test/c/test_snapshot.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -157,6 +157,21 @@ d_test_suite_check_snapshot(
     const char*           _text,
     const char*           _file,
     int                   _line
+);
+
+/**
+ * @brief The snapshot mode a check made against a suite takes, for a writer
+ *        of a suite's own that keeps expected texts in another form, as
+ *        transcripts are kept (test_transcript.h).
+ *
+ * @param[in] _suite  the suite; `NULL` as for d_test_suite_check_snapshot.
+ * @return D_TEST_SNAPSHOT_*: the suite's, or, with none, the default for
+ *         checks made with no suite. The update mode is not folded in:
+ *         d_test_suite_updating says it, and makes check a rewrite.
+ */
+int
+d_test_suite_snapshot_mode(
+    const struct dj_test_suite* _suite
 );
 
 /**

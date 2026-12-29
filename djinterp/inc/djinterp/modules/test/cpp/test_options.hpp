@@ -1133,6 +1133,7 @@ enum class DTestOption
     clock_scope,      // field<int>            (D_TEST_CLOCK_THREAD, _PROCESS)
     child,            // field<int>            (D_TEST_CHILD_FORK, _EXEC)
     mock_calls,       // field<int>            (D_TEST_MOCK_CALLS_*)
+    transcript_shell, // field<std::string>    (a transcript's shell)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1290,6 +1291,7 @@ struct DTestOptionSet
           clock_scope(D_INTERNAL_TEST_SUITE_CLOCK_SCOPE),
           child(D_INTERNAL_TEST_SUITE_CHILD),
           mock_calls(D_INTERNAL_TEST_SUITE_MOCK_CALLS),
+          transcript_shell(D_CFG_TEST_TRANSCRIPT_SHELL),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1417,6 +1419,7 @@ struct DTestOptionSet
     int                     clock_scope;      // clock_scope
     int                     child;            // child
     int                     mock_calls;       // mock_calls
+    std::string             transcript_shell; // transcript_shell
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1686,6 +1689,9 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(mock_calls,
                          mock_calls,
                          int)
+    D_INTERNAL_TEST_SLOT(transcript_shell,
+                         transcript_shell,
+                         std::string)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -2039,6 +2045,10 @@ D_INTERNAL_TEST_RO(run_mock_calls,
                    DTestOption::mock_calls,
                    mock_calls,
                    int)
+D_INTERNAL_TEST_RO(run_transcript_shell,
+                   DTestOption::transcript_shell,
+                   transcript_shell,
+                   std::string)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

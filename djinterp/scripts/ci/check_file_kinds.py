@@ -3,7 +3,8 @@
 # djinterp [ci]                                             check_file_kinds.py
 #
 # Each top folder holds its own kinds of file (the owner's rule of
-# 2026.11.25, with what he ruled kept on 2026.11.26):
+# 2026.11.25, with what he ruled kept on 2026.11.26, and a transcript's
+# .t on 2026.12.28):
 #   inc/    C and C++ headers (.h, .hpp); a table included more than once
 #           (.def); and, in inc/re_std/, a header with no extension, which
 #           stands in for the standard's header of its name (<optional>).
@@ -12,8 +13,9 @@
 #   src/    C and C++ sources (.c, .cpp); the headers only their own folder
 #           includes, which are never installed (.h, .hpp); and .def tables.
 #   tests/  code (.c, .cpp, .h, .hpp, .inc) and what a test needs beside it:
-#           its data (.expected, .says, .expr, .dss, .json, .txt) and its
-#           drivers (.sh, .py, .php, .cmake, .ninja, and node's .mjs).
+#           its data (.expected, .says, .expr, .dss, .json, .txt, and a
+#           transcript's .t, test_transcript.h's) and its drivers (.sh,
+#           .py, .php, .cmake, .ninja, and node's .mjs).
 #   docs/   the documents. A document is HTML, and lives in docs/ alone.
 # Anywhere: no Markdown (a document is HTML, in docs/), no archive (a zip
 # is how a change travels, not what the tree keeps), and Python only in
@@ -53,7 +55,7 @@ HEADERS = ('.h', '.hpp')
 SOURCES = ('.c', '.cpp')
 TABLE = ('.def',)
 TEST_CODE = SOURCES + HEADERS + ('.inc',)
-TEST_DATA = ('.expected', '.says', '.expr', '.dss', '.json', '.txt')
+TEST_DATA = ('.expected', '.says', '.expr', '.dss', '.json', '.txt', '.t')
 TEST_DRIVERS = ('.sh', '.py', '.php', '.cmake', '.ninja', '.mjs')
 DOCUMENT = ('.html', '.htm')
 MARKDOWN = ('.md', '.markdown', '.mdown', '.mkd')

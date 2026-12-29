@@ -16,8 +16,9 @@
 * failed last time first, how a test registers itself, and the developer
 * loop: a mark as each test ends, the slowest tests after the report,
 * whether focus is forbidden, and whether a run waits for a change and runs
-* again; and a shard of a split run, how it takes its tests, whether Bazel's
-* variables name it, and how a list is written.
+* again; a shard of a split run, how it takes its tests, whether Bazel's
+* variables name it, and how a list is written; and the shell a
+* transcript's commands run in.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -937,6 +938,16 @@
       (D_CFG_NORM(D_CFG_TEST_MOCK_CALLS) > 2) )
     #error "D_CFG_TEST_MOCK_CALLS must be 0 (note), 1 (allow) or 2 (fail)"
 #endif
+
+// D_CFG_TEST_TRANSCRIPT_SHELL
+//   knob: the shell a transcript's commands run in, the option
+// transcript_shell's default (test_transcript.h), a string: "" (the
+// default) for sh where the system has one, else cmd; or a shell's command,
+// such as "bash" or "C:\\msys64\\usr\\bin\\sh.exe", which a script for sh is
+// given unless its program is cmd.
+#ifndef D_CFG_TEST_TRANSCRIPT_SHELL
+    #define D_CFG_TEST_TRANSCRIPT_SHELL ""
+#endif  // D_CFG_TEST_TRANSCRIPT_SHELL
 
 // D_CFG_TEST_FAULT_MAX
 //   brief: how many faults one test may arm (test_fault.h): 16 by default,

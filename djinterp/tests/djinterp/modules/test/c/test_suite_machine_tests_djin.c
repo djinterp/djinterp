@@ -65,7 +65,7 @@
         "watch",        "watch_paths",     "watch_run",    "watch_interval",
         "shard",        "shard_by",        "shard_env",    "list_format",
         "type_names",   "clock_step",      "clock_rate",   "clock_scope",
-        "child",        "mock_calls"
+        "child",        "mock_calls",      "transcript_shell"
     };
 
     /**
@@ -218,14 +218,17 @@
                  (_a->clock_rate == _b->clock_rate)                &&
                  (_a->clock_scope == _b->clock_scope)              &&
                  (_a->child == _b->child)                          &&
-                 (_a->mock_calls == _b->mock_calls) );
+                 (_a->mock_calls == _b->mock_calls)                &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->transcript_shell,
+                      _b->transcript_shell)) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 64 rows, named as the options' members, in the documented order
+      - 65 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list, rerun_failed and list_probes have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -242,7 +245,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 64u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 65u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -421,7 +424,8 @@
             "shard_env=false",      "list_format=json",
             "type_names=false",     "clock_step=250",
             "clock_rate=1500",      "clock_scope=process",
-            "child=exec",           "mock_calls=fail"
+            "child=exec",           "mock_calls=fail",
+            "transcript_shell=bash -e"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -517,6 +521,7 @@
         D_TEST_REQUIRE(read.clock_scope == D_TEST_CLOCK_PROCESS);
         D_TEST_REQUIRE(read.child == D_TEST_CHILD_EXEC);
         D_TEST_REQUIRE(read.mock_calls == D_TEST_MOCK_CALLS_FAIL);
+        D_TEST_REQUIRE(strcmp(read.transcript_shell, "bash -e") == 0);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

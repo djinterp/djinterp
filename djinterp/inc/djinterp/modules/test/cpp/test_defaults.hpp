@@ -6893,7 +6893,9 @@ NS_INTERNAL
               m_snapshot_path(d_test_suite_snapshot_path_default()),
               m_snapshot_redact(d_test_suite_snapshot_redact_default()),
               m_type_names(d_test_each_set_type_names(run_type_names(_opts))),
-              m_clock(test_clock_configured(_opts))
+              m_clock(test_clock_configured(_opts)),
+              m_transcript_shell(d_test_suite_set_transcript_shell_default(
+                  run_transcript_shell(_opts).c_str()))
         {
             d_test_suite_set_snapshot_default(
                 run_snapshot(_opts),
@@ -6929,6 +6931,8 @@ NS_INTERNAL
             (void)d_test_each_set_type_names(m_type_names);
             d_test_clock_configure(&m_clock,
                                    nullptr);
+            (void)d_test_suite_set_transcript_shell_default(
+                m_transcript_shell);
         }
 
     private:
@@ -6943,6 +6947,7 @@ NS_INTERNAL
         const char* m_snapshot_redact;  // the rules it replaced
         bool        m_type_names;       // the type names it replaced
         dj_test_clock_settings m_clock;  // the clock's settings it replaced
+        const char* m_transcript_shell;  // a transcript's shell it replaced
     };
 
 #if D_INTERNAL_TEST_JOBS_ANY
@@ -14313,6 +14318,7 @@ NS_INTERNAL
         c.clock_scope     = run_clock_scope(_opts);
         c.child           = run_child(_opts);
         c.mock_calls      = run_mock_calls(_opts);
+        c.transcript_shell = run_transcript_shell(_opts).c_str();
 
         return c;
     }
@@ -14450,6 +14456,12 @@ NS_INTERNAL
         _opts.clock_scope = _c.clock_scope;
         _opts.child       = _c.child;
         _opts.mock_calls  = _c.mock_calls;
+
+        // a transcript's shell, where the C options name one
+        if (_c.transcript_shell != nullptr)
+        {
+            _opts.transcript_shell = _c.transcript_shell;
+        }
 
         // the filter, copied
         if (_c.filter != nullptr)

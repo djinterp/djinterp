@@ -20,9 +20,11 @@
 # links by dtest_wrap_libc (dtest_wrap.cmake), as its link wraps them.
 #   djinterp_c_test_text: the checks of a text by its patterns
 # (test_pattern.c, test_pattern_options.c), as LLVM's FileCheck has them,
-# with the regular expressions they match by (c/util/dregex.c, which no
-# other library holds); a library of its own, so that a suite that matches
-# no pattern links no regular expressions through DTest.
+# and of a transcript's commands by what each printed (test_transcript.c,
+# test_transcript_options.c), as cram's tests are, with the regular
+# expressions both match by (c/util/dregex.c, which no other library
+# holds); a library of its own, so that a suite that matches no pattern
+# and runs no transcript links no regular expressions through DTest.
 #   djinterp_c_test_sync: test.sync's C face, the managed threads and the
 # runs on them, over c/sync. A library of its own, so a suite that never
 # starts a thread links no thread library through DTest.
@@ -73,6 +75,8 @@ djinterp_add_library(djinterp_c_test_text
     SOURCES
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_pattern.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_pattern_options.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_transcript.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_transcript_options.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/dregex.c"
     LINKS
         djinterp_c_test)

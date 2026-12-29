@@ -238,6 +238,7 @@ struct dj_test_desc_options_record
     int           clock_scope;
     int           child;
     int           mock_calls;
+    const char*   transcript_shell;
 };
 
 // dj_test_desc_case_record
@@ -400,7 +401,8 @@ struct dj_test_desc_module_record
     D_TEST_DESC_ROW(dj_test_suite_options, options, clock_rate),               \
     D_TEST_DESC_ROW(dj_test_suite_options, options, clock_scope),              \
     D_TEST_DESC_ROW(dj_test_suite_options, options, child),                   \
-    D_TEST_DESC_ROW(dj_test_suite_options, options, mock_calls)
+    D_TEST_DESC_ROW(dj_test_suite_options, options, mock_calls),              \
+    D_TEST_DESC_ROW(dj_test_suite_options, options, transcript_shell)
 
 /**
  * @brief DTest's layout rows as the caller is built: each described type's

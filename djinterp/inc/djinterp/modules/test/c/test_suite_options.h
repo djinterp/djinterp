@@ -195,6 +195,10 @@ struct dj_ostream;
 // does (test_mock.h): D_TEST_MOCK_CALLS_NOTE, noted on the test;
 // D_TEST_MOCK_CALLS_ALLOW, allowed quietly; or D_TEST_MOCK_CALLS_FAIL, a
 // failure (--mock-calls=note|allow|fail).
+//   transcript_shell is the shell a transcript's commands run in
+// (test_transcript.h, --transcript-shell=SHELL): NULL or "" for sh where the
+// system has one, else cmd; a shell is put at the front of the command line
+// as it is, so a path with spaces is quoted in it.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -269,6 +273,7 @@ struct dj_test_suite_options
     int                clock_scope;      // D_TEST_CLOCK_THREAD or _PROCESS
     int                child;            // D_TEST_CHILD_FORK or _EXEC
     int                mock_calls;       // D_TEST_MOCK_CALLS_*
+    const char*        transcript_shell; // a transcript's; "" sh, else cmd
 };
 
 

@@ -1,0 +1,1 @@
+Not a transcript: a folder's cases are its .t files alone.
