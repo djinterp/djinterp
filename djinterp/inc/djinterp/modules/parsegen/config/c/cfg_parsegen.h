@@ -15,6 +15,7 @@
 *                                  D_PARSEGEN_GRAMMAR_DEFAULT_NODES /
 *                                  D_PARSEGEN_GRAMMAR_DEFAULT_RULES
 *           parsegen/c/registry.h -> D_INTERNAL_PARSEGEN_REGISTRY_HEAP
+*           parsegen/c/glr_options.h -> D_INTERNAL_PARSEGEN_GLR_WARN
 * requires: cfg_common.h; parse/cfg_parse.h (the pool and heap gates these
 *           derive from)
 *
@@ -33,6 +34,8 @@
 * -------------
 *   D_CFG_PARSEGEN_ALL sets every gate left unset. Each knob is validated here,
 * and a value out of range stops the build with an error that names it.
+* D_CFG_PARSEGEN_GLR_WARN decides whether a parse default set far from its
+* stock value says so at build time (glr_options.h).
 *
 *
 * requires:  C99   <--> C23, or
@@ -40,7 +43,7 @@
 * path:      /inc/djinterp/modules/parsegen/config/c/cfg_parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -53,7 +56,9 @@ TABLE OF CONTENTS
     2.  Allocation
          1.  D_CFG_PARSEGEN_GRAMMAR_HEAP
          2.  D_CFG_PARSEGEN_REGISTRY_HEAP
-    3.  Validation
+    3.  Messages
+         1.  D_CFG_PARSEGEN_GLR_WARN
+    4.  Validation
 2.  SIZING CONSTANTS
     ----------------
     1.  Grammar
@@ -64,6 +69,7 @@ TABLE OF CONTENTS
     1.  Effective gates
          1.  D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
          2.  D_INTERNAL_PARSEGEN_REGISTRY_HEAP
+         3.  D_INTERNAL_PARSEGEN_GLR_WARN
 */
 
 #ifndef DJINTERP_CONFIG_C_PARSEGEN_CFG_PARSEGEN_H
@@ -113,13 +119,33 @@ TABLE OF CONTENTS
 #   endif
 #endif  // D_CFG_PARSEGEN_REGISTRY_HEAP
 
-// 1.3    Validation
+// 1.3    Messages
+//------------------------------------------------------------------------------
+// 1.3.1
+// D_CFG_PARSEGEN_GLR_WARN
+//   brief: 1 has a build whose parse default is set far from its stock value
+// say so, by #pragma message, which GCC, Clang and MSVC print without failing
+// a build that treats warnings as errors; 0 is a build that has decided.
+// Default 1. A run-time cap far from its stock value is warned of in the
+// parse's sink whatever this says (glr_options.h).
+#ifndef D_CFG_PARSEGEN_GLR_WARN
+#   if defined(D_CFG_PARSEGEN_ALL)
+#       define D_CFG_PARSEGEN_GLR_WARN          D_CFG_PARSEGEN_ALL
+#   else
+#       define D_CFG_PARSEGEN_GLR_WARN          1
+#   endif
+#endif  // D_CFG_PARSEGEN_GLR_WARN
+
+// 1.4    Validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_PARSEGEN_GRAMMAR_HEAP)
 #   error "D_CFG_PARSEGEN_GRAMMAR_HEAP must be 0 or 1"
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSEGEN_REGISTRY_HEAP)
 #   error "D_CFG_PARSEGEN_REGISTRY_HEAP must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_PARSEGEN_GLR_WARN)
+#   error "D_CFG_PARSEGEN_GLR_WARN must be 0 or 1"
 #endif
 
 
@@ -172,6 +198,16 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_PARSEGEN_REGISTRY_HEAP    1
 #else
 #   define D_INTERNAL_PARSEGEN_REGISTRY_HEAP    0
+#endif
+
+// 3.1.3
+// D_INTERNAL_PARSEGEN_GLR_WARN
+//   brief: 1 when a parse default far from its stock value is to be said at
+// build time.
+#if D_CFG_IS_ON(D_CFG_PARSEGEN_GLR_WARN)
+#   define D_INTERNAL_PARSEGEN_GLR_WARN         1
+#else
+#   define D_INTERNAL_PARSEGEN_GLR_WARN         0
 #endif
 
 

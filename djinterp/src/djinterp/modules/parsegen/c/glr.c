@@ -33,13 +33,17 @@
 *     the furthest position, after the reductions the expected set runs, and
 *     every node their edges lead back to, are copied for the forest with
 *     their edges and labels: what was read before the parse stopped.
+*   - AN EXTREME CAP IS WARNED OF, AND HONOURED. A cap the caller set far
+*     from its stock value, or a hooked parse's value size above its
+*     threshold, is a warning in the sink as the parse starts
+*     (glr_options.h 2); D_PARSEGEN_PARSE_QUIET silences it.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -3569,6 +3573,105 @@ d_internal_strides(
 }
 
 /**
+ * @brief Warns of each cap the caller set far from its stock value, and of a
+ *        hooked parse's value size above D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME.
+ *
+ * @note The parse runs as asked: a cap under its stock value divided by
+ *       D_PARSEGEN_PARSE_EXTREME_FACTOR may stop ordinary inputs, and one over
+ *       that many times it may exhaust memory before it stops anything. A cap
+ *       left 0 reads the build's default, said at build time instead
+ *       (glr_options.h 2), and D_PARSEGEN_PARSE_QUIET silences all of these.
+ *
+ * @param[in,out] _glr      the parse, its sink set.
+ * @param[in]     _options  the options; may be NULL.
+ */
+static void
+d_internal_extremes(
+    struct dj_parsegen_internal_glr*        _glr,
+    const struct dj_parsegen_parse_options* _options
+)
+{
+    static const char* const below[3] =
+    {
+        "max_stack_nodes is far below its stock value: ordinary inputs may "
+        "stop at the cap",
+        "max_forest_nodes is far below its stock value: ordinary inputs may "
+        "stop at the cap",
+        "max_empty_values is far below its stock value: ordinary inputs may "
+        "stop at the cap"
+    };
+    static const char* const above[3] =
+    {
+        "max_stack_nodes is far above its stock value: memory may run out "
+        "before the cap stops the parse",
+        "max_forest_nodes is far above its stock value: memory may run out "
+        "before the cap stops the parse",
+        "max_empty_values is far above its stock value: memory may run out "
+        "before the cap stops the parse"
+    };
+    static const uint64_t stock[3] =
+    {
+        D_PARSEGEN_PARSE_STOCK_NODES,
+        D_PARSEGEN_PARSE_STOCK_FOREST,
+        D_PARSEGEN_PARSE_STOCK_EMPTY_VALUES
+    };
+
+    // no options set nothing, and a quiet parse hears nothing
+    if ( (!_options)                                            ||
+         ((_options->flags & D_PARSEGEN_PARSE_QUIET) != 0u) )
+    {
+        return;
+    }
+
+    const uint32_t caps[3] =
+    {
+        _options->max_stack_nodes,
+        _options->max_forest_nodes,
+        _options->max_empty_values
+    };
+    const uint16_t code = (uint16_t)D_PARSEGEN_DIAG_FAMILY_EXTREME_OPTION;
+
+    // each cap the caller set, against its band
+    for (uint32_t i = 0u; i < 3u; i++)
+    {
+        const uint64_t    cap     = caps[i];
+        const uint64_t    low     = stock[i] /
+                                    (uint64_t)D_PARSEGEN_PARSE_EXTREME_FACTOR;
+        const uint64_t    high    = stock[i] *
+                                    (uint64_t)D_PARSEGEN_PARSE_EXTREME_FACTOR;
+        const char* const message = (cap < low) ? below[i]
+                                    : ((cap > high) ? above[i] : NULL);
+
+        // a cap left 0 reads the default; one inside its band is ordinary
+        if ( (cap != 0u)         &&
+             (message != NULL) )
+        {
+            (void)d_parse_diag_emit(_glr->diag,
+                                    (int)D_PARSE_SEVERITY_WARNING,
+                                    (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                    code,
+                                    d_parse_span_unknown(),
+                                    message);
+        }
+    }
+
+    // a hooked parse's value size, which every node takes
+    if ( (_options->reduce != NULL)                                       &&
+         (_options->value_size > D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME) )
+    {
+        (void)d_parse_diag_emit(_glr->diag,
+                                (int)D_PARSE_SEVERITY_WARNING,
+                                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                code,
+                                d_parse_span_unknown(),
+                                "value_size is far above its stock value: "
+                                "every node's value takes that much memory");
+    }
+
+    return;
+}
+
+/**
  * @brief Sets up a parse: its caps, arrays and scratch.
  *
  * @param[in,out] _glr      the parse, zeroed, its tables, lattice, arena and
@@ -3609,6 +3712,9 @@ d_internal_init(
                    "a parse with a reduce hook needs values of at "
                    "least 64 bits");
     }
+
+    d_internal_extremes(_glr,
+                        _options);
 
     _glr->max_nodes  = (_glr->max_nodes) ? _glr->max_nodes
                                          : D_PARSEGEN_PARSE_DEFAULT_NODES;

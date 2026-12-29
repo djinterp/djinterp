@@ -90,7 +90,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/lr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -331,6 +331,8 @@ struct dj_parsegen_tables
 //   enum: the conditions generation, the tables' transport, and the
 // generalized parser report, under D_PARSEGEN_DIAG_DOMAIN_FAMILY. Append-only.
 // BAD_OPTION is an option no generation can honour, such as an unknown kind.
+// EXTREME_OPTION is a warning: a parse's cap, or its value size, far from its
+// stock value (glr_options.h 2), which the parse honours as asked.
 // TABLE_CONFLICT is a conflict these tables have and the grammar does not, a
 // warning: a generalized parser runs past it, and IELR(1) tables lack it.
 // AMBIGUOUS is reserved: a forest of several parses is a result, not an
@@ -354,7 +356,8 @@ enum dj_parsegen_family_diag
     D_PARSEGEN_DIAG_FAMILY_CYCLIC        = 14,
     D_PARSEGEN_DIAG_FAMILY_BAD_INPUT     = 15,
     D_PARSEGEN_DIAG_FAMILY_BAD_OPTION    = 16,
-    D_PARSEGEN_DIAG_FAMILY_TABLE_CONFLICT = 17
+    D_PARSEGEN_DIAG_FAMILY_TABLE_CONFLICT = 17,
+    D_PARSEGEN_DIAG_FAMILY_EXTREME_OPTION = 18
 };
 
 

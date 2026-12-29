@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./parsegen_general_tests.h"  // corresponding header
 // std
@@ -2458,6 +2458,130 @@ bool d_internal_hook(void)
 }
 
 /*
+d_internal_extremes_count
+  How many warnings of an extreme option a sink holds.
+*/
+static
+uint32_t d_internal_extremes_count(
+    const struct dj_parse_diag_sink* _sink
+)
+{
+    const uint16_t code  = (uint16_t)D_PARSEGEN_DIAG_FAMILY_EXTREME_OPTION;
+    uint32_t       count = 0u;
+    int32_t        at    = -1;
+
+    // each warning, from just past the one before
+    do
+    {
+        at     = d_parse_diag_find(_sink,
+                                   (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                   code,
+                                   (uint32_t)(at + 1));
+        count += (at >= 0) ? 1u : 0u;
+    } while (at >= 0);
+
+    return count;
+}
+
+/*
+d_internal_extreme_caps
+  Caps set far from their stock values: warned of, and honoured.
+  Tests the following:
+  - a cap below its stock value divided by D_PARSEGEN_PARSE_EXTREME_FACTOR,
+    and one above that many times it, each make one warning as the parse
+    starts, and the parse runs as asked: a stack cap of 8 still stops it
+  - a cap at either edge of its band, and caps left 0, make none
+  - D_PARSEGEN_PARSE_QUIET silences every one
+  - a hooked parse's value size above D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME
+    makes one, and a warning is no failure
+*/
+static
+bool d_internal_extreme_caps(void)
+{
+    static const char* const input = "n+n+n+n+n+n+n+n+n+n+n+n";
+    const uint64_t factor = (uint64_t)D_PARSEGEN_PARSE_EXTREME_FACTOR;
+    struct dj_tests_general_kit        kit;
+    struct dj_tests_general_spec       spec;
+    struct dj_tests_general_arithmetic arithmetic;
+    struct dj_parsegen_parse_options   options;
+    struct dj_parsegen_forest          forest;
+    bool                               ok = false;
+
+    if (!d_internal_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if (d_internal_spec_open(&kit, &spec, "e = e \"+\" e / \"n\"\n",
+                             NULL, 0u, NULL, 0u))
+    {
+        const struct dj_parsegen_tables* const t = spec.reader.tables;
+
+        d_parse_diag_sink_reset(&kit.sink);
+        memset(&options, 0, sizeof(options));
+        options.max_stack_nodes  = 8u;
+        options.max_forest_nodes = (uint32_t)(D_PARSEGEN_PARSE_STOCK_FOREST *
+                                              factor) + 1u;
+        options.max_empty_values = (uint32_t)
+                                       (D_PARSEGEN_PARSE_STOCK_EMPTY_VALUES *
+                                        factor);
+        ok = ( (d_parsegen_parse_bytes(t, input, strlen(input), &options,
+                                       &kit.arena, &forest,
+                                       &kit.sink) == 0)             &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)  &&
+               (d_internal_extremes_count(&kit.sink) == 2u)            );
+
+        // the edges of the band, then nothing set
+        d_parse_diag_sink_reset(&kit.sink);
+        options.max_stack_nodes  = (uint32_t)(D_PARSEGEN_PARSE_STOCK_NODES /
+                                              factor);
+        options.max_forest_nodes = (uint32_t)(D_PARSEGEN_PARSE_STOCK_FOREST *
+                                              factor);
+        ok = ( ok                                                &&
+               (d_parsegen_parse_bytes(t, input, strlen(input), &options,
+                                       &kit.arena, &forest,
+                                       &kit.sink) == 0)          &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)  &&
+               (d_parsegen_parse_bytes(t, input, strlen(input), NULL,
+                                       &kit.arena, &forest,
+                                       &kit.sink) == 0)          &&
+               (d_internal_extremes_count(&kit.sink) == 0u)            );
+
+        // every cap extreme, under quiet
+        options.max_stack_nodes  = 8u;
+        options.max_forest_nodes = 0xFFFFFFFFu;
+        options.max_empty_values = 0xFFFFFFFFu;
+        options.flags            = D_PARSEGEN_PARSE_QUIET;
+        ok = ( ok                                                   &&
+               (d_parsegen_parse_bytes(t, input, strlen(input), &options,
+                                       &kit.arena, &forest,
+                                       &kit.sink) == 0)             &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)  &&
+               (d_internal_extremes_count(&kit.sink) == 0u)            );
+
+        // a hooked parse's value size
+        d_parse_diag_sink_reset(&kit.sink);
+        memset(&options, 0, sizeof(options));
+        arithmetic.tables  = t;
+        arithmetic.input   = input;
+        arithmetic.refused = 1000;
+        options.value_size = D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME + 8u;
+        options.reduce     = d_internal_subtract;
+        options.reduce_ctx = &arithmetic;
+        ok = ( ok                                                 &&
+               (d_parsegen_parse_bytes(t, "n", 1u, &options, &kit.arena,
+                                       &forest, &kit.sink) == 0)  &&
+               (d_internal_extremes_count(&kit.sink) == 1u)       &&
+               (!d_parse_diag_failed(&kit.sink))                  );
+    }
+
+    d_internal_spec_close(&spec);
+    d_internal_kit_close(&kit);
+
+    return ok;
+}
+
+/*
 d_internal_expects
   Whether a failed reading expects exactly the bytes given, and the end of
 the input when `_end` says so.
@@ -4373,6 +4497,7 @@ const struct dj_tests_section d_tests_parsegen_general[] =
     { "parsegen_general_failure",        d_internal_failure        },
     { "parsegen_general_stacks",         d_internal_stacks         },
     { "parsegen_general_limits",         d_internal_limits         },
+    { "parsegen_general_extremes",       d_internal_extreme_caps   },
     { "parsegen_general_linear",         d_internal_linear         },
     { "parsegen_general_seal_order",     d_internal_seal_order     },
     { "parsegen_general_abnf_read",      d_internal_abnf_read      },

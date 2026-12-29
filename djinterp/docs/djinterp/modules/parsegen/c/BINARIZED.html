@@ -421,25 +421,34 @@ looking for flags.</p>
 values (64), and, new with the table, the pending partial reductions
 (<code>D_PARSEGEN_PARSE_DEFAULT_PARTIALS</code>, its default to be set from
 the corpus). Each accepts 1 to 4,294,967,295, in its knob, its row and its
-option. A value below a sixty-fourth of its default is likely to stop
-ordinary inputs at the cap, and one above sixty-four times its default may
-exhaust memory before the cap stops anything; both are allowed, and both
-are warned of:</p>
+option. A value below a sixty-fourth of its stock value is likely to stop
+ordinary inputs at the cap, and one above sixty-four times it may exhaust
+memory before the cap stops anything; both are allowed, and both are warned
+of. The band is measured from the stock values
+(<code>D_PARSEGEN_PARSE_STOCK_*</code>), wherever a build has moved its
+defaults, and its width, 64, is itself a knob,
+<code>D_PARSEGEN_PARSE_EXTREME_FACTOR</code>, at least 2. For the caps there
+are now, this landed for 12-31, ahead of the rest (<code>glr_options.h</code>
+2):</p>
 
 <ul>
 <li>at build time, for a default outside that band, by <code>#pragma
 message</code> unless <code>D_CFG_PARSEGEN_GLR_WARN</code> is 0;</li>
-<li>at run time, once per parse, for a cap outside its band, as a warning
-in the parse's sink (a new family code, <code>EXTREME_OPTION</code>, naming
-the cap, its value and its band), unless the row
-<code>glr_warnings</code> is off or the parse is
-<code>QUIET</code>. A warning is not an error: the parse runs as asked,
-and the sink's failure test does not count it.</li>
+<li>at run time, as the parse starts, for each cap outside its band, as a
+warning in the parse's sink (a new family code, <code>EXTREME_OPTION</code>,
+whose message names the cap and whether it is far below or far above),
+unless the parse's flags hold <code>D_PARSEGEN_PARSE_QUIET</code> or, once
+the djin is built, the row <code>glr_warnings</code> is off. A warning is
+not an error: the parse runs as asked, and the sink's failure test does not
+count it.</li>
+<li>a default of 0, or a width under 2, stops the build with an error that
+names it.</li>
 </ul>
 
 <p>The band applies to the caps there are now as well as the new one, so
 this change brings the rule to the whole parse; a value hook's
-<code>value_size</code> is held to it too, warned of above 4,096 bytes.</p>
+<code>value_size</code> is held to it too, warned of above 4,096 bytes
+(<code>D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME</code>, a knob too).</p>
 
 <h3>What is not a layer</h3>
 
@@ -529,7 +538,8 @@ tested binarized; and the sanitizers run as for the present parser.</li>
 <li>The first windows of January: the partial-reduction table and
 intermediate nodes, with the slider and the knobs, and the comparison
 harness; then evaluation and <code>d_parsegen_forest_runs</code>; then the
-hook's keying; then the djin and the warnings, the old caps' included.</li>
+hook's keying; then the djin and the warning for the new cap. The warnings
+for the caps there are now landed on 12-31.</li>
 <li>Measured on desc's grammars and the corpus, a later default, if the
 owner wants one other than the one ruled.</li>
 </ol>
