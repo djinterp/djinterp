@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -613,11 +613,11 @@ d_tests_imap_dates(
                                       &local);
 
         result = D_TESTS_NET_ASSERT(
-                     (error == dj_internal_from_unix[i].error) &&
-                     ( (error != D_IMAP_OK)                    ||
-                       (d_tests_imap_datetime_same(
-                            &local,
-                            &dj_internal_from_unix[i].datetime)) ),
+                     ( (error == dj_internal_from_unix[i].error) &&
+                       ( (error != D_IMAP_OK) ||
+                         (d_tests_imap_datetime_same(
+                              &local,
+                              &dj_internal_from_unix[i].datetime)) ) ),
                      "d_imap_datetime_from_unix",
                      dj_internal_from_unix[i].what,
                      _suite) && result;
@@ -684,16 +684,15 @@ d_tests_imap_date_parsing(
                                     &parsed);
 
         result = D_TESTS_NET_ASSERT(
-                     (error == dj_internal_parses[i].error) &&
-                     (d_tests_imap_datetime_same(
-                          &parsed,
-                          (error == D_IMAP_OK)
-                              ? &dj_internal_parses[i].datetime
-                              : &sentinel)),
-                     (dj_internal_parses[i].timed) ? "d_imap_datetime_parse"
-                                                   : "d_imap_date_parse",
-                     dj_internal_parses[i].what,
-                     _suite) && result;
+            ( (error == dj_internal_parses[i].error) &&
+              (d_tests_imap_datetime_same(&parsed,
+                                          (error == D_IMAP_OK)
+                                              ? &dj_internal_parses[i].datetime
+                                              : &sentinel)) ),
+            (dj_internal_parses[i].timed) ? "d_imap_datetime_parse"
+                                          : "d_imap_date_parse",
+            dj_internal_parses[i].what,
+            _suite) && result;
     }
 
     const bool nulls =

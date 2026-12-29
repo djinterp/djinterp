@@ -11,7 +11,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/net/c/ssh/ssh_live_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, stderr
@@ -34,7 +34,9 @@ main(
     int                          rc;
 
     d_test_suite_options_init(&options);
-    rc = d_test_suite_options_parse(&options, _argc, _argv);
+    rc = d_test_suite_options_parse(&options,
+                                    _argc,
+                                    _argv);
 
     if (rc != 0)
     {
@@ -45,14 +47,17 @@ main(
 
     if (!suite)
     {
-        fprintf(stderr, "fatal: could not create the test suite\n");
+        fprintf(stderr,
+                "fatal: could not create the test suite\n");
 
         return D_TEST_SUITE_EXIT_ERROR;
     }
 
-    d_test_suite_set_options(suite, &options);
+    d_test_suite_set_options(suite,
+                             &options);
     (void)d_tests_ssh_live_section(suite);
-    rc = d_test_suite_run(suite, NULL);
+    rc = d_test_suite_run(suite,
+                          NULL);
     d_test_suite_free(suite);
 
     return rc;

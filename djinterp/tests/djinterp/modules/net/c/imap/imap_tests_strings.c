@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_strings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -355,7 +355,7 @@ d_tests_imap_astring_refusals(
     const bool                nuls    =
         ( (d_imap_astring_form(nul,
                                0u,
-                               &form) == D_IMAP_ERROR_ENCODING)  &&
+                               &form) == D_IMAP_ERROR_ENCODING) &&
           (d_imap_astring_write(sink,
                                 nul,
                                 0u,
@@ -732,9 +732,9 @@ d_tests_imap_mutf7(
               sizeof(dj_internal_unencodable[0]));
          ++i)
     {
-        encodings = ( (d_imap_mutf7_encode(sink,
-                                           d_pack_text_from_cstr(
-                                               dj_internal_unencodable[i])) ==
+        encodings = ( (d_imap_mutf7_encode(
+                           sink,
+                           d_pack_text_from_cstr(dj_internal_unencodable[i])) ==
                        D_IMAP_ERROR_ENCODING) &&
                       (encodings) );
     }
@@ -744,9 +744,9 @@ d_tests_imap_mutf7(
               sizeof(dj_internal_undecodable[0]));
          ++i)
     {
-        encodings = ( (d_imap_mutf7_decode(sink,
-                                           d_pack_text_from_cstr(
-                                               dj_internal_undecodable[i])) ==
+        encodings = ( (d_imap_mutf7_decode(
+                           sink,
+                           d_pack_text_from_cstr(dj_internal_undecodable[i])) ==
                        D_IMAP_ERROR_ENCODING) &&
                       (encodings) );
     }
@@ -923,9 +923,9 @@ d_tests_imap_write_encoded(
     struct dj_pack_sink _sink
 )
 {
-    return d_imap_mutf7_encode(_sink,
-                               d_pack_text_from_cstr(
-                                   dj_internal_mutf7[3].utf8));
+    return d_imap_mutf7_encode(
+               _sink,
+               d_pack_text_from_cstr(dj_internal_mutf7[3].utf8));
 }
 
 /**
@@ -941,9 +941,9 @@ d_tests_imap_write_decoded(
     struct dj_pack_sink _sink
 )
 {
-    return d_imap_mutf7_decode(_sink,
-                               d_pack_text_from_cstr(
-                                   dj_internal_mutf7[3].mutf7));
+    return d_imap_mutf7_decode(
+               _sink,
+               d_pack_text_from_cstr(dj_internal_mutf7[3].mutf7));
 }
 
 /**
@@ -961,11 +961,11 @@ d_tests_imap_write_mailbox(
 {
     enum dj_imap_string_form form = D_IMAP_STRING_ATOM;
 
-    return d_imap_mailbox_write(_sink,
-                                d_pack_text_from_cstr(
-                                    dj_internal_mutf7[4].utf8),
-                                0u,
-                                &form);
+    return d_imap_mailbox_write(
+               _sink,
+               d_pack_text_from_cstr(dj_internal_mutf7[4].utf8),
+               0u,
+               &form);
 }
 
 /**
@@ -1109,7 +1109,7 @@ d_tests_imap_refusal_check(
 
     // every length short of the whole
     for (size_t limit = 0u;
-         ( (held)                 &&
+         ( (held) &&
            (limit < whole.length) );
          ++limit)
     {

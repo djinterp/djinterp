@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_upgrade.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -196,35 +196,35 @@ d_tests_starttls_policy_offer(
                                      D_STARTTLS_OK,
                                      D_STARTTLS_OK);
 
-    result = D_TESTS_NET_ASSERT( (d_tests_starttls_ended(
-                                      &stripped,
-                                      D_STARTTLS_ERROR_NOT_OFFERED,
-                                      D_STARTTLS_STATE_FAILED,
-                                      false,
-                                      "")) &&
-                                 (stripped.requests == 0),
-                                 TEST,
-                                 "REQUIRED without an offer fails, silently",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(d_tests_starttls_ended(
-                                    &missing,
-                                    D_STARTTLS_OK,
-                                    D_STARTTLS_STATE_PLAINTEXT,
-                                    true,
-                                    ""),
-                                TEST,
-                                "OPPORTUNISTIC without an offer stays plain",
-                                _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_starttls_ended(
-                                      &disabled,
-                                      D_STARTTLS_OK,
-                                      D_STARTTLS_STATE_PLAINTEXT,
-                                      true,
-                                      "")) &&
-                                 (disabled.requests == 0),
-                                 TEST,
-                                 "DISABLED does nothing, even when offered",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tests_starttls_ended(&stripped,
+                                           D_STARTTLS_ERROR_NOT_OFFERED,
+                                           D_STARTTLS_STATE_FAILED,
+                                           false,
+                                           "")) &&
+                   (stripped.requests == 0) ),
+                 TEST,
+                 "REQUIRED without an offer fails, silently",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 d_tests_starttls_ended(&missing,
+                                        D_STARTTLS_OK,
+                                        D_STARTTLS_STATE_PLAINTEXT,
+                                        true,
+                                        ""),
+                 TEST,
+                 "OPPORTUNISTIC without an offer stays plain",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tests_starttls_ended(&disabled,
+                                           D_STARTTLS_OK,
+                                           D_STARTTLS_STATE_PLAINTEXT,
+                                           true,
+                                           "")) &&
+                   (disabled.requests == 0) ),
+                 TEST,
+                 "DISABLED does nothing, even when offered",
+                 _suite) && result;
 
     return result;
 }
@@ -271,39 +271,38 @@ d_tests_starttls_policy_reply(
                                      D_STARTTLS_OK,
                                      D_STARTTLS_OK);
 
-    result = D_TESTS_NET_ASSERT(d_tests_starttls_ended(
-                                    &refused,
-                                    D_STARTTLS_ERROR_REJECTED,
-                                    D_STARTTLS_STATE_FAILED,
-                                    false,
-                                    "STARTTLS\r\n"),
-                                TEST,
-                                "REQUIRED and refused fails",
-                                _suite) && result;
-    result = D_TESTS_NET_ASSERT(d_tests_starttls_ended(
-                                    &declined,
-                                    D_STARTTLS_OK,
-                                    D_STARTTLS_STATE_PLAINTEXT,
-                                    true,
-                                    "STARTTLS\r\n"),
-                                TEST,
-                                "OPPORTUNISTIC and refused stays plain",
-                                _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_starttls_ended(
-                                      &garbled,
-                                      D_STARTTLS_ERROR_PROTOCOL,
-                                      D_STARTTLS_STATE_FAILED,
-                                      false,
-                                      "STARTTLS\r\n")) &&
-                                 (d_tests_starttls_ended(
-                                      &garbled_too,
-                                      D_STARTTLS_ERROR_PROTOCOL,
-                                      D_STARTTLS_STATE_FAILED,
-                                      false,
-                                      "STARTTLS\r\n")),
-                                 TEST,
-                                 "an unclassifiable reply is always fatal",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 d_tests_starttls_ended(&refused,
+                                        D_STARTTLS_ERROR_REJECTED,
+                                        D_STARTTLS_STATE_FAILED,
+                                        false,
+                                        "STARTTLS\r\n"),
+                 TEST,
+                 "REQUIRED and refused fails",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 d_tests_starttls_ended(&declined,
+                                        D_STARTTLS_OK,
+                                        D_STARTTLS_STATE_PLAINTEXT,
+                                        true,
+                                        "STARTTLS\r\n"),
+                 TEST,
+                 "OPPORTUNISTIC and refused stays plain",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tests_starttls_ended(&garbled,
+                                           D_STARTTLS_ERROR_PROTOCOL,
+                                           D_STARTTLS_STATE_FAILED,
+                                           false,
+                                           "STARTTLS\r\n")) &&
+                   (d_tests_starttls_ended(&garbled_too,
+                                           D_STARTTLS_ERROR_PROTOCOL,
+                                           D_STARTTLS_STATE_FAILED,
+                                           false,
+                                           "STARTTLS\r\n")) ),
+                 TEST,
+                 "an unclassifiable reply is always fatal",
+                 _suite) && result;
 
     return result;
 }
@@ -343,21 +342,20 @@ d_tests_starttls_policy_callbacks(
                                      D_STARTTLS_OK,
                                      D_STARTTLS_OK);
 
-    result = D_TESTS_NET_ASSERT( (d_tests_starttls_ended(
-                                      &unsent,
-                                      D_STARTTLS_ERROR_TRANSPORT,
-                                      D_STARTTLS_STATE_FAILED,
-                                      false,
-                                      "")) &&
-                                 (d_tests_starttls_ended(
-                                      &unread,
-                                      D_STARTTLS_ERROR_TIMED_OUT,
-                                      D_STARTTLS_STATE_FAILED,
-                                      false,
-                                      "STARTTLS\r\n")),
-                                 TEST,
-                                 "a failing callback is fatal",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tests_starttls_ended(&unsent,
+                                           D_STARTTLS_ERROR_TRANSPORT,
+                                           D_STARTTLS_STATE_FAILED,
+                                           false,
+                                           "")) &&
+                   (d_tests_starttls_ended(&unread,
+                                           D_STARTTLS_ERROR_TIMED_OUT,
+                                           D_STARTTLS_STATE_FAILED,
+                                           false,
+                                           "STARTTLS\r\n")) ),
+                 TEST,
+                 "a failing callback is fatal",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_starttls_ended(&upgraded,
                                                        D_STARTTLS_OK,
                                                        D_STARTTLS_STATE_SECURE,
@@ -710,11 +708,11 @@ d_tests_starttls_secure_traffic(
                                 TEST,
                                 "the peer's close_notify is an orderly end",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (notified) &&
-                                 (fixture.toy.destroys == 1),
-                                 TEST,
-                                 "close sends close_notify; destroy frees",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (notified) &&
+                                  (fixture.toy.destroys == 1) ),
+                                TEST,
+                                "close sends close_notify; destroy frees",
+                                _suite) && result;
 
     return result;
 }
@@ -975,28 +973,28 @@ d_tests_starttls_injection_client(
                                                    &discarded);
     }
 
-    result = D_TESTS_NET_ASSERT( (status[0] == D_STARTTLS_ERROR_INJECTION)  &&
-                                 (creates[0] == 0)                          &&
-                                 (status[4] == D_STARTTLS_ERROR_INJECTION)  &&
-                                 (creates[4] == 0),
-                                 TEST,
-                                 "buffered plaintext is refused, unencrypted",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[1] == D_STARTTLS_ERROR_INJECTION) &&
-                                 (creates[1] == 0),
-                                 TEST,
-                                 "plaintext waiting in the connection too",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[2] == D_STARTTLS_ERROR_HANDSHAKE) &&
-                                 (creates[2] == 1),
-                                 TEST,
-                                 "uncounted, the handshake trips on it",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[3] == D_STARTTLS_OK) &&
-                                 (creates[3] == 1),
-                                 TEST,
-                                 "a count that fails is no count",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[0] == D_STARTTLS_ERROR_INJECTION)  &&
+                                  (creates[0] == 0)                          &&
+                                  (status[4] == D_STARTTLS_ERROR_INJECTION)  &&
+                                  (creates[4] == 0) ),
+                                TEST,
+                                "buffered plaintext is refused, unencrypted",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[1] == D_STARTTLS_ERROR_INJECTION) &&
+                                  (creates[1] == 0) ),
+                                TEST,
+                                "plaintext waiting in the connection too",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[2] == D_STARTTLS_ERROR_HANDSHAKE) &&
+                                  (creates[2] == 1) ),
+                                TEST,
+                                "uncounted, the handshake trips on it",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[3] == D_STARTTLS_OK) &&
+                                  (creates[3] == 1) ),
+                                TEST,
+                                "a count that fails is no count",
+                                _suite) && result;
 
     return result;
 }
@@ -1043,23 +1041,23 @@ d_tests_starttls_leftover_dropped(
                                                    &dropped[i]);
     }
 
-    result = D_TESTS_NET_ASSERT( (status[0] == D_STARTTLS_OK) &&
-                                 (dropped[0] == 14),
-                                 TEST,
-                                 "buffered plaintext is dropped and counted",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[1] == D_STARTTLS_OK)  &&
-                                 (dropped[1] == 14)            &&
-                                 (status[3] == D_STARTTLS_OK)  &&
-                                 (dropped[3] == 1),
-                                 TEST,
-                                 "waiting plaintext is drained and counted",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[2] == D_STARTTLS_OK) &&
-                                 (dropped[2] == 1000),
-                                 TEST,
-                                 "more than the buffer holds is drained too",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[0] == D_STARTTLS_OK) &&
+                                  (dropped[0] == 14) ),
+                                TEST,
+                                "buffered plaintext is dropped and counted",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[1] == D_STARTTLS_OK)  &&
+                                  (dropped[1] == 14)            &&
+                                  (status[3] == D_STARTTLS_OK)  &&
+                                  (dropped[3] == 1) ),
+                                TEST,
+                                "waiting plaintext is drained and counted",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[2] == D_STARTTLS_OK) &&
+                                  (dropped[2] == 1000) ),
+                                TEST,
+                                "more than the buffer holds is drained too",
+                                _suite) && result;
 
     return result;
 }
@@ -1143,16 +1141,16 @@ d_tests_starttls_injection_server(
                                               D_TESTS_NET_TOY_HELLO,
                                               &creates[1]);
 
-    result = D_TESTS_NET_ASSERT( (pipelined == D_STARTTLS_ERROR_INJECTION) &&
-                                 (creates[0] == 0),
-                                 TEST,
-                                 "a server refuses a pipelined command",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (prompt == D_STARTTLS_OK) &&
-                                 (creates[1] == 1),
-                                 TEST,
-                                 "a server lets a waiting ClientHello be",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (pipelined == D_STARTTLS_ERROR_INJECTION) &&
+                                  (creates[0] == 0) ),
+                                TEST,
+                                "a server refuses a pipelined command",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (prompt == D_STARTTLS_OK) &&
+                                  (creates[1] == 1) ),
+                                TEST,
+                                "a server lets a waiting ClientHello be",
+                                _suite) && result;
 
     return result;
 }
@@ -1294,27 +1292,27 @@ d_tests_starttls_engine_failures(
                                 TEST,
                                 "a session not made, or out of memory",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[2] == D_STARTTLS_ERROR_VERIFY)  &&
-                                 (details[2] != NULL)                    &&
-                                 (strcmp(details[2],
-                                         "expired") == 0)                &&
-                                 (status[3] == D_STARTTLS_ERROR_VERIFY)  &&
-                                 (details[3] != NULL)                    &&
-                                 (strcmp(details[3],
-                                         "hostname mismatch") == 0)      &&
-                                 (toys[2].shutdowns == 0)                &&
-                                 (toys[2].destroys == 1),
-                                 TEST,
-                                 "a refused certificate, with its reason",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[4] == D_STARTTLS_ERROR_HANDSHAKE)  &&
-                                 (details[4] != NULL)                       &&
-                                 (strcmp(details[4],
-                                         "TRUNCATED") == 0)                 &&
-                                 (toys[4].destroys == 1),
-                                 TEST,
-                                 "a peer that hangs up mid-handshake",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[2] == D_STARTTLS_ERROR_VERIFY)  &&
+                                  (details[2] != NULL)                    &&
+                                  (strcmp(details[2],
+                                          "expired") == 0)                &&
+                                  (status[3] == D_STARTTLS_ERROR_VERIFY)  &&
+                                  (details[3] != NULL)                    &&
+                                  (strcmp(details[3],
+                                          "hostname mismatch") == 0)      &&
+                                  (toys[2].shutdowns == 0)                &&
+                                  (toys[2].destroys == 1) ),
+                                TEST,
+                                "a refused certificate, with its reason",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (status[4] == D_STARTTLS_ERROR_HANDSHAKE)  &&
+                                  (details[4] != NULL)                       &&
+                                  (strcmp(details[4],
+                                          "TRUNCATED") == 0)                 &&
+                                  (toys[4].destroys == 1) ),
+                                TEST,
+                                "a peer that hangs up mid-handshake",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(forget.calls == 0,
                                 TEST,
                                 "on_upgrade never runs for a failure",
@@ -1444,45 +1442,42 @@ d_tests_starttls_failure_details(
                                              &details[i]);
     }
 
-    result = D_TESTS_NET_ASSERT( (d_tests_starttls_failed_as(
-                                      status[0],
-                                      details[0],
-                                      D_STARTTLS_ERROR_VERIFY,
-                                      "untrusted issuer")) &&
-                                 (d_tests_starttls_failed_as(
-                                      status[1],
-                                      details[1],
-                                      D_STARTTLS_ERROR_VERIFY,
-                                      "expired")),
-                                 TEST,
-                                 "a refused certificate's first reason",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_starttls_failed_as(
-                                      status[2],
-                                      details[2],
-                                      D_STARTTLS_ERROR_HANDSHAKE,
-                                      "handshake_failure"))  &&
-                                 (d_tests_starttls_failed_as(
-                                      status[3],
-                                      details[3],
-                                      D_STARTTLS_ERROR_HANDSHAKE,
-                                      "decode_error"))       &&
-                                 (d_tests_starttls_failed_as(
-                                      status[4],
-                                      details[4],
-                                      D_STARTTLS_ERROR_HANDSHAKE,
-                                      "protocol_version")),
-                                 TEST,
-                                 "a failed handshake's alerts",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(d_tests_starttls_failed_as(
-                                    status[5],
-                                    details[5],
-                                    D_STARTTLS_ERROR_CONFIG,
-                                    "CONFIG"),
-                                TEST,
-                                "an engine's configuration is CONFIG",
-                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tests_starttls_failed_as(status[0],
+                                               details[0],
+                                               D_STARTTLS_ERROR_VERIFY,
+                                               "untrusted issuer")) &&
+                   (d_tests_starttls_failed_as(status[1],
+                                               details[1],
+                                               D_STARTTLS_ERROR_VERIFY,
+                                               "expired")) ),
+                 TEST,
+                 "a refused certificate's first reason",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tests_starttls_failed_as(status[2],
+                                               details[2],
+                                               D_STARTTLS_ERROR_HANDSHAKE,
+                                               "handshake_failure"))  &&
+                   (d_tests_starttls_failed_as(status[3],
+                                               details[3],
+                                               D_STARTTLS_ERROR_HANDSHAKE,
+                                               "decode_error"))       &&
+                   (d_tests_starttls_failed_as(status[4],
+                                               details[4],
+                                               D_STARTTLS_ERROR_HANDSHAKE,
+                                               "protocol_version")) ),
+                 TEST,
+                 "a failed handshake's alerts",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 d_tests_starttls_failed_as(status[5],
+                                            details[5],
+                                            D_STARTTLS_ERROR_CONFIG,
+                                            "CONFIG"),
+                 TEST,
+                 "an engine's configuration is CONFIG",
+                 _suite) && result;
 
     return result;
 }

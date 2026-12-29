@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/net/cpp/http/http.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -590,9 +590,9 @@ parse_http_method(
 ) D_NOEXCEPT
 {
     ::dj_http_method         method = D_HTTP_METHOD_OTHER;
-    const DHttpError::value found = from_c(::d_http_method_parse(
-                                                 internal::http_pack(_text),
-                                                 &method));
+    const DHttpError::value found =
+        from_c(::d_http_method_parse(internal::http_pack(_text),
+                                     &method));
 
     // only a recognized method is written out
     if (found == DHttpError::none)
@@ -636,9 +636,9 @@ parse_http_version(
 ) D_NOEXCEPT
 {
     ::dj_http_version        version = D_HTTP_VERSION_UNKNOWN;
-    const DHttpError::value found = from_c(::d_http_version_parse(
-                                                 internal::http_pack(_text),
-                                                 &version));
+    const DHttpError::value found =
+        from_c(::d_http_version_parse(internal::http_pack(_text),
+                                      &version));
 
     // only a recognized version is written out
     if (found == DHttpError::none)
@@ -806,9 +806,9 @@ parse_http_status(
 ) D_NOEXCEPT
 {
     unsigned int            status = 0u;
-    const DHttpError::value found  = from_c(::d_http_status_parse(
-                                                  internal::http_pack(_text),
-                                                  &status));
+    const DHttpError::value found  =
+        from_c(::d_http_status_parse(internal::http_pack(_text),
+                                     &status));
 
     // only a recognized code is written out
     if (found == DHttpError::none)
@@ -866,8 +866,8 @@ http_trim_whitespace(
     const std::string& _text
 )
 {
-    const ::dj_pack_text trimmed = ::d_http_trim_whitespace(
-                                         internal::http_pack(_text));
+    const ::dj_pack_text trimmed =
+        ::d_http_trim_whitespace(internal::http_pack(_text));
 
     return std::string(trimmed.data,
                        trimmed.length);

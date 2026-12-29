@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -488,7 +488,7 @@ d_tests_tls_resume(
                               (!info.resumed) );
 
     result = D_TESTS_NET_ASSERT(
-                 ( (first_full)                                   &&
+                 ( (first_full) &&
                    (d_tls_session_resume(&second.client,
                                          &first.client) ==
                     D_TLS_ERROR_INVALID_ARGUMENT) ),
@@ -507,7 +507,7 @@ d_tests_tls_resume(
                                        &other,
                                        d_net_pipe_connection(&first.pipe,
                                                              D_NET_PIPE_A),
-                                       host) == D_TLS_OK)            &&
+                                       host) == D_TLS_OK) &&
                    (d_tls_session_resume(&stranger,
                                          &first.client) ==
                     D_TLS_ERROR_INVALID_ARGUMENT) ),

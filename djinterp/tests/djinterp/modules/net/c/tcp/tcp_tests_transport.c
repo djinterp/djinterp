@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_transport.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -401,19 +401,19 @@ d_tests_tcp_half_close(
                                                                &byte,
                                                                1u);
 
-    result = D_TESTS_NET_ASSERT( (opened)           &&
-                                 (end.count == 0u)  &&
-                                 (end.error == D_NET_OK),
-                                 TEST,
-                                 "the peer reads the end of the stream",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (opened) &&
-                                 (d_tests_tcp_exchange(&pair.server,
-                                                       &pair.client,
-                                                       "still open")),
-                                 TEST,
-                                 "the other direction still carries bytes",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (opened)           &&
+                                  (end.count == 0u)  &&
+                                  (end.error == D_NET_OK) ),
+                                TEST,
+                                "the peer reads the end of the stream",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (opened) &&
+                                  (d_tests_tcp_exchange(&pair.server,
+                                                        &pair.client,
+                                                        "still open")) ),
+                                TEST,
+                                "the other direction still carries bytes",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(put.error == D_NET_ERROR_CONNECTION_RESET,
                                 TEST,
                                 "a write after shutdown is a reset",
@@ -466,13 +466,13 @@ d_tests_tcp_net_view(
                                 TEST,
                                 "the view dispatches to the socket",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (opened)                   &&
-                                 (!d_net_connection_is_open(
-                                       &pair.client.base))  &&
-                                 (d_tests_tcp_descriptor_closed(native)),
-                                 TEST,
-                                 "closing through the view frees the socket",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (opened)                                        &&
+                   (!d_net_connection_is_open(&pair.client.base))  &&
+                   (d_tests_tcp_descriptor_closed(native)) ),
+                 TEST,
+                 "closing through the view frees the socket",
+                 _suite) && result;
     d_tests_tcp_pair_close(&pair);
 
     return result;
@@ -663,44 +663,41 @@ d_tests_tcp_adopt(
     const bool          opened   = d_tests_tcp_pair_open(&pair,
                                                          NULL);
     const dj_tcp_socket released = d_tcp_connection_release(&pair.client);
-    const bool          handed   = ( (opened)                            &&
-                                     (released != D_TCP_SOCKET_INVALID)  &&
-                                     (!d_tcp_connection_is_open(
-                                           &pair.client))                &&
-                                     (!d_tests_tcp_descriptor_closed(
-                                           released)) );
-    const bool          working  = ( (handed)                        &&
-                                     (d_tcp_connection_adopt(
-                                          &adopted,
-                                          released,
-                                          D_NET_PROTOCOL_TCP) ==
-                                      D_NET_OK)                      &&
-                                     (d_tcp_connection_remote_endpoint(
-                                          &adopted,
-                                          &remote))                  &&
-                                     (d_tcp_listener_local_endpoint(
-                                          &pair.listener,
-                                          &bound))                   &&
-                                     (d_net_endpoint_equal(&remote,
-                                                           &bound))  &&
-                                     (d_tests_tcp_exchange(&adopted,
-                                                           &pair.server,
-                                                           "adopted")) );
+    const bool          handed   =
+        ( (opened)                                   &&
+          (released != D_TCP_SOCKET_INVALID)         &&
+          (!d_tcp_connection_is_open(&pair.client))  &&
+          (!d_tests_tcp_descriptor_closed(released)) );
+    const bool          working  =
+        ( (handed)                                     &&
+          (d_tcp_connection_adopt(&adopted,
+                                  released,
+                                  D_NET_PROTOCOL_TCP) ==
+           D_NET_OK)                                   &&
+          (d_tcp_connection_remote_endpoint(&adopted,
+                                            &remote))  &&
+          (d_tcp_listener_local_endpoint(&pair.listener,
+                                         &bound))      &&
+          (d_net_endpoint_equal(&remote,
+                                &bound))               &&
+          (d_tests_tcp_exchange(&adopted,
+                                &pair.server,
+                                "adopted")) );
     const dj_tcp_socket refused  = d_tcp_connection_release(&pair.server);
 
     result = D_TESTS_NET_ASSERT(working,
                                 TEST,
                                 "a released socket is adopted and works",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tcp_connection_adopt(
-                                      &pair.server,
-                                      refused,
-                                      (enum dj_net_protocol)7) ==
-                                  D_NET_ERROR_INVALID_ARGUMENT) &&
-                                 (d_tests_tcp_descriptor_closed(refused)),
-                                 TEST,
-                                 "a refused adoption closes the socket",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tcp_connection_adopt(&pair.server,
+                                           refused,
+                                           (enum dj_net_protocol)7) ==
+                    D_NET_ERROR_INVALID_ARGUMENT) &&
+                   (d_tests_tcp_descriptor_closed(refused)) ),
+                 TEST,
+                 "a refused adoption closes the socket",
+                 _suite) && result;
     d_tcp_connection_close(&adopted);
     d_tests_tcp_pair_close(&pair);
 
@@ -768,9 +765,9 @@ d_tests_tcp_would_block(
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
-    const bool set = ( (opened) &&
-                       (d_tests_tcp_nonblocking(
-                            d_tcp_connection_native(&pair.server))) );
+    const bool set =
+        ( (opened) &&
+          (d_tests_tcp_nonblocking(d_tcp_connection_native(&pair.server))) );
 
     const struct dj_net_io_result empty = d_tcp_connection_read(&pair.server,
                                                                 &byte,
@@ -792,24 +789,24 @@ d_tests_tcp_would_block(
                                                                &byte,
                                                                1u);
 
-    result = D_TESTS_NET_ASSERT( (set)                &&
-                                 (empty.count == 0u)  &&
-                                 (empty.error == D_NET_ERROR_WOULD_BLOCK),
-                                 TEST,
-                                 "an empty non-blocking read would block",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (limit)              &&
-                                 (still.count == 0u)  &&
-                                 (still.error == D_NET_ERROR_WOULD_BLOCK),
-                                 TEST,
-                                 "under a limit, the socket's mode decides",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (sent.count == 1u)  &&
-                                 (full.count == 1u)  &&
-                                 (byte == 'y'),
-                                 TEST,
-                                 "an arrived byte is then read",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (set)                &&
+                                  (empty.count == 0u)  &&
+                                  (empty.error == D_NET_ERROR_WOULD_BLOCK) ),
+                                TEST,
+                                "an empty non-blocking read would block",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (limit)              &&
+                                  (still.count == 0u)  &&
+                                  (still.error == D_NET_ERROR_WOULD_BLOCK) ),
+                                TEST,
+                                "under a limit, the socket's mode decides",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (sent.count == 1u)  &&
+                                  (full.count == 1u)  &&
+                                  (byte == 'y') ),
+                                TEST,
+                                "an arrived byte is then read",
+                                _suite) && result;
     d_tests_tcp_pair_close(&pair);
 
     return result;
@@ -864,11 +861,11 @@ d_tests_tcp_nagle(
     struct dj_test_suite* _suite
 )
 {
-    return D_TESTS_NET_ASSERT( (d_tests_tcp_nagle_at(true)) &&
-                               (d_tests_tcp_nagle_at(false)),
-                               "no_delay",
-                               "Nagle is off at both ends exactly when asked",
-                               _suite);
+    return D_TESTS_NET_ASSERT(( (d_tests_tcp_nagle_at(true)) &&
+                                (d_tests_tcp_nagle_at(false)) ),
+                              "no_delay",
+                              "Nagle is off at both ends exactly when asked",
+                              _suite);
 }
 
 /*
@@ -1136,22 +1133,22 @@ d_tests_tcp_unix(
                           (!d_tcp_connection_remote_endpoint(&pair.server,
                                                              &peer)) );
 
-    result = D_TESTS_NET_ASSERT( (opened)                           &&
-                                 (d_tests_tcp_exchange(&pair.client,
-                                                       &pair.server,
-                                                       "by path"))  &&
-                                 (d_tests_tcp_exchange(&pair.server,
-                                                       &pair.client,
-                                                       "and back")),
-                                 TEST,
-                                 "bytes cross a unix-domain connection",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (opened)                           &&
+                                  (d_tests_tcp_exchange(&pair.client,
+                                                        &pair.server,
+                                                        "by path"))  &&
+                                  (d_tests_tcp_exchange(&pair.server,
+                                                        &pair.client,
+                                                        "and back")) ),
+                                TEST,
+                                "bytes cross a unix-domain connection",
+                                _suite) && result;
     d_tests_tcp_pair_close(&pair);
-    result = D_TESTS_NET_ASSERT( (named) &&
-                                 (!d_tests_tcp_path_exists(path)),
-                                 TEST,
-                                 "endpoints recorded; the path is removed",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (named) &&
+                                  (!d_tests_tcp_path_exists(path)) ),
+                                TEST,
+                                "endpoints recorded; the path is removed",
+                                _suite) && result;
 
     return result;
 }

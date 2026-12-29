@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -147,7 +147,7 @@ d_tests_tcp_framer(
 
     // each frame in turn, stopping at a failure
     for (size_t i = 0u;
-         ( (i < count)                 &&
+         ( (i < count) &&
            (peer->outcome == D_NET_OK) );
          ++i)
     {
@@ -224,13 +224,13 @@ d_tests_tcp_accept_wake(
                             NULL);
     }
 
-    result = D_TESTS_NET_ASSERT( (started)                               &&
-                                 (waiter.outcome == D_NET_ERROR_CLOSED)  &&
-                                 (!d_tcp_connection_is_open(
-                                       &waiter.connection)),
-                                 TEST,
-                                 "the blocked accept returns closed",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (started)                               &&
+                   (waiter.outcome == D_NET_ERROR_CLOSED)  &&
+                   (!d_tcp_connection_is_open(&waiter.connection)) ),
+                 TEST,
+                 "the blocked accept returns closed",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tcp_accept(&listener,
                                              &waiter.connection) ==
                                 D_NET_ERROR_CLOSED,
@@ -266,7 +266,10 @@ d_tests_tcp_accept_race(
                                         "127.0.0.1",
                                         0u);
 
-    for (int round = 0; ( (round < ROUNDS) && (started) ); ++round)
+    for (int round = 0;
+         ( (round < ROUNDS) &&
+           (started) );
+         ++round)
     {
         struct dj_tcp_listener     listener =
             { .socket = D_TCP_SOCKET_INVALID };
@@ -280,7 +283,7 @@ d_tests_tcp_accept_race(
         waiter.outcome = D_NET_ERROR_UNKNOWN;
         started        = ( (d_tcp_listen(&listener,
                                          &where,
-                                         NULL) == D_NET_OK)  &&
+                                         NULL) == D_NET_OK) &&
                            (d_thread_create(&thread,
                                             d_tests_tcp_waiting,
                                             &waiter) == 0) );
@@ -299,11 +302,11 @@ d_tests_tcp_accept_race(
         }
     }
 
-    result = D_TESTS_NET_ASSERT( (started)          &&
-                                 (closed == ROUNDS),
-                                 TEST,
-                                 "every accept returns closed",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (started) &&
+                                  (closed == ROUNDS) ),
+                                TEST,
+                                "every accept returns closed",
+                                _suite) && result;
 
     return result;
 }
@@ -363,15 +366,15 @@ d_tests_tcp_bulk(
     }
 
     d_tests_tcp_pair_close(&pair);
-    result = D_TESTS_NET_ASSERT( (arrived)                     &&
-                                 (read == BULK_SIZE)           &&
-                                 (writer.outcome == D_NET_OK)  &&
-                                 (memcmp(dj_internal_sent,
-                                         dj_internal_received,
-                                         BULK_SIZE) == 0),
-                                 TEST,
-                                 "1 MiB arrives intact",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (arrived)                     &&
+                                  (read == BULK_SIZE)           &&
+                                  (writer.outcome == D_NET_OK)  &&
+                                  (memcmp(dj_internal_sent,
+                                          dj_internal_received,
+                                          BULK_SIZE) == 0) ),
+                                TEST,
+                                "1 MiB arrives intact",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(ended,
                                 TEST,
                                 "a byte past the end: ended too soon",
@@ -462,11 +465,11 @@ d_tests_tcp_frames(
     }
 
     d_tests_tcp_pair_close(&pair);
-    result = D_TESTS_NET_ASSERT( (framed) &&
-                                 (framer.outcome == D_NET_OK),
-                                 TEST,
-                                 "each frame arrives; then the stream ends",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (framed) &&
+                                  (framer.outcome == D_NET_OK) ),
+                                TEST,
+                                "each frame arrives; then the stream ends",
+                                _suite) && result;
 
     return result;
 }
@@ -529,15 +532,15 @@ d_tests_tcp_pump(
 
     d_tests_tcp_pair_close(&in);
     d_tests_tcp_pair_close(&out);
-    result = D_TESTS_NET_ASSERT( (pumped)                      &&
-                                 (total == PUMP_SIZE)          &&
-                                 (reader.outcome == D_NET_OK)  &&
-                                 (memcmp(dj_internal_sent,
-                                         dj_internal_received,
-                                         PUMP_SIZE) == 0),
-                                 TEST,
-                                 "256 KiB relayed, counted, and in order",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (pumped)                      &&
+                                  (total == PUMP_SIZE)          &&
+                                  (reader.outcome == D_NET_OK)  &&
+                                  (memcmp(dj_internal_sent,
+                                          dj_internal_received,
+                                          PUMP_SIZE) == 0) ),
+                                TEST,
+                                "256 KiB relayed, counted, and in order",
+                                _suite) && result;
 
     return result;
 }

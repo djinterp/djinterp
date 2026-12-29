@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_mlsx.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -268,7 +268,7 @@ d_internal_mlsx_value_fact(
     if ( ( (d_net_ascii_ieq_cstr(_name,
                                  "size")) ||
            (d_net_ascii_ieq_cstr(_name,
-                                 "sizd")) )            &&
+                                 "sizd")) ) &&
          (d_ftp_internal_parse_uint(_value.data,
                                     _value.length,
                                     UINT64_MAX,
@@ -278,7 +278,7 @@ d_internal_mlsx_value_fact(
         _out->known |= D_FTP_ENTRY_KNOWN_SIZE;
     }
     else if ( (d_net_ascii_ieq_cstr(_name,
-                                    "modify"))       &&
+                                    "modify")) &&
               (d_ftp_time_parse(_value.data,
                                 _value.length,
                                 &time) == D_FTP_OK) )
@@ -289,7 +289,7 @@ d_internal_mlsx_value_fact(
                           D_FTP_ENTRY_KNOWN_UTC;
     }
     else if ( (d_net_ascii_ieq_cstr(_name,
-                                    "unix.mode"))    &&
+                                    "unix.mode")) &&
               (d_internal_parse_octal(_value,
                                       &mode)) )
     {

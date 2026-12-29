@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -734,8 +734,8 @@ d_tests_imap_lookup_refusals(
            -1)                                                           &&
           (d_tests_imap_auth_find(d_pack_text_from_cstr("AUTH=PLAIN")) ==
            -1)                                                           &&
-          (d_tests_imap_capability_find(
-               d_pack_text_from_cstr("APPENDLIMIT=5")) == -1)            &&
+          (d_tests_imap_capability_find(d_pack_text_from_cstr(
+                                            "APPENDLIMIT=5")) == -1)     &&
           (d_tests_imap_capability_find(
                d_pack_text_from_cstr("AUTH=PLAIN")) == -1)               &&
           (d_tests_imap_flag_find(d_pack_text_from_cstr("Seen")) == -1)  &&
@@ -743,18 +743,17 @@ d_tests_imap_lookup_refusals(
            D_IMAP_CODE_NONE) );
     const bool null_out =
         ( (!d_imap_auth_from_name(d_pack_text_from_cstr("PLAIN"),
-                                  NULL))         &&
+                                  NULL))               &&
           (!d_imap_capability_from_name(d_pack_text_from_cstr("IDLE"),
-                                        NULL))   &&
+                                        NULL))         &&
           (!d_imap_flag_from_name(d_pack_text_from_cstr("\\Seen"),
-                                  NULL))         &&
-          (!d_imap_mailbox_attribute_from_name(
-                d_pack_text_from_cstr("\\Sent"),
-                NULL))                           &&
+                                  NULL))               &&
+          (!d_imap_mailbox_attribute_from_name(d_pack_text_from_cstr("\\Sent"),
+                                               NULL))  &&
           (!d_imap_status_item_from_name(d_pack_text_from_cstr("SIZE"),
-                                         NULL))  &&
+                                         NULL))        &&
           (d_imap_flag_from_name(d_pack_text_from_cstr("$junk"),
-                                 &found))        &&
+                                 &found))              &&
           (found == D_IMAP_FLAG_JUNK) );
 
     result = D_TESTS_NET_ASSERT(refused,

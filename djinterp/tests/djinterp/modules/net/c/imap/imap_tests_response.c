@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_response.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -450,17 +450,17 @@ d_tests_imap_response_refusals(
          i < (sizeof(dj_internal_refused) / sizeof(dj_internal_refused[0]));
          ++i)
     {
-        const enum dj_imap_error error =
-            d_imap_response_parse(
-                d_pack_text_from_cstr(dj_internal_refused[i].input),
-                &response);
+        const enum dj_imap_error error = d_imap_response_parse(
+            d_pack_text_from_cstr(dj_internal_refused[i].input),
+            &response);
 
-        result = D_TESTS_NET_ASSERT( (error == dj_internal_refused[i].error)  &&
-                                     (response.kind == 7)                     &&
-                                     (response.number == 7u),
-                                     "d_imap_response_parse",
-                                     dj_internal_refused[i].what,
-                                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     ( (error == dj_internal_refused[i].error)  &&
+                       (response.kind == 7)                     &&
+                       (response.number == 7u) ),
+                     "d_imap_response_parse",
+                     dj_internal_refused[i].what,
+                     _suite) && result;
     }
 
     const bool nulls =
@@ -835,7 +835,7 @@ d_tests_imap_literal_arrives(void)
 
     // each octet of the literal arriving
     for (size_t present = 0u;
-         ( (held)          &&
+         ( (held) &&
            (present < 11u) );
          ++present)
     {

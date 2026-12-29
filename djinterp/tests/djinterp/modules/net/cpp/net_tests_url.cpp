@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests_url.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -187,8 +187,8 @@ tests_net_url_parse
 bool
 tests_net_url_parse()
 {
-    const net::DUrlResult full = net::DUrl::parse(
-                                     "https://user@Example.COM/a/b?q#f");
+    const net::DUrlResult full =
+        net::DUrl::parse("https://user@Example.COM/a/b?q#f");
     const net::DUrlResult bad  = net::DUrl::parse("http://h:99999/");
     const net::DUrl&      parsed = full.value;
     bool                  result = true;
@@ -369,9 +369,9 @@ tests_net_url_encoding()
                                       ' ');
     const net::DUrlTextResult nul      = net::url_decode("x%00y");
     const net::DUrlTextResult bad      = net::url_decode("%zz");
-    const std::string          encoded = net::url_encode(
-                                             spaces,
-                                             net::DUrlPart::component);
+    const std::string          encoded =
+        net::url_encode(spaces,
+                        net::DUrlPart::component);
     bool                       result  = true;
 
     result = D_TESTS_NET_CHECK(( (net::url_encode(raw,

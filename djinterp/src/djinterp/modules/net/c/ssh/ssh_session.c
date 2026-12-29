@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // corresponding header
 // std
@@ -1213,8 +1213,8 @@ d_ssh_disconnect(
            (_session->state == D_SSH_STATE_AUTHENTICATED) ) )
     {
         status = _session->engine->disconnect(
-            _session->handle,
-            (_reason) ? _reason : "closed by application");
+                     _session->handle,
+                     (_reason) ? _reason : "closed by application");
 
         if (status != D_SSH_OK)
         {

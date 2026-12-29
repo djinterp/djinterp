@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/net/cpp/net_url.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1146,7 +1146,8 @@ struct DUrlTextResult
  * @return the url, or the error that refused the text.
  */
 inline
-DUrlResult DUrl::parse(
+DUrlResult
+DUrl::parse(
     std::string _text
 )
 {
@@ -1155,10 +1156,10 @@ DUrlResult DUrl::parse(
 
     result.value.m_text.swap(_text);
 
-    const dj_net_url_error found = ::d_net_url_parse(
-        internal::url_pack(result.value.m_text),
-        &result.value.m_parts,
-        &at);
+    const dj_net_url_error found =
+        ::d_net_url_parse(internal::url_pack(result.value.m_text),
+                          &result.value.m_parts,
+                          &at);
 
     // a refused text leaves the empty reference, and says why and where
     if (found != D_NET_URL_OK)
@@ -1183,7 +1184,8 @@ DUrlResult DUrl::parse(
  * @return the target, or the error that stopped the resolution.
  */
 inline
-DUrlResult DUrl::resolve(
+DUrlResult
+DUrl::resolve(
     const DUrl& _reference
 ) const
 {
@@ -1207,7 +1209,8 @@ DUrlResult DUrl::resolve(
 
 // DUrl::normalized - the normal form's text, then parsed as a url
 inline
-DUrlResult DUrl::normalized() const
+DUrlResult
+DUrl::normalized() const
 {
     const ::dj_net_url* const parts = &m_parts;
     DUrlResult                result;
@@ -1562,7 +1565,7 @@ percent_decode(
     {
         const char c = _input[i];
 
-        if ( (c == '%')                &&
+        if ( (c == '%') &&
              ((i + 2) < _input.size()) )
         {
             const int hi = ::d_net_hex_value(_input[i + 1]);
@@ -1657,7 +1660,7 @@ parse_query(
     std::size_t start = 0;
 
     // skip an optional leading '?'
-    if ( (!_query.empty())  &&
+    if ( (!_query.empty()) &&
          (_query[0] == '?') )
     {
         start = 1;
@@ -1688,12 +1691,12 @@ parse_query(
             }
             else
             {
-                result.push_back(DQueryParam(
-                    percent_decode(token.substr(0,
-                                                eq),
-                                   true),
-                    percent_decode(token.substr(eq + 1),
-                                   true)));
+                result.push_back(
+                    DQueryParam(percent_decode(token.substr(0,
+                                                            eq),
+                                               true),
+                                percent_decode(token.substr(eq + 1),
+                                               true)));
             }
         }
 

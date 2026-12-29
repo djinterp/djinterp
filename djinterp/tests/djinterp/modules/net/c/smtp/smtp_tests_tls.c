@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -538,13 +538,13 @@ d_tests_smtp_starttls_refusals(
                                 TEST,
                                 "a 454 leaves the client ready in plaintext",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_smtp_world_open(&world,
-                                                          D_TLS_ROLE_CLIENT,
-                                                          true)) &&
-                                 (d_tests_smtp_refused_states(&world)),
-                                 TEST,
-                                 "out of sequence, or not offered",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_smtp_world_open(&world,
+                                                           D_TLS_ROLE_CLIENT,
+                                                           true)) &&
+                                  (d_tests_smtp_refused_states(&world)) ),
+                                TEST,
+                                "out of sequence, or not offered",
+                                _suite) && result;
     d_tests_smtp_world_close(&world);
 
     return result;
@@ -1098,16 +1098,16 @@ d_tests_smtp_unjudged(void)
                              host) == D_TLS_OK) )
     {
         left = ( (d_smtp_error_from_tls_session(
-            NULL,
-            D_SMTP_ERROR_CLOSED,
-            &status,
-            &cause) == D_SMTP_ERROR_CLOSED)             &&
+                      NULL,
+                      D_SMTP_ERROR_CLOSED,
+                      &status,
+                      &cause) == D_SMTP_ERROR_CLOSED)    &&
                  (d_smtp_error_from_tls_session(
-                     &session,
-                     D_SMTP_ERROR_PROTOCOL,
-                     &status,
-                     &cause) == D_SMTP_ERROR_PROTOCOL)  &&
-                 (status == D_TLS_ERROR_STATE)          &&
+                      &session,
+                      D_SMTP_ERROR_PROTOCOL,
+                      &status,
+                      &cause) == D_SMTP_ERROR_PROTOCOL)  &&
+                 (status == D_TLS_ERROR_STATE)           &&
                  (cause == D_NET_ERROR_ADDRESS_IN_USE) );
         d_tls_session_destroy(&session);
     }
@@ -1353,17 +1353,16 @@ d_tests_smtp_starttls_server(
     };
     bool                       result         = true;
 
-    if (!D_TESTS_NET_ASSERT(
-             d_tests_smtp_server_world(
-                 &world,
-                 "EHLO c.example\r\nSTARTTLS\r\nNOOP\r\n",
-                 "EHLO c.example\r\nAUTH PLAIN AGFsaWNlAHMzY3JldA==\r\n"
-                 "MAIL FROM:<alice@example.org>\r\n"
-                 "RCPT TO:<bob@example.com>\r\nDATA\r\n"
-                 "Subject: s\r\n\r\nsecret\r\n.\r\nQUIT\r\n"),
-             TEST,
-             "a scripted client and a toy context",
-             _suite))
+    if (!D_TESTS_NET_ASSERT(d_tests_smtp_server_world(
+        &world,
+        "EHLO c.example\r\nSTARTTLS\r\nNOOP\r\n",
+        "EHLO c.example\r\nAUTH PLAIN AGFsaWNlAHMzY3JldA==\r\n"
+        "MAIL FROM:<alice@example.org>\r\n"
+        "RCPT TO:<bob@example.com>\r\nDATA\r\n"
+        "Subject: s\r\n\r\nsecret\r\n.\r\nQUIT\r\n"),
+                            TEST,
+                            "a scripted client and a toy context",
+                            _suite))
     {
         d_tests_smtp_world_close(&world);
 
@@ -1373,12 +1372,12 @@ d_tests_smtp_starttls_server(
     const enum dj_smtp_error served = d_tests_smtp_serve_world(&world);
 
     d_tests_smtp_upgraded_wire(&wire);
-    result = D_TESTS_NET_ASSERT( (served == D_SMTP_OK) &&
-                                 (d_tests_smtp_sent(world.peer,
-                                                    &wire)),
-                                 TEST,
-                                 "every byte as expected, NOOP unanswered",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (served == D_SMTP_OK) &&
+                                  (d_tests_smtp_sent(world.peer,
+                                                     &wire)) ),
+                                TEST,
+                                "every byte as expected, NOOP unanswered",
+                                _suite) && result;
     result =
         D_TESTS_NET_ASSERT(( (world.inbox.messages == 1u)  &&
                              (strcmp(world.inbox.user,
@@ -1509,28 +1508,27 @@ d_tests_smtp_starttls_server_refusals(
     const char* const TEST   = "d_smtp_server_session (STARTTLS refused)";
     bool              result = true;
 
+    result = D_TESTS_NET_ASSERT(
+        d_tests_smtp_refused_upgrade("STARTTLS\r\nQUIT\r\n",
+                                     false,
+                                     "503 5.5.1 Bad sequence of commands\r\n"),
+        TEST,
+        "before EHLO: 503",
+        _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_smtp_refused_upgrade(
-                                    "STARTTLS\r\nQUIT\r\n",
-                                    false,
-                                    "503 5.5.1 Bad sequence of commands\r\n"),
+        "EHLO c.example\r\nSTARTTLS x\r\nQUIT\r\n",
+        false,
+        "501 5.5.4 Syntax error, no parameters allowed\r\n"),
                                 TEST,
-                                "before EHLO: 503",
+                                "with an argument, even of one character: 501",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 d_tests_smtp_refused_upgrade(
-                     "EHLO c.example\r\nSTARTTLS x\r\nQUIT\r\n",
-                     false,
-                     "501 5.5.4 Syntax error, no parameters allowed\r\n"),
-                 TEST,
-                 "with an argument, even of one character: 501",
-                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(d_tests_smtp_refused_upgrade(
-                                    "EHLO c.example\r\nSTARTTLS\r\nQUIT\r\n",
-                                    true,
-                                    "502 5.5.1 STARTTLS not available\r\n"),
-                                TEST,
-                                "without a context: not listed, and 502",
-                                _suite) && result;
+        d_tests_smtp_refused_upgrade("EHLO c.example\r\nSTARTTLS\r\nQUIT\r\n",
+                                     true,
+                                     "502 5.5.1 STARTTLS not available\r\n"),
+        TEST,
+        "without a context: not listed, and 502",
+        _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_smtp_sealed_refusal("EHLO c.example\r\n"
                                                 "STARTTLS\r\n")) &&

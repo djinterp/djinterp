@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -595,9 +595,9 @@ tests_net_wire
 bool
 tests_net_wire()
 {
-    const std::vector<net::DByte> payload = internal::pattern(
-                                                D_NET_IO_CHUNK + 300u,
-                                                9u);
+    const std::vector<net::DByte> payload =
+        internal::pattern(D_NET_IO_CHUNK + 300u,
+                          9u);
     const std::vector<net::DByte> c_wire  = internal::c_frames(payload);
     internal::DMemoryConnection  wire(0u);
     net::DCConnectionAdapter    adapter(wire);

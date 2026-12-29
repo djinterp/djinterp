@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -349,22 +349,22 @@ d_tests_lmtp_client_no_helo(
                                    "c.example");
     }
 
-    result = D_TESTS_NET_ASSERT( ( (said == D_SMTP_ERROR_REJECTED)   &&
-                                   (client.smtp.reply.code == 500u)  &&
-                                   (d_tests_net_peer_sent(
-                                        lmtp,
-                                        "LHLO c.example\r\n")) ),
-                                 TEST,
-                                 "LHLO refused, and nothing after",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( ( (fell == D_SMTP_OK) &&
-                                   (d_tests_net_peer_sent(
-                                        esmtp,
-                                        "EHLO c.example\r\n"
-                                        "HELO c.example\r\n")) ),
-                                 TEST,
-                                 "SMTP still falls back to HELO",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (said == D_SMTP_ERROR_REJECTED)   &&
+                   (client.smtp.reply.code == 500u)  &&
+                   (d_tests_net_peer_sent(lmtp,
+                                          "LHLO c.example\r\n")) ),
+                 TEST,
+                 "LHLO refused, and nothing after",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (fell == D_SMTP_OK) &&
+                   (d_tests_net_peer_sent(esmtp,
+                                          "EHLO c.example\r\n"
+                                          "HELO c.example\r\n")) ),
+                 TEST,
+                 "SMTP still falls back to HELO",
+                 _suite) && result;
     d_smtp_client_close(&client.smtp);
     d_smtp_client_close(&smtp);
     d_tests_net_peer_free(lmtp);
@@ -420,22 +420,21 @@ d_tests_lmtp_client_serial(
                                   &report);
     }
 
-    const bool held =
-        D_TESTS_NET_ASSERT(( (sent == D_SMTP_OK)         &&
-                             (delivery[0].code == 250u)  &&
-                             (delivery[1].code == 250u)  &&
-                             (report.delivered == 2u)    &&
-                             (peer->writes > 4)          &&
-                             (d_tests_net_peer_sent(
-                                  peer,
-                                  "LHLO c.example\r\n"
-                                  "MAIL FROM:<alice@example.org>\r\n"
-                                  "RCPT TO:<bob@example.com>\r\n"
-                                  "RCPT TO:<carol@example.com>\r\n"
-                                  "DATA\r\nhi\r\n.\r\n")) ),
-                           TEST,
-                           "one command at a time, a reply for each",
-                           _suite);
+    const bool held = D_TESTS_NET_ASSERT(
+        ( (sent == D_SMTP_OK)         &&
+          (delivery[0].code == 250u)  &&
+          (delivery[1].code == 250u)  &&
+          (report.delivered == 2u)    &&
+          (peer->writes > 4)          &&
+          (d_tests_net_peer_sent(peer,
+                                 "LHLO c.example\r\n"
+                                 "MAIL FROM:<alice@example.org>\r\n"
+                                 "RCPT TO:<bob@example.com>\r\n"
+                                 "RCPT TO:<carol@example.com>\r\n"
+                                 "DATA\r\nhi\r\n.\r\n")) ),
+        TEST,
+        "one command at a time, a reply for each",
+        _suite);
 
     d_smtp_client_close(&client.smtp);
     d_tests_net_peer_free(peer);
@@ -595,7 +594,7 @@ d_tests_lmtp_client_guards(
                                 "a dialect the enum does not list: refused",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT( ( (client.smtp.state ==
-                                    D_SMTP_CLIENT_CLOSED)  &&
+                                    D_SMTP_CLIENT_CLOSED) &&
                                    (client.smtp.dialect ==
                                     D_SMTP_DIALECT_LMTP) ),
                                  TEST,

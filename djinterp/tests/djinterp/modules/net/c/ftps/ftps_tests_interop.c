@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_interop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
@@ -230,14 +230,14 @@ report(
     enum dj_ftp_error           _e
 )
 {
-    (void)d_test_suite_note(dj_internal_suite,
-                            "%s: %s (reply %u, tls %s, net %s)",
-                            _label,
-                            d_ftp_error_string(_e),
-                            _c->reply.code,
-                            d_tls_error_name(
-                                (enum dj_tls_error)_c->security_status),
-                            d_net_error_string(_c->net_error));
+    (void)d_test_suite_note(
+              dj_internal_suite,
+              "%s: %s (reply %u, tls %s, net %s)",
+              _label,
+              d_ftp_error_string(_e),
+              _c->reply.code,
+              d_tls_error_name((enum dj_tls_error)_c->security_status),
+              d_net_error_string(_c->net_error));
 
     return;
 }

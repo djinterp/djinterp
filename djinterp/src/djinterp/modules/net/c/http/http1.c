@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/http/http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // corresponding header
 // std
@@ -468,7 +468,7 @@ d_internal_classify_target(
                                                 : D_HTTP1_TARGET_ABSOLUTE;
 
     return ( ( (_out->target_form == D_HTTP1_TARGET_ORIGIN) &&
-               (!url.has_authority) )                            ||
+               (!url.has_authority) ) ||
              ( (_out->target_form == D_HTTP1_TARGET_ABSOLUTE) &&
                (d_net_url_is_absolute(&url)) ) ) ? D_HTTP_OK
                                                  : D_HTTP_ERROR_TARGET;

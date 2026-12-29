@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./ftps_tests_support.h"  // corresponding header
 // std
@@ -438,7 +438,7 @@ toy_handshake(
         }
 
         s->id      = be32(p + 2);
-        s->resumed = ( (s->offered)          &&
+        s->resumed = ( (s->offered) &&
                        (s->offered == s->id) );
         toy_pop(s);
 
@@ -490,7 +490,7 @@ toy_handshake(
     s->id      = s->resumed ? offered : ++s->ctx->next_id;
 
     // a fresh session is issued, while the record has room
-    if ( (!s->resumed)            &&
+    if ( (!s->resumed) &&
          (s->ctx->issued_n < 256) )
     {
         s->ctx->issued[s->ctx->issued_n++] = s->id;
@@ -754,7 +754,7 @@ toy_peer_certificate(
 {
     static const unsigned char        cert[] = { 0x30, 0x03, 0x02, 0x01, 0x01 };
     struct dj_tests_ftps_toy_session* s      = _v;
-    if ( (s->server)     ||
+    if ( (s->server) ||
          (s->state != 2) )
     {
         return false;
@@ -765,6 +765,7 @@ toy_peer_certificate(
 
     return true;
 }
+
 const struct dj_tls_engine TOY        = { "toy",
                                          D_TLS_BACKEND_OTHER,
                                          D_TLS_ENGINE_TLS1_3       |
@@ -953,7 +954,7 @@ sc_line(
             // a line ends at LF, a CR before it dropped
             if (ch == '\n')
             {
-                if ( (len)                    &&
+                if ( (len) &&
                      (_line[len - 1] == '\r') )
                 {
                     len--;
@@ -1094,7 +1095,7 @@ srv_data(
                                    h,
                                    _target->port,
                                    D_NET_PROTOCOL_TCP) ==
-                    D_NET_OK)                    &&
+                    D_NET_OK) &&
                (d_tcp_connect(&_d->tcp,
                               &e,
                               NULL) == D_NET_OK) );
@@ -1275,7 +1276,7 @@ srv_receive_file(
     // like vsftpd, answer close_notify with close_notify - after a pause that
     // shows whether the client waited for it: one that closed at once has left
     // an end of stream to peek at by now
-    if ( (_d->secured)      &&
+    if ( (_d->secured) &&
          (_s->upload_clean) )
     {
         struct timespec pause = { 0, 100000000L };
@@ -1332,7 +1333,7 @@ srv_main(
         return NULL;
     }
 
-    if ( (s->cfg.implicit)  &&
+    if ( (s->cfg.implicit) &&
          (!sc_secure(s,
                      &ctl)) )
     {
@@ -1370,7 +1371,7 @@ srv_main(
                           5))
         {
             const int ok = ( (!strcmp(arg1,
-                                      "secret"))     ||
+                                      "secret")) ||
                              (!strcmp(arg1,
                                       "anonymous@")) );
             s->logins += ok;
@@ -1442,7 +1443,7 @@ srv_main(
                          "EPSV"))
         {
             s->epsv_count++;
-            if ( (s->cfg.refuse_epsv)      ||
+            if ( (s->cfg.refuse_epsv) ||
                  (!srv_listen_pasv(&pl,
                                    &port)) )
             {

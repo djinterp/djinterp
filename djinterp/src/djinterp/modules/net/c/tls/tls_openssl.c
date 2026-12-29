@@ -22,7 +22,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // corresponding header
 // std
@@ -287,14 +287,14 @@ d_internal_tls_openssl_failure(
     }
 
     // a fatal alert this end sent names what it found wrong
-    if ( (_session->alert_sent != D_TLS_ALERT_NONE)         &&
+    if ( (_session->alert_sent != D_TLS_ALERT_NONE) &&
          (_session->alert_sent != D_TLS_ALERT_CLOSE_NOTIFY) )
     {
         return d_internal_tls_openssl_alert_status(_session->alert_sent);
     }
 
     // a fatal alert from the peer is its refusal
-    if ( (_session->alert_received != D_TLS_ALERT_NONE)         &&
+    if ( (_session->alert_received != D_TLS_ALERT_NONE) &&
          (_session->alert_received != D_TLS_ALERT_CLOSE_NOTIFY) )
     {
         return (SSL_in_init(_session->library) == 1)
@@ -493,7 +493,7 @@ d_internal_tls_openssl_on_keylog(
         SSL_CTX_get_app_data(SSL_get_SSL_CTX(_library));
 
     // the callback is installed only with a sink; this guards the unexpected
-    if ( (context == NULL)         ||
+    if ( (context == NULL) ||
          (context->keylog == NULL) )
     {
         return;
@@ -558,7 +558,7 @@ d_internal_tls_openssl_set_versions(
                                       (uint16_t)_plan->max_version);
 
     // either end of the window refused
-    if ( (lowest != 1)  ||
+    if ( (lowest != 1) ||
          (highest != 1) )
     {
         ERR_clear_error();

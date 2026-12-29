@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // djinterp
@@ -573,9 +573,9 @@ t_injection(void)
                                "localhost",
                                s.port);
     D_TESTS_FTPS_CHECK( (err == D_FTP_ERROR_SECURITY) ||
-                        (err == D_FTP_ERROR_TLS &&
-                         d_ftps_client_tls_status(&dj_internal_client) ==
-                         D_TLS_ERROR_NOT_TLS) );
+                        ( (err == D_FTP_ERROR_TLS) &&
+                          (d_ftps_client_tls_status(&dj_internal_client) ==
+                           D_TLS_ERROR_NOT_TLS) ) );
     D_TESTS_FTPS_CHECK(!dj_internal_client.ftp.connected);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (s.logins == 0) &&

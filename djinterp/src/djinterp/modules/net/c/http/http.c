@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/http/http.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http.h"  // corresponding header
 // std
@@ -496,9 +496,9 @@ d_http_is_field_value(
         const bool          blank = d_net_ascii_is_blank(_text.data[i]);
 
         // a control, DEL, or whitespace at either end
-        if ( ( (!blank)           &&
+        if ( ( (!blank) &&
                ( (byte < 0x21u) ||
-                 (byte == 0x7Fu) ) )        ||
+                 (byte == 0x7Fu) ) ) ||
              ( (blank) &&
                ( (i == 0u) ||
                  (i + 1u == _text.length) ) ) )

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_fuzz_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // the parsers
 // std
@@ -138,14 +138,14 @@ d_fuzz_http1_views_inside(
 )
 {
     const struct dj_pack_text message = _setup->message;
-    bool                      inside  = ( (_whole <= message.length)  &&
-                                          (d_fuzz_http1_inside(
-                                               _out->method_name,
-                                               message,
-                                               _whole))               &&
-                                          (d_fuzz_http1_inside(_out->target,
-                                                               message,
-                                                               _whole)) );
+    bool                      inside  =
+        ( (_whole <= message.length)     &&
+          (d_fuzz_http1_inside(_out->method_name,
+                               message,
+                               _whole))  &&
+          (d_fuzz_http1_inside(_out->target,
+                               message,
+                               _whole)) );
 
     // each field's name and value
     for (size_t i = 0u; i < _out->fields.count; ++i)

@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
@@ -217,7 +217,7 @@ d_tests_curl_frame(
     return ( (d_tests_curl_send(_conn,
                                 head,
                                 sizeof(head))) &&
-             ( (_size == 0u)              ||
+             ( (_size == 0u) ||
                (d_tests_curl_send(_conn,
                                   _payload,
                                   _size)) ) );
@@ -252,7 +252,7 @@ d_tests_curl_answer_h2(
                                  D_TESTS_H2_END_HEADERS,
                                  _stream,
                                  block,
-                                 sizeof(block)))                &&
+                                 sizeof(block))) &&
              (d_tests_curl_frame(_conn,
                                  D_TESTS_H2_DATA,
                                  D_TESTS_H2_END_STREAM,

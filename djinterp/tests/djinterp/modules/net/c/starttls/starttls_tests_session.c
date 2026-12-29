@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // std
@@ -181,7 +181,7 @@ d_tests_starttls_answers(
 
     // each option against its expected answer, until one differs
     for (size_t i = 0;
-         ( (answered)   &&
+         ( (answered) &&
            (i < _count) );
          ++i)
     {
@@ -224,13 +224,13 @@ d_tests_starttls_init_arguments(
     bool                             result  = true;
 
     // without its fixture the test ends here
-    if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
-                                &fixture,
-                                D_STARTTLS_ROLE_CLIENT,
-                                D_STARTTLS_POLICY_REQUIRED),
-                            TEST,
-                            "a fixture",
-                            _suite))
+    if (!D_TESTS_NET_ASSERT(
+             d_tests_starttls_fixture_open(&fixture,
+                                           D_STARTTLS_ROLE_CLIENT,
+                                           D_STARTTLS_POLICY_REQUIRED),
+             TEST,
+             "a fixture",
+             _suite))
     {
         return false;
     }
@@ -315,13 +315,13 @@ d_tests_starttls_init_values(
     struct dj_tests_starttls_fixture fixture   = { .peer = NULL };
     bool                             result    = true;
 
-    if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
-                                &fixture,
-                                D_STARTTLS_ROLE_CLIENT,
-                                D_STARTTLS_POLICY_REQUIRED),
-                            TEST,
-                            "a fixture",
-                            _suite))
+    if (!D_TESTS_NET_ASSERT(
+             d_tests_starttls_fixture_open(&fixture,
+                                           D_STARTTLS_ROLE_CLIENT,
+                                           D_STARTTLS_POLICY_REQUIRED),
+             TEST,
+             "a fixture",
+             _suite))
     {
         return false;
     }
@@ -438,22 +438,21 @@ d_tests_starttls_init_contexts(
     struct dj_tests_starttls_fixture fixture  = { .peer = NULL };
     bool                             answered = false;
 
-    if (!D_TESTS_NET_ASSERT( (d_tests_starttls_fixture_open(
-                                  &fixture,
-                                  D_STARTTLS_ROLE_CLIENT,
-                                  D_STARTTLS_POLICY_REQUIRED))  &&
-                             (d_tests_net_toy_context(
-                                  &server,
-                                  &host,
-                                  D_TLS_ROLE_SERVER,
-                                  false))                       &&
-                             (d_tests_net_toy_context(&trusting,
-                                                      &plain,
-                                                      D_TLS_ROLE_CLIENT,
-                                                      false)),
-                             TEST,
-                             "a fixture and two contexts",
-                             _suite))
+    if (!D_TESTS_NET_ASSERT(
+             ( (d_tests_starttls_fixture_open(&fixture,
+                                              D_STARTTLS_ROLE_CLIENT,
+                                              D_STARTTLS_POLICY_REQUIRED))  &&
+               (d_tests_net_toy_context(&server,
+                                        &host,
+                                        D_TLS_ROLE_SERVER,
+                                        false))                             &&
+               (d_tests_net_toy_context(&trusting,
+                                        &plain,
+                                        D_TLS_ROLE_CLIENT,
+                                        false)) ),
+             TEST,
+             "a fixture and two contexts",
+             _suite))
     {
         d_tls_context_destroy(&server);
         d_tests_starttls_fixture_close(&fixture);
@@ -504,13 +503,13 @@ d_tests_starttls_new_session(
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
     bool                             result  = true;
 
-    if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
-                                &fixture,
-                                D_STARTTLS_ROLE_CLIENT,
-                                D_STARTTLS_POLICY_REQUIRED),
-                            TEST,
-                            "a fixture",
-                            _suite))
+    if (!D_TESTS_NET_ASSERT(
+             d_tests_starttls_fixture_open(&fixture,
+                                           D_STARTTLS_ROLE_CLIENT,
+                                           D_STARTTLS_POLICY_REQUIRED),
+             TEST,
+             "a fixture",
+             _suite))
     {
         return false;
     }
@@ -613,17 +612,17 @@ d_tests_starttls_close(
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
     bool                             result  = true;
 
-    if (!D_TESTS_NET_ASSERT( (d_tests_starttls_fixture_open(
-                                  &fixture,
-                                  D_STARTTLS_ROLE_CLIENT,
-                                  D_STARTTLS_POLICY_REQUIRED)) &&
-                             (d_starttls_init(&session,
-                                              &fixture.options,
-                                              fixture.connection) ==
-                              D_STARTTLS_OK),
-                             TEST,
-                             "a session",
-                             _suite))
+    if (!D_TESTS_NET_ASSERT(
+             ( (d_tests_starttls_fixture_open(&fixture,
+                                              D_STARTTLS_ROLE_CLIENT,
+                                              D_STARTTLS_POLICY_REQUIRED)) &&
+               (d_starttls_init(&session,
+                                &fixture.options,
+                                fixture.connection) ==
+                D_STARTTLS_OK) ),
+             TEST,
+             "a session",
+             _suite))
     {
         d_tests_starttls_fixture_close(&fixture);
 
@@ -717,13 +716,13 @@ d_tests_starttls_ownership(
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
     bool                             result  = true;
 
-    if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
-                                &fixture,
-                                D_STARTTLS_ROLE_CLIENT,
-                                D_STARTTLS_POLICY_REQUIRED),
-                            TEST,
-                            "a fixture",
-                            _suite))
+    if (!D_TESTS_NET_ASSERT(
+             d_tests_starttls_fixture_open(&fixture,
+                                           D_STARTTLS_ROLE_CLIENT,
+                                           D_STARTTLS_POLICY_REQUIRED),
+             TEST,
+             "a fixture",
+             _suite))
     {
         return false;
     }
@@ -761,13 +760,13 @@ d_tests_starttls_ownership(
     const int  destroys  = fixture.peer->destroys;
 
     d_tests_starttls_fixture_close(&fixture);
-    result = D_TESTS_NET_ASSERT( (owned)        &&
-                                 (lent)         &&
-                                 (closes == 3)  &&
-                                 (destroys == 3),
-                                 TEST,
-                                 "owned destroyed once each; borrowed never",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (owned)        &&
+                                  (lent)         &&
+                                  (closes == 3)  &&
+                                  (destroys == 3) ),
+                                TEST,
+                                "owned destroyed once each; borrowed never",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(satisfied,
                                 TEST,
                                 "OPPORTUNISTIC and DISABLED accept plaintext",
@@ -824,7 +823,7 @@ d_tests_starttls_names_distinct(void)
 
     // every status against the ones before it
     for (int i = 0;
-         ( (distinct)                          &&
+         ( (distinct) &&
            (i <= (int)D_STARTTLS_ERROR_VERIFY) );
          ++i)
     {
@@ -841,9 +840,9 @@ d_tests_starttls_names_distinct(void)
                (j < i) );
              ++j)
         {
-            distinct = (strcmp(text,
-                               d_starttls_error_string(
-                                   (enum dj_starttls_error)j)) != 0);
+            distinct = (strcmp(
+                text,
+                d_starttls_error_string((enum dj_starttls_error)j)) != 0);
         }
     }
 
@@ -1043,17 +1042,17 @@ d_tests_starttls_errors_from_net(
         (d_starttls_error_from_net((enum dj_net_error)0x7FFF) ==
          D_STARTTLS_ERROR_TRANSPORT);
     const bool back =
-        ( (d_starttls_error_from_net(d_starttls_error_to_net(
-                                         D_STARTTLS_ERROR_TIMED_OUT)) ==
+        ( (d_starttls_error_from_net(
+               d_starttls_error_to_net(D_STARTTLS_ERROR_TIMED_OUT)) ==
            D_STARTTLS_ERROR_TIMED_OUT)  &&
-          (d_starttls_error_from_net(d_starttls_error_to_net(
-                                         D_STARTTLS_ERROR_CLOSED)) ==
+          (d_starttls_error_from_net(
+               d_starttls_error_to_net(D_STARTTLS_ERROR_CLOSED)) ==
            D_STARTTLS_ERROR_CLOSED)     &&
-          (d_starttls_error_from_net(d_starttls_error_to_net(
-                                         D_STARTTLS_ERROR_PROTOCOL)) ==
+          (d_starttls_error_from_net(
+               d_starttls_error_to_net(D_STARTTLS_ERROR_PROTOCOL)) ==
            D_STARTTLS_ERROR_PROTOCOL)   &&
-          (d_starttls_error_from_net(d_starttls_error_to_net(
-                                         D_STARTTLS_ERROR_OUT_OF_MEMORY)) ==
+          (d_starttls_error_from_net(
+               d_starttls_error_to_net(D_STARTTLS_ERROR_OUT_OF_MEMORY)) ==
            D_STARTTLS_ERROR_OUT_OF_MEMORY) );
 
     result = D_TESTS_NET_ASSERT(table,
@@ -1565,23 +1564,23 @@ d_tests_starttls_line_limit(
                                                   1024,
                                                   &larger);
 
-    result = D_TESTS_NET_ASSERT( (fits) &&
-                                 (at_limit == D_STARTTLS_OK),
-                                 TEST,
-                                 "510 characters and CRLF fill 512 bytes",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (!spill) &&
-                                 (over == D_STARTTLS_ERROR_LINE_TOO_LONG),
-                                 TEST,
-                                 "511 characters are too long, fatally",
-                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (built)                    &&
-                                 (pieces == D_STARTTLS_OK)  &&
-                                 (wide)                     &&
-                                 (larger == D_STARTTLS_OK),
-                                 TEST,
-                                 "a line in pieces; a longer one, more room",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (fits) &&
+                                  (at_limit == D_STARTTLS_OK) ),
+                                TEST,
+                                "510 characters and CRLF fill 512 bytes",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (!spill) &&
+                                  (over == D_STARTTLS_ERROR_LINE_TOO_LONG) ),
+                                TEST,
+                                "511 characters are too long, fatally",
+                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (built)                    &&
+                                  (pieces == D_STARTTLS_OK)  &&
+                                  (wide)                     &&
+                                  (larger == D_STARTTLS_OK) ),
+                                TEST,
+                                "a line in pieces; a longer one, more room",
+                                _suite) && result;
 
     return result;
 }
@@ -2095,11 +2094,11 @@ d_tests_starttls_send_line(
                                 TEST,
                                 "a line and a formatted line, with CRLF",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (refused) &&
-                                 (unsent),
-                                 TEST,
-                                 "line breaks and NULs refused, nothing sent",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (refused) &&
+                                  (unsent) ),
+                                TEST,
+                                "line breaks and NULs refused, nothing sent",
+                                _suite) && result;
 
     return result;
 }
@@ -2395,11 +2394,11 @@ d_tests_starttls_broken_writes(
                                 TEST,
                                 "short writes are repeated",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (failed) &&
-                                 (stalled),
-                                 TEST,
-                                 "a failed write, and an empty one, are fatal",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (failed) &&
+                                  (stalled) ),
+                                TEST,
+                                "a failed write, and an empty one, are fatal",
+                                _suite) && result;
 
     return result;
 }

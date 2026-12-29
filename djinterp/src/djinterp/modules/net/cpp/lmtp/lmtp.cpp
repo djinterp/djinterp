@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/cpp/lmtp/lmtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // corresponding header
 
@@ -36,8 +36,8 @@ NS_INTERNAL
     static
     Options
     held(
-        const Options& _options
-    )
+    const Options& _options
+)
     {
         Options copy(_options);
 
@@ -71,7 +71,8 @@ DClient::DClient(
 DClient::operator=
   SMTP's move assignment.
 */
-DClient& DClient::operator=(
+DClient&
+DClient::operator=(
     DClient&& _other
 ) D_NOEXCEPT
 {
@@ -85,7 +86,8 @@ DClient& DClient::operator=(
 DClient::open
   SMTP's open, with a copy of the options in LMTP's dialect.
 */
-DVoidResult DClient::open(
+DVoidResult
+DClient::open(
     const DClientOptions& _options
 )
 {
@@ -96,7 +98,8 @@ DVoidResult DClient::open(
 DClient::open
   SMTP's open over `_connection`, with a copy of the options in LMTP's dialect.
 */
-DVoidResult DClient::open(
+DVoidResult
+DClient::open(
     net::DConnection*     _connection,
     const DAttachOptions& _options
 )
@@ -110,7 +113,8 @@ DVoidResult DClient::open(
 DClient::connect
   Opens a client, and moves it into the result; a failure is the open's.
 */
-DResult<DClient> DClient::connect(
+DResult<DClient>
+DClient::connect(
     const DClientOptions& _options
 )
 {
@@ -131,7 +135,8 @@ DClient::attach
   Opens a client over `_connection`, which it takes, and moves it into the
 result; a failure is the open's.
 */
-DResult<DClient> DClient::attach(
+DResult<DClient>
+DClient::attach(
     std::unique_ptr<net::DConnection> _connection,
     const DAttachOptions&             _options
 )

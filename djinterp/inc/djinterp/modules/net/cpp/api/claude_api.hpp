@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -179,7 +179,7 @@ NS_INTERNAL
                 bool negative = false;
 
                 // optional sign
-                if ( (i < _s.size())    &&
+                if ( (i < _s.size()) &&
                      ( (_s[i] == '-') ||
                        (_s[i] == '+') ) )
                 {
@@ -909,7 +909,7 @@ is_valid_custom_id(
 )
 {
     // enforce the length bounds
-    if ( (_id.empty())     ||
+    if ( (_id.empty()) ||
          (_id.size() > 64) )
     {
         return false;
@@ -949,7 +949,7 @@ DItem
 user_item(
     const std::string& _custom_id,
     const std::string& _prompt,
-    const std::string& _model = default_model,
+    const std::string& _model      = default_model,
     int                _max_tokens = 1024
 )
 {

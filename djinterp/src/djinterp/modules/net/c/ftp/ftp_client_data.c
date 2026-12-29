@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
@@ -479,7 +479,7 @@ d_internal_client_active(
                                                                  &local);
 
     // EPRT where wanted, where not yet refused, or where PORT cannot serve
-    if ( (error == D_FTP_OK)                           &&
+    if ( (error == D_FTP_OK) &&
          ( (local.family == D_FTP_FAMILY_IPV6)   ||
            (mode == D_FTP_DATA_EXTENDED_ACTIVE)  ||
            ( (mode == D_FTP_DATA_ACTIVE_AUTO) &&
@@ -551,7 +551,7 @@ d_internal_client_accept(
     d_net_endpoint_init(&actual);
 
     // the connection must come from the server
-    if ( (error == D_NET_OK)                                  &&
+    if ( (error == D_NET_OK) &&
          ( (!d_tcp_connection_remote_endpoint(&_client->control.tcp,
                                               &expected))  ||
            (!d_tcp_connection_remote_endpoint(&_client->data.tcp,
@@ -1168,7 +1168,7 @@ d_internal_client_close_upload(
 
     // then the server's close, or the end of the stream
     for (size_t discarded = 0u;
-         ( (io == D_FTP_IO_OK)                    &&
+         ( (io == D_FTP_IO_OK) &&
            (discarded <= D_FTP_CLIENT_CHUNK_SIZE) ); )
     {
         size_t received = 0u;

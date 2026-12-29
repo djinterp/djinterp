@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1712,11 +1712,10 @@ public:
         // bridge libcurl body chunks into the SSE parser
         const curl::DBodySink sink = DSseFeeder(&parser);
 
-        const DTransportError::value err =
-            curl::perform_stream(req,
-                                 sink,
-                                 _meta.http,
-                                 m_options);
+        const DTransportError::value err = curl::perform_stream(req,
+                                                                sink,
+                                                                _meta.http,
+                                                                m_options);
 
         parser.finish();
 
@@ -1749,7 +1748,7 @@ DMessageResponse
 quick_message(
     const std::string& _api_key,
     const std::string& _prompt,
-    const std::string& _model = default_model,
+    const std::string& _model      = default_model,
     int                _max_tokens = 1024
 )
 {

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_alert.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
@@ -69,7 +69,7 @@ d_tests_tls_alerts(
 )
 {
     const bool general =
-        ( (D_TLS_ALERT_GENERAL_ERROR == 117)                   &&
+        ( (D_TLS_ALERT_GENERAL_ERROR == 117) &&
           (d_internal_tests_tls_alert_is(117,
                                          "general_error",
                                          D_TLS_ERROR_PROTOCOL)) );

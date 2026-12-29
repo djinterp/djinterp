@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // std
@@ -732,12 +732,12 @@ d_tests_starttls_openssl_starttls(
                                                    dj_internal_pki.server_key,
                                                    "localhost");
 
-    return D_TESTS_NET_ASSERT( (met) &&
-                               (d_tests_starttls_completed(&client,
-                                                           &server)),
-                               TEST,
-                               "upgraded, verified, a line each way, closed",
-                               _suite);
+    return D_TESTS_NET_ASSERT(( (met) &&
+                                (d_tests_starttls_completed(&client,
+                                                            &server)) ),
+                              TEST,
+                              "upgraded, verified, a line each way, closed",
+                              _suite);
 }
 
 /*
@@ -779,12 +779,12 @@ d_tests_starttls_openssl_implicit(
         d_tls_context_destroy(&server_tls);
     }
 
-    return D_TESTS_NET_ASSERT( (met) &&
-                               (d_tests_starttls_completed(&client,
-                                                           &server)),
-                               TEST,
-                               "implicit TLS to 127.0.0.1 at a 1.3 floor",
-                               _suite);
+    return D_TESTS_NET_ASSERT(( (met) &&
+                                (d_tests_starttls_completed(&client,
+                                                            &server)) ),
+                              TEST,
+                              "implicit TLS to 127.0.0.1 at a 1.3 floor",
+                              _suite);
 }
 
 /**
@@ -971,14 +971,14 @@ d_tests_starttls_openssl_truncation(
         d_tls_context_destroy(&server_tls);
     }
 
-    return D_TESTS_NET_ASSERT( (met)                                       &&
-                               (client.upgrade == D_STARTTLS_OK)           &&
-                               (client.reply == D_STARTTLS_OK)             &&
-                               (client.end == D_STARTTLS_ERROR_TRUNCATED)  &&
-                               (server.read == D_STARTTLS_OK),
-                               TEST,
-                               "an end without close_notify is truncation",
-                               _suite);
+    return D_TESTS_NET_ASSERT(( (met)                                       &&
+                                (client.upgrade == D_STARTTLS_OK)           &&
+                                (client.reply == D_STARTTLS_OK)             &&
+                                (client.end == D_STARTTLS_ERROR_TRUNCATED)  &&
+                                (server.read == D_STARTTLS_OK) ),
+                              TEST,
+                              "an end without close_notify is truncation",
+                              _suite);
 }
 
 /**
@@ -1126,7 +1126,7 @@ d_tests_starttls_read_to_end(
         }
 
         for (ssize_t i = 0;
-             ( (i < count)              &&
+             ( (i < count) &&
                ((kept + 1) < _capacity) );
              ++i)
         {

@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_pki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./net_tests_pki.h"  // corresponding header
 // std
@@ -166,7 +166,7 @@ d_tests_net_pki_extend(
 
     // each extension in order, until one fails
     for (size_t i = 0;
-         ( (added)                   &&
+         ( (added) &&
            (_extensions[i].nid != 0) );
          ++i)
     {

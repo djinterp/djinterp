@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -134,6 +134,7 @@ struct dj_tests_starttls_fixture
 //------------------------------------------------------------------------------
 // negotiation - the SMTP-like negotiator, and an on_upgrade that records
 extern const struct dj_starttls_negotiator dj_tests_starttls_smtp_negotiator;
+
 /**
  * @brief Records a call to forget: a test has none of what a protocol module
  *        would discard.

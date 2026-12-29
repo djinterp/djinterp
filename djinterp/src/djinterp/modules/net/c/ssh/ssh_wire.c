@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_wire.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // corresponding header
 // std
@@ -330,7 +330,7 @@ d_ssh_read_mpint(
     {
         return ( (d_ssh_read_string(_reader,
                                     _bytes,
-                                    _size))            &&
+                                    _size)) &&
                  (d_internal_reader_fail(_reader)) );
     }
 

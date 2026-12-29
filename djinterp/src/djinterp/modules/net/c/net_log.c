@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/net_log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_log.h"  // corresponding header
 
@@ -19,7 +19,9 @@
 
 // 1.1    Defined
 //------------------------------------------------------------------------------
-D_LOG_CODES_DEFINE(net, "net", D_NET_LOG_CODES)
+D_LOG_CODES_DEFINE(net,
+                   "net",
+                   D_NET_LOG_CODES)
 
 // 1.2    Registering
 //------------------------------------------------------------------------------

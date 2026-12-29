@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
 
@@ -148,7 +148,7 @@ NS_INTERNAL
          */
         void operator()(
             net::DEventConnection& _connection,
-            const net::DByte*       _data,
+            const net::DByte*      _data,
             std::size_t            _size
         ) const
         {
@@ -282,17 +282,18 @@ tests_reactor_mask()
     bool                   result = true;
 
     mask |= net::DEventMask::hangup;
-    result = D_TESTS_NET_CHECK( (net::has_event(mask,
-                                                net::DEventMask::readable))   &&
-                                (net::has_event(mask,
-                                                net::DEventMask::hangup))     &&
-                                (!net::has_event(mask,
-                                                 net::DEventMask::writable))  &&
-                                (net::any_event(mask))                        &&
-                                (!net::any_event(net::DEventMask::none))      &&
-                                ((mask & net::DEventMask::readable) ==
-                                 net::DEventMask::readable),
-                                "masks combine and test") && result;
+    result = D_TESTS_NET_CHECK(
+                 ( (net::has_event(mask,
+                                   net::DEventMask::readable))   &&
+                   (net::has_event(mask,
+                                   net::DEventMask::hangup))     &&
+                   (!net::has_event(mask,
+                                    net::DEventMask::writable))  &&
+                   (net::any_event(mask))                        &&
+                   (!net::any_event(net::DEventMask::none))      &&
+                   ((mask & net::DEventMask::readable) ==
+                    net::DEventMask::readable) ),
+                 "masks combine and test") && result;
 
     return result;
 }
@@ -330,25 +331,25 @@ tests_reactor_dispatch()
     const bool    first   = (loop.run_once(1000) == net::DIoError::none);
     const bool    quiet   = (loop.run_once(20) == net::DIoError::none);
 
-    result = D_TESTS_NET_CHECK( (loop.is_valid())  &&
-                                (added)            &&
-                                (written == 1)     &&
-                                (first)            &&
-                                (calls == 1)       &&
-                                (net::has_event(seen,
-                                                net::DEventMask::readable)),
-                                "a ready descriptor's callback runs") && result;
-    result = D_TESTS_NET_CHECK( (quiet)       &&
-                                (calls == 1)  &&
-                                (loop.handle_count() == 0u),
-                                "removing itself took effect after dispatch") &&
+    result = D_TESTS_NET_CHECK(( (loop.is_valid())  &&
+                                 (added)            &&
+                                 (written == 1)     &&
+                                 (first)            &&
+                                 (calls == 1)       &&
+                                 (net::has_event(seen,
+                                                 net::DEventMask::readable)) ),
+                               "a ready descriptor's callback runs") && result;
+    result = D_TESTS_NET_CHECK(( (quiet)       &&
+                                 (calls == 1)  &&
+                                 (loop.handle_count() == 0u) ),
+                               "removing itself took effect after dispatch") &&
              result;
-    result = D_TESTS_NET_CHECK( (loop.modify(ends[0],
-                                             net::DEventMask::writable) ==
-                                 net::DIoError::invalid_argument) &&
-                                (loop.remove(ends[0]) ==
-                                 net::DIoError::invalid_argument),
-                                "unknown descriptors are refused") && result;
+    result = D_TESTS_NET_CHECK(( (loop.modify(ends[0],
+                                              net::DEventMask::writable) ==
+                                  net::DIoError::invalid_argument) &&
+                                 (loop.remove(ends[0]) ==
+                                  net::DIoError::invalid_argument) ),
+                               "unknown descriptors are refused") && result;
 
     // the pipe's ends, if made
     if (piped)
@@ -478,17 +479,17 @@ tests_reactor_echo()
     result = D_TESTS_NET_CHECK(bulk_ok,
                                "a megabyte queues and comes back whole")   &&
              result;
-    result = D_TESTS_NET_CHECK( (bye_ok)                            &&
-                                (end.error == net::DIoError::none)  &&
-                                (end.count == 0u),
-                                "a goodbye is answered before the close")  &&
+    result = D_TESTS_NET_CHECK(( (bye_ok)                            &&
+                                 (end.error == net::DIoError::none)  &&
+                                 (end.count == 0u) ),
+                               "a goodbye is answered before the close")  &&
              result;
-    result = D_TESTS_NET_CHECK( (live.tallied.connects == 3)           &&
-                                (live.tallied.closes == 3)             &&
-                                (live.outcome == net::DIoError::none)  &&
-                                (live.server.connection_count() == 0u),
-                                "three connects, three closes, a clean "
-                                "stop") && result;
+    result = D_TESTS_NET_CHECK(( (live.tallied.connects == 3)           &&
+                                 (live.tallied.closes == 3)             &&
+                                 (live.outcome == net::DIoError::none)  &&
+                                 (live.server.connection_count() == 0u) ),
+                               "three connects, three closes, a clean "
+                               "stop") && result;
 
     return result;
 }

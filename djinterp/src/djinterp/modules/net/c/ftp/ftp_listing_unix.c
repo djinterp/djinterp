@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_unix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -414,9 +414,9 @@ d_internal_unix_date(
 
     // ISO, or else "Mon DD" and a year or a time of day
     if ( ( (!d_internal_read_iso_date(first,
-                                      &date.time))  ||
+                                      &date.time)) ||
            (!d_ftp_internal_read_clock(next,
-                                       &date.time)) )   &&
+                                       &date.time)) ) &&
          (!d_internal_unix_calendar(_line,
                                     first,
                                     next,
@@ -576,7 +576,7 @@ d_internal_unix_columns(
                                               position);
 
         // the line ran out before any date, or a date here ends the fields
-        if ( (position >= _line.length)                          ||
+        if ( (position >= _line.length) ||
              (d_internal_unix_date(_line,
                                    position,
                                    _now,
@@ -632,7 +632,7 @@ d_ftp_internal_parse_unix(
     // the permission field, then the columns through the date
     if ( (!d_ftp_internal_unix_mode(mode_field,
                                     &type,
-                                    &mode))            ||
+                                    &mode)) ||
          (!d_internal_unix_columns(_line,
                                    mode_end,
                                    _now,

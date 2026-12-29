@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/cpp/sftp/sftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -350,7 +350,7 @@ struct DFinder
     )
     {
         entries++;
-        found = ( (found)                                        ||
+        found = ( (found) ||
                   ( (_entry.filename.length == std::strlen(wanted)) &&
                     (std::memcmp(_entry.filename.data,
                                  wanted,
@@ -509,10 +509,10 @@ t_session(
     // the client's own
     for (int n = 0; n <= 0x106; n = (n == 8) ? 0x100 : n + 1)
     {
-        D_TESTS_SFTP_CLIENT_CHECK(
-            djinterp::net::to_c(
-                sftp::to_net(sftp::from_c(static_cast<dj_sftp_error>(n)))) ==
-            d_sftp_error_to_net(static_cast<dj_sftp_error>(n)));
+        D_TESTS_SFTP_CLIENT_CHECK(djinterp::net::to_c(
+            sftp::to_net(sftp::from_c(static_cast<dj_sftp_error>(n)))) ==
+                                  d_sftp_error_to_net(
+                                      static_cast<dj_sftp_error>(n)));
     }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -611,8 +611,9 @@ tests_sftp_client_server(void)
     D_TESTS_SFTP_CLIENT_CHECK(made != NULL);
     char              resolved[4096] = {};
     const std::string dir =
-        (made && ::realpath(made,
-                            resolved)) ? resolved : "";
+        ( (made) &&
+          (::realpath(made,
+                      resolved)) ) ? resolved : "";
 
     DChild server = DChild();
     D_TESTS_SFTP_CLIENT_CHECK(spawn(server));
@@ -627,7 +628,7 @@ tests_sftp_client_server(void)
         D_TESTS_SFTP_CLIENT_CHECK(c.open(adapter.get()) == sftp::DError::none);
         D_TESTS_SFTP_CLIENT_CHECK( (c.is_open()) &&
                                    (c.version() == 3u) );
-        if ( (c.is_open())  &&
+        if ( (c.is_open()) &&
              (!dir.empty()) )
         {
             t_session(c,

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./net_tests_peer.h"  // corresponding header
 // std
@@ -48,7 +48,7 @@ d_tests_net_peer_find(
 
     // every position the text could start at
     for (size_t at = 0;
-         ( (length <= _size)        &&
+         ( (length <= _size) &&
            (at <= (_size - length)) );
          ++at)
     {
@@ -595,7 +595,7 @@ d_tests_net_toy_seal(
 
     // every byte that fits, then the terminator
     for (;
-         ( (_text[i] != '\0')    &&
+         ( (_text[i] != '\0') &&
            ((i + 1) < _capacity) );
          ++i)
     {

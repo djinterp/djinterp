@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_kernel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -164,21 +164,21 @@ d_tests_tls_kernel_hosts(
                    _suite) && result;
 
     result = D_TESTS_NET_ASSERT(
-                 (d_tests_tls_sni_is("example.com",
-                                     D_TLS_OK,
-                                     "example.com"))  &&
-                 (d_tests_tls_sni_is("Example.com.",
-                                     D_TLS_OK,
-                                     "Example.com"))  &&
-                 (d_tests_tls_sni_is("192.0.2.1",
-                                     D_TLS_ERROR_NOT_FOUND,
-                                     NULL))           &&
-                 (d_tests_tls_sni_is("2001:db8::1",
-                                     D_TLS_ERROR_NOT_FOUND,
-                                     NULL))           &&
-                 (d_tests_tls_sni_is("*.example.com",
-                                     D_TLS_ERROR_MALFORMED,
-                                     NULL)),
+                 ( (d_tests_tls_sni_is("example.com",
+                                       D_TLS_OK,
+                                       "example.com"))  &&
+                   (d_tests_tls_sni_is("Example.com.",
+                                       D_TLS_OK,
+                                       "Example.com"))  &&
+                   (d_tests_tls_sni_is("192.0.2.1",
+                                       D_TLS_ERROR_NOT_FOUND,
+                                       NULL))           &&
+                   (d_tests_tls_sni_is("2001:db8::1",
+                                       D_TLS_ERROR_NOT_FOUND,
+                                       NULL))           &&
+                   (d_tests_tls_sni_is("*.example.com",
+                                       D_TLS_ERROR_MALFORMED,
+                                       NULL)) ),
                  "d_tls_sni_from_host",
                  "the name without its dot, and none for an address",
                  _suite) && result;
@@ -353,15 +353,14 @@ d_tests_tls_kernel_addresses(
         size_t  length               = 0u;
 
         result = D_TESTS_NET_ASSERT(
-                     (d_tls_ip_parse(d_tests_tls_span(GOOD[i].text),
-                                     octets,
-                                     &length) == D_TLS_OK)  &&
-                     (length == GOOD[i].length)             &&
-                     (memcmp(octets,
-                             GOOD[i].octets,
-                             length) == 0)                  &&
-                     (d_tls_host_is_ip(
-                          d_tests_tls_span(GOOD[i].text))),
+                     ( (d_tls_ip_parse(d_tests_tls_span(GOOD[i].text),
+                                       octets,
+                                       &length) == D_TLS_OK)  &&
+                       (length == GOOD[i].length)             &&
+                       (memcmp(octets,
+                               GOOD[i].octets,
+                               length) == 0)                  &&
+                       (d_tls_host_is_ip(d_tests_tls_span(GOOD[i].text))) ),
                      "d_tls_ip_parse",
                      GOOD[i].text,
                      _suite) && result;
@@ -373,12 +372,12 @@ d_tests_tls_kernel_addresses(
         size_t  length               = 9u;
 
         result = D_TESTS_NET_ASSERT(
-                     (d_tls_ip_parse(d_tests_tls_span(BAD[i]),
-                                     octets,
-                                     &length) == D_TLS_ERROR_MALFORMED)  &&
-                     (length == 9u)                                      &&
-                     (octets[0] == 7u)                                   &&
-                     (!d_tls_host_is_ip(d_tests_tls_span(BAD[i]))),
+                     ( (d_tls_ip_parse(d_tests_tls_span(BAD[i]),
+                                       octets,
+                                       &length) == D_TLS_ERROR_MALFORMED)  &&
+                       (length == 9u)                                      &&
+                       (octets[0] == 7u)                                   &&
+                       (!d_tls_host_is_ip(d_tests_tls_span(BAD[i]))) ),
                      "d_tls_ip_parse",
                      BAD[i],
                      _suite) && result;
@@ -708,10 +707,10 @@ d_tests_tls_kernel_pem(
     {
         offset = 0u;
         result = D_TESTS_NET_ASSERT(
-                     (d_tls_pem_next(d_tests_tls_span(TORN[i]),
-                                     &offset,
-                                     &first) == D_TLS_ERROR_MALFORMED) &&
-                     (offset == strlen(TORN[i])),
+                     ( (d_tls_pem_next(d_tests_tls_span(TORN[i]),
+                                       &offset,
+                                       &first) == D_TLS_ERROR_MALFORMED) &&
+                       (offset == strlen(TORN[i])) ),
                      "d_tls_pem_next",
                      "a block without its END",
                      _suite) && result;
@@ -774,22 +773,22 @@ d_tests_tls_kernel_fingerprints(
         { 0 };
     bool                            result   = true;
 
-    result = D_TESTS_NET_ASSERT((d_tls_fingerprint_compute(abc,
-                                                           made) ==
-                                     D_TLS_OK)               &&
-                                    (d_tls_fingerprint_format(made,
-                                                              text) ==
-                                         D_TLS_OK)           &&
-                                    (strcmp(text,
-                                            COLONS) == 0)    &&
-                                    (d_tls_fingerprint_parse(
-                                         d_tests_tls_span(COLONS),
-                                         read) == D_TLS_OK)  &&
-                                    (d_tls_fingerprint_equal(made,
-                                                             read)),
-                                "d_tls_fingerprint_format",
-                                "SHA-256 of \"abc\", written and read",
-                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tls_fingerprint_compute(abc,
+                                              made) ==
+                      D_TLS_OK)                                 &&
+                   (d_tls_fingerprint_format(made,
+                                             text) ==
+                        D_TLS_OK)                               &&
+                   (strcmp(text,
+                           COLONS) == 0)                        &&
+                   (d_tls_fingerprint_parse(d_tests_tls_span(COLONS),
+                                            read) == D_TLS_OK)  &&
+                   (d_tls_fingerprint_equal(made,
+                                            read)) ),
+                 "d_tls_fingerprint_format",
+                 "SHA-256 of \"abc\", written and read",
+                 _suite) && result;
 
     for (size_t i = 0u; i < (sizeof(SAME) / sizeof(SAME[0])); ++i)
     {
@@ -797,10 +796,10 @@ d_tests_tls_kernel_fingerprints(
                0,
                sizeof(read));
         result = D_TESTS_NET_ASSERT(
-                     (d_tls_fingerprint_parse(d_tests_tls_span(SAME[i]),
-                                              read) == D_TLS_OK) &&
-                     (d_tls_fingerprint_equal(made,
-                                              read)),
+                     ( (d_tls_fingerprint_parse(d_tests_tls_span(SAME[i]),
+                                                read) == D_TLS_OK) &&
+                       (d_tls_fingerprint_equal(made,
+                                                read)) ),
                      "d_tls_fingerprint_parse",
                      SAME[i],
                      _suite) && result;
@@ -809,11 +808,11 @@ d_tests_tls_kernel_fingerprints(
     for (size_t i = 0u; i < (sizeof(BAD) / sizeof(BAD[0])); ++i)
     {
         result = D_TESTS_NET_ASSERT(
-                     (d_tls_fingerprint_parse(d_tests_tls_span(BAD[i]),
-                                              read) ==
+                     ( (d_tls_fingerprint_parse(d_tests_tls_span(BAD[i]),
+                                                read) ==
                           D_TLS_ERROR_MALFORMED) &&
-                     (d_tls_fingerprint_equal(made,
-                                              read)),
+                       (d_tls_fingerprint_equal(made,
+                                                read)) ),
                      "d_tls_fingerprint_parse",
                      "no fingerprint",
                      _suite) && result;
@@ -883,12 +882,11 @@ d_tests_tls_kernel_names(
     for (size_t i = 0u; i < (sizeof(VERSIONS) / sizeof(VERSIONS[0])); ++i)
     {
         result = D_TESTS_NET_ASSERT(
-                     d_tls_version_from_name(
-                         d_tests_tls_span(VERSIONS[i].name)) ==
-                         VERSIONS[i].version,
-                     "d_tls_version_from_name",
-                     VERSIONS[i].name,
-                     _suite) && result;
+            d_tls_version_from_name(d_tests_tls_span(VERSIONS[i].name)) ==
+                VERSIONS[i].version,
+            "d_tls_version_from_name",
+            VERSIONS[i].name,
+            _suite) && result;
     }
 
     for (size_t i = 0u; i < (sizeof(VERDICTS) / sizeof(VERDICTS[0])); ++i)
@@ -898,24 +896,22 @@ d_tests_tls_kernel_names(
         size_t       size     = 0u;
 
         result = D_TESTS_NET_ASSERT(
-                     (d_tls_verify_describe(VERDICTS[i].flags,
-                                            NULL,
-                                            0u,
-                                            &size) == D_TLS_OK)  &&
-                     (size == length)                            &&
-                     (d_tls_verify_describe(
-                          VERDICTS[i].flags,
-                          text,
-                          length,
-                          &size) ==
-                          D_TLS_ERROR_BUFFER_TOO_SMALL)          &&
-                     (d_tls_verify_describe(
-                          VERDICTS[i].flags,
-                          text,
-                          length + 1u,
-                          &size) == D_TLS_OK)                    &&
-                     (strcmp(text,
-                             VERDICTS[i].text) == 0),
+                     ( (d_tls_verify_describe(VERDICTS[i].flags,
+                                              NULL,
+                                              0u,
+                                              &size) == D_TLS_OK)  &&
+                       (size == length)                            &&
+                       (d_tls_verify_describe(VERDICTS[i].flags,
+                                              text,
+                                              length,
+                                              &size) ==
+                            D_TLS_ERROR_BUFFER_TOO_SMALL)          &&
+                       (d_tls_verify_describe(VERDICTS[i].flags,
+                                              text,
+                                              length + 1u,
+                                              &size) == D_TLS_OK)  &&
+                       (strcmp(text,
+                               VERDICTS[i].text) == 0) ),
                      "d_tls_verify_describe",
                      VERDICTS[i].text,
                      _suite) && result;

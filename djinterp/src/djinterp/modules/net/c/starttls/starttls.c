@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/starttls/starttls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // corresponding header
 // std
@@ -1346,7 +1346,7 @@ and formatted again from a copy of the arguments into an exact heap buffer.
 enum dj_starttls_error
 d_starttls_send_linef(
     struct dj_starttls_session* _session,
-    const char*                _format,
+    const char*                 _format,
     ...
 )
 {

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/ftp/ftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -443,10 +443,10 @@ tests_ftp_client_errors(void)
     // to_net is d_ftp_error_to_net, error for error
     for (int e = 0; e <= static_cast<int>(D_FTP_ERROR_UNKNOWN); ++e)
     {
-        D_TESTS_FTP_CLIENT_CHECK(
-            djinterp::net::to_c(
-                ftp::to_net(ftp::from_c(static_cast<dj_ftp_error>(e)))) ==
-            d_ftp_error_to_net(static_cast<dj_ftp_error>(e)));
+        D_TESTS_FTP_CLIENT_CHECK(djinterp::net::to_c(
+            ftp::to_net(ftp::from_c(static_cast<dj_ftp_error>(e)))) ==
+                                 d_ftp_error_to_net(
+                                     static_cast<dj_ftp_error>(e)));
     }
 
     D_TESTS_FTP_CLIENT_CHECK(ftp::to_c(ftp::from_c(D_FTP_ERROR_TLS)) ==
@@ -513,20 +513,19 @@ tests_ftp_client_lambdas(void)
 
         const std::string body   = "lambda upload\r\n";
         std::size_t       offset = 0u;
-        D_TESTS_FTP_CLIENT_CHECK(
-            c.store(
-                "l.txt",
-                [&](char* _buffer, std::size_t _capacity, std::size_t& _size)
-                {
-                    _size = std::min(_capacity,
-                                     body.size() - offset);
-                    std::memcpy(_buffer,
-                                body.data() + offset,
-                                _size);
-                    offset += _size;
+        D_TESTS_FTP_CLIENT_CHECK(c.store(
+            "l.txt",
+            [&](char* _buffer, std::size_t _capacity, std::size_t& _size)
+            {
+                _size = std::min(_capacity,
+                                 body.size() - offset);
+                std::memcpy(_buffer,
+                            body.data() + offset,
+                            _size);
+                offset += _size;
 
-                    return ftp::DError::none;
-                }) == ftp::DError::none);
+                return ftp::DError::none;
+            }) == ftp::DError::none);
         D_TESTS_FTP_CLIENT_CHECK(c.quit() == ftp::DError::none);
     }
     d_tests_ftps_server_stop(&s);

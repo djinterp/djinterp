@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_client.h"  // corresponding header
 // std
@@ -1101,7 +1101,7 @@ d_internal_smtp_cram_digest(
     const bool done = ( (d_net_hmac(D_NET_DIGEST_MD5,
                                     key,
                                     challenge,
-                                    mac))                        &&
+                                    mac)) &&
                         (d_net_hex_encode(octets,
                                           D_NET_HEX_LOWER,
                                           _hex,
