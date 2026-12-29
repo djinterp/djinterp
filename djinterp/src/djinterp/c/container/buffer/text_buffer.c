@@ -678,6 +678,12 @@ d_text_buffer_ensure_capacity(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
+    // storage where there was none holds the empty text
+    if (!_buffer->data)
+    {
+        new_data[0] = '\0';
+    }
+
     _buffer->data     = new_data;
     _buffer->capacity = new_capacity;
 

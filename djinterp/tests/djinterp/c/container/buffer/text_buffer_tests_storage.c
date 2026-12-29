@@ -5,7 +5,8 @@
 * capacity of 0 holds the empty text, and answers every call as an empty one
 * with room does. An index into the empty text is past its end; a range of no
 * characters is the empty text, "" to copy out and nothing to remove; and the
-* empty string is found in it, at 0, as in every text.
+* empty string is found in it, at 0, as in every text. Storage made for it later
+* holds "" from the start.
 * Part of the text_buffer suite, on DTest's C face.
 *
 *
@@ -17,8 +18,8 @@
 *******************************************************************************/
 
 // std
-#include <stdlib.h>  // free
-#include <string.h>  // strcmp
+#include <stdlib.h>  // free, malloc
+#include <string.h>  // memset, strcmp
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_storage_all
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -326,6 +327,77 @@ d_tests_text_buffer_storage_searches(
 }
 
 /*
+d_tests_text_buffer_storage_made
+  Tests that the storage a text buffer is given later holds the empty text. It
+held whatever the memory did, and d_text_buffer_get_string gave that out.
+  Tests the following:
+  - reserving gives storage that reads ""
+  - so does ensuring a capacity after the storage was given back
+  - copying out of a buffer without storage writes "", and says 0
+*/
+static
+bool
+d_tests_text_buffer_storage_made(
+    struct dj_test_suite* _suite
+)
+{
+    char                   out[4] = {'x', 'x', 'x', '\0'};
+    char*                  text   = NULL;
+    struct dj_text_buffer* buffer = NULL;
+    bool                   result = true;
+
+    d_test_suite_test(_suite,
+                      "text_buffer_storage_made");
+
+    // what an allocation of this size may well be given next
+    {
+        char* const used = malloc(256);
+
+        if (used)
+        {
+            memset(used,
+                   'x',
+                   256);
+            free(used);
+        }
+    }
+
+    (void)d_text_buffer_new(0,
+                            &buffer);
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "copy_out_of_nothing",
+                  ( (d_text_buffer_copy_to_buffer_n(buffer,
+                                                    out,
+                                                    sizeof(out),
+                                                    2) == 0) &&
+                    (out[0] == '\0') ),
+                  "a copy of nothing should be \"\"");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "reserved_reads_empty",
+                  ( (d_container_ok(d_text_buffer_reserve(buffer,
+                                                          200)))       &&
+                    (d_container_ok(d_text_buffer_get_string(buffer,
+                                                             &text)))  &&
+                    (text[0] == '\0') ),
+                  "reserved storage should read \"\"");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "ensured_reads_empty",
+                  ( (d_container_ok(d_text_buffer_resize_to_fit(buffer)))  &&
+                    (d_container_ok(d_text_buffer_ensure_capacity(buffer,
+                                                                  200)))   &&
+                    (d_container_ok(d_text_buffer_get_string(buffer,
+                                                             &text)))      &&
+                    (text[0] == '\0') ),
+                  "storage ensured again should read \"\"");
+    d_text_buffer_free(buffer);
+
+    return result;
+}
+
+/*
 d_tests_text_buffer_storage_all
   Runs the storage tests.
 */
@@ -339,6 +411,8 @@ d_tests_text_buffer_storage_all(
     result = ( (d_tests_text_buffer_without_storage(_suite)) &&
                (result) );
     result = ( (d_tests_text_buffer_storage_searches(_suite)) &&
+               (result) );
+    result = ( (d_tests_text_buffer_storage_made(_suite)) &&
                (result) );
 
     return result;
