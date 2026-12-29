@@ -22,9 +22,10 @@
 * path:      /tests/djinterp/c/functional/t_functional_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
+#include <math.h>     // NAN
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 #include <stdio.h>    // printf
@@ -274,7 +275,7 @@ d_tests_fn_utilities(void)
     const size_t s1          = 5u;
     const size_t s2          = 5u;
     const double one         = 1.0;
-    const double nan_value   = 0.0 / 0.0;
+    const double nan_value   = NAN;
     const bool   yes         = true;
     size_t       size        = sizeof(int);
     const void*  pointers[2] = { &a, NULL };

@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/functional/recursion.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -146,6 +146,7 @@ public:
     {
         DMu _m;
         _m.m_out = std::make_shared<layer_type>(_layer);
+
         return _m;
     }
 
@@ -222,7 +223,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _rank
         )
             -> decltype(
                 typename recursive_traits<T>::is_specialized{},
@@ -246,7 +247,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _rank
         )
             -> decltype(
                 typename corecursive_traits<T>::is_specialized{},
@@ -379,19 +380,19 @@ cata(
 {
     using rec = recursive_traits<Carrier>;
 
-    // peel: F(Carrier)
-    typename rec::template base<Carrier> layer =
-        rec::project(_value);
+    // peel: F(Carrier), which is what project returns. The type is deduced,
+    // not spelled rec::template base<Carrier>: where a program has
+    // math::base too, MSVC takes that name for math's (C2976)
+    auto layer = rec::project(_value);
 
     // fold children: F(Carrier) --fmap(cata)--> F(Result)
-    auto folded =
-        ::djinterp::functor_map(
-            layer,
-            [_algebra](const Carrier& _child) -> Result
-            {
-                return ::djinterp::cata<Result, Carrier, Algebra>(
-                    _algebra, _child);
-            });
+    auto folded = ::djinterp::functor_map(
+        layer,
+        [_algebra](const Carrier& _child) -> Result
+        {
+            return ::djinterp::cata<Result, Carrier, Algebra>(_algebra,
+                                                              _child);
+        });
 
     // collapse this layer with the algebra
     return _algebra(folded);
@@ -434,14 +435,13 @@ ana(
     typename corec::template base<Seed> layer = _coalgebra(_seed);
 
     // expand seeds: F(Seed) --fmap(ana)--> F(Carrier)
-    auto expanded =
-        ::djinterp::functor_map(
-            layer,
-            [_coalgebra](const Seed& _s) -> Carrier
-            {
-                return ::djinterp::ana<Carrier, Seed, Coalgebra>(
-                    _coalgebra, _s);
-            });
+    auto expanded = ::djinterp::functor_map(
+        layer,
+        [_coalgebra](const Seed& _s) -> Carrier
+        {
+            return ::djinterp::ana<Carrier, Seed, Coalgebra>(_coalgebra,
+                                                             _s);
+        });
 
     // build this layer
     return corec::embed(expanded);
@@ -482,15 +482,15 @@ hylo(
     F<Seed> layer = _coalgebra(_seed);
 
     // refold children directly to Result: F(Seed) --fmap(hylo)--> F(Result)
-    auto folded =
-        ::djinterp::functor_map(
-            layer,
-            [_algebra, _coalgebra](const Seed& _s) -> Result
-            {
-                return ::djinterp::hylo<
-                    Result, Seed, F, Algebra, Coalgebra>(
-                        _algebra, _coalgebra, _s);
-            });
+    auto folded = ::djinterp::functor_map(
+                      layer,
+                      [_algebra, _coalgebra](const Seed& _s) -> Result
+                      {
+                          return ::djinterp::hylo<
+                              Result, Seed, F, Algebra, Coalgebra>(_algebra,
+                                                                   _coalgebra,
+                                                                   _s);
+                      });
 
     return _algebra(folded);
 }
