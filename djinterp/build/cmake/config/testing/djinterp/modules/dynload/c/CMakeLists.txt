@@ -79,8 +79,15 @@ endif()
 
 file(GLOB _tests CONFIGURE_DEPENDS "${_tests_dir}/dynload_tests*.c")
 
+# glibc and musl hide POSIX in a strict ISO mode, so the build asks for it;
+# Apple's headers show it unasked, and asked, hide mkdtemp and O_NOFOLLOW
+set(_posix _XOPEN_SOURCE=700)
+if (APPLE)
+    set(_posix "")
+endif()
+
 set(_defines
-    _XOPEN_SOURCE=700
+    ${_posix}
     "D_TESTS_DYNLOAD_WORK=\"${CMAKE_CURRENT_BINARY_DIR}\""
     "D_TESTS_DYNLOAD_MODULES=\"$<TARGET_FILE_DIR:dynload_tests_fixture_fixture>\""
     "D_TESTS_DYNLOAD_BUILT_SUFFIX=\"${CMAKE_SHARED_MODULE_SUFFIX}\""

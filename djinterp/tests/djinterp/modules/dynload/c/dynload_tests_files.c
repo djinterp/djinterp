@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/dynload/c/dynload_tests_files.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // POSIX only: the build makes this suite off Windows alone
@@ -75,7 +75,7 @@ d_tests_dynload_files_links(
 )
 {
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
     struct dj_dynload_options   options;
     const char*                 directories[1];
@@ -192,7 +192,7 @@ d_tests_dynload_files_special(
 )
 {
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
     char                        path[600];
     bool                        result = true;
@@ -263,7 +263,7 @@ d_tests_dynload_files_permissions(
 )
 {
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader   = { 0 };
     struct dj_dynload_slot      room[2];
     char                        path[600];
     const bool                  memory   = (d_tests_dynload_method() ==
@@ -343,9 +343,9 @@ d_tests_dynload_files_staging(
 )
 {
     struct dj_tests_dynload_env         env;
-    struct dj_dynload                   loader;
+    struct dj_dynload                   loader = { 0 };
     struct dj_dynload_slot              room[2];
-    struct dj_dynload_ref               ref;
+    struct dj_dynload_ref               ref    = { 0 };
     const struct dj_tests_fixture_math* math;
     char                                path[600];
     char                                needle[600];
