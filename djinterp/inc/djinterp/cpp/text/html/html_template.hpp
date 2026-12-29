@@ -379,6 +379,7 @@ public:
             {
                 ++i;
             }
+
             if (i >= n)
             {
                 break;
@@ -477,6 +478,7 @@ public:
 
             joined += cs[i];
         }
+
         this->set_attribute(attrs::class_,
                             joined);
 
@@ -1048,6 +1050,7 @@ public:
                 break;
             }
         }
+
         if (head_node == D_NULLPTR)
         {
             std::unique_ptr<node_type> nh(new node_type);
@@ -1071,6 +1074,7 @@ public:
                 break;
             }
         }
+
         if (title_node == D_NULLPTR)
         {
             std::unique_ptr<node_type> nt(new node_type);

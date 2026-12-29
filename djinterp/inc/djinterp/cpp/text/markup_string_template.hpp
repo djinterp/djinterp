@@ -437,6 +437,7 @@ NS_INTERNAL
         {
             ++a;
         }
+
         std::size_t         b = n;
         while ( (b > a) &&
                 ( (_in[b - 1] == ' ')   ||

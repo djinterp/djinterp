@@ -1233,6 +1233,7 @@ NS_INTERNAL
 
             out.push_back(c);
         }
+
         out.push_back('\'');
 
         return out;
@@ -1358,6 +1359,7 @@ NS_INTERNAL
                 _out << ' ';
             }
         }
+
         _out << "*/";
 
         return;

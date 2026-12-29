@@ -1240,8 +1240,8 @@ NS_INTERNAL
         const std::string& _url
     )
     {
-        static const char* const hex  = "0123456789ABCDEF";
-        static const char* const keep = ";/?:@&=+$,-_.!~*'()#";
+        static const char* const HEX_DIGITS = "0123456789ABCDEF";
+        static const char* const KEPT_MARKS = ";/?:@&=+$,-_.!~*'()#";
         std::string              encoded;
 
         for (std::size_t i = 0; i < _url.size(); ++i)
@@ -1256,7 +1256,7 @@ NS_INTERNAL
             if ( (escape)           ||
                  (std::isalnum(c))  ||
                  ( (c != 0) &&
-                   (std::strchr(keep,
+                   (std::strchr(KEPT_MARKS,
                                 c) != D_NULLPTR) ) )
             {
                 encoded += static_cast<char>(c);
@@ -1264,9 +1264,10 @@ NS_INTERNAL
             }
 
             encoded += '%';
-            encoded += hex[c >> 4];
-            encoded += hex[c & 0x0F];
+            encoded += HEX_DIGITS[c >> 4];
+            encoded += HEX_DIGITS[c & 0x0F];
         }
+
         markdown_html_escape_helper(_out,
                                     encoded);
 
@@ -1697,6 +1698,7 @@ NS_INTERNAL
                                             *child);
             line_start = true;
         }
+
         _out << "</li>\n";
 
         return;
@@ -1750,6 +1752,7 @@ NS_INTERNAL
                                                 *child);
             }
         }
+
         _out << (ordered ? "</ol>\n" : "</ul>\n");
 
         return;
@@ -1800,6 +1803,7 @@ NS_INTERNAL
             _out << "</" << cell << ">\n";
             ++column;
         }
+
         _out << "</tr>\n";
 
         return;
@@ -1883,6 +1887,7 @@ NS_INTERNAL
                                            header);
             _out << (header ? "</thead>\n" : "</tbody>\n");
         }
+
         _out << "</table>\n";
 
         return;
@@ -2078,6 +2083,7 @@ NS_INTERNAL
 
             _out << c;
         }
+
         _out << '>';
 
         return;
@@ -2113,6 +2119,7 @@ NS_INTERNAL
 
             _out << _title[i];
         }
+
         _out << '"';
 
         return;
@@ -2151,6 +2158,7 @@ NS_INTERNAL
                                                    *_node.children[i]);
                 }
             }
+
             if (_node.inline_kind != K::link)
             {
                 _out << mark;
@@ -2579,6 +2587,7 @@ NS_INTERNAL
                 _pipe);
             first = false;
         }
+
         _out << '\n';
 
         return;
@@ -2638,6 +2647,7 @@ NS_INTERNAL
                     _rows.push_back(part->children[j].get());
                 }
             }
+
             if ( (part->block_kind == K::table_header) &&
                  (_rows.size() != 1u) )
             {
@@ -2724,6 +2734,7 @@ NS_INTERNAL
         {
             _out << ' ' << ((i < _cells.size()) ? _cells[i] : "") << " |";
         }
+
         _out << '\n';
 
         return;
@@ -2777,10 +2788,12 @@ NS_INTERNAL
                                                        cells[r].back());
                 }
             }
+
             ok = ( (ok)                 &&
                    (!cells[0].empty())  &&
                    (cells[r].size() <= cells[0].size()) );
         }
+
         if (!ok)
         {
             markdown_emit_table_html_helper(_out,
@@ -2806,6 +2819,7 @@ NS_INTERNAL
                     : (align == A::right)  ? " ---: |"
                     :                        " --- |" );
         }
+
         _out << '\n';
         for (std::size_t r = 1; r < cells.size(); ++r)
         {
@@ -2813,6 +2827,7 @@ NS_INTERNAL
                                               cells[r],
                                               columns);
         }
+
         _out << '\n';
 
         return;
@@ -3007,6 +3022,7 @@ NS_INTERNAL
             markdown_emit_block_plaintext_helper(_out,
                                                  *_node.children[i]);
         }
+
         if (!_node.is_block)
         {
             return;
@@ -3315,6 +3331,7 @@ NS_INTERNAL
                                                _depth + 1);
             }
         }
+
         _out << indent << "</" << name << ">\n";
 
         return;

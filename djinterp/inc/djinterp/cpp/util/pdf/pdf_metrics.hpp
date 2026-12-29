@@ -98,10 +98,10 @@ NS_DJINTERP
 
 NS_INTERNAL
 
-    // k_helvetica_w
+    // HELVETICA_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the helvetica standard-14 face.
-    static const short k_helvetica_w[256] =
+    static const short HELVETICA_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -137,10 +137,10 @@ NS_INTERNAL
          611,  556,  556,  556,  556,  500,  556,  500   // 0xF8
     };
 
-    // k_helvetica_bold_w
+    // HELVETICA_BOLD_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the helvetica bold standard-14 face.
-    static const short k_helvetica_bold_w[256] =
+    static const short HELVETICA_BOLD_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -176,10 +176,10 @@ NS_INTERNAL
          611,  611,  611,  611,  611,  556,  611,  556   // 0xF8
     };
 
-    // k_helvetica_oblique_w
+    // HELVETICA_OBLIQUE_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the helvetica oblique standard-14 face.
-    static const short k_helvetica_oblique_w[256] =
+    static const short HELVETICA_OBLIQUE_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -215,10 +215,10 @@ NS_INTERNAL
          611,  556,  556,  556,  556,  500,  556,  500   // 0xF8
     };
 
-    // k_helvetica_bold_oblique_w
+    // HELVETICA_BOLD_OBLIQUE_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the helvetica bold oblique standard-14 face.
-    static const short k_helvetica_bold_oblique_w[256] =
+    static const short HELVETICA_BOLD_OBLIQUE_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -254,10 +254,10 @@ NS_INTERNAL
          611,  611,  611,  611,  611,  556,  611,  556   // 0xF8
     };
 
-    // k_times_roman_w
+    // TIMES_ROMAN_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the times roman standard-14 face.
-    static const short k_times_roman_w[256] =
+    static const short TIMES_ROMAN_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -293,10 +293,10 @@ NS_INTERNAL
          500,  500,  500,  500,  500,  500,  500,  500   // 0xF8
     };
 
-    // k_times_bold_w
+    // TIMES_BOLD_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the times bold standard-14 face.
-    static const short k_times_bold_w[256] =
+    static const short TIMES_BOLD_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -332,10 +332,10 @@ NS_INTERNAL
          500,  556,  556,  556,  556,  500,  556,  500   // 0xF8
     };
 
-    // k_times_italic_w
+    // TIMES_ITALIC_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the times italic standard-14 face.
-    static const short k_times_italic_w[256] =
+    static const short TIMES_ITALIC_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -371,10 +371,10 @@ NS_INTERNAL
          500,  500,  500,  500,  500,  444,  500,  444   // 0xF8
     };
 
-    // k_times_bold_italic_w
+    // TIMES_BOLD_ITALIC_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the times bold italic standard-14 face.
-    static const short k_times_bold_italic_w[256] =
+    static const short TIMES_BOLD_ITALIC_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -410,10 +410,10 @@ NS_INTERNAL
          500,  556,  556,  556,  556,  444,  500,  444   // 0xF8
     };
 
-    // k_symbol_w
+    // SYMBOL_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the symbol standard-14 face.
-    static const short k_symbol_w[256] =
+    static const short SYMBOL_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -449,10 +449,10 @@ NS_INTERNAL
          384,  384,  384,  384,  494,  494,  494,    0   // 0xF8
     };
 
-    // k_zapf_dingbats_w
+    // ZAPF_DINGBATS_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the zapf dingbats standard-14 face.
-    static const short k_zapf_dingbats_w[256] =
+    static const short ZAPF_DINGBATS_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -527,43 +527,43 @@ NS_INTERNAL
         {
             case DPdfBaseFont::helvetica:
             {
-                return k_helvetica_w;
+                return HELVETICA_WIDTHS;
             }
             case DPdfBaseFont::helvetica_bold:
             {
-                return k_helvetica_bold_w;
+                return HELVETICA_BOLD_WIDTHS;
             }
             case DPdfBaseFont::helvetica_oblique:
             {
-                return k_helvetica_oblique_w;
+                return HELVETICA_OBLIQUE_WIDTHS;
             }
             case DPdfBaseFont::helvetica_bold_oblique:
             {
-                return k_helvetica_bold_oblique_w;
+                return HELVETICA_BOLD_OBLIQUE_WIDTHS;
             }
             case DPdfBaseFont::times_roman:
             {
-                return k_times_roman_w;
+                return TIMES_ROMAN_WIDTHS;
             }
             case DPdfBaseFont::times_bold:
             {
-                return k_times_bold_w;
+                return TIMES_BOLD_WIDTHS;
             }
             case DPdfBaseFont::times_italic:
             {
-                return k_times_italic_w;
+                return TIMES_ITALIC_WIDTHS;
             }
             case DPdfBaseFont::times_bold_italic:
             {
-                return k_times_bold_italic_w;
+                return TIMES_BOLD_ITALIC_WIDTHS;
             }
             case DPdfBaseFont::symbol:
             {
-                return k_symbol_w;
+                return SYMBOL_WIDTHS;
             }
             case DPdfBaseFont::zapf_dingbats:
             {
-                return k_zapf_dingbats_w;
+                return ZAPF_DINGBATS_WIDTHS;
             }
             default:
             {

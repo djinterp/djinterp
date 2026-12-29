@@ -421,10 +421,10 @@ private:
      */
     void m_scan()
     {
-        const Type      k_open  = static_cast<Type>('{');
-        const Type      k_close = static_cast<Type>('}');
-        const size_type n       = m_format.size();
-        const Type*     p       = m_format.data();
+        const Type      OPEN_BRACE  = static_cast<Type>('{');
+        const Type      CLOSE_BRACE = static_cast<Type>('}');
+        const size_type n           = m_format.size();
+        const Type*     p           = m_format.data();
 
         size_type i         = 0;
         size_type lit_start = 0;
@@ -434,9 +434,9 @@ private:
             const Type c = p[i];
 
             // escaped '{{' or '}}' -> one literal '{' or '}'
-            if ( ( (c == k_open) ||
-                   (c == k_close) )  &&
-                 ((i + 1) < n)       &&
+            if ( ( (c == OPEN_BRACE) ||
+                   (c == CLOSE_BRACE) )  &&
+                 ((i + 1) < n)           &&
                  (p[i + 1] == c) )
             {
                 m_push_literal(lit_start,
@@ -450,12 +450,12 @@ private:
             }
 
             // potential key: first '}' (if any) closes it
-            if (c == k_open)
+            if (c == OPEN_BRACE)
             {
                 size_type j = i + 1;
 
                 while ( (j < n) &&
-                        (p[j] != k_close) )
+                        (p[j] != CLOSE_BRACE) )
                 {
                     ++j;
                 }

@@ -838,6 +838,7 @@ NS_INTERNAL
                                       _depth + 1);
             }
         }
+
         less_emit_indent_helper(_out,
                                 _depth);
         _out << "}\n";

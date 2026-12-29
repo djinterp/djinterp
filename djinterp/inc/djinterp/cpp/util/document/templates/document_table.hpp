@@ -454,7 +454,9 @@ private:
 // make_document_table
 //   function: a DDocumentTable whose columns are the given headers, all left-
 // aligned and auto-width - the common quick start before rows are added.
-D_NODISCARD inline DDocumentTable make_document_table(
+D_NODISCARD inline
+DDocumentTable
+make_document_table(
     std::initializer_list<std::string> _headers
 )
 {

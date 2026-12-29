@@ -955,6 +955,7 @@ NS_INTERNAL
                                                _depth + 1);
                 }
             }
+
             sass_emit_indent_helper(_out,
                                     _depth);
             _out << "}\n";

@@ -40,7 +40,7 @@
 * path:      /src/djinterp/c/util/compress/compress_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // corresponding header
 // std
@@ -2047,9 +2047,9 @@ d_internal_zlib_compress(
     const struct dj_gzip_header*      _header
 )
 {
-    static const struct dj_gzip_header none   = D_GZIP_HEADER_NONE;
-    char*                              name   = NULL;
-    enum dj_pack_status                status = D_PACK_STATUS_OK;
+    static const struct dj_gzip_header NO_HEADER = D_GZIP_HEADER_NONE;
+    char*                              name      = NULL;
+    enum dj_pack_status                status    = D_PACK_STATUS_OK;
 
     z_stream zs;  // filled before it is read
     memset(&zs,
@@ -2086,7 +2086,8 @@ d_internal_zlib_compress(
     if (_codec == D_CODEC_ID_GZIP)
     {
         status = d_internal_zlib_set_header(&zs,
-                                            (_header != NULL) ? _header : &none,
+                                            (_header != NULL) ? _header
+                                                              : &NO_HEADER,
                                             _options,
                                             &gh,
                                             &name);
