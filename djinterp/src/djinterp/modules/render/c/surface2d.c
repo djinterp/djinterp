@@ -12,7 +12,7 @@
 * link(s):   https://www.w3.org/TR/filter-effects-1/#feGaussianBlurElement
 *            https://doi.org/10.5201/ipol.2013.87
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/surface2d.h"  // corresponding header
 // std
@@ -37,6 +37,11 @@
 // KERNEL_MOST
 //   constant: how far a narrow blur's weights reach on each side of a pixel.
 #define KERNEL_MOST 6
+
+// SPREAD_LEAST
+//   constant: how far a blur must spread to change a pixel. One that spreads
+// less leaves its neighbours nothing that a byte can hold.
+static const double SPREAD_LEAST = 0.1;
 
 /**
  * @brief A colour multiplied by its alpha.
@@ -615,7 +620,7 @@ d_mask2d_blur(
     const size_t longest =
         (_mask->width > _mask->height) ? _mask->width : _mask->height;
 
-    if ( (!(_deviation > 0.0)) ||
+    if ( (!(_deviation > SPREAD_LEAST)) ||
          (longest == 0u) )
     {
         return true;

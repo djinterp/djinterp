@@ -411,6 +411,7 @@ d_tests_number_text_row
   - all are counted in what the largest is, and where that has no word each is
     in powers of ten
   - a scientific way of writing is taken back where it is not needed
+  - farther apart than any number can say, they have no decimals
 */
 bool
 d_tests_number_text_row(void)
@@ -458,6 +459,15 @@ d_tests_number_text_row(void)
                    (how.precision == 0)  &&
                    (strcmp(suffix,
                            "M") == 0) );
+
+    // farther from one to the next than the greatest number there is
+    how = d_number_text_plain();
+    (void)d_number_text_row(&how,
+                            &words,
+                            HUGE_VAL,
+                            HUGE_VAL,
+                            &suffix);
+    D_TEST_EXPECT(how.precision == 0);
 
     return true;
 }

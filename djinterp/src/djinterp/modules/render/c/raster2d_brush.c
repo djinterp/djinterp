@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/render/c/raster2d_brush.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./raster2d_brush.h"  // corresponding header
 // std
@@ -39,7 +39,7 @@
 /**
  * @brief A number between 0 and 255 as a byte, to the nearest.
  *
- * @param[in] _value  the number.
+ * @param[in] _value  the number; 0 for a NaN.
  * @return the byte.
  */
 static
@@ -48,7 +48,7 @@ d_internal_raster2d_byte(
     double _value
 )
 {
-    return (uint8_t)((_value <= 0.0)
+    return (uint8_t)((!(_value > 0.0))
                      ? 0.0
                      : (_value >= 255.0)
                      ? 255.0
