@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -92,7 +92,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -100,7 +101,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -111,7 +113,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -143,7 +146,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -158,7 +162,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -239,14 +244,35 @@ struct trivial_class
 class nontrivial_class
 {
 public:
-    nontrivial_class()                                       { }
-    nontrivial_class(const nontrivial_class&)                { }
-    nontrivial_class(nontrivial_class&&) D_NOEXCEPT          { }
-    nontrivial_class& operator=(const nontrivial_class&)
-        { return *this; }
-    nontrivial_class& operator=(nontrivial_class&&) D_NOEXCEPT
-        { return *this; }
-    ~nontrivial_class()                                      { }
+    nontrivial_class()
+    {}
+
+    nontrivial_class(
+        const nontrivial_class&
+    )
+    { }
+
+    nontrivial_class(
+        nontrivial_class &&
+    ) D_NOEXCEPT
+    { }
+
+    nontrivial_class& operator=(
+        const nontrivial_class&
+    )
+        {
+            return *this;
+        }
+
+    nontrivial_class& operator=(
+        nontrivial_class &&
+    ) D_NOEXCEPT
+        {
+            return *this;
+        }
+
+    ~nontrivial_class()
+    {}
 };
 
 // polymorphic_class
@@ -254,8 +280,12 @@ public:
 // Concrete, so is_abstract_v == false.
 struct polymorphic_class
 {
-    virtual void poke() {}
-    virtual ~polymorphic_class() {}
+    virtual void poke()
+    {}
+
+    virtual
+    ~polymorphic_class()
+    {}
 };
 
 // abstract_class
@@ -264,7 +294,10 @@ struct abstract_class
 {
     virtual
     void poke() = 0;
-    virtual ~abstract_class() {}
+
+    virtual
+    ~abstract_class()
+    {}
 };
 
 // final_class
@@ -312,11 +345,23 @@ struct rule_of_zero_class
 class rule_of_three_class
 {
 public:
-    rule_of_three_class()                                       { }
-    rule_of_three_class(const rule_of_three_class&)             { }
-    rule_of_three_class& operator=(const rule_of_three_class&)
-        { return *this; }
-    ~rule_of_three_class()                                      { }
+    rule_of_three_class()
+    {}
+
+    rule_of_three_class(
+        const rule_of_three_class&
+    )
+    { }
+
+    rule_of_three_class& operator=(
+        const rule_of_three_class&
+    )
+        {
+            return *this;
+        }
+
+    ~rule_of_three_class()
+    {}
 };
 
 // rule_of_five_class
@@ -326,14 +371,35 @@ public:
 class rule_of_five_class
 {
 public:
-    rule_of_five_class()                                            { }
-    rule_of_five_class(const rule_of_five_class&)                   { }
-    rule_of_five_class(rule_of_five_class&&) D_NOEXCEPT             { }
-    rule_of_five_class& operator=(const rule_of_five_class&)
-        { return *this; }
-    rule_of_five_class& operator=(rule_of_five_class&&) D_NOEXCEPT
-        { return *this; }
-    ~rule_of_five_class()                                           { }
+    rule_of_five_class()
+    {}
+
+    rule_of_five_class(
+        const rule_of_five_class&
+    )
+    { }
+
+    rule_of_five_class(
+        rule_of_five_class &&
+    ) D_NOEXCEPT
+    { }
+
+    rule_of_five_class& operator=(
+        const rule_of_five_class&
+    )
+        {
+            return *this;
+        }
+
+    rule_of_five_class& operator=(
+        rule_of_five_class &&
+    ) D_NOEXCEPT
+        {
+            return *this;
+        }
+
+    ~rule_of_five_class()
+    {}
 };
 
 // noncopyable_class
@@ -344,18 +410,23 @@ class noncopyable_class
 {
 public:
     noncopyable_class() = default;
+
     noncopyable_class(
-        const noncopyable_class&
+        const noncopyable_class& _other
     ) = delete;
+
     noncopyable_class& operator=(
-        const noncopyable_class&
+        const noncopyable_class& _other
     ) = delete;
+
     noncopyable_class(
-        noncopyable_class&&
+        noncopyable_class&& _other
     ) D_NOEXCEPT = default;
+
     noncopyable_class& operator=(
-        noncopyable_class&&
+        noncopyable_class&& _other
     ) D_NOEXCEPT = default;
+
     ~noncopyable_class() = default;
 };
 
@@ -404,7 +475,9 @@ union union_t
 struct pointee_class
 {
     int  data;
-    void member_fn() {}
+
+    void member_fn()
+    {}
 };
 
 // -----------------------------------------------------------------------------
@@ -423,7 +496,10 @@ struct sized_container
     using iterator       = int*;
     using const_iterator = const int*;
 
-    size_type size() const D_NOEXCEPT { return 0; }
+    size_type size() const D_NOEXCEPT
+    {
+        return 0;
+    }
 };
 
 // bounded_container
@@ -438,7 +514,10 @@ struct bounded_container
 
     static const size_type max_size = 16;
 
-    size_type size() const D_NOEXCEPT { return 0; }
+    size_type size() const D_NOEXCEPT
+    {
+        return 0;
+    }
 };
 
 // no_size_member
@@ -454,7 +533,10 @@ struct no_size_member
 // `sizeable`.
 struct no_size_type
 {
-    std::size_t size() const D_NOEXCEPT { return 0; }
+    std::size_t size() const D_NOEXCEPT
+    {
+        return 0;
+    }
 };
 
 // -----------------------------------------------------------------------------
@@ -476,13 +558,41 @@ struct minimal_allocator
     minimal_allocator() = default;
 
     template<typename _U>
-    minimal_allocator(const minimal_allocator<_U>&) D_NOEXCEPT {}
+    minimal_allocator(
+        const minimal_allocator<_U>&
+    ) D_NOEXCEPT
+    {}
 
-    _T*  allocate(std::size_t _n)            { return static_cast<_T*>(::operator new(_n * sizeof(_T))); }
-    void deallocate(_T* _p, std::size_t /*_n*/) D_NOEXCEPT { ::operator delete(_p); }
+    _T* allocate(
+        std::size_t _n
+    )
+    {
+        return static_cast<_T*>(::operator new(_n * sizeof(_T)));
+    }
 
-    bool operator==(const minimal_allocator&) const D_NOEXCEPT { return true; }
-    bool operator!=(const minimal_allocator&) const D_NOEXCEPT { return false; }
+    void deallocate(
+        _T*         _p,
+        std::size_t /*_n*/
+    ) D_NOEXCEPT
+    {
+        ::operator delete(_p);
+
+        return;
+    }
+
+    bool operator==(
+        const minimal_allocator&
+    ) const D_NOEXCEPT
+    {
+        return true;
+    }
+
+    bool operator!=(
+        const minimal_allocator&
+    ) const D_NOEXCEPT
+    {
+        return false;
+    }
 };
 
 // -----------------------------------------------------------------------------
@@ -557,14 +667,24 @@ using single_element_tuple_t = std::tuple<int>;
 //   helper: a callable taking int and returning int, NOT noexcept.
 struct returns_int
 {
-    int operator()(int _x) const { return _x + 1; }
+    int operator()(
+        int _x
+    ) const
+    {
+        return _x + 1;
+    }
 };
 
 // returns_int_noexcept
 //   helper: a callable taking int and returning int, declared noexcept.
 struct returns_int_noexcept
 {
-    int operator()(int _x) const D_NOEXCEPT { return _x + 1; }
+    int operator()(
+        int _x
+    ) const D_NOEXCEPT
+    {
+        return _x + 1;
+    }
 };
 
 // returns_void
@@ -588,10 +708,25 @@ struct method_haver
     using nested = int;
     static const int kStatic = 42;
 
-    void foo()                {}
-    void bar(int /*arg*/)     {}
-    int  baz()                { return 0; }
-    int  qux(int _arg)        { return _arg + 1; }
+    void foo()
+    {}
+
+    void bar(
+        int /*arg*/
+    )
+    {}
+
+    int baz()
+    {
+        return 0;
+    }
+
+    int qux(
+        int _arg
+    )
+    {
+        return _arg + 1;
+    }
 };
 
 // method_lacker
@@ -623,19 +758,44 @@ struct method_lacker
 //  2.   numeric       - section 2.10 size / numeric concepts
 //  2.   pack          - section 2.11 parameter pack concepts
 
-bool concepts_tests_macros();
-bool concepts_tests_std_reexports();
-bool concepts_tests_fundamental();
-bool concepts_tests_composite();
-bool concepts_tests_properties();
-bool concepts_tests_tuple();
-bool concepts_tests_rules();
-bool concepts_tests_container();
-bool concepts_tests_templates();
-bool concepts_tests_logical();
-bool concepts_tests_invocable();
-bool concepts_tests_numeric();
-bool concepts_tests_pack();
+bool
+concepts_tests_macros();
+
+bool
+concepts_tests_std_reexports();
+
+bool
+concepts_tests_fundamental();
+
+bool
+concepts_tests_composite();
+
+bool
+concepts_tests_properties();
+
+bool
+concepts_tests_tuple();
+
+bool
+concepts_tests_rules();
+
+bool
+concepts_tests_container();
+
+bool
+concepts_tests_templates();
+
+bool
+concepts_tests_logical();
+
+bool
+concepts_tests_invocable();
+
+bool
+concepts_tests_numeric();
+
+bool
+concepts_tests_pack();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

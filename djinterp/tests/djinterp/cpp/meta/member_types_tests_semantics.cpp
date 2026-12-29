@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests_semantics.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_base_of, std::true_type, std::false_type
@@ -28,7 +28,8 @@ tests_semantics_strip_cv_ref_via_clean_t
     undetected under every cv-ref spelling)
   - a plain reference to a container is detected like the container
 */
-bool tests_semantics_strip_cv_ref_via_clean_t()
+bool
+tests_semantics_strip_cv_ref_via_clean_t()
 {
     // positive: only_value has value_type, under every cv-ref spelling
     D_MT_CHECK(has_value_type<only_value>::value);
@@ -60,7 +61,8 @@ tests_semantics_pointer_is_not_seen_through
   - the pointee itself is still detected (control)
   - a pointer to a container is not a container for detection purposes
 */
-bool tests_semantics_pointer_is_not_seen_through()
+bool
+tests_semantics_pointer_is_not_seen_through()
 {
     // only_value has value_type, but a pointer to it does not
     D_MT_CHECK(has_value_type<only_value>::value);          // control
@@ -84,7 +86,8 @@ tests_semantics_value_member_is_not_a_typedef
   - the distinction holds under a cv-ref spelling too
   - other detectors are unaffected by the stray value member
 */
-bool tests_semantics_value_member_is_not_a_typedef()
+bool
+tests_semantics_value_member_is_not_a_typedef()
 {
     // DValueShaped has a value named value_type, not a type
     D_MT_CHECK(!has_value_type<DValueShaped>::value);
@@ -109,7 +112,8 @@ tests_semantics_void_typedef_is_present
   - a type WITHOUT the typedef remains false (contrast)
   - the void-typedef fixture does not trip unrelated detectors
 */
-bool tests_semantics_void_typedef_is_present()
+bool
+tests_semantics_void_typedef_is_present()
 {
     D_MT_CHECK(has_value_type<void_typedef>::value);
     D_MT_CHECK(has_value_type<const void_typedef&>::value);
@@ -134,7 +138,8 @@ tests_semantics_incomplete_type_is_soft_false
   - a cv-ref spelling of the incomplete type is likewise a soft false
   - a complete type with the typedef still resolves (control)
 */
-bool tests_semantics_incomplete_type_is_soft_false()
+bool
+tests_semantics_incomplete_type_is_soft_false()
 {
     // incomplete_type is declared, never defined
     D_MT_CHECK(!has_value_type<incomplete_type>::value);
@@ -159,7 +164,8 @@ tests_semantics_inherited_typedef_is_visible
   - the derived type reports the same as its base for those detectors
   - a detector for a typedef the base lacks stays false
 */
-bool tests_semantics_inherited_typedef_is_visible()
+bool
+tests_semantics_inherited_typedef_is_visible()
 {
     D_MT_CHECK(has_value_type<derived_from_has_all>::value);
     D_MT_CHECK(has_input_type<derived_from_has_all>::value);
@@ -186,7 +192,8 @@ tests_semantics_trait_shape_is_integral_constant
   - ::value is a constant expression usable in static_assert
   - the conversion operator agrees with ::value
 */
-bool tests_semantics_trait_shape_is_integral_constant()
+bool
+tests_semantics_trait_shape_is_integral_constant()
 {
     using yes = has_value_type<only_value>;
     using no  = has_value_type<has_none>;
@@ -202,8 +209,10 @@ bool tests_semantics_trait_shape_is_integral_constant()
     D_MT_CHECK(std::is_same<no::type, std::false_type>::value);
 
     // constant expression
-    static_assert(yes::value, "present typedef must be detected");
-    static_assert(!no::value, "absent typedef must not be detected");
+    static_assert(yes::value,
+                  "present typedef must be detected");
+    static_assert(!no::value,
+                  "absent typedef must not be detected");
 
     // conversion operator agrees with value
     D_MT_CHECK(static_cast<bool>(yes()) == yes::value);

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests_schema.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -118,80 +118,100 @@ static_assert(std::is_same<DPartitionGrouped<1>, std::tuple<>>::value,
 // 5.  RUN-TIME MIRRORS
 //==============================================================================
 
-bool tests_pwp_schema_pack()
+bool
+tests_pwp_schema_pack()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>>,
-                              std::tuple<group<slot<0>,
-                                               slot<1>,
-                                               slot<2>>>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<2,
-                                                slot<0>,
-                                                slot<1>,
-                                                DPassA,
-                                                slot<2>,
-                                                slot<3>>,
-                              std::tuple<group<slot<0>, slot<1>>, DPassA,
-                                         group<slot<2>, slot<3>>>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>>,
+                     std::tuple<group<slot<0>,
+                                      slot<1>,
+                                      slot<2>>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<2,
+                                       slot<0>,
+                                       slot<1>,
+                                       DPassA,
+                                       slot<2>,
+                                       slot<3>>,
+                     std::tuple<group<slot<0>, slot<1>>, DPassA,
+                                group<slot<2>, slot<3>>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_schema_single_tuple()
+bool
+tests_pwp_schema_single_tuple()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<3,
-                                                std::tuple<slot<0>,
-                                                           slot<1>,
-                                                           slot<2>>>,
-                              std::tuple<group<slot<0>,
-                                               slot<1>,
-                                               slot<2>>>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<2,
-                                                std::tuple<slot<0>,
-                                                           slot<1>,
-                                                           DPassA>>,
-                              std::tuple<group<slot<0>, slot<1>>,
-                                         DPassA>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<3,
-                                                std::tuple<slot<0>,
-                                                           slot<1>,
-                                                           slot<2>>>,
-                              DPartitionGrouped<3,
-                                                slot<0>,
-                                                slot<1>,
-                                                slot<2>>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<3,
+                                       std::tuple<slot<0>,
+                                                  slot<1>,
+                                                  slot<2>>>,
+                     std::tuple<group<slot<0>,
+                                      slot<1>,
+                                      slot<2>>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<2,
+                                       std::tuple<slot<0>,
+                                                  slot<1>,
+                                                  DPassA>>,
+                     std::tuple<group<slot<0>, slot<1>>,
+                                DPassA>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<3,
+                                       std::tuple<slot<0>,
+                                                  slot<1>,
+                                                  slot<2>>>,
+                     DPartitionGrouped<3,
+                                       slot<0>,
+                                       slot<1>,
+                                       slot<2>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_schema_tuple_precedence()
+bool
+tests_pwp_schema_tuple_precedence()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<2,
-                                                std::tuple<slot<9>>,
-                                                slot<0>>,
-                              std::tuple<group<std::tuple<slot<9>>,
-                                               slot<0>>>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<2,
-                                                std::tuple<std::tuple<slot<9>>,
-                                                           slot<0>>>,
-                              std::tuple<group<std::tuple<slot<9>>,
-                                               slot<0>>>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<2,
+                                       std::tuple<slot<9>>,
+                                       slot<0>>,
+                     std::tuple<group<std::tuple<slot<9>>,
+                                      slot<0>>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<2,
+                                       std::tuple<std::tuple<slot<9>>,
+                                                  slot<0>>>,
+                     std::tuple<group<std::tuple<slot<9>>,
+                                      slot<0>>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_schema_empty_tuple()
+bool
+tests_pwp_schema_empty_tuple()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<3, std::tuple<>>,
-                              std::tuple<>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<3, std::tuple<>>,
+                     std::tuple<>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_schema_empty_pack()
+bool
+tests_pwp_schema_empty_pack()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<3>, std::tuple<>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<1>, std::tuple<>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<3>, std::tuple<>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<1>, std::tuple<>>::value) );
+
     return _ok;
 }
 

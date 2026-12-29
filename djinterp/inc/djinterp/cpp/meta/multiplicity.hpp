@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/meta/multiplicity.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -223,8 +223,8 @@ is_multiset_kind(
     DMultiplicityKind::value _k
 ) D_NOEXCEPT
 {
-    return (    _k == DMultiplicityKind::bounded_multiset
-             || _k == DMultiplicityKind::unbounded_multiset );
+    return ( (_k == DMultiplicityKind::bounded_multiset) ||
+             (_k == DMultiplicityKind::unbounded_multiset) );
 }
 
 // is_sequence_kind

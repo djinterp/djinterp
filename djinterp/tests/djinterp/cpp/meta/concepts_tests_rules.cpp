@@ -31,14 +31,15 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_rules.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
 
 
-namespace {
+namespace
+{
 
     // DFiveDeleted
     //   helper: all five special members explicitly deleted.  Should
@@ -47,18 +48,23 @@ namespace {
     {
     public:
         DFiveDeleted() = delete;
+
         DFiveDeleted(
-            const DFiveDeleted&
+            const DFiveDeleted& _other
         ) = delete;
+
         DFiveDeleted(
-            DFiveDeleted&&
+            DFiveDeleted&& _other
         ) = delete;
+
         DFiveDeleted& operator=(
-            const DFiveDeleted&
+            const DFiveDeleted& _other
         ) = delete;
+
         DFiveDeleted& operator=(
-            DFiveDeleted&&
+            DFiveDeleted&& _other
         ) = delete;
+
         ~DFiveDeleted() = delete;
     };
 
@@ -69,18 +75,23 @@ namespace {
     {
     public:
         DCopyDeleted() = default;
+
         DCopyDeleted(
-            const DCopyDeleted&
+            const DCopyDeleted& _other
         ) = delete;
+
         DCopyDeleted(
-            DCopyDeleted&&
+            DCopyDeleted&& _other
         ) = default;
+
         DCopyDeleted& operator=(
-            const DCopyDeleted&
+            const DCopyDeleted& _other
         ) = delete;
+
         DCopyDeleted& operator=(
-            DCopyDeleted&&
+            DCopyDeleted&& _other
         ) = default;
+
         ~DCopyDeleted() = default;
     };
 
@@ -88,7 +99,9 @@ namespace {
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_rules()
+
+bool
+concepts_tests_rules()
 {
     bool verdict = true;
 
@@ -170,16 +183,16 @@ bool concepts_tests_rules()
     // -------------------------------------------------------------------
     //   rule_of_zero => rule_of_five (a trivially-defined class still
     // has all five operations)
-    DT_CONCEPT(!follows_rule_of_zero_c<rule_of_zero_class>
-              || follows_rule_of_five_c<rule_of_zero_class>);
-    DT_CONCEPT(!follows_rule_of_zero_c<trivial_class>
-              || follows_rule_of_five_c<trivial_class>);
+    DT_CONCEPT( (!follows_rule_of_zero_c<rule_of_zero_class>) ||
+                (follows_rule_of_five_c<rule_of_zero_class>) );
+    DT_CONCEPT( (!follows_rule_of_zero_c<trivial_class>) ||
+                (follows_rule_of_five_c<trivial_class>) );
 
     //   rule_of_five => rule_of_three (three is a subset of five)
-    DT_CONCEPT(!follows_rule_of_five_c<rule_of_five_class>
-              || follows_rule_of_three_c<rule_of_five_class>);
-    DT_CONCEPT(!follows_rule_of_five_c<rule_of_zero_class>
-              || follows_rule_of_three_c<rule_of_zero_class>);
+    DT_CONCEPT( (!follows_rule_of_five_c<rule_of_five_class>) ||
+                (follows_rule_of_three_c<rule_of_five_class>) );
+    DT_CONCEPT( (!follows_rule_of_five_c<rule_of_zero_class>) ||
+                (follows_rule_of_three_c<rule_of_zero_class>) );
 
     return verdict;
 }

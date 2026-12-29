@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_classifier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -30,7 +30,8 @@ tests_memory_discipline_classify_unknown_none
   - a type without strategy_storage_kind classifies unknown
   - a type with the marker but no allocate surface classifies none
 */
-bool tests_memory_discipline_classify_unknown_none()
+bool
+tests_memory_discipline_classify_unknown_none()
 {
     D_MD_CHECK(discipline_of<md_unknown>::value == DMemoryDiscipline::unknown);
     D_MD_CHECK(discipline_of<DMdNone>::value == DMemoryDiscipline::none);
@@ -49,7 +50,8 @@ tests_memory_discipline_classify_arena
   - a strategy whose release and stability names are functions or data members,
     not constants, declares neither, and is arena
 */
-bool tests_memory_discipline_classify_arena()
+bool
+tests_memory_discipline_classify_arena()
 {
     D_MD_CHECK(discipline_of<md_arena_absent>::value ==
                DMemoryDiscipline::arena);
@@ -73,7 +75,8 @@ tests_memory_discipline_classify_pooled_individual
   - allocate + individual-release + pointer_stable = false classifies individual
   - (both the absent and the explicit-false stability paths reach individual)
 */
-bool tests_memory_discipline_classify_pooled_individual()
+bool
+tests_memory_discipline_classify_pooled_individual()
 {
     D_MD_CHECK(discipline_of<md_pooled>::value == DMemoryDiscipline::pooled);
     D_MD_CHECK(discipline_of<md_individual_absent>::value ==
@@ -93,7 +96,8 @@ tests_memory_discipline_classify_allocate_isolation
   - a strategy with NEITHER allocate shape IS none
   - (the byte and element branches of the allocate gate are each decisive)
 */
-bool tests_memory_discipline_classify_allocate_isolation()
+bool
+tests_memory_discipline_classify_allocate_isolation()
 {
     // byte-allocate alone -> allocates -> (no release) arena
     D_MD_CHECK(discipline_of<md_byte_alloc>::value == DMemoryDiscipline::arena);
@@ -119,7 +123,8 @@ tests_memory_discipline_classify_aliases_and_v
   - discipline_of_v<T> equals discipline_of<T>::value (where the companion
     exists)
 */
-bool tests_memory_discipline_classify_aliases_and_v()
+bool
+tests_memory_discipline_classify_aliases_and_v()
 {
     // _t is the matching carrier
     D_MD_CHECK((std::is_same<discipline_of_t<md_pooled>,

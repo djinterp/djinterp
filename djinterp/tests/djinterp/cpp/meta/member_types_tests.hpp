@@ -67,7 +67,7 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TYPES_TESTS_
@@ -100,7 +100,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_MT_CHECK evaluation.  Prints the failing expression
 // and its location and hands the condition back.  Self-contained (<cstdio>).
 inline
-bool member_types_check(
+bool
+member_types_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -109,7 +110,10 @@ bool member_types_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -166,16 +170,55 @@ struct has_none
 //   Each exposes exactly one of the ten typedefs, so a detector can be shown to
 // fire on its own and stay silent on the other nine.
 
-struct DOnlyInput       { using input_type      = int; };
-struct DOnlyResult      { using result_type     = int; };
-struct DOnlyItem        { using item_type       = int; };
-struct DOnlyKind        { using kind_type       = int; };
-struct only_value       { using value_type      = int; };
-struct DOnlyKey         { using key_type        = int; };
-struct DOnlyMapped      { using mapped_type     = int; };
-struct DOnlySize        { using size_type       = int; };
-struct DOnlyDifference  { using difference_type = int; };
-struct DOnlyAllocator   { using allocator_type  = int; };
+struct DOnlyInput
+{
+    using input_type      = int;
+};
+
+struct DOnlyResult
+{
+    using result_type     = int;
+};
+
+struct DOnlyItem
+{
+    using item_type       = int;
+};
+
+struct DOnlyKind
+{
+    using kind_type       = int;
+};
+
+struct only_value
+{
+    using value_type      = int;
+};
+
+struct DOnlyKey
+{
+    using key_type        = int;
+};
+
+struct DOnlyMapped
+{
+    using mapped_type     = int;
+};
+
+struct DOnlySize
+{
+    using size_type       = int;
+};
+
+struct DOnlyDifference
+{
+    using difference_type = int;
+};
+
+struct DOnlyAllocator
+{
+    using allocator_type  = int;
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.3   SEMANTIC EDGE FIXTURES                                ///
@@ -216,36 +259,72 @@ struct derived_from_has_all : has_all
 // DProbePresent / DProbeFallback / DProbeExtracted
 //   struct: distinct tags so pick_member_type's two branches are provable by
 // identity rather than by value.
-struct DProbePresent   {};
-struct DProbeFallback  {};
-struct DProbeExtracted {};
+struct DProbePresent
+{};
+
+struct DProbeFallback
+{};
+
+struct DProbeExtracted
+{};
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // 1.  DETECTORS   (member_types_tests_detectors.cpp)
-bool tests_detectors_all_ten_fire_on_has_all();
-bool tests_detectors_all_ten_silent_on_has_none();
-bool tests_detectors_each_fires_only_on_its_own_typedef();
-bool tests_detectors_on_standard_containers();
-bool tests_detectors_associative_only_typedefs();
-bool tests_detectors_value_companions_agree();
+bool
+tests_detectors_all_ten_fire_on_has_all();
+
+bool
+tests_detectors_all_ten_silent_on_has_none();
+
+bool
+tests_detectors_each_fires_only_on_its_own_typedef();
+
+bool
+tests_detectors_on_standard_containers();
+
+bool
+tests_detectors_associative_only_typedefs();
+
+bool
+tests_detectors_value_companions_agree();
 
 // 2.  DETECTOR SEMANTICS   (member_types_tests_semantics.cpp)
-bool tests_semantics_strip_cv_ref_via_clean_t();
-bool tests_semantics_pointer_is_not_seen_through();
-bool tests_semantics_value_member_is_not_a_typedef();
-bool tests_semantics_void_typedef_is_present();
-bool tests_semantics_incomplete_type_is_soft_false();
-bool tests_semantics_inherited_typedef_is_visible();
-bool tests_semantics_trait_shape_is_integral_constant();
+bool
+tests_semantics_strip_cv_ref_via_clean_t();
+
+bool
+tests_semantics_pointer_is_not_seen_through();
+
+bool
+tests_semantics_value_member_is_not_a_typedef();
+
+bool
+tests_semantics_void_typedef_is_present();
+
+bool
+tests_semantics_incomplete_type_is_soft_false();
+
+bool
+tests_semantics_inherited_typedef_is_visible();
+
+bool
+tests_semantics_trait_shape_is_integral_constant();
 
 // 3.  EXTRACTION   (member_types_tests_extraction.cpp)
-bool tests_extraction_present_yields_extracted();
-bool tests_extraction_absent_yields_fallback();
-bool tests_extraction_fallback_ignores_extracted();
-bool tests_extraction_distinct_types_are_distinguished();
+bool
+tests_extraction_present_yields_extracted();
+
+bool
+tests_extraction_absent_yields_fallback();
+
+bool
+tests_extraction_fallback_ignores_extracted();
+
+bool
+tests_extraction_distinct_types_are_distinguished();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -254,7 +333,8 @@ bool tests_extraction_distinct_types_are_distinguished();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::DModuleSpec member_types_spec()
+dt::DModuleSpec
+member_types_spec()
 {
     return dt::DModuleSpec{
         "member_types",

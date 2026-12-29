@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/pack_element_tests_bounds.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same_v
@@ -36,38 +36,54 @@ tests_pack_element_arity_contract
   test.  The header documents this, and the guard exercised in
   tests_pack_element_guarded_access is the prescribed remedy.
 */
-bool tests_pack_element_arity_contract()
+bool
+tests_pack_element_arity_contract()
 {
     bool ok = true;
 
     // the signatures, checked by binding rather than instantiating
-    D_PE_CHECK(ok, pe_binds_indexed<pack_element>::value);
-    D_PE_CHECK(ok, pe_binds_alias<pack_element_t>::value);
+    D_PE_CHECK(ok,
+               pe_binds_indexed<pack_element>::value);
+    D_PE_CHECK(ok,
+               pe_binds_alias<pack_element_t>::value);
 
     // naming is always well formed once there is at least one element,
     // whatever the index - nothing is instantiated by a name
-    D_PE_CHECK(ok, pe_is_nameable<0, int>::value);
-    D_PE_CHECK(ok, pe_is_nameable<1, int>::value);
-    D_PE_CHECK(ok, pe_is_nameable<9, int>::value);
-    D_PE_CHECK(ok, (pe_is_nameable<1000, int, char>::value));
+    D_PE_CHECK(ok,
+               pe_is_nameable<0, int>::value);
+    D_PE_CHECK(ok,
+               pe_is_nameable<1, int>::value);
+    D_PE_CHECK(ok,
+               pe_is_nameable<9, int>::value);
+    D_PE_CHECK(ok,
+               (pe_is_nameable<1000, int, char>::value));
 
     // an empty pack cannot be named at all - the arity requirement is a
     // genuine substitution failure
-    D_PE_CHECK(ok, !pe_is_nameable<0>::value);
-    D_PE_CHECK(ok, !pe_is_nameable<1>::value);
-    D_PE_CHECK(ok, !pe_is_nameable<9>::value);
+    D_PE_CHECK(ok,
+               !pe_is_nameable<0>::value);
+    D_PE_CHECK(ok,
+               !pe_is_nameable<1>::value);
+    D_PE_CHECK(ok,
+               !pe_is_nameable<9>::value);
 
     // ... and it is caught before any instantiation is attempted, which
     // is why asking for ::type on it is also safe to state
-    D_PE_CHECK(ok, !pe_is_resolvable<0>::value);
-    D_PE_CHECK(ok, !pe_is_resolvable<1>::value);
+    D_PE_CHECK(ok,
+               !pe_is_resolvable<0>::value);
+    D_PE_CHECK(ok,
+               !pe_is_resolvable<1>::value);
 
     // every IN-RANGE index resolves
-    D_PE_CHECK(ok, pe_is_resolvable<0, int>::value);
-    D_PE_CHECK(ok, (pe_is_resolvable<0, int, char>::value));
-    D_PE_CHECK(ok, (pe_is_resolvable<1, int, char>::value));
-    D_PE_CHECK(ok, (pe_is_resolvable<3, DPeFirst, DPeSecond, DPeThird,
-                                     DPeFourth>::value));
+    D_PE_CHECK(ok,
+               pe_is_resolvable<0, int>::value);
+    D_PE_CHECK(ok,
+               (pe_is_resolvable<0, int, char>::value));
+    D_PE_CHECK(ok,
+               (pe_is_resolvable<1, int, char>::value));
+    D_PE_CHECK(ok,
+               (pe_is_resolvable<3, DPeFirst, DPeSecond, DPeThird,
+                                 DPeFourth>::value));
 
     return ok;
 }
@@ -89,62 +105,77 @@ tests_pack_element_guarded_access
   This mirrors pack_element_or in bsearch.hpp; the pattern is tested here
   so that the header's advice is verified rather than assumed.
 */
-bool tests_pack_element_guarded_access()
+bool
+tests_pack_element_guarded_access()
 {
     bool ok = true;
 
     // in range: identical to direct access
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<0, void, DPeFirst, DPeSecond,
                                      DPeThird>,
                        DPeFirst>);
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<1, void, DPeFirst, DPeSecond,
                                      DPeThird>,
                        DPeSecond>);
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<2, void, DPeFirst, DPeSecond,
                                      DPeThird>,
                        DPeThird>);
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<2, void, DPeFirst, DPeSecond,
                                      DPeThird>,
                        pack_element_t<2, DPeFirst, DPeSecond, DPeThird>>);
 
     // the boundary: size - 1 is the last valid index, size is not
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<2, DPeFourth, DPeFirst, DPeSecond,
                                      DPeThird>,
                        DPeThird>);
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<3, DPeFourth, DPeFirst, DPeSecond,
                                      DPeThird>,
                        DPeFourth>);
 
     // far out of range - no hard error, just the fallback
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<9, DPeFourth, DPeFirst, DPeSecond>,
                        DPeFourth>);
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<1000, DPeFourth, DPeFirst>,
                        DPeFourth>);
 
     // the empty pack, which pack_element cannot even be named for
-    D_PE_CHECK(ok, std::is_same_v<DPeElementOr<0, DPeFourth>, DPeFourth>);
-    D_PE_CHECK(ok, std::is_same_v<DPeElementOr<7, DPeFourth>, DPeFourth>);
+    D_PE_CHECK(ok,
+               std::is_same_v<DPeElementOr<0, DPeFourth>, DPeFourth>);
+    D_PE_CHECK(ok,
+               std::is_same_v<DPeElementOr<7, DPeFourth>, DPeFourth>);
 
     // the fallback may be any type, including ones that cannot be
     // instantiated
-    D_PE_CHECK(ok, std::is_same_v<DPeElementOr<5, void, DPeFirst>, void>);
-    D_PE_CHECK(ok, std::is_same_v<DPeElementOr<5, pe_incomplete,
-                                                DPeFirst>,
-                                  pe_incomplete>);
-    D_PE_CHECK(ok, std::is_same_v<DPeElementOr<5, int(int), DPeFirst>,
-                                  int(int)>);
+    D_PE_CHECK(ok,
+               std::is_same_v<DPeElementOr<5, void, DPeFirst>, void>);
+    D_PE_CHECK(ok,
+               std::is_same_v<DPeElementOr<5, pe_incomplete,
+                                            DPeFirst>,
+                              pe_incomplete>);
+    D_PE_CHECK(ok,
+               std::is_same_v<DPeElementOr<5, int(int), DPeFirst>,
+                              int(int)>);
 
     // and an out-of-range guard over a pack of awkward elements is still
     // only a fallback - the elements are never touched
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        DPeElementOr<99, DPeFourth,
                                      D_TEST_HOSTILE_TYPES>,
                        DPeFourth>);
@@ -166,35 +197,48 @@ tests_pack_element_depth
     base-case specialization, and nothing here approaches a compiler's
     default instantiation-depth limit
 */
-bool tests_pack_element_depth()
+bool
+tests_pack_element_depth()
 {
     bool ok = true;
 
     // every index of packs of increasing length
-    D_PE_CHECK(ok, DPeIndicesMatch<1>::value);
-    D_PE_CHECK(ok, DPeIndicesMatch<2>::value);
-    D_PE_CHECK(ok, DPeIndicesMatch<8>::value);
-    D_PE_CHECK(ok, DPeIndicesMatch<32>::value);
-    D_PE_CHECK(ok, DPeIndicesMatch<64>::value);
-    D_PE_CHECK(ok, DPeIndicesMatch<128>::value);
-    D_PE_CHECK(ok, DPeIndicesMatch<256>::value);
+    D_PE_CHECK(ok,
+               DPeIndicesMatch<1>::value);
+    D_PE_CHECK(ok,
+               DPeIndicesMatch<2>::value);
+    D_PE_CHECK(ok,
+               DPeIndicesMatch<8>::value);
+    D_PE_CHECK(ok,
+               DPeIndicesMatch<32>::value);
+    D_PE_CHECK(ok,
+               DPeIndicesMatch<64>::value);
+    D_PE_CHECK(ok,
+               DPeIndicesMatch<128>::value);
+    D_PE_CHECK(ok,
+               DPeIndicesMatch<256>::value);
 
     // the extremes of a long pack, stated on their own
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        typename pe_at_list<0, DPeTagList<256>>::type,
                        pe_tag<0>>);
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        typename pe_at_list<255, DPeTagList<256>>::type,
                        pe_tag<255>>);
-    D_PE_CHECK(ok, std::is_same_v<
+    D_PE_CHECK(ok,
+               std::is_same_v<
                        typename pe_at_list<128, DPeTagList<256>>::type,
                        pe_tag<128>>);
 
     // an off-by-one at either end would show here
-    D_PE_CHECK(ok, !std::is_same_v<
+    D_PE_CHECK(ok,
+               !std::is_same_v<
                        typename pe_at_list<255, DPeTagList<256>>::type,
                        pe_tag<254>>);
-    D_PE_CHECK(ok, !std::is_same_v<
+    D_PE_CHECK(ok,
+               !std::is_same_v<
                        typename pe_at_list<0, DPeTagList<256>>::type,
                        pe_tag<1>>);
 

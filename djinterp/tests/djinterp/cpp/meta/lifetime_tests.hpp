@@ -66,7 +66,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_LIFETIME_TESTS_
@@ -99,7 +99,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_LT_CHECK evaluation.  Prints the failing expression
 // and its location and hands the condition back.  Self-contained (<cstdio>).
 inline
-bool lifetime_check(
+bool
+lifetime_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -108,7 +109,10 @@ bool lifetime_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -187,7 +191,8 @@ struct DLiteralNoopt
 // classifies via the conservative runtime fallback.
 struct nonliteral
 {
-    ~nonliteral() {}
+    ~nonliteral()
+    {}
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -198,7 +203,8 @@ struct nonliteral
 //   function: the four lattice values in a fixed order, so the algebra tests
 // can iterate the whole lattice without restating the list.
 inline
-const DLifetime::value* all_lifetimes(
+const DLifetime::value*
+all_lifetimes(
     std::size_t& _count
 )
 {
@@ -211,6 +217,7 @@ const DLifetime::value* all_lifetimes(
     };
 
     _count = 4;
+
     return values;
 }
 
@@ -219,44 +226,99 @@ const DLifetime::value* all_lifetimes(
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // 1.  ALGEBRA   (lifetime_tests_algebra.cpp)
-bool tests_algebra_enum_bit_values();
-bool tests_algebra_meet_is_bitwise_and();
-bool tests_algebra_join_is_bitwise_or();
-bool tests_algebra_meet_lattice_laws();
-bool tests_algebra_join_lattice_laws();
-bool tests_algebra_make_lifetime_from_stage_facts();
-bool tests_algebra_stage_predicates();
-bool tests_algebra_exclusive_stage_predicates();
-bool tests_algebra_lifetime_name_spellings();
+bool
+tests_algebra_enum_bit_values();
+
+bool
+tests_algebra_meet_is_bitwise_and();
+
+bool
+tests_algebra_join_is_bitwise_or();
+
+bool
+tests_algebra_meet_lattice_laws();
+
+bool
+tests_algebra_join_lattice_laws();
+
+bool
+tests_algebra_make_lifetime_from_stage_facts();
+
+bool
+tests_algebra_stage_predicates();
+
+bool
+tests_algebra_exclusive_stage_predicates();
+
+bool
+tests_algebra_lifetime_name_spellings();
 
 // 2.  LITERAL PROBE   (lifetime_tests_literal_probe.cpp)
-bool tests_literal_probe_scalars_are_literal();
-bool tests_literal_probe_trivial_class_is_literal();
-bool tests_literal_probe_nonliteral_is_not();
-bool tests_literal_probe_strips_cv_ref();
-bool tests_literal_probe_value_companion();
+bool
+tests_literal_probe_scalars_are_literal();
+
+bool
+tests_literal_probe_trivial_class_is_literal();
+
+bool
+tests_literal_probe_nonliteral_is_not();
+
+bool
+tests_literal_probe_strips_cv_ref();
+
+bool
+tests_literal_probe_value_companion();
 
 // 3.  OPT-IN   (lifetime_tests_opt_in.cpp)
-bool tests_opt_in_detects_category_member();
-bool tests_opt_in_absent_is_false();
-bool tests_opt_in_strips_cv_ref();
-bool tests_opt_in_member_reads_declared_value();
+bool
+tests_opt_in_detects_category_member();
+
+bool
+tests_opt_in_absent_is_false();
+
+bool
+tests_opt_in_strips_cv_ref();
+
+bool
+tests_opt_in_member_reads_declared_value();
 
 // 4.  CLASSIFICATION   (lifetime_tests_classification.cpp)
-bool tests_classification_opt_in_takes_priority();
-bool tests_classification_opt_in_overrides_literal();
-bool tests_classification_literal_without_opt_in_is_both();
-bool tests_classification_nonliteral_falls_back_to_runtime();
-bool tests_classification_carrier_type();
-bool tests_classification_strips_cv_ref();
-bool tests_classification_value_companion();
+bool
+tests_classification_opt_in_takes_priority();
+
+bool
+tests_classification_opt_in_overrides_literal();
+
+bool
+tests_classification_literal_without_opt_in_is_both();
+
+bool
+tests_classification_nonliteral_falls_back_to_runtime();
+
+bool
+tests_classification_carrier_type();
+
+bool
+tests_classification_strips_cv_ref();
+
+bool
+tests_classification_value_companion();
 
 // 5.  DERIVED   (lifetime_tests_derived.cpp)
-bool tests_derived_is_constexpr_lifetime();
-bool tests_derived_is_runtime_only_lifetime();
-bool tests_derived_is_dual_lifetime();
-bool tests_derived_predicates_agree_with_classifier();
-bool tests_derived_trait_shape_and_companions();
+bool
+tests_derived_is_constexpr_lifetime();
+
+bool
+tests_derived_is_runtime_only_lifetime();
+
+bool
+tests_derived_is_dual_lifetime();
+
+bool
+tests_derived_predicates_agree_with_classifier();
+
+bool
+tests_derived_trait_shape_and_companions();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -265,7 +327,8 @@ bool tests_derived_trait_shape_and_companions();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::DModuleSpec lifetime_spec()
+dt::DModuleSpec
+lifetime_spec()
 {
     return dt::DModuleSpec{
         "lifetime",

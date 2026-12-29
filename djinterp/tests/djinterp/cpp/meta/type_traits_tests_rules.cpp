@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_rules.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./type_traits_tests.hpp"  // the suite's declarations
@@ -39,6 +39,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 using tt = type_traits_test_types::trivial_t;
 using fs = type_traits_test_types::full_special_member_t;
 using co = type_traits_test_types::copy_only_t;
@@ -163,63 +164,64 @@ static_assert(follows_rule_of_zero<nc>::value == false,
 // 4.  RUNTIME DRIVER
 //==============================================================================
 
-bool type_traits_tests_rules()
+bool
+type_traits_tests_rules()
 {
     bool verdict = true;
 
     // ---- follows_rule_of_five ----
     record_assertion(verdict,
-        follows_rule_of_five<fs>::value == true,
-        "follows_rule_of_five<full_special_member_t>");
+                     follows_rule_of_five<fs>::value == true,
+                     "follows_rule_of_five<full_special_member_t>");
     record_assertion(verdict,
-        follows_rule_of_five<tt>::value == true,
-        "follows_rule_of_five<trivial_t> (defaults pass)");
+                     follows_rule_of_five<tt>::value == true,
+                     "follows_rule_of_five<trivial_t> (defaults pass)");
     record_assertion(verdict,
-        follows_rule_of_five<int>::value == true,
-        "follows_rule_of_five<int> (builtin)");
+                     follows_rule_of_five<int>::value == true,
+                     "follows_rule_of_five<int> (builtin)");
     record_assertion(verdict,
-        follows_rule_of_five<nc>::value == false,
-        "follows_rule_of_five<noncopyable_t> - copy deleted");
+                     follows_rule_of_five<nc>::value == false,
+                     "follows_rule_of_five<noncopyable_t> - copy deleted");
     record_assertion(verdict,
-        follows_rule_of_five<void>::value == false,
-        "follows_rule_of_five<void>");
+                     follows_rule_of_five<void>::value == false,
+                     "follows_rule_of_five<void>");
 
     // ---- follows_rule_of_three ----
     record_assertion(verdict,
-        follows_rule_of_three<co>::value == true,
-        "follows_rule_of_three<copy_only_t>");
+                     follows_rule_of_three<co>::value == true,
+                     "follows_rule_of_three<copy_only_t>");
     record_assertion(verdict,
-        follows_rule_of_three<fs>::value == true,
-        "follows_rule_of_three<full_special_member_t>");
+                     follows_rule_of_three<fs>::value == true,
+                     "follows_rule_of_three<full_special_member_t>");
     record_assertion(verdict,
-        follows_rule_of_three<tt>::value == true,
-        "follows_rule_of_three<trivial_t>");
+                     follows_rule_of_three<tt>::value == true,
+                     "follows_rule_of_three<trivial_t>");
     record_assertion(verdict,
-        follows_rule_of_three<int>::value == true,
-        "follows_rule_of_three<int>");
+                     follows_rule_of_three<int>::value == true,
+                     "follows_rule_of_three<int>");
     record_assertion(verdict,
-        follows_rule_of_three<nc>::value == false,
-        "follows_rule_of_three<noncopyable_t>");
+                     follows_rule_of_three<nc>::value == false,
+                     "follows_rule_of_three<noncopyable_t>");
     record_assertion(verdict,
-        follows_rule_of_three<void>::value == false,
-        "follows_rule_of_three<void>");
+                     follows_rule_of_three<void>::value == false,
+                     "follows_rule_of_three<void>");
 
     // ---- follows_rule_of_zero ----
     record_assertion(verdict,
-        follows_rule_of_zero<tt>::value == true,
-        "follows_rule_of_zero<trivial_t>");
+                     follows_rule_of_zero<tt>::value == true,
+                     "follows_rule_of_zero<trivial_t>");
     record_assertion(verdict,
-        follows_rule_of_zero<int>::value == true,
-        "follows_rule_of_zero<int>");
+                     follows_rule_of_zero<int>::value == true,
+                     "follows_rule_of_zero<int>");
     record_assertion(verdict,
-        follows_rule_of_zero<fs>::value == false,
-        "follows_rule_of_zero<full_special_member_t>");
+                     follows_rule_of_zero<fs>::value == false,
+                     "follows_rule_of_zero<full_special_member_t>");
     record_assertion(verdict,
-        follows_rule_of_zero<co>::value == false,
-        "follows_rule_of_zero<copy_only_t>");
+                     follows_rule_of_zero<co>::value == false,
+                     "follows_rule_of_zero<copy_only_t>");
     record_assertion(verdict,
-        follows_rule_of_zero<nc>::value == false,
-        "follows_rule_of_zero<noncopyable_t>");
+                     follows_rule_of_zero<nc>::value == false,
+                     "follows_rule_of_zero<noncopyable_t>");
 
     return verdict;
 }

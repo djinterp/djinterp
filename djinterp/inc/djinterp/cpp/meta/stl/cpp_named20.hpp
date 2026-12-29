@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named20.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -438,7 +438,7 @@ D_NAMESPACE(concepts)
     // callable
     //   concept: constrains F to types invocable with Args... using
     // std::invocable.
-    template<typename F,
+    template<typename    F,
              typename... Args>
     concept callable =
         std::invocable<F, Args...>;
@@ -555,8 +555,8 @@ D_NAMESPACE(concepts)
     //   concept: constrains T to types that are
     // EmplaceConstructible into a container using allocator A from
     // Args... .
-    template<typename T,
-             typename A,
+    template<typename    T,
+             typename    A,
              typename... Args>
     concept emplace_constructible =
         is_emplace_constructible_v<T, A, Args...>;
@@ -746,7 +746,7 @@ NS_INTERNAL
     // std::formatter<T, CharT>: parse(ctx) and format(val, ctx).
     template<typename T,
              typename CharT = char,
-             typename = void>
+             typename       = void>
     struct has_basic_formatter_ops
     {
         static constexpr bool value = false;
@@ -756,16 +756,15 @@ NS_INTERNAL
              typename CharT>
     struct has_basic_formatter_ops<T, CharT,
         decltype(static_cast<void>(
-            std::declval<std::formatter<T, CharT>>().parse(
-                std::declval<
+                     std::declval<std::formatter<T, CharT>>().parse(
+                         std::declval<
                     std::basic_format_parse_context<CharT>&>()),
-            std::declval<std::formatter<T, CharT>>().format(
-                std::declval<const T&>(),
-                std::declval<
+                     std::declval<std::formatter<T, CharT>>().format(
+                         std::declval<const T&>(),
+                         std::declval<
                     std::basic_format_context<
                         typename std::basic_string<CharT>::iterator,
-                        CharT>&>())
-        ))>
+                        CharT>&>())))>
     {
         static constexpr bool value = true;
     };
@@ -849,7 +848,8 @@ D_NAMESPACE(concepts)
     // std::format calls (Formatter with char and/or wchar_t).
     template<typename T>
     concept formattable =
-        ( formatter<T, char> || formatter<T, wchar_t> );
+        ( formatter<T, char> ||
+          formatter<T, wchar_t> );
 
 NS_END  // concepts
 
@@ -1033,10 +1033,8 @@ NS_INTERNAL
 
     template<typename R>
     struct has_range_ops<R,
-        decltype(static_cast<void>(
-            std::ranges::begin(std::declval<R&>()),
-            std::ranges::end(std::declval<R&>())
-        ))>
+        decltype(static_cast<void>(std::ranges::begin(std::declval<R&>()),
+                                   std::ranges::end(std::declval<R&>())))>
     {
         static constexpr bool value = true;
     };
@@ -1054,11 +1052,8 @@ NS_INTERNAL
 
     template<typename A>
     struct is_range_adaptor_object_helper<A,
-        decltype(static_cast<void>(
-            std::ranges::begin(
-                std::declval<A>()(
-                    std::declval<std::ranges::iota_view<int, int>>()))
-        ))>
+        decltype(static_cast<void>(std::ranges::begin(std::declval<A>()(
+                    std::declval<std::ranges::iota_view<int, int>>()))))>
     {
         static constexpr bool value = true;
     };
@@ -1075,11 +1070,9 @@ NS_INTERNAL
 
     template<typename A>
     struct is_range_adaptor_closure_helper<A,
-        decltype(static_cast<void>(
-            std::ranges::begin(
-                std::declval<std::ranges::iota_view<int, int>>() |
-                std::declval<A>())
-        ))>
+        decltype(static_cast<void>(std::ranges::begin(
+            std::declval<std::ranges::iota_view<int, int>>() |
+            std::declval<A>())))>
     {
         static constexpr bool value = true;
     };

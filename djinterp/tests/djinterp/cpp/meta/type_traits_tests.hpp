@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TYPE_TRAITS_TESTS_
@@ -83,7 +83,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -91,7 +92,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -102,7 +104,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -134,7 +137,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -149,7 +153,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -195,29 +200,37 @@ struct full_special_member_t
         return;
     }
 
-    full_special_member_t(const full_special_member_t&  _other)
+    full_special_member_t(
+        const full_special_member_t& _other
+    )
         : data(_other.data)
     {
         return;
     }
 
-    full_special_member_t(full_special_member_t&& _other) noexcept
+    full_special_member_t(
+        full_special_member_t&& _other
+    ) noexcept
         : data(_other.data)
     {
         return;
     }
 
-    full_special_member_t&
-    operator=(const full_special_member_t& _other)
+    full_special_member_t& operator=(
+        const full_special_member_t& _other
+    )
     {
         data = _other.data;
+
         return *this;
     }
 
-    full_special_member_t&
-    operator=(full_special_member_t&& _other) noexcept
+    full_special_member_t& operator=(
+        full_special_member_t&& _other
+    ) noexcept
     {
         data = _other.data;
+
         return *this;
     }
 
@@ -241,16 +254,20 @@ struct copy_only_t
         return;
     }
 
-    copy_only_t(const copy_only_t& _other)
+    copy_only_t(
+        const copy_only_t& _other
+    )
         : data(_other.data)
     {
         return;
     }
 
-    copy_only_t&
-    operator=(const copy_only_t& _other)
+    copy_only_t& operator=(
+        const copy_only_t& _other
+    )
     {
         data = _other.data;
+
         return *this;
     }
 
@@ -266,18 +283,23 @@ struct copy_only_t
 struct noncopyable_t
 {
     noncopyable_t() = default;
+
     noncopyable_t(
-        const noncopyable_t&
+        const noncopyable_t& _other
     ) = delete;
+
     noncopyable_t& operator=(
-        const noncopyable_t&
+        const noncopyable_t& _other
     ) = delete;
+
     noncopyable_t(
-        noncopyable_t&&
+        noncopyable_t&& _other
     ) noexcept = default;
+
     noncopyable_t& operator=(
-        noncopyable_t&&
+        noncopyable_t&& _other
     ) noexcept = default;
+
     ~noncopyable_t() = default;
 };
 
@@ -330,21 +352,50 @@ enum unscoped_enum_t
 // a local verdict and returns it. The spec provider (section 4) lists them
 // for run_module.
 
-bool type_traits_tests_detection();
-bool type_traits_tests_macros_core();
-bool type_traits_tests_macros_member();
-bool type_traits_tests_macros_op();
-bool type_traits_tests_macros_spec();
-bool type_traits_tests_logical();
-bool type_traits_tests_callable();
-bool type_traits_tests_cpp20();
-bool type_traits_tests_cpp23();
-bool type_traits_tests_evaluate();
-bool type_traits_tests_rules();
-bool type_traits_tests_traits();
-bool type_traits_tests_arity();
-bool type_traits_tests_template();
-bool type_traits_tests_tuple();
+bool
+type_traits_tests_detection();
+
+bool
+type_traits_tests_macros_core();
+
+bool
+type_traits_tests_macros_member();
+
+bool
+type_traits_tests_macros_op();
+
+bool
+type_traits_tests_macros_spec();
+
+bool
+type_traits_tests_logical();
+
+bool
+type_traits_tests_callable();
+
+bool
+type_traits_tests_cpp20();
+
+bool
+type_traits_tests_cpp23();
+
+bool
+type_traits_tests_evaluate();
+
+bool
+type_traits_tests_rules();
+
+bool
+type_traits_tests_traits();
+
+bool
+type_traits_tests_arity();
+
+bool
+type_traits_tests_template();
+
+bool
+type_traits_tests_tuple();
 
 
 //==============================================================================
@@ -367,7 +418,8 @@ bool type_traits_tests_tuple();
 // section .cpp translation units supply the worker definitions the
 // function-pointer template arguments resolve to at link time.
 inline
-dt::DModuleSpec type_traits_spec()
+dt::DModuleSpec
+type_traits_spec()
 {
     dt::DModuleSpec _module;
 

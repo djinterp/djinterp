@@ -55,7 +55,7 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,7 +113,8 @@ namespace dt = ::djinterp::test;
 // says WHICH claim broke without a debugger.  Returns the outcome so a
 // caller may also branch on it.
 D_INLINE
-bool fixed_string_check(
+bool
+fixed_string_check(
     bool&       _all,
     bool        _ok,
     const char* _expression,
@@ -124,7 +125,9 @@ bool fixed_string_check(
     // not mask the state of every claim after it
     if (!_ok)
     {
-        std::printf("      ! line %d: %s\n", _line, _expression);
+        std::printf("      ! line %d: %s\n",
+                    _line,
+                    _expression);
         _all = false;
     }
 
@@ -188,9 +191,10 @@ inline constexpr DFixedString fs_long{"the quick brown fox jumped over"};
 // deduction failure rather than a silent short read.
 template<std::size_t _N>
 constexpr
-bool fs_bytes_equal(
+bool
+fs_bytes_equal(
     const DFixedString<_N>& _value,
-    const char (&_literal)[_N]
+    const char              (&_literal)[_N]
 )
 {
     for (std::size_t i = 0; i < _N; ++i)
@@ -212,7 +216,8 @@ bool fs_bytes_equal(
 // assumed it would.
 template<std::size_t _N>
 constexpr
-std::size_t fs_extent(
+std::size_t
+fs_extent(
     const DFixedString<_N>&
 )
 {
@@ -226,7 +231,8 @@ std::size_t fs_extent(
 // literal satisfies both, but they are not the same claim.
 template<std::size_t _N>
 constexpr
-bool fs_null_terminated(
+bool
+fs_null_terminated(
     const DFixedString<_N>& _value
 )
 {
@@ -307,24 +313,44 @@ struct fs_binds_nttp : std::true_type
 //==============================================================================
 
 // section 1 - the type's own shape (fixed_string_tests_structure.cpp)
-bool tests_fixed_string_layout();
-bool tests_fixed_string_structural_requirements();
-bool tests_fixed_string_distinctness();
+bool
+tests_fixed_string_layout();
+
+bool
+tests_fixed_string_structural_requirements();
+
+bool
+tests_fixed_string_distinctness();
 
 // section 2 - construction and CTAD (fixed_string_tests_construction.cpp)
-bool tests_fixed_string_construction();
-bool tests_fixed_string_deduction_guide();
-bool tests_fixed_string_embedded_nulls();
+bool
+tests_fixed_string_construction();
+
+bool
+tests_fixed_string_deduction_guide();
+
+bool
+tests_fixed_string_embedded_nulls();
 
 // section 3 - the accessors (fixed_string_tests_accessors.cpp)
-bool tests_fixed_string_c_str();
-bool tests_fixed_string_size();
-bool tests_fixed_string_view();
+bool
+tests_fixed_string_c_str();
+
+bool
+tests_fixed_string_size();
+
+bool
+tests_fixed_string_view();
 
 // section 4 - use as an NTTP (fixed_string_tests_nttp.cpp)
-bool tests_fixed_string_as_nttp();
-bool tests_fixed_string_argument_equivalence();
-bool tests_fixed_string_nttp_round_trip();
+bool
+tests_fixed_string_as_nttp();
+
+bool
+tests_fixed_string_argument_equivalence();
+
+bool
+tests_fixed_string_nttp_round_trip();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

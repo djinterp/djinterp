@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/meta/flat_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FLAT_TESTS_
@@ -72,7 +72,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_FL_CHECK evaluation.  Prints the failing expression
 // and its location and hands the condition back.  Self-contained (<cstdio>).
 inline
-bool flat_check(
+bool
+flat_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -81,7 +82,10 @@ bool flat_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -123,11 +127,20 @@ struct flat_depth_probe
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // 1.  TAG   (flat_tests_tag.cpp)
-bool tests_tag_flat_nests_is_false();
-bool tests_tag_flat_min_depth_is_one();
-bool tests_tag_flat_name_is_flat();
-bool tests_tag_flat_is_empty_tag();
-bool tests_tag_flat_members_are_constant_expressions();
+bool
+tests_tag_flat_nests_is_false();
+
+bool
+tests_tag_flat_min_depth_is_one();
+
+bool
+tests_tag_flat_name_is_flat();
+
+bool
+tests_tag_flat_is_empty_tag();
+
+bool
+tests_tag_flat_members_are_constant_expressions();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -135,7 +148,8 @@ bool tests_tag_flat_members_are_constant_expressions();
 // flat_spec
 //   function: the authoritative description of this suite.
 inline
-dt::DModuleSpec flat_spec()
+dt::DModuleSpec
+flat_spec()
 {
     return dt::DModuleSpec{
         "flat",

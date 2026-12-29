@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named17.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -378,10 +378,8 @@ NS_INTERNAL
 
     template<typename C>
     struct has_contiguous_ops<C,
-        decltype(static_cast<void>(
-            static_cast<const typename C::value_type*>(
-                std::declval<const C&>().data())
-        ))>
+        decltype(static_cast<void>(static_cast<const typename C::value_type*>(
+                                       std::declval<const C&>().data())))>
     {
         static constexpr bool value = true;
     };

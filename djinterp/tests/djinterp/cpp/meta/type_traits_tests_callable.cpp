@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_callable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -40,12 +40,14 @@
 
 NS_DJINTERP
 NS_TESTING
+
 namespace
 {
 
 // free_fn_int_to_int - declared (definition is unused; SFINAE only)
-int free_fn_int_to_int(
-    int
+int
+free_fn_int_to_int(
+    int _n
 );
 
 // DCallableIntToInt
@@ -97,12 +99,19 @@ struct to_double_t
 {
     double value;
 
-    to_double_t(int _x) : value(_x) { return; }
+    to_double_t(
+        int _x
+    )
+        : value(_x)
+    {
+        return;
+    }
 };
 
 // from_int_unrelated_t - callable returning an opaque type NOT
 // convertible to int. Used to verify is_invocable_r negative path.
-struct opaque_return_t {};
+struct opaque_return_t
+{};
 
 struct DCallableIntToOpaque
 {
@@ -111,6 +120,7 @@ struct DCallableIntToOpaque
     ) const
     {
         (void)_x;
+
         return opaque_return_t{};
     }
 };
@@ -283,84 +293,99 @@ static_assert(is_nothrow_invocable_r<non_callable_t,
 // 6.  RUNTIME DRIVER
 //==============================================================================
 
-bool type_traits_tests_callable()
+bool
+type_traits_tests_callable()
 {
     bool verdict = true;
 
     // ---- invoke_result ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<invoke_result_t<decltype(&free_fn_int_to_int), int>,
                      int>::value,
         "invoke_result_t<free fn, int> -> int");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<invoke_result_t<DCallableIntToInt, int>, int>::value,
         "invoke_result_t<1-arg functor, int> -> int");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<invoke_result_t<DCallableTwoIntsToInt, int, int>,
                      int>::value,
         "invoke_result_t<2-arg functor, int, int> -> int");
 
     // ---- is_invocable ----
     record_assertion(verdict,
-        is_invocable<DCallableIntToInt, int>::value == true,
-        "is_invocable: 1-arg functor with int -> true");
-    record_assertion(verdict,
+                     is_invocable<DCallableIntToInt, int>::value == true,
+                     "is_invocable: 1-arg functor with int -> true");
+    record_assertion(
+        verdict,
         is_invocable<DCallableTwoIntsToInt, int, int>::value == true,
         "is_invocable: 2-arg functor -> true");
     record_assertion(verdict,
-        is_invocable<non_callable_t, int>::value == false,
-        "is_invocable: non-callable -> false");
+                     is_invocable<non_callable_t, int>::value == false,
+                     "is_invocable: non-callable -> false");
     record_assertion(verdict,
-        is_invocable<int, int>::value == false,
-        "is_invocable: int -> false");
+                     is_invocable<int, int>::value == false,
+                     "is_invocable: int -> false");
     record_assertion(verdict,
-        is_invocable<DCallableIntToInt, int, int>::value == false,
-        "is_invocable: arity mismatch (too many) -> false");
+                     is_invocable<DCallableIntToInt, int, int>::value == false,
+                     "is_invocable: arity mismatch (too many) -> false");
     record_assertion(verdict,
-        is_invocable<DCallableIntToInt>::value == false,
-        "is_invocable: arity mismatch (too few) -> false");
-    record_assertion(verdict,
+                     is_invocable<DCallableIntToInt>::value == false,
+                     "is_invocable: arity mismatch (too few) -> false");
+    record_assertion(
+        verdict,
         is_invocable<DCallableIntToInt, non_callable_t>::value == false,
         "is_invocable: incompatible arg type -> false");
 
     // ---- is_invocable_r ----
     record_assertion(verdict,
-        is_invocable_r<int, DCallableIntToInt, int>::value == true,
-        "is_invocable_r<int, functor returning int, int> -> true");
-    record_assertion(verdict,
+                     is_invocable_r<int, DCallableIntToInt, int>::value == true,
+                     "is_invocable_r<int, functor returning int, int> -> true");
+    record_assertion(
+        verdict,
         is_invocable_r<long, DCallableIntToInt, int>::value == true,
         "is_invocable_r<long, functor returning int, int> -> true (convertible)");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_invocable_r<to_double_t, DCallableIntToInt, int>::value == true,
         "is_invocable_r<to_double_t, functor returning int, int> -> true (via ctor)");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_invocable_r<int, DCallableIntToOpaque, int>::value == false,
         "is_invocable_r<int, functor returning opaque, int> -> false");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_invocable_r<void, DCallableIntToInt, int>::value == true,
         "is_invocable_r<void, ..., int> -> true (anything convertible to void)");
 
     // ---- is_nothrow_invocable ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_nothrow_invocable<DCallableIntToIntNoexcept, int>::value == true,
         "is_nothrow_invocable<noexcept functor, int> -> true");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_nothrow_invocable<DCallableIntToInt, int>::value == false,
         "is_nothrow_invocable<throwing functor, int> -> false");
     record_assertion(verdict,
-        is_nothrow_invocable<non_callable_t, int>::value == false,
-        "is_nothrow_invocable<non-callable, int> -> false");
+                     is_nothrow_invocable<non_callable_t, int>::value == false,
+                     "is_nothrow_invocable<non-callable, int> -> false");
 
     // ---- is_nothrow_invocable_r ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_nothrow_invocable_r<int,
                                DCallableIntToIntNoexcept,
                                int>::value == true,
         "is_nothrow_invocable_r<int, noexcept functor, int> -> true");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_nothrow_invocable_r<int, DCallableIntToInt, int>::value == false,
         "is_nothrow_invocable_r<int, throwing functor, int> -> false (throws)");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_nothrow_invocable_r<non_callable_t,
                                DCallableIntToIntNoexcept, int>::value == false,
         "is_nothrow_invocable_r: incompatible return -> false");

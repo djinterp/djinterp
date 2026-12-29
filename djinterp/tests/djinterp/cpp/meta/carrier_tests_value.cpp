@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests_value.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::remove_const_t
@@ -27,16 +27,21 @@ tests_carrier_val_t_carries_value
   - the carried value's type matches the NTTP's type (int stays int, bool
     stays bool)
 */
-bool tests_carrier_val_t_carries_value()
+bool
+tests_carrier_val_t_carries_value()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    static_assert(val_t<10>::value == 10, "carry int 10");
-    static_assert(val_t<true>::value == true, "carry bool true");
-    static_assert(val_t<'a'>::value == 'a', "carry char 'a'");
+    static_assert(val_t<10>::value == 10,
+                  "carry int 10");
+    static_assert(val_t<true>::value == true,
+                  "carry bool true");
+    static_assert(val_t<'a'>::value == 'a',
+                  "carry char 'a'");
     static_assert(val_t<color::green>::value == color::green,
                   "carry enumerator");
-    static_assert(val_t<-7>::value == -7, "carry a negative value");
+    static_assert(val_t<-7>::value == -7,
+                  "carry a negative value");
 
     static_assert(std::is_same<std::remove_const_t<decltype(val_t<10>::value)>,
                                int>::value,
@@ -59,7 +64,8 @@ tests_carrier_val_object
   - its carried value is recoverable through decltype, with the const cleaned
   - it is recognized by is_value_carrier_v
 */
-bool tests_carrier_val_object()
+bool
+tests_carrier_val_object()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -81,13 +87,17 @@ tests_carrier_value_recover
   Tests the following:
   - carrier_value_v<val_t<V>> yields V for int, bool, char, and an enumerator
 */
-bool tests_carrier_value_recover()
+bool
+tests_carrier_value_recover()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    static_assert(carrier_value_v<val_t<10>> == 10, "recover int");
-    static_assert(carrier_value_v<val_t<true>> == true, "recover bool");
-    static_assert(carrier_value_v<val_t<'a'>> == 'a', "recover char");
+    static_assert(carrier_value_v<val_t<10>> == 10,
+                  "recover int");
+    static_assert(carrier_value_v<val_t<true>> == true,
+                  "recover bool");
+    static_assert(carrier_value_v<val_t<'a'>> == 'a',
+                  "recover char");
     static_assert(carrier_value_v<val_t<color::blue>> == color::blue,
                   "recover enumerator");
 
@@ -104,13 +114,17 @@ tests_carrier_value_recover_cvref
   - a const, reference, const-reference, or volatile carrier all recover the
     same carried value
 */
-bool tests_carrier_value_recover_cvref()
+bool
+tests_carrier_value_recover_cvref()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    static_assert(carrier_value_v<const val_t<10>> == 10, "const carrier");
-    static_assert(carrier_value_v<val_t<10>&> == 10, "reference carrier");
-    static_assert(carrier_value_v<const val_t<10>&> == 10, "const-ref carrier");
+    static_assert(carrier_value_v<const val_t<10>> == 10,
+                  "const carrier");
+    static_assert(carrier_value_v<val_t<10>&> == 10,
+                  "reference carrier");
+    static_assert(carrier_value_v<const val_t<10>&> == 10,
+                  "const-ref carrier");
     static_assert(carrier_value_v<volatile val_t<10>> == 10,
                   "volatile carrier");
 
@@ -128,7 +142,8 @@ tests_carrier_value_runtime
   - recovered int, bool, and char values read correctly at run time
   - a negative recovered value reads correctly at run time
 */
-bool tests_carrier_value_runtime()
+bool
+tests_carrier_value_runtime()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 

@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/meta/dtuple_wrap_partition/dtuple_wrap_partition_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -37,9 +37,9 @@ main()
         std::string("dtuple_wrap_partition_tests.pdf"));
 
     return dt::run_module(
-        tt::dtuple_wrap_partition_spec(),
-        "dtuple_wrap_partition.hpp unit tests",
-        "RECONSTRUCTION NOTICE ===================== The original "
-        "dtuple_wrap_partition.hpp is no longer...",
-        opts);
+               tt::dtuple_wrap_partition_spec(),
+               "dtuple_wrap_partition.hpp unit tests",
+               "RECONSTRUCTION NOTICE ===================== The original "
+               "dtuple_wrap_partition.hpp is no longer...",
+               opts);
 }

@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_fundamental.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -30,16 +30,21 @@
 #include "concepts_tests.hpp"  // the suite's declarations
 
 
-namespace {
+namespace
+{
     // free_function
     //   helper: a free function used to probe is_function_c.  Lives
     // in an unnamed namespace so it has no external linkage.
-    void free_function() {}
+    void
+    free_function()
+    {}
 }  // unnamed namespace
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_fundamental()
+
+bool
+concepts_tests_fundamental()
 {
     bool verdict = true;
 
@@ -101,9 +106,12 @@ bool concepts_tests_fundamental()
 
     //   structural invariant: bounded_array and unbounded_array partition
     // is_array_c
-    DT_CONCEPT(bounded_array<int[5]>     || unbounded_array<int[5]>);
-    DT_CONCEPT(bounded_array<int[]>      || unbounded_array<int[]>);
-    DT_NOT_CONCEPT(bounded_array<int[5]> && unbounded_array<int[5]>);
+    DT_CONCEPT( bounded_array<int[5]> ||
+                unbounded_array<int[5]> );
+    DT_CONCEPT( bounded_array<int[]> ||
+                unbounded_array<int[]> );
+    DT_NOT_CONCEPT( bounded_array<int[5]> &&
+                    unbounded_array<int[5]> );
 
     // -------------------------------------------------------------------
     // Enum concepts
@@ -198,8 +206,10 @@ bool concepts_tests_fundamental()
     DT_NOT_CONCEPT(is_union_c<int>);
 
     //   structural invariant: classes and unions are disjoint
-    DT_NOT_CONCEPT(is_class_c<trivial_class> && is_union_c<trivial_class>);
-    DT_NOT_CONCEPT(is_class_c<union_t>       && is_union_c<union_t>);
+    DT_NOT_CONCEPT( is_class_c<trivial_class> &&
+                    is_union_c<trivial_class> );
+    DT_NOT_CONCEPT( is_class_c<union_t> &&
+                    is_union_c<union_t> );
 
     // is_function_c - bare function types, NOT function pointers
     DT_CONCEPT    (is_function_c<void()>);

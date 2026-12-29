@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/meta/kv_pair.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -155,14 +155,13 @@ template<typename Key,
 D_CONSTEXPR DKvPair<typename std::decay<Key>::type,
                     typename std::decay<Value>::type>
 make_kv(
-    Key&& _k,
+    Key&&   _k,
     Value&& _v
 )
 {
     return DKvPair<typename std::decay<Key>::type,
-                   typename std::decay<Value>::type>(
-                       static_cast<Key&&>(_k),
-                       static_cast<Value&&>(_v) );
+                   typename std::decay<Value>::type>(static_cast<Key&&>(_k),
+                                                     static_cast<Value&&>(_v));
 }
 
 NS_END  // djinterp

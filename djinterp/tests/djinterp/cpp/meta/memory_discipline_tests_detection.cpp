@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -33,7 +33,8 @@ tests_memory_discipline_signal_kind_and_allocate
   - the allocate signals use clean_t, so they DO see through cv/ref
   - the two allocate signals are independent (each fixture triggers exactly one)
 */
-bool tests_memory_discipline_signal_kind_and_allocate()
+bool
+tests_memory_discipline_signal_kind_and_allocate()
 {
     // has_strategy_kind_signal: reads the type as written (no cv/ref stripping;
     // that is the classifier's job).  A reference form therefore does not
@@ -76,7 +77,8 @@ tests_memory_discipline_signal_constants
   - a static member function or a non-static data member of either name is not
     a constant, and declares nothing
 */
-bool tests_memory_discipline_signal_constants()
+bool
+tests_memory_discipline_signal_constants()
 {
     // pointer_stable present (true or false) vs absent
     D_MD_CHECK(has_pointer_stable_constant_signal<md_pooled>::value);
@@ -117,7 +119,8 @@ tests_memory_discipline_read_constants
   - a function or a data member of either name reads as absent: false, and no
     hard error
 */
-bool tests_memory_discipline_read_constants()
+bool
+tests_memory_discipline_read_constants()
 {
     // read_pointer_stable
     D_MD_CHECK(djinterp::internal::read_pointer_stable<md_pooled>::value ==

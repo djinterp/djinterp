@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_concept.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -28,7 +28,8 @@ tests_concept_accepts_passthroughs
   - a private inheritor satisfies it
   - a multiple-inheritance passthrough and the marker itself satisfy it
 */
-bool tests_concept_accepts_passthroughs()
+bool
+tests_concept_accepts_passthroughs()
 {
     D_PT_CHECK(Passthrough<DPtDirect>);
     D_PT_CHECK(Passthrough<DPtChild>);
@@ -51,7 +52,8 @@ tests_concept_rejects_non_passthroughs
   - a fundamental type and void do not satisfy it
   - a pointer to a passthrough does not satisfy it
 */
-bool tests_concept_rejects_non_passthroughs()
+bool
+tests_concept_rejects_non_passthroughs()
 {
     D_PT_CHECK(!Passthrough<plain>);
     D_PT_CHECK(!Passthrough<DDerivesUnrelated>);
@@ -72,7 +74,8 @@ tests_concept_agrees_with_trait
   - the agreement holds through cv-ref spellings
   - it holds on the marker-as-its-own-base corner
 */
-bool tests_concept_agrees_with_trait()
+bool
+tests_concept_agrees_with_trait()
 {
     D_PT_CHECK(Passthrough<DPtDirect> == is_passthrough<DPtDirect>::value);
     D_PT_CHECK(Passthrough<DPtPrivate> == is_passthrough<DPtPrivate>::value);
@@ -100,7 +103,8 @@ tests_concept_constrains_overload_resolution
   - a non-passthrough selects the unconstrained fallback
   - a fundamental selects the fallback
 */
-bool tests_concept_constrains_overload_resolution()
+bool
+tests_concept_constrains_overload_resolution()
 {
     DPtDirect         direct;
     DPtPrivate        priv;

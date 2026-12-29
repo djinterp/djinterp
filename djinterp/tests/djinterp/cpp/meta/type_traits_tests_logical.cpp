@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_logical.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::true_type, std::false_type
@@ -45,6 +45,8 @@
 
 NS_DJINTERP
 NS_TESTING
+
+
 //==============================================================================
 // 1.  bool_constant  (compile-time)
 //==============================================================================
@@ -214,95 +216,101 @@ static_assert(D_NEGATION<std::true_type>::value ==
 // 6.  RUNTIME DRIVER
 //==============================================================================
 
-bool type_traits_tests_logical()
+bool
+type_traits_tests_logical()
 {
     bool verdict = true;
 
     // ---- bool_constant ----
     record_assertion(verdict,
-        std::is_same<bool_constant<true>, std::true_type>::value,
-        "bool_constant<true> == std::true_type");
+                     std::is_same<bool_constant<true>, std::true_type>::value,
+                     "bool_constant<true> == std::true_type");
     record_assertion(verdict,
-        std::is_same<bool_constant<false>, std::false_type>::value,
-        "bool_constant<false> == std::false_type");
+                     std::is_same<bool_constant<false>, std::false_type>::value,
+                     "bool_constant<false> == std::false_type");
 
     // ---- conjunction ----
     record_assertion(verdict,
-        conjunction<>::value == true,
-        "conjunction<> -> true (empty)");
+                     conjunction<>::value == true,
+                     "conjunction<> -> true (empty)");
     record_assertion(verdict,
-        conjunction<std::true_type>::value == true,
-        "conjunction<true>");
+                     conjunction<std::true_type>::value == true,
+                     "conjunction<true>");
     record_assertion(verdict,
-        conjunction<std::true_type,
-                    std::true_type,
-                    std::true_type>::value == true,
-        "conjunction<all true>");
+                     conjunction<std::true_type,
+                                 std::true_type,
+                                 std::true_type>::value == true,
+                     "conjunction<all true>");
     record_assertion(verdict,
-        conjunction<std::true_type,
-                    std::false_type,
-                    std::true_type>::value == false,
-        "conjunction<any false>");
+                     conjunction<std::true_type,
+                                 std::false_type,
+                                 std::true_type>::value == false,
+                     "conjunction<any false>");
     record_assertion(verdict,
-        conjunction<std::is_integral<int>,
-                    std::is_integral<char>>::value == true,
-        "conjunction<is_integral<int>, is_integral<char>>");
+                     conjunction<std::is_integral<int>,
+                                 std::is_integral<char>>::value == true,
+                     "conjunction<is_integral<int>, is_integral<char>>");
     record_assertion(verdict,
-        conjunction<std::is_integral<int>,
-                    std::is_pointer<int>>::value == false,
-        "conjunction<is_integral<int>, is_pointer<int>>");
+                     conjunction<std::is_integral<int>,
+                                 std::is_pointer<int>>::value == false,
+                     "conjunction<is_integral<int>, is_pointer<int>>");
 
     // ---- disjunction ----
     record_assertion(verdict,
-        disjunction<>::value == false,
-        "disjunction<> -> false (empty)");
+                     disjunction<>::value == false,
+                     "disjunction<> -> false (empty)");
     record_assertion(verdict,
-        disjunction<std::true_type>::value == true,
-        "disjunction<true>");
+                     disjunction<std::true_type>::value == true,
+                     "disjunction<true>");
     record_assertion(verdict,
-        disjunction<std::false_type,
-                    std::false_type,
-                    std::false_type>::value == false,
-        "disjunction<all false>");
+                     disjunction<std::false_type,
+                                 std::false_type,
+                                 std::false_type>::value == false,
+                     "disjunction<all false>");
     record_assertion(verdict,
-        disjunction<std::false_type,
-                    std::true_type,
-                    std::false_type>::value == true,
-        "disjunction<any true>");
-    record_assertion(verdict,
+                     disjunction<std::false_type,
+                                 std::true_type,
+                                 std::false_type>::value == true,
+                     "disjunction<any true>");
+    record_assertion(
+        verdict,
         disjunction<std::is_pointer<int>, std::is_integral<int>>::value == true,
         "disjunction<is_pointer<int>, is_integral<int>>");
 
     // ---- negation ----
     record_assertion(verdict,
-        negation<std::true_type>::value  == false,
-        "negation<true>");
+                     negation<std::true_type>::value  == false,
+                     "negation<true>");
     record_assertion(verdict,
-        negation<std::false_type>::value == true,
-        "negation<false>");
+                     negation<std::false_type>::value == true,
+                     "negation<false>");
     record_assertion(verdict,
-        negation<negation<std::true_type>>::value == true,
-        "negation<negation<true>> (double)");
+                     negation<negation<std::true_type>>::value == true,
+                     "negation<negation<true>> (double)");
 
     // ---- D_CONJUNCTION / D_DISJUNCTION / D_NEGATION ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         D_CONJUNCTION<std::true_type, std::true_type>::value == true,
         "D_CONJUNCTION<true, true> -> true");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         D_CONJUNCTION<std::true_type, std::false_type>::value == false,
         "D_CONJUNCTION<true, false> -> false");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         D_DISJUNCTION<std::false_type, std::true_type>::value == true,
         "D_DISJUNCTION<false, true> -> true");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         D_DISJUNCTION<std::false_type, std::false_type>::value == false,
         "D_DISJUNCTION<false, false> -> false");
     record_assertion(verdict,
-        D_NEGATION<std::true_type>::value == false,
-        "D_NEGATION<true>");
+                     D_NEGATION<std::true_type>::value == false,
+                     "D_NEGATION<true>");
     record_assertion(verdict,
-        D_NEGATION<std::false_type>::value == true,
-        "D_NEGATION<false>");
+                     D_NEGATION<std::false_type>::value == true,
+                     "D_NEGATION<false>");
 
     return verdict;
 }

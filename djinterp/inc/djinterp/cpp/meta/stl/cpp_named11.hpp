@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named11.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -407,9 +407,7 @@ NS_INTERNAL
 
     template<typename T>
     struct boolean_testable_helper<T,
-        decltype(static_cast<void>(
-            static_cast<bool>(std::declval<T>())
-        ))>
+        decltype(static_cast<void>(static_cast<bool>(std::declval<T>())))>
     {
         static constexpr bool value = true;
     };
@@ -426,11 +424,10 @@ NS_INTERNAL
     template<typename T>
     struct equality_comparable_helper<T,
         decltype(static_cast<void>(
-            static_cast<bool>(std::declval<const T&>() ==
-                              std::declval<const T&>()),
-            static_cast<bool>(std::declval<const T&>() !=
-                              std::declval<const T&>())
-        ))>
+                     static_cast<bool>(std::declval<const T&>() ==
+                                       std::declval<const T&>()),
+                     static_cast<bool>(std::declval<const T&>() !=
+                                       std::declval<const T&>())))>
     {
         static constexpr bool value = true;
     };
@@ -447,9 +444,8 @@ NS_INTERNAL
     template<typename T>
     struct less_than_comparable_helper<T,
         decltype(static_cast<void>(
-            static_cast<bool>(std::declval<const T&>() <
-                              std::declval<const T&>())
-        ))>
+                     static_cast<bool>(std::declval<const T&>() <
+                                       std::declval<const T&>())))>
     {
         static constexpr bool value = true;
     };
@@ -466,10 +462,8 @@ NS_INTERNAL
 
     template<typename T>
     struct swappable_helper<T,
-        decltype(static_cast<void>(
-            (void)(std::swap(std::declval<T&>(),
-                             std::declval<T&>()))
-        ))>
+        decltype(static_cast<void>((void)(std::swap(std::declval<T&>(),
+                                                    std::declval<T&>()))))>
     {
         static constexpr bool value = true;
     };
@@ -487,9 +481,7 @@ NS_INTERNAL
     template<typename    F,
              typename... Args>
     struct callable_helper<
-        decltype(static_cast<void>(
-            std::declval<F>()(std::declval<Args>()...)
-        )),
+        decltype(static_cast<void>(std::declval<F>()(std::declval<Args>()...))),
         F,
         Args...>
     {
@@ -511,9 +503,7 @@ NS_INTERNAL
              typename... Args>
     struct callable_returns_bool_helper<
         decltype(static_cast<void>(
-            static_cast<bool>(
-                std::declval<F>()(std::declval<Args>()...))
-        )),
+            static_cast<bool>(std::declval<F>()(std::declval<Args>()...)))),
         F,
         Args...>
     {
@@ -573,12 +563,11 @@ NS_INTERNAL
 
     template<typename A>
     struct has_allocator_interface<A,
-        decltype(static_cast<void>(
-            std::declval<typename A::value_type>(),
-            std::declval<A&>().deallocate(
-                std::declval<A&>().allocate(std::size_t(1)),
-                std::size_t(1))
-        ))>
+        decltype(static_cast<void>(std::declval<typename A::value_type>(),
+                                   std::declval<A&>().deallocate(
+                                       std::declval<A&>().allocate(
+                                           std::size_t(1)),
+                                       std::size_t(1))))>
     {
         static constexpr bool value = true;
     };
@@ -849,15 +838,13 @@ NS_INTERNAL
 
     template<typename C>
     struct has_container_types<C,
-        decltype(static_cast<void>(
-            std::declval<typename C::value_type>(),
-            std::declval<typename C::reference>(),
-            std::declval<typename C::const_reference>(),
-            std::declval<typename C::iterator>(),
-            std::declval<typename C::const_iterator>(),
-            std::declval<typename C::difference_type>(),
-            std::declval<typename C::size_type>()
-        ))>
+        decltype(static_cast<void>(std::declval<typename C::value_type>(),
+                                   std::declval<typename C::reference>(),
+                                   std::declval<typename C::const_reference>(),
+                                   std::declval<typename C::iterator>(),
+                                   std::declval<typename C::const_iterator>(),
+                                   std::declval<typename C::difference_type>(),
+                                   std::declval<typename C::size_type>()))>
     {
         static constexpr bool value = true;
     };
@@ -875,14 +862,13 @@ NS_INTERNAL
     template<typename C>
     struct has_container_ops<C,
         decltype(static_cast<void>(
-            std::declval<const C&>().begin(),
-            std::declval<const C&>().end(),
-            std::declval<const C&>().cbegin(),
-            std::declval<const C&>().cend(),
-            std::declval<const C&>().size(),
-            std::declval<const C&>().max_size(),
-            static_cast<bool>(std::declval<const C&>().empty())
-        ))>
+                     std::declval<const C&>().begin(),
+                     std::declval<const C&>().end(),
+                     std::declval<const C&>().cbegin(),
+                     std::declval<const C&>().cend(),
+                     std::declval<const C&>().size(),
+                     std::declval<const C&>().max_size(),
+                     static_cast<bool>(std::declval<const C&>().empty())))>
     {
         static constexpr bool value = true;
     };
@@ -900,13 +886,12 @@ NS_INTERNAL
     template<typename C>
     struct has_reversible_ops<C,
         decltype(static_cast<void>(
-            std::declval<typename C::reverse_iterator>(),
-            std::declval<typename C::const_reverse_iterator>(),
-            std::declval<const C&>().rbegin(),
-            std::declval<const C&>().rend(),
-            std::declval<const C&>().crbegin(),
-            std::declval<const C&>().crend()
-        ))>
+                     std::declval<typename C::reverse_iterator>(),
+                     std::declval<typename C::const_reverse_iterator>(),
+                     std::declval<const C&>().rbegin(),
+                     std::declval<const C&>().rend(),
+                     std::declval<const C&>().crbegin(),
+                     std::declval<const C&>().crend()))>
     {
         static constexpr bool value = true;
     };
@@ -923,10 +908,8 @@ NS_INTERNAL
 
     template<typename C>
     struct has_allocator_aware_ops<C,
-        decltype(static_cast<void>(
-            std::declval<typename C::allocator_type>(),
-            std::declval<const C&>().get_allocator()
-        ))>
+        decltype(static_cast<void>(std::declval<typename C::allocator_type>(),
+                                   std::declval<const C&>().get_allocator()))>
     {
         static constexpr bool value = true;
     };
@@ -944,13 +927,12 @@ NS_INTERNAL
     template<typename C>
     struct has_sequence_ops<C,
         decltype(static_cast<void>(
-            std::declval<C&>().front(),
-            std::declval<C&>().insert(
-                std::declval<typename C::const_iterator>(),
-                std::declval<const typename C::value_type&>()),
-            std::declval<C&>().erase(
-                std::declval<typename C::const_iterator>())
-        ))>
+                     std::declval<C&>().front(),
+                     std::declval<C&>().insert(
+                         std::declval<typename C::const_iterator>(),
+                         std::declval<const typename C::value_type&>()),
+                     std::declval<C&>().erase(
+                         std::declval<typename C::const_iterator>())))>
     {
         static constexpr bool value = true;
     };
@@ -969,20 +951,19 @@ NS_INTERNAL
     template<typename C>
     struct has_associative_ops<C,
         decltype(static_cast<void>(
-            std::declval<typename C::key_type>(),
-            std::declval<typename C::key_compare>(),
-            std::declval<typename C::value_compare>(),
-            std::declval<const C&>().find(
-                std::declval<const typename C::key_type&>()),
-            std::declval<const C&>().count(
-                std::declval<const typename C::key_type&>()),
-            std::declval<const C&>().lower_bound(
-                std::declval<const typename C::key_type&>()),
-            std::declval<const C&>().upper_bound(
-                std::declval<const typename C::key_type&>()),
-            std::declval<const C&>().equal_range(
-                std::declval<const typename C::key_type&>())
-        ))>
+                     std::declval<typename C::key_type>(),
+                     std::declval<typename C::key_compare>(),
+                     std::declval<typename C::value_compare>(),
+                     std::declval<const C&>().find(
+                         std::declval<const typename C::key_type&>()),
+                     std::declval<const C&>().count(
+                         std::declval<const typename C::key_type&>()),
+                     std::declval<const C&>().lower_bound(
+                         std::declval<const typename C::key_type&>()),
+                     std::declval<const C&>().upper_bound(
+                         std::declval<const typename C::key_type&>()),
+                     std::declval<const C&>().equal_range(
+                         std::declval<const typename C::key_type&>())))>
     {
         static constexpr bool value = true;
     };
@@ -1000,15 +981,13 @@ NS_INTERNAL
 
     template<typename C>
     struct has_unordered_assoc_ops<C,
-        decltype(static_cast<void>(
-            std::declval<typename C::hasher>(),
-            std::declval<typename C::key_equal>(),
-            std::declval<const C&>().hash_function(),
-            std::declval<const C&>().key_eq(),
-            std::declval<const C&>().bucket_count(),
-            std::declval<const C&>().load_factor(),
-            std::declval<const C&>().max_load_factor()
-        ))>
+        decltype(static_cast<void>(std::declval<typename C::hasher>(),
+                                   std::declval<typename C::key_equal>(),
+                                   std::declval<const C&>().hash_function(),
+                                   std::declval<const C&>().key_eq(),
+                                   std::declval<const C&>().bucket_count(),
+                                   std::declval<const C&>().load_factor(),
+                                   std::declval<const C&>().max_load_factor()))>
     {
         static constexpr bool value = true;
     };
@@ -1120,11 +1099,9 @@ NS_INTERNAL
              typename... Args>
     struct can_alloc_construct<
         decltype(static_cast<void>(
-            std::allocator_traits<A>::construct(
-                std::declval<A&>(),
-                std::declval<T*>(),
-                std::declval<Args>()...)
-        )),
+            std::allocator_traits<A>::construct(std::declval<A&>(),
+                                                std::declval<T*>(),
+                                                std::declval<Args>()...))),
         T,
         A,
         Args...>
@@ -1146,10 +1123,8 @@ NS_INTERNAL
              typename A>
     struct can_alloc_destroy<T, A,
         decltype(static_cast<void>(
-            std::allocator_traits<A>::destroy(
-                std::declval<A&>(),
-                std::declval<T*>())
-        ))>
+                     std::allocator_traits<A>::destroy(std::declval<A&>(),
+                                                       std::declval<T*>())))>
     {
         static constexpr bool value = true;
     };
@@ -1270,10 +1245,8 @@ NS_INTERNAL
 
     template<typename I>
     struct has_legacy_iterator_ops<I,
-        decltype(static_cast<void>(
-            *std::declval<I&>(),
-            ++std::declval<I&>()
-        ))>
+        decltype(static_cast<void>(*std::declval<I&>(),
+                                   ++std::declval<I&>()))>
     {
         static constexpr bool value = true;
     };
@@ -1290,14 +1263,12 @@ NS_INTERNAL
 
     template<typename I>
     struct has_input_iterator_ops<I,
-        decltype(static_cast<void>(
-            static_cast<bool>(std::declval<const I&>() ==
-                              std::declval<const I&>()),
-            static_cast<bool>(std::declval<const I&>() !=
-                              std::declval<const I&>()),
-            std::declval<const I&>().operator->(),
-            *std::declval<I&>()++
-        ))>
+        decltype(static_cast<void>(static_cast<bool>(std::declval<const I&>() ==
+                                                     std::declval<const I&>()),
+                                   static_cast<bool>(std::declval<const I&>() !=
+                                                     std::declval<const I&>()),
+                                   std::declval<const I&>().operator->(),
+                                   *std::declval<I&>()++))>
     {
         static constexpr bool value = true;
     };
@@ -1323,13 +1294,11 @@ NS_INTERNAL
 
     template<typename I>
     struct has_output_iterator_ops<I,
-        decltype(static_cast<void>(
-            *std::declval<I&>() =
-                std::declval<
+        decltype(static_cast<void>(*std::declval<I&>() =
+                                       std::declval<
                     typename std::iterator_traits<I>::value_type>(),
-            ++std::declval<I&>(),
-            std::declval<I&>()++
-        ))>
+                                   ++std::declval<I&>(),
+                                   std::declval<I&>()++))>
     {
         static constexpr bool value = true;
     };
@@ -1346,11 +1315,9 @@ NS_INTERNAL
 
     template<typename I>
     struct has_bidirectional_ops<I,
-        decltype(static_cast<void>(
-            --std::declval<I&>(),
-            std::declval<I&>()--,
-            *std::declval<I&>()--
-        ))>
+        decltype(static_cast<void>(--std::declval<I&>(),
+                                   std::declval<I&>()--,
+                                   *std::declval<I&>()--))>
     {
         static constexpr bool value = true;
     };
@@ -1368,34 +1335,33 @@ NS_INTERNAL
     template<typename I>
     struct has_random_access_ops<I,
         decltype(static_cast<void>(
-            std::declval<I&>() +=
-                std::declval<
+                     std::declval<I&>() +=
+                         std::declval<
                     typename std::iterator_traits<I>::difference_type>(),
-            std::declval<I&>() -=
-                std::declval<
+                     std::declval<I&>() -=
+                         std::declval<
                     typename std::iterator_traits<I>::difference_type>(),
-            std::declval<const I&>() +
-                std::declval<
+                     std::declval<const I&>() +
+                         std::declval<
                     typename std::iterator_traits<I>::difference_type>(),
-            std::declval<
+                     std::declval<
                 typename std::iterator_traits<I>::difference_type>() +
-                std::declval<const I&>(),
-            std::declval<const I&>() -
-                std::declval<
+                         std::declval<const I&>(),
+                     std::declval<const I&>() -
+                         std::declval<
                     typename std::iterator_traits<I>::difference_type>(),
-            std::declval<const I&>() - std::declval<const I&>(),
-            std::declval<const I&>()[
+                     std::declval<const I&>() - std::declval<const I&>(),
+                     std::declval<const I&>()[
                 std::declval<
                     typename std::iterator_traits<I>::difference_type>()],
-            static_cast<bool>(std::declval<const I&>() <
-                              std::declval<const I&>()),
-            static_cast<bool>(std::declval<const I&>() >
-                              std::declval<const I&>()),
-            static_cast<bool>(std::declval<const I&>() <=
-                              std::declval<const I&>()),
-            static_cast<bool>(std::declval<const I&>() >=
-                              std::declval<const I&>())
-        ))>
+                     static_cast<bool>(std::declval<const I&>() <
+                                       std::declval<const I&>()),
+                     static_cast<bool>(std::declval<const I&>() >
+                                       std::declval<const I&>()),
+                     static_cast<bool>(std::declval<const I&>() <=
+                                       std::declval<const I&>()),
+                     static_cast<bool>(std::declval<const I&>() >=
+                                       std::declval<const I&>())))>
     {
         static constexpr bool value = true;
     };
@@ -1462,7 +1428,7 @@ template<typename I>
 struct is_legacy_output_iterator
 {
     static constexpr bool value =
-        ( internal::has_iterator_traits<I>::value     &&
+        ( internal::has_iterator_traits<I>::value &&
           internal::has_output_iterator_ops<I>::value );
 };
 
@@ -1535,11 +1501,9 @@ NS_INTERNAL
     struct has_unformatted_input_ops<S,
         decltype(static_cast<void>(
             std::declval<S&>().get(),
-            std::declval<S&>().read(
-                std::declval<typename S::char_type*>(),
-                std::declval<std::streamsize>()),
-            std::declval<S&>().gcount()
-        ))>
+            std::declval<S&>().read(std::declval<typename S::char_type*>(),
+                                    std::declval<std::streamsize>()),
+            std::declval<S&>().gcount()))>
     {
         static constexpr bool value = true;
     };
@@ -1556,9 +1520,7 @@ NS_INTERNAL
 
     template<typename S>
     struct has_formatted_input_ops<S,
-        decltype(static_cast<void>(
-            std::declval<S&>() >> std::declval<int&>()
-        ))>
+        decltype(static_cast<void>(std::declval<S&>() >> std::declval<int&>()))>
     {
         static constexpr bool value = true;
     };
@@ -1576,12 +1538,11 @@ NS_INTERNAL
     template<typename S>
     struct has_unformatted_output_ops<S,
         decltype(static_cast<void>(
-            std::declval<S&>().put(
-                std::declval<typename S::char_type>()),
-            std::declval<S&>().write(
-                std::declval<const typename S::char_type*>(),
-                std::declval<std::streamsize>())
-        ))>
+                     std::declval<S&>().put(
+                         std::declval<typename S::char_type>()),
+                     std::declval<S&>().write(
+                         std::declval<const typename S::char_type*>(),
+                         std::declval<std::streamsize>())))>
     {
         static constexpr bool value = true;
     };
@@ -1598,9 +1559,7 @@ NS_INTERNAL
 
     template<typename S>
     struct has_formatted_output_ops<S,
-        decltype(static_cast<void>(
-            std::declval<S&>() << std::declval<int>()
-        ))>
+        decltype(static_cast<void>(std::declval<S&>() << std::declval<int>()))>
     {
         static constexpr bool value = true;
     };
@@ -1669,14 +1628,13 @@ NS_INTERNAL
     template<typename S>
     struct has_seed_sequence_ops<S,
         decltype(static_cast<void>(
-            std::declval<typename S::result_type>(),
-            std::declval<const S&>().size(),
-            std::declval<const S&>().param(
-                std::declval<typename S::result_type*>()),
-            std::declval<S&>().generate(
-                std::declval<unsigned int*>(),
-                std::declval<unsigned int*>())
-        ))>
+                     std::declval<typename S::result_type>(),
+                     std::declval<const S&>().size(),
+                     std::declval<const S&>().param(
+                         std::declval<typename S::result_type*>()),
+                     std::declval<S&>().generate(
+                         std::declval<unsigned int*>(),
+                         std::declval<unsigned int*>())))>
     {
         static constexpr bool value = true;
     };
@@ -1695,11 +1653,9 @@ NS_INTERNAL
     struct has_urbg_ops<G,
         typename std::enable_if<
             std::is_unsigned<typename G::result_type>::value,
-            decltype(static_cast<void>(
-                std::declval<G&>()(),
-                (G::min)(),
-                (G::max)()
-            ))
+            decltype(static_cast<void>(std::declval<G&>()(),
+                                       (G::min)(),
+                                       (G::max)()))
         >::type>
     {
         static constexpr bool value = true;
@@ -1719,15 +1675,12 @@ NS_INTERNAL
     struct has_engine_ops<E,
         decltype(static_cast<void>(
             std::declval<E&>().seed(),
-            std::declval<E&>().seed(
-                std::declval<typename E::result_type>()),
-            std::declval<E&>().discard(
-                std::declval<unsigned long long>()),
+            std::declval<E&>().seed(std::declval<typename E::result_type>()),
+            std::declval<E&>().discard(std::declval<unsigned long long>()),
             static_cast<bool>(std::declval<const E&>() ==
                               std::declval<const E&>()),
             static_cast<bool>(std::declval<const E&>() !=
-                              std::declval<const E&>())
-        ))>
+                              std::declval<const E&>())))>
     {
         static constexpr bool value = true;
     };
@@ -1743,9 +1696,7 @@ NS_INTERNAL
 
     template<typename E>
     struct has_engine_adaptor_ops<E,
-        decltype(static_cast<void>(
-            std::declval<const E&>().base()
-        ))>
+        decltype(static_cast<void>(std::declval<const E&>().base()))>
     {
         static constexpr bool value = true;
     };
@@ -1763,14 +1714,13 @@ NS_INTERNAL
     template<typename D>
     struct has_distribution_ops<D,
         decltype(static_cast<void>(
-            std::declval<typename D::result_type>(),
-            std::declval<typename D::param_type>(),
-            std::declval<D&>()(std::declval<std::mt19937&>()),
-            std::declval<const D&>().param(),
-            (std::declval<const D&>().min)(),
-            (std::declval<const D&>().max)(),
-            std::declval<D&>().reset()
-        ))>
+                     std::declval<typename D::result_type>(),
+                     std::declval<typename D::param_type>(),
+                     std::declval<D&>()(std::declval<std::mt19937&>()),
+                     std::declval<const D&>().param(),
+                     (std::declval<const D&>().min)(),
+                     (std::declval<const D&>().max)(),
+                     std::declval<D&>().reset()))>
     {
         static constexpr bool value = true;
     };
@@ -1854,10 +1804,8 @@ NS_INTERNAL
 
     template<typename M>
     struct has_basic_lockable_ops<M,
-        decltype(static_cast<void>(
-            std::declval<M&>().lock(),
-            std::declval<M&>().unlock()
-        ))>
+        decltype(static_cast<void>(std::declval<M&>().lock(),
+                                   std::declval<M&>().unlock()))>
     {
         static constexpr bool value = true;
     };
@@ -1874,8 +1822,7 @@ NS_INTERNAL
     template<typename M>
     struct has_try_lock<M,
         decltype(static_cast<void>(
-            static_cast<bool>(std::declval<M&>().try_lock())
-        ))>
+                     static_cast<bool>(std::declval<M&>().try_lock())))>
     {
         static constexpr bool value = true;
     };
@@ -1892,15 +1839,13 @@ NS_INTERNAL
 
     template<typename M>
     struct has_timed_lock_ops<M,
-        decltype(static_cast<void>(
-            static_cast<bool>(
-                std::declval<M&>().try_lock_for(
-                    std::declval<std::chrono::milliseconds>())),
-            static_cast<bool>(
-                std::declval<M&>().try_lock_until(
-                    std::declval<
-                        std::chrono::steady_clock::time_point>()))
-        ))>
+        decltype(static_cast<void>(static_cast<bool>(
+            std::declval<M&>().try_lock_for(
+                std::declval<std::chrono::milliseconds>())),
+                                   static_cast<bool>(
+                                       std::declval<M&>().try_lock_until(
+                                           std::declval<
+                        std::chrono::steady_clock::time_point>()))))>
     {
         static constexpr bool value = true;
     };
@@ -1918,11 +1863,9 @@ NS_INTERNAL
     template<typename M>
     struct has_shared_lock_ops<M,
         decltype(static_cast<void>(
-            std::declval<M&>().lock_shared(),
-            std::declval<M&>().unlock_shared(),
-            static_cast<bool>(
-                std::declval<M&>().try_lock_shared())
-        ))>
+                     std::declval<M&>().lock_shared(),
+                     std::declval<M&>().unlock_shared(),
+                     static_cast<bool>(std::declval<M&>().try_lock_shared())))>
     {
         static constexpr bool value = true;
     };
@@ -1939,15 +1882,13 @@ NS_INTERNAL
 
     template<typename M>
     struct has_shared_timed_lock_ops<M,
-        decltype(static_cast<void>(
-            static_cast<bool>(
-                std::declval<M&>().try_lock_shared_for(
-                    std::declval<std::chrono::milliseconds>())),
-            static_cast<bool>(
-                std::declval<M&>().try_lock_shared_until(
-                    std::declval<
-                        std::chrono::steady_clock::time_point>()))
-        ))>
+        decltype(static_cast<void>(static_cast<bool>(
+            std::declval<M&>().try_lock_shared_for(
+                std::declval<std::chrono::milliseconds>())),
+                                   static_cast<bool>(
+                                       std::declval<M&>().try_lock_shared_until(
+                                           std::declval<
+                        std::chrono::steady_clock::time_point>()))))>
     {
         static constexpr bool value = true;
     };
@@ -2083,10 +2024,8 @@ NS_INTERNAL
 
     template<typename T>
     struct has_value_and_type<T,
-        decltype(static_cast<void>(
-            static_cast<bool>(T::value),
-            std::declval<typename T::type>()
-        ))>
+        decltype(static_cast<void>(static_cast<bool>(T::value),
+                                   std::declval<typename T::type>()))>
     {
         static constexpr bool value = true;
     };
@@ -2103,14 +2042,14 @@ NS_INTERNAL
     template<typename T>
     struct derives_integral_constant<T,
         typename std::enable_if<
-            std::is_base_of<
+            ( std::is_base_of<
                 std::integral_constant<bool, true>,
                 T
             >::value ||
-            std::is_base_of<
+              std::is_base_of<
                 std::integral_constant<bool, false>,
                 T
-            >::value
+              >::value )
         >::type>
     {
         static constexpr bool value = true;
@@ -2127,9 +2066,7 @@ NS_INTERNAL
 
     template<typename T>
     struct has_nested_type<T,
-        decltype(static_cast<void>(
-            std::declval<typename T::type>()
-        ))>
+        decltype(static_cast<void>(std::declval<typename T::type>()))>
     {
         static constexpr bool value = true;
     };
@@ -2194,14 +2131,12 @@ NS_INTERNAL
 
     template<typename C>
     struct has_clock_ops<C,
-        decltype(static_cast<void>(
-            std::declval<typename C::rep>(),
-            std::declval<typename C::period>(),
-            std::declval<typename C::duration>(),
-            std::declval<typename C::time_point>(),
-            static_cast<bool>(C::is_steady),
-            C::now()
-        ))>
+        decltype(static_cast<void>(std::declval<typename C::rep>(),
+                                   std::declval<typename C::period>(),
+                                   std::declval<typename C::duration>(),
+                                   std::declval<typename C::time_point>(),
+                                   static_cast<bool>(C::is_steady),
+                                   C::now()))>
     {
         static constexpr bool value = true;
     };
@@ -2277,22 +2212,15 @@ NS_INTERNAL
             std::declval<typename Tr::off_type>(),
             std::declval<typename Tr::pos_type>(),
             std::declval<typename Tr::state_type>(),
-            static_cast<bool>(
-                Tr::eq(std::declval<typename Tr::char_type>(),
-                        std::declval<typename Tr::char_type>())),
-            static_cast<bool>(
-                Tr::lt(std::declval<typename Tr::char_type>(),
-                        std::declval<typename Tr::char_type>())),
-            Tr::length(
-                std::declval<const typename Tr::char_type*>()),
-            Tr::to_char_type(
-                std::declval<typename Tr::int_type>()),
-            Tr::to_int_type(
-                std::declval<typename Tr::char_type>()),
+            static_cast<bool>(Tr::eq(std::declval<typename Tr::char_type>(),
+                                     std::declval<typename Tr::char_type>())),
+            static_cast<bool>(Tr::lt(std::declval<typename Tr::char_type>(),
+                                     std::declval<typename Tr::char_type>())),
+            Tr::length(std::declval<const typename Tr::char_type*>()),
+            Tr::to_char_type(std::declval<typename Tr::int_type>()),
+            Tr::to_int_type(std::declval<typename Tr::char_type>()),
             Tr::eof(),
-            Tr::not_eof(
-                std::declval<typename Tr::int_type>())
-        ))>
+            Tr::not_eof(std::declval<typename Tr::int_type>())))>
     {
         static constexpr bool value = true;
     };
@@ -2329,15 +2257,13 @@ NS_INTERNAL
 
     template<typename B>
     struct has_bitmask_ops<B,
-        decltype(static_cast<void>(
-            std::declval<B>() & std::declval<B>(),
-            std::declval<B>() | std::declval<B>(),
-            std::declval<B>() ^ std::declval<B>(),
-            ~std::declval<B>(),
-            std::declval<B&>() &= std::declval<B>(),
-            std::declval<B&>() |= std::declval<B>(),
-            std::declval<B&>() ^= std::declval<B>()
-        ))>
+        decltype(static_cast<void>(std::declval<B>() & std::declval<B>(),
+                                   std::declval<B>() | std::declval<B>(),
+                                   std::declval<B>() ^ std::declval<B>(),
+                                   ~std::declval<B>(),
+                                   std::declval<B&>() &= std::declval<B>(),
+                                   std::declval<B&>() |= std::declval<B>(),
+                                   std::declval<B&>() ^= std::declval<B>()))>
     {
         static constexpr bool value = true;
     };
@@ -2396,22 +2322,21 @@ NS_INTERNAL
     template<typename Tr>
     struct has_regex_traits_ops<Tr,
         decltype(static_cast<void>(
-            std::declval<typename Tr::char_type>(),
-            std::declval<typename Tr::string_type>(),
-            std::declval<typename Tr::locale_type>(),
-            std::declval<typename Tr::char_class_type>(),
-            Tr::length(
-                std::declval<const typename Tr::char_type*>()),
-            std::declval<const Tr&>().translate(
-                std::declval<typename Tr::char_type>()),
-            std::declval<const Tr&>().translate_nocase(
-                std::declval<typename Tr::char_type>()),
-            std::declval<const Tr&>().value(
-                std::declval<typename Tr::char_type>(), int(10)),
-            std::declval<Tr&>().imbue(
-                std::declval<typename Tr::locale_type>()),
-            std::declval<const Tr&>().getloc()
-        ))>
+                     std::declval<typename Tr::char_type>(),
+                     std::declval<typename Tr::string_type>(),
+                     std::declval<typename Tr::locale_type>(),
+                     std::declval<typename Tr::char_class_type>(),
+                     Tr::length(std::declval<const typename Tr::char_type*>()),
+                     std::declval<const Tr&>().translate(
+                         std::declval<typename Tr::char_type>()),
+                     std::declval<const Tr&>().translate_nocase(
+                         std::declval<typename Tr::char_type>()),
+                     std::declval<const Tr&>().value(
+                         std::declval<typename Tr::char_type>(),
+                         int(10)),
+                     std::declval<Tr&>().imbue(
+                         std::declval<typename Tr::locale_type>()),
+                     std::declval<const Tr&>().getloc()))>
     {
         static constexpr bool value = true;
     };
@@ -2457,7 +2382,7 @@ struct is_literal_type_
           ( std::is_class<T>::value                   &&
             std::is_trivially_destructible<T>::value  &&
             std::is_default_constructible<T>::value )  ||
-          ( std::is_array<T>::value                    &&
+          ( std::is_array<T>::value &&
             std::is_trivially_destructible<
                 typename std::remove_all_extents<T>::type>::value ) );
 };

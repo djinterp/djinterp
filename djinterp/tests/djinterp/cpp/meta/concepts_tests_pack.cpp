@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_pack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -33,7 +33,9 @@
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_pack()
+
+bool
+concepts_tests_pack()
 {
     bool verdict = true;
 
@@ -75,8 +77,10 @@ bool concepts_tests_pack()
     //   structural invariants over the arity-partition trio
     DT_CONCEPT    (empty_pack<>          != nonempty_pack<>);
     DT_CONCEPT    (empty_pack<int>       != nonempty_pack<int>);
-    DT_NOT_CONCEPT(((single_type<>)      && (nonempty_pack<>)));
-    DT_CONCEPT    (((single_type<int>)   && (nonempty_pack<int>)));
+    DT_NOT_CONCEPT(( (single_type<>) &&
+                     (nonempty_pack<>) ));
+    DT_CONCEPT    (( (single_type<int>) &&
+                     (nonempty_pack<int>) ));
 
     // -------------------------------------------------------------------
     // all_same - leading type + rest pack, all identical

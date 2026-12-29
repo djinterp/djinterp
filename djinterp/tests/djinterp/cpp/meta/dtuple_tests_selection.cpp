@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_selection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -182,38 +182,44 @@ static_assert(std::is_same<type_select_t<DTypeCase<false, int>,
 // 3.  RUNTIME DRIVER
 //==============================================================================
 
-bool dtuple_tests_selection_all()
+bool
+dtuple_tests_selection_all()
 {
     bool verdict = true;
 
     // ---- DTypeCase ----
     record_assertion(verdict,
-        DTypeCase<true, int>::condition == true,
-        "type_case<true, int>::condition is true");
+                     DTypeCase<true, int>::condition == true,
+                     "type_case<true, int>::condition is true");
     record_assertion(verdict,
-        DTypeCase<false, int>::condition == false,
-        "type_case<false, int>::condition is false");
-    record_assertion(verdict,
+                     DTypeCase<false, int>::condition == false,
+                     "type_case<false, int>::condition is false");
+    record_assertion(
+        verdict,
         std::is_same<typename DTypeCase<false, char>::type, char>::value,
         "type_case::type is exposed regardless of condition");
 
     // ---- DTypeSelector ----
-    record_assertion(verdict,
-        ( std::is_same<typename DTypeSelector<>::type, void>::value &&
+    record_assertion(
+        verdict,
+        ( (std::is_same<typename DTypeSelector<>::type, void>::value) &&
           (DTypeSelector<>::matched == false) ),
         "type_selector<> -> void / false");
-    record_assertion(verdict,
-        ( std::is_same<typename DTypeSelector<int>::type, void>::value &&
+    record_assertion(
+        verdict,
+        ( (std::is_same<typename DTypeSelector<int>::type, void>::value) &&
           (DTypeSelector<int>::matched == false) ),
         "type_selector<int> (primary, non-case) -> void / false");
-    record_assertion(verdict,
-        ( std::is_same<typename DTypeSelector<DTypeCase<true, int>>::type,
-                       int>::value &&
+    record_assertion(
+        verdict,
+        ( (std::is_same<typename DTypeSelector<DTypeCase<true, int>>::type,
+                       int>::value) &&
           (DTypeSelector<DTypeCase<true, int>>::matched == true) ),
         "type_selector<true int> -> int / true");
-    record_assertion(verdict,
-        ( std::is_same<typename DTypeSelector<DTypeCase<false, int>>::type,
-                       void>::value &&
+    record_assertion(
+        verdict,
+        ( (std::is_same<typename DTypeSelector<DTypeCase<false, int>>::type,
+                       void>::value) &&
           (DTypeSelector<DTypeCase<false, int>>::matched == false) ),
         "type_selector<false int> -> void / false");
     record_assertion(
@@ -228,10 +234,11 @@ bool dtuple_tests_selection_all()
                                             DTypeCase<true, char>>::type,
                      char>::value,
         "type_selector<false int, true char> -> char");
-    record_assertion(verdict,
-        ( std::is_same<typename DTypeSelector<DTypeCase<false, int>,
+    record_assertion(
+        verdict,
+        ( (std::is_same<typename DTypeSelector<DTypeCase<false, int>,
                                                DTypeCase<false, char>,
-                                               DTypeCase<false, float>>::type, void>::value &&
+                                               DTypeCase<false, float>>::type, void>::value) &&
           (DTypeSelector<DTypeCase<false, int>,
                          DTypeCase<false, char>,
                          DTypeCase<false, float>>::matched == false) ),
@@ -252,7 +259,8 @@ bool dtuple_tests_selection_all()
                                             DTypeCase<false, delta>>::type,
                      bravo>::value,
         "type_selector<f, t bravo, t charlie, f> -> bravo (first true wins)");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<type_select_t<DTypeCase<false, int>,
                                     DTypeCase<true,  char>>, char>::value,
         "type_select_t: alias consistent with ::type");

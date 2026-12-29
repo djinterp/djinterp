@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests_extraction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -26,7 +26,8 @@ tests_extraction_present_yields_extracted
   - the same holds for a fundamental extracted type
   - the same holds when extracted and fallback are both class types
 */
-bool tests_extraction_present_yields_extracted()
+bool
+tests_extraction_present_yields_extracted()
 {
     D_MT_CHECK((std::is_same<
                     internal::pick_member_type<true,
@@ -62,7 +63,8 @@ tests_extraction_absent_yields_fallback
   - the fallback may be void (the historical "produce void on absence" shape)
   - the fallback may be a class type
 */
-bool tests_extraction_absent_yields_fallback()
+bool
+tests_extraction_absent_yields_fallback()
 {
     D_MT_CHECK((std::is_same<
                     internal::pick_member_type<false,
@@ -98,7 +100,8 @@ tests_extraction_fallback_ignores_extracted
   - even an extracted tag the branch never names is ignored
   - the true branch, by contrast, does depend on the extracted type
 */
-bool tests_extraction_fallback_ignores_extracted()
+bool
+tests_extraction_fallback_ignores_extracted()
 {
     // two different extracted types, same fallback -> same result
     D_MT_CHECK((std::is_same<
@@ -133,7 +136,8 @@ tests_extraction_distinct_types_are_distinguished
   - the present result equals the extracted tag and the absent result equals
     the fallback tag
 */
-bool tests_extraction_distinct_types_are_distinguished()
+bool
+tests_extraction_distinct_types_are_distinguished()
 {
     using present = internal::pick_member_type<true,
                                                DProbeExtracted,

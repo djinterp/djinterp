@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_cpp20.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -37,6 +37,8 @@
 
 NS_DJINTERP
 NS_TESTING
+
+
 //==============================================================================
 // 1.  is_bounded_array  (compile-time)
 //==============================================================================
@@ -172,7 +174,11 @@ static_assert(std::is_same<remove_cvref_t<int* const>, int*>::value,
               "remove_cvref_t<int* const> -> int* (top-level const stripped)");
 
 // class types
-struct DTestClass { int m_v; };
+struct DTestClass
+{
+    int m_v;
+};
+
 static_assert(std::is_same<remove_cvref_t<const DTestClass&>,
                            DTestClass>::value,
               "remove_cvref_t<const test_class&> -> test_class");
@@ -221,89 +227,96 @@ static_assert(std::is_same<type_identity_t<void>, void>::value,
 // 6.  RUNTIME DRIVER
 //==============================================================================
 
-bool type_traits_tests_cpp20()
+bool
+type_traits_tests_cpp20()
 {
     bool verdict = true;
 
     // ---- is_bounded_array ----
     record_assertion(verdict,
-        is_bounded_array<int[5]>::value == true,
-        "is_bounded_array<int[5]>");
+                     is_bounded_array<int[5]>::value == true,
+                     "is_bounded_array<int[5]>");
     record_assertion(verdict,
-        is_bounded_array<int[1]>::value == true,
-        "is_bounded_array<int[1]>");
+                     is_bounded_array<int[1]>::value == true,
+                     "is_bounded_array<int[1]>");
     record_assertion(verdict,
-        is_bounded_array<int[3][4]>::value == true,
-        "is_bounded_array<int[3][4]>");
+                     is_bounded_array<int[3][4]>::value == true,
+                     "is_bounded_array<int[3][4]>");
     record_assertion(verdict,
-        is_bounded_array<int[]>::value == false,
-        "is_bounded_array<int[]> -> false");
+                     is_bounded_array<int[]>::value == false,
+                     "is_bounded_array<int[]> -> false");
     record_assertion(verdict,
-        ( is_bounded_array<int>::value == false   &&
-          is_bounded_array<int*>::value == false  &&
-          is_bounded_array<int&>::value == false  &&
-          is_bounded_array<std::vector<int>>::value == false ),
-        "is_bounded_array: non-array types -> false");
+                     ( (is_bounded_array<int>::value == false)   &&
+                       (is_bounded_array<int*>::value == false)  &&
+                       (is_bounded_array<int&>::value == false)  &&
+                       (is_bounded_array<std::vector<int>>::value == false) ),
+                     "is_bounded_array: non-array types -> false");
 
     // ---- is_unbounded_array ----
     record_assertion(verdict,
-        is_unbounded_array<int[]>::value == true,
-        "is_unbounded_array<int[]>");
+                     is_unbounded_array<int[]>::value == true,
+                     "is_unbounded_array<int[]>");
     record_assertion(verdict,
-        is_unbounded_array<int[5]>::value == false,
-        "is_unbounded_array<int[5]> -> false");
+                     is_unbounded_array<int[5]>::value == false,
+                     "is_unbounded_array<int[5]> -> false");
     record_assertion(verdict,
-        ( is_unbounded_array<int>::value == false &&
-          is_unbounded_array<int*>::value == false ),
-        "is_unbounded_array: non-array types -> false");
+                     ( (is_unbounded_array<int>::value == false) &&
+                       (is_unbounded_array<int*>::value == false) ),
+                     "is_unbounded_array: non-array types -> false");
 
     // mutual exclusion
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_bounded_array<int[5]>::value != is_unbounded_array<int[5]>::value,
         "Mutual exclusion: int[5]");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_bounded_array<int[]>::value != is_unbounded_array<int[]>::value,
         "Mutual exclusion: int[]");
 
     // ---- remove_cvref ----
     record_assertion(verdict,
-        std::is_same<remove_cvref_t<int>, int>::value,
-        "remove_cvref_t<int> -> int (no-op)");
+                     std::is_same<remove_cvref_t<int>, int>::value,
+                     "remove_cvref_t<int> -> int (no-op)");
     record_assertion(verdict,
-        std::is_same<remove_cvref_t<const int>, int>::value,
-        "remove_cvref_t<const int> -> int");
+                     std::is_same<remove_cvref_t<const int>, int>::value,
+                     "remove_cvref_t<const int> -> int");
     record_assertion(verdict,
-        std::is_same<remove_cvref_t<int&>, int>::value,
-        "remove_cvref_t<int&> -> int");
+                     std::is_same<remove_cvref_t<int&>, int>::value,
+                     "remove_cvref_t<int&> -> int");
     record_assertion(verdict,
-        std::is_same<remove_cvref_t<const int&>, int>::value,
-        "remove_cvref_t<const int&> -> int");
-    record_assertion(verdict,
+                     std::is_same<remove_cvref_t<const int&>, int>::value,
+                     "remove_cvref_t<const int&> -> int");
+    record_assertion(
+        verdict,
         std::is_same<remove_cvref_t<const volatile int&&>, int>::value,
         "remove_cvref_t<const volatile int&&> -> int");
     record_assertion(verdict,
-        std::is_same<remove_cvref_t<int*>, int*>::value,
-        "remove_cvref_t<int*> -> int* (pointee unaffected)");
-    record_assertion(verdict,
+                     std::is_same<remove_cvref_t<int*>, int*>::value,
+                     "remove_cvref_t<int*> -> int* (pointee unaffected)");
+    record_assertion(
+        verdict,
         std::is_same<remove_cvref_t<const int*>, const int*>::value,
         "remove_cvref_t<const int*> -> const int* (pointee const survives)");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<remove_cvref_t<int* const>, int*>::value,
         "remove_cvref_t<int* const> -> int* (top-level const stripped)");
 
     // ---- type_identity ----
     record_assertion(verdict,
-        std::is_same<type_identity_t<int>, int>::value,
-        "type_identity_t<int>");
-    record_assertion(verdict,
+                     std::is_same<type_identity_t<int>, int>::value,
+                     "type_identity_t<int>");
+    record_assertion(
+        verdict,
         std::is_same<type_identity_t<const int&>, const int&>::value,
         "type_identity_t<const int&> - preserves cv-ref");
     record_assertion(verdict,
-        std::is_same<type_identity_t<int[5]>, int[5]>::value,
-        "type_identity_t<int[5]>");
+                     std::is_same<type_identity_t<int[5]>, int[5]>::value,
+                     "type_identity_t<int[5]>");
     record_assertion(verdict,
-        std::is_same<type_identity_t<void>, void>::value,
-        "type_identity_t<void>");
+                     std::is_same<type_identity_t<void>, void>::value,
+                     "type_identity_t<void>");
 
     return verdict;
 }

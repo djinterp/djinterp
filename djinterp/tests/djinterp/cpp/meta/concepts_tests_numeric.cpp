@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_numeric.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,7 +29,9 @@
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_numeric()
+
+bool
+concepts_tests_numeric()
 {
     bool verdict = true;
 
@@ -89,8 +91,10 @@ bool concepts_tests_numeric()
     DT_CONCEPT(zero_size<0>     != nonzero_size<0>);
     DT_CONCEPT(zero_size<1>     != nonzero_size<1>);
     DT_CONCEPT(zero_size<100>   != nonzero_size<100>);
-    DT_CONCEPT(zero_size<0>      || nonzero_size<0>);
-    DT_CONCEPT(zero_size<7>      || nonzero_size<7>);
+    DT_CONCEPT( zero_size<0> ||
+                nonzero_size<0> );
+    DT_CONCEPT( zero_size<7> ||
+                nonzero_size<7> );
 
     return verdict;
 }

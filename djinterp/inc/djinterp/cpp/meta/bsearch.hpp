@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/meta/bsearch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -165,7 +165,8 @@ NS_INTERNAL
 
         static constexpr bool go_right = Below<mid_entry>::value;
         static constexpr bool go_left  = Above<mid_entry>::value;
-        static constexpr bool hit      = (!go_left && !go_right);
+        static constexpr bool hit      = ( !go_left &&
+                                           !go_right );
 
         static constexpr std::size_t next_lo = go_right ? (mid + 1) : Lo;
         static constexpr std::size_t next_hi = go_left  ? mid       : Hi;

@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named14.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -276,7 +276,7 @@ D_INLINE_VAR constexpr bool is_function_object_v =
 
 // is_callable_v
 //   value: shorthand for is_callable<F, Args...>::value.
-template<typename F,
+template<typename    F,
          typename... Args>
 D_INLINE_VAR constexpr bool is_callable_v =
     is_callable<F, Args...>::value;
@@ -378,8 +378,8 @@ D_INLINE_VAR constexpr bool is_move_insertable_v =
 // is_emplace_constructible_v
 //   value: shorthand for
 // is_emplace_constructible<T, A, Args...>::value.
-template<typename T,
-         typename A,
+template<typename    T,
+         typename    A,
          typename... Args>
 D_INLINE_VAR constexpr bool is_emplace_constructible_v =
     is_emplace_constructible<T, A, Args...>::value;

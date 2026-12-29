@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_descent.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -49,17 +49,20 @@ using namespace byte_size_test_types;
 // 1.  LEAF ELEMENT -> primary helper (no descent)
 //==============================================================================
 
-bool tests_byte_size_descent_leaf_element()
+bool
+tests_byte_size_descent_leaf_element()
 {
     bool _ok = true;
 
     // element is a scalar: the recursion gate is false, so the primary helper
     // reports this level's own region only.
     std::vector<int> v{1, 2, 3, 4, 5};
-    _ok = _ok && (dynamic_byte_size(v) == v.capacity() * sizeof(int));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(v) == v.capacity() * sizeof(int)) );
 
     std::list<double> l{1.0, 2.0, 3.0};
-    _ok = _ok && (dynamic_byte_size(l) == l.size() * sizeof(double));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(l) == l.size() * sizeof(double)) );
 
     return _ok;
 }
@@ -69,7 +72,8 @@ bool tests_byte_size_descent_leaf_element()
 // 2.  NESTED CONTAINER -> recursing helper (own + sum over elements)
 //==============================================================================
 
-bool tests_byte_size_descent_nested()
+bool
+tests_byte_size_descent_nested()
 {
     bool _ok = true;
 
@@ -81,7 +85,8 @@ bool tests_byte_size_descent_nested()
         {
             _expect += _inner.capacity() * sizeof(int);
         }
-        _ok = _ok && (dynamic_byte_size(vv) == _expect);
+        _ok = ( (_ok) &&
+                (dynamic_byte_size(vv) == _expect) );
     }
 
     // depth three
@@ -97,7 +102,8 @@ bool tests_byte_size_descent_nested()
                 _expect += _v1.capacity() * sizeof(int);
             }
         }
-        _ok = _ok && (dynamic_byte_size(v3) == _expect);
+        _ok = ( (_ok) &&
+                (dynamic_byte_size(v3) == _expect) );
     }
 
     return _ok;
@@ -108,7 +114,8 @@ bool tests_byte_size_descent_nested()
 // 3.  c_str LEAF FRONTIER  (strings are not descended into)
 //==============================================================================
 
-bool tests_byte_size_descent_c_str_frontier()
+bool
+tests_byte_size_descent_c_str_frontier()
 {
     bool _ok = true;
 
@@ -118,14 +125,16 @@ bool tests_byte_size_descent_c_str_frontier()
         std::string("a long string well past small-buffer optimisation length"),
         std::string("another sufficiently long heap-backed string value here")
     };
-    _ok = _ok && (dynamic_byte_size(vs) == vs.capacity() * sizeof(std::string));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(vs) == vs.capacity() * sizeof(std::string)) );
 
     // same frontier for a node container of strings
     std::list<std::string> ls{
         std::string("yet another long heap string for the list case here ok"),
         std::string("second long heap string to keep the node store nonempty")
     };
-    _ok = _ok && (dynamic_byte_size(ls) == ls.size() * sizeof(std::string));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(ls) == ls.size() * sizeof(std::string)) );
 
     return _ok;
 }
@@ -135,7 +144,8 @@ bool tests_byte_size_descent_c_str_frontier()
 // 4.  RECURSION THROUGH STATIC-SITED ELEMENTS  (entered, contribute zero)
 //==============================================================================
 
-bool tests_byte_size_descent_static_elements()
+bool
+tests_byte_size_descent_static_elements()
 {
     bool _ok = true;
 
@@ -143,13 +153,15 @@ bool tests_byte_size_descent_static_elements()
     // so only the outer buffer of inline_bag OBJECTS counts.
     std::vector<inline_bag<int, 3>> vb(2);
     _ok =
-        _ok && (dynamic_byte_size(vb) == vb.capacity() * sizeof(inline_bag<int,
-                                                                           3>));
+        ( (_ok) &&
+          (dynamic_byte_size(vb) == vb.capacity() * sizeof(inline_bag<int,
+                                                                  3>)) );
 
     // array<array<int,3>,2>: static all the way down -> zero dynamic, but the
     // recursing helper still descends (summing zeros).
     std::array<std::array<int, 3>, 2> aa{};
-    _ok = _ok && (dynamic_byte_size(aa) == 0u);
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(aa) == 0u) );
 
     return _ok;
 }
@@ -159,7 +171,8 @@ bool tests_byte_size_descent_static_elements()
 // 5.  MIXED NEST  (contiguous outer, node inner)
 //==============================================================================
 
-bool tests_byte_size_descent_mixed()
+bool
+tests_byte_size_descent_mixed()
 {
     bool _ok = true;
 
@@ -170,7 +183,8 @@ bool tests_byte_size_descent_mixed()
         {
             _expect += _inner.size() * sizeof(int);   // inner is a node store
         }
-        _ok = _ok && (dynamic_byte_size(vl) == _expect);
+        _ok = ( (_ok) &&
+                (dynamic_byte_size(vl) == _expect) );
     }
 
     // contiguous outer, node-by-distance inner (forward_list)
@@ -180,9 +194,11 @@ bool tests_byte_size_descent_mixed()
         for (const auto& _inner : vf)
         {
             _expect += static_cast<std::size_t>(
-                std::distance(_inner.begin(), _inner.end())) * sizeof(int);
+                           std::distance(_inner.begin(),
+                                         _inner.end())) * sizeof(int);
         }
-        _ok = _ok && (dynamic_byte_size(vf) == _expect);
+        _ok = ( (_ok) &&
+                (dynamic_byte_size(vf) == _expect) );
     }
 
     return _ok;
@@ -193,14 +209,16 @@ bool tests_byte_size_descent_mixed()
 // 6.  EMPTY OUTER / EMPTY INNER
 //==============================================================================
 
-bool tests_byte_size_descent_empty()
+bool
+tests_byte_size_descent_empty()
 {
     bool _ok = true;
 
     // empty outer -> own region only (capacity may be zero)
     std::vector<std::vector<int>> ve;
-    _ok = _ok && (dynamic_byte_size(ve) ==
-                  ve.capacity() * sizeof(std::vector<int>));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(ve) ==
+             ve.capacity() * sizeof(std::vector<int>)) );
 
     // populated outer, all inners empty -> outer buffer + sum of zeros
     std::vector<std::vector<int>> vei(3);
@@ -210,7 +228,8 @@ bool tests_byte_size_descent_empty()
         {
             _expect += _inner.capacity() * sizeof(int);   // each 0
         }
-        _ok = _ok && (dynamic_byte_size(vei) == _expect);
+        _ok = ( (_ok) &&
+                (dynamic_byte_size(vei) == _expect) );
     }
 
     return _ok;

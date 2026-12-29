@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/meta/concepts/lock_policy_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -83,14 +83,16 @@ concept LockPolicy =
 // reader/writer lock, as against a plain exclusive one.
 template<typename Type>
 concept SharedLockPolicy =
-    LockPolicy<Type> && clean_t<Type>::is_shared;
+    ( LockPolicy<Type> &&
+      clean_t<Type>::is_shared );
 
 // TimedLockPolicy
 // concept: a policy whose acquisition can time out - is_timed. The only kind a
 // caller can wait on with a bound.
 template<typename Type>
 concept TimedLockPolicy =
-    LockPolicy<Type> && clean_t<Type>::is_timed;
+    ( LockPolicy<Type> &&
+      clean_t<Type>::is_timed );
 
 // SynchronizingLockPolicy
 // concept: a policy that actually synchronises - is_threadsafe. The null
@@ -98,7 +100,8 @@ concept TimedLockPolicy =
 // same code compile with locking switched off.
 template<typename Type>
 concept SynchronizingLockPolicy =
-    LockPolicy<Type> && clean_t<Type>::is_threadsafe;
+    ( LockPolicy<Type> &&
+      clean_t<Type>::is_threadsafe );
 
 NS_END  // djinterp
 

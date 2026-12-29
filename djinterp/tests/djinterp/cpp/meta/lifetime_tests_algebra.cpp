@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_algebra.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -27,7 +27,8 @@ tests_algebra_enum_bit_values
   - runtime is 2 (bit 1)
   - both is 3 and equals compile_time | runtime
 */
-bool tests_algebra_enum_bit_values()
+bool
+tests_algebra_enum_bit_values()
 {
     D_LT_CHECK(static_cast<unsigned>(DLifetime::none) == 0u);
     D_LT_CHECK(static_cast<unsigned>(DLifetime::compile_time) == 1u);
@@ -50,7 +51,8 @@ tests_algebra_meet_is_bitwise_and
   - meet(compile_time, runtime) is none (disjoint stages)
   - meet is a constant expression
 */
-bool tests_algebra_meet_is_bitwise_and()
+bool
+tests_algebra_meet_is_bitwise_and()
 {
     std::size_t n = 0;
     const DLifetime::value* vals = all_lifetimes(n);
@@ -61,7 +63,8 @@ bool tests_algebra_meet_is_bitwise_and()
         {
             unsigned expected =
                 static_cast<unsigned>(vals[i]) & static_cast<unsigned>(vals[j]);
-            D_LT_CHECK(static_cast<unsigned>(lifetime_meet(vals[i], vals[j])) ==
+            D_LT_CHECK(static_cast<unsigned>(lifetime_meet(vals[i],
+                                                           vals[j])) ==
                        expected);
         }
     }
@@ -69,10 +72,12 @@ bool tests_algebra_meet_is_bitwise_and()
     // representative cases
     D_LT_CHECK(lifetime_meet(DLifetime::both,
                              DLifetime::runtime) == DLifetime::runtime);
-    D_LT_CHECK(lifetime_meet(DLifetime::compile_time, DLifetime::runtime) ==
+    D_LT_CHECK(lifetime_meet(DLifetime::compile_time,
+                             DLifetime::runtime) ==
                DLifetime::none);
 
-    static_assert(lifetime_meet(DLifetime::both, DLifetime::compile_time) ==
+    static_assert(lifetime_meet(DLifetime::both,
+                                DLifetime::compile_time) ==
                       DLifetime::compile_time,
                   "meet is constexpr");
 
@@ -88,7 +93,8 @@ tests_algebra_join_is_bitwise_or
   - join(none, runtime) is runtime
   - join is a constant expression
 */
-bool tests_algebra_join_is_bitwise_or()
+bool
+tests_algebra_join_is_bitwise_or()
 {
     std::size_t n = 0;
     const DLifetime::value* vals = all_lifetimes(n);
@@ -99,17 +105,20 @@ bool tests_algebra_join_is_bitwise_or()
         {
             unsigned expected =
                 static_cast<unsigned>(vals[i]) | static_cast<unsigned>(vals[j]);
-            D_LT_CHECK(static_cast<unsigned>(lifetime_join(vals[i], vals[j])) ==
+            D_LT_CHECK(static_cast<unsigned>(lifetime_join(vals[i],
+                                                           vals[j])) ==
                        expected);
         }
     }
 
-    D_LT_CHECK(lifetime_join(DLifetime::compile_time, DLifetime::runtime) ==
+    D_LT_CHECK(lifetime_join(DLifetime::compile_time,
+                             DLifetime::runtime) ==
                DLifetime::both);
     D_LT_CHECK(lifetime_join(DLifetime::none,
                              DLifetime::runtime) == DLifetime::runtime);
 
-    static_assert(lifetime_join(DLifetime::compile_time, DLifetime::runtime) ==
+    static_assert(lifetime_join(DLifetime::compile_time,
+                                DLifetime::runtime) ==
                       DLifetime::both,
                   "join is constexpr");
 
@@ -125,7 +134,8 @@ tests_algebra_meet_lattice_laws
   - both is the meet identity (meet(a, both) = a)
   - none is meet-absorbing (meet(a, none) = none)
 */
-bool tests_algebra_meet_lattice_laws()
+bool
+tests_algebra_meet_lattice_laws()
 {
     std::size_t n = 0;
     const DLifetime::value* vals = all_lifetimes(n);
@@ -133,17 +143,22 @@ bool tests_algebra_meet_lattice_laws()
     for (std::size_t i = 0; i < n; ++i)
     {
         // idempotence
-        D_LT_CHECK(lifetime_meet(vals[i], vals[i]) == vals[i]);
+        D_LT_CHECK(lifetime_meet(vals[i],
+                                 vals[i]) == vals[i]);
         // both as identity
-        D_LT_CHECK(lifetime_meet(vals[i], DLifetime::both) == vals[i]);
+        D_LT_CHECK(lifetime_meet(vals[i],
+                                 DLifetime::both) == vals[i]);
         // none as absorbing
-        D_LT_CHECK(lifetime_meet(vals[i], DLifetime::none) == DLifetime::none);
+        D_LT_CHECK(lifetime_meet(vals[i],
+                                 DLifetime::none) == DLifetime::none);
 
         for (std::size_t j = 0; j < n; ++j)
         {
             // commutativity
-            D_LT_CHECK(lifetime_meet(vals[i], vals[j]) ==
-                       lifetime_meet(vals[j], vals[i]));
+            D_LT_CHECK(lifetime_meet(vals[i],
+                                     vals[j]) ==
+                       lifetime_meet(vals[j],
+                                     vals[i]));
         }
     }
 
@@ -159,21 +174,27 @@ tests_algebra_join_lattice_laws
   - none is the join identity (join(a, none) = a)
   - both is join-absorbing (join(a, both) = both)
 */
-bool tests_algebra_join_lattice_laws()
+bool
+tests_algebra_join_lattice_laws()
 {
     std::size_t n = 0;
     const DLifetime::value* vals = all_lifetimes(n);
 
     for (std::size_t i = 0; i < n; ++i)
     {
-        D_LT_CHECK(lifetime_join(vals[i], vals[i]) == vals[i]);
-        D_LT_CHECK(lifetime_join(vals[i], DLifetime::none) == vals[i]);
-        D_LT_CHECK(lifetime_join(vals[i], DLifetime::both) == DLifetime::both);
+        D_LT_CHECK(lifetime_join(vals[i],
+                                 vals[i]) == vals[i]);
+        D_LT_CHECK(lifetime_join(vals[i],
+                                 DLifetime::none) == vals[i]);
+        D_LT_CHECK(lifetime_join(vals[i],
+                                 DLifetime::both) == DLifetime::both);
 
         for (std::size_t j = 0; j < n; ++j)
         {
-            D_LT_CHECK(lifetime_join(vals[i], vals[j]) ==
-                       lifetime_join(vals[j], vals[i]));
+            D_LT_CHECK(lifetime_join(vals[i],
+                                     vals[j]) ==
+                       lifetime_join(vals[j],
+                                     vals[i]));
         }
     }
 
@@ -189,14 +210,20 @@ tests_algebra_make_lifetime_from_stage_facts
   - (false, true) is runtime
   - (false, false) is none
 */
-bool tests_algebra_make_lifetime_from_stage_facts()
+bool
+tests_algebra_make_lifetime_from_stage_facts()
 {
-    D_LT_CHECK(make_lifetime(true, true) == DLifetime::both);
-    D_LT_CHECK(make_lifetime(true, false) == DLifetime::compile_time);
-    D_LT_CHECK(make_lifetime(false, true) == DLifetime::runtime);
-    D_LT_CHECK(make_lifetime(false, false) == DLifetime::none);
+    D_LT_CHECK(make_lifetime(true,
+                             true) == DLifetime::both);
+    D_LT_CHECK(make_lifetime(true,
+                             false) == DLifetime::compile_time);
+    D_LT_CHECK(make_lifetime(false,
+                             true) == DLifetime::runtime);
+    D_LT_CHECK(make_lifetime(false,
+                             false) == DLifetime::none);
 
-    static_assert(make_lifetime(true, true) == DLifetime::both,
+    static_assert(make_lifetime(true,
+                                true) == DLifetime::both,
                   "make_lifetime constexpr");
 
     return true;
@@ -212,7 +239,8 @@ tests_algebra_stage_predicates
   - is_both is true only for both
   - is_none is true only for none
 */
-bool tests_algebra_stage_predicates()
+bool
+tests_algebra_stage_predicates()
 {
     // is_compile_time
     D_LT_CHECK(is_compile_time(DLifetime::compile_time));
@@ -249,7 +277,8 @@ tests_algebra_exclusive_stage_predicates
   - neither is true for both
   - neither is true for none
 */
-bool tests_algebra_exclusive_stage_predicates()
+bool
+tests_algebra_exclusive_stage_predicates()
 {
     // is_compile_time_only
     D_LT_CHECK(is_compile_time_only(DLifetime::compile_time));
@@ -275,13 +304,17 @@ tests_algebra_lifetime_name_spellings
   - runtime -> "runtime"
   - none -> "none"
 */
-bool tests_algebra_lifetime_name_spellings()
+bool
+tests_algebra_lifetime_name_spellings()
 {
-    D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::both), "both") == 0);
+    D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::both),
+                           "both") == 0);
     D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::compile_time),
                            "compile_time") == 0);
-    D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::runtime), "runtime") == 0);
-    D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::none), "none") == 0);
+    D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::runtime),
+                           "runtime") == 0);
+    D_LT_CHECK(std::strcmp(lifetime_name(DLifetime::none),
+                           "none") == 0);
 
     return true;
 }

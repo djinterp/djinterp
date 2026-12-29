@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests_cat.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -75,36 +75,44 @@ static_assert(std::is_same<pi::pwe_cat<std::tuple<>, std::tuple<>>::type,
 // 3.  RUN-TIME MIRRORS
 //==============================================================================
 
-bool tests_pwp_cat_basic()
+bool
+tests_pwp_cat_basic()
 {
     bool _ok = true;
 
-    _ok = _ok && std::is_same<pi::pwe_cat<std::tuple<slot<0>>,
-                                          std::tuple<slot<1>, slot<2>>>::type,
-                              std::tuple<slot<0>, slot<1>, slot<2>>>::value;
-    _ok = _ok && std::is_same<pi::pwe_cat<std::tuple<slot<1>, slot<2>>,
-                                          std::tuple<slot<3>>>::type,
-                              std::tuple<slot<1>, slot<2>, slot<3>>>::value;
-    _ok = _ok && std::is_same<pi::pwe_cat<std::tuple<group<slot<0>, slot<1>>>,
-                                          std::tuple<DPassA>>::type,
-                              std::tuple<group<slot<0>, slot<1>>,
-                                         DPassA>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<pi::pwe_cat<std::tuple<slot<0>>,
+                                 std::tuple<slot<1>, slot<2>>>::type,
+                     std::tuple<slot<0>, slot<1>, slot<2>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<pi::pwe_cat<std::tuple<slot<1>, slot<2>>,
+                                 std::tuple<slot<3>>>::type,
+                     std::tuple<slot<1>, slot<2>, slot<3>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<pi::pwe_cat<std::tuple<group<slot<0>, slot<1>>>,
+                                 std::tuple<DPassA>>::type,
+                     std::tuple<group<slot<0>, slot<1>>,
+                                DPassA>>::value) );
 
     return _ok;
 }
 
-bool tests_pwp_cat_empty()
+bool
+tests_pwp_cat_empty()
 {
     bool _ok = true;
 
-    _ok = _ok && std::is_same<pi::pwe_cat<std::tuple<>,
-                                          std::tuple<slot<0>>>::type,
-                              std::tuple<slot<0>>>::value;
-    _ok = _ok && std::is_same<pi::pwe_cat<std::tuple<slot<0>>,
-                                          std::tuple<>>::type,
-                              std::tuple<slot<0>>>::value;
-    _ok = _ok && std::is_same<pi::pwe_cat<std::tuple<>, std::tuple<>>::type,
-                              std::tuple<>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<pi::pwe_cat<std::tuple<>,
+                                 std::tuple<slot<0>>>::type,
+                     std::tuple<slot<0>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<pi::pwe_cat<std::tuple<slot<0>>,
+                                 std::tuple<>>::type,
+                     std::tuple<slot<0>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<pi::pwe_cat<std::tuple<>, std::tuple<>>::type,
+                     std::tuple<>>::value) );
 
     return _ok;
 }

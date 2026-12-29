@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_templates.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -32,7 +32,8 @@
 #include "concepts_tests.hpp"  // the suite's declarations
 
 
-namespace {
+namespace
+{
 
     // value_type_not_base
     //   helper: has a value_type alias but it's NOT a base of this class.
@@ -49,7 +50,9 @@ namespace {
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_templates()
+
+bool
+concepts_tests_templates()
 {
     bool verdict = true;
 
@@ -90,10 +93,10 @@ bool concepts_tests_templates()
     //   structural invariant: is_template_c and is_template_with_args_c
     // are mutually exclusive (a particular instantiation is either
     // empty or non-empty, never both)
-    DT_NOT_CONCEPT(is_template_c<empty_template<>>
-                   && is_template_with_args_c<empty_template<>>);
-    DT_NOT_CONCEPT(is_template_c<args_template<int>>
-                   && is_template_with_args_c<args_template<int>>);
+    DT_NOT_CONCEPT( is_template_c<empty_template<>> &&
+                    is_template_with_args_c<empty_template<>> );
+    DT_NOT_CONCEPT( is_template_c<args_template<int>> &&
+                    is_template_with_args_c<args_template<int>> );
 
     // -------------------------------------------------------------------
     // has_nested_template_type_c - `typename T::template type<int>`

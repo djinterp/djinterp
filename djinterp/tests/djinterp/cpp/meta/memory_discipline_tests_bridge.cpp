@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_bridge.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "memory_discipline_tests.hpp"  // the suite's declarations
@@ -24,7 +24,8 @@ tests_memory_discipline_implies_siting
   - arena forces no siting (unknown - a bump may run over inline or heap)
   - unknown forces no siting (unknown)
 */
-bool tests_memory_discipline_implies_siting()
+bool
+tests_memory_discipline_implies_siting()
 {
     D_MD_CHECK(discipline_implies_siting(DMemoryDiscipline::none)
                == DStorageDuration::static_storage);
@@ -51,7 +52,8 @@ tests_memory_discipline_siting_consistent
   - arena is consistent with any siting (it forces none)
   - an unknown discipline is consistent with any siting
 */
-bool tests_memory_discipline_siting_consistent()
+bool
+tests_memory_discipline_siting_consistent()
 {
     // none -> static implied
     D_MD_CHECK(discipline_siting_consistent(DMemoryDiscipline::none,
@@ -60,9 +62,9 @@ bool tests_memory_discipline_siting_consistent()
                                             DStorageDuration::hybrid_storage));
     D_MD_CHECK(discipline_siting_consistent(DMemoryDiscipline::none,
                                             DStorageDuration::unknown));
-    D_MD_CHECK(!discipline_siting_consistent(
-                    DMemoryDiscipline::none,
-                    DStorageDuration::dynamic_storage));
+    D_MD_CHECK(
+        !discipline_siting_consistent(DMemoryDiscipline::none,
+                                      DStorageDuration::dynamic_storage));
 
     // individual -> dynamic implied
     D_MD_CHECK(discipline_siting_consistent(DMemoryDiscipline::individual,

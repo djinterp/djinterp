@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::declval, std::integral_constant
@@ -49,6 +49,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 namespace
 {
 // ----- subjects -----
@@ -114,7 +115,7 @@ static_assert(std::is_same<D_VOID_T<>, void>::value,
 // macro_trait_value_type
 //   trait: single-expression form. True iff `_Type::value_type` exists.
 D_TYPE_TRAIT_TRUE(macro_trait_value_type,
-    typename Type::value_type)
+                  typename Type::value_type)
 
 static_assert(macro_trait_value_type<with_value_type_int>::value == true,
               "D_TYPE_TRAIT_TRUE single-expr: detects value_type");
@@ -136,8 +137,8 @@ static_assert(macro_trait_value_type<int>::value == false,
 // well-formed. Demonstrates the AND-shape of D_VOID_T<...> over multiple
 // expressions.
 D_TYPE_TRAIT_TRUE(macro_trait_value_type_and_data,
-    typename Type::value_type,
-    decltype(std::declval<Type&>().data))
+                  typename Type::value_type,
+                  decltype(std::declval<Type&>().data))
 
 static_assert(macro_trait_value_type_and_data<DWithTypeAndData>::value == true,
               "D_TYPE_TRAIT_TRUE multi-expr: both probes succeed -> true");
@@ -176,8 +177,8 @@ static_assert(macro_trait_value_type_and_data<int>::value == false,
 using macro_trait_count_7_base = std::integral_constant<int, 7>;
 
 D_TYPE_TRAIT_TRUE_AS(DMacroTraitCount7,
-    typename Type::value_type,
-    macro_trait_count_7_base)
+                     typename Type::value_type,
+                     macro_trait_count_7_base)
 
 static_assert(DMacroTraitCount7<with_value_type_int>::value == 7,
               "D_TYPE_TRAIT_TRUE_AS success inherits from supplied base");
@@ -206,8 +207,8 @@ static_assert(std::is_base_of<std::false_type,
 //   trait: detects `value_type` AND inherits from std::is_integral.
 // True iff both the probe is well-formed AND the type is integral.
 D_TYPE_TRAIT_TRUE_FROM(macro_trait_has_vt_and_integral,
-    typename Type::value_type,
-    std::is_integral)
+                       typename Type::value_type,
+                       std::is_integral)
 
 // integer type WITH value_type - delegated trait is_integral is true
 //   (note: int doesn't actually have value_type — this exercises the
@@ -280,83 +281,93 @@ D_TYPE_TRAIT_VALUE_BOOL(macro_value_bool_subject)
 // 7.  RUNTIME DRIVER
 //==============================================================================
 
-bool type_traits_tests_macros_core()
+bool
+type_traits_tests_macros_core()
 {
     bool verdict = true;
 
     // ---- D_VOID_T ----
     record_assertion(verdict,
-        std::is_same<D_VOID_T<int>, void>::value,
-        "D_VOID_T<int> -> void");
+                     std::is_same<D_VOID_T<int>, void>::value,
+                     "D_VOID_T<int> -> void");
     record_assertion(verdict,
-        std::is_same<D_VOID_T<int, char>, void>::value,
-        "D_VOID_T<int, char> -> void (variadic)");
+                     std::is_same<D_VOID_T<int, char>, void>::value,
+                     "D_VOID_T<int, char> -> void (variadic)");
     record_assertion(verdict,
-        std::is_same<D_VOID_T<>, void>::value,
-        "D_VOID_T<> -> void (empty pack)");
+                     std::is_same<D_VOID_T<>, void>::value,
+                     "D_VOID_T<> -> void (empty pack)");
 
     // ---- D_TYPE_TRAIT_TRUE (single expr) ----
     record_assertion(verdict,
-        macro_trait_value_type<with_value_type_int>::value == true,
-        "D_TYPE_TRAIT_TRUE single: with value_type -> true");
+                     macro_trait_value_type<with_value_type_int>::value == true,
+                     "D_TYPE_TRAIT_TRUE single: with value_type -> true");
     record_assertion(verdict,
-        macro_trait_value_type<without_value_type>::value == false,
-        "D_TYPE_TRAIT_TRUE single: without value_type -> false");
+                     macro_trait_value_type<without_value_type>::value == false,
+                     "D_TYPE_TRAIT_TRUE single: without value_type -> false");
     record_assertion(verdict,
-        macro_trait_value_type<int>::value == false,
-        "D_TYPE_TRAIT_TRUE single: builtin int -> false");
+                     macro_trait_value_type<int>::value == false,
+                     "D_TYPE_TRAIT_TRUE single: builtin int -> false");
 
     // ---- D_TYPE_TRAIT_TRUE (multi expr) ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         macro_trait_value_type_and_data<DWithTypeAndData>::value == true,
         "D_TYPE_TRAIT_TRUE multi: both probes succeed -> true");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         macro_trait_value_type_and_data<with_type_only_no_data>::value == false,
         "D_TYPE_TRAIT_TRUE multi: second probe fails -> false");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         macro_trait_value_type_and_data<without_value_type>::value == false,
         "D_TYPE_TRAIT_TRUE multi: first probe fails -> false");
 
     // ---- D_TYPE_TRAIT_TRUE_AS ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         DMacroTraitCount7<with_value_type_int>::value == 7,
         "D_TYPE_TRAIT_TRUE_AS: success inherits supplied base (value=7)");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_base_of<std::integral_constant<int, 7>,
                         DMacroTraitCount7<with_value_type_int>>::value,
         "D_TYPE_TRAIT_TRUE_AS: success base type matches INHERIT_EXPR");
     record_assertion(verdict,
-        DMacroTraitCount7<without_value_type>::value == false,
-        "D_TYPE_TRAIT_TRUE_AS: failure ::value is false");
-    record_assertion(verdict,
+                     DMacroTraitCount7<without_value_type>::value == false,
+                     "D_TYPE_TRAIT_TRUE_AS: failure ::value is false");
+    record_assertion(
+        verdict,
         std::is_base_of<std::false_type,
                         DMacroTraitCount7<without_value_type>>::value,
         "D_TYPE_TRAIT_TRUE_AS: failure base is std::false_type");
 
     // ---- D_TYPE_TRAIT_TRUE_FROM ----
     record_assertion(verdict,
-        macro_trait_has_vt_and_integral<int>::value == false,
-        "D_TYPE_TRAIT_TRUE_FROM: int (no value_type) -> false");
-    record_assertion(verdict,
+                     macro_trait_has_vt_and_integral<int>::value == false,
+                     "D_TYPE_TRAIT_TRUE_FROM: int (no value_type) -> false");
+    record_assertion(
+        verdict,
         macro_trait_has_vt_and_integral<with_value_type_int>::value == false,
         "D_TYPE_TRAIT_TRUE_FROM: probe ok but delegate false -> false");
 
     // ---- D_TYPE_TRAIT_TYPE_ALIAS ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<macro_type_alias_subject_t<int>, const int>::value,
         "D_TYPE_TRAIT_TYPE_ALIAS: alias resolves to ::type (int -> const int)");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<macro_type_alias_subject_t<float>, const float>::value,
         "D_TYPE_TRAIT_TYPE_ALIAS: alias resolves to ::type (float -> const float)");
 
     // ---- D_TYPE_TRAIT_VALUE_BOOL ----
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     record_assertion(verdict,
-        macro_value_bool_subject_v<int*> == true,
-        "D_TYPE_TRAIT_VALUE_BOOL: _v alias (true case)");
+                     macro_value_bool_subject_v<int*> == true,
+                     "D_TYPE_TRAIT_VALUE_BOOL: _v alias (true case)");
     record_assertion(verdict,
-        macro_value_bool_subject_v<int> == false,
-        "D_TYPE_TRAIT_VALUE_BOOL: _v alias (false case)");
+                     macro_value_bool_subject_v<int> == false,
+                     "D_TYPE_TRAIT_VALUE_BOOL: _v alias (false case)");
 #endif
 
     return verdict;

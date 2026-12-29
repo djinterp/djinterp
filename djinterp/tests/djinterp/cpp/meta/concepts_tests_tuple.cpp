@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_tuple.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -33,7 +33,9 @@
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_tuple()
+
+bool
+concepts_tests_tuple()
 {
     bool verdict = true;
 
@@ -84,9 +86,10 @@ bool concepts_tests_tuple()
     DT_NOT_CONCEPT(tuple_like<trivial_class>);
 
     //   structural invariant: every tuple is tuple_like
-    DT_CONCEPT(!is_tuple_c<heterogeneous_tuple_t> ||
-               tuple_like<heterogeneous_tuple_t>);
-    DT_CONCEPT(!is_tuple_c<empty_tuple_t>         || tuple_like<empty_tuple_t>);
+    DT_CONCEPT( (!is_tuple_c<heterogeneous_tuple_t>) ||
+                (tuple_like<heterogeneous_tuple_t>) );
+    DT_CONCEPT( (!is_tuple_c<empty_tuple_t>) ||
+                (tuple_like<empty_tuple_t>) );
 
     // -------------------------------------------------------------------
     // homogeneous_tuple - all elements same type
@@ -126,12 +129,11 @@ bool concepts_tests_tuple()
 
     //   structural invariant: empty_tuple and nonempty_tuple partition
     // is_tuple_c
-    DT_CONCEPT(!is_tuple_c<empty_tuple_t>
-              || (empty_tuple<empty_tuple_t> != nonempty_tuple<empty_tuple_t>));
-    DT_CONCEPT(
-        !is_tuple_c<heterogeneous_tuple_t> ||
-        (empty_tuple<heterogeneous_tuple_t> !=
-         nonempty_tuple<heterogeneous_tuple_t>));
+    DT_CONCEPT( (!is_tuple_c<empty_tuple_t>) ||
+                (empty_tuple<empty_tuple_t> != nonempty_tuple<empty_tuple_t>) );
+    DT_CONCEPT( (!is_tuple_c<heterogeneous_tuple_t>) ||
+                (empty_tuple<heterogeneous_tuple_t> !=
+                 nonempty_tuple<heterogeneous_tuple_t>) );
 
     // -------------------------------------------------------------------
     // single_element_tuple - size 1

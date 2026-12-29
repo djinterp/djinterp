@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_properties.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -31,7 +31,9 @@
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_properties()
+
+bool
+concepts_tests_properties()
 {
     bool verdict = true;
 
@@ -100,12 +102,14 @@ bool concepts_tests_properties()
     //   structural invariant: pod_type IS the conjunction of trivial
     // and standard_layout, no more and no less
     DT_CONCEPT(pod_type<int> ==
-              (is_trivial_c<int> && is_standard_layout_c<int>));
+               ( is_trivial_c<int> &&
+                 is_standard_layout_c<int> ));
     DT_CONCEPT(
-        pod_type<trivial_class> == (is_trivial_c<trivial_class> &&
-                                    is_standard_layout_c<trivial_class>));
+        pod_type<trivial_class> == ( is_trivial_c<trivial_class> &&
+                                     is_standard_layout_c<trivial_class> ));
     DT_CONCEPT(pod_type<polymorphic_class> ==
-              (is_trivial_c<polymorphic_class> && is_standard_layout_c<polymorphic_class>));
+               ( is_trivial_c<polymorphic_class> &&
+                 is_standard_layout_c<polymorphic_class> ));
 
     // -------------------------------------------------------------------
     // Lifetime / structure concepts
@@ -133,8 +137,8 @@ bool concepts_tests_properties()
     DT_NOT_CONCEPT(is_abstract_c<int>);
 
     //   structural invariant: abstract implies polymorphic
-    DT_CONCEPT(!is_abstract_c<abstract_class> ||
-               is_polymorphic_c<abstract_class>);
+    DT_CONCEPT( (!is_abstract_c<abstract_class>) ||
+                (is_polymorphic_c<abstract_class>) );
 
     // is_final_c
     DT_CONCEPT    (is_final_c<final_class>);

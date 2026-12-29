@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_taxonomy.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -24,7 +24,8 @@ tests_memory_discipline_enum_distinct
   - unknown, none, individual, pooled, arena are pairwise distinct
   - a discipline compares equal only to itself
 */
-bool tests_memory_discipline_enum_distinct()
+bool
+tests_memory_discipline_enum_distinct()
 {
     const DMemoryDiscipline::value _all[] =
     {
@@ -64,7 +65,8 @@ tests_memory_discipline_predicates
   - is_unknown_discipline is true only for unknown
   - the predicates are usable in a constant expression
 */
-bool tests_memory_discipline_predicates()
+bool
+tests_memory_discipline_predicates()
 {
     // is_no_allocation_discipline
     D_MD_CHECK(is_no_allocation_discipline(DMemoryDiscipline::none));
@@ -111,7 +113,8 @@ tests_memory_discipline_family_and_allocates
   - discipline_allocates is true for individual, pooled, and arena
   - it is false for none and unknown
 */
-bool tests_memory_discipline_family_and_allocates()
+bool
+tests_memory_discipline_family_and_allocates()
 {
     // individual family = individual OR pooled
     D_MD_CHECK(is_individual_family_discipline(DMemoryDiscipline::individual));
@@ -137,9 +140,11 @@ tests_memory_discipline_name
   - each discipline maps to its documented lowercase spelling
   - the spellings are distinct across the five values
 */
-bool tests_memory_discipline_name()
+bool
+tests_memory_discipline_name()
 {
-    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::none), "none"));
+    D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::none),
+                      "none"));
     D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::individual),
                       "individual"));
     D_MD_CHECK(str_eq(memory_discipline_name(DMemoryDiscipline::pooled),

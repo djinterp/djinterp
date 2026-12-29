@@ -57,7 +57,7 @@
 * path:      /tests/djinterp/cpp/meta/pack_element_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -118,7 +118,8 @@ namespace dt = ::djinterp::test;
 // says WHICH claim broke without a debugger.  Returns the outcome so a
 // caller may also branch on it.
 D_INLINE
-bool pack_element_check(
+bool
+pack_element_check(
     bool&       _all,
     bool        _ok,
     const char* _expression,
@@ -129,7 +130,9 @@ bool pack_element_check(
     // not mask the state of every claim after it
     if (!_ok)
     {
-        std::printf("      ! line %d: %s\n", _line, _expression);
+        std::printf("      ! line %d: %s\n",
+                    _line,
+                    _expression);
         _all = false;
     }
 
@@ -337,7 +340,7 @@ struct pe_indices_match_helper;
 
 // pe_indices_match_helper (sequence case)
 //   trait: the fold over every index.
-template<typename    _List,
+template<typename       _List,
          std::size_t... _Index>
 struct pe_indices_match_helper<_List, std::index_sequence<_Index...>>
     : std::bool_constant<
@@ -461,23 +464,41 @@ using DPeElementOr =
 //==============================================================================
 
 // section 1 - indexing (pack_element_tests_indexing.cpp)
-bool tests_pack_element_base_case();
-bool tests_pack_element_recursion();
-bool tests_pack_element_trait_shape();
+bool
+tests_pack_element_base_case();
+
+bool
+tests_pack_element_recursion();
+
+bool
+tests_pack_element_trait_shape();
 
 // section 2 - the alias (pack_element_tests_alias.cpp)
-bool tests_pack_element_alias_equivalence();
-bool tests_pack_element_alias_arity();
+bool
+tests_pack_element_alias_equivalence();
+
+bool
+tests_pack_element_alias_arity();
 
 // section 3 - element fidelity (pack_element_tests_types.cpp)
-bool tests_pack_element_type_preservation();
-bool tests_pack_element_hostile_pack();
-bool tests_pack_element_duplicates();
+bool
+tests_pack_element_type_preservation();
+
+bool
+tests_pack_element_hostile_pack();
+
+bool
+tests_pack_element_duplicates();
 
 // section 4 - bounds and the guard (pack_element_tests_bounds.cpp)
-bool tests_pack_element_arity_contract();
-bool tests_pack_element_guarded_access();
-bool tests_pack_element_depth();
+bool
+tests_pack_element_arity_contract();
+
+bool
+tests_pack_element_guarded_access();
+
+bool
+tests_pack_element_depth();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

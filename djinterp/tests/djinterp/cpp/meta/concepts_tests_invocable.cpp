@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_invocable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -31,7 +31,9 @@
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_invocable()
+
+bool
+concepts_tests_invocable()
 {
     bool verdict = true;
 
@@ -111,10 +113,10 @@ bool concepts_tests_invocable()
     //   The outer double-parens shield the inner template-argument
     // commas from the preprocessor.  Without them the macro would see
     // multiple comma-separated args rather than one boolean expression.
-    DT_CONCEPT((!(nothrow_invocable_r<int, returns_int_noexcept, int>)
-                ||  (invocable_r<int, returns_int_noexcept, int>)));
-    DT_CONCEPT((!(nothrow_invocable_r<int, returns_int_noexcept, int>)
-                ||  (nothrow_invocable<returns_int_noexcept, int>)));
+    DT_CONCEPT(( (!(nothrow_invocable_r<int, returns_int_noexcept, int>)) ||
+                 (invocable_r<int, returns_int_noexcept, int>) ));
+    DT_CONCEPT(( (!(nothrow_invocable_r<int, returns_int_noexcept, int>)) ||
+                 (nothrow_invocable<returns_int_noexcept, int>) ));
 
     return verdict;
 }

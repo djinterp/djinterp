@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,15 +28,20 @@ tests_is_value_list_positive
   - populated lists, a singleton, and the EMPTY list (a list all the same)
   - a heterogeneous list
 */
-bool tests_is_value_list_positive()
+bool
+tests_is_value_list_positive()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    ok = ok && (is_value_list<DValueList<1, 2, 3> >::value);
-    ok = ok && (is_value_list<DValueList<1> >::value);
-    ok = ok && (is_value_list<DValueList<> >::value);
-    ok = ok && (is_value_list<DValueList<10, 'x', true, color::red> >::value);
+    ok = ( (ok) &&
+           (is_value_list<DValueList<1, 2, 3> >::value) );
+    ok = ( (ok) &&
+           (is_value_list<DValueList<1> >::value) );
+    ok = ( (ok) &&
+           (is_value_list<DValueList<> >::value) );
+    ok = ( (ok) &&
+           (is_value_list<DValueList<10, 'x', true, color::red> >::value) );
 #endif
 
     return ok;
@@ -50,20 +55,26 @@ tests_is_value_list_negative
   - scalars, an unrelated struct, and a value CARRIER (val_t is not a list)
   - std::tuple, the type sequence
 */
-bool tests_is_value_list_negative()
+bool
+tests_is_value_list_negative()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    ok = ok && (!is_value_list<int>::value);
-    ok = ok && (!is_value_list<DNotAList>::value);
+    ok = ( (ok) &&
+           (!is_value_list<int>::value) );
+    ok = ( (ok) &&
+           (!is_value_list<DNotAList>::value) );
 
     // the type-domain sequence is not the value-domain one.
-    ok = ok && (!is_value_list<std::tuple<int, char> >::value);
-    ok = ok && (!is_value_list<std::tuple<> >::value);
+    ok = ( (ok) &&
+           (!is_value_list<std::tuple<int, char> >::value) );
+    ok = ( (ok) &&
+           (!is_value_list<std::tuple<> >::value) );
 
     // a single carrier is not a sequence of them.
-    ok = ok && (!is_value_list<val_t<1> >::value);
+    ok = ( (ok) &&
+           (!is_value_list<val_t<1> >::value) );
 #endif
 
     return ok;
@@ -78,19 +89,25 @@ tests_is_value_list_exact
   - a class DERIVED from a DValueList is refused (it is not a specialization)
   - the base it derives from is of course accepted
 */
-bool tests_is_value_list_exact()
+bool
+tests_is_value_list_exact()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // it has the interface, but it is not a DValueList.
-    ok = ok && (DFakeList::size() == 3u);
-    ok = ok && (!is_value_list<DFakeList>::value);
+    ok = ( (ok) &&
+           (DFakeList::size() == 3u) );
+    ok = ( (ok) &&
+           (!is_value_list<DFakeList>::value) );
 
     // derived-from is not is-a, for a specialization match.
-    ok = ok && (std::is_base_of<DValueList<1, 2>, DDerivedList>::value);
-    ok = ok && (!is_value_list<DDerivedList>::value);
-    ok = ok && (is_value_list<DValueList<1, 2> >::value);
+    ok = ( (ok) &&
+           (std::is_base_of<DValueList<1, 2>, DDerivedList>::value) );
+    ok = ( (ok) &&
+           (!is_value_list<DDerivedList>::value) );
+    ok = ( (ok) &&
+           (is_value_list<DValueList<1, 2> >::value) );
 #endif
 
     return ok;
@@ -104,18 +121,25 @@ tests_is_value_list_cvref
   - const / reference / rvalue / volatile spellings all resolve to the list
   - a negative stays negative through the same decay
 */
-bool tests_is_value_list_cvref()
+bool
+tests_is_value_list_cvref()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    ok = ok && (is_value_list<const DValueList<1> >::value);
-    ok = ok && (is_value_list<DValueList<1>& >::value);
-    ok = ok && (is_value_list<const DValueList<1>& >::value);
-    ok = ok && (is_value_list<DValueList<1>&& >::value);
-    ok = ok && (is_value_list<volatile DValueList<1> >::value);
+    ok = ( (ok) &&
+           (is_value_list<const DValueList<1> >::value) );
+    ok = ( (ok) &&
+           (is_value_list<DValueList<1>& >::value) );
+    ok = ( (ok) &&
+           (is_value_list<const DValueList<1>& >::value) );
+    ok = ( (ok) &&
+           (is_value_list<DValueList<1>&& >::value) );
+    ok = ( (ok) &&
+           (is_value_list<volatile DValueList<1> >::value) );
 
-    ok = ok && (!is_value_list<const int&>::value);
+    ok = ( (ok) &&
+           (!is_value_list<const int&>::value) );
 #endif
 
     return ok;
@@ -129,20 +153,27 @@ tests_is_value_list_v_agrees
   - the two agree, positively and negatively and through cv-ref
   - the shorthand is a constant expression of type bool
 */
-bool tests_is_value_list_v_agrees()
+bool
+tests_is_value_list_v_agrees()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    ok = ok && (is_value_list_v<DValueList<1, 2> > ==
-                is_value_list<DValueList<1, 2> >::value);
-    ok = ok && (is_value_list_v<int> == is_value_list<int>::value);
+    ok = ( (ok) &&
+           (is_value_list_v<DValueList<1, 2> > ==
+            is_value_list<DValueList<1, 2> >::value) );
+    ok = ( (ok) &&
+           (is_value_list_v<int> == is_value_list<int>::value) );
 
-    static_assert(is_value_list_v<DValueList<> >, "empty list");
-    static_assert(!is_value_list_v<DFakeList>, "look-alike");
-    static_assert(is_value_list_v<const DValueList<1>&>, "clean_t applied");
+    static_assert(is_value_list_v<DValueList<> >,
+                  "empty list");
+    static_assert(!is_value_list_v<DFakeList>,
+                  "look-alike");
+    static_assert(is_value_list_v<const DValueList<1>&>,
+                  "clean_t applied");
     static_assert(std::is_same<decltype(is_value_list_v<DValueList<1> >),
-                               const bool>::value, "typed bool");
+                               const bool>::value,
+                  "typed bool");
 #endif
 
     return ok;
@@ -157,34 +188,47 @@ tests_concept_value_list
   - a ValueList-constrained function accepts a list and computes over it
   - a constrained overload wins for a list and is excluded for anything else
 */
-bool tests_concept_value_list()
+bool
+tests_concept_value_list()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 #  if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     static_assert(ValueList<DValueList<1, 2> > ==
-                  is_value_list<DValueList<1, 2> >::value, "mirrors");
+                  is_value_list<DValueList<1, 2> >::value,
+                  "mirrors");
     static_assert(ValueList<int> == is_value_list<int>::value,
                   "mirrors, negative");
 
-    static_assert(ValueList<DValueList<> >, "the empty list");
-    static_assert(!ValueList<DFakeList>, "a look-alike is not one");
-    static_assert(!ValueList<DDerivedList>, "derived is not a specialization");
-    static_assert(!ValueList<std::tuple<int> >, "the type sequence is not one");
+    static_assert(ValueList<DValueList<> >,
+                  "the empty list");
+    static_assert(!ValueList<DFakeList>,
+                  "a look-alike is not one");
+    static_assert(!ValueList<DDerivedList>,
+                  "derived is not a specialization");
+    static_assert(!ValueList<std::tuple<int> >,
+                  "the type sequence is not one");
 
     // a constrained function, applied.
     static_assert(list_size_of(DValueList<1, 2, 3>{}) == 3u,
                   "constrained call");
-    ok = ok && (list_size_of(DValueList<1, 2, 3>{}) == 3u);
-    ok = ok && (list_size_of(DValueList<>{}) == 0u);
+    ok = ( (ok) &&
+           (list_size_of(DValueList<1, 2, 3>{}) == 3u) );
+    ok = ( (ok) &&
+           (list_size_of(DValueList<>{}) == 0u) );
 
     // and it gates overload resolution.
-    ok = ok && (which_list(DValueList<1>{}) == 1);
-    ok = ok && (which_list(DValueList<>{}) == 1);
-    ok = ok && (which_list(DFakeList{}) == 0);
-    ok = ok && (which_list(DDerivedList{}) == 0);
-    ok = ok && (which_list(42) == 0);
+    ok = ( (ok) &&
+           (which_list(DValueList<1>{}) == 1) );
+    ok = ( (ok) &&
+           (which_list(DValueList<>{}) == 1) );
+    ok = ( (ok) &&
+           (which_list(DFakeList{}) == 0) );
+    ok = ( (ok) &&
+           (which_list(DDerivedList{}) == 0) );
+    ok = ( (ok) &&
+           (which_list(42) == 0) );
 #  endif
 #endif
 
@@ -199,14 +243,16 @@ tests_concept_value_list_gating
   - the gate agrees with the language level
   - the trait answers identically whether or not the gate is open
 */
-bool tests_concept_value_list_gating()
+bool
+tests_concept_value_list_gating()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 #  if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    ok = ok && (ValueList<DValueList<1> > ==
-                is_value_list<DValueList<1> >::value);
+    ok = ( (ok) &&
+           (ValueList<DValueList<1> > ==
+            is_value_list<DValueList<1> >::value) );
 #    if !D_ENV_LANG_IS_CPP20_OR_HIGHER
         // the face is present on a standard that lacks concepts
         ok = false;
@@ -219,8 +265,10 @@ bool tests_concept_value_list_gating()
 #  endif
 
     // the trait is the floor from C++17 up, gate or no gate.
-    ok = ok && (is_value_list<DValueList<1> >::value);
-    ok = ok && (!is_value_list<int>::value);
+    ok = ( (ok) &&
+           (is_value_list<DValueList<1> >::value) );
+    ok = ( (ok) &&
+           (!is_value_list<int>::value) );
 #endif
 
     return ok;

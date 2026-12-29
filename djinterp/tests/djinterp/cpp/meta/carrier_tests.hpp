@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_META_CARRIER_TESTS_
@@ -116,36 +116,76 @@ enum class color
 // -----------------------------------------------------------------
 
 // type carrier: type_t / carrier_type_t / type_c (carrier_tests_type.cpp)
-bool tests_carrier_type_t_carries_type();
-bool tests_carrier_type_t_recover();
-bool tests_carrier_type_t_recover_cvref();
-bool tests_carrier_type_t_nested();
-bool tests_carrier_type_c_object();
+bool
+tests_carrier_type_t_carries_type();
+
+bool
+tests_carrier_type_t_recover();
+
+bool
+tests_carrier_type_t_recover_cvref();
+
+bool
+tests_carrier_type_t_nested();
+
+bool
+tests_carrier_type_c_object();
 
 // detection: is_type_carrier / is_value_carrier / is_carrier / _v
 // (carrier_tests_detection.cpp)
-bool tests_carrier_is_type_carrier();
-bool tests_carrier_is_type_carrier_rejects();
-bool tests_carrier_is_value_carrier();
-bool tests_carrier_is_value_carrier_rejects();
-bool tests_carrier_is_carrier_accepts_type();
-bool tests_carrier_is_carrier_accepts_value();
-bool tests_carrier_is_carrier_rejects();
-bool tests_carrier_v_companions();
+bool
+tests_carrier_is_type_carrier();
+
+bool
+tests_carrier_is_type_carrier_rejects();
+
+bool
+tests_carrier_is_value_carrier();
+
+bool
+tests_carrier_is_value_carrier_rejects();
+
+bool
+tests_carrier_is_carrier_accepts_type();
+
+bool
+tests_carrier_is_carrier_accepts_value();
+
+bool
+tests_carrier_is_carrier_rejects();
+
+bool
+tests_carrier_v_companions();
 
 // value carrier: val_t / val / carrier_value_v (carrier_tests_value.cpp)
-bool tests_carrier_val_t_carries_value();
-bool tests_carrier_val_object();
-bool tests_carrier_value_recover();
-bool tests_carrier_value_recover_cvref();
-bool tests_carrier_value_runtime();
+bool
+tests_carrier_val_t_carries_value();
+
+bool
+tests_carrier_val_object();
+
+bool
+tests_carrier_value_recover();
+
+bool
+tests_carrier_value_recover_cvref();
+
+bool
+tests_carrier_value_runtime();
 
 // concept faces: TypeCarrier / ValueCarrier / Carrier
 // (carrier_tests_concepts.cpp)
-bool tests_carrier_concept_type_carrier();
-bool tests_carrier_concept_value_carrier();
-bool tests_carrier_concept_carrier();
-bool tests_carrier_concept_constrains();
+bool
+tests_carrier_concept_type_carrier();
+
+bool
+tests_carrier_concept_value_carrier();
+
+bool
+tests_carrier_concept_carrier();
+
+bool
+tests_carrier_concept_constrains();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

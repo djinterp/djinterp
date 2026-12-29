@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_hits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -26,7 +26,8 @@ tests_hits_single_element
   - the reported ::type is the sole entry
   - bsearch_by_t agrees with ::type
 */
-bool tests_hits_single_element()
+bool
+tests_hits_single_element()
 {
     using result = search<5, DIkey<5> >;
 
@@ -52,7 +53,8 @@ tests_hits_first_last_and_middle
   - the last key is found at index 4
   - each reports the matching entry as ::type
 */
-bool tests_hits_first_last_and_middle()
+bool
+tests_hits_first_last_and_middle()
 {
     // keys 1,3,5,7,9 at indices 0..4
     using e1 = DIkey<1>; using e3 = DIkey<3>; using e5 = DIkey<5>;
@@ -82,7 +84,8 @@ tests_hits_every_position_odd_count
   - all four non-trivial indices are covered, not just the midpoint
   - found is true for every one
 */
-bool tests_hits_every_position_odd_count()
+bool
+tests_hits_every_position_odd_count()
 {
     using e1 = DIkey<1>; using e3 = DIkey<3>; using e5 = DIkey<5>;
     using e7 = DIkey<7>; using e9 = DIkey<9>;
@@ -111,7 +114,8 @@ tests_hits_every_position_even_count
   - the reported entry matches at two representative positions
   - found is true throughout
 */
-bool tests_hits_every_position_even_count()
+bool
+tests_hits_every_position_even_count()
 {
     using e2  = DIkey<2>;  using e4  = DIkey<4>;  using e6  = DIkey<6>;
     using e8  = DIkey<8>;  using e10 = DIkey<10>; using e12 = DIkey<12>;
@@ -143,7 +147,8 @@ tests_hits_result_members_are_consistent
   - pack_element_t at the reported index is the reported ::type
   - the same holds at a different hit position
 */
-bool tests_hits_result_members_are_consistent()
+bool
+tests_hits_result_members_are_consistent()
 {
     using e1 = DIkey<1>; using e3 = DIkey<3>; using e5 = DIkey<5>;
     using e7 = DIkey<7>; using e9 = DIkey<9>;
@@ -184,7 +189,8 @@ tests_hits_type_alias_matches_entry
   - the agreement holds at another position
   - the alias resolves to a concrete entry, not to itself
 */
-bool tests_hits_type_alias_matches_entry()
+bool
+tests_hits_type_alias_matches_entry()
 {
     using e1 = DIkey<1>; using e3 = DIkey<3>; using e5 = DIkey<5>;
 
@@ -215,7 +221,8 @@ tests_hits_two_element_pack
   - a needle below both misses
   - a needle between them and one above both miss
 */
-bool tests_hits_two_element_pack()
+bool
+tests_hits_two_element_pack()
 {
     using e3 = DIkey<3>; using e7 = DIkey<7>;
 
@@ -243,7 +250,8 @@ tests_hits_index_is_a_constant_expression
   - ::found likewise drives a bool-parameterised template
   - both hold for a concrete hit
 */
-bool tests_hits_index_is_a_constant_expression()
+bool
+tests_hits_index_is_a_constant_expression()
 {
     using e1 = DIkey<1>; using e5 = DIkey<5>; using e9 = DIkey<9>;
     using at5 = search<5, e1, e5, e9>;
@@ -257,8 +265,10 @@ bool tests_hits_index_is_a_constant_expression()
     D_BS_CHECK(fnd::value == at5::found);
     D_BS_CHECK(fnd::value);
 
-    static_assert(at5::index == 1u, "hit index must be a constant expression");
-    static_assert(at5::found, "hit found must be a constant expression");
+    static_assert(at5::index == 1u,
+                  "hit index must be a constant expression");
+    static_assert(at5::found,
+                  "hit found must be a constant expression");
 
     return true;
 }

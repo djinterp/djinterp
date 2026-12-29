@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_opt_in.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>       // std::string
@@ -27,7 +27,8 @@ tests_opt_in_detects_category_member
   - the result is a bool trait value
   - it derives from std::true_type in the positive case
 */
-bool tests_opt_in_detects_category_member()
+bool
+tests_opt_in_detects_category_member()
 {
     D_LT_CHECK(has_lifetime_category<opt_ct>::value);
     D_LT_CHECK(has_lifetime_category<opt_rt>::value);
@@ -49,7 +50,8 @@ tests_opt_in_absent_is_false
   - it is false for a non-literal type without the member
   - it derives from std::false_type in the negative case
 */
-bool tests_opt_in_absent_is_false()
+bool
+tests_opt_in_absent_is_false()
 {
     D_LT_CHECK(!has_lifetime_category<int>::value);
     D_LT_CHECK(!has_lifetime_category<DLiteralNoopt>::value);
@@ -71,7 +73,8 @@ tests_opt_in_strips_cv_ref
   - a non-opt-in type stays undetected under cv-ref spellings
   - const and rvalue-reference spellings agree with the unqualified form
 */
-bool tests_opt_in_strips_cv_ref()
+bool
+tests_opt_in_strips_cv_ref()
 {
     D_LT_CHECK(has_lifetime_category<const opt_ct&>::value);
     D_LT_CHECK(has_lifetime_category<opt_ct&&>::value);
@@ -95,7 +98,8 @@ tests_opt_in_member_reads_declared_value
   - opt_both reads both
   - opt_none reads none
 */
-bool tests_opt_in_member_reads_declared_value()
+bool
+tests_opt_in_member_reads_declared_value()
 {
     D_LT_CHECK(internal::lifetime_category_member<opt_ct>::value ==
                DLifetime::compile_time);

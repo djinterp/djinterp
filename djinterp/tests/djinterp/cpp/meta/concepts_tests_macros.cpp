@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_macros.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -32,41 +32,60 @@
 namespace {
 
     // D_CONCEPT_HAS_METHOD : detects T.foo() with no args
-    D_CONCEPT_HAS_METHOD(has_foo, foo)
+    D_CONCEPT_HAS_METHOD(has_foo,
+                         foo)
 
     // D_CONCEPT_HAS_METHOD_ARGS : detects T.bar(int)
-    D_CONCEPT_HAS_METHOD_ARGS(has_bar_int, bar, int)
+    D_CONCEPT_HAS_METHOD_ARGS(has_bar_int,
+                              bar,
+                              int)
 
     // D_CONCEPT_HAS_METHOD_TYPED : detects T.baz() -> int
-    D_CONCEPT_HAS_METHOD_TYPED(has_baz_returns_int, baz, int)
+    D_CONCEPT_HAS_METHOD_TYPED(has_baz_returns_int,
+                               baz,
+                               int)
 
     //   negative cross-check: the same method exists, but the requested
     // return type is wrong; the concept must NOT be satisfied.
-    D_CONCEPT_HAS_METHOD_TYPED(has_baz_returns_double, baz, double)
+    D_CONCEPT_HAS_METHOD_TYPED(has_baz_returns_double,
+                               baz,
+                               double)
 
     // D_CONCEPT_HAS_METHOD_ARGS_TYPED : detects T.qux(int) -> int
-    D_CONCEPT_HAS_METHOD_ARGS_TYPED(has_qux_int_returns_int, qux, int, int)
+    D_CONCEPT_HAS_METHOD_ARGS_TYPED(has_qux_int_returns_int,
+                                    qux,
+                                    int,
+                                    int)
 
     //   negative cross-check: right arg type, wrong return type
-    D_CONCEPT_HAS_METHOD_ARGS_TYPED(has_qux_int_returns_void, qux, void, int)
+    D_CONCEPT_HAS_METHOD_ARGS_TYPED(has_qux_int_returns_void,
+                                    qux,
+                                    void,
+                                    int)
 
     // D_CONCEPT_HAS_TYPE : detects nested type T::nested
-    D_CONCEPT_HAS_TYPE(has_nested_type, nested)
+    D_CONCEPT_HAS_TYPE(has_nested_type,
+                       nested)
 
     //   negative cross-check: the type alias name is wrong
-    D_CONCEPT_HAS_TYPE(has_missing_type, missing_type_name)
+    D_CONCEPT_HAS_TYPE(has_missing_type,
+                       missing_type_name)
 
     // D_CONCEPT_HAS_STATIC_MEMBER : detects T::kStatic
-    D_CONCEPT_HAS_STATIC_MEMBER(has_kStatic, kStatic)
+    D_CONCEPT_HAS_STATIC_MEMBER(has_kStatic,
+                                kStatic)
 
     //   negative cross-check: the static member name is wrong
-    D_CONCEPT_HAS_STATIC_MEMBER(has_missing_static, missing_static_name)
+    D_CONCEPT_HAS_STATIC_MEMBER(has_missing_static,
+                                missing_static_name)
 
 }  // unnamed namespace
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_macros()
+
+bool
+concepts_tests_macros()
 {
     bool verdict = true;
 

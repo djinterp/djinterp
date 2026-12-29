@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests_type.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -25,7 +25,8 @@ tests_carrier_type_t_carries_type
   - cv-qualifiers and references on the carried type are preserved (type_t
     does not clean its own argument)
 */
-bool tests_carrier_type_t_carries_type()
+bool
+tests_carrier_type_t_carries_type()
 {
     static_assert(std::is_same<type_t<int>::type, int>::value,
                   "type_t<int> must carry int");
@@ -47,7 +48,8 @@ tests_carrier_type_t_recover
   Tests the following:
   - carrier_type_t<type_t<T>> yields T for a builtin, a user type, and void
 */
-bool tests_carrier_type_t_recover()
+bool
+tests_carrier_type_t_recover()
 {
     static_assert(std::is_same<carrier_type_t<type_t<int>>, int>::value,
                   "recover int from type_t<int>");
@@ -67,7 +69,8 @@ tests_carrier_type_t_recover_cvref
   - a const, reference, const-reference, volatile, or rvalue-reference carrier
     all recover the same carried type
 */
-bool tests_carrier_type_t_recover_cvref()
+bool
+tests_carrier_type_t_recover_cvref()
 {
     static_assert(std::is_same<carrier_type_t<const type_t<int>>, int>::value,
                   "const carrier");
@@ -91,7 +94,8 @@ tests_carrier_type_t_nested
   - type_t<type_t<int>> is itself a type carrier
   - carrier_type_t recovers exactly one layer, yielding the inner type_t<int>
 */
-bool tests_carrier_type_t_nested()
+bool
+tests_carrier_type_t_nested()
 {
     static_assert(is_type_carrier<type_t<type_t<int>>>::value,
                   "a type_t carrying a type_t is still a type carrier");
@@ -110,7 +114,8 @@ tests_carrier_type_c_object
   - its carried type is recoverable through decltype, with the const cleaned
   - it is recognized by is_type_carrier_v
 */
-bool tests_carrier_type_c_object()
+bool
+tests_carrier_type_c_object()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 

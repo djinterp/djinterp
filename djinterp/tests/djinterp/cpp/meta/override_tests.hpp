@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/cpp/meta/override_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -107,7 +107,8 @@ namespace dt = ::djinterp::test;
 // says WHICH claim broke without a debugger.  Returns the outcome so a
 // caller may also branch on it.
 D_INLINE
-bool override_check(
+bool
+override_check(
     bool&       _all,
     bool        _ok,
     const char* _expression,
@@ -118,7 +119,9 @@ bool override_check(
     // not mask the state of every claim after it
     if (!_ok)
     {
-        std::printf("      ! line %d: %s\n", _line, _expression);
+        std::printf("      ! line %d: %s\n",
+                    _line,
+                    _expression);
         _all = false;
     }
 
@@ -202,7 +205,8 @@ struct ov_base_only_hook
 //   struct: exposes on_both but not on_base_only - the other half.
 struct ov_both_only_hook
 {
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = _D;
 };
 
@@ -215,7 +219,8 @@ struct ov_lenient_pair
     template<typename _B>
     using on_base_only = _B;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = _D;
 };
 
@@ -229,7 +234,8 @@ struct ov_ill_formed_both
     template<typename _B>
     using on_base_only = _B;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = typename _D::type;
 };
 
@@ -241,7 +247,8 @@ struct ov_ill_formed_base_only
     template<typename _B>
     using on_base_only = typename _B::type;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = _D;
 };
 
@@ -259,7 +266,8 @@ struct ov_hostile_delta
     template<typename _D>
     using on_delta_only = typename _D::no_such_member;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = _D;
 };
 
@@ -273,7 +281,8 @@ struct ov_int_only
     template<typename _B>
     using on_base_only = std::enable_if_t<std::is_integral_v<_B>, _B>;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = std::enable_if_t<std::is_integral_v<_D>, _D>;
 };
 
@@ -544,7 +553,8 @@ struct ov_is_policy : std::bool_constant<OverridePolicy<_Policy>>
 // `template<OverridePolicy _Policy> struct engine`.
 template<typename _Policy>
 D_CONSTEXPR
-int ov_constrained_call()
+int
+ov_constrained_call()
 {
     return 0;
 }
@@ -553,7 +563,8 @@ int ov_constrained_call()
 //   function: the more-constrained overload.
 template<OverridePolicy _Policy>
 D_CONSTEXPR
-int ov_constrained_call()
+int
+ov_constrained_call()
 {
     return 1;
 }
@@ -811,42 +822,88 @@ using ov_apply_t = typename ov_apply<_Policy, _Base, _Delta>::type;
 //==============================================================================
 
 // section 1 - the dropped sentinel (override_tests_dropped.cpp)
-bool tests_override_dropped_shape();
-bool tests_override_is_dropped_trait();
-bool tests_override_is_dropped_cvref();
-bool tests_override_is_dropped_hostile();
+bool
+tests_override_dropped_shape();
+
+bool
+tests_override_is_dropped_trait();
+
+bool
+tests_override_is_dropped_cvref();
+
+bool
+tests_override_is_dropped_hostile();
 
 // section 2 - the OverridePolicy concept (override_tests_concept.cpp)
-bool tests_override_concept_primitives();
-bool tests_override_concept_negatives();
-bool tests_override_concept_laziness();
-bool tests_override_concept_as_constraint();
+bool
+tests_override_concept_primitives();
+
+bool
+tests_override_concept_negatives();
+
+bool
+tests_override_concept_laziness();
+
+bool
+tests_override_concept_as_constraint();
 
 // section 3 - the atomic primitives (override_tests_primitives.cpp)
-bool tests_override_keep_base();
-bool tests_override_keep_delta();
-bool tests_override_drop_extras();
-bool tests_override_strict_subset();
-bool tests_override_drop_unmatched_base();
-bool tests_override_primitive_shapes();
+bool
+tests_override_keep_base();
+
+bool
+tests_override_keep_delta();
+
+bool
+tests_override_drop_extras();
+
+bool
+tests_override_strict_subset();
+
+bool
+tests_override_drop_unmatched_base();
+
+bool
+tests_override_primitive_shapes();
 
 // section 4 - the combinators (override_tests_combinators.cpp)
-bool tests_override_with_on_both();
-bool tests_override_with_on_base_only();
-bool tests_override_with_on_delta_only();
-bool tests_override_combinator_stacking();
-bool tests_override_combinator_equivalences();
+bool
+tests_override_with_on_both();
+
+bool
+tests_override_with_on_base_only();
+
+bool
+tests_override_with_on_delta_only();
+
+bool
+tests_override_combinator_stacking();
+
+bool
+tests_override_combinator_equivalences();
 
 // section 5 - the misc helpers (override_tests_helpers.cpp)
-bool tests_override_identity_t();
-bool tests_override_always_drop();
-bool tests_override_always_keep_left();
-bool tests_override_always_keep_right();
+bool
+tests_override_identity_t();
+
+bool
+tests_override_always_drop();
+
+bool
+tests_override_always_keep_left();
+
+bool
+tests_override_always_keep_right();
 
 // integration - policies driven by a real walk (override_tests_engine.cpp)
-bool tests_override_engine_primitives();
-bool tests_override_engine_edge_cases();
-bool tests_override_engine_custom_policies();
+bool
+tests_override_engine_primitives();
+
+bool
+tests_override_engine_edge_cases();
+
+bool
+tests_override_engine_custom_policies();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

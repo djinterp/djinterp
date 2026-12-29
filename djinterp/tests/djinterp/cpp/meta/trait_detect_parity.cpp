@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/trait_detect_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/cpp/meta/trait_detect.hpp"  // the engines
 // std
@@ -51,6 +51,7 @@ NS_INTERNAL
     struct parity_static
     {
         static int count;
+
         static
         int make();
     };
@@ -78,7 +79,8 @@ NS_INTERNAL
     struct parity_ops
     {};
 
-    parity_ops operator+(
+    parity_ops
+    operator+(
         const parity_ops& _left,
         const parity_ops& _right
     );
@@ -93,27 +95,36 @@ NS_INTERNAL
     D_INTERNAL_TYPE_TRAIT_98_HAS_TYPE(p98_has_ref_type, ref_type)
     D_INTERNAL_TYPE_TRAIT_98_HAS_STATIC_MEMBER(p98_has_count, count)
     D_INTERNAL_TYPE_TRAIT_98_HAS_STATIC_MEMBER(p98_has_make, make)
-    D_INTERNAL_TYPE_TRAIT_98_HAS_METHOD(p98_has_push, push)
-    D_INTERNAL_TYPE_TRAIT_98_HAS_BINARY_OP(p98_has_plus, +)
-    D_INTERNAL_TYPE_TRAIT_98_HAS_UNARY_OP(p98_has_minus, -)
+    D_INTERNAL_TYPE_TRAIT_98_HAS_METHOD(p98_has_push,
+                                        push)
+    D_INTERNAL_TYPE_TRAIT_98_HAS_BINARY_OP(p98_has_plus,
+                                           +)
+    D_INTERNAL_TYPE_TRAIT_98_HAS_UNARY_OP(p98_has_minus,
+                                          -)
 
     // the public names, whichever engine the level selects
     D_TYPE_TRAIT_HAS_TYPE(pub_has_value_type, value_type)
     D_TYPE_TRAIT_HAS_TYPE(pub_has_ref_type, ref_type)
     D_TYPE_TRAIT_HAS_STATIC_MEMBER(pub_has_count, count)
     D_TYPE_TRAIT_HAS_STATIC_MEMBER(pub_has_make, make)
-    D_TYPE_TRAIT_HAS_METHOD(pub_has_push, push)
-    D_TYPE_TRAIT_HAS_BINARY_OP(pub_has_plus, +)
-    D_TYPE_TRAIT_HAS_UNARY_OP(pub_has_minus, -)
+    D_TYPE_TRAIT_HAS_METHOD(pub_has_push,
+                            push)
+    D_TYPE_TRAIT_HAS_BINARY_OP(pub_has_plus,
+                               +)
+    D_TYPE_TRAIT_HAS_UNARY_OP(pub_has_minus,
+                              -)
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     D_INTERNAL_TYPE_TRAIT_11_HAS_TYPE(p11_has_value_type, value_type)
     D_INTERNAL_TYPE_TRAIT_11_HAS_TYPE(p11_has_ref_type, ref_type)
     D_INTERNAL_TYPE_TRAIT_11_HAS_STATIC_MEMBER(p11_has_count, count)
     D_INTERNAL_TYPE_TRAIT_11_HAS_STATIC_MEMBER(p11_has_make, make)
-    D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD(p11_has_push, push)
-    D_INTERNAL_TYPE_TRAIT_11_HAS_BINARY_OP(p11_has_plus, +)
-    D_INTERNAL_TYPE_TRAIT_11_HAS_UNARY_OP(p11_has_minus, -)
+    D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD(p11_has_push,
+                                        push)
+    D_INTERNAL_TYPE_TRAIT_11_HAS_BINARY_OP(p11_has_plus,
+                                           +)
+    D_INTERNAL_TYPE_TRAIT_11_HAS_UNARY_OP(p11_has_minus,
+                                          -)
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -138,33 +149,35 @@ NS_INTERNAL
     // the expression shapes from the void_t engine, at every level from
     // C++11; one expression, two, a nested type, and TRUE_AS's base
     D_INTERNAL_TYPE_TRAIT_11_TRUE(p11_true_size,
-        decltype(std::declval<const Type&>().size()))
-    D_INTERNAL_TYPE_TRAIT_11_TRUE(p11_true_value_push,
+                                  decltype(std::declval<const Type&>().size()))
+    D_INTERNAL_TYPE_TRAIT_11_TRUE(
+        p11_true_value_push,
         typename Type::value_type,
         decltype(std::declval<Type&>().push(
-            std::declval<typename Type::value_type>())))
+                     std::declval<typename Type::value_type>())))
     D_INTERNAL_TYPE_TRAIT_11_TRUE(p11_true_value_type,
-        typename Type::value_type)
-    D_INTERNAL_TYPE_TRAIT_11_TRUE_AS(p11_true_as_integral,
+                                  typename Type::value_type)
+    D_INTERNAL_TYPE_TRAIT_11_TRUE_AS(
+        p11_true_as_integral,
         typename Type::value_type,
         std::is_integral<typename Type::value_type>)
 
     // the public names, whichever engine the level selects; DETECTED is
     // TRUE's old spelling, and TRUE_FROM inherits a unary trait on success
     D_TYPE_TRAIT_TRUE(pub_true_size,
-        decltype(std::declval<const Type&>().size()))
+                      decltype(std::declval<const Type&>().size()))
     D_TYPE_TRAIT_TRUE(pub_true_value_push,
-        typename Type::value_type,
-        decltype(std::declval<Type&>().push(
-            std::declval<typename Type::value_type>())))
+                      typename Type::value_type,
+                      decltype(std::declval<Type&>().push(
+                                   std::declval<typename Type::value_type>())))
     D_TYPE_TRAIT_DETECTED(pub_true_value_type,
-        typename Type::value_type)
+                          typename Type::value_type)
     D_TYPE_TRAIT_TRUE_AS(pub_true_as_integral,
-        typename Type::value_type,
-        std::is_integral<typename Type::value_type>)
+                         typename Type::value_type,
+                         std::is_integral<typename Type::value_type>)
     D_TYPE_TRAIT_TRUE_FROM(pub_true_from_class,
-        typename Type::value_type,
-        std::is_class)
+                           typename Type::value_type,
+                           std::is_class)
 
     // the opt-in shapes' probe types: one per shape a member named `flag`
     // can take, and a nested `capability::can` for the qualified name
@@ -238,11 +251,13 @@ NS_INTERNAL
         };
     };
 
-    D_INTERNAL_TYPE_TRAIT_11_HAS_BOOL_CONSTANT(p11_has_flag_constant, flag)
+    D_INTERNAL_TYPE_TRAIT_11_HAS_BOOL_CONSTANT(p11_has_flag_constant,
+                                               flag)
     D_INTERNAL_TYPE_TRAIT_11_OPT_IN(p11_opt_in_flag, flag)
     D_INTERNAL_TYPE_TRAIT_11_OPT_IN(p11_opt_in_can, capability::can)
 
-    D_TYPE_TRAIT_HAS_BOOL_CONSTANT(pub_has_flag_constant, flag)
+    D_TYPE_TRAIT_HAS_BOOL_CONSTANT(pub_has_flag_constant,
+                                   flag)
     D_TYPE_TRAIT_OPT_IN(pub_opt_in_flag, flag)
     D_TYPE_TRAIT_OPT_IN(pub_opt_in_can, capability::can)
 
@@ -284,14 +299,16 @@ NS_INTERNAL
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS) )
     // the expression shapes from the requires engine
     D_INTERNAL_TYPE_TRAIT_20_TRUE(p20_true_size,
-        decltype(std::declval<const Type&>().size()))
-    D_INTERNAL_TYPE_TRAIT_20_TRUE(p20_true_value_push,
+                                  decltype(std::declval<const Type&>().size()))
+    D_INTERNAL_TYPE_TRAIT_20_TRUE(
+        p20_true_value_push,
         typename Type::value_type,
         decltype(std::declval<Type&>().push(
-            std::declval<typename Type::value_type>())))
+                     std::declval<typename Type::value_type>())))
     D_INTERNAL_TYPE_TRAIT_20_TRUE(p20_true_value_type,
-        typename Type::value_type)
-    D_INTERNAL_TYPE_TRAIT_20_TRUE_AS(p20_true_as_integral,
+                                  typename Type::value_type)
+    D_INTERNAL_TYPE_TRAIT_20_TRUE_AS(
+        p20_true_as_integral,
         typename Type::value_type,
         std::is_integral<typename Type::value_type>)
 
@@ -299,12 +316,16 @@ NS_INTERNAL
     D_INTERNAL_TYPE_TRAIT_20_HAS_TYPE(p20_has_ref_type, ref_type)
     D_INTERNAL_TYPE_TRAIT_20_HAS_STATIC_MEMBER(p20_has_count, count)
     D_INTERNAL_TYPE_TRAIT_20_HAS_STATIC_MEMBER(p20_has_make, make)
-    D_INTERNAL_TYPE_TRAIT_20_HAS_METHOD(p20_has_push, push)
-    D_INTERNAL_TYPE_TRAIT_20_HAS_BINARY_OP(p20_has_plus, +)
-    D_INTERNAL_TYPE_TRAIT_20_HAS_UNARY_OP(p20_has_minus, -)
+    D_INTERNAL_TYPE_TRAIT_20_HAS_METHOD(p20_has_push,
+                                        push)
+    D_INTERNAL_TYPE_TRAIT_20_HAS_BINARY_OP(p20_has_plus,
+                                           +)
+    D_INTERNAL_TYPE_TRAIT_20_HAS_UNARY_OP(p20_has_minus,
+                                          -)
 
     // the opt-in shapes from the requires engine
-    D_INTERNAL_TYPE_TRAIT_20_HAS_BOOL_CONSTANT(p20_has_flag_constant, flag)
+    D_INTERNAL_TYPE_TRAIT_20_HAS_BOOL_CONSTANT(p20_has_flag_constant,
+                                               flag)
     D_INTERNAL_TYPE_TRAIT_20_OPT_IN(p20_opt_in_flag, flag)
     D_INTERNAL_TYPE_TRAIT_20_OPT_IN(p20_opt_in_can, capability::can)
 #endif
@@ -359,7 +380,9 @@ NS_END  // djinterp
     D_INTERNAL_PARITY_CHECK_20(TRAIT, TYPE, EXPECTED)
 
 // nested types, with cv and references removed first
-D_INTERNAL_PARITY_CHECK(has_value_type, djinterp::internal::parity_type, 1)
+D_INTERNAL_PARITY_CHECK(has_value_type,
+                        djinterp::internal::parity_type,
+                        1)
 D_INTERNAL_PARITY_CHECK(has_value_type,
                         const djinterp::internal::parity_type,
                         1)
@@ -402,7 +425,9 @@ D_INTERNAL_PARITY_CHECK(has_minus, djinterp::internal::parity_ops, 0)
 
 // one expression: a const member call, public, private, absent, and on a
 // non-class type
-D_INTERNAL_PARITY_CHECK_EXPR(true_size, djinterp::internal::parity_sized, 1)
+D_INTERNAL_PARITY_CHECK_EXPR(true_size,
+                             djinterp::internal::parity_sized,
+                             1)
 D_INTERNAL_PARITY_CHECK_EXPR(true_size,
                              const djinterp::internal::parity_sized,
                              1)
@@ -431,7 +456,9 @@ D_INTERNAL_PARITY_CHECK_EXPR(true_value_type,
 D_INTERNAL_PARITY_CHECK_EXPR(true_value_type,
                              djinterp::internal::parity_none,
                              0)
-D_INTERNAL_PARITY_CHECK_EXPR(true_value_type, int, 0)
+D_INTERNAL_PARITY_CHECK_EXPR(true_value_type,
+                             int,
+                             0)
 
 // TRUE_AS: the base on success (true for an integral value_type, false for
 // a class one), std::false_type where the detection fails, and the base is
@@ -445,14 +472,23 @@ D_INTERNAL_PARITY_CHECK_EXPR(true_as_integral,
 D_INTERNAL_PARITY_CHECK_EXPR(true_as_integral,
                              djinterp::internal::parity_none,
                              0)
-D_INTERNAL_PARITY_CHECK_EXPR(true_as_integral, int, 0)
+D_INTERNAL_PARITY_CHECK_EXPR(true_as_integral,
+                             int,
+                             0)
 
 // TRUE_FROM, from the public name only: BASE_TRAIT<Type> on success
-D_INTERNAL_PARITY_CHECK_ONE(pub, true_from_class,
-                            djinterp::internal::parity_type, 1);
-D_INTERNAL_PARITY_CHECK_ONE(pub, true_from_class,
-                            djinterp::internal::parity_none, 0);
-D_INTERNAL_PARITY_CHECK_ONE(pub, true_from_class, int, 0);
+D_INTERNAL_PARITY_CHECK_ONE(pub,
+                            true_from_class,
+                            djinterp::internal::parity_type,
+                            1);
+D_INTERNAL_PARITY_CHECK_ONE(pub,
+                            true_from_class,
+                            djinterp::internal::parity_none,
+                            0);
+D_INTERNAL_PARITY_CHECK_ONE(pub,
+                            true_from_class,
+                            int,
+                            0);
 
 // HAS_BOOL_CONSTANT: a constant usable as a bool template argument - bool,
 // 0 or 1, an enumerator, a constexpr object - and nothing else: not 2 (a
@@ -493,7 +529,9 @@ D_INTERNAL_PARITY_CHECK_EXPR(has_flag_constant,
 D_INTERNAL_PARITY_CHECK_EXPR(has_flag_constant,
                              djinterp::internal::parity_none,
                              0)
-D_INTERNAL_PARITY_CHECK_EXPR(has_flag_constant, int, 0)
+D_INTERNAL_PARITY_CHECK_EXPR(has_flag_constant,
+                             int,
+                             0)
 
 // OPT_IN: the constant's value where HAS_BOOL_CONSTANT holds, else false
 D_INTERNAL_PARITY_CHECK_EXPR(opt_in_flag,
@@ -542,19 +580,19 @@ D_INTERNAL_PARITY_CHECK_EXPR(opt_in_can,
 D_INTERNAL_PARITY_CHECK_EXPR(opt_in_can,
                              djinterp::internal::parity_flag_true,
                              0)
-D_INTERNAL_PARITY_CHECK_EXPR(opt_in_can, int, 0)
+D_INTERNAL_PARITY_CHECK_EXPR(opt_in_can,
+                             int,
+                             0)
 
 // the _v companions, where the level has variable templates
 #if ( (D_ENV_LANG_IS_CPP17_OR_HIGHER) ||                                      \
       (D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES) )
-D_STATIC_ASSERT(
-    (djinterp::internal::pub_opt_in_flag_v<
+D_STATIC_ASSERT((djinterp::internal::pub_opt_in_flag_v<
         djinterp::internal::parity_flag_one>),
-    "pub_opt_in_flag_v<parity_flag_one> should be 1");
-D_STATIC_ASSERT(
-    (!djinterp::internal::pub_has_flag_constant_v<
+                "pub_opt_in_flag_v<parity_flag_one> should be 1");
+D_STATIC_ASSERT((!djinterp::internal::pub_has_flag_constant_v<
         djinterp::internal::parity_flag_function>),
-    "pub_has_flag_constant_v<parity_flag_function> should be 0");
+                "pub_has_flag_constant_v<parity_flag_function> should be 0");
 #endif
 
 // D_INTERNAL_PARITY_CHECK_WITH
@@ -603,7 +641,10 @@ D_INTERNAL_PARITY_CHECK_WITH(has_is_root_with,
 D_INTERNAL_PARITY_CHECK_WITH(has_is_root_with,
                              0,
                              djinterp::internal::parity_none)
-D_INTERNAL_PARITY_CHECK_WITH(has_is_root_with, 0, int, int)
+D_INTERNAL_PARITY_CHECK_WITH(has_is_root_with,
+                             0,
+                             int,
+                             int)
 D_INTERNAL_PARITY_CHECK_WITH(has_add_with,
                              1,
                              djinterp::internal::parity_add_mutable,

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strlen, std::strcmp
@@ -38,31 +38,50 @@ tests_fixed_string_construction
   - copies of a constructed value preserve every byte, through both the
     copy constructor and copy assignment
 */
-bool tests_fixed_string_construction()
+bool
+tests_fixed_string_construction()
 {
     bool ok = true;
 
     // every byte, the terminating null included
-    D_FS_CHECK(ok, fs_bytes_equal(fs_abc, "abc"));
-    D_FS_CHECK(ok, fs_null_terminated(fs_abc));
-    D_FS_CHECK(ok, !fs_bytes_equal(fs_abc, "abd"));
+    D_FS_CHECK(ok,
+               fs_bytes_equal(fs_abc,
+                              "abc"));
+    D_FS_CHECK(ok,
+               fs_null_terminated(fs_abc));
+    D_FS_CHECK(ok,
+               !fs_bytes_equal(fs_abc,
+                               "abd"));
 
     // in the right order
-    D_FS_CHECK(ok, fs_abc.m_data[0] == 'a');
-    D_FS_CHECK(ok, fs_abc.m_data[1] == 'b');
-    D_FS_CHECK(ok, fs_abc.m_data[2] == 'c');
-    D_FS_CHECK(ok, fs_abc.m_data[3] == '\0');
+    D_FS_CHECK(ok,
+               fs_abc.m_data[0] == 'a');
+    D_FS_CHECK(ok,
+               fs_abc.m_data[1] == 'b');
+    D_FS_CHECK(ok,
+               fs_abc.m_data[2] == 'c');
+    D_FS_CHECK(ok,
+               fs_abc.m_data[3] == '\0');
 
     // the shortest payload there is: one byte, and it is the null
-    D_FS_CHECK(ok, fs_bytes_equal(fs_empty, ""));
-    D_FS_CHECK(ok, fs_empty.m_data[0] == '\0');
-    D_FS_CHECK(ok, fs_null_terminated(fs_empty));
+    D_FS_CHECK(ok,
+               fs_bytes_equal(fs_empty,
+                              ""));
+    D_FS_CHECK(ok,
+               fs_empty.m_data[0] == '\0');
+    D_FS_CHECK(ok,
+               fs_null_terminated(fs_empty));
 
     // a long payload, so the loop runs many iterations
-    D_FS_CHECK(ok, fs_bytes_equal(fs_long, "the quick brown fox jumped over"));
-    D_FS_CHECK(ok, fs_null_terminated(fs_long));
-    D_FS_CHECK(ok, fs_long.m_data[0] == 't');
-    D_FS_CHECK(ok, fs_long.m_data[30] == 'r');
+    D_FS_CHECK(ok,
+               fs_bytes_equal(fs_long,
+                              "the quick brown fox jumped over"));
+    D_FS_CHECK(ok,
+               fs_null_terminated(fs_long));
+    D_FS_CHECK(ok,
+               fs_long.m_data[0] == 't');
+    D_FS_CHECK(ok,
+               fs_long.m_data[30] == 'r');
 
     // the same constructor at RUNTIME.  The source is written to after
     // it is declared, so this cannot collapse into a constant
@@ -71,21 +90,31 @@ bool tests_fixed_string_construction()
 
     const DFixedString<4> runtime{source};
 
-    D_FS_CHECK(ok, runtime.m_data[0] == 'a');
-    D_FS_CHECK(ok, runtime.m_data[1] == 'B');
-    D_FS_CHECK(ok, runtime.m_data[3] == '\0');
-    D_FS_CHECK(ok, fs_bytes_equal(runtime, "aBc"));
+    D_FS_CHECK(ok,
+               runtime.m_data[0] == 'a');
+    D_FS_CHECK(ok,
+               runtime.m_data[1] == 'B');
+    D_FS_CHECK(ok,
+               runtime.m_data[3] == '\0');
+    D_FS_CHECK(ok,
+               fs_bytes_equal(runtime,
+                              "aBc"));
 
     // copies preserve every byte, both ways round
     const DFixedString<4> copied{fs_abc};
 
-    D_FS_CHECK(ok, fs_bytes_equal(copied, "abc"));
+    D_FS_CHECK(ok,
+               fs_bytes_equal(copied,
+                              "abc"));
 
     DFixedString<4> assigned{"..."};
     assigned = fs_abc;
 
-    D_FS_CHECK(ok, fs_bytes_equal(assigned, "abc"));
-    D_FS_CHECK(ok, assigned.m_data[3] == '\0');
+    D_FS_CHECK(ok,
+               fs_bytes_equal(assigned,
+                              "abc"));
+    D_FS_CHECK(ok,
+               assigned.m_data[3] == '\0');
 
     return ok;
 }
@@ -104,41 +133,56 @@ tests_fixed_string_deduction_guide
   - the deduced length is recoverable from the value, so a caller can
     check what it got rather than assume
 */
-bool tests_fixed_string_deduction_guide()
+bool
+tests_fixed_string_deduction_guide()
 {
     bool ok = true;
 
     // _N counts the terminating null
-    D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString{"abc"}),
-                                  DFixedString<4>>);
-    D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString{"a"}),
-                                  DFixedString<2>>);
-    D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString{"hello"}),
-                                  DFixedString<6>>);
+    D_FS_CHECK(ok,
+               std::is_same_v<decltype(DFixedString{"abc"}),
+                              DFixedString<4>>);
+    D_FS_CHECK(ok,
+               std::is_same_v<decltype(DFixedString{"a"}),
+                              DFixedString<2>>);
+    D_FS_CHECK(ok,
+               std::is_same_v<decltype(DFixedString{"hello"}),
+                              DFixedString<6>>);
 
     // ... including for the empty literal, which is DFixedString<1>
-    D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString{""}),
-                                  DFixedString<1>>);
-    D_FS_CHECK(ok, !std::is_same_v<decltype(DFixedString{""}),
-                                   DFixedString<2>>);
+    D_FS_CHECK(ok,
+               std::is_same_v<decltype(DFixedString{""}),
+                              DFixedString<1>>);
+    D_FS_CHECK(ok,
+               !std::is_same_v<decltype(DFixedString{""}),
+                               DFixedString<2>>);
 
     // CTAD and the explicit spelling agree
-    D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString{"abc"}),
-                                  decltype(DFixedString<4>{"abc"})>);
-    D_FS_CHECK(ok, std::is_same_v<
+    D_FS_CHECK(ok,
+               std::is_same_v<decltype(DFixedString{"abc"}),
+                              decltype(DFixedString<4>{"abc"})>);
+    D_FS_CHECK(ok,
+               std::is_same_v<
                        std::remove_const_t<decltype(fs_abc)>,
                        decltype(DFixedString{"abc"})>);
 
     // the deduced length is recoverable from the value
-    D_FS_CHECK(ok, fs_extent(DFixedString{"abc"}) == 4);
-    D_FS_CHECK(ok, fs_extent(DFixedString{""}) == 1);
-    D_FS_CHECK(ok, fs_extent(DFixedString{"hello"}) == 6);
-    D_FS_CHECK(ok, fs_extent(fs_long) == 32);
+    D_FS_CHECK(ok,
+               fs_extent(DFixedString{"abc"}) == 4);
+    D_FS_CHECK(ok,
+               fs_extent(DFixedString{""}) == 1);
+    D_FS_CHECK(ok,
+               fs_extent(DFixedString{"hello"}) == 6);
+    D_FS_CHECK(ok,
+               fs_extent(fs_long) == 32);
 
     // and it is always one more than the reported size
-    D_FS_CHECK(ok, fs_extent(fs_abc) == fs_abc.size() + 1);
-    D_FS_CHECK(ok, fs_extent(fs_empty) == fs_empty.size() + 1);
-    D_FS_CHECK(ok, fs_extent(fs_long) == fs_long.size() + 1);
+    D_FS_CHECK(ok,
+               fs_extent(fs_abc) == fs_abc.size() + 1);
+    D_FS_CHECK(ok,
+               fs_extent(fs_empty) == fs_empty.size() + 1);
+    D_FS_CHECK(ok,
+               fs_extent(fs_long) == fs_long.size() + 1);
 
     return ok;
 }
@@ -160,38 +204,60 @@ tests_fixed_string_embedded_nulls
   that had quietly become strlen-based; every ordinary literal agrees
   with both.
 */
-bool tests_fixed_string_embedded_nulls()
+bool
+tests_fixed_string_embedded_nulls()
 {
     bool ok = true;
 
     // copied verbatim, interior null and all
-    D_FS_CHECK(ok, fs_bytes_equal(fs_embedded, "a\0b"));
-    D_FS_CHECK(ok, fs_embedded.m_data[0] == 'a');
-    D_FS_CHECK(ok, fs_embedded.m_data[1] == '\0');
-    D_FS_CHECK(ok, fs_embedded.m_data[2] == 'b');
-    D_FS_CHECK(ok, fs_embedded.m_data[3] == '\0');
-    D_FS_CHECK(ok, fs_extent(fs_embedded) == 4);
+    D_FS_CHECK(ok,
+               fs_bytes_equal(fs_embedded,
+                              "a\0b"));
+    D_FS_CHECK(ok,
+               fs_embedded.m_data[0] == 'a');
+    D_FS_CHECK(ok,
+               fs_embedded.m_data[1] == '\0');
+    D_FS_CHECK(ok,
+               fs_embedded.m_data[2] == 'b');
+    D_FS_CHECK(ok,
+               fs_embedded.m_data[3] == '\0');
+    D_FS_CHECK(ok,
+               fs_extent(fs_embedded) == 4);
 
     // size() counts bytes; it does not look for a null
-    D_FS_CHECK(ok, fs_embedded.size() == 3);
-    D_FS_CHECK(ok, std::strlen(fs_embedded.c_str()) == 1);
-    D_FS_CHECK(ok, fs_embedded.size() != std::strlen(fs_embedded.c_str()));
+    D_FS_CHECK(ok,
+               fs_embedded.size() == 3);
+    D_FS_CHECK(ok,
+               std::strlen(fs_embedded.c_str()) == 1);
+    D_FS_CHECK(ok,
+               fs_embedded.size() != std::strlen(fs_embedded.c_str()));
 
     // view() spans every counted byte, interior null included
-    D_FS_CHECK(ok, fs_embedded.view().size() == 3);
-    D_FS_CHECK(ok, fs_embedded.view() == std::string_view(&"a\0b"[0], 3));
-    D_FS_CHECK(ok, fs_embedded.view()[1] == '\0');
-    D_FS_CHECK(ok, fs_embedded.view() != std::string_view("a"));
+    D_FS_CHECK(ok,
+               fs_embedded.view().size() == 3);
+    D_FS_CHECK(ok,
+               fs_embedded.view() == std::string_view(&"a\0b"[0],
+                                                      3));
+    D_FS_CHECK(ok,
+               fs_embedded.view()[1] == '\0');
+    D_FS_CHECK(ok,
+               fs_embedded.view() != std::string_view("a"));
 
     // c_str(), by contrast, is an honest C string and stops early
-    D_FS_CHECK(ok, fs_embedded.c_str()[0] == 'a');
-    D_FS_CHECK(ok, fs_embedded.c_str()[1] == '\0');
-    D_FS_CHECK(ok, std::strcmp(fs_embedded.c_str(), "a") == 0);
+    D_FS_CHECK(ok,
+               fs_embedded.c_str()[0] == 'a');
+    D_FS_CHECK(ok,
+               fs_embedded.c_str()[1] == '\0');
+    D_FS_CHECK(ok,
+               std::strcmp(fs_embedded.c_str(),
+                           "a") == 0);
 
     // for an ordinary literal the two contracts coincide, which is why
     // the checks above need a literal that is not ordinary
-    D_FS_CHECK(ok, fs_abc.size() == std::strlen(fs_abc.c_str()));
-    D_FS_CHECK(ok, fs_empty.size() == std::strlen(fs_empty.c_str()));
+    D_FS_CHECK(ok,
+               fs_abc.size() == std::strlen(fs_abc.c_str()));
+    D_FS_CHECK(ok,
+               fs_empty.size() == std::strlen(fs_empty.c_str()));
 
     return ok;
 }

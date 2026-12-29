@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/meta/byte_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -190,7 +190,7 @@ NS_INTERNAL
     template<typename Type>
     struct byte_has_reserve_helper<Type,
         D_VOID_T<decltype(std::declval<clean_t<Type>&>().reserve(
-            std::declval<std::size_t>()))>>
+                              std::declval<std::size_t>()))>>
         : std::true_type
     {};
 
@@ -215,8 +215,8 @@ NS_INTERNAL
     template<typename Type>
     struct byte_is_dynamically_sited_helper
         : std::integral_constant<bool,
-              (    byte_has_allocator_helper<clean_t<Type>>::value
-                || byte_has_reserve_helper<clean_t<Type>>::value )>
+              ( byte_has_allocator_helper<clean_t<Type>>::value ||
+                byte_has_reserve_helper<clean_t<Type>>::value )>
     {};
 
     // byte_recurse_into_element_helper
@@ -226,8 +226,8 @@ NS_INTERNAL
     template<typename Elem>
     struct byte_recurse_into_element_helper
         : std::integral_constant<bool,
-              (    is_iterable_container<clean_t<Elem>>::value
-                && !byte_has_c_str_helper<clean_t<Elem>>::value )>
+              ( is_iterable_container<clean_t<Elem>>::value &&
+                !byte_has_c_str_helper<clean_t<Elem>>::value )>
     {};
 
 NS_END  // internal
@@ -267,9 +267,9 @@ NS_INTERNAL
     byte_shape_of()
     {
         return
-            ( byte_is_dynamically_sited_helper<Container>::value
-           && has_data_accessor<clean_t<Container>>::value
-           && byte_has_capacity_helper<Container>::value )
+            ( byte_is_dynamically_sited_helper<Container>::value  &&
+              has_data_accessor<clean_t<Container>>::value        &&
+              byte_has_capacity_helper<Container>::value )
                 ? byte_shape::contiguous_dynamic
           : byte_is_dynamically_sited_helper<Container>::value
                 ? byte_shape::node_dynamic
@@ -301,8 +301,8 @@ NS_INTERNAL
         std::false_type
     )
     {
-        return static_cast<std::size_t>(
-            std::distance(std::begin(_container), std::end(_container)));
+        return static_cast<std::size_t>(std::distance(std::begin(_container),
+                                                      std::end(_container)));
     }
 
     // byte_own_dynamic - contiguous: capacity() cells of the element type.
@@ -327,7 +327,7 @@ NS_INTERNAL
     )
     {
         return byte_node_count(_container,
-                   byte_has_size_helper<Container>{})
+                               byte_has_size_helper<Container>{})
              * sizeof(element_type_of_t<Container>);
     }
 
@@ -366,8 +366,9 @@ NS_INTERNAL
             const Container& _container
         )
         {
-            return byte_own_dynamic(_container,
-                byte_shape_tag<byte_shape_of<Container>()>{});
+            return byte_own_dynamic(
+                       _container,
+                       byte_shape_tag<byte_shape_of<Container>()>{});
         }
     };
 
@@ -379,8 +380,9 @@ NS_INTERNAL
             const Container& _container
         )
         {
-            std::size_t _total = byte_own_dynamic(_container,
-                byte_shape_tag<byte_shape_of<Container>()>{});
+            std::size_t _total =
+                byte_own_dynamic(_container,
+                                 byte_shape_tag<byte_shape_of<Container>()>{});
 
             for (const auto& _element : _container)
             {

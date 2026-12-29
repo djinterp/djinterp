@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests_chunking.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -149,89 +149,112 @@ static_assert(std::is_same<DPartitionGrouped<2,
 // 7.  RUN-TIME MIRRORS
 //==============================================================================
 
-bool tests_pwp_chunking_n1()
+bool
+tests_pwp_chunking_n1()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<1, slot<0>>,
-                              std::tuple<group<slot<0>>>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<1, slot<0>, slot<1>, slot<2>>,
-                              std::tuple<group<slot<0>>,
-                                         group<slot<1>>,
-                                         group<slot<2>>>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<1, slot<0>>,
+                     std::tuple<group<slot<0>>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<1, slot<0>, slot<1>, slot<2>>,
+                     std::tuple<group<slot<0>>,
+                                group<slot<1>>,
+                                group<slot<2>>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_chunking_n2()
+bool
+tests_pwp_chunking_n2()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<2, slot<0>, slot<1>>,
-                              std::tuple<group<slot<0>, slot<1>>>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<2,
-                                                slot<0>,
-                                                slot<1>,
-                                                slot<2>,
-                                                slot<3>>,
-                              std::tuple<group<slot<0>, slot<1>>,
-                                         group<slot<2>, slot<3>>>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<2, slot<0>, slot<1>>,
+                     std::tuple<group<slot<0>, slot<1>>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<2,
+                                       slot<0>,
+                                       slot<1>,
+                                       slot<2>,
+                                       slot<3>>,
+                     std::tuple<group<slot<0>, slot<1>>,
+                                group<slot<2>, slot<3>>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_chunking_n3()
+bool
+tests_pwp_chunking_n3()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>>,
-                              std::tuple<group<slot<0>,
-                                               slot<1>,
-                                               slot<2>>>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>,
-                                                   slot<3>, slot<4>, slot<5>>,
-                              std::tuple<group<slot<0>, slot<1>, slot<2>>,
-                                         group<slot<3>,
-                                               slot<4>,
-                                               slot<5>>>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>>,
+                     std::tuple<group<slot<0>,
+                                      slot<1>,
+                                      slot<2>>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>,
+                                          slot<3>, slot<4>, slot<5>>,
+                     std::tuple<group<slot<0>, slot<1>, slot<2>>,
+                                group<slot<3>,
+                                      slot<4>,
+                                      slot<5>>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_chunking_n4()
+bool
+tests_pwp_chunking_n4()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<4,
-                                                slot<0>,
-                                                slot<1>,
-                                                slot<2>,
-                                                slot<3>>,
-                              std::tuple<group<slot<0>,
-                                               slot<1>,
-                                               slot<2>,
-                                               slot<3>>>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<4,
+                                       slot<0>,
+                                       slot<1>,
+                                       slot<2>,
+                                       slot<3>>,
+                     std::tuple<group<slot<0>,
+                                      slot<1>,
+                                      slot<2>,
+                                      slot<3>>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_chunking_multi()
+bool
+tests_pwp_chunking_multi()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<2, slot<0>, slot<1>, slot<2>, slot<3>,
-                                                   slot<4>, slot<5>>,
-                              std::tuple<group<slot<0>, slot<1>>,
-                                         group<slot<2>, slot<3>>,
-                                         group<slot<4>, slot<5>>>>::value;
+    _ok =
+        ( (_ok) &&
+          (std::is_same<DPartitionGrouped<2, slot<0>, slot<1>, slot<2>, slot<3>,
+                                        slot<4>, slot<5>>,
+                   std::tuple<group<slot<0>, slot<1>>,
+                              group<slot<2>, slot<3>>,
+                              group<slot<4>, slot<5>>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_chunking_order()
+bool
+tests_pwp_chunking_order()
 {
     bool _ok = true;
-    _ok = _ok && std::is_same<DPartitionGrouped<3, slot<5>, slot<3>, slot<9>>,
-                              std::tuple<group<slot<5>,
-                                               slot<3>,
-                                               slot<9>>>>::value;
-    _ok = _ok && std::is_same<DPartitionGrouped<2,
-                                                slot<9>,
-                                                slot<8>,
-                                                slot<1>,
-                                                slot<0>>,
-                              std::tuple<group<slot<9>, slot<8>>,
-                                         group<slot<1>, slot<0>>>>::value;
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<3, slot<5>, slot<3>, slot<9>>,
+                     std::tuple<group<slot<5>,
+                                      slot<3>,
+                                      slot<9>>>>::value) );
+    _ok = ( (_ok) &&
+            (std::is_same<DPartitionGrouped<2,
+                                       slot<9>,
+                                       slot<8>,
+                                       slot<1>,
+                                       slot<0>>,
+                     std::tuple<group<slot<9>, slot<8>>,
+                                group<slot<1>, slot<0>>>>::value) );
+
     return _ok;
 }
 

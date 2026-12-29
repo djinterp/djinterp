@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/meta/storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -167,7 +167,7 @@ storage_join(
 ) noexcept
 {
     return static_cast<DStorageDuration::value>(
-        static_cast<unsigned>(_a) | static_cast<unsigned>(_b) );
+               static_cast<unsigned>(_a) | static_cast<unsigned>(_b));
 }
 
 // storage_meet
@@ -182,7 +182,7 @@ storage_meet(
 ) noexcept
 {
     return static_cast<DStorageDuration::value>(
-        static_cast<unsigned>(_a) & static_cast<unsigned>(_b) );
+               static_cast<unsigned>(_a) & static_cast<unsigned>(_b));
 }
 
 // make_storage_duration
@@ -197,12 +197,12 @@ make_storage_duration(
 ) noexcept
 {
     return static_cast<DStorageDuration::value>(
-        ( _has_static_cells
-              ? static_cast<unsigned>(DStorageDuration::static_storage)
-              : 0u ) |
-        ( _has_dynamic_cells
-              ? static_cast<unsigned>(DStorageDuration::dynamic_storage)
-              : 0u ) );
+               ( _has_static_cells
+                     ? static_cast<unsigned>(DStorageDuration::static_storage)
+                     : 0u ) |
+               ( _has_dynamic_cells
+                     ? static_cast<unsigned>(DStorageDuration::dynamic_storage)
+                     : 0u ));
 }
 
 // has_static_storage_component
@@ -355,7 +355,7 @@ storage_lifetime_consistent(
 ) noexcept
 {
     return ( ( !storage_forces_compile_time_size(_dur) ) ||
-             is_compile_time(_size_life) );
+             (is_compile_time(_size_life)) );
 }
 
 

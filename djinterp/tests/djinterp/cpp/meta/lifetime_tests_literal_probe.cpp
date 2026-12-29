@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_literal_probe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -26,7 +26,8 @@ tests_literal_probe_scalars_are_literal
   - pointer types are literal
   - enum types are literal
 */
-bool tests_literal_probe_scalars_are_literal()
+bool
+tests_literal_probe_scalars_are_literal()
 {
     D_LT_CHECK(is_literal_type<int>::value);
     D_LT_CHECK(is_literal_type<char>::value);
@@ -52,10 +53,16 @@ tests_literal_probe_trivial_class_is_literal
   - the DLiteralNoopt fixture is literal
   - a std::pair of scalars is literal (trivially destructible + default ctor)
 */
-bool tests_literal_probe_trivial_class_is_literal()
+bool
+tests_literal_probe_trivial_class_is_literal()
 {
-    struct trivial { int m_x; };
-    struct empty {};
+    struct trivial
+    {
+        int m_x;
+    };
+
+    struct empty
+    {};
 
     D_LT_CHECK(is_literal_type<trivial>::value);
     D_LT_CHECK(is_literal_type<empty>::value);
@@ -73,12 +80,17 @@ tests_literal_probe_nonliteral_is_not
   - the nonliteral fixture is not literal
   - a class holding a std::string member is not literal
 */
-bool tests_literal_probe_nonliteral_is_not()
+bool
+tests_literal_probe_nonliteral_is_not()
 {
     D_LT_CHECK(!is_literal_type<nonliteral>::value);
     D_LT_CHECK(!is_literal_type<std::string>::value);
 
-    struct holds_string { std::string m_s; };
+    struct holds_string
+    {
+        std::string m_s;
+    };
+
     D_LT_CHECK(!is_literal_type<holds_string>::value);
 
     return true;
@@ -93,7 +105,8 @@ tests_literal_probe_strips_cv_ref
   - a non-literal type stays non-literal under cv-ref spellings
   - a reference to a scalar is literal
 */
-bool tests_literal_probe_strips_cv_ref()
+bool
+tests_literal_probe_strips_cv_ref()
 {
     // literal, under cv-ref spellings
     D_LT_CHECK(is_literal_type<const int&>::value);
@@ -117,7 +130,8 @@ tests_literal_probe_value_companion
   - it is usable in a constant expression
   - it agrees across several types
 */
-bool tests_literal_probe_value_companion()
+bool
+tests_literal_probe_value_companion()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     D_LT_CHECK(is_literal_type_v<int> == is_literal_type<int>::value);
@@ -126,7 +140,8 @@ bool tests_literal_probe_value_companion()
     D_LT_CHECK(is_literal_type_v<DLiteralNoopt> ==
                is_literal_type<DLiteralNoopt>::value);
 
-    static_assert(is_literal_type_v<int>, "scalar is literal (constexpr)");
+    static_assert(is_literal_type_v<int>,
+                  "scalar is literal (constexpr)");
     static_assert(!is_literal_type_v<std::string>,
                   "string is not literal (constexpr)");
 #else

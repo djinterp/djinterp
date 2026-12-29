@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/meta/value_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -251,7 +251,7 @@ public:
 // value_list_at_v
 //   value: convenience alias for value_list_at<Index, List>::value.
 template<std::size_t Index,
-         typename     List>
+         typename    List>
 inline constexpr auto value_list_at_v =
     value_list_at<Index, List>::value;
 
@@ -354,7 +354,10 @@ concat(
     Rest... _rest
 )
 {
-    return concat(concat(_first, _second), _third, _rest...);
+    return concat(concat(_first,
+                         _second),
+                  _third,
+                  _rest...);
 }
 
 
@@ -419,7 +422,8 @@ NS_INTERNAL
         DValueList<Head, Tail...>
     )
     {
-        return value_list_fold_impl(_op(_acc, val<Head>),
+        return value_list_fold_impl(_op(_acc,
+                                        val<Head>),
                                     _op,
                                     DValueList<Tail...>{});
     }
@@ -442,7 +446,9 @@ fold(
     Op                    _op
 )
 {
-    return internal::value_list_fold_impl(_seed, _op, _list);
+    return internal::value_list_fold_impl(_seed,
+                                          _op,
+                                          _list);
 }
 
 

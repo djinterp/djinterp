@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_template.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <tuple>    // std::tuple
@@ -46,6 +46,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 namespace
 {
 
@@ -150,18 +151,18 @@ static_assert(is_template_with_args<int*>::value == false,
 // partition the specializations: for any T at most one fires.
 
 // std::tuple<>: only is_template
-static_assert(is_template<std::tuple<>>::value == true &&
-              is_template_with_args<std::tuple<>>::value == false,
+static_assert(( (is_template<std::tuple<>>::value == true) &&
+                (is_template_with_args<std::tuple<>>::value == false) ),
               "Only is_template fires on std::tuple<>");
 
 // std::tuple<int>: only is_template_with_args
-static_assert(is_template<std::tuple<int>>::value == false &&
-              is_template_with_args<std::tuple<int>>::value == true,
+static_assert(( (is_template<std::tuple<int>>::value == false) &&
+                (is_template_with_args<std::tuple<int>>::value == true) ),
               "Only is_template_with_args fires on std::tuple<int>");
 
 // int: neither fires
-static_assert(is_template<int>::value == false &&
-              is_template_with_args<int>::value == false,
+static_assert(( (is_template<int>::value == false) &&
+                (is_template_with_args<int>::value == false) ),
               "Neither fires on int");
 
 
@@ -202,79 +203,83 @@ static_assert(is_template_parameter_base_of<int>::value == false,
 // 5.  RUNTIME DRIVER
 //==============================================================================
 
-bool type_traits_tests_template()
+bool
+type_traits_tests_template()
 {
     bool verdict = true;
 
     // ---- is_template ----
     record_assertion(verdict,
-        is_template<std::tuple<>>::value == true,
-        "is_template<std::tuple<>> -> true");
+                     is_template<std::tuple<>>::value == true,
+                     "is_template<std::tuple<>> -> true");
     record_assertion(verdict,
-        is_template<std::tuple<int>>::value == false,
-        "is_template<std::tuple<int>> -> false (has args)");
+                     is_template<std::tuple<int>>::value == false,
+                     "is_template<std::tuple<int>> -> false (has args)");
     record_assertion(verdict,
-        is_template<std::tuple<int, char>>::value == false,
-        "is_template<std::tuple<int, char>> -> false");
+                     is_template<std::tuple<int, char>>::value == false,
+                     "is_template<std::tuple<int, char>> -> false");
     record_assertion(verdict,
-        is_template<int>::value == false,
-        "is_template<int>");
+                     is_template<int>::value == false,
+                     "is_template<int>");
     record_assertion(verdict,
-        is_template<void>::value == false,
-        "is_template<void>");
+                     is_template<void>::value == false,
+                     "is_template<void>");
 
     // ---- is_template_with_args ----
     record_assertion(verdict,
-        is_template_with_args<std::tuple<int>>::value == true,
-        "is_template_with_args<std::tuple<int>>");
-    record_assertion(verdict,
+                     is_template_with_args<std::tuple<int>>::value == true,
+                     "is_template_with_args<std::tuple<int>>");
+    record_assertion(
+        verdict,
         is_template_with_args<std::tuple<int, char, float>>::value == true,
         "is_template_with_args<std::tuple<3 args>>");
     record_assertion(verdict,
-        is_template_with_args<std::tuple<>>::value == false,
-        "is_template_with_args<std::tuple<>> (no arguments)");
+                     is_template_with_args<std::tuple<>>::value == false,
+                     "is_template_with_args<std::tuple<>> (no arguments)");
     record_assertion(verdict,
-        is_template_with_args<std::vector<int>>::value == true,
-        "is_template_with_args<std::vector<int>>");
+                     is_template_with_args<std::vector<int>>::value == true,
+                     "is_template_with_args<std::vector<int>>");
     record_assertion(verdict,
-        is_template_with_args<int>::value == false,
-        "is_template_with_args<int>");
+                     is_template_with_args<int>::value == false,
+                     "is_template_with_args<int>");
     record_assertion(verdict,
-        is_template_with_args<void>::value == false,
-        "is_template_with_args<void>");
+                     is_template_with_args<void>::value == false,
+                     "is_template_with_args<void>");
     record_assertion(verdict,
-        is_template_with_args<int*>::value == false,
-        "is_template_with_args<int*>");
+                     is_template_with_args<int*>::value == false,
+                     "is_template_with_args<int*>");
 
     // ---- cross-check ----
     record_assertion(verdict,
-        ( is_template<std::tuple<>>::value == true &&
-          is_template_with_args<std::tuple<>>::value == false ),
-        "Only is_template fires on std::tuple<>");
-    record_assertion(verdict,
-        ( is_template<std::tuple<int>>::value == false &&
-          is_template_with_args<std::tuple<int>>::value == true ),
+                     ( (is_template<std::tuple<>>::value == true) &&
+                       (is_template_with_args<std::tuple<>>::value == false) ),
+                     "Only is_template fires on std::tuple<>");
+    record_assertion(
+        verdict,
+        ( (is_template<std::tuple<int>>::value == false) &&
+          (is_template_with_args<std::tuple<int>>::value == true) ),
         "Only with_args fires on std::tuple<int>");
     record_assertion(verdict,
-        ( is_template<int>::value == false &&
-          is_template_with_args<int>::value == false ),
-        "Neither fires on int");
+                     ( (is_template<int>::value == false) &&
+                       (is_template_with_args<int>::value == false) ),
+                     "Neither fires on int");
 
     // ---- is_template_parameter_base_of ----
     record_assertion(verdict,
-        is_template_parameter_base_of<
+                     is_template_parameter_base_of<
             derived_with_base_value_type>::value == true,
-        "is_template_parameter_base_of: CRTP-style positive case");
+                     "is_template_parameter_base_of: CRTP-style positive case");
     record_assertion(verdict,
-        is_template_parameter_base_of<
+                     is_template_parameter_base_of<
             class_with_unrelated_value_type>::value == false,
-        "is_template_parameter_base_of: vt unrelated -> false");
-    record_assertion(verdict,
+                     "is_template_parameter_base_of: vt unrelated -> false");
+    record_assertion(
+        verdict,
         is_template_parameter_base_of<base_class_t>::value == false,
         "is_template_parameter_base_of: no value_type -> false");
     record_assertion(verdict,
-        is_template_parameter_base_of<int>::value == false,
-        "is_template_parameter_base_of<int>");
+                     is_template_parameter_base_of<int>::value == false,
+                     "is_template_parameter_base_of<int>");
 
     return verdict;
 }

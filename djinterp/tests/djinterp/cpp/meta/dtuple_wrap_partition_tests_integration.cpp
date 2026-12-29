@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests_integration.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -130,48 +130,61 @@ static_assert(std::is_same<
 // 4.  RUN-TIME MIRRORS
 //==============================================================================
 
-bool tests_pwp_integration_alias()
+bool
+tests_pwp_integration_alias()
 {
     bool _ok = true;
 
-    _ok = _ok && std::is_same<partition_wrap_except_t<group, 3, is_pass,
-                                                      slot<0>, slot<1>, slot<2>>,
-                              partition_wrap_except<group, 3, is_pass,
-                                                    slot<0>, slot<1>, slot<2>>::type>::value;
-    _ok = _ok && std::is_same<partition_wrap_except_t<group, 2, is_pass,
-                                                      std::tuple<slot<0>,
-                                                                 slot<1>>>,
-                              partition_wrap_except<group, 2, is_pass,
-                                                    std::tuple<slot<0>, slot<1>>>::type>::value;
+    _ok =
+        ( (_ok) &&
+          (std::is_same<partition_wrap_except_t<group, 3, is_pass,
+                                           slot<0>, slot<1>, slot<2>>,
+                   partition_wrap_except<group, 3, is_pass,
+                                         slot<0>, slot<1>, slot<2>>::type>::value) );
+    _ok =
+        ( (_ok) &&
+          (std::is_same<partition_wrap_except_t<group, 2, is_pass,
+                                           std::tuple<slot<0>,
+                                                      slot<1>>>,
+                   partition_wrap_except<group, 2, is_pass,
+                                         std::tuple<slot<0>, slot<1>>>::type>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_integration_wrapper_arbitrary()
+bool
+tests_pwp_integration_wrapper_arbitrary()
 {
     bool _ok = true;
 
-    _ok = _ok && std::is_same<partition_wrap_except_t<bundle, 2, is_pass,
-                                                      slot<0>, slot<1>, DPassA, slot<2>, slot<3>>,
-                              std::tuple<bundle<slot<0>, slot<1>>, DPassA,
-                                         bundle<slot<2>, slot<3>>>>::value;
-    _ok = _ok && !std::is_same<partition_wrap_except_t<bundle,
-                                                       2,
-                                                       is_pass,
-                                                       slot<0>,
-                                                       slot<1>>,
-                               partition_wrap_except_t<group,
-                                                       2,
-                                                       is_pass,
-                                                       slot<0>,
-                                                       slot<1>>>::value;
+    _ok =
+        ( (_ok) &&
+          (std::is_same<partition_wrap_except_t<bundle, 2, is_pass,
+                                           slot<0>, slot<1>, DPassA, slot<2>, slot<3>>,
+                   std::tuple<bundle<slot<0>, slot<1>>, DPassA,
+                              bundle<slot<2>, slot<3>>>>::value) );
+    _ok = ( (_ok) &&
+            (!std::is_same<partition_wrap_except_t<bundle,
+                                              2,
+                                              is_pass,
+                                              slot<0>,
+                                              slot<1>>,
+                      partition_wrap_except_t<group,
+                                              2,
+                                              is_pass,
+                                              slot<0>,
+                                              slot<1>>>::value) );
+
     return _ok;
 }
 
-bool tests_pwp_integration_complex()
+bool
+tests_pwp_integration_complex()
 {
     bool _ok = true;
 
-    _ok = _ok && std::is_same<
+    _ok = ( (_ok) &&
+            (std::is_same<
                      DPartitionGrouped<2, DPassA,
                                           slot<0>, slot<1>, slot<2>, slot<3>,
                                           DPassB, DPassC,
@@ -182,9 +195,10 @@ bool tests_pwp_integration_complex()
                                       slot<1>>, group<slot<2>, slot<3>>,
                                 DPassB, DPassC,
                                 group<slot<4>, slot<5>>,
-                                DPassA>>::value;
+                                DPassA>>::value) );
 
-    _ok = _ok && std::is_same<
+    _ok = ( (_ok) &&
+            (std::is_same<
                      DPartitionGrouped<3, slot<0>, slot<1>, slot<2>,
                                           DPassA,
                                           slot<3>, slot<4>, slot<5>,
@@ -192,7 +206,8 @@ bool tests_pwp_integration_complex()
                      std::tuple<group<slot<0>, slot<1>, slot<2>>,
                                 DPassA,
                                 group<slot<3>, slot<4>, slot<5>>,
-                                group<slot<6>, slot<7>, slot<8>>>>::value;
+                                group<slot<6>, slot<7>, slot<8>>>>::value) );
+
     return _ok;
 }
 

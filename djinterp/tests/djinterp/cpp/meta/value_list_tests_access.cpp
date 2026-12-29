@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,23 +29,29 @@ tests_value_list_size_trait
   - the count for an empty, a singleton, and a longer list
   - it agrees with the list's own size() member
 */
-bool tests_value_list_size_trait()
+bool
+tests_value_list_size_trait()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(value_list_size<DValueList<> >::value == 0u, "empty");
-    static_assert(value_list_size<DValueList<1> >::value == 1u, "singleton");
-    static_assert(value_list_size<DValueList<1, 2, 3> >::value == 3u, "three");
+    static_assert(value_list_size<DValueList<> >::value == 0u,
+                  "empty");
+    static_assert(value_list_size<DValueList<1> >::value == 1u,
+                  "singleton");
+    static_assert(value_list_size<DValueList<1, 2, 3> >::value == 3u,
+                  "three");
     static_assert(value_list_size<DValueList<10, 'x', true> >::value == 3u,
                   "heterogeneous");
 
     // the trait face and the member agree.
     static_assert(value_list_size<DValueList<1, 2, 3> >::value ==
-                  DValueList<1, 2, 3>::size(), "trait == member");
+                  DValueList<1, 2, 3>::size(),
+                  "trait == member");
 
-    ok = ok && (value_list_size<DValueList<1, 2, 3> >::value ==
-                DValueList<1, 2, 3>::size());
+    ok = ( (ok) &&
+           (value_list_size<DValueList<1, 2, 3> >::value ==
+            DValueList<1, 2, 3>::size()) );
 #endif
 
     return ok;
@@ -59,7 +65,8 @@ tests_value_list_size_integral_constant
   - value_type, type, and the derivation from integral_constant
   - it converts implicitly to size_t
 */
-bool tests_value_list_size_integral_constant()
+bool
+tests_value_list_size_integral_constant()
 {
     bool ok = true;
 
@@ -72,11 +79,13 @@ bool tests_value_list_size_integral_constant()
                                std::integral_constant<std::size_t, 3> >::value,
                   "type");
     static_assert(std::is_base_of<std::integral_constant<std::size_t, 3>,
-                                  three>::value, "derives from it");
+                                  three>::value,
+                  "derives from it");
 
     // implicit conversion.
     const std::size_t n = three();
-    ok = ok && (n == 3u);
+    ok = ( (ok) &&
+           (n == 3u) );
 #endif
 
     return ok;
@@ -89,22 +98,27 @@ tests_value_list_size_v_agrees
   - the two agree across lengths
   - the shorthand is a constant expression of type size_t
 */
-bool tests_value_list_size_v_agrees()
+bool
+tests_value_list_size_v_agrees()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     static_assert(value_list_size_v<DValueList<> > ==
-                  value_list_size<DValueList<> >::value, "empty");
+                  value_list_size<DValueList<> >::value,
+                  "empty");
     static_assert(value_list_size_v<DValueList<1, 2, 3> > ==
-                  value_list_size<DValueList<1, 2, 3> >::value, "three");
+                  value_list_size<DValueList<1, 2, 3> >::value,
+                  "three");
 
     static_assert(std::is_same<decltype(value_list_size_v<DValueList<1> >),
-                               const std::size_t>::value, "typed size_t");
+                               const std::size_t>::value,
+                  "typed size_t");
 
     // usable as an array bound.
     int arr[value_list_size_v<DValueList<1, 2, 3, 4> >];
-    ok = ok && (sizeof(arr) / sizeof(arr[0]) == 4u);
+    ok = ( (ok) &&
+           (sizeof(arr) / sizeof(arr[0]) == 4u) );
 #endif
 
     return ok;
@@ -118,22 +132,29 @@ tests_value_list_at_positions
   - the boundary index (size - 1) is in range; the guard is a static_assert, so
     an out-of-range index is a hard error by design and cannot be probed
 */
-bool tests_value_list_at_positions()
+bool
+tests_value_list_at_positions()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using list = DValueList<10, 20, 30, 40>;
 
-    static_assert(value_list_at<0, list>::value == 10, "first");
-    static_assert(value_list_at<1, list>::value == 20, "middle");
-    static_assert(value_list_at<2, list>::value == 30, "middle");
-    static_assert(value_list_at<3, list>::value == 40, "last (the boundary)");
+    static_assert(value_list_at<0, list>::value == 10,
+                  "first");
+    static_assert(value_list_at<1, list>::value == 20,
+                  "middle");
+    static_assert(value_list_at<2, list>::value == 30,
+                  "middle");
+    static_assert(value_list_at<3, list>::value == 40,
+                  "last (the boundary)");
 
     // a singleton: index 0 is both first and last.
-    static_assert(value_list_at<0, DValueList<99> >::value == 99, "singleton");
+    static_assert(value_list_at<0, DValueList<99> >::value == 99,
+                  "singleton");
 
-    ok = ok && (value_list_at<3, list>::value == 40);
+    ok = ( (ok) &&
+           (value_list_at<3, list>::value == 40) );
 #endif
 
     return ok;
@@ -146,7 +167,8 @@ tests_value_list_at_preserves_value_type
   Tests the following:
   - each element of a heterogeneous list comes back with its own type
 */
-bool tests_value_list_at_preserves_value_type()
+bool
+tests_value_list_at_preserves_value_type()
 {
     bool ok = true;
 
@@ -154,18 +176,25 @@ bool tests_value_list_at_preserves_value_type()
     using mixed = DValueList<10, 'x', true, color::red>;
 
     static_assert(std::is_same<decltype(value_list_at_v<0, mixed>),
-                               const int>::value, "int");
+                               const int>::value,
+                  "int");
     static_assert(std::is_same<decltype(value_list_at_v<1, mixed>),
-                               const char>::value, "char");
+                               const char>::value,
+                  "char");
     static_assert(std::is_same<decltype(value_list_at_v<2, mixed>),
-                               const bool>::value, "bool");
+                               const bool>::value,
+                  "bool");
     static_assert(std::is_same<decltype(value_list_at_v<3, mixed>),
-                               const color>::value, "enum");
+                               const color>::value,
+                  "enum");
 
-    static_assert(value_list_at_v<1, mixed> == 'x', "and the value is right");
-    static_assert(value_list_at_v<3, mixed> == color::red, "enum value");
+    static_assert(value_list_at_v<1, mixed> == 'x',
+                  "and the value is right");
+    static_assert(value_list_at_v<3, mixed> == color::red,
+                  "enum value");
 
-    ok = ok && (value_list_at_v<2, mixed> == true);
+    ok = ( (ok) &&
+           (value_list_at_v<2, mixed> == true) );
 #endif
 
     return ok;
@@ -179,23 +208,33 @@ tests_value_list_at_deep
   - every index of an eight-element list yields its own value
   - the last index (the deepest peel) is correct
 */
-bool tests_value_list_at_deep()
+bool
+tests_value_list_at_deep()
 {
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using deep = DValueList<0, 1, 2, 3, 4, 5, 6, 7>;
 
-    static_assert(value_list_at_v<0, deep> == 0, "0");
-    static_assert(value_list_at_v<1, deep> == 1, "1");
-    static_assert(value_list_at_v<2, deep> == 2, "2");
-    static_assert(value_list_at_v<3, deep> == 3, "3");
-    static_assert(value_list_at_v<4, deep> == 4, "4");
-    static_assert(value_list_at_v<5, deep> == 5, "5");
-    static_assert(value_list_at_v<6, deep> == 6, "6");
-    static_assert(value_list_at_v<7, deep> == 7, "7 - the deepest peel");
+    static_assert(value_list_at_v<0, deep> == 0,
+                  "0");
+    static_assert(value_list_at_v<1, deep> == 1,
+                  "1");
+    static_assert(value_list_at_v<2, deep> == 2,
+                  "2");
+    static_assert(value_list_at_v<3, deep> == 3,
+                  "3");
+    static_assert(value_list_at_v<4, deep> == 4,
+                  "4");
+    static_assert(value_list_at_v<5, deep> == 5,
+                  "5");
+    static_assert(value_list_at_v<6, deep> == 6,
+                  "6");
+    static_assert(value_list_at_v<7, deep> == 7,
+                  "7 - the deepest peel");
 
-    ok = ok && (value_list_at_v<7, deep> == 7);
+    ok = ( (ok) &&
+           (value_list_at_v<7, deep> == 7) );
 #endif
 
     return ok;
@@ -207,7 +246,8 @@ tests_value_list_at_v_agrees
   Tests the following:
   - the two agree, and the shorthand keeps the value's type
 */
-bool tests_value_list_at_v_agrees()
+bool
+tests_value_list_at_v_agrees()
 {
     bool ok = true;
 
@@ -225,7 +265,8 @@ bool tests_value_list_at_v_agrees()
                                decltype(value_list_at<1, list>::value)>::value,
                   "and the same type");
 
-    ok = ok && (value_list_at_v<2, list> == 30);
+    ok = ( (ok) &&
+           (value_list_at_v<2, list> == 30) );
 #endif
 
     return ok;
@@ -240,7 +281,8 @@ tests_at_returns_carrier
   - the carrier's ::value is the element, and the call is constexpr
   - it works on an rvalue list and on a named one
 */
-bool tests_at_returns_carrier()
+bool
+tests_at_returns_carrier()
 {
     bool ok = true;
 
@@ -254,14 +296,17 @@ bool tests_at_returns_carrier()
     static_assert(std::is_same<decltype(at<2>(mixed{})), val_t<true> >::value,
                   "val_t<true>");
 
-    static_assert(at<0>(mixed{}).value == 10, "constexpr, on an rvalue");
+    static_assert(at<0>(mixed{}).value == 10,
+                  "constexpr, on an rvalue");
 
     constexpr mixed list{};
-    static_assert(at<1>(list).value == 'x', "constexpr, on a named list");
+    static_assert(at<1>(list).value == 'x',
+                  "constexpr, on a named list");
     static_assert(decltype(at<2>(list))::value == true,
                   "via the carrier's type");
 
-    ok = ok && (at<0>(list).value == 10);
+    ok = ( (ok) &&
+           (at<0>(list).value == 10) );
 #endif
 
     return ok;
@@ -276,7 +321,8 @@ tests_at_feeds_the_carrier_pipeline
   - prepend(at<N-1>(list), list) duplicates the tail at the head
   - a carrier fetched from one list can be grown onto another
 */
-bool tests_at_feeds_the_carrier_pipeline()
+bool
+tests_at_feeds_the_carrier_pipeline()
 {
     bool ok = true;
 
@@ -284,19 +330,25 @@ bool tests_at_feeds_the_carrier_pipeline()
     using list = DValueList<7, 8>;
 
     // the head, appended at the end.
-    static_assert(std::is_same<decltype(append(list{}, at<0>(list{}))),
-                               DValueList<7, 8, 7> >::value, "at -> append");
+    static_assert(std::is_same<decltype(append(list{},
+                                               at<0>(list{}))),
+                               DValueList<7, 8, 7> >::value,
+                  "at -> append");
 
     // the last element, prepended at the front.
-    static_assert(std::is_same<decltype(prepend(at<1>(list{}), list{})),
-                               DValueList<8, 7, 8> >::value, "at -> prepend");
+    static_assert(std::is_same<decltype(prepend(at<1>(list{}),
+                                                list{})),
+                               DValueList<8, 7, 8> >::value,
+                  "at -> prepend");
 
     // across lists: a carrier taken from one grows another.
     static_assert(std::is_same<decltype(append(DValueList<1>{},
                                                at<1>(list{}))),
-                               DValueList<1, 8> >::value, "cross-list");
+                               DValueList<1, 8> >::value,
+                  "cross-list");
 
-    ok = ok && (at<0>(list{}).value == 7);
+    ok = ( (ok) &&
+           (at<0>(list{}).value == 7) );
 #endif
 
     return ok;
@@ -317,7 +369,8 @@ tests_traits_require_an_unqualified_list
   - is_value_list, by contrast, answers true for every one of those spellings
   - the completeness probe itself is sound (a plain type is complete)
 */
-bool tests_traits_require_an_unqualified_list()
+bool
+tests_traits_require_an_unqualified_list()
 {
     bool ok = true;
 
@@ -325,12 +378,16 @@ bool tests_traits_require_an_unqualified_list()
     using list = DValueList<1, 2, 3>;
 
     // the probe is sound.
-    static_assert(is_complete<list>::value, "a value_list is complete");
-    static_assert(is_complete<int>::value, "so is int");
+    static_assert(is_complete<list>::value,
+                  "a value_list is complete");
+    static_assert(is_complete<int>::value,
+                  "so is int");
 
     // the plain spelling: both traits are populated.
-    static_assert(is_complete<value_list_size<list> >::value, "size<list>");
-    static_assert(is_complete<value_list_at<0, list> >::value, "at<0, list>");
+    static_assert(is_complete<value_list_size<list> >::value,
+                  "size<list>");
+    static_assert(is_complete<value_list_at<0, list> >::value,
+                  "at<0, list>");
 
     // a cv-ref spelling falls through to the undefined primary.
     static_assert(!is_complete<value_list_size<const list> >::value,
@@ -343,15 +400,19 @@ bool tests_traits_require_an_unqualified_list()
                   "at<0, list&> is INCOMPLETE");
 
     // ...and a non-list is incomplete too, rather than answering false.
-    static_assert(!is_complete<value_list_size<int> >::value, "size<int>");
+    static_assert(!is_complete<value_list_size<int> >::value,
+                  "size<int>");
 
     // the asymmetry: is_value_list DOES strip, and answers for all of them.
     static_assert(is_value_list<const list>::value,
                   "is_value_list strips const");
-    static_assert(is_value_list<list&>::value, "...and references");
+    static_assert(is_value_list<list&>::value,
+                  "...and references");
 
-    ok = ok && (is_complete<value_list_size<list> >::value);
-    ok = ok && (!is_complete<value_list_size<const list> >::value);
+    ok = ( (ok) &&
+           (is_complete<value_list_size<list> >::value) );
+    ok = ( (ok) &&
+           (!is_complete<value_list_size<const list> >::value) );
 #endif
 
     return ok;

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_ordering.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -26,7 +26,8 @@ tests_ordering_descending_pack
   - a needle in a descending gap misses
   - a needle outside the range misses
 */
-bool tests_ordering_descending_pack()
+bool
+tests_ordering_descending_pack()
 {
     // keys 9,7,5,3,1 - sorted DESCENDING, at indices 0..4
     using d9 = DIkey<9>; using d7 = DIkey<7>; using d5 = DIkey<5>;
@@ -59,7 +60,8 @@ tests_ordering_type_needle_by_sizeof
   - a size falling between two entries misses
   - the engine reaches the matched entry as ::type without ever reading ::key
 */
-bool tests_ordering_type_needle_by_sizeof()
+bool
+tests_ordering_type_needle_by_sizeof()
 {
     // sizes 1,2,4,8 (ascending by sizeof) at indices 0..3
     using s1 =
@@ -96,7 +98,8 @@ tests_ordering_duplicate_keys_land_deterministically
   - the result is found (a hit, not a miss)
   - a two-way duplicate lands deterministically as well
 */
-bool tests_ordering_duplicate_keys_land_deterministically()
+bool
+tests_ordering_duplicate_keys_land_deterministically()
 {
     // three entries, all key 5, distinct tags, at indices 0,1,2
     using a = DTagKey<5, 100>;
@@ -131,7 +134,8 @@ tests_ordering_branch_directions_go_right
   - the reported index is lookup_npos
   - the reported ::type is DLookupNotFound
 */
-bool tests_ordering_branch_directions_go_right()
+bool
+tests_ordering_branch_directions_go_right()
 {
     // below = always true means every mid "sorts before needle" -> go right;
     // above is never_either (always false), so no step ever goes left.
@@ -165,7 +169,8 @@ tests_ordering_branch_directions_go_left
   - the reported index is lookup_npos
   - the reported ::type is DLookupNotFound
 */
-bool tests_ordering_branch_directions_go_left()
+bool
+tests_ordering_branch_directions_go_left()
 {
     // above = always true means every mid "sorts after needle" -> go left;
     // below is never_either (always false), so no step ever goes right.
@@ -194,7 +199,8 @@ tests_ordering_vacuous_hit_at_first_probe
   - found is true
   - for a single-element pack the vacuous hit is index 0
 */
-bool tests_ordering_vacuous_hit_at_first_probe()
+bool
+tests_ordering_vacuous_hit_at_first_probe()
 {
     // both false -> hit at the first mid; for 5 entries mid = 0 + (5-0)/2 = 2
     using five = DBsearchBy<never_either, never_either,
@@ -224,7 +230,8 @@ tests_ordering_needle_absent_from_engine_signature
   - swapping the needle does not require a different engine
   - a third needle over the same pack behaves independently
 */
-bool tests_ordering_needle_absent_from_engine_signature()
+bool
+tests_ordering_needle_absent_from_engine_signature()
 {
     using e1 = DIkey<1>; using e5 = DIkey<5>; using e9 = DIkey<9>;
 

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/member_traits_tests_forwarding.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_base_of, std::true_type, std::false_type
@@ -26,7 +26,8 @@ tests_forwarding_has_member_type_detects
   - the result is a bool trait value (exactly true / false)
   - it distinguishes the two probe types
 */
-bool tests_forwarding_has_member_type_detects()
+bool
+tests_forwarding_has_member_type_detects()
 {
     D_DT_CHECK(has_flavor_type<has_flavor>::value);
     D_DT_CHECK(!has_flavor_type<DNoFlavor>::value);
@@ -46,7 +47,8 @@ tests_forwarding_has_member_type_name_is_derived
   - it derives from the expected integral_constant on a hit
   - and on a miss
 */
-bool tests_forwarding_has_member_type_name_is_derived()
+bool
+tests_forwarding_has_member_type_name_is_derived()
 {
     // Naming has_flavor_type at all is the proof the name was derived
     // correctly; if the shim had produced a differently-spelled trait this
@@ -70,7 +72,8 @@ tests_forwarding_has_member_type_matches_canonical
   - both strip cv-ref identically (the canonical clean_t behaviour)
   - both reject a value member of the same name identically
 */
-bool tests_forwarding_has_member_type_matches_canonical()
+bool
+tests_forwarding_has_member_type_matches_canonical()
 {
     // present / absent
     D_DT_CHECK(has_flavor_type<has_flavor>::value ==
@@ -100,7 +103,8 @@ tests_forwarding_member_type_or_extracts
   - it is not the fallback in the present case
   - extraction strips cv-ref (clean_t) so a reference extracts the same type
 */
-bool tests_forwarding_member_type_or_extracts()
+bool
+tests_forwarding_member_type_or_extracts()
 {
     D_DT_CHECK((std::is_same<shim_extract_flavor<has_flavor>::type,
                              long>::value));
@@ -124,7 +128,8 @@ tests_forwarding_member_type_or_falls_back
   - a value member of the same name is not extracted (falls back)
   - the present case still extracts (contrast)
 */
-bool tests_forwarding_member_type_or_falls_back()
+bool
+tests_forwarding_member_type_or_falls_back()
 {
     D_DT_CHECK((std::is_same<shim_extract_flavor<DNoFlavor>::type,
                              void>::value));
@@ -150,7 +155,8 @@ tests_forwarding_member_type_or_matches_canonical
   - both handle the cv-ref case identically
   - the _t aliases agree as well
 */
-bool tests_forwarding_member_type_or_matches_canonical()
+bool
+tests_forwarding_member_type_or_matches_canonical()
 {
     // present
     D_DT_CHECK((std::is_same<shim_extract_flavor<has_flavor>::type,
@@ -181,13 +187,18 @@ tests_forwarding_shim_reexports_new_detectors
   - internal::pick_member_type (also from member_types.hpp) is visible and works
   - the shim is a drop-in for code that used to rely on these being present
 */
-bool tests_forwarding_shim_reexports_new_detectors()
+bool
+tests_forwarding_shim_reexports_new_detectors()
 {
     // has_value_type came transitively via member_types.hpp
     // has_flavor has flavor_type, not value_type
     D_DT_CHECK(has_value_type<has_flavor>::value == false);
 
-    struct with_value { using value_type = int; };
+    struct with_value
+    {
+        using value_type = int;
+    };
+
     D_DT_CHECK(has_value_type<with_value>::value);
 
     // pick_member_type is visible too (fully qualified: the extractor-macro

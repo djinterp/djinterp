@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_signals.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -96,7 +96,8 @@ static_assert(!bi::byte_has_allocator_helper<has_nothing>::value,
               "alloc: none no");
 static_assert(!bi::byte_has_allocator_helper<std::array<int, 4>>::value,
               "alloc: array no");
-static_assert(!bi::byte_has_allocator_helper<int>::value,  "alloc: scalar no");
+static_assert(!bi::byte_has_allocator_helper<int>::value,
+              "alloc: scalar no");
 
 
 //==============================================================================
@@ -190,92 +191,143 @@ static_assert(!bi::byte_recurse_into_element_helper<const std::string&>::value,
 // 9.  RUN-TIME MIRRORS
 //==============================================================================
 
-bool tests_byte_size_signal_capacity()
+bool
+tests_byte_size_signal_capacity()
 {
     bool _ok = true;
-    _ok = _ok && bi::byte_has_capacity_helper<has_capacity_only>::value;
-    _ok = _ok && bi::byte_has_capacity_helper<std::vector<int>>::value;
-    _ok = _ok && !bi::byte_has_capacity_helper<has_nothing>::value;
-    _ok = _ok && !bi::byte_has_capacity_helper<std::list<int>>::value;
+    _ok = ( (_ok) &&
+            (bi::byte_has_capacity_helper<has_capacity_only>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_has_capacity_helper<std::vector<int>>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_capacity_helper<has_nothing>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_capacity_helper<std::list<int>>::value) );
+
     return _ok;
 }
 
-bool tests_byte_size_signal_size()
+bool
+tests_byte_size_signal_size()
 {
     bool _ok = true;
-    _ok = _ok && bi::byte_has_size_helper<has_size_only>::value;
-    _ok = _ok && bi::byte_has_size_helper<std::list<int>>::value;
-    _ok = _ok && !bi::byte_has_size_helper<has_nothing>::value;
-    _ok = _ok && !bi::byte_has_size_helper<std::forward_list<int>>::value;
+    _ok = ( (_ok) &&
+            (bi::byte_has_size_helper<has_size_only>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_has_size_helper<std::list<int>>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_size_helper<has_nothing>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_size_helper<std::forward_list<int>>::value) );
+
     return _ok;
 }
 
-bool tests_byte_size_signal_allocator()
+bool
+tests_byte_size_signal_allocator()
 {
     bool _ok = true;
-    _ok = _ok && bi::byte_has_allocator_helper<has_allocator_only>::value;
-    _ok = _ok && bi::byte_has_allocator_helper<std::vector<int>>::value;
-    _ok = _ok && !bi::byte_has_allocator_helper<has_nothing>::value;
-    _ok = _ok && !bi::byte_has_allocator_helper<std::array<int, 4>>::value;
+    _ok = ( (_ok) &&
+            (bi::byte_has_allocator_helper<has_allocator_only>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_has_allocator_helper<std::vector<int>>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_allocator_helper<has_nothing>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_allocator_helper<std::array<int, 4>>::value) );
+
     return _ok;
 }
 
-bool tests_byte_size_signal_reserve()
+bool
+tests_byte_size_signal_reserve()
 {
     bool _ok = true;
-    _ok = _ok && bi::byte_has_reserve_helper<has_reserve_only>::value;
-    _ok = _ok && bi::byte_has_reserve_helper<std::vector<int>>::value;
-    _ok = _ok && !bi::byte_has_reserve_helper<has_nothing>::value;
-    _ok = _ok && !bi::byte_has_reserve_helper<std::list<int>>::value;
+    _ok = ( (_ok) &&
+            (bi::byte_has_reserve_helper<has_reserve_only>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_has_reserve_helper<std::vector<int>>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_reserve_helper<has_nothing>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_reserve_helper<std::list<int>>::value) );
+
     return _ok;
 }
 
-bool tests_byte_size_signal_c_str()
+bool
+tests_byte_size_signal_c_str()
 {
     bool _ok = true;
-    _ok = _ok && bi::byte_has_c_str_helper<has_c_str_only>::value;
-    _ok = _ok && bi::byte_has_c_str_helper<std::string>::value;
-    _ok = _ok && !bi::byte_has_c_str_helper<has_nothing>::value;
-    _ok = _ok && !bi::byte_has_c_str_helper<std::vector<char>>::value;
+    _ok = ( (_ok) &&
+            (bi::byte_has_c_str_helper<has_c_str_only>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_has_c_str_helper<std::string>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_c_str_helper<has_nothing>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_has_c_str_helper<std::vector<char>>::value) );
+
     return _ok;
 }
 
-bool tests_byte_size_signal_dynamically_sited()
+bool
+tests_byte_size_signal_dynamically_sited()
 {
     bool _ok = true;
-    _ok = _ok && bi::byte_is_dynamically_sited_helper<sited_alloc_only>::value;
+    _ok = ( (_ok) &&
+            (bi::byte_is_dynamically_sited_helper<sited_alloc_only>::value) );
     _ok =
-        _ok && bi::byte_is_dynamically_sited_helper<sited_reserve_only>::value;
-    _ok = _ok && bi::byte_is_dynamically_sited_helper<sited_both>::value;
-    _ok = _ok && !bi::byte_is_dynamically_sited_helper<has_nothing>::value;
-    _ok = _ok && bi::byte_is_dynamically_sited_helper<std::vector<int>>::value;
-    _ok = _ok && !bi::byte_is_dynamically_sited_helper<std::array<int,
-                                                                  4>>::value;
+        ( (_ok) &&
+          (bi::byte_is_dynamically_sited_helper<sited_reserve_only>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_is_dynamically_sited_helper<sited_both>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_is_dynamically_sited_helper<has_nothing>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_is_dynamically_sited_helper<std::vector<int>>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_is_dynamically_sited_helper<std::array<int,
+                                                         4>>::value) );
+
     return _ok;
 }
 
-bool tests_byte_size_signal_recurse_into_element()
+bool
+tests_byte_size_signal_recurse_into_element()
 {
     bool _ok = true;
-    _ok = _ok && bi::byte_recurse_into_element_helper<std::vector<int>>::value;
-    _ok = _ok && bi::byte_recurse_into_element_helper<inline_bag<int,
-                                                                 3>>::value;
-    _ok = _ok && !bi::byte_recurse_into_element_helper<int>::value;
-    _ok = _ok && !bi::byte_recurse_into_element_helper<std::string>::value;
-    _ok = _ok && !bi::byte_recurse_into_element_helper<has_nothing>::value;
+    _ok = ( (_ok) &&
+            (bi::byte_recurse_into_element_helper<std::vector<int>>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_recurse_into_element_helper<inline_bag<int,
+                                                        3>>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_recurse_into_element_helper<int>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_recurse_into_element_helper<std::string>::value) );
+    _ok = ( (_ok) &&
+            (!bi::byte_recurse_into_element_helper<has_nothing>::value) );
+
     return _ok;
 }
 
-bool tests_byte_size_signal_cleans()
+bool
+tests_byte_size_signal_cleans()
 {
     bool _ok = true;
-    _ok = _ok && bi::byte_has_capacity_helper<const has_capacity_only&>::value;
-    _ok = _ok && bi::byte_has_c_str_helper<const std::string&>::value;
+    _ok = ( (_ok) &&
+            (bi::byte_has_capacity_helper<const has_capacity_only&>::value) );
+    _ok = ( (_ok) &&
+            (bi::byte_has_c_str_helper<const std::string&>::value) );
     _ok =
-        _ok && bi::byte_is_dynamically_sited_helper<
-                   volatile std::vector<int>&>::value;
+        ( (_ok) &&
+          (bi::byte_is_dynamically_sited_helper<
+                   volatile std::vector<int>&>::value) );
     _ok =
-        _ok && !bi::byte_recurse_into_element_helper<const std::string&>::value;
+        ( (_ok) &&
+          (!bi::byte_recurse_into_element_helper<const std::string&>::value) );
+
     return _ok;
 }
 

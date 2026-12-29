@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/meta/member_types.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -81,52 +81,62 @@ NS_DJINTERP
 // has_input_type
 //   trait: detects a nested `input_type` typedef (element type of an input
 // stream; parser and scanner contracts).
-D_TYPE_TRAIT_HAS_TYPE(has_input_type, input_type)
+D_TYPE_TRAIT_HAS_TYPE(has_input_type,
+                      input_type)
 
 // has_result_type
 //   trait: detects a nested `result_type` typedef (type produced on success;
 // parser and scanner contracts).
-D_TYPE_TRAIT_HAS_TYPE(has_result_type, result_type)
+D_TYPE_TRAIT_HAS_TYPE(has_result_type,
+                      result_type)
 
 // has_item_type
 //   trait: detects a nested `item_type` typedef (a discovered element; the
 // scanner contract).
-D_TYPE_TRAIT_HAS_TYPE(has_item_type, item_type)
+D_TYPE_TRAIT_HAS_TYPE(has_item_type,
+                      item_type)
 
 // has_kind_type
 //   trait: detects a nested `kind_type` typedef (a discriminator; the token
 // contract).
-D_TYPE_TRAIT_HAS_TYPE(has_kind_type, kind_type)
+D_TYPE_TRAIT_HAS_TYPE(has_kind_type,
+                      kind_type)
 
 // --- std-style container / associative contracts -------------------------
 
 // has_value_type
 //   trait: detects a nested `value_type` typedef (a payload; the token
 // contract and most containers).
-D_TYPE_TRAIT_HAS_TYPE(has_value_type, value_type)
+D_TYPE_TRAIT_HAS_TYPE(has_value_type,
+                      value_type)
 
 // has_key_type
 //   trait: detects a nested `key_type` typedef (associative containers and any
 // keyed entry).
-D_TYPE_TRAIT_HAS_TYPE(has_key_type, key_type)
+D_TYPE_TRAIT_HAS_TYPE(has_key_type,
+                      key_type)
 
 // has_mapped_type
 //   trait: detects a nested `mapped_type` typedef (map-like associative
 // containers).
-D_TYPE_TRAIT_HAS_TYPE(has_mapped_type, mapped_type)
+D_TYPE_TRAIT_HAS_TYPE(has_mapped_type,
+                      mapped_type)
 
 // has_size_type
 //   trait: detects a nested `size_type` typedef.
-D_TYPE_TRAIT_HAS_TYPE(has_size_type, size_type)
+D_TYPE_TRAIT_HAS_TYPE(has_size_type,
+                      size_type)
 
 // has_difference_type
 //   trait: detects a nested `difference_type` typedef.
-D_TYPE_TRAIT_HAS_TYPE(has_difference_type, difference_type)
+D_TYPE_TRAIT_HAS_TYPE(has_difference_type,
+                      difference_type)
 
 // has_allocator_type
 //   trait: detects a nested `allocator_type` typedef (dynamic-storage
 // containers).
-D_TYPE_TRAIT_HAS_TYPE(has_allocator_type, allocator_type)
+D_TYPE_TRAIT_HAS_TYPE(has_allocator_type,
+                      allocator_type)
 
 
 //==============================================================================

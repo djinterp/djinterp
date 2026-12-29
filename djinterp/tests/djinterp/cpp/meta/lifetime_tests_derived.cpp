@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_derived.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>       // std::string
@@ -27,7 +27,8 @@ tests_derived_is_constexpr_lifetime
   - an opt-in both type is
   - a runtime-only type and an opt-in none type are NOT
 */
-bool tests_derived_is_constexpr_lifetime()
+bool
+tests_derived_is_constexpr_lifetime()
 {
     D_LT_CHECK(is_constexpr_lifetime<int>::value);            // both -> yes
     D_LT_CHECK(is_constexpr_lifetime<DLiteralNoopt>::value);  // both -> yes
@@ -51,7 +52,8 @@ tests_derived_is_runtime_only_lifetime
   - a literal type (both) is NOT runtime-only
   - an opt-in compile_time and an opt-in none type are NOT runtime-only
 */
-bool tests_derived_is_runtime_only_lifetime()
+bool
+tests_derived_is_runtime_only_lifetime()
 {
     D_LT_CHECK(is_runtime_only_lifetime<nonliteral>::value);
     D_LT_CHECK(is_runtime_only_lifetime<std::string>::value);
@@ -74,7 +76,8 @@ tests_derived_is_dual_lifetime
   - a compile-time-only and a runtime-only type are NOT dual
   - an opt-in none type is NOT dual
 */
-bool tests_derived_is_dual_lifetime()
+bool
+tests_derived_is_dual_lifetime()
 {
     D_LT_CHECK(is_dual_lifetime<int>::value);
     D_LT_CHECK(is_dual_lifetime<DLiteralNoopt>::value);
@@ -97,7 +100,8 @@ tests_derived_predicates_agree_with_classifier
   - is_dual_lifetime equals is_both(lifetime_of::value)
   - the agreements hold across the whole fixture battery
 */
-bool tests_derived_predicates_agree_with_classifier()
+bool
+tests_derived_predicates_agree_with_classifier()
 {
     // A compile-time-checkable helper across representative types.
     #define AGREE(T)                                                              \
@@ -131,7 +135,8 @@ tests_derived_trait_shape_and_companions
   - the _v companions equal ::value (C++14+)
   - the companions are constant expressions (C++14+)
 */
-bool tests_derived_trait_shape_and_companions()
+bool
+tests_derived_trait_shape_and_companions()
 {
     // integral_constant lineage / value_type
     D_LT_CHECK(std::is_base_of<std::true_type,
@@ -149,8 +154,10 @@ bool tests_derived_trait_shape_and_companions()
                is_runtime_only_lifetime<nonliteral>::value);
     D_LT_CHECK(is_dual_lifetime_v<int> == is_dual_lifetime<int>::value);
 
-    static_assert(is_constexpr_lifetime_v<int>, "companion constexpr");
-    static_assert(is_dual_lifetime_v<int>, "companion constexpr");
+    static_assert(is_constexpr_lifetime_v<int>,
+                  "companion constexpr");
+    static_assert(is_dual_lifetime_v<int>,
+                  "companion constexpr");
     static_assert(is_runtime_only_lifetime_v<nonliteral>,
                   "companion constexpr");
 #endif

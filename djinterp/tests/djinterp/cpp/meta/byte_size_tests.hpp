@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -99,20 +99,74 @@ namespace byte_size_test_types
 {
 
 // ---- single-signal probes (one detector each) ----
-struct has_capacity_only { std::size_t capacity() const { return 7; } };
-struct has_size_only     { std::size_t size()     const { return 3; } };
-struct has_allocator_only{ using allocator_type = std::allocator<int>; };
-struct has_reserve_only  { void reserve(std::size_t) {} };
-struct has_c_str_only    { const char* c_str() const { return ""; } };
-struct has_nothing       { int m_pad; };
+struct has_capacity_only
+{
+    std::size_t capacity() const
+    {
+        return 7;
+    }
+};
+
+struct has_size_only
+{
+    std::size_t size() const
+    {
+        return 3;
+    }
+};
+
+struct has_allocator_only
+{
+    using allocator_type = std::allocator<int>;
+};
+
+struct has_reserve_only
+{
+    void reserve(
+        std::size_t
+    )
+    {}
+};
+
+struct has_c_str_only
+{
+    const char* c_str() const
+    {
+        return "";
+    }
+};
+
+struct has_nothing
+{
+    int m_pad;
+};
 
 // ---- dynamically-sited disjunction drivers (allocator OR reserve) ----
 //   alloc-only and reserve-only isolate each side of the ||; sited_both and
 // has_nothing give the true/true and false/false corners.
-struct sited_alloc_only   { using allocator_type = std::allocator<int>; };
-struct sited_reserve_only { void reserve(std::size_t) {} };
-struct sited_both         { using allocator_type = std::allocator<int>;
-                            void reserve(std::size_t) {} };
+struct sited_alloc_only
+{
+    using allocator_type = std::allocator<int>;
+};
+
+struct sited_reserve_only
+{
+    void reserve(
+        std::size_t
+    )
+    {}
+};
+
+struct sited_both
+{
+    using allocator_type = std::allocator<int>;
+
+    void reserve(
+        std::size_t
+    )
+    {}
+};
+
 // (has_nothing is the "sited by neither" corner.)
 
 // ---- byte_shape_of conjunction drivers (no value_type needed) ----
@@ -120,33 +174,59 @@ struct sited_both         { using allocator_type = std::allocator<int>;
 struct dyn_data_no_capacity
 {
     using allocator_type = std::allocator<int>;
-    const int* data() const { return nullptr; }
+
+    const int* data() const
+    {
+        return nullptr;
+    }
 };
 // dynamic via RESERVE (not allocator) + data() + capacity() -> contiguous.
 struct dyn_via_reserve_contig
 {
-    void reserve(std::size_t) {}
-    const int* data()     const { return nullptr; }
-    std::size_t capacity() const { return 4; }
+    void reserve(
+        std::size_t
+    )
+    {}
+
+    const int* data() const
+    {
+        return nullptr;
+    }
+
+    std::size_t capacity() const
+    {
+        return 4;
+    }
 };
 
 // ---- a minimal STATIC-sited but ITERABLE container ----
 //   Has begin()/end() and value_type (so it is an iterable container the
 // descent will enter), but NO allocator_type and NO reserve() -> static-sited,
 // hence zero dynamic bytes even as a nested element.
-template<typename _Type, std::size_t _Count>
+template<typename    _Type,
+         std::size_t _Count>
 struct inline_bag
 {
     using value_type = _Type;
 
     _Type m_cells[_Count];
 
-    const _Type* begin() const { return m_cells; }
-    const _Type* end()   const { return m_cells + _Count; }
+    const _Type* begin() const
+    {
+        return m_cells;
+    }
+
+    const _Type* end() const
+    {
+        return m_cells + _Count;
+    }
 };
 
 // ---- an element type with a large sizeof, for footprint arithmetic ----
-struct wide_cell { char m_bytes[32]; };
+struct wide_cell
+{
+    char m_bytes[32];
+};
 
 }  // namespace byte_size_test_types
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -160,40 +240,87 @@ struct wide_cell { char m_bytes[32]; };
 // file-scope static_assert wall in each .cpp).
 
 // ---- 1.  static_byte_size ----
-bool tests_byte_size_static_exact();
-bool tests_byte_size_static_cleans();
-bool tests_byte_size_static_v();
+bool
+tests_byte_size_static_exact();
+
+bool
+tests_byte_size_static_cleans();
+
+bool
+tests_byte_size_static_v();
 
 // ---- 2. storage-shape signals ----
-bool tests_byte_size_signal_capacity();
-bool tests_byte_size_signal_size();
-bool tests_byte_size_signal_allocator();
-bool tests_byte_size_signal_reserve();
-bool tests_byte_size_signal_c_str();
-bool tests_byte_size_signal_dynamically_sited();
-bool tests_byte_size_signal_recurse_into_element();
-bool tests_byte_size_signal_cleans();
+bool
+tests_byte_size_signal_capacity();
+
+bool
+tests_byte_size_signal_size();
+
+bool
+tests_byte_size_signal_allocator();
+
+bool
+tests_byte_size_signal_reserve();
+
+bool
+tests_byte_size_signal_c_str();
+
+bool
+tests_byte_size_signal_dynamically_sited();
+
+bool
+tests_byte_size_signal_recurse_into_element();
+
+bool
+tests_byte_size_signal_cleans();
 
 // ---- 3. shape + own dynamic footprint ----
-bool tests_byte_size_shape_of();
-bool tests_byte_size_own_contiguous();
-bool tests_byte_size_own_node_size();
-bool tests_byte_size_own_node_distance();
-bool tests_byte_size_own_static();
+bool
+tests_byte_size_shape_of();
+
+bool
+tests_byte_size_own_contiguous();
+
+bool
+tests_byte_size_own_node_size();
+
+bool
+tests_byte_size_own_node_distance();
+
+bool
+tests_byte_size_own_static();
 
 // ---- 4. recursive dynamic descent ----
-bool tests_byte_size_descent_leaf_element();
-bool tests_byte_size_descent_nested();
-bool tests_byte_size_descent_c_str_frontier();
-bool tests_byte_size_descent_static_elements();
-bool tests_byte_size_descent_mixed();
-bool tests_byte_size_descent_empty();
+bool
+tests_byte_size_descent_leaf_element();
+
+bool
+tests_byte_size_descent_nested();
+
+bool
+tests_byte_size_descent_c_str_frontier();
+
+bool
+tests_byte_size_descent_static_elements();
+
+bool
+tests_byte_size_descent_mixed();
+
+bool
+tests_byte_size_descent_empty();
 
 // ---- 5. public footprint functions ----
-bool tests_byte_size_total_identity();
-bool tests_byte_size_total_static_sited();
-bool tests_byte_size_total_const_input();
-bool tests_byte_size_integration();
+bool
+tests_byte_size_total_identity();
+
+bool
+tests_byte_size_total_static_sited();
+
+bool
+tests_byte_size_total_const_input();
+
+bool
+tests_byte_size_integration();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

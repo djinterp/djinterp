@@ -87,7 +87,7 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_BSEARCH_TESTS_
@@ -125,7 +125,8 @@ namespace dt = ::djinterp::test;
 // and its location and hands the condition back.  Self-contained (<cstdio>
 // only), so it lives above the fixture guard.
 inline
-bool bsearch_check(
+bool
+bsearch_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -134,7 +135,10 @@ bool bsearch_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -342,47 +346,108 @@ struct consumes_bool
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // 1.  GUARD   (bsearch_tests_guard.cpp)
-bool tests_guard_true_branch_indexes();
-bool tests_guard_false_branch_returns_fallback();
-bool tests_guard_defers_instantiation_at_invalid_index();
-bool tests_guard_alias_matches_trait();
-bool tests_guard_independent_of_pack_contents();
+bool
+tests_guard_true_branch_indexes();
+
+bool
+tests_guard_false_branch_returns_fallback();
+
+bool
+tests_guard_defers_instantiation_at_invalid_index();
+
+bool
+tests_guard_alias_matches_trait();
+
+bool
+tests_guard_independent_of_pack_contents();
 
 // 2.  HITS   (bsearch_tests_hits.cpp)
-bool tests_hits_single_element();
-bool tests_hits_first_last_and_middle();
-bool tests_hits_every_position_odd_count();
-bool tests_hits_every_position_even_count();
-bool tests_hits_result_members_are_consistent();
-bool tests_hits_type_alias_matches_entry();
-bool tests_hits_two_element_pack();
-bool tests_hits_index_is_a_constant_expression();
+bool
+tests_hits_single_element();
+
+bool
+tests_hits_first_last_and_middle();
+
+bool
+tests_hits_every_position_odd_count();
+
+bool
+tests_hits_every_position_even_count();
+
+bool
+tests_hits_result_members_are_consistent();
+
+bool
+tests_hits_type_alias_matches_entry();
+
+bool
+tests_hits_two_element_pack();
+
+bool
+tests_hits_index_is_a_constant_expression();
 
 // 3.  MISSES   (bsearch_tests_misses.cpp)
-bool tests_misses_empty_pack();
-bool tests_misses_below_all();
-bool tests_misses_above_all();
-bool tests_misses_interior_gaps();
-bool tests_misses_single_element_low_and_high();
-bool tests_misses_sentinels_are_shared_values();
-bool tests_misses_result_members_are_consistent();
-bool tests_misses_alias_yields_not_found();
+bool
+tests_misses_empty_pack();
+
+bool
+tests_misses_below_all();
+
+bool
+tests_misses_above_all();
+
+bool
+tests_misses_interior_gaps();
+
+bool
+tests_misses_single_element_low_and_high();
+
+bool
+tests_misses_sentinels_are_shared_values();
+
+bool
+tests_misses_result_members_are_consistent();
+
+bool
+tests_misses_alias_yields_not_found();
 
 // 4.  ORDERING   (bsearch_tests_ordering.cpp)
-bool tests_ordering_descending_pack();
-bool tests_ordering_type_needle_by_sizeof();
-bool tests_ordering_duplicate_keys_land_deterministically();
-bool tests_ordering_branch_directions_go_right();
-bool tests_ordering_branch_directions_go_left();
-bool tests_ordering_vacuous_hit_at_first_probe();
-bool tests_ordering_needle_absent_from_engine_signature();
+bool
+tests_ordering_descending_pack();
+
+bool
+tests_ordering_type_needle_by_sizeof();
+
+bool
+tests_ordering_duplicate_keys_land_deterministically();
+
+bool
+tests_ordering_branch_directions_go_right();
+
+bool
+tests_ordering_branch_directions_go_left();
+
+bool
+tests_ordering_vacuous_hit_at_first_probe();
+
+bool
+tests_ordering_needle_absent_from_engine_signature();
 
 // 5.  ROBUSTNESS   (bsearch_tests_robustness.cpp)
-bool tests_robustness_large_pack_all_hits();
-bool tests_robustness_large_pack_boundaries_and_gaps();
-bool tests_robustness_members_usable_as_template_arguments();
-bool tests_robustness_repeated_instantiation_is_stable();
-bool tests_robustness_distinct_needles_distinct_results();
+bool
+tests_robustness_large_pack_all_hits();
+
+bool
+tests_robustness_large_pack_boundaries_and_gaps();
+
+bool
+tests_robustness_members_usable_as_template_arguments();
+
+bool
+tests_robustness_repeated_instantiation_is_stable();
+
+bool
+tests_robustness_distinct_needles_distinct_results();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -391,7 +456,8 @@ bool tests_robustness_distinct_needles_distinct_results();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::DModuleSpec bsearch_spec()
+dt::DModuleSpec
+bsearch_spec()
 {
     return dt::DModuleSpec{
         "bsearch",

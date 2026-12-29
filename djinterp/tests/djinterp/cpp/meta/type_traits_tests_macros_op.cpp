@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_op.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -43,6 +43,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 namespace
 {
 
@@ -54,8 +55,20 @@ struct addable_t
 {
     int data;
 
-    addable_t() : data(0) { return; }
-    explicit addable_t(int _v) : data(_v) { return; }
+    addable_t()
+        : data(0)
+    {
+        return;
+    }
+
+    explicit
+    addable_t(
+        int _v
+    )
+        : data(_v)
+    {
+        return;
+    }
 
     friend
     addable_t operator+(
@@ -124,6 +137,7 @@ struct DSizedBox
     ) const
     {
         (void)_x;
+
         return _x * 2;
     }
 };
@@ -232,15 +246,19 @@ namespace
 //   constrained overload selectable only if `Type::count()` returns
 // exactly `std::size_t`. Implements the HAS_METHOD_OF_TYPE macro.
 template<typename Type,
-         typename = HAS_METHOD_OF_TYPE(count, std::size_t)>
+         typename = HAS_METHOD_OF_TYPE(count,
+                                       std::size_t)>
 int
-probe_returns_size_t(int)
+probe_returns_size_t(
+    int
+)
 {
     return 0;
 }
 
 template<typename>
-long probe_returns_size_t(
+long
+probe_returns_size_t(
     ...
 )
 {
@@ -251,15 +269,20 @@ long probe_returns_size_t(
 //   constrained overload selectable only if `Type::width(int)` returns
 // exactly `int`. Implements the HAS_METHOD_OF_TYPE_ARGS macro.
 template<typename Type,
-         typename = HAS_METHOD_OF_TYPE_ARGS(width, int, std::declval<int>())>
+         typename = HAS_METHOD_OF_TYPE_ARGS(width,
+                                            int,
+                                            std::declval<int>())>
 int
-probe_returns_int_with_args(int)
+probe_returns_int_with_args(
+    int
+)
 {
     return 0;
 }
 
 template<typename>
-long probe_returns_int_with_args(
+long
+probe_returns_int_with_args(
     ...
 )
 {
@@ -296,15 +319,21 @@ static_assert(
 
 // HAS_METHOD_OF_TYPE_V - bool-valued variant
 static_assert(
-    HAS_METHOD_OF_TYPE_V(DSizedBox, count, std::size_t) == true,
+    HAS_METHOD_OF_TYPE_V(DSizedBox,
+                         count,
+                         std::size_t) == true,
     "HAS_METHOD_OF_TYPE_V: sized_box::count() returns size_t -> true");
 static_assert(
-    HAS_METHOD_OF_TYPE_V(DSizedBox, count, int) == false,
+    HAS_METHOD_OF_TYPE_V(DSizedBox,
+                         count,
+                         int) == false,
     "HAS_METHOD_OF_TYPE_V: sized_box::count() does NOT return int -> false");
 
 // HAS_METHOD_OF_TYPE_ARGS_V - bool-valued variant for argful methods
-static_assert(HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox, width, int,
-                                         std::declval<int>()) == true,
+static_assert(HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox,
+                                        width,
+                                        int,
+                                        std::declval<int>()) == true,
               "HAS_METHOD_OF_TYPE_ARGS_V: width(int) returns int -> true");
 static_assert(
     HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox,
@@ -318,85 +347,103 @@ static_assert(
 // 4.  RUNTIME DRIVER
 //==============================================================================
 
-bool type_traits_tests_macros_op()
+bool
+type_traits_tests_macros_op()
 {
     bool verdict = true;
 
     // ---- HAS_BINARY_OP ----
     record_assertion(verdict,
-        has_op_plus<addable_t>::value  == true,
-        "D_TYPE_TRAIT_HAS_BINARY_OP: addable_t + addable_t");
+                     has_op_plus<addable_t>::value  == true,
+                     "D_TYPE_TRAIT_HAS_BINARY_OP: addable_t + addable_t");
     record_assertion(verdict,
-        has_op_equal<addable_t>::value == true,
-        "D_TYPE_TRAIT_HAS_BINARY_OP: addable_t == addable_t");
+                     has_op_equal<addable_t>::value == true,
+                     "D_TYPE_TRAIT_HAS_BINARY_OP: addable_t == addable_t");
     record_assertion(verdict,
-        has_op_less<addable_t>::value  == true,
-        "D_TYPE_TRAIT_HAS_BINARY_OP: addable_t < addable_t");
-    record_assertion(verdict,
-        ( has_op_plus<int>::value  == true  &&
-          has_op_equal<int>::value == true  &&
-          has_op_less<int>::value  == true ),
+                     has_op_less<addable_t>::value  == true,
+                     "D_TYPE_TRAIT_HAS_BINARY_OP: addable_t < addable_t");
+    record_assertion(
+        verdict,
+        ( (has_op_plus<int>::value  == true)  &&
+          (has_op_equal<int>::value == true)  &&
+          (has_op_less<int>::value  == true) ),
         "D_TYPE_TRAIT_HAS_BINARY_OP: builtin int supports +, ==, <");
     record_assertion(verdict,
-        has_op_plus<inert_t>::value == false,
-        "D_TYPE_TRAIT_HAS_BINARY_OP: inert_t -> false for +");
+                     has_op_plus<inert_t>::value == false,
+                     "D_TYPE_TRAIT_HAS_BINARY_OP: inert_t -> false for +");
     record_assertion(verdict,
-        has_op_equal<inert_t>::value == false,
-        "D_TYPE_TRAIT_HAS_BINARY_OP: inert_t -> false for ==");
+                     has_op_equal<inert_t>::value == false,
+                     "D_TYPE_TRAIT_HAS_BINARY_OP: inert_t -> false for ==");
 
     // ---- HAS_UNARY_OP ----
     record_assertion(verdict,
-        has_op_neg<addable_t>::value == true,
-        "D_TYPE_TRAIT_HAS_UNARY_OP: -addable_t");
+                     has_op_neg<addable_t>::value == true,
+                     "D_TYPE_TRAIT_HAS_UNARY_OP: -addable_t");
     record_assertion(verdict,
-        has_op_not<addable_t>::value == true,
-        "D_TYPE_TRAIT_HAS_UNARY_OP: !addable_t");
+                     has_op_not<addable_t>::value == true,
+                     "D_TYPE_TRAIT_HAS_UNARY_OP: !addable_t");
     record_assertion(verdict,
-        has_op_deref<addable_t>::value == true,
-        "D_TYPE_TRAIT_HAS_UNARY_OP: *addable_t");
+                     has_op_deref<addable_t>::value == true,
+                     "D_TYPE_TRAIT_HAS_UNARY_OP: *addable_t");
     record_assertion(verdict,
-        ( has_op_neg<int>::value == true &&
-          has_op_not<int>::value == true ),
-        "D_TYPE_TRAIT_HAS_UNARY_OP: -int and !int (builtin)");
+                     ( (has_op_neg<int>::value == true) &&
+                       (has_op_not<int>::value == true) ),
+                     "D_TYPE_TRAIT_HAS_UNARY_OP: -int and !int (builtin)");
     record_assertion(verdict,
-        has_op_deref<int*>::value == true,
-        "D_TYPE_TRAIT_HAS_UNARY_OP: *int*");
+                     has_op_deref<int*>::value == true,
+                     "D_TYPE_TRAIT_HAS_UNARY_OP: *int*");
     record_assertion(verdict,
-        has_op_neg<inert_t>::value == false,
-        "D_TYPE_TRAIT_HAS_UNARY_OP: -inert_t -> false");
-    record_assertion(verdict,
+                     has_op_neg<inert_t>::value == false,
+                     "D_TYPE_TRAIT_HAS_UNARY_OP: -inert_t -> false");
+    record_assertion(
+        verdict,
         has_op_deref<int>::value == false,
         "D_TYPE_TRAIT_HAS_UNARY_OP: *int -> false (cannot deref non-pointer)");
 
     // ---- HAS_METHOD_OF_TYPE ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<decltype(probe_returns_size_t<DSizedBox>(0)), int>::value,
         "HAS_METHOD_OF_TYPE: positive case selects constrained overload");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<decltype(probe_returns_size_t<DBareBox>(0)), long>::value,
         "HAS_METHOD_OF_TYPE: negative case falls to variadic");
-    record_assertion(verdict,
-        HAS_METHOD_OF_TYPE_V(DSizedBox, count, std::size_t) == true,
+    record_assertion(
+        verdict,
+        HAS_METHOD_OF_TYPE_V(DSizedBox,
+                             count,
+                             std::size_t) == true,
         "HAS_METHOD_OF_TYPE_V: returns true for matching return type");
-    record_assertion(verdict,
-        HAS_METHOD_OF_TYPE_V(DSizedBox, count, int) == false,
+    record_assertion(
+        verdict,
+        HAS_METHOD_OF_TYPE_V(DSizedBox,
+                             count,
+                             int) == false,
         "HAS_METHOD_OF_TYPE_V: returns false for non-matching return type");
 
     // ---- HAS_METHOD_OF_TYPE_ARGS ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<decltype(probe_returns_int_with_args<DSizedBox>(0)),
                      int>::value,
         "HAS_METHOD_OF_TYPE_ARGS: positive case selects constrained overload");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         std::is_same<decltype(probe_returns_int_with_args<DBareBox>(0)),
                      long>::value,
         "HAS_METHOD_OF_TYPE_ARGS: negative case falls to variadic");
     record_assertion(verdict,
-        HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox, width, int,
-                                  std::declval<int>()) == true,
-        "HAS_METHOD_OF_TYPE_ARGS_V: matching return type -> true");
-    record_assertion(verdict,
-        HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox, width, long,
+                     HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox,
+                                               width,
+                                               int,
+                                               std::declval<int>()) == true,
+                     "HAS_METHOD_OF_TYPE_ARGS_V: matching return type -> true");
+    record_assertion(
+        verdict,
+        HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox,
+                                  width,
+                                  long,
                                   std::declval<int>()) == false,
         "HAS_METHOD_OF_TYPE_ARGS_V: non-matching return type -> false");
 

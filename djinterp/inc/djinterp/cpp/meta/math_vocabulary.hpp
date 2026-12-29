@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/meta/math_vocabulary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -102,8 +102,7 @@ using degree_t = std::size_t;
 // kVariadicArity
 //   constant: sentinel value used to mark functions with unbounded arity.
 // Distinct from any reasonable concrete arity.
-static D_CONSTEXPR arity_t kVariadicArity =
-    static_cast<arity_t>(-1);
+static D_CONSTEXPR arity_t kVariadicArity = static_cast<arity_t>(-1);
 
 // DParity
 //   enum: parity of an integer or a permutation.
@@ -404,9 +403,8 @@ operator|(
     DRelationProperty _b
 ) noexcept
 {
-    return static_cast<DRelationProperty>(
-        static_cast<re_std::uint16_t>(_a) |
-        static_cast<re_std::uint16_t>(_b));
+    return static_cast<DRelationProperty>(static_cast<re_std::uint16_t>(_a) |
+                                          static_cast<re_std::uint16_t>(_b));
 }
 
 D_CONSTEXPR_INLINE
@@ -416,9 +414,8 @@ operator&(
     DRelationProperty _b
 ) noexcept
 {
-    return static_cast<DRelationProperty>(
-        static_cast<re_std::uint16_t>(_a) &
-        static_cast<re_std::uint16_t>(_b));
+    return static_cast<DRelationProperty>(static_cast<re_std::uint16_t>(_a) &
+                                          static_cast<re_std::uint16_t>(_b));
 }
 
 D_CONSTEXPR_INLINE
@@ -428,9 +425,8 @@ operator^(
     DRelationProperty _b
 ) noexcept
 {
-    return static_cast<DRelationProperty>(
-        static_cast<re_std::uint16_t>(_a) ^
-        static_cast<re_std::uint16_t>(_b));
+    return static_cast<DRelationProperty>(static_cast<re_std::uint16_t>(_a) ^
+                                          static_cast<re_std::uint16_t>(_b));
 }
 
 D_CONSTEXPR_INLINE
@@ -439,8 +435,7 @@ operator~(
     DRelationProperty _a
 ) noexcept
 {
-    return static_cast<DRelationProperty>(
-        ~static_cast<re_std::uint16_t>(_a));
+    return static_cast<DRelationProperty>(~static_cast<re_std::uint16_t>(_a));
 }
 
 // has_relation_property
@@ -656,13 +651,11 @@ struct DIndexedValue
 
 // kInvalidSize
 //   constant: sentinel for "no valid size" (used in size_t fields).
-static D_CONSTEXPR std::size_t kInvalidSize =
-    static_cast<std::size_t>(-1);
+static D_CONSTEXPR std::size_t kInvalidSize = static_cast<std::size_t>(-1);
 
 // kInvalidIndex
 //   constant: sentinel for "no valid index".
-static D_CONSTEXPR std::size_t kInvalidIndex =
-    static_cast<std::size_t>(-1);
+static D_CONSTEXPR std::size_t kInvalidIndex = static_cast<std::size_t>(-1);
 
 // (depth_t, unknown_depth, invalid_id and is_invalid_id, graph's alone, went
 // with its first draft: a DGraph names its own handles, and its kinds by name

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_marker.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_class, std::is_empty, std::is_standard_layout
@@ -26,7 +26,8 @@ tests_marker_is_empty_and_inheritable
   - it is standard-layout (a plain tag)
   - a type inheriting it is recognized, which is the marker's whole purpose
 */
-bool tests_marker_is_empty_and_inheritable()
+bool
+tests_marker_is_empty_and_inheritable()
 {
     D_PT_CHECK(std::is_class<DPassthroughMarker>::value);
     D_PT_CHECK(std::is_empty<DPassthroughMarker>::value);
@@ -47,7 +48,8 @@ tests_marker_direct_inheritor_is_passthrough
   - a second, independently defined direct inheritor is also detected
   - the marker being a base is what drives it (is_base_of holds)
 */
-bool tests_marker_direct_inheritor_is_passthrough()
+bool
+tests_marker_direct_inheritor_is_passthrough()
 {
     D_PT_CHECK(is_passthrough<DPtDirect>::value);
     D_PT_CHECK(is_passthrough<DPtDirect>::value == true);
@@ -70,7 +72,8 @@ tests_marker_non_inheritor_is_not_passthrough
   - inheriting "something" is therefore not inheriting the marker
   - the unrelated base itself is not a passthrough
 */
-bool tests_marker_non_inheritor_is_not_passthrough()
+bool
+tests_marker_non_inheritor_is_not_passthrough()
 {
     D_PT_CHECK(!is_passthrough<plain>::value);
     D_PT_CHECK(!is_passthrough<DDerivesUnrelated>::value);
@@ -92,7 +95,8 @@ tests_marker_fundamentals_and_void_are_not_passthrough
   - a pointer type is not a passthrough
   - an enum is not a passthrough
 */
-bool tests_marker_fundamentals_and_void_are_not_passthrough()
+bool
+tests_marker_fundamentals_and_void_are_not_passthrough()
 {
     D_PT_CHECK(!is_passthrough<int>::value);
     D_PT_CHECK(!is_passthrough<double>::value);
@@ -115,7 +119,8 @@ tests_marker_variable_companion_agrees
   - it holds across several fixtures
   - it is usable in a constant expression
 */
-bool tests_marker_variable_companion_agrees()
+bool
+tests_marker_variable_companion_agrees()
 {
     D_PT_CHECK(is_passthrough_v<DPtDirect> == is_passthrough<DPtDirect>::value);
     D_PT_CHECK(is_passthrough_v<plain> == is_passthrough<plain>::value);

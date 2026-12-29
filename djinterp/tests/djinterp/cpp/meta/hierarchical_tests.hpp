@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/meta/hierarchical_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_HIERARCHICAL_TESTS_
@@ -74,7 +74,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_HR_CHECK evaluation.  Prints the failing expression
 // and its location and hands the condition back.  Self-contained (<cstdio>).
 inline
-bool hierarchical_check(
+bool
+hierarchical_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -83,7 +84,10 @@ bool hierarchical_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -125,11 +129,20 @@ struct hierarchical_depth_probe
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // 1.  TAG   (hierarchical_tests_tag.cpp)
-bool tests_tag_hierarchical_nests_is_true();
-bool tests_tag_hierarchical_min_depth_is_two();
-bool tests_tag_hierarchical_name_is_hierarchical();
-bool tests_tag_hierarchical_is_empty_tag();
-bool tests_tag_hierarchical_members_are_constant_expressions();
+bool
+tests_tag_hierarchical_nests_is_true();
+
+bool
+tests_tag_hierarchical_min_depth_is_two();
+
+bool
+tests_tag_hierarchical_name_is_hierarchical();
+
+bool
+tests_tag_hierarchical_is_empty_tag();
+
+bool
+tests_tag_hierarchical_members_are_constant_expressions();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -137,7 +150,8 @@ bool tests_tag_hierarchical_members_are_constant_expressions();
 // hierarchical_spec
 //   function: the authoritative description of this suite.
 inline
-dt::DModuleSpec hierarchical_spec()
+dt::DModuleSpec
+hierarchical_spec()
 {
     return dt::DModuleSpec{
         "hierarchical",

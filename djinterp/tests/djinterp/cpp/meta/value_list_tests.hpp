@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -118,48 +118,72 @@ enum class color
 struct DDoubleOp
 {
     template<auto _Value>
-    constexpr val_t<_Value * 2>
-    operator()(val_t<_Value>) const { return {}; }
+    constexpr val_t<_Value * 2> operator()(
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // DAdd3Op: V -> V + 3  (paired with DDoubleOp for the composition law).
 struct DAdd3Op
 {
     template<auto _Value>
-    constexpr val_t<_Value + 3>
-    operator()(val_t<_Value>) const { return {}; }
+    constexpr val_t<_Value + 3> operator()(
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // DDoubleThenAdd3Op: the composite g . f, written directly.
 struct DDoubleThenAdd3Op
 {
     template<auto _Value>
-    constexpr val_t<(_Value * 2) + 3>
-    operator()(val_t<_Value>) const { return {}; }
+    constexpr val_t<(_Value * 2) + 3> operator()(
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // DIdentOp: V -> V  (the functor identity law).
 struct DIdentOp
 {
     template<auto _Value>
-    constexpr val_t<_Value>
-    operator()(val_t<_Value>) const { return {}; }
+    constexpr val_t<_Value> operator()(
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // DGt1Op: V -> (V > 1)  - an int list becomes a bool list.
 struct DGt1Op
 {
     template<auto _Value>
-    constexpr val_t<(_Value > 1)>
-    operator()(val_t<_Value>) const { return {}; }
+    constexpr val_t<(_Value > 1)> operator()(
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // DTruthyOp: V -> bool(V)  - works across a heterogeneous list.
 struct DTruthyOp
 {
     template<auto _Value>
-    constexpr val_t<static_cast<bool>(_Value)>
-    operator()(val_t<_Value>) const { return {}; }
+    constexpr val_t<static_cast<bool>(_Value)> operator()(
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // DDeclOnlyOp
@@ -182,8 +206,13 @@ struct DSumOp
 {
     template<auto _Acc,
              auto _Value>
-    constexpr val_t<_Acc + _Value>
-    operator()(val_t<_Acc>, val_t<_Value>) const { return {}; }
+    constexpr val_t<_Acc + _Value> operator()(
+        val_t<_Acc>,
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // DDigitsOp
@@ -194,8 +223,13 @@ struct DDigitsOp
 {
     template<auto _Acc,
              auto _Value>
-    constexpr val_t<(_Acc * 10) + _Value>
-    operator()(val_t<_Acc>, val_t<_Value>) const { return {}; }
+    constexpr val_t<(_Acc * 10) + _Value> operator()(
+        val_t<_Acc>,
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // DAppendOp: a DValueList accumulator - fold with it copies the list.
@@ -209,7 +243,8 @@ struct DAppendOp
         val_t<_Value>       _v
     ) const
     {
-        return append(_acc, _v);
+        return append(_acc,
+                      _v);
     }
 };
 
@@ -224,7 +259,8 @@ struct DPrependOp
         val_t<_Value>       _v
     ) const
     {
-        return prepend(_v, _acc);
+        return prepend(_v,
+                       _acc);
     }
 };
 
@@ -252,8 +288,13 @@ struct DCountOp
 {
     template<auto _Acc,
              auto _Value>
-    constexpr val_t<_Acc + 1>
-    operator()(val_t<_Acc>, val_t<_Value>) const { return {}; }
+    constexpr val_t<_Acc + 1> operator()(
+        val_t<_Acc>,
+        val_t<_Value>
+    ) const
+    {
+        return {};
+    }
 };
 
 // - negatives / look-alikes ----------------------------------------------
@@ -262,8 +303,10 @@ struct DCountOp
 // detection is specialization-based, so this must be refused.
 struct DFakeList
 {
-    static constexpr std::size_t
-    size() noexcept { return 3; }
+    static constexpr std::size_t size() noexcept
+    {
+        return 3;
+    }
 };
 
 // DDerivedList: DERIVES from a DValueList - still not a specialization of one.
@@ -307,7 +350,8 @@ struct is_complete<_Type, decltype(void(sizeof(_Type)))> : std::true_type
 // else.
 template<ValueList _List>
 constexpr
-std::size_t list_size_of(
+std::size_t
+list_size_of(
     _List
 )
 {
@@ -318,10 +362,22 @@ std::size_t list_size_of(
 // concept GATES resolution rather than merely evaluating to a bool.
 template<typename _Type>
     requires ValueList<_Type>
-constexpr int which_list(_Type) { return 1; }
+constexpr int
+which_list(
+    _Type
+)
+{
+    return 1;
+}
 
 template<typename _Type>
-constexpr int which_list(_Type) { return 0; }
+constexpr int
+which_list(
+    _Type
+)
+{
+    return 0;
+}
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -333,87 +389,183 @@ constexpr int which_list(_Type) { return 0; }
 // 1.  THE SEQUENCE
 //==============================================================================
 
-bool tests_value_list_size_member();
-bool tests_value_list_is_empty_object();
-bool tests_value_list_heterogeneous();
-bool tests_value_list_size_noexcept();
-bool tests_value_list_duplicates();
-bool tests_value_list_type_identity();
-bool tests_value_list_tier_gate();
+bool
+tests_value_list_size_member();
+
+bool
+tests_value_list_is_empty_object();
+
+bool
+tests_value_list_heterogeneous();
+
+bool
+tests_value_list_size_noexcept();
+
+bool
+tests_value_list_duplicates();
+
+bool
+tests_value_list_type_identity();
+
+bool
+tests_value_list_tier_gate();
 
 
 //==============================================================================
 // 2.  DETECTION
 //==============================================================================
 
-bool tests_is_value_list_positive();
-bool tests_is_value_list_negative();
-bool tests_is_value_list_exact();
-bool tests_is_value_list_cvref();
-bool tests_is_value_list_v_agrees();
-bool tests_concept_value_list();
-bool tests_concept_value_list_gating();
+bool
+tests_is_value_list_positive();
+
+bool
+tests_is_value_list_negative();
+
+bool
+tests_is_value_list_exact();
+
+bool
+tests_is_value_list_cvref();
+
+bool
+tests_is_value_list_v_agrees();
+
+bool
+tests_concept_value_list();
+
+bool
+tests_concept_value_list_gating();
 
 
 //==============================================================================
 // 3.  SIZE + ACCESS
 //==============================================================================
 
-bool tests_value_list_size_trait();
-bool tests_value_list_size_integral_constant();
-bool tests_value_list_size_v_agrees();
-bool tests_value_list_at_positions();
-bool tests_value_list_at_preserves_value_type();
-bool tests_value_list_at_deep();
-bool tests_value_list_at_v_agrees();
-bool tests_at_returns_carrier();
-bool tests_at_feeds_the_carrier_pipeline();
-bool tests_traits_require_an_unqualified_list();
+bool
+tests_value_list_size_trait();
+
+bool
+tests_value_list_size_integral_constant();
+
+bool
+tests_value_list_size_v_agrees();
+
+bool
+tests_value_list_at_positions();
+
+bool
+tests_value_list_at_preserves_value_type();
+
+bool
+tests_value_list_at_deep();
+
+bool
+tests_value_list_at_v_agrees();
+
+bool
+tests_at_returns_carrier();
+
+bool
+tests_at_feeds_the_carrier_pipeline();
+
+bool
+tests_traits_require_an_unqualified_list();
 
 
 //==============================================================================
 // 4.  GROWTH
 //==============================================================================
 
-bool tests_append();
-bool tests_append_to_empty();
-bool tests_prepend();
-bool tests_prepend_to_empty();
-bool tests_growth_heterogeneous();
-bool tests_concat_nullary_and_unary();
-bool tests_concat_binary();
-bool tests_concat_variadic();
-bool tests_concat_empty_lists();
-bool tests_concat_monoid_laws();
+bool
+tests_append();
+
+bool
+tests_append_to_empty();
+
+bool
+tests_prepend();
+
+bool
+tests_prepend_to_empty();
+
+bool
+tests_growth_heterogeneous();
+
+bool
+tests_concat_nullary_and_unary();
+
+bool
+tests_concat_binary();
+
+bool
+tests_concat_variadic();
+
+bool
+tests_concat_empty_lists();
+
+bool
+tests_concat_monoid_laws();
 
 
 //==============================================================================
 // 5.  TRANSFORMATION
 //==============================================================================
 
-bool tests_transform_maps_every_element();
-bool tests_transform_empty();
-bool tests_transform_law_identity();
-bool tests_transform_law_composition();
-bool tests_transform_changes_value_type();
-bool tests_transform_unevaluated_probe();
-bool tests_transform_heterogeneous();
-bool tests_transform_preserves_length();
+bool
+tests_transform_maps_every_element();
+
+bool
+tests_transform_empty();
+
+bool
+tests_transform_law_identity();
+
+bool
+tests_transform_law_composition();
+
+bool
+tests_transform_changes_value_type();
+
+bool
+tests_transform_unevaluated_probe();
+
+bool
+tests_transform_heterogeneous();
+
+bool
+tests_transform_preserves_length();
 
 
 //==============================================================================
 // 6.  REDUCTION
 //==============================================================================
 
-bool tests_fold_reduces();
-bool tests_fold_empty_returns_seed();
-bool tests_fold_is_left_associative();
-bool tests_fold_single_element();
-bool tests_fold_accumulator_may_be_a_list();
-bool tests_fold_reverses_with_prepend();
-bool tests_fold_deep();
-bool tests_fold_seed_may_be_a_plain_value();
-bool tests_fold_and_transform_compose();
+bool
+tests_fold_reduces();
+
+bool
+tests_fold_empty_returns_seed();
+
+bool
+tests_fold_is_left_associative();
+
+bool
+tests_fold_single_element();
+
+bool
+tests_fold_accumulator_may_be_a_list();
+
+bool
+tests_fold_reverses_with_prepend();
+
+bool
+tests_fold_deep();
+
+bool
+tests_fold_seed_may_be_a_plain_value();
+
+bool
+tests_fold_and_transform_compose();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

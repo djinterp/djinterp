@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -104,34 +104,55 @@ namespace pwp_test_types
 //   a non-passthrough schema slot; distinct _Id -> distinct type, so wrapped
 // chunks are checkable by exact identity (and slot order within a chunk).
 template<int _Id>
-struct slot {};
+struct slot
+{};
 
 // DPassA / DPassB / DPassC
 //   passthrough types - they survive UNWRAPPED at their positions.
-struct DPassA {};
-struct DPassB {};
-struct DPassC {};
+struct DPassA
+{};
+
+struct DPassB
+{};
+
+struct DPassC
+{};
 
 // is_pass
 //   the unary passthrough predicate (a template<typename> class with ::value),
 // true only for the pass_* tags.
 template<typename _T>
-struct is_pass : std::false_type {};
+struct is_pass : std::false_type
+{};
 
-template<> struct is_pass<DPassA> : std::true_type {};
-template<> struct is_pass<DPassB> : std::true_type {};
-template<> struct is_pass<DPassC> : std::true_type {};
+template<>
+struct is_pass<DPassA> : std::true_type
+{};
+
+template<>
+struct is_pass<DPassB> : std::true_type
+{};
+
+template<>
+struct is_pass<DPassC> : std::true_type
+{};
 
 // group / bundle
 //   two distinct variadic wrappers (the _Wrap template-template), so tests can
 // confirm the engine wraps with whatever wrapper it is handed.
-template<typename... _Ts> struct group  {};
-template<typename... _Ts> struct bundle {};
+template<typename... _Ts>
+struct group
+{};
+
+template<typename... _Ts>
+struct bundle
+{};
 
 // DPartitionGrouped
 //   convenience: partition_wrap_except_t specialized to the common (group,
 // is_pass) pair, leaving _N and the schema as the varying inputs.
-template<std::size_t _N, typename... _Schema>
+template<std::size_t _N,
+         typename... _Schema>
 using DPartitionGrouped =
     partition_wrap_except_t<group, _N, is_pass, _Schema...>;
 
@@ -144,36 +165,75 @@ using DPartitionGrouped =
 //==============================================================================
 
 // ---- 1.  pwe_cat ----
-bool tests_pwp_cat_basic();
-bool tests_pwp_cat_empty();
+bool
+tests_pwp_cat_basic();
+
+bool
+tests_pwp_cat_empty();
 
 // ---- 2. chunking ----
-bool tests_pwp_chunking_n1();
-bool tests_pwp_chunking_n2();
-bool tests_pwp_chunking_n3();
-bool tests_pwp_chunking_n4();
-bool tests_pwp_chunking_multi();
-bool tests_pwp_chunking_order();
+bool
+tests_pwp_chunking_n1();
+
+bool
+tests_pwp_chunking_n2();
+
+bool
+tests_pwp_chunking_n3();
+
+bool
+tests_pwp_chunking_n4();
+
+bool
+tests_pwp_chunking_multi();
+
+bool
+tests_pwp_chunking_order();
 
 // ---- 3. passthrough survival ----
-bool tests_pwp_passthrough_start();
-bool tests_pwp_passthrough_end();
-bool tests_pwp_passthrough_between();
-bool tests_pwp_passthrough_consecutive();
-bool tests_pwp_passthrough_only();
-bool tests_pwp_passthrough_n1();
+bool
+tests_pwp_passthrough_start();
+
+bool
+tests_pwp_passthrough_end();
+
+bool
+tests_pwp_passthrough_between();
+
+bool
+tests_pwp_passthrough_consecutive();
+
+bool
+tests_pwp_passthrough_only();
+
+bool
+tests_pwp_passthrough_n1();
 
 // ---- 4. schema input forms ----
-bool tests_pwp_schema_pack();
-bool tests_pwp_schema_single_tuple();
-bool tests_pwp_schema_tuple_precedence();
-bool tests_pwp_schema_empty_tuple();
-bool tests_pwp_schema_empty_pack();
+bool
+tests_pwp_schema_pack();
+
+bool
+tests_pwp_schema_single_tuple();
+
+bool
+tests_pwp_schema_tuple_precedence();
+
+bool
+tests_pwp_schema_empty_tuple();
+
+bool
+tests_pwp_schema_empty_pack();
 
 // ---- 5. alias + integration ----
-bool tests_pwp_integration_alias();
-bool tests_pwp_integration_wrapper_arbitrary();
-bool tests_pwp_integration_complex();
+bool
+tests_pwp_integration_alias();
+
+bool
+tests_pwp_integration_wrapper_arbitrary();
+
+bool
+tests_pwp_integration_complex();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

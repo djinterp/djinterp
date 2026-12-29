@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_META_MEMORY_DISCIPLINE_TESTS_
@@ -62,7 +62,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_MD_CHECK evaluation.  Prints the failing
 // expression and its location and hands the condition back.
 inline
-bool memory_discipline_check(
+bool
+memory_discipline_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -71,7 +72,10 @@ bool memory_discipline_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -100,12 +104,14 @@ bool memory_discipline_check(
 //   helper: byte-wise C-string equality, so a test may compare a returned
 // spelling to a literal without pulling <cstring> semantics into the suite.
 inline
-bool str_eq(
+bool
+str_eq(
     const char* _a,
     const char* _b
 )
 {
-    while ((*_a != '\0') && (*_a == *_b))
+    while ( (*_a != '\0') &&
+            (*_a == *_b) )
     {
         ++_a;
         ++_b;
@@ -291,29 +297,54 @@ struct md_member_constants
 
 // 1.  the taxonomy enum
 // 2.  the discipline algebra + name
-bool tests_memory_discipline_enum_distinct();
-bool tests_memory_discipline_predicates();
-bool tests_memory_discipline_family_and_allocates();
-bool tests_memory_discipline_name();
+bool
+tests_memory_discipline_enum_distinct();
+
+bool
+tests_memory_discipline_predicates();
+
+bool
+tests_memory_discipline_family_and_allocates();
+
+bool
+tests_memory_discipline_name();
 
 // 3.  the type-level carrier + five aliases
-bool tests_memory_discipline_carrier();
+bool
+tests_memory_discipline_carrier();
 
 // 4.  the cross-axis bridge to storage
-bool tests_memory_discipline_implies_siting();
-bool tests_memory_discipline_siting_consistent();
+bool
+tests_memory_discipline_implies_siting();
+
+bool
+tests_memory_discipline_siting_consistent();
 
 // 5.  strategy-contract detection signals + constant readers
-bool tests_memory_discipline_signal_kind_and_allocate();
-bool tests_memory_discipline_signal_constants();
-bool tests_memory_discipline_read_constants();
+bool
+tests_memory_discipline_signal_kind_and_allocate();
+
+bool
+tests_memory_discipline_signal_constants();
+
+bool
+tests_memory_discipline_read_constants();
 
 // 6.  the strategy-level classifier
-bool tests_memory_discipline_classify_unknown_none();
-bool tests_memory_discipline_classify_arena();
-bool tests_memory_discipline_classify_pooled_individual();
-bool tests_memory_discipline_classify_allocate_isolation();
-bool tests_memory_discipline_classify_aliases_and_v();
+bool
+tests_memory_discipline_classify_unknown_none();
+
+bool
+tests_memory_discipline_classify_arena();
+
+bool
+tests_memory_discipline_classify_pooled_individual();
+
+bool
+tests_memory_discipline_classify_allocate_isolation();
+
+bool
+tests_memory_discipline_classify_aliases_and_v();
 
 // ===========================================================================
 // The spec  (spec mode only)
@@ -324,7 +355,8 @@ bool tests_memory_discipline_classify_aliases_and_v();
 //   function: the authoritative description of this suite, one block per
 // section file.
 inline
-dt::DModuleSpec memory_discipline_spec()
+dt::DModuleSpec
+memory_discipline_spec()
 {
     return dt::DModuleSpec{
         "memory_discipline",

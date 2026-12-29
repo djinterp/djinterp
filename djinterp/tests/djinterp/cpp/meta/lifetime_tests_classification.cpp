@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>       // std::string
@@ -27,7 +27,8 @@ tests_classification_opt_in_takes_priority
   - opt_both classifies as both
   - opt_none classifies as none
 */
-bool tests_classification_opt_in_takes_priority()
+bool
+tests_classification_opt_in_takes_priority()
 {
     D_LT_CHECK(lifetime_of<opt_ct>::value == DLifetime::compile_time);
     D_LT_CHECK(lifetime_of<opt_rt>::value == DLifetime::runtime);
@@ -46,7 +47,8 @@ tests_classification_opt_in_overrides_literal
   - opt_none is likewise structurally literal but classifies as none
   - a literal type WITHOUT opt-in, by contrast, does classify as both
 */
-bool tests_classification_opt_in_overrides_literal()
+bool
+tests_classification_opt_in_overrides_literal()
 {
     // opt_rt is structurally literal ...
     D_LT_CHECK(is_literal_type<opt_rt>::value);
@@ -76,13 +78,19 @@ tests_classification_literal_without_opt_in_is_both
   - a trivial local struct is both
   - std::array-like triviality classifies as both (a plain aggregate here)
 */
-bool tests_classification_literal_without_opt_in_is_both()
+bool
+tests_classification_literal_without_opt_in_is_both()
 {
     D_LT_CHECK(lifetime_of<DLiteralNoopt>::value == DLifetime::both);
     D_LT_CHECK(lifetime_of<int>::value == DLifetime::both);
     D_LT_CHECK(lifetime_of<double>::value == DLifetime::both);
 
-    struct trivial_local { int m_a; char m_b; };
+    struct trivial_local
+    {
+        int m_a;
+        char m_b;
+    };
+
     D_LT_CHECK(lifetime_of<trivial_local>::value == DLifetime::both);
 
     return true;
@@ -97,12 +105,17 @@ tests_classification_nonliteral_falls_back_to_runtime
   - a class holding a std::string is runtime
   - void (not a literal, no opt-in) is runtime
 */
-bool tests_classification_nonliteral_falls_back_to_runtime()
+bool
+tests_classification_nonliteral_falls_back_to_runtime()
 {
     D_LT_CHECK(lifetime_of<nonliteral>::value == DLifetime::runtime);
     D_LT_CHECK(lifetime_of<std::string>::value == DLifetime::runtime);
 
-    struct holds_string { std::string m_s; };
+    struct holds_string
+    {
+        std::string m_s;
+    };
+
     D_LT_CHECK(lifetime_of<holds_string>::value == DLifetime::runtime);
 
     D_LT_CHECK(lifetime_of<void>::value == DLifetime::runtime);
@@ -119,7 +132,8 @@ tests_classification_carrier_type
   - lifetime_of_t agrees with ::type
   - the carrier's ::value equals the classified lifetime
 */
-bool tests_classification_carrier_type()
+bool
+tests_classification_carrier_type()
 {
     D_LT_CHECK((std::is_same<lifetime_of<int>::type, DBothLifetime>::value));
     D_LT_CHECK((std::is_same<lifetime_of<opt_rt>::type,
@@ -149,7 +163,8 @@ tests_classification_strips_cv_ref
   - lifetime_of<const std::string&> is runtime
   - rvalue-reference and volatile spellings agree with the unqualified form
 */
-bool tests_classification_strips_cv_ref()
+bool
+tests_classification_strips_cv_ref()
 {
     D_LT_CHECK(lifetime_of<const opt_ct&>::value == lifetime_of<opt_ct>::value);
     D_LT_CHECK(lifetime_of<const opt_ct&>::value == DLifetime::compile_time);
@@ -172,7 +187,8 @@ tests_classification_value_companion
   - and for a non-literal type
   - it is usable in a constant expression
 */
-bool tests_classification_value_companion()
+bool
+tests_classification_value_companion()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     D_LT_CHECK(lifetime_of_v<opt_rt> == lifetime_of<opt_rt>::value);

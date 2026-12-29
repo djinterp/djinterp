@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests_detectors.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <map>     // std::map
@@ -28,7 +28,8 @@ tests_detectors_all_ten_fire_on_has_all
   - the associative detectors (key/mapped) fire
   - the container detectors (size/difference/allocator) fire
 */
-bool tests_detectors_all_ten_fire_on_has_all()
+bool
+tests_detectors_all_ten_fire_on_has_all()
 {
     D_MT_CHECK(has_input_type<has_all>::value);
     D_MT_CHECK(has_result_type<has_all>::value);
@@ -53,7 +54,8 @@ tests_detectors_all_ten_silent_on_has_none
   - the associative detectors are false
   - the container detectors are false
 */
-bool tests_detectors_all_ten_silent_on_has_none()
+bool
+tests_detectors_all_ten_silent_on_has_none()
 {
     D_MT_CHECK(!has_input_type<has_none>::value);
     D_MT_CHECK(!has_result_type<has_none>::value);
@@ -78,7 +80,8 @@ tests_detectors_each_fires_only_on_its_own_typedef
   - the associative and container detectors are likewise isolated
   - no detector reports a member a fixture does not declare
 */
-bool tests_detectors_each_fires_only_on_its_own_typedef()
+bool
+tests_detectors_each_fires_only_on_its_own_typedef()
 {
     // DOnlyInput: has_input_type true, everything else false
     D_MT_CHECK(has_input_type<DOnlyInput>::value);
@@ -130,7 +133,8 @@ tests_detectors_on_standard_containers
   - std::string has value_type and size_type
   - the contract detectors (input/result/item/kind) are false for both
 */
-bool tests_detectors_on_standard_containers()
+bool
+tests_detectors_on_standard_containers()
 {
     using vec = std::vector<int>;
 
@@ -165,7 +169,8 @@ tests_detectors_associative_only_typedefs
   - a std::vector has neither key_type nor mapped_type
   - the map's key/mapped detectors distinguish it from the vector
 */
-bool tests_detectors_associative_only_typedefs()
+bool
+tests_detectors_associative_only_typedefs()
 {
     using map = std::map<int, long>;
     using vec = std::vector<int>;
@@ -193,7 +198,8 @@ tests_detectors_value_companions_agree
   - several distinct detectors' companions agree with their traits
   - a companion is usable in a constant expression
 */
-bool tests_detectors_value_companions_agree()
+bool
+tests_detectors_value_companions_agree()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     // true and false cases for one detector
@@ -210,7 +216,8 @@ bool tests_detectors_value_companions_agree()
     // constant-expression usability
     static_assert(has_value_type_v<has_all>,
                   "companion is a constant expression");
-    static_assert(!has_value_type_v<has_none>, "companion rejects absence");
+    static_assert(!has_value_type_v<has_none>,
+                  "companion rejects absence");
 #else
     // no variable templates on this dialect; the ::value members still hold
     D_MT_CHECK(has_value_type<has_all>::value);

@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_composite.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -30,7 +30,9 @@
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_composite()
+
+bool
+concepts_tests_composite()
 {
     bool verdict = true;
 
@@ -115,23 +117,33 @@ bool concepts_tests_composite()
     // catch it.
 
     //   arithmetic implies fundamental, scalar, AND object
-    DT_CONCEPT(!is_arithmetic_c<int>  || is_fundamental_c<int>);
-    DT_CONCEPT(!is_arithmetic_c<int>  || is_scalar_c<int>);
-    DT_CONCEPT(!is_arithmetic_c<int>  || is_object_c<int>);
+    DT_CONCEPT( (!is_arithmetic_c<int>) ||
+                (is_fundamental_c<int>) );
+    DT_CONCEPT( (!is_arithmetic_c<int>) ||
+                (is_scalar_c<int>) );
+    DT_CONCEPT( (!is_arithmetic_c<int>) ||
+                (is_object_c<int>) );
 
     //   scalar implies object
-    DT_CONCEPT(!is_scalar_c<int*>     || is_object_c<int*>);
+    DT_CONCEPT( (!is_scalar_c<int*>) ||
+                (is_object_c<int*>) );
 
     //   fundamental and compound are disjoint
-    DT_NOT_CONCEPT(is_fundamental_c<int>     && is_compound_c<int>);
-    DT_NOT_CONCEPT(is_fundamental_c<int*>    && is_compound_c<int*>);
+    DT_NOT_CONCEPT( is_fundamental_c<int> &&
+                    is_compound_c<int> );
+    DT_NOT_CONCEPT( is_fundamental_c<int*> &&
+                    is_compound_c<int*> );
 
     //   fundamental OR compound covers everything except... actually,
     // every type is exactly one of fundamental or compound
-    DT_CONCEPT(is_fundamental_c<int>   || is_compound_c<int>);
-    DT_CONCEPT(is_fundamental_c<void>  || is_compound_c<void>);
-    DT_CONCEPT(is_fundamental_c<int*>  || is_compound_c<int*>);
-    DT_CONCEPT(is_fundamental_c<trivial_class> || is_compound_c<trivial_class>);
+    DT_CONCEPT( is_fundamental_c<int> ||
+                is_compound_c<int> );
+    DT_CONCEPT( is_fundamental_c<void> ||
+                is_compound_c<void> );
+    DT_CONCEPT( is_fundamental_c<int*> ||
+                is_compound_c<int*> );
+    DT_CONCEPT( is_fundamental_c<trivial_class> ||
+                is_compound_c<trivial_class> );
 
     return verdict;
 }

@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/cpp/meta/carrier.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -180,7 +180,7 @@ struct is_value_carrier
 template<typename Type>
 struct is_carrier
     : std::integral_constant<bool,
-        ( is_type_carrier<Type>::value  ||
+        ( is_type_carrier<Type>::value ||
           is_value_carrier<Type>::value )>
 {};
 

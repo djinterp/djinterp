@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_container.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -36,7 +36,9 @@
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_container()
+
+bool
+concepts_tests_container()
 {
     bool verdict = true;
 

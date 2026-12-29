@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_shape.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -56,10 +56,9 @@ static_assert(
 static_assert(
     bi::byte_shape_of<std::string>() == bi::byte_shape::contiguous_dynamic,
     "shape: string -> contiguous");
-static_assert(
-    bi::byte_shape_of<
+static_assert(bi::byte_shape_of<
         dyn_via_reserve_contig>() == bi::byte_shape::contiguous_dynamic,
-    "shape: reserve-driven + data + capacity -> contiguous");
+              "shape: reserve-driven + data + capacity -> contiguous");
 
 // node: sited but the contiguous conjunction fails
 static_assert(
@@ -93,58 +92,77 @@ static_assert(bi::byte_shape_of<has_nothing>() == bi::byte_shape::static_sited,
 // 2.  RUN-TIME MIRRORS
 //==============================================================================
 
-bool tests_byte_size_shape_of()
+bool
+tests_byte_size_shape_of()
 {
     bool _ok = true;
 
-    _ok = _ok && (bi::byte_shape_of<std::vector<int>>() ==
-                  bi::byte_shape::contiguous_dynamic);
-    _ok = _ok && (bi::byte_shape_of<std::string>() ==
-                  bi::byte_shape::contiguous_dynamic);
-    _ok = _ok && (bi::byte_shape_of<dyn_via_reserve_contig>() ==
-                  bi::byte_shape::contiguous_dynamic);
-    _ok = _ok && (bi::byte_shape_of<std::list<int>>() ==
-                  bi::byte_shape::node_dynamic);
-    _ok = _ok && (bi::byte_shape_of<std::forward_list<int>>() ==
-                  bi::byte_shape::node_dynamic);
-    _ok = _ok && (bi::byte_shape_of<dyn_data_no_capacity>() ==
-                  bi::byte_shape::node_dynamic);
-    _ok = _ok && (bi::byte_shape_of<sited_alloc_only>() ==
-                  bi::byte_shape::node_dynamic);
-    _ok = _ok && (bi::byte_shape_of<std::array<int, 4>>() ==
-                  bi::byte_shape::static_sited);
-    _ok = _ok && (bi::byte_shape_of<inline_bag<int, 3>>() ==
-                  bi::byte_shape::static_sited);
-    _ok = _ok && (bi::byte_shape_of<has_nothing>() ==
-                  bi::byte_shape::static_sited);
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<std::vector<int>>() ==
+             bi::byte_shape::contiguous_dynamic) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<std::string>() ==
+             bi::byte_shape::contiguous_dynamic) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<dyn_via_reserve_contig>() ==
+             bi::byte_shape::contiguous_dynamic) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<std::list<int>>() ==
+             bi::byte_shape::node_dynamic) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<std::forward_list<int>>() ==
+             bi::byte_shape::node_dynamic) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<dyn_data_no_capacity>() ==
+             bi::byte_shape::node_dynamic) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<sited_alloc_only>() ==
+             bi::byte_shape::node_dynamic) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<std::array<int, 4>>() ==
+             bi::byte_shape::static_sited) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<inline_bag<int, 3>>() ==
+             bi::byte_shape::static_sited) );
+    _ok = ( (_ok) &&
+            (bi::byte_shape_of<has_nothing>() ==
+             bi::byte_shape::static_sited) );
 
     return _ok;
 }
 
-bool tests_byte_size_own_contiguous()
+bool
+tests_byte_size_own_contiguous()
 {
     bool _ok = true;
 
     // capacity() * sizeof(cell), across cell sizes
     std::vector<int> vi{1, 2, 3, 4, 5};
-    _ok = _ok && (dynamic_byte_size(vi) == vi.capacity() * sizeof(int));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(vi) == vi.capacity() * sizeof(int)) );
 
-    std::vector<char> vc(10, 'x');
-    _ok = _ok && (dynamic_byte_size(vc) == vc.capacity() * sizeof(char));
+    std::vector<char> vc(10,
+                         'x');
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(vc) == vc.capacity() * sizeof(char)) );
 
     std::vector<double> vd{1.0, 2.0, 3.0};
-    _ok = _ok && (dynamic_byte_size(vd) == vd.capacity() * sizeof(double));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(vd) == vd.capacity() * sizeof(double)) );
 
     std::vector<wide_cell> vw(4);
-    _ok = _ok && (dynamic_byte_size(vw) == vw.capacity() * sizeof(wide_cell));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(vw) == vw.capacity() * sizeof(wide_cell)) );
 
     // empty and single-element edges
     std::vector<int> empty_v;
     _ok =
-        _ok && (dynamic_byte_size(empty_v) == empty_v.capacity() * sizeof(int));
+        ( (_ok) &&
+          (dynamic_byte_size(empty_v) == empty_v.capacity() * sizeof(int)) );
 
     std::vector<int> one{42};
-    _ok = _ok && (dynamic_byte_size(one) == one.capacity() * sizeof(int));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(one) == one.capacity() * sizeof(int)) );
 
     // capacity() > size(): a contiguous store is sized by its ALLOCATION
     // (capacity), NOT its element count - pin that distinction explicitly.
@@ -152,62 +170,77 @@ bool tests_byte_size_own_contiguous()
     reserved.reserve(64);
     reserved.push_back(1);
     reserved.push_back(2);
-    _ok = _ok && (reserved.capacity() > reserved.size());        // precondition
-    _ok = _ok && (dynamic_byte_size(reserved) ==
-                  reserved.capacity() * sizeof(int));
-    _ok = _ok && (dynamic_byte_size(reserved) != reserved.size() * sizeof(int));
+    _ok = ( (_ok) &&
+            (reserved.capacity() > reserved.size()) );  // precondition
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(reserved) ==
+             reserved.capacity() * sizeof(int)) );
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(reserved) != reserved.size() * sizeof(int)) );
 
     return _ok;
 }
 
-bool tests_byte_size_own_node_size()
+bool
+tests_byte_size_own_node_size()
 {
     bool _ok = true;
 
     // size() * sizeof(cell)
     std::list<int> l{1, 2, 3};
-    _ok = _ok && (dynamic_byte_size(l) == l.size() * sizeof(int));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(l) == l.size() * sizeof(int)) );
 
     std::deque<int> d{1, 2, 3, 4, 5};
-    _ok = _ok && (dynamic_byte_size(d) == d.size() * sizeof(int));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(d) == d.size() * sizeof(int)) );
 
     // empty node store -> 0
     std::list<int> empty_l;
-    _ok = _ok && (dynamic_byte_size(empty_l) == 0u);
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(empty_l) == 0u) );
 
     return _ok;
 }
 
-bool tests_byte_size_own_node_distance()
+bool
+tests_byte_size_own_node_distance()
 {
     bool _ok = true;
 
     // forward_list has no size(): counted by iterator distance
     std::forward_list<int> fl{1, 2, 3, 4};
-    _ok = _ok && (dynamic_byte_size(fl) == 4u * sizeof(int));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(fl) == 4u * sizeof(int)) );
 
     std::forward_list<int> one{7};
-    _ok = _ok && (dynamic_byte_size(one) == 1u * sizeof(int));
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(one) == 1u * sizeof(int)) );
 
     std::forward_list<int> empty_fl;
-    _ok = _ok && (dynamic_byte_size(empty_fl) == 0u);
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(empty_fl) == 0u) );
 
     return _ok;
 }
 
-bool tests_byte_size_own_static()
+bool
+tests_byte_size_own_static()
 {
     bool _ok = true;
 
     // static-sited: no heap region
     std::array<int, 6> a{};
-    _ok = _ok && (dynamic_byte_size(a) == 0u);
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(a) == 0u) );
 
     std::array<wide_cell, 3> aw{};
-    _ok = _ok && (dynamic_byte_size(aw) == 0u);
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(aw) == 0u) );
 
     inline_bag<int, 4> bag{};
-    _ok = _ok && (dynamic_byte_size(bag) == 0u);
+    _ok = ( (_ok) &&
+            (dynamic_byte_size(bag) == 0u) );
 
     return _ok;
 }

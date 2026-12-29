@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_guard.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -26,7 +26,8 @@ tests_guard_true_branch_indexes
   - the final index yields the last element
   - the result equals pack_element_t at the same index
 */
-bool tests_guard_true_branch_indexes()
+bool
+tests_guard_true_branch_indexes()
 {
     // head
     D_BS_CHECK((std::is_same<pack_element_or_t<true,
@@ -72,7 +73,8 @@ tests_guard_false_branch_returns_fallback
   - the pack contents are irrelevant when _Ok is false
   - a fallback that is itself one of the pack types is still just the fallback
 */
-bool tests_guard_false_branch_returns_fallback()
+bool
+tests_guard_false_branch_returns_fallback()
 {
     // the fallback comes back
     D_BS_CHECK((std::is_same<pack_element_or_t<false,
@@ -118,7 +120,8 @@ tests_guard_defers_instantiation_at_invalid_index
   - the guard is what defers: a std::conditional_t here would form both branch
     types and hard-error, which is exactly why pack_element_or exists
 */
-bool tests_guard_defers_instantiation_at_invalid_index()
+bool
+tests_guard_defers_instantiation_at_invalid_index()
 {
     // lookup_npos as an index would recurse ~2^64 deep if ever instantiated;
     // the guard must keep pack_element_t untouched.  That this compiles is the
@@ -153,7 +156,8 @@ tests_guard_alias_matches_trait
   - they agree at an interior index
   - the alias resolves to the expected concrete type, not merely to itself
 */
-bool tests_guard_alias_matches_trait()
+bool
+tests_guard_alias_matches_trait()
 {
     // true branch
     D_BS_CHECK((std::is_same<
@@ -206,7 +210,8 @@ tests_guard_independent_of_pack_contents
   - two different packs with a true-branch access at the same index differ
     accordingly
 */
-bool tests_guard_independent_of_pack_contents()
+bool
+tests_guard_independent_of_pack_contents()
 {
     // false branch, empty pack
     D_BS_CHECK((std::is_same<pack_element_or_t<false, 0, DLookupNotFound>,

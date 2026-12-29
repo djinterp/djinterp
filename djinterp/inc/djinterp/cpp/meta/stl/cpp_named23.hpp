@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named23.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -618,7 +618,8 @@ D_NAMESPACE(concepts)
              typename A = std::allocator<T>>
     concept explicit_default_insertable = requires(A _a, T* _p)
     {
-        std::allocator_traits<A>::construct(_a, _p);
+        std::allocator_traits<A>::construct(_a,
+                                            _p);
     };
 
     // explicit_copy_insertable
@@ -630,7 +631,9 @@ D_NAMESPACE(concepts)
                                                 T*      _p,
                                                 const T& _v)
     {
-        std::allocator_traits<A>::construct(_a, _p, _v);
+        std::allocator_traits<A>::construct(_a,
+                                            _p,
+                                            _v);
     };
 
     // explicit_move_insertable
@@ -642,8 +645,9 @@ D_NAMESPACE(concepts)
                                                 T* _p,
                                                 T  _rv)
     {
-        std::allocator_traits<A>::construct(
-            _a, _p, static_cast<T&&>(_rv));
+        std::allocator_traits<A>::construct(_a,
+                                            _p,
+                                            static_cast<T&&>(_rv));
     };
 
     // explicit_erasable
@@ -654,7 +658,8 @@ D_NAMESPACE(concepts)
              typename A = std::allocator<T>>
     concept explicit_erasable = requires(A _a, T* _p)
     {
-        std::allocator_traits<A>::destroy(_a, _p);
+        std::allocator_traits<A>::destroy(_a,
+                                          _p);
     };
 
 NS_END  // concepts
@@ -865,9 +870,10 @@ D_NAMESPACE(concepts)
                  typename S::char_type* _buf,
                  std::streamsize _n)
     {
-        { _s.get()       } -> std::convertible_to<typename S::int_type>;
-        { _s.read(_buf, _n) } -> std::same_as<S&>;
-        { _s.gcount()    } -> std::convertible_to<std::streamsize>;
+        { _s.get() }         -> std::convertible_to<typename S::int_type>;
+        { _s.read(_buf,
+                  _n) }      -> std::same_as<S&>;
+        { _s.gcount() }      -> std::convertible_to<std::streamsize>;
     };
 
     // explicit_unformatted_output_stream
@@ -880,8 +886,9 @@ D_NAMESPACE(concepts)
                  const typename S::char_type* _buf,
                  std::streamsize _n)
     {
-        { _s.put(_ch)         } -> std::same_as<S&>;
-        { _s.write(_buf, _n)  } -> std::same_as<S&>;
+        { _s.put(_ch) } -> std::same_as<S&>;
+        { _s.write(_buf,
+                   _n) } -> std::same_as<S&>;
     };
 
     // explicit_uniform_random_bit_generator
@@ -1177,8 +1184,7 @@ NS_INTERNAL
             static_cast<bool>(M::is_always_strided()),
             static_cast<bool>(std::declval<const M&>().is_unique()),
             static_cast<bool>(std::declval<const M&>().is_exhaustive()),
-            static_cast<bool>(std::declval<const M&>().is_strided())
-        ))>
+            static_cast<bool>(std::declval<const M&>().is_strided())))>
     {
         static constexpr bool value = true;
     };
@@ -1198,8 +1204,7 @@ NS_INTERNAL
              typename E>
     struct has_layout_mapping_policy_type<L, E,
         decltype(static_cast<void>(
-            std::declval<typename L::template mapping<E>>()
-        ))>
+                     std::declval<typename L::template mapping<E>>()))>
     {
         static constexpr bool value =
             has_layout_mapping_ops<
@@ -1219,16 +1224,15 @@ NS_INTERNAL
     template<typename A>
     struct has_accessor_policy_ops<A,
         decltype(static_cast<void>(
-            std::declval<typename A::element_type>(),
-            std::declval<typename A::reference>(),
-            std::declval<typename A::data_handle_type>(),
-            std::declval<const A&>().offset(
-                std::declval<typename A::data_handle_type>(),
-                std::size_t(0)),
-            std::declval<const A&>().access(
-                std::declval<typename A::data_handle_type>(),
-                std::size_t(0))
-        ))>
+                     std::declval<typename A::element_type>(),
+                     std::declval<typename A::reference>(),
+                     std::declval<typename A::data_handle_type>(),
+                     std::declval<const A&>().offset(
+                         std::declval<typename A::data_handle_type>(),
+                         std::size_t(0)),
+                     std::declval<const A&>().access(
+                         std::declval<typename A::data_handle_type>(),
+                         std::size_t(0))))>
     {
         static constexpr bool value = true;
     };
@@ -1353,9 +1357,11 @@ D_NAMESPACE(concepts)
             typename A::element_type;
             typename A::reference;
             typename A::data_handle_type;
-            { _a.offset(_h, _i) }
+            { _a.offset(_h,
+                        _i) }
                 -> std::same_as<typename A::data_handle_type>;
-            { _a.access(_h, _i) }
+            { _a.access(_h,
+                        _i) }
                 -> std::same_as<typename A::reference>;
         };
 
@@ -1428,8 +1434,10 @@ D_NAMESPACE(concepts)
         typename Tr::off_type;
         typename Tr::pos_type;
         typename Tr::state_type;
-        { Tr::eq(_ch, _ch) }        -> std::convertible_to<bool>;
-        { Tr::lt(_ch, _ch) }        -> std::convertible_to<bool>;
+        { Tr::eq(_ch,
+                 _ch) }             -> std::convertible_to<bool>;
+        { Tr::lt(_ch,
+                 _ch) }             -> std::convertible_to<bool>;
         { Tr::length(_p) }          -> std::convertible_to<std::size_t>;
         { Tr::to_char_type(_i) }    -> std::same_as<typename Tr::char_type>;
         { Tr::to_int_type(_ch) }    -> std::same_as<typename Tr::int_type>;

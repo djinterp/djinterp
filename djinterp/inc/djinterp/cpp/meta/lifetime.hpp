@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/meta/lifetime.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -154,7 +154,7 @@ lifetime_meet(
 ) noexcept
 {
     return static_cast<DLifetime::value>(
-        static_cast<unsigned>(_a) & static_cast<unsigned>(_b) );
+               static_cast<unsigned>(_a) & static_cast<unsigned>(_b));
 }
 
 // lifetime_join
@@ -169,7 +169,7 @@ lifetime_join(
 ) noexcept
 {
     return static_cast<DLifetime::value>(
-        static_cast<unsigned>(_a) | static_cast<unsigned>(_b) );
+               static_cast<unsigned>(_a) | static_cast<unsigned>(_b));
 }
 
 // make_lifetime
@@ -183,12 +183,12 @@ make_lifetime(
 ) noexcept
 {
     return static_cast<DLifetime::value>(
-        ( _is_compile_time
-              ? static_cast<unsigned>(DLifetime::compile_time)
-              : 0u ) |
-        ( _is_runtime
-              ? static_cast<unsigned>(DLifetime::runtime)
-              : 0u ) );
+               ( _is_compile_time
+                     ? static_cast<unsigned>(DLifetime::compile_time)
+                     : 0u ) |
+               ( _is_runtime
+                     ? static_cast<unsigned>(DLifetime::runtime)
+                     : 0u ));
 }
 
 // is_compile_time

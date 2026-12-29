@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_static.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -38,7 +38,8 @@ using namespace byte_size_test_types;
 // 1.  EXACT sizeof
 //==============================================================================
 
-static_assert(static_byte_size<int>::value    == sizeof(int),    "static: int");
+static_assert(static_byte_size<int>::value    == sizeof(int),
+              "static: int");
 static_assert(static_byte_size<double>::value == sizeof(double),
               "static: double");
 static_assert(static_byte_size<wide_cell>::value == sizeof(wide_cell),
@@ -82,10 +83,9 @@ static_assert(static_byte_size<
 static_assert(
     static_byte_size<std::vector<int>&&>::value == sizeof(std::vector<int>),
     "static: rvalue-ref strips to bare size");
-static_assert(
-    static_byte_size<
+static_assert(static_byte_size<
         volatile std::array<int, 4>>::value == sizeof(std::array<int, 4>),
-    "static: volatile strips to bare size");
+              "static: volatile strips to bare size");
 static_assert(static_byte_size<const volatile int&>::value == sizeof(int),
               "static: cv-ref scalar strips to bare size");
 
@@ -110,49 +110,65 @@ static_assert(static_byte_size<const volatile int&>::value == sizeof(int),
 // 4.  RUN-TIME MIRRORS
 //==============================================================================
 
-bool tests_byte_size_static_exact()
+bool
+tests_byte_size_static_exact()
 {
     bool _ok = true;
 
-    _ok = _ok && (static_byte_size<int>::value == sizeof(int));
-    _ok = _ok && (static_byte_size<wide_cell>::value == 32);
-    _ok = _ok && (static_byte_size<std::vector<int>>::value ==
-                  sizeof(std::vector<int>));
-    _ok = _ok && (static_byte_size<std::array<int, 10>>::value ==
-                  sizeof(std::array<int, 10>));
-    _ok = _ok && (static_byte_size<std::string>::value == sizeof(std::string));
-    _ok = _ok && (static_byte_size<std::array<int, 100>>::value
-                > static_byte_size<std::array<int, 10>>::value);
+    _ok = ( (_ok) &&
+            (static_byte_size<int>::value == sizeof(int)) );
+    _ok = ( (_ok) &&
+            (static_byte_size<wide_cell>::value == 32) );
+    _ok = ( (_ok) &&
+            (static_byte_size<std::vector<int>>::value ==
+             sizeof(std::vector<int>)) );
+    _ok = ( (_ok) &&
+            (static_byte_size<std::array<int, 10>>::value ==
+             sizeof(std::array<int, 10>)) );
+    _ok = ( (_ok) &&
+            (static_byte_size<std::string>::value == sizeof(std::string)) );
+    _ok = ( (_ok) &&
+            (static_byte_size<std::array<int, 100>>::value
+       > static_byte_size<std::array<int, 10>>::value) );
 
     return _ok;
 }
 
-bool tests_byte_size_static_cleans()
+bool
+tests_byte_size_static_cleans()
 {
     bool _ok = true;
 
-    _ok = _ok && (static_byte_size<const std::vector<int>&>::value ==
-                  sizeof(std::vector<int>));
-    _ok = _ok && (static_byte_size<std::vector<int>&&>::value ==
-                  sizeof(std::vector<int>));
-    _ok = _ok && (static_byte_size<volatile std::array<int, 4>>::value ==
-                  sizeof(std::array<int, 4>));
-    _ok = _ok && (static_byte_size<const volatile int&>::value == sizeof(int));
+    _ok = ( (_ok) &&
+            (static_byte_size<const std::vector<int>&>::value ==
+             sizeof(std::vector<int>)) );
+    _ok = ( (_ok) &&
+            (static_byte_size<std::vector<int>&&>::value ==
+             sizeof(std::vector<int>)) );
+    _ok = ( (_ok) &&
+            (static_byte_size<volatile std::array<int, 4>>::value ==
+             sizeof(std::array<int, 4>)) );
+    _ok = ( (_ok) &&
+            (static_byte_size<const volatile int&>::value == sizeof(int)) );
 
     return _ok;
 }
 
-bool tests_byte_size_static_v()
+bool
+tests_byte_size_static_v()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     bool _ok = true;
 
-    _ok = _ok && (static_byte_size_v<std::vector<int>> ==
-                  static_byte_size<std::vector<int>>::value);
-    _ok = _ok && (static_byte_size_v<std::array<int, 10>> ==
-                  sizeof(std::array<int, 10>));
+    _ok = ( (_ok) &&
+            (static_byte_size_v<std::vector<int>> ==
+             static_byte_size<std::vector<int>>::value) );
+    _ok = ( (_ok) &&
+            (static_byte_size_v<std::array<int, 10>> ==
+             sizeof(std::array<int, 10>)) );
     _ok =
-        _ok && (static_byte_size_v<const std::string&> == sizeof(std::string));
+        ( (_ok) &&
+          (static_byte_size_v<const std::string&> == sizeof(std::string)) );
 
     return _ok;
 #else

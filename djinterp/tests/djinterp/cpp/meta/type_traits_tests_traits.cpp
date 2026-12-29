@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -37,6 +37,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 namespace
 {
 
@@ -92,8 +93,9 @@ struct has_nested_template_type_negative_t
 struct has_variadic_constructor_subject_t
 {
     has_variadic_constructor_subject_t() = default;
+
     has_variadic_constructor_subject_t(
-        const has_variadic_constructor_subject_t&
+        const has_variadic_constructor_subject_t& _other
     ) = default;
 };
 
@@ -102,8 +104,9 @@ struct has_variadic_constructor_subject_t
 struct not_constructible_from_self_t
 {
     not_constructible_from_self_t() = default;
+
     not_constructible_from_self_t(
-        const not_constructible_from_self_t&
+        const not_constructible_from_self_t& _other
     ) = delete;
 };
 
@@ -112,7 +115,9 @@ struct not_constructible_from_self_t
 // (a struct, not convertible to size_t).  Should be rejected by is_sized.
 struct is_sized_strange_t
 {
-    struct opaque {};
+    struct opaque
+    {};
+
     using size_type = opaque;
 
     std::size_t size() const
@@ -370,136 +375,140 @@ static_assert(is_valid_size_type<double>::value == false,
 // 9.  RUNTIME DRIVER
 //==============================================================================
 
-bool type_traits_tests_traits()
+bool
+type_traits_tests_traits()
 {
     bool verdict = true;
 
     // ---- has_max_size ----
     record_assertion(verdict,
-        has_max_size<has_max_size_subject_t>::value == true,
-        "has_max_size: positive case");
+                     has_max_size<has_max_size_subject_t>::value == true,
+                     "has_max_size: positive case");
     record_assertion(verdict,
-        has_max_size<has_max_size_wrong_type_t>::value == false,
-        "has_max_size: wrong type for max_size -> false");
+                     has_max_size<has_max_size_wrong_type_t>::value == false,
+                     "has_max_size: wrong type for max_size -> false");
     record_assertion(verdict,
-        has_max_size<no_max_size_t>::value == false,
-        "has_max_size: no max_size -> false");
+                     has_max_size<no_max_size_t>::value == false,
+                     "has_max_size: no max_size -> false");
     record_assertion(verdict,
-        has_max_size<int>::value == false,
-        "has_max_size<int> -> false");
+                     has_max_size<int>::value == false,
+                     "has_max_size<int> -> false");
 
     // ---- has_nested_template_type ----
     record_assertion(verdict,
-        has_nested_template_type<
+                     has_nested_template_type<
             has_nested_template_type_subject_t>::value == true,
-        "has_nested_template_type: positive");
+                     "has_nested_template_type: positive");
     record_assertion(verdict,
-        has_nested_template_type<
+                     has_nested_template_type<
             has_nested_template_type_negative_t>::value == false,
-        "has_nested_template_type: non-template `type` -> false");
+                     "has_nested_template_type: non-template `type` -> false");
     record_assertion(verdict,
-        has_nested_template_type<int>::value == false,
-        "has_nested_template_type<int> -> false");
+                     has_nested_template_type<int>::value == false,
+                     "has_nested_template_type<int> -> false");
 
     // ---- has_variadic_constructor ----
     record_assertion(verdict,
-        has_variadic_constructor<
+                     has_variadic_constructor<
             has_variadic_constructor_subject_t>::value == true,
-        "has_variadic_constructor: positive");
+                     "has_variadic_constructor: positive");
     record_assertion(verdict,
-        has_variadic_constructor<int>::value == true,
-        "has_variadic_constructor<int> -> true");
-    record_assertion(verdict,
+                     has_variadic_constructor<int>::value == true,
+                     "has_variadic_constructor<int> -> true");
+    record_assertion(
+        verdict,
         has_variadic_constructor<not_constructible_from_self_t>::value == false,
         "has_variadic_constructor: copy-deleted -> false");
 
     // ---- is_allocator ----
     record_assertion(verdict,
-        is_allocator<std::allocator<int>>::value == true,
-        "is_allocator<allocator<int>>");
+                     is_allocator<std::allocator<int>>::value == true,
+                     "is_allocator<allocator<int>>");
     record_assertion(verdict,
-        is_allocator<std::allocator<char>>::value == true,
-        "is_allocator<allocator<char>>");
+                     is_allocator<std::allocator<char>>::value == true,
+                     "is_allocator<allocator<char>>");
     record_assertion(verdict,
-        is_allocator<int>::value == false,
-        "is_allocator<int>");
+                     is_allocator<int>::value == false,
+                     "is_allocator<int>");
     record_assertion(verdict,
-        is_allocator<std::vector<int>>::value == false,
-        "is_allocator<vector<int>>");
+                     is_allocator<std::vector<int>>::value == false,
+                     "is_allocator<vector<int>>");
 
     // ---- is_bounded ----
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_bounded<has_max_size_subject_t, std::is_class>::value == true,
         "is_bounded<positive, is_class>");
-    record_assertion(verdict,
+    record_assertion(
+        verdict,
         is_bounded<has_max_size_subject_t, std::is_arithmetic>::value == false,
         "is_bounded<positive, is_arithmetic> -> false (2nd trait fails)");
     record_assertion(verdict,
-        is_bounded<no_max_size_t, std::is_class>::value == false,
-        "is_bounded<no_max_size, is_class> -> false");
+                     is_bounded<no_max_size_t, std::is_class>::value == false,
+                     "is_bounded<no_max_size, is_class> -> false");
     record_assertion(verdict,
-        is_bounded<int, std::is_class>::value == false,
-        "is_bounded<int, is_class> -> false");
+                     is_bounded<int, std::is_class>::value == false,
+                     "is_bounded<int, is_class> -> false");
 
     // ---- is_nonvoid ----
     record_assertion(verdict,
-        is_nonvoid<int>::value == true,
-        "is_nonvoid<int>");
+                     is_nonvoid<int>::value == true,
+                     "is_nonvoid<int>");
     record_assertion(verdict,
-        is_nonvoid<int*>::value == true,
-        "is_nonvoid<int*>");
+                     is_nonvoid<int*>::value == true,
+                     "is_nonvoid<int*>");
     record_assertion(verdict,
-        is_nonvoid<void*>::value == true,
-        "is_nonvoid<void*>");
+                     is_nonvoid<void*>::value == true,
+                     "is_nonvoid<void*>");
     record_assertion(verdict,
-        is_nonvoid<void>::value == false,
-        "is_nonvoid<void>");
+                     is_nonvoid<void>::value == false,
+                     "is_nonvoid<void>");
     record_assertion(verdict,
-        is_nonvoid<const void>::value == false,
-        "is_nonvoid<const void>");
+                     is_nonvoid<const void>::value == false,
+                     "is_nonvoid<const void>");
     record_assertion(verdict,
-        is_nonvoid<volatile void>::value == false,
-        "is_nonvoid<volatile void>");
+                     is_nonvoid<volatile void>::value == false,
+                     "is_nonvoid<volatile void>");
 
     // ---- is_sized ----
     record_assertion(verdict,
-        is_sized<DSizedSubject>::value == true,
-        "is_sized<sized_subject>");
+                     is_sized<DSizedSubject>::value == true,
+                     "is_sized<sized_subject>");
     record_assertion(verdict,
-        is_sized<std::vector<int>>::value == true,
-        "is_sized<vector<int>>");
+                     is_sized<std::vector<int>>::value == true,
+                     "is_sized<vector<int>>");
     record_assertion(verdict,
-        is_sized<is_sized_negative_t>::value == false,
-        "is_sized: missing size() -> false");
+                     is_sized<is_sized_negative_t>::value == false,
+                     "is_sized: missing size() -> false");
     record_assertion(verdict,
-        is_sized<is_sized_strange_t>::value == false,
-        "is_sized: size_type not convertible to size_t -> false");
+                     is_sized<is_sized_strange_t>::value == false,
+                     "is_sized: size_type not convertible to size_t -> false");
     record_assertion(verdict,
-        is_sized<int>::value == false,
-        "is_sized<int> -> false");
+                     is_sized<int>::value == false,
+                     "is_sized<int> -> false");
 
     // ---- is_valid_size_type ----
     record_assertion(verdict,
-        is_valid_size_type<std::size_t>::value == true,
-        "is_valid_size_type<size_t>");
+                     is_valid_size_type<std::size_t>::value == true,
+                     "is_valid_size_type<size_t>");
     record_assertion(verdict,
-        is_valid_size_type<unsigned int>::value == true,
-        "is_valid_size_type<unsigned int>");
+                     is_valid_size_type<unsigned int>::value == true,
+                     "is_valid_size_type<unsigned int>");
     record_assertion(verdict,
-        is_valid_size_type<unsigned char>::value == true,
-        "is_valid_size_type<unsigned char>");
+                     is_valid_size_type<unsigned char>::value == true,
+                     "is_valid_size_type<unsigned char>");
     record_assertion(verdict,
-        is_valid_size_type<int>::value == false,
-        "is_valid_size_type<int> -> false (signed)");
+                     is_valid_size_type<int>::value == false,
+                     "is_valid_size_type<int> -> false (signed)");
     record_assertion(verdict,
-        is_valid_size_type<void>::value == false,
-        "is_valid_size_type<void> -> false");
+                     is_valid_size_type<void>::value == false,
+                     "is_valid_size_type<void> -> false");
     record_assertion(verdict,
-        is_valid_size_type<int*>::value == false,
-        "is_valid_size_type<int*> -> false");
+                     is_valid_size_type<int*>::value == false,
+                     "is_valid_size_type<int*> -> false");
     record_assertion(verdict,
-        is_valid_size_type<float>::value == false,
-        "is_valid_size_type<float> -> false");
+                     is_valid_size_type<float>::value == false,
+                     "is_valid_size_type<float> -> false");
 
     return verdict;
 }
