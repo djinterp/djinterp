@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/container/vector/ptr_vector.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -961,8 +961,13 @@ d_ptr_vector_reverse(
 /**
  * @brief Sorts the pointers in the vector using the provided comparator.
  *
+ * @note The comparator is given pointers to the vector's elements, each a
+ *       `void**`, as qsort gives them, and not the elements themselves, which
+ *       d_ptr_vector_find and its kin give theirs: one comparator does not
+ *       serve both.
+ *
  * @param[in,out] _ptr_vector  pointer to the `dj_ptr_vector` to sort.
- * @param[in]     _comparator  function to compare pointed-to values.
+ * @param[in]     _comparator  function to compare what two elements point to.
  */
 void
 d_ptr_vector_sort(
