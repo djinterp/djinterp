@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -46,6 +46,7 @@ TABLE OF CONTENTS
     16. Fixtures
     17. Probes
     18. Jobs
+    19. Mocks
 3.  SPEC
     ----
     1.  The provider
@@ -320,6 +321,12 @@ bool tests_suite_jobs_cpp_child();
 
 bool tests_suite_jobs_cpp_threads();
 
+// 2.19   Mocks
+//------------------------------------------------------------------------------
+bool tests_suite_mock_cpp_calls();
+
+bool tests_suite_mock_cpp_runner();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -546,6 +553,17 @@ suite_spec()
                     D_TEST_CASE(tests_suite_jobs_cpp_threads,
                                 "worker threads: verdicts, each thread's "
                                 "own, refusals")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "mock",
+                "test_mock.h's mocks from C++, and the runner's frames",
+                {
+                    D_TEST_CASE(tests_suite_mock_cpp_calls,
+                                "the C macros' mocks, from C++"),
+                    D_TEST_CASE(tests_suite_mock_cpp_runner,
+                                "each test's own mocks, checked as its "
+                                "body returns")
                 }
             }
         }

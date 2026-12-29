@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -76,6 +76,7 @@ TABLE OF CONTENTS
     30. A test's clock
     31. A test's faults
     32. A test's child
+    33. Mocks
 3.  SPEC
     ----
     1.  The provider
@@ -564,6 +565,24 @@ bool d_tests_test_suite_child_option(void);
 bool d_tests_test_suite_child_strays(void);
 
 bool d_tests_test_suite_child_workers(void);
+
+// 2.33   Mocks
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_mock_met(void);
+
+bool d_tests_test_suite_mock_matchers(void);
+
+bool d_tests_test_suite_mock_failures(void);
+
+bool d_tests_test_suite_mock_misuse(void);
+
+bool d_tests_test_suite_mock_uninteresting(void);
+
+bool d_tests_test_suite_mock_sequence(void);
+
+bool d_tests_test_suite_mock_frames(void);
+
+bool d_tests_test_suite_mock_flags(void);
 
 
 //==============================================================================
@@ -1180,6 +1199,29 @@ dj_internal_tests_test_suite_child_rows[] =
                 "a runner's workers' calls, and how a lost one ended")
 };
 
+// dj_internal_tests_test_suite_mock_rows
+//   constant: the mocks' block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_mock_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_mock_met,
+                "a call that meets an expectation is answered by it"),
+    D_TEST_CASE(d_tests_test_suite_mock_matchers,
+                "each kind of argument matcher, and the counts"),
+    D_TEST_CASE(d_tests_test_suite_mock_failures,
+                "a call none meets, one too many, one short of the least"),
+    D_TEST_CASE(d_tests_test_suite_mock_misuse,
+                "a mock asked wrongly fails the test where it was asked"),
+    D_TEST_CASE(d_tests_test_suite_mock_uninteresting,
+                "an uninteresting call noted, allowed or failed"),
+    D_TEST_CASE(d_tests_test_suite_mock_sequence,
+                "a sequence's order kept, and a call out of it"),
+    D_TEST_CASE(d_tests_test_suite_mock_frames,
+                "each test's own mocks, and a check before its end"),
+    D_TEST_CASE(d_tests_test_suite_mock_flags,
+                "--mock-calls's names, and its default")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -1374,6 +1416,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       dj_internal_tests_test_suite_child_rows,
       sizeof(dj_internal_tests_test_suite_child_rows) /
           sizeof(dj_internal_tests_test_suite_child_rows[0]),
+      D_TESTS_TEST_SUITE_SHARED },
+    { "mock",
+      "a test's mocks: fakes told which calls to expect",
+      dj_internal_tests_test_suite_mock_rows,
+      sizeof(dj_internal_tests_test_suite_mock_rows) /
+          sizeof(dj_internal_tests_test_suite_mock_rows[0]),
       D_TESTS_TEST_SUITE_SHARED }
 };
 

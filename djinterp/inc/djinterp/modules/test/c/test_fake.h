@@ -18,6 +18,10 @@
 * result, else the next of return_val_seq (return_val_seq_len of them, the
 * last again once they run out; D_TEST_FAKE_RETURN_SEQ sets them), else
 * return_val; return_val_history keeps what it returned.
+*   A fake is a mock's too (test_mock.h): each call is told to the mock that
+* holds the fake, by where each argument is and its size, before the fake
+* answers as above; an expectation the call meets may answer in its place,
+* with a value or a function of the fake's kind.
 *   Every fake enters a list as the program starts (or, on a toolchain with
 * no constructor form, at its first call), and the runners of both faces
 * reset every fake in it before each test, before the test's before_each, so
@@ -70,7 +74,7 @@
 * path:      /inc/djinterp/modules/test/c/test_fake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -83,11 +87,13 @@ TABLE OF CONTENTS
 2.  TYPES
     -----
     1.  dj_test_fake_entry
+    2.  dj_test_mock_answer
 3.  FUNCTIONS
     ---------
     1.  A fake's calls
     2.  Resets
     3.  For a runner
+    4.  For a mock
 4.  MACROS
     ------
     1.  The parts of a fake
@@ -144,6 +150,20 @@ struct dj_test_fake_entry
     size_t                     size;     // the record's size
     struct dj_test_fake_entry* next;     // the next fake the run holds
     bool                       entered;  // whether the run holds it
+};
+
+// 2.2    dj_test_mock_answer
+//------------------------------------------------------------------------------
+// dj_test_mock_answer
+//   struct: what a fake's mock (test_mock.h) answers a call with: a function
+// of the fake's own kind to call with its arguments, whose result it
+// returns; or for a value fake, the bytes of its result; or neither, and the
+// fake answers as it would with no mock.
+struct dj_test_mock_answer
+{
+    void  (*action)(void);  // a function of the fake's kind, or NULL
+    void*   result;         // the result's bytes, sized as the fake's, or
+                            // NULL
 };
 
 D_EXTERN_C_BEGIN
@@ -227,6 +247,29 @@ d_test_fakes_reset(void);
 void
 d_test_fakes_reset_for_test(void);
 
+// 3.4    For a mock
+//------------------------------------------------------------------------------
+/**
+ * @brief A fake's call, told to the mock that holds it (test_mock.h): what
+ *        its arguments are, and what it answers with.
+ *
+ * @param[in] _entry        the fake.
+ * @param[in] _args         where each argument is.
+ * @param[in] _sizes        each one's size.
+ * @param[in] _count        how many.
+ * @param[in] _result_size  the size of a value fake's result; 0 for a void
+ *                          fake.
+ * @return the answer: an action, a result, or neither.
+ */
+struct dj_test_mock_answer
+d_test_mock_answer(
+    struct dj_test_fake_entry* _entry,
+    const void* const*         _args,
+    const size_t*              _sizes,
+    size_t                     _count,
+    size_t                     _result_size
+);
+
 D_EXTERN_C_END
 
 
@@ -256,6 +299,31 @@ D_EXTERN_C_END
     {                                                                          \
         _name##_fake.arg##_i##_history[_name##_fake.call_count] = arg##_i;     \
     }
+
+// D_INTERNAL_TEST_FAKE_ARG
+//   macro: a call's argument made known to its mock: where it is and its
+// size.
+#define D_INTERNAL_TEST_FAKE_ARG(_i)                                           \
+    d_internal_test_fake_args[_i]  = &arg##_i;                                \
+    d_internal_test_fake_sizes[_i] = sizeof(arg##_i);
+
+// D_INTERNAL_TEST_FAKE_ASK
+//   macro: a call told to its mock (test_mock.h), and the answer kept: each
+// argument's place and size, its count, and a value fake's result's size.
+#define D_INTERNAL_TEST_FAKE_ASK(_name, _args, _count, _size)                  \
+    const void* d_internal_test_fake_args[D_TEST_FAKE_PARAMETERS_MAX + 1] =   \
+        { NULL };                                                              \
+    size_t      d_internal_test_fake_sizes[D_TEST_FAKE_PARAMETERS_MAX + 1] =  \
+        { 0u };                                                                \
+    struct dj_test_mock_answer d_internal_test_fake_answer;                    \
+                                                                               \
+    _args                                                                      \
+    d_internal_test_fake_answer =                                              \
+        d_test_mock_answer(&_name##_fake_entry,                                \
+                           d_internal_test_fake_args,                          \
+                           d_internal_test_fake_sizes,                         \
+                           (_count),                                           \
+                           (_size));
 
 // D_INTERNAL_TEST_FAKE_COUNT
 //   macro: a call counted, in the history or past its room.
@@ -371,8 +439,10 @@ D_EXTERN_C_END
 
 // D_INTERNAL_TEST_FAKE_VOID_BODY
 //   macro: a void fake's record and entry, and its function: the call
-// noted, its arguments kept, counted, and custom_fake called when set.
-#define D_INTERNAL_TEST_FAKE_VOID_BODY(_name, _params, _names, _keep)          \
+// noted, its arguments kept, counted, told to its mock, whose action runs
+// where it has one, and custom_fake called when set.
+#define D_INTERNAL_TEST_FAKE_VOID_BODY(_name, _params, _types, _names, _keep,  \
+                                       _args, _count)                          \
     struct dj_test_fake_of_##_name _name##_fake;                               \
     D_INTERNAL_TEST_FAKE_ENTRY(_name)                                          \
     void _name _params                                                         \
@@ -380,6 +450,17 @@ D_EXTERN_C_END
         d_test_fake_called(&_name##_fake_entry);                               \
         _keep                                                                  \
         D_INTERNAL_TEST_FAKE_COUNT(_name)                                      \
+                                                                               \
+        {                                                                      \
+            D_INTERNAL_TEST_FAKE_ASK(_name, _args, _count, 0u)                 \
+                                                                               \
+            if (d_internal_test_fake_answer.action)                            \
+            {                                                                  \
+                ((void (*) _types)d_internal_test_fake_answer.action) _names;  \
+                                                                               \
+                return;                                                        \
+            }                                                                  \
+        }                                                                      \
                                                                                \
         if (_name##_fake.custom_fake)                                          \
         {                                                                      \
@@ -412,9 +493,11 @@ D_EXTERN_C_END
 
 // D_INTERNAL_TEST_FAKE_VALUE_BODY
 //   macro: a value fake's record and entry, and its function: the call
-// noted, its arguments kept, counted, and its result custom_fake's, its
+// noted, its arguments kept, counted, told to its mock, and its result the
+// mock's action's or value where it answers, else custom_fake's, its
 // sequence's next, or return_val.
-#define D_INTERNAL_TEST_FAKE_VALUE_BODY(_ret, _name, _params, _names, _keep)   \
+#define D_INTERNAL_TEST_FAKE_VALUE_BODY(_ret, _name, _params, _types, _names,  \
+                                        _keep, _args, _count)                  \
     struct dj_test_fake_of_##_name _name##_fake;                               \
     D_INTERNAL_TEST_FAKE_ENTRY(_name)                                          \
     _ret _name _params                                                         \
@@ -422,6 +505,27 @@ D_EXTERN_C_END
         d_test_fake_called(&_name##_fake_entry);                               \
         _keep                                                                  \
         D_INTERNAL_TEST_FAKE_COUNT(_name)                                      \
+                                                                               \
+        {                                                                      \
+            D_INTERNAL_TEST_FAKE_ASK(_name, _args, _count, sizeof(_ret))       \
+                                                                               \
+            if (d_internal_test_fake_answer.action)                            \
+            {                                                                  \
+                D_INTERNAL_TEST_FAKE_RETURN(                                   \
+                    _ret,                                                      \
+                    _name,                                                     \
+                    ((_ret (*) _types)d_internal_test_fake_answer.action)      \
+                        _names)                                                \
+            }                                                                  \
+                                                                               \
+            if (d_internal_test_fake_answer.result)                            \
+            {                                                                  \
+                D_INTERNAL_TEST_FAKE_RETURN(                                   \
+                    _ret,                                                      \
+                    _name,                                                     \
+                    *(_ret*)d_internal_test_fake_answer.result)                \
+            }                                                                  \
+        }                                                                      \
                                                                                \
         if (_name##_fake.custom_fake)                                          \
         {                                                                      \
@@ -493,8 +597,11 @@ D_EXTERN_C_END
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
         _name,                                                                 \
         (void),                                                                \
+        (void),                                                                \
         (),                                                                    \
-        D_INTERNAL_TEST_FAKE_NONE)
+        D_INTERNAL_TEST_FAKE_NONE,                                             \
+        D_INTERNAL_TEST_FAKE_NONE,                                             \
+        0u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_2
 //   macro: a void fake of 1 parameter, declared.
@@ -511,8 +618,11 @@ D_EXTERN_C_END
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
         _name,                                                                 \
         (_t0 arg0),                                                            \
+        (_t0),                                                                 \
         (arg0),                                                                \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 0))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 0),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0),                                           \
+        1u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_3
 //   macro: a void fake of 2 parameters, declared.
@@ -530,9 +640,13 @@ D_EXTERN_C_END
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1),                                                  \
+        (_t0, _t1),                                                            \
         (arg0, arg1),                                                          \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 1))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 1),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1),                                           \
+        2u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_4
 //   macro: a void fake of 3 parameters, declared.
@@ -551,10 +665,15 @@ D_EXTERN_C_END
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2),                                        \
+        (_t0, _t1, _t2),                                                       \
         (arg0, arg1, arg2),                                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 2))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 2),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2),                                           \
+        3u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_5
 //   macro: a void fake of 4 parameters, declared.
@@ -574,11 +693,17 @@ D_EXTERN_C_END
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3),                              \
+        (_t0, _t1, _t2, _t3),                                                  \
         (arg0, arg1, arg2, arg3),                                              \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 2)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 3))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 3),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3),                                           \
+        4u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_6
 //   macro: a void fake of 5 parameters, declared.
@@ -599,12 +724,19 @@ D_EXTERN_C_END
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4),                    \
+        (_t0, _t1, _t2, _t3, _t4),                                             \
         (arg0, arg1, arg2, arg3, arg4),                                        \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 2)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 3)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 4))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 4),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4),                                           \
+        5u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_7
 //   macro: a void fake of 6 parameters, declared.
@@ -628,13 +760,21 @@ D_EXTERN_C_END
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5),          \
+        (_t0, _t1, _t2, _t3, _t4, _t5),                                        \
         (arg0, arg1, arg2, arg3, arg4, arg5),                                  \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 2)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 3)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 4)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 5))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 5),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5),                                           \
+        6u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_8
 //   macro: a void fake of 7 parameters, declared.
@@ -661,6 +801,7 @@ D_EXTERN_C_END
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6),                                                            \
+        (_t0, _t1, _t2, _t3, _t4, _t5, _t6),                                   \
         (arg0, arg1, arg2, arg3, arg4, arg5, arg6),                            \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
@@ -668,7 +809,15 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_KEEP(_name, 3)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 4)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 5)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 6))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 6),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(6),                                           \
+        7u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_9
 //   macro: a void fake of 8 parameters, declared.
@@ -696,6 +845,7 @@ D_EXTERN_C_END
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7),                                                  \
+        (_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7),                              \
         (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7),                      \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
@@ -704,7 +854,16 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_KEEP(_name, 4)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 5)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 6)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 7))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 7),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(6)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(7),                                           \
+        8u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_10
 //   macro: a void fake of 9 parameters, declared.
@@ -733,6 +892,7 @@ D_EXTERN_C_END
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7, _t8 arg8),                                        \
+        (_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8),                         \
         (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8),                \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
@@ -742,7 +902,17 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_KEEP(_name, 5)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 6)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 7)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 8))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 8),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(6)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(7)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(8),                                           \
+        9u)
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_11
 //   macro: a void fake of 10 parameters, declared.
@@ -772,6 +942,7 @@ D_EXTERN_C_END
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7, _t8 arg8, _t9 arg9),                              \
+        (_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8, _t9),                    \
         (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9),          \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
@@ -782,7 +953,18 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_KEEP(_name, 6)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 7)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 8)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 9))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 9),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(6)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(7)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(8)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(9),                                           \
+        10u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_2
 //   macro: a value fake of 0 parameters, declared.
@@ -801,8 +983,11 @@ D_EXTERN_C_END
         _ret,                                                                  \
         _name,                                                                 \
         (void),                                                                \
+        (void),                                                                \
         (),                                                                    \
-        D_INTERNAL_TEST_FAKE_NONE)
+        D_INTERNAL_TEST_FAKE_NONE,                                             \
+        D_INTERNAL_TEST_FAKE_NONE,                                             \
+        0u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_3
 //   macro: a value fake of 1 parameter, declared.
@@ -821,8 +1006,11 @@ D_EXTERN_C_END
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0),                                                            \
+        (_t0),                                                                 \
         (arg0),                                                                \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 0))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 0),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0),                                           \
+        1u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_4
 //   macro: a value fake of 2 parameters, declared.
@@ -842,9 +1030,13 @@ D_EXTERN_C_END
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1),                                                  \
+        (_t0, _t1),                                                            \
         (arg0, arg1),                                                          \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 1))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 1),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1),                                           \
+        2u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_5
 //   macro: a value fake of 3 parameters, declared.
@@ -865,10 +1057,15 @@ D_EXTERN_C_END
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2),                                        \
+        (_t0, _t1, _t2),                                                       \
         (arg0, arg1, arg2),                                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 2))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 2),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2),                                           \
+        3u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_6
 //   macro: a value fake of 4 parameters, declared.
@@ -890,11 +1087,17 @@ D_EXTERN_C_END
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3),                              \
+        (_t0, _t1, _t2, _t3),                                                  \
         (arg0, arg1, arg2, arg3),                                              \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 2)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 3))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 3),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3),                                           \
+        4u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_7
 //   macro: a value fake of 5 parameters, declared.
@@ -919,12 +1122,19 @@ D_EXTERN_C_END
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4),                    \
+        (_t0, _t1, _t2, _t3, _t4),                                             \
         (arg0, arg1, arg2, arg3, arg4),                                        \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 2)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 3)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 4))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 4),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4),                                           \
+        5u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_8
 //   macro: a value fake of 6 parameters, declared.
@@ -950,13 +1160,21 @@ D_EXTERN_C_END
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5),          \
+        (_t0, _t1, _t2, _t3, _t4, _t5),                                        \
         (arg0, arg1, arg2, arg3, arg4, arg5),                                  \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 2)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 3)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 4)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 5))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 5),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5),                                           \
+        6u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_9
 //   macro: a value fake of 7 parameters, declared.
@@ -985,6 +1203,7 @@ D_EXTERN_C_END
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6),                                                            \
+        (_t0, _t1, _t2, _t3, _t4, _t5, _t6),                                   \
         (arg0, arg1, arg2, arg3, arg4, arg5, arg6),                            \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
@@ -992,7 +1211,15 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_KEEP(_name, 3)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 4)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 5)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 6))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 6),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(6),                                           \
+        7u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_10
 //   macro: a value fake of 8 parameters, declared.
@@ -1022,6 +1249,7 @@ D_EXTERN_C_END
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7),                                                  \
+        (_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7),                              \
         (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7),                      \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
@@ -1030,7 +1258,16 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_KEEP(_name, 4)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 5)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 6)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 7))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 7),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(6)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(7),                                           \
+        8u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_11
 //   macro: a value fake of 9 parameters, declared.
@@ -1061,6 +1298,7 @@ D_EXTERN_C_END
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7, _t8 arg8),                                        \
+        (_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8),                         \
         (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8),                \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
@@ -1070,7 +1308,17 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_KEEP(_name, 5)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 6)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 7)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 8))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 8),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(6)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(7)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(8),                                           \
+        9u)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DECLARE_12
 //   macro: a value fake of 10 parameters, declared.
@@ -1103,6 +1351,7 @@ D_EXTERN_C_END
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7, _t8 arg8, _t9 arg9),                              \
+        (_t0, _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8, _t9),                    \
         (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9),          \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 0)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 1)                                    \
@@ -1113,7 +1362,18 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_KEEP(_name, 6)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 7)                                    \
         D_INTERNAL_TEST_FAKE_KEEP(_name, 8)                                    \
-        D_INTERNAL_TEST_FAKE_KEEP(_name, 9))
+        D_INTERNAL_TEST_FAKE_KEEP(_name, 9),                                   \
+        D_INTERNAL_TEST_FAKE_ARG(0)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(1)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(2)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(3)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(4)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(5)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(6)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(7)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(8)                                            \
+        D_INTERNAL_TEST_FAKE_ARG(9),                                           \
+        10u)
 
 // 4.3    The forms of a fake
 //------------------------------------------------------------------------------

@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1132,6 +1132,7 @@ enum class DTestOption
     clock_rate,       // field<unsigned long>  (its rate, in thousandths)
     clock_scope,      // field<int>            (D_TEST_CLOCK_THREAD, _PROCESS)
     child,            // field<int>            (D_TEST_CHILD_FORK, _EXEC)
+    mock_calls,       // field<int>            (D_TEST_MOCK_CALLS_*)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1288,6 +1289,7 @@ struct DTestOptionSet
               D_INTERNAL_TEST_SUITE_CLOCK_RATE)),
           clock_scope(D_INTERNAL_TEST_SUITE_CLOCK_SCOPE),
           child(D_INTERNAL_TEST_SUITE_CHILD),
+          mock_calls(D_INTERNAL_TEST_SUITE_MOCK_CALLS),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1414,6 +1416,7 @@ struct DTestOptionSet
     unsigned long           clock_rate;       // clock_rate
     int                     clock_scope;      // clock_scope
     int                     child;            // child
+    int                     mock_calls;       // mock_calls
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1679,6 +1682,9 @@ NS_INTERNAL
                          int)
     D_INTERNAL_TEST_SLOT(child,
                          child,
+                         int)
+    D_INTERNAL_TEST_SLOT(mock_calls,
+                         mock_calls,
                          int)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
@@ -2028,6 +2034,10 @@ D_INTERNAL_TEST_RO(run_clock_scope,
 D_INTERNAL_TEST_RO(run_child,
                    DTestOption::child,
                    child,
+                   int)
+D_INTERNAL_TEST_RO(run_mock_calls,
+                   DTestOption::mock_calls,
+                   mock_calls,
                    int)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,

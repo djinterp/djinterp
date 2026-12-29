@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -191,6 +191,10 @@ struct dj_ostream;
 //   child says how a test's child process starts (test_child.h):
 // D_TEST_CHILD_FORK, a fork of the run, or D_TEST_CHILD_EXEC, the program
 // run again for its test (--child=fork|exec); Windows always runs it again.
+//   mock_calls says what an uninteresting call to a mock that has not chosen
+// does (test_mock.h): D_TEST_MOCK_CALLS_NOTE, noted on the test;
+// D_TEST_MOCK_CALLS_ALLOW, allowed quietly; or D_TEST_MOCK_CALLS_FAIL, a
+// failure (--mock-calls=note|allow|fail).
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -264,6 +268,7 @@ struct dj_test_suite_options
     unsigned long      clock_rate;       // its rate: real time's thousandths
     int                clock_scope;      // D_TEST_CLOCK_THREAD or _PROCESS
     int                child;            // D_TEST_CHILD_FORK or _EXEC
+    int                mock_calls;       // D_TEST_MOCK_CALLS_*
 };
 
 

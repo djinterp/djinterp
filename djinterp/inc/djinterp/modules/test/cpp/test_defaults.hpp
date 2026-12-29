@@ -106,7 +106,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1335,6 +1335,9 @@ struct DTestRunControl
                                          0);     // an unexpected pass fails
     DTestHookFailure      hook_failure = DTestHookFailure::skip;  // what an
                                                  // unresolved test is
+    int                   mock_calls = D_INTERNAL_TEST_SUITE_MOCK_CALLS;
+                                                 // what an uninteresting
+                                                 // call to a mock does
     const dj_test_state*  rerun     = nullptr;  // a rerun's failures, or
                                                 // none for every test
     std::size_t           next_id   = 0;        // the next node's id
@@ -4908,9 +4911,14 @@ NS_INTERNAL
         {
             const dj_test_check_sink sink = test_run_sink(_tally);
             DTestRunSinkGuard        guard(&sink);
+            // the test's own frame of mocks (c/test_mock.h), checked into
+            // its tally as it returns
+            const std::size_t        frame =
+                d_test_mocks_open(_control.mock_calls);
 
             returned = test_call(_test,
                                  _tally);
+            (void)d_test_mocks_close(frame);
         }
 
 #if D_INTERNAL_TEST_JOBS_ANY
@@ -5986,6 +5994,7 @@ NS_INTERNAL
         _control.leaking      = run_leak_check(_opts);
         _control.leak_mark    = leaks;
         _control.hook_failure = run_hook_failure(_opts);
+        _control.mock_calls   = run_mock_calls(_opts);
 
         const bool        ran   = test_run_started(_test,
                                                    _scope,
@@ -7732,6 +7741,7 @@ NS_INTERNAL
         control.quiet        = _parent.quiet;
         control.xpass_fails  = _parent.xpass_fails;
         control.hook_failure = _parent.hook_failure;
+        control.mock_calls   = _parent.mock_calls;
         control.rerun        = _parent.rerun;
         control.jobs_fd      = _out.fd;
         control.jobs_mail    = _out.mail;
@@ -7928,6 +7938,7 @@ NS_INTERNAL
         parent.quiet        = !run_listeners(_opts);
         parent.xpass_fails  = run_xpass_fails(_opts);
         parent.hook_failure = run_hook_failure(_opts);
+        parent.mock_calls   = run_mock_calls(_opts);
 
 #if defined(_WIN32)
         // an abort told on its pipe first
@@ -14301,6 +14312,7 @@ NS_INTERNAL
         c.clock_rate      = run_clock_rate(_opts);
         c.clock_scope     = run_clock_scope(_opts);
         c.child           = run_child(_opts);
+        c.mock_calls      = run_mock_calls(_opts);
 
         return c;
     }
@@ -14437,6 +14449,7 @@ NS_INTERNAL
         _opts.clock_rate  = _c.clock_rate;
         _opts.clock_scope = _c.clock_scope;
         _opts.child       = _c.child;
+        _opts.mock_calls  = _c.mock_calls;
 
         // the filter, copied
         if (_c.filter != nullptr)

@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -300,6 +300,7 @@ TABLE OF CONTENTS
 #include "./test_kit.h"                            // D_TEST_PLAN
 #include "./test_marks.h"                          // D_TEST_XFAIL
 #include "./test_match.h"                          // D_TEST_EXPECT_NEAR_DBL
+#include "./test_mock.h"                           // D_TEST_MOCK_EXPECT
 #include "./test_probe.h"                          // D_TEST_PROBE
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
@@ -1858,7 +1859,7 @@ d_test_suite_take_stop(void);
     // list_format, type_names, clock_step, clock_rate, clock_scope and
     // child. A time limit's mode the build has not got is an unbuilt value:
     // binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  63u
+    #define D_TEST_SUITE_ENV_VAR_COUNT  64u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

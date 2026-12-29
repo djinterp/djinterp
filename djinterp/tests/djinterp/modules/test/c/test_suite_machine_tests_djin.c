@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./test_suite_machine_tests.h"  // corresponding header
 
@@ -26,7 +26,7 @@
     //   struct: room for one frame that declares the schema and binds each
     // of its variables a few times over.
     D_OPTION_ENV_DECLARE(dj_tests_test_suite_machine_storage,
-                         64,
+                         128,
                          D_TEST_SUITE_ENV_VAR_COUNT,
                          512);
 
@@ -65,7 +65,7 @@
         "watch",        "watch_paths",     "watch_run",    "watch_interval",
         "shard",        "shard_by",        "shard_env",    "list_format",
         "type_names",   "clock_step",      "clock_rate",   "clock_scope",
-        "child"
+        "child",        "mock_calls"
     };
 
     /**
@@ -217,14 +217,15 @@
                  (_a->clock_step_us == _b->clock_step_us)          &&
                  (_a->clock_rate == _b->clock_rate)                &&
                  (_a->clock_scope == _b->clock_scope)              &&
-                 (_a->child == _b->child) );
+                 (_a->child == _b->child)                          &&
+                 (_a->mock_calls == _b->mock_calls) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 63 rows, named as the options' members, in the documented order
+      - 64 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts, listeners, list, rerun_failed and list_probes have no knob
       - the seed takes 0 to 4294967295, its default the knob's
@@ -241,7 +242,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 63u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 64u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -420,7 +421,7 @@
             "shard_env=false",      "list_format=json",
             "type_names=false",     "clock_step=250",
             "clock_rate=1500",      "clock_scope=process",
-            "child=exec"
+            "child=exec",           "mock_calls=fail"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -515,6 +516,7 @@
         D_TEST_REQUIRE(read.clock_rate == 1500u);
         D_TEST_REQUIRE(read.clock_scope == D_TEST_CLOCK_PROCESS);
         D_TEST_REQUIRE(read.child == D_TEST_CHILD_EXEC);
+        D_TEST_REQUIRE(read.mock_calls == D_TEST_MOCK_CALLS_FAIL);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

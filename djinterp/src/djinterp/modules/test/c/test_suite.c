@@ -32,12 +32,16 @@
 * as its body ends, before its after_each, with a note for each fault. DTest's
 * own report writers go past them.
 *
+*   Mocks (section 32) are the program's, as fakes are: a fake's every call
+* asks them, and each test's function runs in a frame of its own, opened as
+* it begins and checked and closed as it returns.
+*
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -4467,6 +4471,9 @@ d_test_suite_options_init(
     // how a test's child starts (test_child.h)
     _options->child = D_INTERNAL_TEST_SUITE_CHILD;
 
+    // what an uninteresting call to a mock does (test_mock.h)
+    _options->mock_calls = D_INTERNAL_TEST_SUITE_MOCK_CALLS;
+
     return;
 }
 
@@ -4509,7 +4516,7 @@ d_internal_test_suite_synopsis(
         "          [--shard=K/N] [--shard-by=HOW] [--no-shard-env]\n"
         "          [--list=FORMAT] [--no-type-names] [--clock-step=US]\n"
         "          [--clock-rate=R] [--clock-scope=WHO] [--child=HOW]\n"
-        "          [--help]\n",
+        "          [--mock-calls=HOW] [--help]\n",
         (_program) ? _program : "tests");
 
     return;
@@ -4597,7 +4604,10 @@ d_internal_test_suite_usage_loop(
         "                      clock a test's is\n"
         "  --child=HOW         fork (the default where it exists) or exec:\n"
         "                      a test's child process, a fork of the run\n"
-        "                      or the program run again for the test\n");
+        "                      or the program run again for the test\n"
+        "  --mock-calls=HOW    note (the default), allow or fail: what a\n"
+        "                      call to a mock with no expectation of it\n"
+        "                      does\n");
 
     return;
 }
@@ -5383,6 +5393,22 @@ d_internal_test_suite_parse_clock(
         }
 
         return 1;
+    }
+
+    // what an uninteresting call to a mock does (test_mock.h)
+    if (strncmp(_arg,
+                "--mock-calls=",
+                13) == 0)
+    {
+        const char* const how = _arg + 13;
+
+        _options->mock_calls =
+            (strcmp(how, "note") == 0)  ? D_TEST_MOCK_CALLS_NOTE
+          : (strcmp(how, "allow") == 0) ? D_TEST_MOCK_CALLS_ALLOW
+          : (strcmp(how, "fail") == 0)  ? D_TEST_MOCK_CALLS_FAIL
+                                        : -1;
+
+        return (_options->mock_calls >= 0) ? 1 : 0;
     }
 
     return -1;
@@ -16780,6 +16806,14 @@ d_test_suite_take_stop(void)
         { "fork", (int64_t)D_TEST_CHILD_FORK }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_mock_calls_names[] =
+    {
+        { "allow", (int64_t)D_TEST_MOCK_CALLS_ALLOW },
+        { "fail",  (int64_t)D_TEST_MOCK_CALLS_FAIL },
+        { "note",  (int64_t)D_TEST_MOCK_CALLS_NOTE }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -17071,7 +17105,13 @@ d_test_suite_take_stop(void)
                                  dj_internal_child_names,
                                  D_CFG_TEST_CHILD,
                                  "how a test's child process starts: fork "
-                                 "or exec")
+                                 "or exec"),
+        D_OPTION_ENV_CHOICE_KNOB("mock_calls",
+                                 dj_internal_mock_calls_names,
+                                 D_CFG_TEST_MOCK_CALLS,
+                                 "what a call to a mock with no "
+                                 "expectation of it does: note, allow or "
+                                 "fail")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -17368,6 +17408,11 @@ d_test_suite_take_stop(void)
                                   _scope,
                                   "child",
                                   (int64_t)_out->child);
+        _out->mock_calls    = (int)d_internal_test_suite_env_int(
+                                  _env,
+                                  _scope,
+                                  "mock_calls",
+                                  (int64_t)_out->mock_calls);
 
         return;
     }
@@ -24868,6 +24913,30 @@ d_test_each_type_names(void)
 }
 
 /**
+ * @brief Calls a spec row's function in a frame of mocks of its own
+ *        (test_mock.h): opened as it begins, its expectations checked and
+ *        the frame closed as it returns.
+ *
+ * @param[in] _suite  the suite, its test open.
+ * @param[in] _case   the row.
+ * @return what the function returned.
+ */
+static
+bool
+d_internal_test_suite_call(
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_case_spec* _case
+)
+{
+    const size_t frame    = d_test_mocks_open(_suite->options.mock_calls);
+    const bool   returned = _case->fn();
+
+    (void)d_test_mocks_close(frame);
+
+    return returned;
+}
+
+/**
  * @brief Runs a spec row's function for its cases: once, for a row with no
  *        table; for the one case its test runs, a test a case; for every
  *        case in turn, each case's checks labelled with it, in a run of one
@@ -24902,8 +24971,10 @@ d_internal_test_suite_cases(
     {
         returned = ( (!_case->each) ||
                      (d_test_each_seek(&cursor,
-                                       _suite->row_case)) ) ? _case->fn()
-                                                            : false;
+                                       _suite->row_case)) )
+                       ? d_internal_test_suite_call(_suite,
+                                                    _case)
+                       : false;
         d_test_each_close(&cursor);
         (void)d_test_each_set_type_names(was);
 
@@ -24925,7 +24996,8 @@ d_internal_test_suite_cases(
     {
         const size_t failed  =
             _suite->nodes[_suite->open_test].checks_failed;
-        const bool   held    = _case->fn();
+        const bool   held    = d_internal_test_suite_call(_suite,
+                                                          _case);
 
         d_test_each_resume(&cursor);
 
@@ -42514,5 +42586,2507 @@ d_test_child_nap(void)
     return;
 }
 
-
 #endif  // _WIN32
+
+
+//==============================================================================
+// 32. MOCKS
+//==============================================================================
+
+// D_INTERNAL_TEST_MOCK_ANY
+//   constant: an argument's matcher: any value.
+#define D_INTERNAL_TEST_MOCK_ANY     0
+
+// D_INTERNAL_TEST_MOCK_VALUE
+//   constant: an argument's matcher: a value of a kind, compared.
+#define D_INTERNAL_TEST_MOCK_VALUE   1
+
+// D_INTERNAL_TEST_MOCK_STR_IS
+//   constant: an argument's matcher: a string's pattern.
+#define D_INTERNAL_TEST_MOCK_STR_IS  2
+
+// D_INTERNAL_TEST_MOCK_NEAR
+//   constant: an argument's matcher: a double near another.
+#define D_INTERNAL_TEST_MOCK_NEAR    3
+
+// D_INTERNAL_TEST_MOCK_BYTES
+//   constant: an argument's matcher: its own bytes.
+#define D_INTERNAL_TEST_MOCK_BYTES   4
+
+// D_INTERNAL_TEST_MOCK_MEM
+//   constant: an argument's matcher: the bytes it points to.
+#define D_INTERNAL_TEST_MOCK_MEM     5
+
+// D_INTERNAL_TEST_MOCK_THAT
+//   constant: an argument's matcher: the test's own function.
+#define D_INTERNAL_TEST_MOCK_THAT    6
+
+// D_INTERNAL_TEST_MOCK_FRAMES
+//   constant: the frames that keep a choice of their own, a run inside a
+// test inside another; a deeper frame takes the deepest's.
+#define D_INTERNAL_TEST_MOCK_FRAMES  32u
+
+// dj_internal_test_mock_arg
+//   struct: an argument's matcher, and the matcher as written.
+struct dj_internal_test_mock_arg
+{
+    int                    kind;       // D_INTERNAL_TEST_MOCK_*
+    int                    op;         // _VALUE's D_TEST_OP_*, _STR_IS's
+                                       // D_TEST_STR_*, _NEAR's D_TEST_NEAR_*
+    struct dj_test_operand value;      // _VALUE's; a string's is owned
+    double                 tolerance;  // _NEAR's
+    void*                  bytes;      // _BYTES' and _MEM's bytes, _STR_IS's
+                                       // pattern; owned
+    size_t                 size;       // the bytes' count
+    fn_test_mock_arg       that;       // _THAT's function
+    void*                  context;    // its context
+    char*                  text;       // as written; owned
+};
+
+// dj_internal_test_mock_set
+//   struct: what a call gives what an argument points to.
+struct dj_internal_test_mock_set
+{
+    void*  bytes;  // owned; NULL for none
+    size_t size;   // their count
+};
+
+// dj_test_mock
+//   struct: a mock: its fakes, what an uninteresting call to them does, and
+// where it was made.
+struct dj_test_mock
+{
+    struct dj_test_fake_entry** fakes;  // owned
+    size_t                      count;  // how many
+    size_t                      room;   // the room for them
+    int                         calls;  // D_TEST_MOCK_CALLS_*, or _RUN
+    size_t                      noted;  // the uninteresting calls noted
+    const char*                 file;   // where it was made
+    int                         line;
+    size_t                      frame;  // the frame it is in
+    struct dj_test_mock*        next;   // the mock made before it
+};
+
+// dj_internal_test_mock_place
+//   struct: an expectation's place in one of its sequences.
+struct dj_internal_test_mock_place
+{
+    struct dj_test_mock_sequence* sequence;  // the sequence
+    size_t                        order;     // its place in it, from 0
+};
+
+// dj_test_mock_sequence
+//   struct: a sequence, and how many expectations are in it.
+struct dj_test_mock_sequence
+{
+    size_t                        frame;  // the frame it is in
+    size_t                        count;  // the expectations put in it
+    struct dj_test_mock_sequence* next;   // the sequence made before it
+};
+
+// dj_test_mock_expect
+//   struct: an expectation: its fake, its matchers, its least and most
+// calls and those it took, its answers, and its place in a sequence.
+struct dj_test_mock_expect
+{
+    struct dj_test_fake_entry*       fake;          // its fake
+    const char*                      file;          // where it was made
+    int                              line;
+    struct dj_internal_test_mock_arg args[D_TEST_FAKE_PARAMETERS_MAX];
+    size_t                           least;         // its least calls
+    size_t                           most;          // its most
+    bool                             counted;       // its count was given
+    size_t                           calls;         // the calls it met
+    unsigned char*                   results;       // owned, each
+                                                    // result_size
+    size_t                           result_size;   // a result's size
+    size_t                           result_count;  // how many
+    void                           (*action)(void); // a function of the
+                                                    // fake's kind, or NULL
+    struct dj_internal_test_mock_set sets[D_TEST_FAKE_PARAMETERS_MAX];
+    struct dj_internal_test_mock_place* places;     // its places in
+                                                    // sequences; owned
+    size_t                           place_count;   // how many
+    bool                             retired;       // a later one in its
+                                                    // sequence met a call
+    size_t                           frame;         // the frame it is in
+    struct dj_test_mock_expect*      next;          // the one made before
+};
+
+// dj_internal_test_mocks
+//   variable: the program's mocks, as its fakes are the program's: the
+// frames open, each one's choice for an uninteresting call, and the mocks,
+// expectations and sequences, the last made first.
+static struct
+{
+    size_t                        depth;
+    int                           calls[D_INTERNAL_TEST_MOCK_FRAMES + 1u];
+    struct dj_test_mock*          mocks;
+    struct dj_test_mock_expect*   expects;
+    struct dj_test_mock_sequence* sequences;
+} dj_internal_test_mocks = { 0u,
+                             { D_INTERNAL_TEST_SUITE_MOCK_CALLS },
+                             NULL,
+                             NULL,
+                             NULL };
+
+// dj_internal_test_mock_refused
+//   variable: what a refused expectation is given in its place, so a test's
+// later calls on it change nothing that is kept.
+static struct dj_test_mock_expect dj_internal_test_mock_refused;
+
+/**
+ * @brief The frame things made now go in: the innermost.
+ *
+ * @return the frame, from 1; 0 outside every test's function.
+ */
+static
+size_t
+d_internal_test_mock_frame(void)
+{
+    return dj_internal_test_mocks.depth;
+}
+
+/**
+ * @brief A frame's choice for an uninteresting call.
+ *
+ * @param[in] _frame  the frame.
+ * @return D_TEST_MOCK_CALLS_NOTE, _ALLOW or _FAIL.
+ */
+static
+int
+d_internal_test_mock_frame_calls(
+    size_t _frame
+)
+{
+    return dj_internal_test_mocks.calls[
+        (_frame < D_INTERNAL_TEST_MOCK_FRAMES) ? _frame
+                                               : D_INTERNAL_TEST_MOCK_FRAMES];
+}
+
+/**
+ * @brief A text's copy, which the matcher owns.
+ *
+ * @param[in] _text  the text; `NULL` for none.
+ * @return the copy; `NULL` for none, or with no memory.
+ */
+static
+char*
+d_internal_test_mock_copy(
+    const char* _text
+)
+{
+    const size_t length = (_text) ? strlen(_text) : 0u;
+    char* const  copy   = (_text) ? (char*)malloc(length + 1u) : NULL;
+
+    // the text and its NUL
+    if (copy)
+    {
+        memcpy(copy,
+               _text,
+               length + 1u);
+    }
+
+    return copy;
+}
+
+/**
+ * @brief An argument's matcher let go: what it owns freed, and any value
+ *        again.
+ *
+ * @param[in,out] _arg  the matcher.
+ */
+static
+void
+d_internal_test_mock_arg_free(
+    struct dj_internal_test_mock_arg* _arg
+)
+{
+    // a string value is the matcher's own
+    if ( (_arg->kind == D_INTERNAL_TEST_MOCK_VALUE) &&
+         (_arg->value.kind == D_TEST_VALUE_STR) )
+    {
+        free((void*)_arg->value.as.s);
+    }
+
+    free(_arg->bytes);
+    free(_arg->text);
+    memset(_arg,
+           0,
+           sizeof(*_arg));
+
+    return;
+}
+
+/**
+ * @brief An expectation let go: its matchers, results and sets freed.
+ *
+ * @param[in] _expect  the expectation.
+ */
+static
+void
+d_internal_test_mock_expect_free(
+    struct dj_test_mock_expect* _expect
+)
+{
+    for (size_t i = 0u; i < D_TEST_FAKE_PARAMETERS_MAX; i++)
+    {
+        d_internal_test_mock_arg_free(&_expect->args[i]);
+        free(_expect->sets[i].bytes);
+    }
+
+    free(_expect->results);
+    free(_expect->places);
+    free(_expect);
+
+    return;
+}
+
+/**
+ * @brief The mock of the innermost frame that holds a fake: a test sees its
+ *        own frame's alone. The lists hold the innermost frame's first, as
+ *        a frame inside another is closed before the outer makes more.
+ *
+ * @param[in] _fake  the fake.
+ * @return the mock; `NULL` for a fake in none of this frame's.
+ */
+static
+struct dj_test_mock*
+d_internal_test_mock_here(
+    const struct dj_test_fake_entry* _fake
+)
+{
+    const size_t frame = d_internal_test_mock_frame();
+
+    for (struct dj_test_mock* at = dj_internal_test_mocks.mocks;
+         ( (at) && (at->frame >= frame) );
+         at = at->next)
+    {
+        for (size_t i = 0u; i < at->count; i++)
+        {
+            if (at->fakes[i] == _fake)
+            {
+                return at;
+            }
+        }
+    }
+
+    return NULL;
+}
+
+/*
+d_test_mock_new
+  A mock is made in the innermost frame, unless one there holds the fake;
+beside other tests in threads the test fails, as a fake's call there does.
+*/
+struct dj_test_mock*
+d_test_mock_new(
+    struct dj_test_fake_entry* _fake,
+    const char*                _file,
+    int                        _line
+)
+{
+    struct dj_test_mock* mock = NULL;
+
+    // parameter validation; and beside other tests in threads, refused
+    if ( (!_fake) ||
+         (d_test_jobs_refuses("it makes a mock")) )
+    {
+        return NULL;
+    }
+
+    // a fake in a mock of this frame already: that mock
+    mock = d_internal_test_mock_here(_fake);
+
+    if (mock)
+    {
+        return mock;
+    }
+
+    mock = (struct dj_test_mock*)calloc(1u,
+                                        sizeof(*mock));
+
+    // no memory
+    if (!mock)
+    {
+        (void)d_test_suite_require_msg(false,
+                                       "a mock made",
+                                       "no memory for it",
+                                       _file,
+                                       _line);
+
+        return NULL;
+    }
+
+    mock->calls                  = D_TEST_MOCK_CALLS_RUN;
+    mock->file                   = _file;
+    mock->line                   = _line;
+    mock->frame                  = d_internal_test_mock_frame();
+    mock->next                   = dj_internal_test_mocks.mocks;
+    dj_internal_test_mocks.mocks = mock;
+    d_test_fake_enter(_fake);
+    (void)d_test_mock_add(mock,
+                          _fake);
+
+    return mock;
+}
+
+/*
+d_test_mock_add
+  A fake already in a mock of this frame stays where it is.
+*/
+bool
+d_test_mock_add(
+    struct dj_test_mock*       _mock,
+    struct dj_test_fake_entry* _fake
+)
+{
+    struct dj_test_mock* const held = (_fake)
+                                          ? d_internal_test_mock_here(_fake)
+                                          : NULL;
+
+    // parameter validation; or held already
+    if ( (!_mock) ||
+         (!_fake) )
+    {
+        return false;
+    }
+
+    if (held)
+    {
+        return (held == _mock);
+    }
+
+    // room for one more
+    if (_mock->count == _mock->room)
+    {
+        const size_t                       room  = (_mock->room != 0u)
+                                                       ? (_mock->room * 2u)
+                                                       : 4u;
+        struct dj_test_fake_entry** const grown =
+            (struct dj_test_fake_entry**)realloc(_mock->fakes,
+                                                 room * sizeof(*grown));
+
+        // no memory
+        if (!grown)
+        {
+            (void)d_test_suite_require_msg(false,
+                                           "a fake added to a mock",
+                                           "no memory for it",
+                                           _mock->file,
+                                           _mock->line);
+
+            return false;
+        }
+
+        _mock->fakes = grown;
+        _mock->room  = room;
+    }
+
+    d_test_fake_enter(_fake);
+    _mock->fakes[_mock->count] = _fake;
+    _mock->count++;
+
+    return true;
+}
+
+/*
+d_test_mock_calls
+  An unknown choice is the run's.
+*/
+void
+d_test_mock_calls(
+    struct dj_test_mock* _mock,
+    int                  _how
+)
+{
+    // parameter validation
+    if (!_mock)
+    {
+        return;
+    }
+
+    _mock->calls = ( (_how == D_TEST_MOCK_CALLS_NOTE)   ||
+                     (_how == D_TEST_MOCK_CALLS_ALLOW)  ||
+                     (_how == D_TEST_MOCK_CALLS_FAIL) ) ? _how
+                                                        : D_TEST_MOCK_CALLS_RUN;
+
+    return;
+}
+
+/*
+d_test_mock_expect
+  A fake in no mock of this frame is made one of its own. Refused, the
+expectation is a stand-in whose changes are lost.
+*/
+struct dj_test_mock_expect*
+d_test_mock_expect(
+    struct dj_test_fake_entry* _fake,
+    const char*                _file,
+    int                        _line
+)
+{
+    struct dj_test_mock_expect* expect = NULL;
+
+    // parameter validation; and beside other tests in threads, refused
+    if (!_fake)
+    {
+        return NULL;
+    }
+
+    if (d_test_jobs_refuses("it expects a mock's calls"))
+    {
+        memset(&dj_internal_test_mock_refused,
+               0,
+               sizeof(dj_internal_test_mock_refused));
+
+        return &dj_internal_test_mock_refused;
+    }
+
+    // the fake's mock in this frame, or one of its own
+    if ( (!d_internal_test_mock_here(_fake)) &&
+         (!d_test_mock_new(_fake,
+                           _file,
+                           _line)) )
+    {
+        return NULL;
+    }
+
+    expect = (struct dj_test_mock_expect*)calloc(1u,
+                                                 sizeof(*expect));
+
+    // no memory
+    if (!expect)
+    {
+        (void)d_test_suite_require_msg(false,
+                                       "a mock's expectation made",
+                                       "no memory for it",
+                                       _file,
+                                       _line);
+
+        return NULL;
+    }
+
+    expect->fake                   = _fake;
+    expect->file                   = _file;
+    expect->line                   = _line;
+    expect->least                  = 1u;
+    expect->most                   = 1u;
+    expect->frame                  = d_internal_test_mock_frame();
+    expect->next                   = dj_internal_test_mocks.expects;
+    dj_internal_test_mocks.expects = expect;
+
+    return expect;
+}
+
+/**
+ * @brief Whether an expectation may take a change: it is one, and not the
+ *        refused one's stand-in; an index past a fake's most parameters
+ *        fails the test.
+ *
+ * @param[in] _expect  the expectation.
+ * @param[in] _index   the argument.
+ * @return the matcher to set, emptied; `NULL` for none.
+ */
+static
+struct dj_internal_test_mock_arg*
+d_internal_test_mock_arg_at(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index
+)
+{
+    // no expectation, or the refused one's
+    if ( (!_expect) ||
+         (_expect == &dj_internal_test_mock_refused) )
+    {
+        return NULL;
+    }
+
+    // a fake has at most ten parameters
+    if (_index >= D_TEST_FAKE_PARAMETERS_MAX)
+    {
+        (void)d_test_suite_require_msg(false,
+                                       "a mock's argument from 0 to 9",
+                                       "an expectation's matcher names an "
+                                       "argument past a fake's tenth",
+                                       _expect->file,
+                                       _expect->line);
+
+        return NULL;
+    }
+
+    d_internal_test_mock_arg_free(&_expect->args[_index]);
+
+    return &_expect->args[_index];
+}
+
+/*
+d_test_mock_arg_any
+  Any value, as an argument with no matcher.
+*/
+void
+d_test_mock_arg_any(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index
+)
+{
+    (void)d_internal_test_mock_arg_at(_expect,
+                                      _index);
+
+    return;
+}
+
+/*
+d_test_mock_arg_value
+  A string's value is copied, as bytes are; the operand's own pointers are
+the caller's to keep only for the call.
+*/
+void
+d_test_mock_arg_value(
+    struct dj_test_mock_expect*   _expect,
+    size_t                        _index,
+    int                           _op,
+    const struct dj_test_operand* _value,
+    const char*                   _text
+)
+{
+    struct dj_internal_test_mock_arg* const arg =
+        (_value) ? d_internal_test_mock_arg_at(_expect,
+                                               _index)
+                 : NULL;
+
+    // no matcher to set
+    if (!arg)
+    {
+        return;
+    }
+
+    arg->kind  = D_INTERNAL_TEST_MOCK_VALUE;
+    arg->op    = _op;
+    arg->value = *_value;
+    arg->text  = d_internal_test_mock_copy(_text);
+
+    // a string the matcher owns; bytes it keeps a copy of
+    if ( (_value->kind == D_TEST_VALUE_STR) &&
+         (_value->as.s) )
+    {
+        arg->value.as.s = d_internal_test_mock_copy(_value->as.s);
+    }
+    else if ( (_value->kind == D_TEST_VALUE_MEM)  &&
+              (_value->as.p)                      &&
+              (_value->size != 0u) )
+    {
+        arg->bytes = malloc(_value->size);
+
+        if (arg->bytes)
+        {
+            memcpy(arg->bytes,
+                   _value->as.p,
+                   _value->size);
+        }
+
+        arg->value.as.p = arg->bytes;
+    }
+
+    return;
+}
+
+/*
+d_test_mock_arg_int
+  A signed value.
+*/
+void
+d_test_mock_arg_int(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _op,
+    dj_test_int                 _value,
+    const char*                 _text
+)
+{
+    struct dj_test_operand value;  // filled before it is read
+
+    memset(&value,
+           0,
+           sizeof(value));
+    value.kind = D_TEST_VALUE_INT;
+    value.as.i = (D_INTERNAL_TEST_INT)_value;
+    d_test_mock_arg_value(_expect,
+                          _index,
+                          _op,
+                          &value,
+                          _text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_uint
+  An unsigned value.
+*/
+void
+d_test_mock_arg_uint(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _op,
+    dj_test_uint                _value,
+    const char*                 _text
+)
+{
+    struct dj_test_operand value;  // filled before it is read
+
+    memset(&value,
+           0,
+           sizeof(value));
+    value.kind = D_TEST_VALUE_UINT;
+    value.as.u = (D_INTERNAL_TEST_UINT)_value;
+    d_test_mock_arg_value(_expect,
+                          _index,
+                          _op,
+                          &value,
+                          _text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_size
+  A size, an unsigned value shown as one.
+*/
+void
+d_test_mock_arg_size(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _op,
+    size_t                      _value,
+    const char*                 _text
+)
+{
+    struct dj_test_operand value;  // filled before it is read
+
+    memset(&value,
+           0,
+           sizeof(value));
+    value.kind = D_TEST_VALUE_SIZE;
+    value.as.u = (D_INTERNAL_TEST_UINT)_value;
+    d_test_mock_arg_value(_expect,
+                          _index,
+                          _op,
+                          &value,
+                          _text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_ptr
+  An address.
+*/
+void
+d_test_mock_arg_ptr(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _op,
+    const void*                 _value,
+    const char*                 _text
+)
+{
+    struct dj_test_operand value;  // filled before it is read
+
+    memset(&value,
+           0,
+           sizeof(value));
+    value.kind = D_TEST_VALUE_PTR;
+    value.as.p = _value;
+    d_test_mock_arg_value(_expect,
+                          _index,
+                          _op,
+                          &value,
+                          _text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_str
+  A string, copied.
+*/
+void
+d_test_mock_arg_str(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _op,
+    const char*                 _value,
+    const char*                 _text
+)
+{
+    struct dj_test_operand value;  // filled before it is read
+
+    memset(&value,
+           0,
+           sizeof(value));
+    value.kind = D_TEST_VALUE_STR;
+    value.as.s = _value;
+    d_test_mock_arg_value(_expect,
+                          _index,
+                          _op,
+                          &value,
+                          _text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_bool
+  A bool.
+*/
+void
+d_test_mock_arg_bool(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _op,
+    bool                        _value,
+    const char*                 _text
+)
+{
+    struct dj_test_operand value;  // filled before it is read
+
+    memset(&value,
+           0,
+           sizeof(value));
+    value.kind = D_TEST_VALUE_BOOL;
+    value.as.b = _value;
+    d_test_mock_arg_value(_expect,
+                          _index,
+                          _op,
+                          &value,
+                          _text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_dbl
+  A double.
+*/
+void
+d_test_mock_arg_dbl(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _op,
+    double                      _value,
+    const char*                 _text
+)
+{
+    struct dj_test_operand value;  // filled before it is read
+
+    memset(&value,
+           0,
+           sizeof(value));
+    value.kind = D_TEST_VALUE_DBL;
+    value.as.d = _value;
+    d_test_mock_arg_value(_expect,
+                          _index,
+                          _op,
+                          &value,
+                          _text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_str_is
+  The pattern, copied.
+*/
+void
+d_test_mock_arg_str_is(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _how,
+    const char*                 _pattern,
+    const char*                 _text
+)
+{
+    struct dj_internal_test_mock_arg* const arg =
+        d_internal_test_mock_arg_at(_expect,
+                                    _index);
+
+    // no matcher to set
+    if (!arg)
+    {
+        return;
+    }
+
+    arg->kind  = D_INTERNAL_TEST_MOCK_STR_IS;
+    arg->op    = _how;
+    arg->bytes = d_internal_test_mock_copy(_pattern);
+    arg->text  = d_internal_test_mock_copy(_text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_near
+  As test_match.h's near checks hold.
+*/
+void
+d_test_mock_arg_near(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    int                         _how,
+    double                      _value,
+    double                      _tolerance,
+    const char*                 _text
+)
+{
+    struct dj_internal_test_mock_arg* const arg =
+        d_internal_test_mock_arg_at(_expect,
+                                    _index);
+
+    // no matcher to set
+    if (!arg)
+    {
+        return;
+    }
+
+    arg->kind       = D_INTERNAL_TEST_MOCK_NEAR;
+    arg->op         = _how;
+    arg->value.kind = D_TEST_VALUE_DBL;
+    arg->value.as.d = _value;
+    arg->tolerance  = _tolerance;
+    arg->text       = d_internal_test_mock_copy(_text);
+
+    return;
+}
+
+/*
+d_test_mock_arg_bytes
+  The bytes, copied.
+*/
+void
+d_test_mock_arg_bytes(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    const void*                 _bytes,
+    size_t                      _size,
+    bool                        _pointed,
+    const char*                 _text
+)
+{
+    struct dj_internal_test_mock_arg* const arg =
+        d_internal_test_mock_arg_at(_expect,
+                                    _index);
+
+    // no matcher to set
+    if (!arg)
+    {
+        return;
+    }
+
+    arg->kind  = (_pointed) ? D_INTERNAL_TEST_MOCK_MEM
+                            : D_INTERNAL_TEST_MOCK_BYTES;
+    arg->size  = _size;
+    arg->bytes = (_size != 0u) ? malloc(_size) : NULL;
+    arg->text  = d_internal_test_mock_copy(_text);
+
+    if ( (arg->bytes) &&
+         (_bytes) )
+    {
+        memcpy(arg->bytes,
+               _bytes,
+               _size);
+    }
+
+    return;
+}
+
+/*
+d_test_mock_arg_that
+  The test's function and its context, kept as given.
+*/
+void
+d_test_mock_arg_that(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    fn_test_mock_arg            _that,
+    void*                       _context,
+    const char*                 _text
+)
+{
+    struct dj_internal_test_mock_arg* const arg =
+        (_that) ? d_internal_test_mock_arg_at(_expect,
+                                              _index)
+                : NULL;
+
+    // no matcher to set
+    if (!arg)
+    {
+        return;
+    }
+
+    arg->kind    = D_INTERNAL_TEST_MOCK_THAT;
+    arg->that    = _that;
+    arg->context = _context;
+    arg->text    = d_internal_test_mock_copy(_text);
+
+    return;
+}
+
+/*
+d_test_mock_times
+  A most below the least is the least.
+*/
+void
+d_test_mock_times(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _least,
+    size_t                      _most
+)
+{
+    // parameter validation
+    if ( (!_expect) ||
+         (_expect == &dj_internal_test_mock_refused) )
+    {
+        return;
+    }
+
+    _expect->least   = _least;
+    _expect->most    = (_most < _least) ? _least : _most;
+    _expect->counted = true;
+
+    return;
+}
+
+/*
+d_test_mock_returns
+  Each result is the fake's result's size; an expectation not counted takes
+as many calls as it has results. A result of another size than the first,
+or one with no memory to keep it, fails the test at the expectation's line.
+*/
+bool
+d_test_mock_returns(
+    struct dj_test_mock_expect* _expect,
+    const void*                 _bytes,
+    size_t                      _size
+)
+{
+    unsigned char* grown = NULL;
+
+    // parameter validation
+    if ( (!_expect)                                   ||
+         (_expect == &dj_internal_test_mock_refused)  ||
+         (!_bytes)                                    ||
+         (_size == 0u) )
+    {
+        return false;
+    }
+
+    // a result of another size than the first
+    if ( (_expect->result_count != 0u) &&
+         (_expect->result_size != _size) )
+    {
+        char found[96] = {0};
+
+        (void)snprintf(found,
+                       sizeof(found),
+                       "a result of %lu bytes after ones of %lu",
+                       (unsigned long)_size,
+                       (unsigned long)_expect->result_size);
+        (void)d_test_suite_require_msg(false,
+                                       "an expectation's results, each of "
+                                       "one type",
+                                       found,
+                                       _expect->file,
+                                       _expect->line);
+
+        return false;
+    }
+
+    grown = (unsigned char*)realloc(_expect->results,
+                                    (_expect->result_count + 1u) * _size);
+
+    // no memory
+    if (!grown)
+    {
+        (void)d_test_suite_require_msg(false,
+                                       "a mock's result kept",
+                                       "no memory for it",
+                                       _expect->file,
+                                       _expect->line);
+
+        return false;
+    }
+
+    memcpy(grown + (_expect->result_count * _size),
+           _bytes,
+           _size);
+    _expect->results      = grown;
+    _expect->result_size  = _size;
+    _expect->result_count++;
+    _expect->action       = NULL;
+
+    // as many calls as results, unless counted
+    if (!_expect->counted)
+    {
+        _expect->least = _expect->result_count;
+        _expect->most  = _expect->result_count;
+    }
+
+    return true;
+}
+
+/*
+d_test_mock_does
+  A function in place of the results.
+*/
+void
+d_test_mock_does(
+    struct dj_test_mock_expect* _expect,
+    void                      (*_action)(void)
+)
+{
+    // parameter validation
+    if ( (!_expect) ||
+         (_expect == &dj_internal_test_mock_refused) )
+    {
+        return;
+    }
+
+    free(_expect->results);
+    _expect->results      = NULL;
+    _expect->result_count = 0u;
+    _expect->result_size  = 0u;
+    _expect->action       = _action;
+
+    return;
+}
+
+/*
+d_test_mock_sets
+  The bytes, copied; an argument past a fake's tenth, or bytes with no
+memory to keep them, fails the test at the expectation's line.
+*/
+bool
+d_test_mock_sets(
+    struct dj_test_mock_expect* _expect,
+    size_t                      _index,
+    const void*                 _bytes,
+    size_t                      _size
+)
+{
+    void* copy = NULL;
+
+    // parameter validation
+    if ( (!_expect)                                   ||
+         (_expect == &dj_internal_test_mock_refused)  ||
+         (!_bytes)                                    ||
+         (_size == 0u) )
+    {
+        return false;
+    }
+
+    // a fake has at most ten parameters
+    if (_index >= D_TEST_FAKE_PARAMETERS_MAX)
+    {
+        (void)d_test_suite_require_msg(false,
+                                       "a mock's argument from 0 to 9",
+                                       "an expectation sets what an "
+                                       "argument past a fake's tenth points "
+                                       "to",
+                                       _expect->file,
+                                       _expect->line);
+
+        return false;
+    }
+
+    copy = malloc(_size);
+
+    // no memory
+    if (!copy)
+    {
+        (void)d_test_suite_require_msg(false,
+                                       "a mock's bytes kept",
+                                       "no memory for them",
+                                       _expect->file,
+                                       _expect->line);
+
+        return false;
+    }
+
+    memcpy(copy,
+           _bytes,
+           _size);
+    free(_expect->sets[_index].bytes);
+    _expect->sets[_index].bytes = copy;
+    _expect->sets[_index].size  = _size;
+
+    return true;
+}
+
+/*
+d_test_mock_sequence
+  In the innermost frame.
+*/
+struct dj_test_mock_sequence*
+d_test_mock_sequence(
+    const char* _file,
+    int         _line
+)
+{
+    struct dj_test_mock_sequence* sequence = NULL;
+
+    // beside other tests in threads, refused
+    if (d_test_jobs_refuses("it makes a mock's sequence"))
+    {
+        return NULL;
+    }
+
+    sequence = (struct dj_test_mock_sequence*)calloc(1u,
+                                                     sizeof(*sequence));
+
+    // no memory
+    if (!sequence)
+    {
+        (void)d_test_suite_require_msg(false,
+                                       "a mock's sequence made",
+                                       "no memory for it",
+                                       _file,
+                                       _line);
+
+        return NULL;
+    }
+
+    sequence->frame                  = d_internal_test_mock_frame();
+    sequence->next                   = dj_internal_test_mocks.sequences;
+    dj_internal_test_mocks.sequences = sequence;
+
+    return sequence;
+}
+
+/**
+ * @brief An expectation's place in a sequence.
+ *
+ * @param[in] _expect    the expectation.
+ * @param[in] _sequence  the sequence.
+ * @return its place; `NULL` for an expectation not in it.
+ */
+static
+const struct dj_internal_test_mock_place*
+d_internal_test_mock_place_in(
+    const struct dj_test_mock_expect*   _expect,
+    const struct dj_test_mock_sequence* _sequence
+)
+{
+    for (size_t i = 0u; i < _expect->place_count; i++)
+    {
+        if (_expect->places[i].sequence == _sequence)
+        {
+            return &_expect->places[i];
+        }
+    }
+
+    return NULL;
+}
+
+/*
+d_test_mock_in
+  Next in the sequence; an expectation already in it keeps its place there,
+and may be in others too.
+*/
+void
+d_test_mock_in(
+    struct dj_test_mock_expect*   _expect,
+    struct dj_test_mock_sequence* _sequence
+)
+{
+    struct dj_internal_test_mock_place* grown = NULL;
+
+    // parameter validation; or in it already
+    if ( (!_expect)                                   ||
+         (_expect == &dj_internal_test_mock_refused)  ||
+         (!_sequence)                                 ||
+         (d_internal_test_mock_place_in(_expect,
+                                        _sequence)) )
+    {
+        return;
+    }
+
+    grown = (struct dj_internal_test_mock_place*)realloc(
+                _expect->places,
+                (_expect->place_count + 1u) * sizeof(*grown));
+
+    // no memory
+    if (!grown)
+    {
+        (void)d_test_suite_require_msg(false,
+                                       "an expectation put in a sequence",
+                                       "no memory for it",
+                                       _expect->file,
+                                       _expect->line);
+
+        return;
+    }
+
+    grown[_expect->place_count].sequence = _sequence;
+    grown[_expect->place_count].order    = _sequence->count;
+    _expect->places                      = grown;
+    _expect->place_count++;
+    _sequence->count++;
+
+    return;
+}
+
+/**
+ * @brief Reads an integer of `_size` bytes from where an argument is.
+ *
+ * @param[in]  _arg     where it is.
+ * @param[in]  _size    its size: 1, 2, 4 or 8.
+ * @param[in]  _signed  whether it is signed.
+ * @param[out] _out     receives it, as an operand of its kind.
+ * @return `false` for another size.
+ */
+static
+bool
+d_internal_test_mock_read_int(
+    const void*             _arg,
+    size_t                  _size,
+    bool                    _signed,
+    struct dj_test_operand* _out
+)
+{
+    signed char         s8  = 0;
+    short               s16 = 0;
+    int                 s32 = 0;
+    D_INTERNAL_TEST_INT s64 = 0;
+
+    // the argument's bytes, as a signed value of its size, then widened
+    if (_size == sizeof(signed char))
+    {
+        memcpy(&s8,
+               _arg,
+               _size);
+        s64 = (D_INTERNAL_TEST_INT)s8;
+        _out->as.u = (D_INTERNAL_TEST_UINT)(unsigned char)s8;
+    }
+    else if (_size == sizeof(short))
+    {
+        memcpy(&s16,
+               _arg,
+               _size);
+        s64 = (D_INTERNAL_TEST_INT)s16;
+        _out->as.u = (D_INTERNAL_TEST_UINT)(unsigned short)s16;
+    }
+    else if (_size == sizeof(int))
+    {
+        memcpy(&s32,
+               _arg,
+               _size);
+        s64 = (D_INTERNAL_TEST_INT)s32;
+        _out->as.u = (D_INTERNAL_TEST_UINT)(unsigned int)s32;
+    }
+    else if (_size == sizeof(D_INTERNAL_TEST_INT))
+    {
+        memcpy(&s64,
+               _arg,
+               _size);
+        _out->as.u = (D_INTERNAL_TEST_UINT)s64;
+    }
+    else
+    {
+        return false;
+    }
+
+    if (_signed)
+    {
+        _out->as.i = s64;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Reads an argument as a value of a matcher's kind, by its size.
+ *
+ * @param[in]  _kind  the kind, D_TEST_VALUE_*.
+ * @param[in]  _arg   where the argument is.
+ * @param[in]  _size  its size.
+ * @param[out] _out   receives it.
+ * @return `false` when an argument of its size is not of the kind.
+ */
+static
+bool
+d_internal_test_mock_read(
+    int                     _kind,
+    const void*             _arg,
+    size_t                  _size,
+    struct dj_test_operand* _out
+)
+{
+    memset(_out,
+           0,
+           sizeof(*_out));
+    _out->kind = _kind;
+
+    switch (_kind)
+    {
+        case D_TEST_VALUE_INT:
+            return d_internal_test_mock_read_int(_arg,
+                                                 _size,
+                                                 true,
+                                                 _out);
+
+        case D_TEST_VALUE_UINT:
+        case D_TEST_VALUE_SIZE:
+            return d_internal_test_mock_read_int(_arg,
+                                                 _size,
+                                                 false,
+                                                 _out);
+
+        case D_TEST_VALUE_PTR:
+        case D_TEST_VALUE_STR:
+            if (_size != sizeof(void*))
+            {
+                return false;
+            }
+
+            memcpy(&_out->as.p,
+                   _arg,
+                   _size);
+            _out->as.s = (const char*)_out->as.p;
+
+            return true;
+
+        case D_TEST_VALUE_BOOL:
+        {
+            struct dj_test_operand number;  // filled before it is read
+
+            if (!d_internal_test_mock_read_int(_arg,
+                                               _size,
+                                               false,
+                                               &number))
+            {
+                return false;
+            }
+
+            _out->as.b = (number.as.u != 0u);
+
+            return true;
+        }
+
+        case D_TEST_VALUE_DBL:
+            if (_size == sizeof(float))
+            {
+                float f = 0.0f;
+
+                memcpy(&f,
+                       _arg,
+                       _size);
+                _out->as.d = (double)f;
+
+                return true;
+            }
+
+            if (_size == sizeof(double))
+            {
+                memcpy(&_out->as.d,
+                       _arg,
+                       _size);
+
+                return true;
+            }
+
+            return false;
+
+        case D_TEST_VALUE_MEM:
+            _out->as.p = _arg;
+            _out->size = _size;
+
+            return true;
+
+        default:
+            return false;
+    }
+}
+
+/**
+ * @brief Whether an argument meets its matcher.
+ *
+ * @param[in] _match  the matcher.
+ * @param[in] _arg    where the argument is.
+ * @param[in] _size   its size.
+ * @return whether it meets it.
+ */
+static
+bool
+d_internal_test_mock_meets(
+    const struct dj_internal_test_mock_arg* _match,
+    const void*                             _arg,
+    size_t                                  _size
+)
+{
+    struct dj_test_operand value;  // filled before it is read
+    const void*            pointed = NULL;
+
+    switch (_match->kind)
+    {
+        case D_INTERNAL_TEST_MOCK_ANY:
+            return true;
+
+        case D_INTERNAL_TEST_MOCK_VALUE:
+            // bytes compare as the argument's own, of the same size only
+            if ( (_match->value.kind == D_TEST_VALUE_MEM) &&
+                 (_size != _match->value.size) )
+            {
+                return (_match->op == D_TEST_OP_NE);
+            }
+
+            return ( (d_internal_test_mock_read(_match->value.kind,
+                                                _arg,
+                                                _size,
+                                                &value)) &&
+                     (d_internal_test_compare_values(&value,
+                                                     &_match->value,
+                                                     _match->op)) );
+
+        case D_INTERNAL_TEST_MOCK_STR_IS:
+            return ( (d_internal_test_mock_read(D_TEST_VALUE_STR,
+                                                _arg,
+                                                _size,
+                                                &value)) &&
+                     (d_test_str_is(_match->op,
+                                    value.as.s,
+                                    (const char*)_match->bytes)) );
+
+        case D_INTERNAL_TEST_MOCK_NEAR:
+            return ( (d_internal_test_mock_read(D_TEST_VALUE_DBL,
+                                                _arg,
+                                                _size,
+                                                &value)) &&
+                     (d_test_is_near(_match->op,
+                                     value.as.d,
+                                     _match->value.as.d,
+                                     _match->tolerance)) );
+
+        case D_INTERNAL_TEST_MOCK_BYTES:
+            return ( (_size == _match->size) &&
+                     ( (_size == 0u) ||
+                       ( (_match->bytes) &&
+                         (memcmp(_arg,
+                                 _match->bytes,
+                                 _size) == 0) ) ) );
+
+        case D_INTERNAL_TEST_MOCK_MEM:
+            if (_size != sizeof(void*))
+            {
+                return false;
+            }
+
+            memcpy(&pointed,
+                   _arg,
+                   _size);
+
+            return ( (pointed) &&
+                     ( (_match->size == 0u) ||
+                       ( (_match->bytes) &&
+                         (memcmp(pointed,
+                                 _match->bytes,
+                                 _match->size) == 0) ) ) );
+
+        case D_INTERNAL_TEST_MOCK_THAT:
+            return _match->that(_arg,
+                                _size,
+                                _match->context);
+
+        default:
+            return false;
+    }
+}
+
+/**
+ * @brief Puts a matcher as a failure shows it: "== 5", "contains \"ok\"".
+ *
+ * @param[in,out] _out    the text.
+ * @param[in]     _match  the matcher.
+ */
+static
+void
+d_internal_test_mock_put_match(
+    struct dj_test_suite_writer*            _out,
+    const struct dj_internal_test_mock_arg* _match
+)
+{
+    static const char* const str_hows[] =
+    {
+        "contains ", "starts with ", "ends with ", "matches "
+    };
+    const char* const        text       = (_match->text) ? _match->text
+                                                         : "?";
+
+    switch (_match->kind)
+    {
+        case D_INTERNAL_TEST_MOCK_VALUE:
+            d_internal_test_suite_puts(_out,
+                                       d_test_op_text(_match->op));
+            d_internal_test_suite_puts(_out,
+                                       " ");
+            d_internal_test_suite_puts(_out,
+                                       text);
+            break;
+
+        case D_INTERNAL_TEST_MOCK_STR_IS:
+            d_internal_test_suite_puts(_out,
+                                       ( (_match->op >= 0) &&
+                                         (_match->op < 4) )
+                                           ? str_hows[_match->op]
+                                           : "is like ");
+            d_internal_test_suite_puts(_out,
+                                       text);
+            break;
+
+        case D_INTERNAL_TEST_MOCK_NEAR:
+        {
+            char within[64] = {0};
+
+            (void)snprintf(within,
+                           sizeof(within),
+                           (_match->op == D_TEST_NEAR_ULP)
+                               ? " within %g ulps"
+                               : " within %g%s",
+                           _match->tolerance,
+                           (_match->op == D_TEST_NEAR_REL) ? " relative"
+                                                           : "");
+            d_internal_test_suite_puts(_out,
+                                       "near ");
+            d_internal_test_suite_puts(_out,
+                                       text);
+            d_internal_test_suite_puts(_out,
+                                       within);
+            break;
+        }
+
+        case D_INTERNAL_TEST_MOCK_BYTES:
+            d_internal_test_suite_puts(_out,
+                                       "is the bytes of ");
+            d_internal_test_suite_puts(_out,
+                                       text);
+            break;
+
+        case D_INTERNAL_TEST_MOCK_MEM:
+            d_internal_test_suite_puts(_out,
+                                       "points to the bytes of ");
+            d_internal_test_suite_puts(_out,
+                                       text);
+            break;
+
+        case D_INTERNAL_TEST_MOCK_THAT:
+            d_internal_test_suite_puts(_out,
+                                       "meets ");
+            d_internal_test_suite_puts(_out,
+                                       text);
+            break;
+
+        default:
+            d_internal_test_suite_puts(_out,
+                                       "any");
+            break;
+    }
+
+    return;
+}
+
+/**
+ * @brief Puts an expectation as a failure shows it: its fake and each
+ *        argument it matches, "uart_send(arg0 == \"ready\", arg1 any)".
+ *
+ * @param[in,out] _out     the text.
+ * @param[in]     _expect  the expectation.
+ */
+static
+void
+d_internal_test_mock_put_expect(
+    struct dj_test_suite_writer*      _out,
+    const struct dj_test_mock_expect* _expect
+)
+{
+    size_t shown = 0u;
+
+    // up to the last argument it matches
+    for (size_t i = 0u; i < D_TEST_FAKE_PARAMETERS_MAX; i++)
+    {
+        if (_expect->args[i].kind != D_INTERNAL_TEST_MOCK_ANY)
+        {
+            shown = i + 1u;
+        }
+    }
+
+    d_internal_test_suite_puts(_out,
+                               _expect->fake->name);
+    d_internal_test_suite_puts(_out,
+                               "(");
+
+    for (size_t i = 0u; i < shown; i++)
+    {
+        char label[32] = {0};
+
+        (void)snprintf(label,
+                       sizeof(label),
+                       "%sarg%lu ",
+                       (i == 0u) ? "" : ", ",
+                       (unsigned long)i);
+        d_internal_test_suite_puts(_out,
+                                   label);
+        d_internal_test_mock_put_match(_out,
+                                       &_expect->args[i]);
+    }
+
+    d_internal_test_suite_puts(_out,
+                               ")");
+
+    return;
+}
+
+/**
+ * @brief The kind a fake's expectations read an argument as, which a call's
+ *        argument is shown by: the first matcher of a kind of value at its
+ *        place; a string for a pattern, a double for a nearness.
+ *
+ * @param[in] _fake   the fake.
+ * @param[in] _index  the argument.
+ * @return D_TEST_VALUE_*, or -1 for none.
+ */
+static
+int
+d_internal_test_mock_kind_at(
+    const struct dj_test_fake_entry* _fake,
+    size_t                           _index
+)
+{
+    const size_t frame = d_internal_test_mock_frame();
+
+    for (const struct dj_test_mock_expect* at = dj_internal_test_mocks.expects;
+         ( (at) && (at->frame >= frame) );
+         at = at->next)
+    {
+        const struct dj_internal_test_mock_arg* const arg =
+            &at->args[_index];
+
+        if (at->fake != _fake)
+        {
+            continue;
+        }
+
+        if (arg->kind == D_INTERNAL_TEST_MOCK_VALUE)
+        {
+            return arg->value.kind;
+        }
+
+        if (arg->kind == D_INTERNAL_TEST_MOCK_STR_IS)
+        {
+            return D_TEST_VALUE_STR;
+        }
+
+        if (arg->kind == D_INTERNAL_TEST_MOCK_NEAR)
+        {
+            return D_TEST_VALUE_DBL;
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * @brief Puts a call as a failure shows it: its fake and each argument, by
+ *        the kind its expectations read it as, else as its bytes.
+ *
+ * @param[in,out] _out    the text.
+ * @param[in]     _fake   the fake.
+ * @param[in]     _args   where each argument is.
+ * @param[in]     _sizes  each one's size.
+ * @param[in]     _count  how many.
+ */
+static
+void
+d_internal_test_mock_put_call(
+    struct dj_test_suite_writer*     _out,
+    const struct dj_test_fake_entry* _fake,
+    const void* const*               _args,
+    const size_t*                    _sizes,
+    size_t                           _count
+)
+{
+    d_internal_test_suite_puts(_out,
+                               _fake->name);
+    d_internal_test_suite_puts(_out,
+                               "(");
+
+    for (size_t i = 0u; i < _count; i++)
+    {
+        const int              kind      = d_internal_test_mock_kind_at(_fake,
+                                                                        i);
+        struct dj_test_operand value;  // filled before it is read
+        char                   text[96]  = {0};
+
+        d_internal_test_suite_puts(_out,
+                                   (i == 0u) ? "" : ", ");
+
+        // by its kind, or as its bytes, the first few
+        if ( (kind < 0)                            ||
+             (kind == D_TEST_VALUE_MEM)            ||
+             (!d_internal_test_mock_read(kind,
+                                         _args[i],
+                                         _sizes[i],
+                                         &value))  ||
+             (d_test_value_text(&value,
+                                text,
+                                sizeof(text)) < 0) )
+        {
+            const unsigned char* const bytes =
+                (const unsigned char*)_args[i];
+
+            d_internal_test_suite_puts(_out,
+                                       "0x");
+
+            for (size_t b = 0u; ( (b < _sizes[i]) && (b < 8u) ); b++)
+            {
+                (void)snprintf(text,
+                               sizeof(text),
+                               "%02x",
+                               (unsigned)bytes[b]);
+                d_internal_test_suite_puts(_out,
+                                           text);
+            }
+
+            d_internal_test_suite_puts(_out,
+                                       (_sizes[i] > 8u) ? "..." : "");
+
+            continue;
+        }
+
+        d_internal_test_suite_puts(_out,
+                                   text);
+    }
+
+    d_internal_test_suite_puts(_out,
+                               ")");
+
+    return;
+}
+
+/**
+ * @brief Fails the test with a mock's failure: what was checked, and what
+ *        was found, at a line of the test's.
+ *
+ * @param[in,out] _check    what was checked; freed.
+ * @param[in,out] _found    what was found; freed.
+ * @param[in]     _file     where.
+ * @param[in]     _line     the line.
+ */
+static
+void
+d_internal_test_mock_fail(
+    struct dj_test_suite_writer* _check,
+    struct dj_test_suite_writer* _found,
+    const char*                  _file,
+    int                          _line
+)
+{
+    (void)d_test_suite_require_msg(false,
+                                   ( (_check->text) && (!_check->failed) )
+                                       ? _check->text
+                                       : "a mock's expectation",
+                                   ( (_found->text) && (!_found->failed) )
+                                       ? _found->text
+                                       : NULL,
+                                   _file,
+                                   _line);
+    free(_check->text);
+    free(_found->text);
+
+    return;
+}
+
+/**
+ * @brief An uninteresting call: noted, allowed, or failed, as the fake's
+ *        mock or its frame chooses; a mock notes its first eight, and says
+ *        so at the ninth.
+ *
+ * @param[in] _mock   the mock.
+ * @param[in] _fake   the fake.
+ * @param[in] _args   where each argument is.
+ * @param[in] _sizes  each one's size.
+ * @param[in] _count  how many.
+ */
+static
+void
+d_internal_test_mock_uninteresting(
+    struct dj_test_mock*             _mock,
+    const struct dj_test_fake_entry* _fake,
+    const void* const*               _args,
+    const size_t*                    _sizes,
+    size_t                           _count
+)
+{
+    const int                   how   =
+        (_mock->calls != D_TEST_MOCK_CALLS_RUN)
+            ? _mock->calls
+            : d_internal_test_mock_frame_calls(_mock->frame);
+    struct dj_test_suite_writer check = { NULL, 0, 0, false };
+    struct dj_test_suite_writer found = { NULL, 0, 0, false };
+
+    // allowed quietly
+    if (how == D_TEST_MOCK_CALLS_ALLOW)
+    {
+        return;
+    }
+
+    d_internal_test_mock_put_call(&check,
+                                  _fake,
+                                  _args,
+                                  _sizes,
+                                  _count);
+
+    // noted, the first eight; the ninth says the rest are not
+    if (how == D_TEST_MOCK_CALLS_NOTE)
+    {
+        _mock->noted++;
+
+        if (_mock->noted <= 8u)
+        {
+            (void)d_test_suite_note_current("an uninteresting call: %s, of "
+                                            "a mock with no expectation of "
+                                            "it (%s:%d)",
+                                            ( (check.text) &&
+                                              (!check.failed) )
+                                                ? check.text
+                                                : _fake->name,
+                                            (_mock->file) ? _mock->file
+                                                          : "?",
+                                            _mock->line);
+        }
+        else if (_mock->noted == 9u)
+        {
+            (void)d_test_suite_note_current("more uninteresting calls of "
+                                            "the mock made at %s:%d, not "
+                                            "noted",
+                                            (_mock->file) ? _mock->file
+                                                          : "?",
+                                            _mock->line);
+        }
+
+        free(check.text);
+
+        return;
+    }
+
+    d_internal_test_suite_puts(&check,
+                               " was called, uninteresting");
+    d_internal_test_suite_puts(&found,
+                               (_mock->calls != D_TEST_MOCK_CALLS_RUN)
+                                   ? "its mock, a strict one, has no "
+                                     "expectation of it"
+                                   : "its mock has no expectation of it, "
+                                     "and the run fails such calls "
+                                     "(--mock-calls=fail)");
+    d_internal_test_mock_fail(&check,
+                              &found,
+                              _mock->file,
+                              _mock->line);
+
+    return;
+}
+
+/**
+ * @brief An unexpected call: the test fails, saying the fake's
+ *        expectations and the calls each took.
+ *
+ * @param[in] _fake   the fake.
+ * @param[in] _args   where each argument is.
+ * @param[in] _sizes  each one's size.
+ * @param[in] _count  how many.
+ * @param[in] _first  its first expectation, the last made.
+ */
+static
+void
+d_internal_test_mock_unexpected(
+    const struct dj_test_fake_entry*  _fake,
+    const void* const*                _args,
+    const size_t*                     _sizes,
+    size_t                            _count,
+    const struct dj_test_mock_expect* _first
+)
+{
+    struct dj_test_suite_writer check = { NULL, 0, 0, false };
+    struct dj_test_suite_writer found = { NULL, 0, 0, false };
+    size_t                      shown = 0u;
+
+    d_internal_test_mock_put_call(&check,
+                                  _fake,
+                                  _args,
+                                  _sizes,
+                                  _count);
+    d_internal_test_suite_puts(&check,
+                               " was not expected");
+    d_internal_test_suite_puts(&found,
+                               "its expectations:");
+
+    for (const struct dj_test_mock_expect* at = _first;
+         ( (at) && (shown < 8u) );
+         at = at->next)
+    {
+        char took[64] = {0};
+
+        if (at->fake != _fake)
+        {
+            continue;
+        }
+
+        d_internal_test_suite_puts(&found,
+                                   (shown == 0u) ? " " : "; ");
+        d_internal_test_mock_put_expect(&found,
+                                        at);
+        (void)snprintf(took,
+                       sizeof(took),
+                       " at line %d, %lu call%s",
+                       at->line,
+                       (unsigned long)at->calls,
+                       (at->calls == 1u) ? "" : "s");
+        d_internal_test_suite_puts(&found,
+                                   took);
+        d_internal_test_suite_puts(&found,
+                                   (at->retired) ? ", retired" : "");
+        shown++;
+    }
+
+    d_internal_test_mock_fail(&check,
+                              &found,
+                              _first->file,
+                              _first->line);
+
+    return;
+}
+
+/**
+ * @brief Whether a call meets an expectation: each argument its matcher,
+ *        an argument past the call's none but any.
+ *
+ * @param[in] _expect  the expectation.
+ * @param[in] _args    where each argument is.
+ * @param[in] _sizes   each one's size.
+ * @param[in] _count   how many.
+ * @return whether it meets it.
+ */
+static
+bool
+d_internal_test_mock_call_meets(
+    const struct dj_test_mock_expect* _expect,
+    const void* const*                _args,
+    const size_t*                     _sizes,
+    size_t                            _count
+)
+{
+    for (size_t i = 0u; i < D_TEST_FAKE_PARAMETERS_MAX; i++)
+    {
+        const struct dj_internal_test_mock_arg* const match =
+            &_expect->args[i];
+
+        if (match->kind == D_INTERNAL_TEST_MOCK_ANY)
+        {
+            continue;
+        }
+
+        // a matcher of an argument the call has not got
+        if ( (i >= _count) ||
+             (!d_internal_test_mock_meets(match,
+                                          _args[i],
+                                          _sizes[i])) )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief One ahead of a call's expectation in a sequence, short of its
+ *        least: the test fails.
+ *
+ * @param[in] _expect  the call's expectation.
+ * @param[in] _ahead   the one ahead of it.
+ */
+static
+void
+d_internal_test_mock_out_of_turn(
+    const struct dj_test_mock_expect* _expect,
+    const struct dj_test_mock_expect* _ahead
+)
+{
+    struct dj_test_suite_writer check = { NULL, 0, 0, false };
+    struct dj_test_suite_writer found = { NULL, 0, 0, false };
+    char                        line[96] = {0};
+
+    d_internal_test_mock_put_expect(&check,
+                                    _expect);
+    d_internal_test_suite_puts(&check,
+                               " met a call out of its sequence");
+    d_internal_test_suite_puts(&found,
+                               "before it, ");
+    d_internal_test_mock_put_expect(&found,
+                                    _ahead);
+    (void)snprintf(line,
+                   sizeof(line),
+                   " (line %d) had %lu of its %lu calls",
+                   _ahead->line,
+                   (unsigned long)_ahead->calls,
+                   (unsigned long)_ahead->least);
+    d_internal_test_suite_puts(&found,
+                               line);
+    d_internal_test_mock_fail(&check,
+                              &found,
+                              _expect->file,
+                              _expect->line);
+
+    return;
+}
+
+/**
+ * @brief A call that met an expectation in sequences: in each, the ones
+ *        ahead of it that took fewer than their least fail the test, and
+ *        every one ahead meets no more.
+ *
+ * @param[in] _expect  the expectation, in one sequence or more.
+ */
+static
+void
+d_internal_test_mock_in_turn(
+    const struct dj_test_mock_expect* _expect
+)
+{
+    for (size_t i = 0u; i < _expect->place_count; i++)
+    {
+        const struct dj_internal_test_mock_place* const here =
+            &_expect->places[i];
+
+        for (struct dj_test_mock_expect* at = dj_internal_test_mocks.expects;
+             at;
+             at = at->next)
+        {
+            const struct dj_internal_test_mock_place* const there =
+                d_internal_test_mock_place_in(at,
+                                              here->sequence);
+
+            if ( (!there)                       ||
+                 (there->order >= here->order)  ||
+                 (at->retired) )
+            {
+                continue;
+            }
+
+            // one ahead, short of its least
+            if (at->calls < at->least)
+            {
+                d_internal_test_mock_out_of_turn(_expect,
+                                                 at);
+            }
+
+            at->retired = true;
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief A call past an expectation's most: the test fails.
+ *
+ * @param[in] _expect  the expectation.
+ * @param[in] _args    where each argument is.
+ * @param[in] _sizes   each one's size.
+ * @param[in] _count   how many.
+ */
+static
+void
+d_internal_test_mock_too_many(
+    const struct dj_test_mock_expect* _expect,
+    const void* const*                _args,
+    const size_t*                     _sizes,
+    size_t                            _count
+)
+{
+    struct dj_test_suite_writer check    = { NULL, 0, 0, false };
+    struct dj_test_suite_writer found    = { NULL, 0, 0, false };
+    char                        most[64] = {0};
+
+    d_internal_test_mock_put_call(&check,
+                                  _expect->fake,
+                                  _args,
+                                  _sizes,
+                                  _count);
+    d_internal_test_suite_puts(&check,
+                               " was called more often than expected");
+    d_internal_test_mock_put_expect(&found,
+                                    _expect);
+    (void)snprintf(most,
+                   sizeof(most),
+                   " takes at most %lu call%s",
+                   (unsigned long)_expect->most,
+                   (_expect->most == 1u) ? "" : "s");
+    d_internal_test_suite_puts(&found,
+                               most);
+    d_internal_test_mock_fail(&check,
+                              &found,
+                              _expect->file,
+                              _expect->line);
+
+    return;
+}
+
+/**
+ * @brief What a call that met an expectation is answered with: what its
+ *        pointer arguments point to given their bytes, then its function,
+ *        or its result in turn.
+ *
+ * @param[in,out] _expect       the expectation, its call counted.
+ * @param[in]     _args         where each argument is.
+ * @param[in]     _sizes        each one's size.
+ * @param[in]     _count        how many.
+ * @param[in]     _result_size  the fake's result's size; 0 for a void fake.
+ * @return the answer.
+ */
+static
+struct dj_test_mock_answer
+d_internal_test_mock_answered(
+    struct dj_test_mock_expect* _expect,
+    const void* const*          _args,
+    const size_t*               _sizes,
+    size_t                      _count,
+    size_t                      _result_size
+)
+{
+    struct dj_test_mock_answer answer = { NULL, NULL };
+
+    // what the pointer arguments point to
+    for (size_t i = 0u; ( (i < _count) && (i < D_TEST_FAKE_PARAMETERS_MAX) );
+         i++)
+    {
+        void* to = NULL;
+
+        if ( (!_expect->sets[i].bytes) ||
+             (_sizes[i] != sizeof(void*)) )
+        {
+            continue;
+        }
+
+        memcpy(&to,
+               _args[i],
+               sizeof(to));
+
+        if (to)
+        {
+            memcpy(to,
+                   _expect->sets[i].bytes,
+                   _expect->sets[i].size);
+        }
+    }
+
+    // its function, or its result in turn, the last again past them
+    if (_expect->action)
+    {
+        answer.action = _expect->action;
+    }
+    else if (_expect->result_count != 0u)
+    {
+        const size_t at = (_expect->calls <= _expect->result_count)
+                              ? (_expect->calls - 1u)
+                              : (_expect->result_count - 1u);
+
+        if (_expect->result_size == _result_size)
+        {
+            answer.result = _expect->results + (at * _expect->result_size);
+        }
+        else
+        {
+            struct dj_test_suite_writer check = { NULL, 0, 0, false };
+            struct dj_test_suite_writer found = { NULL, 0, 0, false };
+            char                        sizes[96] = {0};
+
+            d_internal_test_mock_put_expect(&check,
+                                            _expect);
+            d_internal_test_suite_puts(&check,
+                                       "'s result, of the fake's size");
+            (void)snprintf(sizes,
+                           sizeof(sizes),
+                           "a result of %lu bytes, for a fake whose result "
+                           "is %lu",
+                           (unsigned long)_expect->result_size,
+                           (unsigned long)_result_size);
+            d_internal_test_suite_puts(&found,
+                                       sizes);
+            d_internal_test_mock_fail(&check,
+                                      &found,
+                                      _expect->file,
+                                      _expect->line);
+        }
+    }
+
+    return answer;
+}
+
+/*
+d_test_mock_answer
+  A fake in no mock answers as a fake; a mock's fake with no expectation
+takes the mock's choice; of the expectations a call meets the last made
+answers it, past its most failing the test; none met fails the test.
+*/
+struct dj_test_mock_answer
+d_test_mock_answer(
+    struct dj_test_fake_entry* _entry,
+    const void* const*         _args,
+    const size_t*              _sizes,
+    size_t                     _count,
+    size_t                     _result_size
+)
+{
+    struct dj_test_mock_answer  answer = { NULL, NULL };
+    struct dj_test_mock* const  mock   =
+        ( (_entry) && (dj_internal_test_mocks.mocks) )
+            ? d_internal_test_mock_here(_entry)
+            : NULL;
+    const size_t                frame  = d_internal_test_mock_frame();
+    struct dj_test_mock_expect* first  = NULL;
+    struct dj_test_mock_expect* met    = NULL;
+
+    // a fake as ever
+    if (!mock)
+    {
+        return answer;
+    }
+
+    // the last made of its expectations, and the last that the call meets
+    for (struct dj_test_mock_expect* at = dj_internal_test_mocks.expects;
+         ( (at) && (at->frame >= frame) );
+         at = at->next)
+    {
+        if (at->fake != _entry)
+        {
+            continue;
+        }
+
+        first = (first) ? first : at;
+
+        if ( (!met)          &&
+             (!at->retired)  &&
+             (d_internal_test_mock_call_meets(at,
+                                              _args,
+                                              _sizes,
+                                              _count)) )
+        {
+            met = at;
+        }
+    }
+
+    // no expectation of it: uninteresting
+    if (!first)
+    {
+        d_internal_test_mock_uninteresting(mock,
+                                           _entry,
+                                           _args,
+                                           _sizes,
+                                           _count);
+
+        return answer;
+    }
+
+    // expectations, none met: unexpected
+    if (!met)
+    {
+        d_internal_test_mock_unexpected(_entry,
+                                        _args,
+                                        _sizes,
+                                        _count,
+                                        first);
+
+        return answer;
+    }
+
+    // past its most
+    if (met->calls >= met->most)
+    {
+        d_internal_test_mock_too_many(met,
+                                      _args,
+                                      _sizes,
+                                      _count);
+
+        return answer;
+    }
+
+    if (met->place_count != 0u)
+    {
+        d_internal_test_mock_in_turn(met);
+    }
+
+    met->calls++;
+
+    return d_internal_test_mock_answered(met,
+                                         _args,
+                                         _sizes,
+                                         _count,
+                                         _result_size);
+}
+
+/**
+ * @brief Each expectation of a frame and the frames inside it checked:
+ *        one short of its least fails the test, at its line; then they,
+ *        and their mocks and sequences, are gone.
+ *
+ * @param[in] _frame  the frame.
+ * @return how many failed.
+ */
+static
+size_t
+d_internal_test_mocks_end(
+    size_t _frame
+)
+{
+    size_t failed = 0u;
+
+    // the expectations, the last made first
+    while ( (dj_internal_test_mocks.expects) &&
+            (dj_internal_test_mocks.expects->frame >= _frame) )
+    {
+        struct dj_test_mock_expect* const at = dj_internal_test_mocks.expects;
+
+        dj_internal_test_mocks.expects = at->next;
+
+        if (at->calls < at->least)
+        {
+            struct dj_test_suite_writer check = { NULL, 0, 0, false };
+            struct dj_test_suite_writer found = { NULL, 0, 0, false };
+            char                        took[128] = {0};
+
+            d_internal_test_mock_put_expect(&check,
+                                            at);
+            d_internal_test_suite_puts(&check,
+                                       " was called less often than "
+                                       "expected");
+            (void)snprintf(took,
+                           sizeof(took),
+                           (at->least == at->most)
+                               ? "%lu call%s of its %lu"
+                               : "%lu call%s of its least %lu",
+                           (unsigned long)at->calls,
+                           (at->calls == 1u) ? "" : "s",
+                           (unsigned long)at->least);
+            d_internal_test_suite_puts(&found,
+                                       took);
+            d_internal_test_mock_fail(&check,
+                                      &found,
+                                      at->file,
+                                      at->line);
+            failed++;
+        }
+
+        d_internal_test_mock_expect_free(at);
+    }
+
+    // the mocks
+    while ( (dj_internal_test_mocks.mocks) &&
+            (dj_internal_test_mocks.mocks->frame >= _frame) )
+    {
+        struct dj_test_mock* const at = dj_internal_test_mocks.mocks;
+
+        dj_internal_test_mocks.mocks = at->next;
+        free(at->fakes);
+        free(at);
+    }
+
+    // the sequences
+    while ( (dj_internal_test_mocks.sequences) &&
+            (dj_internal_test_mocks.sequences->frame >= _frame) )
+    {
+        struct dj_test_mock_sequence* const at =
+            dj_internal_test_mocks.sequences;
+
+        dj_internal_test_mocks.sequences = at->next;
+        free(at);
+    }
+
+    return failed;
+}
+
+/*
+d_test_mocks_open
+  Beside other tests in worker threads the program's mocks are no test's,
+and no frame opens.
+*/
+size_t
+d_test_mocks_open(
+    int _calls
+)
+{
+    // a worker thread's test beside others: none
+    if (d_test_jobs_thread() == D_TEST_JOBS_BESIDE)
+    {
+        return 0u;
+    }
+
+    dj_internal_test_mocks.depth++;
+
+    // its choice, while frames keep their own
+    if (dj_internal_test_mocks.depth <= D_INTERNAL_TEST_MOCK_FRAMES)
+    {
+        dj_internal_test_mocks.calls[dj_internal_test_mocks.depth] =
+            ( (_calls == D_TEST_MOCK_CALLS_NOTE)   ||
+              (_calls == D_TEST_MOCK_CALLS_ALLOW)  ||
+              (_calls == D_TEST_MOCK_CALLS_FAIL) )
+                ? _calls
+                : D_INTERNAL_TEST_SUITE_MOCK_CALLS;
+    }
+
+    return dj_internal_test_mocks.depth;
+}
+
+/*
+d_test_mocks_close
+  The frame and every frame inside it, which a test that returned from
+inside a run of its own may have left open.
+*/
+size_t
+d_test_mocks_close(
+    size_t _frame
+)
+{
+    size_t failed = 0u;
+
+    // none opened, or closed already
+    if ( (_frame == 0u) ||
+         (_frame > dj_internal_test_mocks.depth) )
+    {
+        return 0u;
+    }
+
+    failed                       = d_internal_test_mocks_end(_frame);
+    dj_internal_test_mocks.depth = _frame - 1u;
+
+    return failed;
+}
+
+/*
+d_test_mocks_verify
+  The innermost frame, which stays open.
+*/
+size_t
+d_test_mocks_verify(void)
+{
+    return d_internal_test_mocks_end(d_internal_test_mock_frame());
+}
+
+/*
+d_test_mocks_calls
+  The innermost frame's.
+*/
+int
+d_test_mocks_calls(void)
+{
+    return d_internal_test_mock_frame_calls(d_internal_test_mock_frame());
+}

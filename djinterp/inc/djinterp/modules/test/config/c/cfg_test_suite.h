@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -925,6 +925,19 @@
     #error "D_CFG_TEST_CHILD must be 0 (a fork) or 1 (the program run again)"
 #endif
 
+// D_CFG_TEST_MOCK_CALLS
+//   knob: what an uninteresting call to a mock does, the option mock_calls'
+// default (test_mock.h): 0 it is noted on the test (D_TEST_MOCK_CALLS_NOTE),
+// 1 it is allowed quietly (_ALLOW), 2 it fails the test (_FAIL).
+#ifndef D_CFG_TEST_MOCK_CALLS
+    #define D_CFG_TEST_MOCK_CALLS 0
+#endif  // D_CFG_TEST_MOCK_CALLS
+
+#if ( (D_CFG_NORM(D_CFG_TEST_MOCK_CALLS) < 0) ||                              \
+      (D_CFG_NORM(D_CFG_TEST_MOCK_CALLS) > 2) )
+    #error "D_CFG_TEST_MOCK_CALLS must be 0 (note), 1 (allow) or 2 (fail)"
+#endif
+
 // D_CFG_TEST_FAULT_MAX
 //   brief: how many faults one test may arm (test_fault.h): 16 by default,
 // 1 to 256; an arm past it is refused.
@@ -1234,6 +1247,11 @@
 #else
     #define D_INTERNAL_TEST_SUITE_CHILD D_CFG_NORM(D_CFG_TEST_CHILD)
 #endif  // _WIN32
+
+// D_INTERNAL_TEST_SUITE_MOCK_CALLS
+//   constant: D_CFG_TEST_MOCK_CALLS, normalized.
+#define D_INTERNAL_TEST_SUITE_MOCK_CALLS                                       \
+    D_CFG_NORM(D_CFG_TEST_MOCK_CALLS)
 
 // D_INTERNAL_TEST_SUITE_FAULT_MAX
 //   brief: the resolved number of faults a test may arm.

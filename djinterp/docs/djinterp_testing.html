@@ -3231,7 +3231,8 @@ before.</p>
 makes fakes of functions in the manner of fff: a test defines, at file
 scope, a function of the name the code under test calls, and the fake
 counts its calls, keeps their arguments, and returns what the test
-says.</p>
+says. Told beforehand which calls to expect, a fake is a mock
+(12.33).</p>
 <pre><code>D_TEST_FAKE_VALUE(int, uart_send, const char*, size_t)
 D_TEST_FAKE_VOID(led_set, int)
 
@@ -4277,6 +4278,108 @@ the test by its path, and runs a child's run as the C face's does, with
 no document, route or report of its own; its isolated tests take their
 turns through <code>d_test_child_isolate_turn</code> and its kin, which
 a runner of another's uses too.</p>
+<h3 id="1233-mocks">12.33 Mocks</h3>
+<p>A mock is a fake (12.23) told beforehand which calls to expect
+(<code>test_mock.h</code>, which <code>test_suite.h</code> includes).
+A test makes an expectation of a fake's calls: what each argument must
+be, how many calls it takes, where it stands in an order beside others,
+and what each call does. The code under test calls the fake as before,
+and the fake asks the test's expectations first: a call that meets one
+is answered as it says; a call that meets none of its fake's fails the
+test there; and as the test's function returns, each expectation that
+took fewer calls than it wants fails the test, at the line it was
+made.</p>
+<pre><code>D_TEST_FAKE_VALUE(int, uart_send, const char*, size_t)
+D_TEST_FAKE_VOID(led_set, int)
+
+D_TEST(report, ready, &quot;a ready report sends its line, then lights&quot;)
+{
+    struct dj_test_mock_sequence* const order = D_TEST_MOCK_SEQUENCE();
+    struct dj_test_mock_expect* const   sent  = D_TEST_MOCK_EXPECT(uart_send);
+    struct dj_test_mock_expect* const   lit   = D_TEST_MOCK_EXPECT(led_set);
+
+    D_TEST_MOCK_ARG_STR(sent, 0, &quot;ready&quot;);
+    D_TEST_MOCK_ARG_SIZE(sent, 1, D_TEST_OP_EQ, 5u);
+    D_TEST_MOCK_RETURNS(sent, int, 0);
+    D_TEST_MOCK_ARG_INT(lit, 0, D_TEST_OP_GT, 0);
+    D_TEST_MOCK_IN(sent, order);
+    D_TEST_MOCK_IN(lit, order);
+    D_TEST_REQUIRE(report_ready() == 0);
+
+    return true;
+}</code></pre>
+<p><strong>Arguments.</strong> <code>D_TEST_MOCK_EXPECT(name)</code>
+makes an expectation of the fake <code>name</code>'s calls, each of
+whose arguments meets any value until the test sets its matcher, by the
+argument's index from 0. <code>D_TEST_MOCK_ARG_INT</code>,
+<code>_UINT</code>, <code>_SIZE</code>, <code>_PTR</code>,
+<code>_BOOL</code> and <code>_DBL(e, i, op, value)</code> compare the
+argument as that kind of value, by an operator of 12.14
+(<code>D_TEST_OP_*</code>); <code>_NULL</code> and
+<code>_NOT_NULL</code> check a pointer; <code>_STR(e, i, value)</code>
+a string's equality and <code>_STR_IS(e, i, how, pattern)</code> its
+pattern (<code>D_TEST_STR_*</code>, 12.21);
+<code>_NEAR(e, i, value, tolerance)</code> a double within an absolute
+tolerance (<code>d_test_mock_arg_near</code> takes the other
+<code>D_TEST_NEAR_*</code>); <code>_BYTES(e, i, bytes, size)</code> the
+argument's own bytes, a structure passed by value, and
+<code>_MEM</code> the bytes a pointer points to;
+<code>_THAT(e, i, function, context)</code> the test's own function
+(<code>fn_test_mock_arg</code>), given where the argument is and its
+size; and <code>_ANY</code> any value again. An argument is read as its
+matcher's kind by its size, an integer of 1, 2, 4 or 8 bytes, a float
+or a double: one of another size meets no such matcher.</p>
+<p><strong>Counts and answers.</strong> An expectation takes exactly one
+call unless told: <code>D_TEST_MOCK_TIMES(e, n)</code>,
+<code>_AT_LEAST</code>, <code>_AT_MOST</code>, <code>_BETWEEN(e, least,
+most)</code> and <code>_ANY_TIMES</code>. Of the expectations a call
+meets, the last made answers it, so a test can make a broad one first
+and narrower ones after; a call past an expectation's most fails the
+test. <code>D_TEST_MOCK_RETURNS(e, type, value)</code> gives a result,
+and given more than one the calls return them in turn, the last again
+past them, an expectation not told its count taking as many calls as it
+has results; <code>D_TEST_MOCK_SETS(e, i, type, value)</code> sets what
+an argument, a pointer, points to; and
+<code>D_TEST_MOCK_DOES(e, function)</code> calls a function of the
+fake's own type with the call's arguments, a value fake returning what
+it returns. A call an expectation gives no result answers as the fake
+always has (12.23), and every call goes in the fake's record, met or
+not.</p>
+<p><strong>Sequences.</strong> <code>D_TEST_MOCK_SEQUENCE()</code> makes
+an order, and <code>D_TEST_MOCK_IN(e, sequence)</code> puts an
+expectation next in it: a call that meets one before those ahead of it
+took their least fails the test, and once a later one has met a call,
+the earlier ones meet no more. An expectation may be in several
+sequences, and those in none keep no order.</p>
+<p><strong>Mocks and uninteresting calls.</strong> A mock is one or
+more fakes taken as one interface: <code>D_TEST_MOCK(name)</code> makes
+one of a fake, <code>D_TEST_MOCK_ADD(mock, name)</code> adds another,
+and an expectation of a fake in no mock makes a mock of that fake
+alone. A call to one of a mock's fakes with no expectation at all is
+uninteresting: noted on the test by default, eight notes a mock at
+most; allowed quietly; or failing the test; as the mock chooses
+(<code>D_TEST_MOCK_NAGGY</code>, <code>_NICE</code>,
+<code>_STRICT</code>), else as the run does
+(<code>--mock-calls=note|allow|fail</code>, the option
+<code>mock_calls</code>, <code>D_CFG_TEST_MOCK_CALLS</code> 0, 1 or 2).
+A fake in no mock answers as a fake always has.</p>
+<p><strong>What a failure says.</strong> A fake does not know where it
+was called from, so a failure stands at the line of the expectation, or
+the mock, it is about, and names the call by its arguments and each
+expectation by its matchers, as written:</p>
+<pre><code>FAIL report_tests.c:41: uart_send(&quot;quit&quot;, 4) was not expected - its expectations: uart_send(arg0 == &quot;ready&quot;, arg1 == 5u) at line 41, 0 calls
+FAIL report_tests.c:41: uart_send(arg0 == &quot;ready&quot;, arg1 == 5u) was called less often than expected - 0 calls of its 1</code></pre>
+<p><strong>Each test's own.</strong> Both faces' runners open a frame
+of mocks as a test's function begins and close it as the function
+returns, so a test sees only its own: a suite run inside a test sees
+none of the outer test's, which come back when it ends. A test of an
+imperative suite (12.3) has no function of its own to frame, and checks
+its expectations with <code>D_TEST_MOCK_VERIFY()</code>, which fails
+those short of their least and lets the frame's mocks go, returning how
+many failed; a spec test may call it too, to check before it goes on.
+Mocks are the program's, as fakes are: a test that makes one beside
+other tests in worker threads fails (12.26), and the code under test's
+own threads meet them as the test does.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4699,7 +4802,63 @@ Added 2027-01-01 (12.31), by the owner's ruling of 2026-12-26:
 <code>D_IO_HAS_FAULTS</code>, <code>D_IO_OP_*</code>,
 <code>dj_io_fault_call</code>, <code>dj_io_fault_hook</code> and the
 <code>d_io_fault_*</code> functions; and <code>test_wrap_files.c</code>
-and <code>D_TEST_WRAPPED_FILES</code>.</p>
+and <code>D_TEST_WRAPPED_FILES</code>.
+Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27:
+<code>test_child.h</code>'s <code>D_TEST_CHILD_FORK</code> and
+<code>_EXEC</code>, <code>D_TEST_ENDS_EXCEPTION</code>,
+<code>d_test_child_how</code>, <code>_can_exec</code>,
+<code>_again</code>, <code>_isolates</code>, <code>_prepare</code>,
+<code>_args</code>, <code>_target</code>, <code>_top_begin</code> and
+<code>_top_end</code>;
+<code>D_TEST_CHILD_TURN_FORK</code>, <code>_EXEC</code>,
+<code>_MINE</code>, <code>_SKIP</code> and <code>_HERE</code>,
+<code>d_test_child_isolate_turn</code>, <code>_isolate_given</code>,
+<code>_isolate_note</code>, <code>_isolate_mine</code> and
+<code>_isolate_start</code>,
+<code>d_test_child_tell</code> and <code>_send</code>, and on Windows
+<code>d_test_child_collect</code>, <code>_kill</code> and
+<code>_wait</code>; <code>d_test_child_run_begins</code>,
+<code>d_test_child_worker_start</code>, <code>_worker_for</code>,
+<code>_worker</code>, <code>_worker_end</code> and
+<code>_worker_ended</code>, and on Windows <code>d_test_child_held</code>
+and <code>_nap</code>; <code>d_test_exception_name</code> and
+<code>_signal</code>, and
+<code>D_TEST_EXPECT_EXCEPTION_CODE</code>, <code>_REQUIRE_</code> and
+<code>_CHECK_</code>; <code>D_TEST_LEAK_CRT</code>; and the options'
+<code>child</code>, the djin's row of the same name,
+<code>--child</code>, and <code>D_CFG_TEST_CHILD</code>.
+Added 2027-01-01 (12.33), by the owner's ruling of 2026-12-27:
+<code>test_mock.h</code>'s <code>D_TEST_MOCK_CALLS_NOTE</code>,
+<code>_ALLOW</code>, <code>_FAIL</code> and <code>_RUN</code>,
+<code>D_TEST_MOCK_MANY</code>, <code>dj_test_mock</code>,
+<code>dj_test_mock_expect</code>, <code>dj_test_mock_sequence</code>
+and <code>fn_test_mock_arg</code>; <code>d_test_mock_new</code>,
+<code>_add</code>, <code>_calls</code>, <code>_expect</code>,
+<code>_arg_any</code>, <code>_arg_value</code>, <code>_arg_int</code>,
+<code>_arg_uint</code>, <code>_arg_size</code>, <code>_arg_ptr</code>,
+<code>_arg_str</code>, <code>_arg_bool</code>, <code>_arg_dbl</code>,
+<code>_arg_str_is</code>, <code>_arg_near</code>,
+<code>_arg_bytes</code>, <code>_arg_that</code>, <code>_times</code>,
+<code>_returns</code>, <code>_does</code>, <code>_sets</code>,
+<code>_sequence</code> and <code>_in</code>, and
+<code>d_test_mocks_open</code>, <code>_close</code>,
+<code>_verify</code> and <code>_calls</code>; the macros
+<code>D_TEST_MOCK</code>, <code>_ADD</code>, <code>_NAGGY</code>,
+<code>_NICE</code>, <code>_STRICT</code>, <code>_EXPECT</code>,
+<code>_ARG_ANY</code>, <code>_ARG_INT</code>, <code>_ARG_UINT</code>,
+<code>_ARG_SIZE</code>, <code>_ARG_PTR</code>, <code>_ARG_NULL</code>,
+<code>_ARG_NOT_NULL</code>, <code>_ARG_STR</code>,
+<code>_ARG_STR_IS</code>, <code>_ARG_BOOL</code>,
+<code>_ARG_DBL</code>, <code>_ARG_NEAR</code>, <code>_ARG_BYTES</code>,
+<code>_ARG_MEM</code>, <code>_ARG_THAT</code>, <code>_TIMES</code>,
+<code>_AT_LEAST</code>, <code>_AT_MOST</code>, <code>_BETWEEN</code>,
+<code>_ANY_TIMES</code>, <code>_RETURNS</code>, <code>_SETS</code>,
+<code>_DOES</code>, <code>_SEQUENCE</code>, <code>_IN</code> and
+<code>_VERIFY</code>; <code>test_fake.h</code>'s
+<code>dj_test_mock_answer</code> and <code>d_test_mock_answer</code>,
+which a fake asks before it answers; and the options'
+<code>mock_calls</code>, the djin's row of the same name,
+<code>--mock-calls</code>, and <code>D_CFG_TEST_MOCK_CALLS</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -4810,30 +4969,6 @@ and <code>list_format</code>, and <code>run_shard</code>,
 <code>run_list_format</code>; and <code>DTestSpec</code>'s
 <code>file</code> and <code>line</code>, before its
 <code>each_index</code>.
-Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27:
-<code>test_child.h</code>'s <code>D_TEST_CHILD_FORK</code> and
-<code>_EXEC</code>, <code>D_TEST_ENDS_EXCEPTION</code>,
-<code>d_test_child_how</code>, <code>_can_exec</code>,
-<code>_again</code>, <code>_isolates</code>, <code>_prepare</code>,
-<code>_args</code>, <code>_target</code>, <code>_top_begin</code> and
-<code>_top_end</code>;
-<code>D_TEST_CHILD_TURN_FORK</code>, <code>_EXEC</code>,
-<code>_MINE</code>, <code>_SKIP</code> and <code>_HERE</code>,
-<code>d_test_child_isolate_turn</code>, <code>_isolate_given</code>,
-<code>_isolate_note</code>, <code>_isolate_mine</code> and
-<code>_isolate_start</code>,
-<code>d_test_child_tell</code> and <code>_send</code>, and on Windows
-<code>d_test_child_collect</code>, <code>_kill</code> and
-<code>_wait</code>; <code>d_test_child_run_begins</code>,
-<code>d_test_child_worker_start</code>, <code>_worker_for</code>,
-<code>_worker</code>, <code>_worker_end</code> and
-<code>_worker_ended</code>, and on Windows <code>d_test_child_held</code>
-and <code>_nap</code>; <code>d_test_exception_name</code> and
-<code>_signal</code>, and
-<code>D_TEST_EXPECT_EXCEPTION_CODE</code>, <code>_REQUIRE_</code> and
-<code>_CHECK_</code>; <code>D_TEST_LEAK_CRT</code>; and the options'
-<code>child</code>, the djin's row of the same name,
-<code>--child</code>, and <code>D_CFG_TEST_CHILD</code>.
 Added 2027-01-01 (12.29), by the owner's ruling of 2026-12-26:
 <code>cpp/test_each.hpp</code>'s <code>DTestTypeName</code>,
 <code>D_TEST_TYPE_NAME</code>, <code>D_TEST_TYPED</code> and
@@ -4849,7 +4984,12 @@ face's functions, ended by the face's runner as a test's body ends.
 Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27: the
 option <code>child</code> and <code>run_child</code>; and
 <code>DTestArranged</code>, which a run's arranged copies keep for its
-workers run again (12.26).</p>
+workers run again (12.26).
+Added 2027-01-01 (12.33), by the same ruling: the option
+<code>mock_calls</code>, <code>run_mock_calls</code> and
+<code>DTestRunControl</code>'s <code>mock_calls</code>; and each test's
+frame of mocks, which the runner opens as its body begins and closes as
+it returns.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values
